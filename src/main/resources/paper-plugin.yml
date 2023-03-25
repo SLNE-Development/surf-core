@@ -1,0 +1,9 @@
+name: SurfBase
+version: 1.0-SNAPSHOT
+description: SurfBase
+api-version: "1.19"
+
+bootstrapper: dev.slne.commandcontrol.bukkit.BukkitBootstapper
+loader: dev.slne.commandcontrol.bukkit.BukkitLoader
+
+main: dev.slne.commandcontrol.bukkit.BukkitMain

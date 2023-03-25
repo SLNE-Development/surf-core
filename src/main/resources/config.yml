@@ -1,0 +1,9 @@
+bypass-permission: 'surf.commandcontrol.bypass'
+
+hidden-commands:
+  default:
+    permission: 'surf.commandcontrol.default'
+    commands:
+      - protect
+      - msg
+      - tell

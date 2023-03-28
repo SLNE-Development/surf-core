@@ -1,9 +1,53 @@
 bypass-permission: 'surf.commandcontrol.bypass'
 
-hidden-commands:
+allowed-commands:
   default:
     permission: 'surf.commandcontrol.default'
     commands:
-      - protect
-      - msg
-      - tell
+      - "protect"
+      - "prename"
+      - "pwho"
+      - "protection"
+      - "msg"
+      - "tell"
+      - "whisper"
+      - "pm"
+      - "msgtoggle"
+      - "konto"
+      - "bal"
+      - "balance"
+      - "pay"
+      - "playtime"
+      - "pt"
+      - "stats"
+      - "w"
+      - "r"
+      - "respond"
+      - "lastseen"
+      - "sit"
+      - "gsit"
+      - "lay"
+      - "glay"
+      - "crawl"
+      - "gcrawl"
+      - "bellyflop"
+      - "gbellyflop"
+      - "claim"
+      - "eventshop"
+      - "hdb"
+      - "heads"
+      - "headdb"
+      - "help"
+      - "spark"
+      - "tps"
+      - "stuck"
+      - "unstuck"
+      - "voicechat"
+
+  moderator:
+    permission: 'surf.commandcontrol.moderator'
+    commands:
+      - fly
+      - gamemode
+      - spectate
+      - punish

@@ -1,9 +1,10 @@
-name: SurfBase
+name: SurfCommandControl
 version: 1.0-SNAPSHOT
-description: SurfBase
+description: 'Control commands'
 api-version: "1.19"
+authors: ["twisti", "SLNE Dev Team"]
 
-bootstrapper: dev.slne.commandcontrol.bukkit.BukkitBootstapper
-loader: dev.slne.commandcontrol.bukkit.BukkitLoader
+#bootstrapper: dev.slne.commandcontrol.bukkit.BukkitBootstrapper
+#loader: dev.slne.commandcontrol.bukkit.BukkitLoader
 
 main: dev.slne.commandcontrol.bukkit.BukkitMain

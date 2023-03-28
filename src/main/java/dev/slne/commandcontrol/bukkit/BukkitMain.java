@@ -1,9 +1,9 @@
 package dev.slne.commandcontrol.bukkit;
 
-import org.bukkit.plugin.java.JavaPlugin;
-
 import dev.slne.commandcontrol.bukkit.instance.BukkitApi;
 import dev.slne.commandcontrol.bukkit.instance.BukkitInstance;
+import org.bukkit.plugin.java.JavaPlugin;
+import org.jetbrains.annotations.Contract;
 
 public class BukkitMain extends JavaPlugin {
 
@@ -34,6 +34,7 @@ public class BukkitMain extends JavaPlugin {
      * 
      * @return The instance of the plugin
      */
+    @Contract(pure = true)
     public static BukkitMain getInstance() {
         return instance;
     }
@@ -43,6 +44,8 @@ public class BukkitMain extends JavaPlugin {
      * 
      * @return The core instance of the plugin
      */
+    @Contract(pure = true)
+    @SuppressWarnings("unused")
     public static BukkitInstance getBukkitInstance() {
         return bukkitInstance;
     }

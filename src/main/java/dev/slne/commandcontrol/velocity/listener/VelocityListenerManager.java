@@ -3,6 +3,7 @@ package dev.slne.commandcontrol.velocity.listener;
 import com.velocitypowered.api.event.EventManager;
 
 import dev.slne.commandcontrol.velocity.VelocityMain;
+import dev.slne.commandcontrol.velocity.listener.commandcontrol.CommandListener;
 
 public class VelocityListenerManager {
 
@@ -10,7 +11,7 @@ public class VelocityListenerManager {
      * Registers all listeners
      */
     public void registerListeners() {
-
+        registerListener(new CommandListener(VelocityMain.getInstance().getConfiguration()));
     }
 
     /**

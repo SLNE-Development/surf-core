@@ -1,0 +1,15 @@
+bypass-permission = "surf.commandcontrol.bypass"
+
+[default]
+permission = "surf.commandcontrol.default"
+commands = [
+    "msg",
+    "tell"
+]
+
+
+[moderator]
+permission = "surf.commandcontrol.moderator"
+commands = [
+    "velocity"
+]

@@ -1,24 +1,22 @@
 package dev.slne.commandcontrol.bukkit;
 
+import io.papermc.paper.plugin.loader.PluginClasspathBuilder;
+import io.papermc.paper.plugin.loader.PluginLoader;
+import io.papermc.paper.plugin.loader.library.impl.MavenLibraryResolver;
 import org.eclipse.aether.artifact.DefaultArtifact;
 import org.eclipse.aether.graph.Dependency;
 import org.eclipse.aether.repository.RemoteRepository;
 
-import io.papermc.paper.plugin.loader.PluginClasspathBuilder;
-import io.papermc.paper.plugin.loader.PluginLoader;
-import io.papermc.paper.plugin.loader.library.impl.MavenLibraryResolver;
-
+@SuppressWarnings({"UnstableApiUsage", "unused"})
 public class BukkitLoader implements PluginLoader {
 
     @Override
     public void classloader(PluginClasspathBuilder classpathBuilder) {
         MavenLibraryResolver mavenResolver = new MavenLibraryResolver();
 
-        // Repositories
-        mavenResolver.addRepository(
-                new RemoteRepository.Builder("central", "default", "https://repo1.maven.org/maven2/").build());
+        mavenResolver.addRepository(new RemoteRepository.Builder("central", "default", "https://repo1.maven.org/maven2/").build());
+        mavenResolver.addDependency(new Dependency(new DefaultArtifact("dev.jorel:commandapi-shade:8.8.0"), null));
 
-        // Resolve
         classpathBuilder.addLibrary(mavenResolver);
     }
 

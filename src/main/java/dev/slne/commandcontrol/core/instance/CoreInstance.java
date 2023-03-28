@@ -2,7 +2,6 @@ package dev.slne.commandcontrol.core.instance;
 
 /**
  * Represents the core instance of the plugin
- * 
  * Used to specify common instance methods
  */
 public abstract class CoreInstance {
@@ -27,5 +26,4 @@ public abstract class CoreInstance {
     public void onDisable() {
 
     }
-
 }

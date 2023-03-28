@@ -1,27 +1,27 @@
 package dev.slne.commandcontrol.velocity;
 
-import java.nio.file.Path;
-
-import org.slf4j.Logger;
-
 import com.google.inject.Inject;
 import com.velocitypowered.api.event.Subscribe;
 import com.velocitypowered.api.event.proxy.ProxyInitializeEvent;
 import com.velocitypowered.api.event.proxy.ProxyShutdownEvent;
 import com.velocitypowered.api.plugin.annotation.DataDirectory;
 import com.velocitypowered.api.proxy.ProxyServer;
-
 import dev.slne.commandcontrol.velocity.instance.VelocityApi;
 import dev.slne.commandcontrol.velocity.instance.VelocityInstance;
+import dev.slne.commandcontrol.velocity.util.TomlConfiguration;
+import org.slf4j.Logger;
+
+import java.nio.file.Path;
 
 public class VelocityMain {
 
     private static VelocityMain instance;
     private static VelocityInstance velocityInstance;
 
-    private ProxyServer proxyServer;
-    private Logger logger;
-    private Path dataDirectory;
+    private final ProxyServer proxyServer;
+    private final Logger logger;
+    private final Path dataDirectory;
+    private TomlConfiguration config;
 
     @Inject
     public VelocityMain(ProxyServer proxyServer, Logger logger, @DataDirectory Path dataDirectory) {
@@ -30,6 +30,7 @@ public class VelocityMain {
         this.proxyServer = proxyServer;
         this.logger = logger;
         this.dataDirectory = dataDirectory;
+        this.config = TomlConfiguration.load(dataDirectory);
 
         VelocityMain.velocityInstance = new VelocityInstance();
         VelocityApi.setInstance(velocityInstance);
@@ -44,18 +45,6 @@ public class VelocityMain {
     @Subscribe
     public void onProxyShutdown(ProxyShutdownEvent event) {
         velocityInstance.onDisable();
-    }
-
-    /**
-     * Returns the plugin id which has to be the same as the one in
-     * velocity-plugin.json
-     * 
-     * Used by packet events
-     * 
-     * @return the plugin id
-     */
-    public String getPluginId() {
-        return "surf-base";
     }
 
     /**
@@ -90,6 +79,7 @@ public class VelocityMain {
      * 
      * @return the logger
      */
+    @SuppressWarnings("unused")
     public Logger getLogger() {
         return logger;
     }
@@ -101,6 +91,14 @@ public class VelocityMain {
      */
     public ProxyServer getProxyServer() {
         return proxyServer;
+    }
+
+    public TomlConfiguration getConfiguration() {
+        return config;
+    }
+
+    public void setConfiguration(TomlConfiguration newConfig){
+        this.config = newConfig;
     }
 
 }

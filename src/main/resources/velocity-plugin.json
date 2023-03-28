@@ -4,5 +4,5 @@
 	"version": "1.0-SNAPSHOT",
 	"description": "Controls the commands",
 	"main": "dev.slne.commandcontrol.velocity.VelocityMain",
-	"authors": ["SLNE Dev Team", "Author"]
+	"authors": ["SLNE Dev Team", "twisti"]
 }

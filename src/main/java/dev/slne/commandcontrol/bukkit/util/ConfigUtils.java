@@ -1,6 +1,7 @@
 package dev.slne.commandcontrol.bukkit.util;
 
 import dev.slne.commandcontrol.bukkit.instance.BukkitInstance;
+import org.bukkit.Bukkit;
 import org.bukkit.command.CommandSender;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.FileConfiguration;
@@ -42,9 +43,15 @@ public class ConfigUtils {
         return new ArrayList<>(section.getStringList("commands"));
     }
 
-    public List<String> getAllowedCommands(CommandSender sender){
+    public List<String> getAllowedCommands(CommandSender sender) {
         List<String> allowedCommands = new ArrayList<>();
         var parentSection = getSection("allowed-commands");
+
+        if (allowSlashCommands()){
+            for (String s : Bukkit.getCommandMap().getKnownCommands().keySet()) {
+                if (s.startsWith("/")) allowedCommands.add(s);
+            }
+        }
 
         for (String key : parentSection.getKeys(false)) {
             var section = getSection(parentSection, key);
@@ -69,5 +76,9 @@ public class ConfigUtils {
         }
 
         return allPermissions;
+    }
+
+    public boolean allowSlashCommands(){
+        return config.getBoolean("allow-slash-commands", false);
     }
 }

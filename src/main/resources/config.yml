@@ -1,4 +1,5 @@
 bypass-permission: 'surf.commandcontrol.bypass'
+allow-slash-commands: false
 
 allowed-commands:
   default:

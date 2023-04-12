@@ -12,11 +12,15 @@ import java.util.List;
 import java.util.Objects;
 
 public class ConfigUtils {
-    private final String bypassPermission;
-    private final FileConfiguration config;
+    private String bypassPermission;
+    private FileConfiguration config;
     public ConfigUtils(){
         config = BukkitInstance.getConfig();
+        bypassPermission = Objects.requireNonNull(config.getString("bypass-permission"));
+    }
 
+    public void reload(){
+        config = BukkitInstance.getConfig();
         bypassPermission = Objects.requireNonNull(config.getString("bypass-permission"));
     }
 

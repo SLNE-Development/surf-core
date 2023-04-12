@@ -3,7 +3,6 @@ package dev.slne.commandcontrol.bukkit.command;
 
 import dev.jorel.commandapi.CommandAPICommand;
 import dev.slne.commandcontrol.bukkit.instance.BukkitApi;
-import dev.slne.commandcontrol.bukkit.util.ConfigUtils;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.Bukkit;
@@ -33,7 +32,6 @@ public class BukkitCommandManager {
                 .withSubcommand(new CommandAPICommand("reload")
                         .executes((sender, args) -> {
                             BukkitApi.reloadConfig();
-                            BukkitApi.setConfigUtils(new ConfigUtils());
                             Bukkit.getOnlinePlayers().forEach(player ->
                                     Bukkit.getPluginManager().callEvent(new PlayerCommandSendEvent(player, Bukkit.getCommandMap().getKnownCommands().keySet())));
                             sender.sendMessage(Component.text("Successfully reloaded", NamedTextColor.GREEN));

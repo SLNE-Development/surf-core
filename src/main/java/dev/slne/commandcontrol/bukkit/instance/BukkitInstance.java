@@ -25,7 +25,7 @@ public class BukkitInstance extends CoreInstance {
         super.onLoad();
         instance = this;
 
-        CommandAPI.onLoad(new CommandAPIConfig().verboseOutput(true));
+        CommandAPI.onLoad(new CommandAPIConfig().verboseOutput(false));
         BukkitMain.getInstance().saveDefaultConfig();
 
         configUtils = new ConfigUtils();
@@ -69,14 +69,11 @@ public class BukkitInstance extends CoreInstance {
     }
 
     public static @NotNull FileConfiguration getConfig(){
-        return BukkitMain.getInstance().getConfig();
+        return BukkitMain.getFileConfig();
     }
 
     public ConfigUtils getConfigUtils(){
         return configUtils;
     }
 
-    public void setConfigUtils(@NotNull ConfigUtils configUtils){
-        this.configUtils = configUtils;
-    }
 }

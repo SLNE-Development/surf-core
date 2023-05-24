@@ -14,7 +14,7 @@ import org.jetbrains.annotations.NotNull;
 
 public class CommandListener implements Listener {
     @EventHandler(priority = EventPriority.MONITOR)
-    public void onPlayerCommandSend(@NotNull PlayerCommandSendEvent event){
+    public void onPlayerCommandSend(@NotNull PlayerCommandSendEvent event) {
         final var configUtils = BukkitApi.getConfigUtils();
         final var player = event.getPlayer();
 
@@ -31,7 +31,8 @@ public class CommandListener implements Listener {
         final var player = event.getPlayer();
 
         if (player.hasPermission(configUtils.getBypassPermission())) return; // bypass perm - return
-        if (configUtils.getAllowedCommands(player).contains(CoreApi.getCommandLabel(event.getMessage()))) return; // command is allowed
+        if (configUtils.getAllowedCommands(player).contains(CoreApi.getCommandLabel(event.getMessage())))
+            return; // command is allowed
 
         event.setCancelled(true);
         Bukkit.getPluginManager().callEvent(new UnknownCommandEvent(player, event.getMessage().substring(1),

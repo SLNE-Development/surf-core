@@ -24,6 +24,7 @@ public class BukkitMain extends JavaPlugin {
 
     @Override
     public void onEnable() {
+
         bukkitInstance.onEnable();
     }
 

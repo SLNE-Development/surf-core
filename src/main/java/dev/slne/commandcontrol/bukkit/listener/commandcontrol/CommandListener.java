@@ -15,22 +15,26 @@ import org.jetbrains.annotations.NotNull;
 public class CommandListener implements Listener {
     @EventHandler(priority = EventPriority.MONITOR)
     public void onPlayerCommandSend(@NotNull PlayerCommandSendEvent event){
-        var configUtils = BukkitApi.getConfigUtils();
-        if (event.getPlayer().hasPermission(configUtils.getBypassPermission())) return;
-        var allowedCommands = configUtils.getAllowedCommands(event.getPlayer());
+        final var configUtils = BukkitApi.getConfigUtils();
+        final var player = event.getPlayer();
 
-        event.getCommands().removeIf(s -> !allowedCommands.contains(s));
+        if (player.hasPermission(configUtils.getBypassPermission())) return; // bypass perm - return
+
+        final var allowedCommands = configUtils.getAllowedCommands(player);
+
+        event.getCommands().removeIf(s -> !allowedCommands.contains(s)); // remove hidden commands
     }
 
     @EventHandler(priority = EventPriority.MONITOR)
     public void onPlayerCommandPreprocess(@NotNull PlayerCommandPreprocessEvent event) {
-        var configUtils = BukkitApi.getConfigUtils();
+        final var configUtils = BukkitApi.getConfigUtils();
+        final var player = event.getPlayer();
 
-        if (event.getPlayer().hasPermission(configUtils.getBypassPermission())) return;
-        if (configUtils.getAllowedCommands(event.getPlayer()).contains(CoreApi.getCommandLabel(event.getMessage()).toLowerCase())) return;
+        if (player.hasPermission(configUtils.getBypassPermission())) return; // bypass perm - return
+        if (configUtils.getAllowedCommands(player).contains(CoreApi.getCommandLabel(event.getMessage()))) return; // command is allowed
 
         event.setCancelled(true);
-        Bukkit.getPluginManager().callEvent(new UnknownCommandEvent(event.getPlayer(), event.getMessage().substring(1),
-                Component.text("Unknown command. Type \"/help\" for help.")));
+        Bukkit.getPluginManager().callEvent(new UnknownCommandEvent(player, event.getMessage().substring(1),
+                Component.text("Unknown command. Type \"/help\" for help."))); // Default message - SurfEssentials modifies it
     }
 }

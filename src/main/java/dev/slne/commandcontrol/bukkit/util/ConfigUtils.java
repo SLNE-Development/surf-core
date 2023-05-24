@@ -6,6 +6,7 @@ import org.bukkit.command.CommandSender;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.FileConfiguration;
 import org.bukkit.permissions.Permission;
+import org.jetbrains.annotations.NotNull;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -16,12 +17,12 @@ public class ConfigUtils {
     private FileConfiguration config;
     public ConfigUtils(){
         config = BukkitInstance.getConfig();
-        bypassPermission = Objects.requireNonNull(config.getString("bypass-permission"));
+        bypassPermission = Objects.requireNonNull(config.getString("bypass-permission"), "Bypass permission in config may not be null");
     }
 
     public void reload(){
         config = BukkitInstance.getConfig();
-        bypassPermission = Objects.requireNonNull(config.getString("bypass-permission"));
+        bypassPermission = Objects.requireNonNull(config.getString("bypass-permission"), "Bypass permission in config may not be null");
     }
 
     public String getBypassPermission(){
@@ -32,24 +33,24 @@ public class ConfigUtils {
         return config.getConfigurationSection(section);
     }
 
-    public ConfigurationSection getSection(ConfigurationSection parent, String section){
+    public ConfigurationSection getSection(@NotNull ConfigurationSection parent, String section){
         return parent.getConfigurationSection(section);
     }
 
-    public Permission getSectionsPermission(ConfigurationSection section){
+    public Permission getSectionsPermission(@NotNull ConfigurationSection section){
         String permissionString = section.getString("permission");
         permissionString = permissionString == null ? "" : permissionString;
 
         return new Permission(permissionString);
     }
 
-    public List<String> getSectionCommands(ConfigurationSection section){
+    public List<String> getSectionCommands(@NotNull ConfigurationSection section){
         return new ArrayList<>(section.getStringList("commands"));
     }
 
     public List<String> getAllowedCommands(CommandSender sender) {
-        List<String> allowedCommands = new ArrayList<>();
-        var parentSection = getSection("allowed-commands");
+        final var allowedCommands = new ArrayList<String>();
+        final var parentSection = getSection("allowed-commands");
 
         if (allowSlashCommands()){
             for (String s : Bukkit.getCommandMap().getKnownCommands().keySet()) {
@@ -58,7 +59,7 @@ public class ConfigUtils {
         }
 
         for (String key : parentSection.getKeys(false)) {
-            var section = getSection(parentSection, key);
+            final var section = getSection(parentSection, key);
 
             if (!testPermission(sender, getSectionsPermission(section))) continue;
             allowedCommands.addAll(getSectionCommands(section));
@@ -72,8 +73,8 @@ public class ConfigUtils {
     }
 
     public List<Permission> getAllPermissions(){
-        var allPermissions = new ArrayList<>(List.of(new Permission(getBypassPermission())));
-        var parentSection = getSection("allowed-commands");
+        final var allPermissions = new ArrayList<>(List.of(new Permission(getBypassPermission())));
+        final var parentSection = getSection("allowed-commands");
 
         for (String key : parentSection.getKeys(false)) {
             allPermissions.add(getSectionsPermission(getSection(parentSection, key)));

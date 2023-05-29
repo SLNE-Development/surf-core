@@ -1,13 +1,12 @@
 package dev.slne.commandcontrol.bukkit.command;
 
 
+import dev.jorel.commandapi.CommandAPI;
 import dev.jorel.commandapi.CommandAPICommand;
 import dev.slne.commandcontrol.bukkit.instance.BukkitApi;
 import dev.slne.commandcontrol.core.instance.CoreApi;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
-import net.minecraft.server.MinecraftServer;
-import org.bukkit.craftbukkit.v1_19_R3.entity.CraftPlayer;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.Contract;
 
@@ -25,7 +24,7 @@ public class BukkitCommandManager {
                             BukkitApi.reloadConfig();
                             for (Player player : sender.getServer().getOnlinePlayers()) {
                                 player.recalculatePermissions();
-                                MinecraftServer.getServer().getCommands().sendCommands(((CraftPlayer) player).getHandle());
+                                CommandAPI.updateRequirements(player);
                             }
 
                             sender.sendMessage(Component.text("Successfully reloaded", NamedTextColor.GREEN));

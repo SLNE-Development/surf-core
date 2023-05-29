@@ -8,3 +8,24 @@ bootstrapper: dev.slne.commandcontrol.bukkit.BukkitBootstrapper
 loader: dev.slne.commandcontrol.bukkit.BukkitLoader
 
 main: dev.slne.commandcontrol.bukkit.BukkitMain
+
+
+dependencies:
+  - name: ProtocolLib
+    required: false
+    bootstrap: false
+  - name: ProtocolSupport
+    required: false
+    bootstrap: false
+  - name: ViaVersion
+    required: false
+    bootstrap: false
+  - name: ViaBackwards
+    required: false
+    bootstrap: false
+  - name: ViaRewind
+    required: false
+    bootstrap: false
+  - name: Geyser-Spigot
+    required: false
+    bootstrap: false

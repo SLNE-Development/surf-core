@@ -1,10 +1,11 @@
 package dev.slne.commandcontrol.bukkit.instance;
 
 import dev.jorel.commandapi.CommandAPI;
-import dev.jorel.commandapi.CommandAPIConfig;
+import dev.jorel.commandapi.CommandAPIBukkitConfig;
 import dev.slne.commandcontrol.bukkit.BukkitMain;
 import dev.slne.commandcontrol.bukkit.command.BukkitCommandManager;
 import dev.slne.commandcontrol.bukkit.listener.BukkitListenerManager;
+import dev.slne.commandcontrol.bukkit.listener.commandcontrol.CommandSuggestionsS2CPacketListener;
 import dev.slne.commandcontrol.bukkit.util.ConfigUtils;
 import dev.slne.commandcontrol.core.instance.CoreInstance;
 import org.bukkit.Bukkit;
@@ -13,7 +14,6 @@ import org.jetbrains.annotations.Contract;
 import org.jetbrains.annotations.NotNull;
 
 public class BukkitInstance extends CoreInstance {
-
     private BukkitListenerManager listenerManager;
     private BukkitCommandManager commandManager;
     private static BukkitInstance instance;
@@ -25,7 +25,7 @@ public class BukkitInstance extends CoreInstance {
         super.onLoad();
         instance = this;
 
-        CommandAPI.onLoad(new CommandAPIConfig().verboseOutput(true));
+        CommandAPI.onLoad(new CommandAPIBukkitConfig(BukkitMain.getInstance()));
         BukkitMain.getInstance().saveDefaultConfig();
 
         configUtils = new ConfigUtils();
@@ -38,8 +38,9 @@ public class BukkitInstance extends CoreInstance {
     @Override
     public void onEnable() {
         super.onEnable();
-        CommandAPI.onEnable(BukkitMain.getInstance());
+        CommandAPI.onEnable();
 
+        new CommandSuggestionsS2CPacketListener();
         commandManager.registerCommands();
         listenerManager.registerListeners();
     }
@@ -69,14 +70,11 @@ public class BukkitInstance extends CoreInstance {
     }
 
     public static @NotNull FileConfiguration getConfig(){
-        return BukkitMain.getInstance().getConfig();
+        return BukkitMain.getFileConfig();
     }
 
     public ConfigUtils getConfigUtils(){
         return configUtils;
     }
 
-    public void setConfigUtils(@NotNull ConfigUtils configUtils){
-        this.configUtils = configUtils;
-    }
 }

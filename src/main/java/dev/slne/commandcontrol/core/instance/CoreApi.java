@@ -4,7 +4,7 @@ import org.jetbrains.annotations.Contract;
 import org.jetbrains.annotations.NotNull;
 
 public class CoreApi {
-
+    private static final String RELOAD_PERMISSION = "surf.commandhide.reload";
     private static CoreInstance instance;
 
     /**
@@ -31,11 +31,11 @@ public class CoreApi {
         if (parts[0].startsWith("/")) {
             parts[0] = parts[0].substring(1);
         }
-        return parts[0];
+        return parts[0].toLowerCase();
     }
 
     @Contract(pure = true)
     public static @NotNull String getReloadPermission(){
-        return "surf.commandhide.reload";
+        return RELOAD_PERMISSION;
     }
 }

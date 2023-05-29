@@ -1,20 +1,18 @@
 package dev.slne.commandcontrol.bukkit.listener;
 
+import dev.slne.commandcontrol.bukkit.BukkitMain;
 import dev.slne.commandcontrol.bukkit.listener.commandcontrol.CommandListener;
 import org.bukkit.Bukkit;
 import org.bukkit.event.HandlerList;
 import org.bukkit.plugin.PluginManager;
 import org.bukkit.plugin.java.JavaPlugin;
 
-import dev.slne.commandcontrol.bukkit.BukkitMain;
-
 public class BukkitListenerManager {
 
     /**
      * Registers all plugin {@link org.bukkit.event.Listener}s
      */
-    @SuppressWarnings("unused")
-    public void registerListeners() {
+    public synchronized void registerListeners() {
         PluginManager pluginManager = Bukkit.getPluginManager();
         JavaPlugin plugin = BukkitMain.getInstance();
 
@@ -24,7 +22,7 @@ public class BukkitListenerManager {
     /**
      * Unregisters all {@link org.bukkit.event.Listener}s
      */
-    public void unregisterListeners() {
+    public synchronized void unregisterListeners() {
         HandlerList.unregisterAll(BukkitMain.getInstance());
     }
 

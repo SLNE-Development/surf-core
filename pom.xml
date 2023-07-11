@@ -15,7 +15,6 @@
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
     <maven.compiler.source>17</maven.compiler.source>
     <maven.compiler.target>17</maven.compiler.target>
-    <package.name>dev.slne.commandcontrol</package.name>
   </properties>
 
   <repositories>
@@ -72,7 +71,7 @@
     <dependency>
       <groupId>com.velocitypowered</groupId>
       <artifactId>velocity-api</artifactId>
-      <version>3.2.0</version>
+      <version>3.2.0-SNAPSHOT</version>
       <scope>provided</scope>
     </dependency>
     <dependency>

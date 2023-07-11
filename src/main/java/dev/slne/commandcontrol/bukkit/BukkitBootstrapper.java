@@ -1,5 +1,6 @@
 package dev.slne.commandcontrol.bukkit;
 
+import io.papermc.paper.plugin.bootstrap.BootstrapContext;
 import org.bukkit.plugin.java.JavaPlugin;
 
 import io.papermc.paper.plugin.bootstrap.PluginBootstrap;
@@ -10,7 +11,7 @@ import org.jetbrains.annotations.NotNull;
 public class BukkitBootstrapper implements PluginBootstrap {
 
     @Override
-    public void bootstrap(@NotNull PluginProviderContext context) {
+    public void bootstrap(@NotNull BootstrapContext context) {
 
     }
 

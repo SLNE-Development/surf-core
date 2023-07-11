@@ -1,13 +1,13 @@
 package dev.slne.commandcontrol.bukkit.instance;
 
-import dev.jorel.commandapi.CommandAPI;
-import dev.jorel.commandapi.CommandAPIBukkitConfig;
+import com.github.retrooper.packetevents.PacketEvents;
 import dev.slne.commandcontrol.bukkit.BukkitMain;
 import dev.slne.commandcontrol.bukkit.command.BukkitCommandManager;
 import dev.slne.commandcontrol.bukkit.listener.BukkitListenerManager;
 import dev.slne.commandcontrol.bukkit.listener.commandcontrol.CommandSuggestionsS2CPacketListener;
 import dev.slne.commandcontrol.bukkit.util.ConfigUtils;
 import dev.slne.commandcontrol.core.instance.CoreInstance;
+import io.github.retrooper.packetevents.factory.spigot.SpigotPacketEventsBuilder;
 import org.bukkit.Bukkit;
 import org.bukkit.configuration.file.FileConfiguration;
 import org.jetbrains.annotations.Contract;
@@ -25,22 +25,30 @@ public class BukkitInstance extends CoreInstance {
         super.onLoad();
         instance = this;
 
-        CommandAPI.onLoad(new CommandAPIBukkitConfig(BukkitMain.getInstance()));
+        // PacketEvents
+        PacketEvents.setAPI(SpigotPacketEventsBuilder.build(BukkitMain.getInstance()));
+        PacketEvents.getAPI().load();
+
+        // Config
         BukkitMain.getInstance().saveDefaultConfig();
 
+        // Utils
         configUtils = new ConfigUtils();
         listenerManager = new BukkitListenerManager();
         commandManager = new BukkitCommandManager();
 
+        // Permissions
         Bukkit.getPluginManager().addPermissions(configUtils.getAllPermissions());
     }
 
     @Override
     public void onEnable() {
         super.onEnable();
-        CommandAPI.onEnable();
 
-        new CommandSuggestionsS2CPacketListener();
+        // PacketEvents
+        PacketEvents.getAPI().init();
+
+        PacketEvents.getAPI().getEventManager().registerListener(new CommandSuggestionsS2CPacketListener());
         commandManager.registerCommands();
         listenerManager.registerListeners();
     }
@@ -49,7 +57,6 @@ public class BukkitInstance extends CoreInstance {
     public void onDisable() {
         super.onDisable();
 
-        CommandAPI.onDisable();
         BukkitMain.getInstance().reloadConfig();
         listenerManager.unregisterListeners();
     }

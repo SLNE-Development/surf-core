@@ -1,10 +1,42 @@
 name: SurfCommandControl
-version: 1.0-SNAPSHOT
+version: 1.1-SNAPSHOT
 description: 'Control commands'
 api-version: "1.19"
-authors: ["twisti", "SLNE Dev Team"]
+authors: [ "twisti", "SLNE Dev Team" ]
 
 bootstrapper: dev.slne.commandcontrol.bukkit.BukkitBootstrapper
 loader: dev.slne.commandcontrol.bukkit.BukkitLoader
 
 main: dev.slne.commandcontrol.bukkit.BukkitMain
+
+
+dependencies:
+  server:
+    CommandAPI:
+      load: BEFORE
+      required: true
+      join-classpath: true
+    ProtocolLib:
+      load: BEFORE
+      required: false
+      join-classpath: true
+    ProtocolSupport:
+      load: BEFORE
+      required: false
+      join-classpath: true
+    ViaVersion:
+      load: BEFORE
+      required: false
+      join-classpath: true
+    ViaBackwards:
+      load: BEFORE
+      required: false
+      join-classpath: true
+    ViaRewind:
+      load: BEFORE
+      required: false
+      join-classpath: true
+    Geyser-Spigot:
+      load: BEFORE
+      required: false
+      join-classpath: true

@@ -1,8 +1,6 @@
 package dev.slne.commandcontrol.bukkit.instance;
 
 import com.github.retrooper.packetevents.PacketEvents;
-import dev.jorel.commandapi.CommandAPI;
-import dev.jorel.commandapi.CommandAPIBukkitConfig;
 import dev.slne.commandcontrol.bukkit.BukkitMain;
 import dev.slne.commandcontrol.bukkit.command.BukkitCommandManager;
 import dev.slne.commandcontrol.bukkit.listener.BukkitListenerManager;
@@ -31,9 +29,6 @@ public class BukkitInstance extends CoreInstance {
         PacketEvents.setAPI(SpigotPacketEventsBuilder.build(BukkitMain.getInstance()));
         PacketEvents.getAPI().load();
 
-        // CommandAPI
-        CommandAPI.onLoad(new CommandAPIBukkitConfig(BukkitMain.getInstance()));
-
         // Config
         BukkitMain.getInstance().saveDefaultConfig();
 
@@ -53,10 +48,6 @@ public class BukkitInstance extends CoreInstance {
         // PacketEvents
         PacketEvents.getAPI().init();
 
-        // CommandAPI
-        CommandAPI.onEnable();
-
-        //new CommandSuggestionsS2CPacketListener();
         PacketEvents.getAPI().getEventManager().registerListener(new CommandSuggestionsS2CPacketListener());
         commandManager.registerCommands();
         listenerManager.registerListeners();
@@ -66,7 +57,6 @@ public class BukkitInstance extends CoreInstance {
     public void onDisable() {
         super.onDisable();
 
-        CommandAPI.onDisable();
         BukkitMain.getInstance().reloadConfig();
         listenerManager.unregisterListeners();
     }

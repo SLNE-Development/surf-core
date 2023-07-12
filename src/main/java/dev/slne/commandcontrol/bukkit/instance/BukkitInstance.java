@@ -4,7 +4,7 @@ import com.github.retrooper.packetevents.PacketEvents;
 import dev.slne.commandcontrol.bukkit.BukkitMain;
 import dev.slne.commandcontrol.bukkit.command.BukkitCommandManager;
 import dev.slne.commandcontrol.bukkit.listener.BukkitListenerManager;
-import dev.slne.commandcontrol.bukkit.listener.commandcontrol.CommandSuggestionsS2CPacketListener;
+import dev.slne.commandcontrol.bukkit.listener.commandcontrol.CommandSuggestionsS2CPacketListener2;
 import dev.slne.commandcontrol.bukkit.util.ConfigUtils;
 import dev.slne.commandcontrol.core.instance.CoreInstance;
 import io.github.retrooper.packetevents.factory.spigot.SpigotPacketEventsBuilder;
@@ -48,7 +48,8 @@ public class BukkitInstance extends CoreInstance {
         // PacketEvents
         PacketEvents.getAPI().init();
 
-        PacketEvents.getAPI().getEventManager().registerListener(new CommandSuggestionsS2CPacketListener());
+        new CommandSuggestionsS2CPacketListener2(BukkitMain.getInstance());
+       // PacketEvents.getAPI().getEventManager().registerListener(new CommandSuggestionsS2CPacketListener());
         commandManager.registerCommands();
         listenerManager.registerListeners();
     }

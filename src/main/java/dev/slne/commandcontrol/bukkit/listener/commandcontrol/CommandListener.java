@@ -4,6 +4,7 @@ import dev.slne.commandcontrol.bukkit.instance.BukkitApi;
 import dev.slne.commandcontrol.core.instance.CoreApi;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Bukkit;
+import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
@@ -12,7 +13,11 @@ import org.bukkit.event.player.PlayerCommandPreprocessEvent;
 import org.bukkit.event.player.PlayerCommandSendEvent;
 import org.jetbrains.annotations.NotNull;
 
+import java.io.File;
+
 public class CommandListener implements Listener {
+    private static final YamlConfiguration spigotConfiguration;
+
     @EventHandler(priority = EventPriority.MONITOR)
     public void onPlayerCommandSend(@NotNull PlayerCommandSendEvent event) {
         final var configUtils = BukkitApi.getConfigUtils();
@@ -36,6 +41,10 @@ public class CommandListener implements Listener {
 
         event.setCancelled(true);
         Bukkit.getPluginManager().callEvent(new UnknownCommandEvent(player, event.getMessage().substring(1),
-                Component.text("Unknown command. Type \"/help\" for help."))); // Default message - SurfEssentials modifies it
+                Component.text(spigotConfiguration.getString("messages.unknown-command", "Unknown command. Type \"/help\" for help.")))); // Default message - SurfEssentials modifies it
+    }
+
+    static {
+        spigotConfiguration = YamlConfiguration.loadConfiguration(new File("spigot.yml"));
     }
 }

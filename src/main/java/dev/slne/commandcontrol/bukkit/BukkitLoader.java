@@ -17,7 +17,7 @@ public class BukkitLoader implements PluginLoader {
         mavenResolver.addRepository(new RemoteRepository.Builder("central", "default", "https://repo1.maven.org/maven2/").build());
         mavenResolver.addRepository(new RemoteRepository.Builder("codemc-snapshots", "default", "https://repo.codemc.io/repository/maven-snapshots/").build());
 
-        mavenResolver.addDependency(new Dependency(new DefaultArtifact("com.github.retrooper.packetevents:spigot:2.0.0-SNAPSHOT"), null));
+        mavenResolver.addDependency(new Dependency(new DefaultArtifact("com.github.retrooper.packetevents:spigot:2.2.0-SNAPSHOT"), null));
 
         classpathBuilder.addLibrary(mavenResolver);
     }

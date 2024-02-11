@@ -1,7 +1,7 @@
 name: SurfCommandControl
-version: 1.1-SNAPSHOT
+version: 2.0.0-SNAPSHOT
 description: 'Control commands'
-api-version: "1.19"
+api-version: "1.20"
 authors: [ "twisti", "SLNE Dev Team" ]
 
 bootstrapper: dev.slne.commandcontrol.bukkit.BukkitBootstrapper

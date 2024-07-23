@@ -8,64 +8,62 @@ import org.jetbrains.annotations.Contract;
 
 public class BukkitMain extends JavaPlugin {
 
-    private static BukkitMain instance;
-    private static BukkitInstance bukkitInstance;
-    private static FileConfiguration config;
+  private static BukkitInstance bukkitInstance;
+  private static FileConfiguration config;
 
-    @Override
-    public void onLoad() {
-        instance = this;
-        bukkitInstance = new BukkitInstance();
-        BukkitApi.setInstance(bukkitInstance);
-        config = getConfig();
+  @Override
+  public void onLoad() {
+    bukkitInstance = new BukkitInstance();
+    BukkitApi.setInstance(bukkitInstance);
+    config = getConfig();
 
-        bukkitInstance.onLoad();
-    }
+    bukkitInstance.onLoad();
+  }
 
-    @Override
-    public void onEnable() {
+  @Override
+  public void onEnable() {
 
-        bukkitInstance.onEnable();
-    }
+    bukkitInstance.onEnable();
+  }
 
-    @Override
-    public void onDisable() {
-        bukkitInstance.onDisable();
-    }
+  @Override
+  public void onDisable() {
+    bukkitInstance.onDisable();
+  }
 
-    /**
-     * Returns the instance of the plugin
-     * 
-     * @return The instance of the plugin
-     */
-    @Contract(pure = true)
-    public static BukkitMain getInstance() {
-        return instance;
-    }
+  /**
+   * Returns the instance of the plugin
+   *
+   * @return The instance of the plugin
+   */
+  @Contract(pure = true)
+  public static BukkitMain getInstance() {
+    return getPlugin(BukkitMain.class);
+  }
 
-    public static FileConfiguration getFileConfig() {
-        return config;
-    }
+  public static FileConfiguration getFileConfig() {
+    return config;
+  }
 
-    /**
-     * Returns the core instance of the plugin
-     * 
-     * @return The core instance of the plugin
-     */
-    @Contract(pure = true)
-    @SuppressWarnings("unused")
-    public static BukkitInstance getBukkitInstance() {
-        return bukkitInstance;
-    }
+  /**
+   * Returns the core instance of the plugin
+   *
+   * @return The core instance of the plugin
+   */
+  @Contract(pure = true)
+  @SuppressWarnings("unused")
+  public static BukkitInstance getBukkitInstance() {
+    return bukkitInstance;
+  }
 
-    @Override
-    public void reloadConfig() {
-        super.reloadConfig();
+  @Override
+  public void reloadConfig() {
+    super.reloadConfig();
 
-        saveDefaultConfig();
-        config = getConfig();
-        config.options().copyDefaults(true);
-        saveConfig();
-    }
+    saveDefaultConfig();
+    config = getConfig();
+    config.options().copyDefaults(true);
+    saveConfig();
+  }
 
 }

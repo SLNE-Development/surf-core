@@ -2,28 +2,36 @@ package dev.slne.commandcontrol.bukkit.listener;
 
 import dev.slne.commandcontrol.bukkit.BukkitMain;
 import dev.slne.commandcontrol.bukkit.listener.commandcontrol.CommandListener;
+import dev.slne.commandcontrol.bukkit.listener.commandcontrol.CommandSuggestionListener;
+import dev.slne.surf.surfapi.bukkit.api.nms.SurfBukkitNmsBridge;
 import org.bukkit.Bukkit;
 import org.bukkit.event.HandlerList;
-import org.bukkit.plugin.PluginManager;
-import org.bukkit.plugin.java.JavaPlugin;
+import org.bukkit.event.Listener;
 
 public class BukkitListenerManager {
 
-    /**
-     * Registers all plugin {@link org.bukkit.event.Listener}s
-     */
-    public synchronized void registerListeners() {
-        PluginManager pluginManager = Bukkit.getPluginManager();
-        JavaPlugin plugin = BukkitMain.getInstance();
+  /**
+   * Registers all plugin {@link org.bukkit.event.Listener}s
+   */
+  public void registerListeners() {
+    register(new CommandListener());
 
-        pluginManager.registerEvents(new CommandListener(), plugin);
-    }
+    final SurfBukkitNmsBridge nmsBridge = SurfBukkitNmsBridge.get();
+    nmsBridge.registerServerboundPacketListener(CommandSuggestionListener.INSTANCE);
+  }
 
-    /**
-     * Unregisters all {@link org.bukkit.event.Listener}s
-     */
-    public synchronized void unregisterListeners() {
-        HandlerList.unregisterAll(BukkitMain.getInstance());
-    }
+  /**
+   * Unregisters all {@link org.bukkit.event.Listener}s
+   */
+  public void unregisterListeners() {
+    HandlerList.unregisterAll(BukkitMain.getInstance());
+
+    final SurfBukkitNmsBridge nmsBridge = SurfBukkitNmsBridge.get();
+    nmsBridge.unregisterServerboundPacketListener(CommandSuggestionListener.INSTANCE);
+  }
+
+  private void register(Listener listener) {
+    Bukkit.getPluginManager().registerEvents(listener, BukkitMain.getInstance());
+  }
 
 }

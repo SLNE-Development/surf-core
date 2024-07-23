@@ -6,24 +6,25 @@ import dev.slne.commandcontrol.bukkit.util.ConfigUtils;
 import dev.slne.commandcontrol.core.instance.CoreApi;
 
 public class BukkitApi extends CoreApi {
-    public static ConfigUtils getConfigUtils() {
-        return BukkitInstance.getInstance().getConfigUtils();
-    }
 
-    public static void reloadConfigUtils() {
-        BukkitInstance.getInstance().getConfigUtils().reload();
-    }
+  public static ConfigUtils getConfigUtils() {
+    return BukkitInstance.getInstance().getConfigUtils();
+  }
 
-    public static void reloadConfig() {
-        BukkitMain.getInstance().reloadConfig();
-        reloadConfigUtils();
-    }
+  public static void reloadConfigUtils() {
+    BukkitInstance.getInstance().getConfigUtils().reload();
+  }
 
-    public static BukkitInstance getBukkitInstance() {
-        return BukkitInstance.getInstance();
-    }
+  public static void reloadConfig() {
+    BukkitMain.getInstance().reloadConfig();
+    reloadConfigUtils();
+  }
 
-    public static BukkitListenerManager getListenerManager() {
-        return getBukkitInstance().getListenerManager();
-    }
+  public static BukkitInstance getBukkitInstance() {
+    return BukkitInstance.getInstance();
+  }
+
+  public static BukkitListenerManager getListenerManager() {
+    return getBukkitInstance().getListenerManager();
+  }
 }

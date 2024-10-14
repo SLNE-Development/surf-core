@@ -46,6 +46,8 @@ public class CommandListener implements Listener {
     }
 
     event.setCancelled(true);
+
+    // TODO: This does not work on folia
     new UnknownCommandEvent(
         player,
         command.substring(1),

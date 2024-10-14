@@ -72,6 +72,7 @@ paper {
     loader = "dev.slne.commandcontrol.bukkit.BukkitLoader"
     bootstrapper = "dev.slne.commandcontrol.bukkit.BukkitBootstrapper"
     apiVersion = "1.21"
+    foliaSupported = true
 
     authors = listOf("twisti", "SLNE Dev Team")
 

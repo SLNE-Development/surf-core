@@ -16,7 +16,7 @@ public class BukkitListenerManager {
   public void registerListeners() {
     register(new CommandListener());
 
-    final SurfBukkitNmsBridge nmsBridge = SurfBukkitNmsBridge.get();
+    final SurfBukkitNmsBridge nmsBridge = SurfBukkitNmsBridge.Companion.getInstance();
     nmsBridge.registerServerboundPacketListener(CommandSuggestionListener.INSTANCE);
   }
 
@@ -26,7 +26,7 @@ public class BukkitListenerManager {
   public void unregisterListeners() {
     HandlerList.unregisterAll(BukkitMain.getInstance());
 
-    final SurfBukkitNmsBridge nmsBridge = SurfBukkitNmsBridge.get();
+    final SurfBukkitNmsBridge nmsBridge = SurfBukkitNmsBridge.Companion.getInstance();
     nmsBridge.unregisterServerboundPacketListener(CommandSuggestionListener.INSTANCE);
   }
 

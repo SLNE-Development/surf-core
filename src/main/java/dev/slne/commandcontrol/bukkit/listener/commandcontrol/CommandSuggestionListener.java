@@ -5,6 +5,7 @@ import dev.slne.surf.surfapi.bukkit.api.nms.listener.NmsServerboundPacketListene
 import dev.slne.surf.surfapi.bukkit.api.nms.listener.packets.serverbound.CommandSuggestionPacket;
 import dev.slne.surf.surfapi.bukkit.api.packet.listener.listener.PacketListenerResult;
 import org.bukkit.entity.Player;
+import org.jetbrains.annotations.NotNull;
 
 public class CommandSuggestionListener implements
     NmsServerboundPacketListener<CommandSuggestionPacket> {
@@ -14,12 +15,13 @@ public class CommandSuggestionListener implements
   private CommandSuggestionListener() {
   }
 
+  @NotNull
   @Override
-  public PacketListenerResult handleServerboundPacket(CommandSuggestionPacket packet,
+  public PacketListenerResult handleServerboundPacket(@NotNull CommandSuggestionPacket packet,
       Player player) {
 
     if (!player.hasPermission(BukkitApi.getConfigUtils().getBypassPermission())) {
-      final String command = packet.command();
+      final String command = packet.getCommand();
 
       if (command.startsWith("/") && !command.contains(
           " ")) { // check if a suggestion is for root commands
@@ -31,5 +33,11 @@ public class CommandSuggestionListener implements
     }
 
     return PacketListenerResult.CONTINUE;
+  }
+
+  @NotNull
+  @Override
+  public Class<? super CommandSuggestionPacket> getPacketClass() {
+    return CommandSuggestionPacket.class;
   }
 }

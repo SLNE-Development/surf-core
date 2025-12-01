@@ -1,5 +1,5 @@
 plugins {
-    id("dev.slne.surf.surfapi.gradle.paper-plugin") version "1.21.4+"
+    id("dev.slne.surf.surfapi.gradle.paper-plugin")
 }
 
 configurations.all {
@@ -13,9 +13,8 @@ surfPaperPluginApi { // name changes depending on the plugin type
     authors.add("twisti, SLNE Dev Team")
 }
 
-
 group = "dev.slne.surf.commandcontrol"
-version = "1.21.4-3.0.0-SNAPSHOT"
+version = "1.21.10-3.1.0-SNAPSHOT"
 description = "surf-commandcontrol"
 
 tasks {

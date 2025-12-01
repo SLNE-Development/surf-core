@@ -5,12 +5,11 @@ import dev.slne.commandcontrol.bukkit.util.ConfigUtils;
 import dev.slne.commandcontrol.core.instance.CoreApi;
 import java.util.List;
 import net.kyori.adventure.text.Component;
-import org.bukkit.Bukkit;
+import net.kyori.adventure.text.format.TextColor;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
-import org.bukkit.event.command.UnknownCommandEvent;
 import org.bukkit.event.player.PlayerCommandPreprocessEvent;
 import org.bukkit.event.player.PlayerCommandSendEvent;
 import org.jetbrains.annotations.NotNull;
@@ -46,17 +45,10 @@ public class CommandListener implements Listener {
     }
 
     event.setCancelled(true);
-
-    // TODO: This does not work on folia
-    new UnknownCommandEvent(
-        player,
-        command.substring(1),
-        Component.text(getUnknownCommandMessage())
-    ).callEvent();
+    player.sendMessage(getUnknownCommandComponent());
   }
 
-  private String getUnknownCommandMessage() {
-    return Bukkit.spigot().getSpigotConfig()
-        .getString("messages.unknown-command", "Unknown command. Type \"/help\" for help.");
+  private Component getUnknownCommandComponent() {
+    return Component.translatable("commands.help.failed").color(TextColor.fromHexString("#FF5555"));
   }
 }

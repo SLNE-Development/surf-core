@@ -1,8 +1,0 @@
-{
-	"id": "surf-commandcontrol",
-	"name": "Surf CommandControl",
-	"version": "1.1-SNAPSHOT",
-	"description": "Controls the commands",
-	"main": "dev.slne.commandcontrol.velocity.VelocityMain",
-	"authors": ["SLNE Dev Team", "twisti"]
-}

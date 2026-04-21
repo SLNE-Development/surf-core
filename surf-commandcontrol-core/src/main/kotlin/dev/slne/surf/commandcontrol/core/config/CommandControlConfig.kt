@@ -1,7 +1,7 @@
 package dev.slne.surf.commandcontrol.core.config
 
+import dev.slne.surf.api.core.config.SpongeYmlConfigClass
 import dev.slne.surf.commandcontrol.core.CommandControlInstance
-import dev.slne.surf.surfapi.core.api.config.SpongeYmlConfigClass
 import org.spongepowered.configurate.objectmapping.ConfigSerializable
 
 @ConfigSerializable
@@ -16,13 +16,14 @@ data class CommandControlConfig(
         val commands: List<String>
     )
 
-    companion object: SpongeYmlConfigClass<CommandControlConfig>(
+    companion object : SpongeYmlConfigClass<CommandControlConfig>(
         CommandControlConfig::class.java,
-        CommandControlInstance.pluginDataPath,
+        CommandControlInstance.get().dataPath,
         "config.yml"
     ) {
-        val allPermissions get() = getConfig().allowedCommands.map {
-            it.value.permission
-        }
+        val allPermissions
+            get() = getConfig().allowedCommands.map {
+                it.value.permission
+            }
     }
 }

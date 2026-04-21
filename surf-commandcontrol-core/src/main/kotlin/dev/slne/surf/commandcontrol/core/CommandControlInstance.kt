@@ -1,18 +1,28 @@
 package dev.slne.surf.commandcontrol.core
 
-import dev.slne.surf.surfapi.core.api.util.requiredService
+import dev.slne.surf.api.core.util.requiredService
+import dev.slne.surf.commandcontrol.core.config.CommandControlConfig
+import org.jetbrains.annotations.MustBeInvokedByOverriders
 import java.nio.file.Path
 
-private val instance = requiredService<CommandControlInstance>()
+abstract class CommandControlInstance {
+    abstract val dataPath: Path
 
-interface CommandControlInstance {
-    val pluginDataPath: Path
+    @MustBeInvokedByOverriders
+    open suspend fun onLoad() {
+        CommandControlConfig.init()
+    }
 
-    suspend fun onLoad()
-    suspend fun onEnable()
-    suspend fun onDisable()
+    @MustBeInvokedByOverriders
+    open suspend fun onEnable() {
+    }
 
-    companion object  : CommandControlInstance by instance {
-        val INSTANCE get() = instance
+    @MustBeInvokedByOverriders
+    open suspend fun onDisable() {
+    }
+
+    companion object {
+        val instance = requiredService<CommandControlInstance>()
+        fun get() = instance
     }
 }

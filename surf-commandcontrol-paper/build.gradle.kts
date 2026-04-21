@@ -1,14 +1,12 @@
 plugins {
-    id("dev.slne.surf.surfapi.gradle.paper-plugin")
+    id("dev.slne.surf.api.gradle.paper-plugin")
 }
 
 dependencies {
-    api(project(":surf-commandcontrol-core"))
+    api(projects.surfCommandcontrolCore)
 }
 
 surfPaperPluginApi {
     mainClass("dev.slne.surf.commandcontrol.paper.CommandControlPaper")
     authors.add("twisti, SLNE Dev Team")
-    generateLibraryLoader(false)
-    foliaSupported(true)
 }

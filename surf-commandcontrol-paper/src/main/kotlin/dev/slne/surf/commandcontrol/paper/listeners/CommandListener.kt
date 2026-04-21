@@ -11,19 +11,19 @@ import org.bukkit.event.Listener
 import org.bukkit.event.player.PlayerCommandPreprocessEvent
 import org.bukkit.event.player.PlayerCommandSendEvent
 
-object CommandListener: Listener {
+object CommandListener : Listener {
+
     @EventHandler(priority = EventPriority.MONITOR)
     fun onCommand(event: PlayerCommandSendEvent) {
         val player = event.player
         val config = CommandControlConfig.getConfig()
 
-        if(player.hasPermission(config.bypassPermission)) {
+        if (player.hasPermission(config.bypassPermission)) {
             return
         }
 
         val allowedCommands = player.allowedCommands
-
-        event.commands.removeIf { command -> command in allowedCommands }
+        event.commands.retainAll(allowedCommands)
     }
 
     @EventHandler
@@ -31,18 +31,20 @@ object CommandListener: Listener {
         val player = event.player
         val config = CommandControlConfig.getConfig()
 
-        if(player.hasPermission(config.bypassPermission)) {
+        if (player.hasPermission(config.bypassPermission)) {
             return
         }
 
         val command = event.message.commandLabel
         val allowedCommands = player.allowedCommands
 
-        if(command in allowedCommands) {
+        if (command in allowedCommands) {
             return
         }
 
         event.isCancelled = true
-        player.sendMessage(Component.translatable("commands.help.failed").color(TextColor.fromHexString("#FF5555")))
+        player.sendMessage(
+            Component.translatable("commands.help.failed").color(TextColor.fromHexString("#FF5555"))
+        )
     }
 }

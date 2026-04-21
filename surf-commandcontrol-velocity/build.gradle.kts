@@ -1,7 +1,7 @@
 plugins {
-    id("dev.slne.surf.surfapi.gradle.velocity")
+    id("dev.slne.surf.api.gradle.velocity")
 }
 
 dependencies {
-    api(project(":surf-commandcontrol-core"))
+    api(projects.surfCommandcontrolCore)
 }

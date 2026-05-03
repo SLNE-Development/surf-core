@@ -25,7 +25,7 @@ class VelocityMain @Inject constructor(
         shopCommand()
 
         PremiumPurchaseListener(
-            LuckPermsAccess.api.eventBus,
+            LuckPermsAccess.luckperms.eventBus,
         )
     }
 

@@ -10,11 +10,14 @@ import net.luckperms.api.event.node.NodeAddEvent
 import net.luckperms.api.model.user.User
 import net.luckperms.api.node.Node
 import net.luckperms.api.node.NodeType
-import kotlin.time.Duration.Companion.milliseconds
+import kotlin.math.absoluteValue
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.days
 
 private const val TEBEX_SERVER_CONTEXT = "tebex"
 private const val PREMIUM_GROUP = "premium"
-private const val PREMIUM_PACKAGE_DURATION_DAYS = 30L
+private val PACKAGE_DURATIONS = listOf(30.days, 60.days, 180.days)
+private val PACKAGE_DETECTION_TOLERANCE = 5.days
 
 class PremiumPurchaseListener(
     eventBus: EventBus,
@@ -32,13 +35,13 @@ class PremiumPurchaseListener(
         if (!inheritanceNode.wasAddedByTebex()) return
         if (!inheritanceNode.hasExpiry()) return
 
-        val addedTime = PREMIUM_PACKAGE_DURATION_DAYS * 24 * 60 * 60 * 1000
+        val addedTime = inheritanceNode.detectPackageDuration() ?: return
 
         player.sendText {
             success("Vielen Dank für deinen Einkauf! ")
             append(
                 CommonComponents.formatTime(
-                    time = addedTime.milliseconds,
+                    time = addedTime,
                     showSeconds = false,
                     shortForms = false,
                     separator = Component.text(" ", SPACER),
@@ -46,6 +49,16 @@ class PremiumPurchaseListener(
             )
             success(" wurden deiner Premium-Zeit hinzugefügt. Viel Spaß!")
         }
+    }
+}
+
+private fun Node.detectPackageDuration(): Duration? {
+    val expiryDuration = expiryDuration.days
+
+    return PACKAGE_DURATIONS.minByOrNull { packageDuration ->
+        (packageDuration - expiryDuration).absoluteValue
+    }?.takeIf { packageDuration ->
+        (packageDuration - expiryDuration).absoluteValue <= PACKAGE_DETECTION_TOLERANCE
     }
 }
 

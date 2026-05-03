@@ -7,7 +7,9 @@ velocityPluginFile {
     authors = listOf("SLNE Development Team")
 
     pluginDependencies {
-        register("LuckPerms")
+        register("luckperms") {
+            optional = false
+        }
     }
 }
 

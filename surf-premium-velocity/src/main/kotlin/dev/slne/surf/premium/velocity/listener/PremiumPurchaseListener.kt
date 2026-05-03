@@ -10,10 +10,11 @@ import net.luckperms.api.event.node.NodeAddEvent
 import net.luckperms.api.model.user.User
 import net.luckperms.api.node.Node
 import net.luckperms.api.node.NodeType
-import kotlin.time.Duration.Companion.seconds
+import kotlin.time.Duration.Companion.milliseconds
 
 private const val TEBEX_SERVER_CONTEXT = "tebex"
 private const val PREMIUM_GROUP = "premium"
+private const val PREMIUM_PACKAGE_DURATION_DAYS = 30L
 
 class PremiumPurchaseListener(
     eventBus: EventBus,
@@ -24,20 +25,20 @@ class PremiumPurchaseListener(
 
     private fun onNodeAdd(event: NodeAddEvent) {
         val user = event.target as? User ?: return
+        val player = plugin.proxy.getPlayer(user.uniqueId).orElse(null) ?: return
         val inheritanceNode = event.node.takeIf { it.type == NodeType.INHERITANCE } ?: return
 
         if (!inheritanceNode.groupName.equals(PREMIUM_GROUP, ignoreCase = true)) return
         if (!inheritanceNode.wasAddedByTebex()) return
         if (!inheritanceNode.hasExpiry()) return
 
-        val addedTime = inheritanceNode.expiryDuration.seconds
-        val player = plugin.proxy.getPlayer(user.uniqueId).orElse(null) ?: return
+        val addedTime = PREMIUM_PACKAGE_DURATION_DAYS * 24 * 60 * 60 * 1000
 
         player.sendText {
             success("Vielen Dank für deinen Einkauf! ")
             append(
                 CommonComponents.formatTime(
-                    time = addedTime,
+                    time = addedTime.milliseconds,
                     showSeconds = false,
                     shortForms = false,
                     separator = Component.text(" ", SPACER),

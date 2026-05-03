@@ -10,6 +10,7 @@ import net.luckperms.api.node.NodeType
 
 private const val TEBEX_SERVER_CONTEXT = "tebex"
 private const val PREMIUM_GROUP = "premium"
+private const val PRIORITY_GROUP = "priority"
 
 class PremiumPurchaseListener(
     eventBus: EventBus,
@@ -23,16 +24,23 @@ class PremiumPurchaseListener(
         val player = plugin.proxy.getPlayer(user.uniqueId).orElse(null) ?: return
         val inheritanceNode = event.node.takeIf { it.type == NodeType.INHERITANCE } ?: return
 
-        if (!inheritanceNode.groupName.equals(PREMIUM_GROUP, ignoreCase = true)) return
         if (!inheritanceNode.wasAddedByTebex()) return
         if (!inheritanceNode.hasExpiry()) return
 
+        val purchasedBenefit = inheritanceNode.purchasedBenefitName() ?: return
+
         player.sendText {
             success("Vielen Dank für deinen Einkauf! ")
-            variableValue("Premium-Zeit")
+            variableValue(purchasedBenefit)
             success(" wurde deinem Account gutgeschrieben. Viel Spaß!")
         }
     }
+}
+
+private fun Node.purchasedBenefitName() = when {
+    groupName.equals(PREMIUM_GROUP, ignoreCase = true) -> "Premium-Zeit"
+    groupName.equals(PRIORITY_GROUP, ignoreCase = true) -> "Priority Queue-Zeit"
+    else -> null
 }
 
 private fun Node.wasAddedByTebex() = contexts.any { context ->

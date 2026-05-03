@@ -1,7 +1,7 @@
 package dev.slne.surf.premium.velocity.command
 
+import dev.jorel.commandapi.CommandTree
 import dev.jorel.commandapi.kotlindsl.commandTree
-import dev.jorel.commandapi.kotlindsl.withAliases
 import dev.slne.surf.api.core.luckperms.LuckPermsAccess
 import dev.slne.surf.api.core.messages.Colors.Companion.SPACER
 import dev.slne.surf.api.core.messages.CommonComponents
@@ -16,24 +16,25 @@ import net.luckperms.api.node.NodeType
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
 
-private const val SHOP_URL = "https://castcrafter.de/shop"
+private const val SHOP_URL = "https://server.castcrafter.de/shop"
 private const val PRIORITY_GROUP = "priority"
 private const val PREMIUM_GROUP = "premium"
 
-fun shopCommand() = commandTree("shop") {
-    withAliases("premium")
+fun shopCommand() {
+    commandTree("shop", CommandTree::configureShopCommand)
+    commandTree("premium", CommandTree::configureShopCommand)
+}
 
+private fun CommandTree.configureShopCommand() {
     playerExecutorSuspend { player, _ ->
         val user = LuckPermsAccess.loadUser(player.uniqueId)
         val priority = user.findPremiumBenefit(PRIORITY_GROUP)
         val premium = user.findPremiumBenefit(PREMIUM_GROUP)
 
         player.sendText {
-            darkSpacer("━━━━━━━━━━━━━━━━━━━━", TextDecoration.STRIKETHROUGH)
+            darkSpacer("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━", TextDecoration.STRIKETHROUGH)
             appendNewline()
-            info("Aktive Vorteile")
-            appendNewline()
-            appendNewline()
+            primary(" Aktive Vorteile", TextDecoration.BOLD)
             appendNewline()
             appendNewline()
             appendBenefit("Priority Queue", priority)
@@ -41,23 +42,20 @@ fun shopCommand() = commandTree("shop") {
             appendTimeRemaining(priority)
             appendNewline()
             appendNewline()
-            appendNewline()
-            appendNewline()
             appendBenefit("Premium", premium)
             appendNewline()
             appendTimeRemaining(premium)
             appendNewline()
             appendNewline()
-            appendNewline()
-            appendNewline()
-            info("Verlängere deine Vorteile unter: ")
+            info(" Verlängere deine Vorteile unter: ")
             appendNewline()
             append {
+                appendSpace()
                 variableValue(SHOP_URL)
                 clickOpensUrl(SHOP_URL)
             }
             appendNewline()
-            darkSpacer("━━━━━━━━━━━━━━━━━━━━", TextDecoration.STRIKETHROUGH)
+            darkSpacer("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━", TextDecoration.STRIKETHROUGH)
         }
     }
 }
@@ -105,8 +103,8 @@ private fun SurfComponentBuilder.appendBenefit(
     name: String,
     benefit: PremiumBenefit,
 ) {
-    spacer("» ")
-    info(name)
+    spacer("   ")
+    variableKey(name)
     spacer(": ")
 
     if (benefit.active) {
@@ -119,12 +117,12 @@ private fun SurfComponentBuilder.appendBenefit(
 private fun SurfComponentBuilder.appendTimeRemaining(
     benefit: PremiumBenefit,
 ) {
-    spacer("» ")
-    info("Zeit verbleibend")
+    spacer("   ")
+    spacer("Zeit verbleibend")
     spacer(": ")
 
     when {
-        !benefit.active -> error("-")
+        !benefit.active -> variableValue("N/A")
         benefit.permanent -> variableValue("Permanent")
         benefit.remaining != null -> append(
             CommonComponents.formatTime(

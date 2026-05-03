@@ -13,9 +13,8 @@ import net.kyori.adventure.text.Component
 import net.kyori.adventure.text.format.TextDecoration
 import net.luckperms.api.model.user.User
 import net.luckperms.api.node.NodeType
-import java.time.Duration
-import java.time.Instant
-import kotlin.time.toKotlinDuration
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.milliseconds
 
 private const val SHOP_URL = "https://castcrafter.de/shop"
 private const val PRIORITY_GROUP = "priority"
@@ -90,15 +89,15 @@ private fun User.findPremiumBenefit(groupName: String): PremiumBenefit {
         .maxOrNull()
         ?: return PremiumBenefit.INACTIVE
 
-    val now = Instant.now()
-    if (!expiry.isAfter(now)) {
+    val remainingMillis = expiry.toEpochMilli() - System.currentTimeMillis()
+    if (remainingMillis <= 0L) {
         return PremiumBenefit.INACTIVE
     }
 
     return PremiumBenefit(
         active = true,
         permanent = false,
-        remaining = Duration.between(now, expiry),
+        remaining = remainingMillis.milliseconds,
     )
 }
 
@@ -129,7 +128,7 @@ private fun SurfComponentBuilder.appendTimeRemaining(
         benefit.permanent -> variableValue("Permanent")
         benefit.remaining != null -> append(
             CommonComponents.formatTime(
-                time = benefit.remaining.toKotlinDuration(),
+                time = benefit.remaining,
                 showSeconds = false,
                 shortForms = true,
                 separator = Component.text(" ", SPACER),

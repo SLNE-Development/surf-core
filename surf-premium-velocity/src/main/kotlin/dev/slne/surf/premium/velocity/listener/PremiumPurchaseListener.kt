@@ -9,7 +9,7 @@ import net.luckperms.api.event.EventBus
 import net.luckperms.api.event.log.LogNotifyEvent
 import java.util.concurrent.ConcurrentHashMap
 
-private const val TEBEX_SOURCE_NAME = "tebex"
+private const val TEBEX_SERVER_NAME = "tebex"
 private const val PREMIUM_GROUP = "premium"
 private const val PRIORITY_GROUP = "priority"
 
@@ -38,7 +38,7 @@ class PremiumPurchaseListener(
         if (event.origin != LogNotifyEvent.Origin.REMOTE) return
 
         val entry = event.entry
-        if (!entry.source.name.equals(TEBEX_SOURCE_NAME, ignoreCase = true)) return
+        if (!entry.source.name.wasSentFromTebex()) return
 
         val purchasedBenefit = entry.purchasedBenefitName() ?: return
         val targetUniqueId = entry.target.uniqueId.orElse(null) ?: return
@@ -67,6 +67,13 @@ class PremiumPurchaseListener(
 
         return handledActions.putIfAbsent(key, now) == null
     }
+}
+
+private fun String.wasSentFromTebex(): Boolean {
+    val normalized = trim()
+
+    return normalized.equals(TEBEX_SERVER_NAME, ignoreCase = true) ||
+        normalized.substringAfterLast('@').equals(TEBEX_SERVER_NAME, ignoreCase = true)
 }
 
 private fun Action.purchasedBenefitName(): String? {

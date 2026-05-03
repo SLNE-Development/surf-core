@@ -3,15 +3,19 @@ package dev.slne.surf.premium.velocity.command
 import dev.jorel.commandapi.kotlindsl.commandTree
 import dev.jorel.commandapi.kotlindsl.withAliases
 import dev.slne.surf.api.core.luckperms.LuckPermsAccess
+import dev.slne.surf.api.core.messages.Colors.Companion.SPACER
+import dev.slne.surf.api.core.messages.CommonComponents
 import dev.slne.surf.api.core.messages.adventure.clickOpensUrl
 import dev.slne.surf.api.core.messages.adventure.sendText
 import dev.slne.surf.api.core.messages.builder.SurfComponentBuilder
 import dev.slne.surf.api.velocity.command.executors.playerExecutorSuspend
+import net.kyori.adventure.text.Component
 import net.kyori.adventure.text.format.TextDecoration
 import net.luckperms.api.model.user.User
 import net.luckperms.api.node.NodeType
 import java.time.Duration
 import java.time.Instant
+import kotlin.time.toKotlinDuration
 
 private const val SHOP_URL = "https://castcrafter.de/shop"
 private const val PRIORITY_GROUP = "priority"
@@ -123,18 +127,14 @@ private fun SurfComponentBuilder.appendTimeRemaining(
     when {
         !benefit.active -> error("-")
         benefit.permanent -> variableValue("Permanent")
-        else -> variableValue(benefit.remaining?.formatRemainingTime() ?: "-")
-    }
-}
-
-private fun Duration.formatRemainingTime(): String {
-    val days = toDays()
-    val hours = minusDays(days).toHours()
-    val minutes = minusDays(days).minusHours(hours).toMinutes()
-
-    return buildString {
-        if (days > 0) append("${days}d ")
-        if (hours > 0 || days > 0) append("${hours}h ")
-        append("${minutes}m")
+        benefit.remaining != null -> append(
+            CommonComponents.formatTime(
+                time = benefit.remaining.toKotlinDuration(),
+                showSeconds = false,
+                shortForms = true,
+                separator = Component.text(" ", SPACER),
+            )
+        )
+        else -> variableValue("-")
     }
 }

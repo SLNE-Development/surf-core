@@ -4,13 +4,8 @@ import dev.jorel.commandapi.kotlindsl.commandTree
 import dev.jorel.commandapi.kotlindsl.withAliases
 import dev.slne.surf.api.core.luckperms.LuckPermsAccess
 import dev.slne.surf.api.core.messages.adventure.clickOpensUrl
-import dev.slne.surf.api.core.messages.adventure.darkSpacer
-import dev.slne.surf.api.core.messages.adventure.error
-import dev.slne.surf.api.core.messages.adventure.info
 import dev.slne.surf.api.core.messages.adventure.sendText
-import dev.slne.surf.api.core.messages.adventure.spacer
-import dev.slne.surf.api.core.messages.adventure.success
-import dev.slne.surf.api.core.messages.adventure.variableValue
+import dev.slne.surf.api.core.messages.builder.SurfComponentBuilder
 import dev.slne.surf.api.velocity.command.executors.playerExecutorSuspend
 import net.kyori.adventure.text.format.TextDecoration
 import net.luckperms.api.model.user.User
@@ -103,7 +98,7 @@ private fun User.findPremiumBenefit(groupName: String): PremiumBenefit {
     )
 }
 
-private fun dev.slne.surf.api.core.messages.adventure.SurfComponentBuilder.appendBenefit(
+private fun SurfComponentBuilder.appendBenefit(
     name: String,
     benefit: PremiumBenefit,
 ) {
@@ -118,7 +113,7 @@ private fun dev.slne.surf.api.core.messages.adventure.SurfComponentBuilder.appen
     }
 }
 
-private fun dev.slne.surf.api.core.messages.adventure.SurfComponentBuilder.appendTimeRemaining(
+private fun SurfComponentBuilder.appendTimeRemaining(
     benefit: PremiumBenefit,
 ) {
     spacer("» ")

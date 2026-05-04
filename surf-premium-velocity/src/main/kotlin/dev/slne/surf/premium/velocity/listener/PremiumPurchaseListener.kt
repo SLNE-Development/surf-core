@@ -1,9 +1,11 @@
 package dev.slne.surf.premium.velocity.listener
 
+import dev.slne.surf.api.core.messages.adventure.appendNewline
 import dev.slne.surf.api.core.messages.adventure.sendText
 import dev.slne.surf.premium.velocity.plugin
 import net.kyori.adventure.key.Key
 import net.kyori.adventure.sound.Sound
+import net.kyori.adventure.text.format.TextDecoration
 import net.luckperms.api.actionlog.Action
 import net.luckperms.api.event.EventBus
 import net.luckperms.api.event.log.LogNotifyEvent
@@ -20,7 +22,7 @@ private val ADD_TEMP_PARENT_REGEX = Regex(
 
 private val PURCHASE_SOUND = Sound.sound(
     Key.key("minecraft:entity.player.levelup"),
-    Sound.Source.PLAYER,
+    Sound.Source.MASTER,
     1.0f,
     1.2f,
 )
@@ -45,13 +47,19 @@ class PremiumPurchaseListener(
         val player = plugin.proxy.getPlayer(targetUniqueId).orElse(null) ?: return
         if (!entry.markHandled()) return
 
+
         player.sendText {
+            appendNewline()
             appendSuccessPrefix()
-            success("Vielen Dank für deinen Einkauf! ")
+            success("Vielen Dank für deine Unterstützung!", TextDecoration.BOLD)
+            appendNewline()
+            appendInfoPrefix()
+            info("Die ")
             variableValue(purchasedBenefit)
-            success(" wurde deinem Account gutgeschrieben. Viel Spaß!")
+            info(" wurde deinem Account gutgeschrieben")
+            appendNewline()
         }
-        player.playSound(PURCHASE_SOUND)
+        player.playSound(PURCHASE_SOUND, Sound.Emitter.self())
     }
 
     private fun Action.markHandled(): Boolean {
@@ -80,8 +88,8 @@ private fun Action.purchasedBenefitName(): String? {
     val groupName = ADD_TEMP_PARENT_REGEX.find(description)?.groupValues?.getOrNull(1) ?: return null
 
     return when {
-        groupName.equals(PREMIUM_GROUP, ignoreCase = true) -> "Die Premium-Zeit"
-        groupName.equals(PRIORITY_GROUP, ignoreCase = true) -> "Die Priority-Zeit"
+        groupName.equals(PREMIUM_GROUP, ignoreCase = true) -> "Premium-Zeit"
+        groupName.equals(PRIORITY_GROUP, ignoreCase = true) -> "Priority-Zeit"
         else -> null
     }
 }

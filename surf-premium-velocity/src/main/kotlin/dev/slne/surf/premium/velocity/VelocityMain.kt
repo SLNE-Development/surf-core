@@ -6,7 +6,7 @@ import com.velocitypowered.api.event.Subscribe
 import com.velocitypowered.api.event.proxy.ProxyInitializeEvent
 import com.velocitypowered.api.proxy.ProxyServer
 import dev.slne.surf.api.core.luckperms.LuckPermsAccess
-import dev.slne.surf.premium.velocity.command.shopCommand
+import dev.slne.surf.premium.velocity.command.premiumCommand
 import dev.slne.surf.premium.velocity.listener.PremiumPurchaseListener
 import org.slf4j.Logger
 
@@ -22,7 +22,7 @@ class VelocityMain @Inject constructor(
 
     @Subscribe
     fun onProxyInitialize(event: ProxyInitializeEvent) {
-        shopCommand()
+        premiumCommand()
 
         PremiumPurchaseListener(
             LuckPermsAccess.luckperms.eventBus,

@@ -20,8 +20,7 @@ private const val SHOP_URL = "https://server.castcrafter.de/shop"
 private const val PRIORITY_GROUP = "priority"
 private const val PREMIUM_GROUP = "premium"
 
-fun shopCommand() {
-    commandTree("shop", CommandTree::configureShopCommand)
+fun premiumCommand() {
     commandTree("premium", CommandTree::configureShopCommand)
 }
 

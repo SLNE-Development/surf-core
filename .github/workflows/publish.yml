@@ -18,9 +18,6 @@ jobs:
   publish:
     runs-on: ubuntu-latest
     steps:
-      - name: Collect Workflow Telemetry
-        uses: catchpoint/workflow-telemetry-action@v2
-
       - name: Checkout Repository
         uses: actions/checkout@v6
         with:

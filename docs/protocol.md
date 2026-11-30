@@ -280,7 +280,7 @@ without being cached. The microservice reads `friend:requests` directly from its
 |-------|--------------------------------------------------------------|---------------------------------------------------------------------------------------------|
 | event | `PlayerSettingChangedRedisEvent(playerUuid, settingName, value)` | published after every `savePlayerSetting`; every server and proxy that has the player's settings cached updates its cache |
 
-The listener (`SettingsRedisListener`) is subscribed by `SurfPlayerClient.load` on every platform.
+The listener (`SettingsRedisListener`) is subscribed by `SurfCoreClient.load` on every platform.
 
 ## tab
 
@@ -298,7 +298,7 @@ No RPC.
 |----------|-----------------------------------------|---------------------------------------------------------------------------------------------|
 | sync map | `surf-core:vanish:vanished-players`   | vanished player UUID → vanish priority (`Int`); kept across server switches on purpose      |
 
-The map is created on every platform by `SurfPlayerClient.load` (`VanishedPlayers` in
+The map is created on every platform by `SurfCoreClient.load` (`VanishedPlayers` in
 core-client) and only changed by the Paper vanish feature: it stores a player when they vanish
 and removes them when they reappear. The value is the player's highest
 `surf.core.vanish.priority.<n>` (0 without any), refreshed when a vanished player joins a Paper

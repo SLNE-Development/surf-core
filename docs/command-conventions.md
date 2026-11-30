@@ -46,12 +46,13 @@ Every command of surf-player follows these rules, on Paper, Minestom and Velocit
   `/pt` (= `/playtime`). `/friend` has no short forms.
 - Arguments look the same everywhere: a player argument suggests players online in the network
   (names, case-insensitive), a clan argument suggests clan tags, pages are `[seite]`.
-- Vanished players stay hidden: every player argument goes through `PlayerVisibility`
-  (core-client) and the platform's `player-arguments.kt` (`visiblePlayerArgument`,
-  `visibleOfflinePlayerArgument`, `visibleLocalPlayerArgument`). A vanished player is only
-  suggested to themself, to senders with `surf.core.vanish.bypass` and to the console; for
-  everybody else, typing their name behaves exactly as for an offline or unknown player. Never use
-  surf-core's `surfPlayerArgument`/`surfOfflinePlayerArgument` or entity selectors directly.
+- Vanished players stay hidden: every player argument is one of the vanish-aware arguments of
+  `surf-core-api-<platform>` (`playerArgument`, `offlinePlayerArgument`) or the platform's local
+  `visibleLocalPlayerArgument`, all deciding through `SurfCoreApi.canSee` (`PlayerVisibility` in
+  core-client). A vanished player is only suggested to themself, to senders with
+  `surf.core.vanish.bypass` (or a high enough vanish priority) and to the console; for everybody
+  else, typing their name behaves exactly as for an offline or unknown player. Never use entity
+  selectors or name lookups that bypass these arguments.
 - Destructive actions (`/clan delete`, `/clan leave`, `/friend remove`) ask for confirmation with a
   clickable button.
 

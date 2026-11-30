@@ -1,6 +1,7 @@
 package dev.slne.surf.core.core.common.change
 
 import dev.slne.surf.api.core.util.logger
+import dev.slne.surf.core.core.common.error.SurfErrorReporter
 import dev.slne.surf.redis.RedisApi
 import dev.slne.surf.redis.libs.redisson.api.RTopic
 import dev.slne.surf.redis.libs.redisson.client.codec.StringCodec
@@ -44,7 +45,7 @@ object Changes {
     private val log = logger()
 
     private val handlers = ConcurrentHashMap<String, CopyOnWriteArrayList<ChangeHandler>>()
-    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default + CoroutineName("surf-core-changes"))
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default + CoroutineName("surf-core-changes") + SurfErrorReporter.coroutineHandler("changes"))
 
     @Volatile
     private var topic: RTopic? = null

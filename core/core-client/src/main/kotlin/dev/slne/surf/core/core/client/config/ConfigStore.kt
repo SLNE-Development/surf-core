@@ -11,6 +11,7 @@ import dev.slne.surf.core.core.common.config.ConfigScope
 import dev.slne.surf.core.core.common.config.ConfigTree
 import dev.slne.surf.core.core.common.config.FEATURE_SWITCHES
 import dev.slne.surf.core.core.common.config.rpc.ConfigRpcService
+import dev.slne.surf.core.core.common.error.SurfErrorReporter
 import java.nio.file.Path
 import java.util.concurrent.CopyOnWriteArrayList
 import kotlin.io.path.createDirectories
@@ -53,7 +54,7 @@ import kotlinx.serialization.json.JsonObject
 object ConfigStore {
     private val log = logger()
     private val json = Json { prettyPrint = true; ignoreUnknownKeys = true }
-    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO + CoroutineName("surf-core-config"))
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO + CoroutineName("surf-core-config") + SurfErrorReporter.coroutineHandler("config"))
     private val mutex = Mutex()
 
     /** How long start-up waits for the microservice before falling back to the cache. */

@@ -39,8 +39,8 @@ offline for it; old and new versions cannot talk to each other.
       deployed any more.
 - [ ] Set `SURF_CORE_SCHEMA_CORE`, `_CHAT`, `_CLAN`, `_FRIENDS`, `_SHRIEKER`, `_SETTINGS`,
       `_PLAYTIME` to the old `SURF_DATABASE_SCHEMA` values if they differ from the defaults
-      (`surf-core` for surf-core's tables `surf_players`, `surf_player_*_history`,
-      `surf_player_errros`; `surf-chat`, `surf-clan`, …). Otherwise the features start on empty
+      (`surf-core` for surf-core's tables `surf_players` and `surf_player_*_history`;
+      `surf-chat`, `surf-clan`, …). Otherwise the features start on empty
       schemas. These were `SURF_PLAYER_SCHEMA_*` before; the old names are not read any more.
 - [ ] Optional: friend request cooldowns via `SURF_CORE_FRIEND_REQUEST_DECLINE_COOLDOWN` (24h),
       `_WITHDRAW_COOLDOWN` (30m), `_COOLDOWN_ESCALATION_WINDOW` (30d), `_MAX_COOLDOWN` (7d)

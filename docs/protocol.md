@@ -66,7 +66,6 @@ RPC (`core.common.player.rpc`, microservice `microservice.player`, tables in sch
 |                     | `findKnownNames`                         | last known name of every player (suggestion cache, every 5 min)      |
 |                     | `recordJoin(PlayerJoin)`                 | network join: upserts `surf_players`, adds name/IP/skin history entries that changed |
 |                     | `recordLeave(uuid, server, proxy)`       | network leave: last seen, latest server/proxy                        |
-|                     | `saveError`                              | error code shown to a player (`surf_player_errros`)                  |
 | `HistoryRpcService` | `findNameHistory`, `findIpHistory`, `findTextureHistory` | the histories                                       |
 
 Redis:

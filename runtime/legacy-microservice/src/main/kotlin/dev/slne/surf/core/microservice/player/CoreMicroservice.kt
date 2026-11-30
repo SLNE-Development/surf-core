@@ -23,15 +23,16 @@ class CoreMicroservice : Microservice() {
                 SurfPlayerNameHistoriesTable,
                 SurfPlayersTable,
                 SurfPlayerTexturesHistoriesTable,
-                SurfPlayerErrorsTable
             )
+            // "surf-core".surf_player_errros of the former error codes is no longer written (codes
+            // are Sentry event ids now, docs/error-reporting.md); the table stays until it is
+            // dropped by hand after the cutover (docs/deployment-checklist.md).
         }
 
         rabbitApi.registerRequestHandler(IpAddressHistoryHandler)
         rabbitApi.registerRequestHandler(NameHistoryHandler)
         rabbitApi.registerRequestHandler(SkinHistoryHandler)
         rabbitApi.registerRequestHandler(SurfPlayerHandler)
-        rabbitApi.registerRequestHandler(SurfPlayerErrorHandler)
 
         rabbitApi.freezeAndConnect()
     }

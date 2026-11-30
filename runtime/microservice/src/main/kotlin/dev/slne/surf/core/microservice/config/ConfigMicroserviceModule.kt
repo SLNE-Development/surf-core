@@ -6,6 +6,7 @@ import dev.slne.surf.core.microservice.PlayerSchemas
 import dev.slne.surf.core.microservice.config.rpc.ConfigRpcServiceImpl
 import dev.slne.surf.core.microservice.config.table.ConfigEntriesTable
 import dev.slne.surf.core.microservice.createSchemaWithTables
+import dev.slne.surf.core.microservice.error.registerReportedRpcService
 import dev.slne.surf.rabbitmq.api.ServerRabbitMQApi
 
 /** The config store (plan §9): table `config_entries` in surf-core's schema and its RPC service. */
@@ -15,6 +16,6 @@ object ConfigMicroserviceModule : PlayerMicroserviceModule {
     }
 
     override fun registerRpcServices(rabbit: ServerRabbitMQApi) {
-        rabbit.registerRpcService<ConfigRpcService>(ConfigRpcServiceImpl)
+        rabbit.registerReportedRpcService<ConfigRpcService>(ConfigRpcServiceImpl)
     }
 }

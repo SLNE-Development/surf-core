@@ -1,7 +1,6 @@
 package dev.slne.surf.core.paper.player
 
 import com.github.shynixn.mccoroutine.folia.launch
-import com.github.shynixn.mccoroutine.folia.scope
 import dev.slne.surf.api.core.messages.adventure.uuid
 import dev.slne.surf.api.core.messages.adventure.uuidOrNull
 import dev.slne.surf.api.paper.command.util.idOrThrow
@@ -13,7 +12,7 @@ import dev.slne.surf.core.core.common.hub.WhereAmICommandHandler
 import dev.slne.surf.core.core.common.permission.CorePermissions
 import dev.slne.surf.core.core.common.player.PlayerConnectionMessages
 import dev.slne.surf.core.core.common.player.SurfPlayerService
-import dev.slne.surf.core.core.common.player.error.SurfPlayerErrorService
+import dev.slne.surf.core.core.common.error.SurfErrorReporter
 import dev.slne.surf.core.core.common.transfer.PlayerProxyConnectionResultWatcher
 import dev.slne.surf.core.core.common.transfer.SendPlayerToProxyRequest
 import dev.slne.surf.core.paper.plugin
@@ -46,10 +45,10 @@ object PlayerConnectListener : Listener {
         if (surfPlayer == null) {
             player.kick(
                 PlayerConnectionMessages.dataLoadFailure(
-                    SurfPlayerErrorService.saveError(
-                        playerUuid = player.uniqueId,
+                    SurfErrorReporter.reportConnectionFailure(
+                        player = player.uniqueId,
+                        name = player.name,
                         staffMessage = "Player not found in redis after connecting to a server, most likely a redis issue. Is redis down?",
-                        scope = plugin.scope
                     )
                 ), PlayerKickEvent.Cause.UNKNOWN
             )
@@ -79,10 +78,10 @@ object PlayerConnectListener : Listener {
 
         event.connection.disconnect(
             PlayerConnectionMessages.dataLoadFailure(
-                SurfPlayerErrorService.saveError(
-                    playerUuid = uuid,
+                SurfErrorReporter.reportConnectionFailure(
+                    player = uuid,
+                    name = runCatching { event.connection.profile.name }.getOrNull(),
                     staffMessage = "Player state could not be verified in Redis while connecting to a server.",
-                    scope = plugin.scope,
                 )
             )
         )

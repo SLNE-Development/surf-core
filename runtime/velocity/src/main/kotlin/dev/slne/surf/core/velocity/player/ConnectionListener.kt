@@ -1,6 +1,5 @@
 package dev.slne.surf.core.velocity.player
 
-import com.github.shynixn.mccoroutine.velocity.scope
 import com.velocitypowered.api.event.ResultedEvent
 import com.velocitypowered.api.event.Subscribe
 import com.velocitypowered.api.event.connection.DisconnectEvent
@@ -17,13 +16,12 @@ import dev.slne.surf.core.api.event.SurfPlayerDisconnectEvent
 import dev.slne.surf.core.api.server.SurfProxyServer
 import dev.slne.surf.core.core.common.event.SurfEventBus
 import dev.slne.surf.core.core.common.player.SurfPlayerService
-import dev.slne.surf.core.core.common.player.error.SurfPlayerErrorService
+import dev.slne.surf.core.core.common.error.SurfErrorReporter
 import dev.slne.surf.core.core.common.player.history.SurfPlayerIpAddressHistoryService
 import dev.slne.surf.core.core.common.player.history.SurfPlayerNameHistoryService
 import dev.slne.surf.core.core.common.player.history.SurfPlayerTextureHistoryService
 import dev.slne.surf.core.core.common.util.niceRed
 import dev.slne.surf.core.velocity.player.auth.AuthenticationListener
-import dev.slne.surf.core.velocity.plugin
 import java.time.OffsetDateTime
 import java.util.*
 import kotlin.jvm.optionals.getOrNull
@@ -56,10 +54,10 @@ object ConnectionListener {
             event.result = ResultedEvent.ComponentResult.denied(
                 failedToLoadDataComponent(
                     "Internal server error: Timeout while loading player data.",
-                    SurfPlayerErrorService.saveError(
-                        playerUuid = event.player.uniqueId,
+                    SurfErrorReporter.reportConnectionFailure(
+                        player = event.player.uniqueId,
+                        name = event.player.username,
                         staffMessage = "Player timed out while logging in, most likely a internal database issue. Is rabbit or microservice down?",
-                        scope = plugin.container.scope,
                     )
                 )
             )
@@ -93,10 +91,10 @@ object ConnectionListener {
         event.result = KickedFromServerEvent.DisconnectPlayer.create(
             failedToConnectComponent(
                 "Internal server error: Failed to connect to the target server.",
-                SurfPlayerErrorService.saveError(
-                    playerUuid = event.player.uniqueId,
+                SurfErrorReporter.reportConnectionFailure(
+                    player = event.player.uniqueId,
+                    name = event.player.username,
                     staffMessage = "Player was kicked from target server during connection to ${event.server.serverInfo.name}, no other information available.",
-                    scope = plugin.container.scope
                 )
             )
         )
@@ -159,10 +157,10 @@ object ConnectionListener {
         player.disconnect(
             failedToLoadDataComponent(
                 "Internal server error: Failed to receive data while connecting to the initial server.",
-                SurfPlayerErrorService.saveError(
-                    playerUuid = player.uniqueId,
+                SurfErrorReporter.reportConnectionFailure(
+                    player = player.uniqueId,
+                    name = player.username,
                     staffMessage = "Player connection session was no longer authoritative while connecting to the initial server.",
-                    scope = plugin.container.scope,
                 ),
             )
         )

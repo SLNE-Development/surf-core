@@ -15,6 +15,7 @@ import dev.slne.surf.core.paper.commandcontrol.PaperCommandControlFeature
 import dev.slne.surf.core.paper.contentcreator.PaperContentCreatorFeature
 import dev.slne.surf.core.paper.core.PaperCoreFeature
 import dev.slne.surf.core.paper.deathmessages.PaperDeathMessagesFeature
+import dev.slne.surf.core.paper.error.PaperErrorReporting
 import dev.slne.surf.core.paper.essentials.PaperEssentialsFeature
 import dev.slne.surf.core.paper.essentials.util.world.generator.VoidWorldGenerator
 import dev.slne.surf.core.paper.friends.PaperFriendsFeature
@@ -89,6 +90,7 @@ class SurfCorePaperPlugin : SuspendingJavaPlugin() {
     }
 
     override suspend fun onEnableAsync() {
+        PaperErrorReporting.enable(this)
         SurfPlayerClient.connectRedis()
 
         for (feature in features) {
@@ -108,6 +110,7 @@ class SurfCorePaperPlugin : SuspendingJavaPlugin() {
         }
 
         SurfPlayerClient.disable()
+        PaperErrorReporting.shutdown()
     }
 
     /** essentials' void generator, used for worlds whose generator is set to this plugin. */

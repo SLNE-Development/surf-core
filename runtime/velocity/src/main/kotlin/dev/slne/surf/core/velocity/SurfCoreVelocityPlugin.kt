@@ -19,6 +19,7 @@ import dev.slne.surf.core.velocity.clan.ClanVelocityFeature
 import dev.slne.surf.core.velocity.command.VelocityAdminCommand
 import dev.slne.surf.core.velocity.connection.ConnectionVelocityFeature
 import dev.slne.surf.core.velocity.core.CoreVelocityFeature
+import dev.slne.surf.core.velocity.error.VelocityErrorReporting
 import dev.slne.surf.core.velocity.friends.FriendsVelocityFeature
 import dev.slne.surf.core.velocity.i18n.I18nVelocityFeature
 import dev.slne.surf.core.velocity.maintenance.MaintenanceVelocityFeature
@@ -65,6 +66,8 @@ class SurfCoreVelocityPlugin @Inject constructor(
 
     init {
         instance = this
+        // First, so everything from here on (including other plugins) is captured.
+        VelocityErrorReporting.install(proxy, dataPath)
         suspendingPluginContainer.initialize(this)
 
         // surf-core registered the proxy while being constructed, before any plugin initialises.
@@ -73,6 +76,8 @@ class SurfCoreVelocityPlugin @Inject constructor(
 
     @Subscribe
     suspend fun onProxyInitialization(event: ProxyInitializeEvent) {
+        eventManager.register(this, VelocityErrorReporting.Listener)
+
         // One shared surf-player RabbitMQ/Redis connection for every social feature, see
         // SurfPlayerClient. The core's own surf-core connections were opened in the constructor.
         SurfPlayerClient.load(dataPath)
@@ -111,6 +116,7 @@ class SurfCoreVelocityPlugin @Inject constructor(
         }
 
         SurfPlayerClient.disable()
+        VelocityErrorReporting.shutdown()
     }
 
     companion object {

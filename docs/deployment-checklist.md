@@ -78,6 +78,16 @@ the launcher config stay files.
       server's cache to another.
 - [ ] After a successful start the `*.migrated` / `features.yml.imported` files can be deleted.
 
+## Error reporting (GlitchTip)
+
+- [ ] Create a GlitchTip project for surf-core and set its DSN as `SURF_CORE_SENTRY_DSN` on every
+      Paper, Velocity and Minestom server and on the microservice (see
+      [error-reporting.md](error-reporting.md)). Without it errors are only logged.
+- [ ] Optional: `SURF_CORE_SENTRY_ENVIRONMENT` (default `production`), `SURF_CORE_SERVER_NAME` on
+      the microservice (default: the container's host name).
+- [ ] Make sure the servers can reach GlitchTip; events of an outage wait in
+      `plugins/surf-core-*/sentry-cache/` and are sent once it is reachable.
+
 ## Redis and RabbitMQ
 
 - [ ] Flush Redis (`FLUSHALL`). Every key was renamed to `surf-player:<feature>:<name>`; old keys
@@ -97,6 +107,10 @@ the launcher config stay files.
 - [ ] Admin ranks: `surf.player.admin.*`.
 
 ## Database clean-up (after the switch works)
+
+- [ ] Drop `"surf-core".surf_player_errros` (the old error codes; codes are GlitchTip event ids
+      now and nothing writes or reads that table any more):
+      `DROP TABLE "surf-core".surf_player_errros;`
 
 - [ ] Drop the column that clan invites no longer use (the `clan:invites` setting decides now),
       **but only after the surf-player microservice has started at least once against this

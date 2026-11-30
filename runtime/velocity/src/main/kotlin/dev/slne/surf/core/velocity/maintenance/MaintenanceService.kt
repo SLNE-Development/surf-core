@@ -2,6 +2,7 @@ package dev.slne.surf.core.velocity.maintenance
 
 import dev.slne.surf.api.core.messages.adventure.buildText
 import dev.slne.surf.api.core.messages.builder.SurfComponentBuilder
+import dev.slne.surf.core.core.common.error.SurfErrorReporter
 import dev.slne.surf.core.velocity.maintenance.redis.event.MaintenanceMessageRedisEvent
 import dev.slne.surf.redis.sync.set.SyncSet
 import dev.slne.surf.redis.sync.value.SyncValue
@@ -13,7 +14,9 @@ object MaintenanceService {
     private lateinit var _globalState: SyncValue<Boolean>
     private lateinit var _serverMaintenanceSet: SyncSet<String>
 
-    private val scope = CoroutineScope(Dispatchers.Default + SupervisorJob())
+    private val scope = CoroutineScope(
+        Dispatchers.Default + SupervisorJob() + SurfErrorReporter.coroutineHandler("maintenance")
+    )
     private val countdownJobs = mutableMapOf<String?, Job>()
 
     val globalEnabled: Boolean get() = _globalState.get()

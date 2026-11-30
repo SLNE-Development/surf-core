@@ -12,7 +12,7 @@ import dev.slne.surf.core.core.common.hub.WhereAmICommandHandler
 import dev.slne.surf.core.core.common.permission.CorePermissions
 import dev.slne.surf.core.core.common.player.PlayerConnectionMessages
 import dev.slne.surf.core.core.common.player.SurfPlayerService
-import dev.slne.surf.core.core.common.player.error.SurfPlayerErrorService
+import dev.slne.surf.core.core.common.error.SurfErrorReporter
 import dev.slne.surf.core.core.common.transfer.PlayerProxyConnectionResultWatcher
 import dev.slne.surf.core.core.common.transfer.SendPlayerToProxyRequest
 import kotlin.time.Duration.Companion.milliseconds
@@ -91,10 +91,10 @@ object MinestomPlayerConnectListener : EventRegistrar {
             return
         }
 
-        val errorCode = SurfPlayerErrorService.saveError(
-            playerUuid = player.uuid,
+        val errorCode = SurfErrorReporter.reportConnectionFailure(
+            player = player.uuid,
+            name = player.username,
             staffMessage = "Player state could not be verified in Redis while connecting to a Minestom server.",
-            scope = minestomScope,
         )
 
         player.kick(PlayerConnectionMessages.dataLoadFailure(errorCode))

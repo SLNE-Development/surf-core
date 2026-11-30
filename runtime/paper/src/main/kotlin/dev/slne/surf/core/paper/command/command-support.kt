@@ -21,8 +21,12 @@ import dev.slne.surf.core.core.client.command.INTERACTIVE_RPC_TIMEOUT
 import dev.slne.surf.core.core.client.command.Toggle
 import dev.slne.surf.core.core.client.command.runServiceAction
 import dev.slne.surf.core.core.client.command.errorMessage
+import dev.slne.surf.core.core.client.command.runReportedCommand
 import dev.slne.surf.core.core.client.command.runServiceCall
 import dev.slne.surf.core.core.client.i18n.language
+import dev.slne.surf.core.core.common.error.ErrorPlayer
+import com.mojang.brigadier.exceptions.CommandSyntaxException
+import dev.jorel.commandapi.exceptions.WrapperCommandSyntaxException
 import net.kyori.adventure.text.Component
 import dev.slne.surf.core.paper.plugin
 import java.time.Duration
@@ -73,7 +77,7 @@ fun BukkitExecutable<*>.anyExecutorSuspend(
     timeout: KotlinDuration? = INTERACTIVE_RPC_TIMEOUT,
     executor: suspend CoroutineScope.(CommandSender, CommandArguments) -> Unit,
 ) = surfAnyExecutorSuspend({ plugin.scope }) { sender, arguments ->
-    serviceCall(timeout) { executor(sender, arguments) }
+    reportedCommand(sender, arguments) { serviceCall(timeout) { executor(sender, arguments) } }
 }
 
 /**
@@ -84,8 +88,23 @@ fun BukkitExecutable<*>.playerExecutorSuspend(
     timeout: KotlinDuration? = INTERACTIVE_RPC_TIMEOUT,
     executor: suspend CoroutineScope.(Player, CommandArguments) -> Unit,
 ) = surfPlayerExecutorSuspend({ plugin.scope }) { player, arguments ->
-    serviceCall(timeout) { executor(player, arguments) }
+    reportedCommand(player, arguments) { serviceCall(timeout) { executor(player, arguments) } }
 }
+
+/**
+ * Runs a command executor; an unexpected exception is reported and answered with
+ * "Interner Fehler, Code …" (see [runReportedCommand]). The suspending executors above use it;
+ * failures of synchronous executors are captured from Paper's "Command exception" log line.
+ */
+suspend fun <T> reportedCommand(sender: CommandSender, arguments: CommandArguments, block: suspend () -> T): T =
+    runReportedCommand(
+        player = (sender as? Player)?.let { ErrorPlayer(it.uniqueId, it.name) },
+        command = runCatching { arguments.fullInput() }.getOrNull(),
+        isExpected = { it is WrapperCommandSyntaxException || it is CommandSyntaxException },
+        language = sender::language,
+        fail = { failCommand(it) },
+        block = block,
+    )
 
 /**
  * Hands the [outcome] of a shared command to this sender: a reply is sent, a failure aborts the

@@ -2,8 +2,8 @@ package dev.slne.surf.core.core.common.queue.queue.tick
 
 import java.lang.AutoCloseable
 import java.util.concurrent.Executors
+import dev.slne.surf.core.core.common.error.SurfErrorReporter
 import kotlinx.coroutines.*
-import net.kyori.adventure.text.logger.slf4j.ComponentLogger
 
 class QueueScheduler(workerCount: Int) : AutoCloseable {
     init {
@@ -21,23 +21,16 @@ class QueueScheduler(workerCount: Int) : AutoCloseable {
         return dispatchers[index]
     }
 
-    fun scopeFor(serverName: String): CoroutineScope {
-        val logger = ComponentLogger.logger("QueueScheduler-$serverName")
-        return CoroutineScope(
-            SupervisorJob() + dispatcherFor(serverName) + CoroutineExceptionHandler { _, throwable ->
-                logger.error("Unhandled exception in QueueScheduler-$serverName:", throwable)
-            }
-        )
-    }
+    // Failures are reported (error reporting) and logged with their code.
+    fun scopeFor(serverName: String): CoroutineScope = CoroutineScope(
+        SupervisorJob() + dispatcherFor(serverName) + CoroutineName("QueueScheduler-$serverName") +
+            SurfErrorReporter.coroutineHandler("queue")
+    )
 
-    fun createServiceScope(): CoroutineScope {
-        val logger = ComponentLogger.logger("QueueService")
-        return CoroutineScope(
-            SupervisorJob() + Dispatchers.Default + CoroutineExceptionHandler { _, throwable ->
-                logger.error("Unhandled exception in QueueService:", throwable)
-            }
-        )
-    }
+    fun createServiceScope(): CoroutineScope = CoroutineScope(
+        SupervisorJob() + Dispatchers.Default + CoroutineName("QueueService") +
+            SurfErrorReporter.coroutineHandler("queue")
+    )
 
     override fun close() {
         dispatchers.forEach { it.close() }

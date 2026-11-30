@@ -8,6 +8,7 @@ import dev.slne.surf.core.microservice.chat.ChatMicroserviceModule
 import dev.slne.surf.core.microservice.clan.ClanMicroserviceModule
 import dev.slne.surf.core.microservice.config.ConfigMicroserviceModule
 import dev.slne.surf.core.microservice.connection.ConnectionMicroserviceModule
+import dev.slne.surf.core.microservice.error.MicroserviceErrorReporting
 import dev.slne.surf.core.microservice.friends.FriendsMicroserviceModule
 import dev.slne.surf.core.microservice.i18n.TranslationsMicroserviceModule
 import dev.slne.surf.core.microservice.playtime.PlaytimeMicroserviceModule
@@ -31,6 +32,12 @@ import kotlinx.coroutines.withContext
 @AutoService(Microservice::class)
 class PlayerMicroservice : Microservice() {
     override val dataPath: Path = Path("config")
+
+    init {
+        // Before the database and RabbitMQ connect, so their failures are captured too.
+        MicroserviceErrorReporting.install(dataPath)
+    }
+
     private val databaseApi = DatabaseApi.create(dataPath)
     private val rabbitApi = ServerRabbitMQApi.create(
         PLAYER_CONNECTION_NAME,
@@ -78,5 +85,6 @@ class PlayerMicroservice : Microservice() {
         withContext(Dispatchers.IO) { redisApi.disconnect() }
         redisInstance.shutdown()
         databaseApi.shutdown()
+        MicroserviceErrorReporting.shutdown()
     }
 }

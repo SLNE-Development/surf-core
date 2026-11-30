@@ -102,7 +102,7 @@ object PlayerDeathListener : Listener {
         plugin.launch {
             val death = Death(
                 playerUuid = uuid,
-                deathUuid = DeathRepository.createUnusedDeathUuid(),
+                deathUuid = DeathRepository.createDeathUuid(),
                 location = location,
                 diedAt = now,
                 reason = originalMessage,

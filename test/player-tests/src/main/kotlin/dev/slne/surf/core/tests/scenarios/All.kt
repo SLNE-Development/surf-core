@@ -3,6 +3,7 @@ package dev.slne.surf.core.tests.scenarios
 /** Registers every scenario, feature by feature, in test-plan order. */
 fun registerAll() {
     registerInfra()
+    registerJoin()
     registerChat()
     registerChatMore()
     registerFriends()

@@ -23,7 +23,6 @@ import dev.slne.surf.core.paper.network.networkInformationCommand
 import dev.slne.surf.core.paper.network.networkListCommand
 import dev.slne.surf.core.paper.network.networkSendCommand
 import dev.slne.surf.core.paper.network.networkServerCommand
-import dev.slne.surf.core.paper.network.networkServerMaxPlayersCommand
 import dev.slne.surf.core.paper.network.networkTeleportCommand
 import dev.slne.surf.core.paper.player.PlayerConnectListener
 import dev.slne.surf.core.paper.plugin
@@ -64,7 +63,6 @@ object PaperCoreFeature : PaperFeature {
         networkServerCommand()
         networkBroadcastCommand()
         networkSendCommand()
-        networkServerMaxPlayersCommand()
         hubCommand()
 
         PlayerConnectListener.register()

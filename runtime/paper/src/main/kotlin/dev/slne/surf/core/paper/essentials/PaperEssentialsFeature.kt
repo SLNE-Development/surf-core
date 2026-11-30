@@ -7,7 +7,9 @@ import dev.slne.surf.api.paper.packet.SurfPaperPacketApi
 import dev.slne.surf.core.paper.PaperFeature
 import dev.slne.surf.core.paper.essentials.command.essentialsAdminActions
 import dev.slne.surf.core.paper.essentials.handler.SignVisualHandler
+import dev.slne.surf.core.api.join.JoinRequirements
 import dev.slne.surf.core.paper.essentials.listener.CanvasListener
+import dev.slne.surf.core.paper.essentials.listener.RestartRequirement
 import dev.slne.surf.core.paper.essentials.service.SignService
 import dev.slne.surf.core.paper.plugin
 
@@ -31,6 +33,12 @@ object PaperEssentialsFeature : PaperFeature {
         if (SurfApiPaper.isCanvasMc) {
             CanvasListener.register()
         }
+
+        JoinRequirements.register(RestartRequirement.ID, RestartRequirement)
+    }
+
+    override suspend fun onDisable() {
+        JoinRequirements.unregister(RestartRequirement.ID)
     }
 
     override fun adminActions() = essentialsAdminActions()

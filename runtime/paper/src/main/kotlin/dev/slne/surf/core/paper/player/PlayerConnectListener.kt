@@ -3,7 +3,6 @@ package dev.slne.surf.core.paper.player
 import com.github.shynixn.mccoroutine.folia.launch
 import dev.slne.surf.api.core.messages.adventure.uuid
 import dev.slne.surf.api.core.messages.adventure.uuidOrNull
-import dev.slne.surf.api.paper.command.util.idOrThrow
 import dev.slne.surf.api.paper.util.getPrefixedName
 import dev.slne.surf.core.api.paper.util.surfPlayer
 import dev.slne.surf.core.api.server.connection.SurfProxyServerConnectionResult
@@ -18,25 +17,23 @@ import dev.slne.surf.core.core.common.transfer.SendPlayerToProxyRequest
 import dev.slne.surf.core.paper.plugin
 import io.papermc.paper.event.connection.configuration.AsyncPlayerConnectionConfigureEvent
 import io.papermc.paper.event.player.PlayerClientLoadedWorldEvent
-import io.papermc.paper.event.player.PlayerServerFullCheckEvent
 import java.util.*
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
-import net.luckperms.api.LuckPermsProvider
 import org.bukkit.event.EventHandler
 import org.bukkit.event.Listener
 import org.bukkit.event.player.PlayerJoinEvent
 import org.bukkit.event.player.PlayerKickEvent
 import org.jetbrains.annotations.Blocking
 
+/**
+ * Player sessions on join. Who may join at all is decided by the join gates
+ * ([dev.slne.surf.core.paper.join.PaperJoinFeature]), including the player limit.
+ */
 object PlayerConnectListener : Listener {
-    private val luckperms by lazy {
-        LuckPermsProvider.get()
-    }
-
     @EventHandler
     fun onPlayerClientLoaded(event: PlayerClientLoadedWorldEvent) {
         val player = event.player
@@ -85,19 +82,6 @@ object PlayerConnectListener : Listener {
                 )
             )
         )
-    }
-
-    @EventHandler
-    fun onPlayerServerFullCheckEvent(event: PlayerServerFullCheckEvent) {
-        val uuid = event.playerProfile.idOrThrow()
-        val user = luckperms.userManager.getUser(uuid) ?: return
-        val hasBypass = user.cachedData.permissionData.checkPermission(
-            CorePermissions.Player.BYPASS_MAX_PLAYERS
-        ).asBoolean()
-
-        if (hasBypass) {
-            event.allow(true)
-        }
     }
 
     @EventHandler

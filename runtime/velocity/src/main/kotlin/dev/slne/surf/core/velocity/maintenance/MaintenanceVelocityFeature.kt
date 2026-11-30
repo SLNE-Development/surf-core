@@ -1,28 +1,24 @@
 package dev.slne.surf.core.velocity.maintenance
 
+import dev.slne.surf.core.api.join.JoinRequirements
 import dev.slne.surf.core.velocity.VelocityFeature
-import dev.slne.surf.core.velocity.maintenance.command.maintenanceCommand
+import dev.slne.surf.core.velocity.maintenance.command.maintenanceAdminActions
 import dev.slne.surf.core.velocity.maintenance.config.MaintenanceConfig
-import dev.slne.surf.core.velocity.maintenance.listener.ProxyConnectionsListener
 import dev.slne.surf.core.velocity.maintenance.listener.ProxyPingListener
-import dev.slne.surf.core.velocity.maintenance.listener.ServerConnectionListener
 import dev.slne.surf.core.velocity.plugin
 
 /**
  * The former surf-maintenance Velocity plugin: global and per-server maintenance with countdowns,
- * MOTD and version text. Its state lives in Redis on its own connection, as before; the config
- * is `maintenance/config.yml`.
+ * MOTD and version text. Who may join is decided by the `maintenance` join gate
+ * ([MaintenanceRequirement]); the commands are `/surfcorevelocity maintenance …`. Its state lives
+ * in Redis on its own connection, as before; the config is `maintenance/config.yml`.
  */
 object MaintenanceVelocityFeature : VelocityFeature {
     override val id = "maintenance"
     override val switchable = true
 
     override suspend fun onEnable() {
-        maintenanceCommand()
-
         plugin.eventManager.register(plugin, ProxyPingListener)
-        plugin.eventManager.register(plugin, ProxyConnectionsListener)
-        plugin.eventManager.register(plugin, ServerConnectionListener)
 
         val config = MaintenanceConfig.getConfig()
         redisLoader.connect(config.enabled)
@@ -34,13 +30,17 @@ object MaintenanceVelocityFeature : VelocityFeature {
         }
 
         MaintenanceService.initialize(redisLoader.globalState, redisLoader.serverMaintenanceSet)
+        JoinRequirements.register(MaintenanceRequirement.ID, MaintenanceRequirement)
     }
 
     override suspend fun onDisable() {
+        JoinRequirements.unregister(MaintenanceRequirement.ID)
         MaintenanceService.shutdown()
         saveToConfig()
         redisLoader.disconnect()
     }
+
+    override fun adminActions() = maintenanceAdminActions()
 
     private fun saveToConfig() {
         MaintenanceConfig.edit {

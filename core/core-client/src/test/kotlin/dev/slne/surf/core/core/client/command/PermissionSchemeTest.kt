@@ -14,6 +14,7 @@ class PermissionSchemeTest {
         CorePermissions.ContentCreator, CorePermissions.Friends, CorePermissions.Minimap,
         CorePermissions.Nametag, CorePermissions.Playtime, CorePermissions.Profile,
         CorePermissions.Queue, CorePermissions.Settings, CorePermissions.Tab, CorePermissions.Vanish,
+        CorePermissions.Join, CorePermissions.Maintenance, CorePermissions.DiscordLink,
     )
 
     /** Every public node of [group], by property name. */

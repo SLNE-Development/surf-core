@@ -68,7 +68,6 @@ object PaperCommandManager {
         echestCommand()
 
         // Replaced by other sessions (network /broadcast, /info, /maxplayers)
-        changeSlotCommand()
         broadcastCommand()
         infoCommand()
     }

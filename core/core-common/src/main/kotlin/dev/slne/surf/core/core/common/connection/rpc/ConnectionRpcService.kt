@@ -11,6 +11,13 @@ interface ConnectionRpcService {
     /** The Discord account linked to [minecraftUuid], or `null` if there is none. */
     suspend fun findDiscordConnection(minecraftUuid: UUID): DiscordConnection?
 
+    /**
+     * The id of the Discord account linked to [minecraftUuid], or `null` if there is none. Unlike
+     * [findDiscordConnection] it does not look the Discord name up, so it is cheap enough for the
+     * `discord-link` join gate.
+     */
+    suspend fun findDiscordAccountId(minecraftUuid: UUID): Long?
+
     /** The Twitch account linked to [minecraftUuid], or `null` if there is none. */
     suspend fun findTwitchConnection(minecraftUuid: UUID): TwitchConnection?
 

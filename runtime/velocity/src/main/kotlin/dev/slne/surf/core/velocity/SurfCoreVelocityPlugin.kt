@@ -22,6 +22,7 @@ import dev.slne.surf.core.velocity.core.CoreVelocityFeature
 import dev.slne.surf.core.velocity.error.VelocityErrorReporting
 import dev.slne.surf.core.velocity.friends.FriendsVelocityFeature
 import dev.slne.surf.core.velocity.i18n.I18nVelocityFeature
+import dev.slne.surf.core.velocity.join.VelocityJoinFeature
 import dev.slne.surf.core.velocity.maintenance.MaintenanceVelocityFeature
 import dev.slne.surf.core.velocity.premium.PremiumVelocityFeature
 import dev.slne.surf.core.velocity.queue.QueueVelocityFeature
@@ -52,6 +53,7 @@ class SurfCoreVelocityPlugin @Inject constructor(
         CoreVelocityFeature,
         ConfigVelocityFeature,
         I18nVelocityFeature,
+        VelocityJoinFeature,
         SettingsVelocityFeature,
         ClanVelocityFeature,
         FriendsVelocityFeature,

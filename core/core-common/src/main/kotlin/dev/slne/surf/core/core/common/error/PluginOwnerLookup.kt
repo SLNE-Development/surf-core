@@ -9,7 +9,7 @@ import java.util.concurrent.ConcurrentHashMap
 data class LoadedPlugin(val name: String, val classLoader: ClassLoader)
 
 /**
- * Which plugin defined a class, by name (tickscope's `VelocityOwnerLookup`, made platform neutral).
+ * Which plugin defined a class, by name, on every platform.
  *
  * Every platform gives each plugin its own class loader. The class name is resolved through each
  * plugin's loader without initialising it, and only the loader that *defined* the class counts: a

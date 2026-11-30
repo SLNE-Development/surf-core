@@ -1,9 +1,8 @@
 package dev.slne.surf.core.core.common.error
 
 /**
- * `Thread.setDefaultUncaughtExceptionHandler`, **chained, not replaced** (tickscope's
- * `UncaughtHandler`): the handler installed before ours still runs and prints the crash the
- * operator reads.
+ * `Thread.setDefaultUncaughtExceptionHandler`, **chained, not replaced**: the handler installed
+ * before ours still runs and prints the crash the operator reads.
  */
 class ChainedUncaughtHandler(private val sink: (Thread, Throwable) -> Unit) {
     private var previous: Thread.UncaughtExceptionHandler? = null
@@ -17,7 +16,7 @@ class ChainedUncaughtHandler(private val sink: (Thread, Throwable) -> Unit) {
         previous = before
 
         val handler = Thread.UncaughtExceptionHandler { thread, throwable ->
-            // Ours first, unlike tickscope: the previous handler usually logs the crash, and the
+            // Ours first: the previous handler usually logs the crash, and the
             // log appender would otherwise report it first as a plain log line. Reporting only
             // queues the event, so theirs is not delayed noticeably. A throwable whose own
             // getMessage()/getCause() throws must not become our crash.

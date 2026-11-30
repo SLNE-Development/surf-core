@@ -18,8 +18,7 @@ data class Attribution(
  * Frames in, attribution out. Pure: the owner of a class comes from the `ownerOf` lookup passed in,
  * so the platform decides what a plugin is and tests can use a map.
  *
- * Technique taken from the abandoned tickscope JVM code (`BlameResolver`, `Extractor`): frames are
- * read from the deepest cause first, because wrappers such as Paper's `EventException("Could not
+ * Frames are read from the deepest cause first, because wrappers such as Paper's `EventException("Could not
  * pass event …")` only add server frames on top of the real failure; the causing plugin is the
  * first frame (in throw order) whose class a plugin's class loader defined.
  */

@@ -10,14 +10,14 @@ import org.apache.logging.log4j.core.appender.AbstractAppender
 import org.apache.logging.log4j.core.config.Property
 
 /**
- * The server-wide capture hook (tickscope's `TickscopeAppender`): one appender on the root logger.
+ * The server-wide capture hook: one appender on the root logger.
  * Paper, Velocity and Minestom (surf-api's console) all log through Log4j2, and so do the failures
  * of every plugin the server catches for them: "Could not pass event", scheduler task exceptions,
  * "Command exception", mccoroutine's exception log, … So errors of plugins that know nothing about
  * surf-core are captured too, attributed to the plugin whose code threw.
  *
  * It runs on the server thread, Netty threads, foreign plugin threads or Log4j2's async logger
- * thread. Rules taken over from tickscope:
+ * thread. Rules:
  *
  * - a ThreadLocal reentrancy guard, a logging loop kills a server in seconds;
  * - only `event.thrown` is used for the stack, never the rendered text;

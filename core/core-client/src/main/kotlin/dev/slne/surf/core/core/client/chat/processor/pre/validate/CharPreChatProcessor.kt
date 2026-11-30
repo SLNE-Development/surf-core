@@ -4,7 +4,7 @@ import dev.slne.surf.core.api.chat.message.MessageContext
 import dev.slne.surf.core.api.chat.processor.PreChatProcessor
 import dev.slne.surf.core.core.client.chat.processor.ProcessorOrder
 import dev.slne.surf.core.core.client.chat.util.hasPermission
-import dev.slne.surf.core.core.client.chat.util.sendText
+import dev.slne.surf.core.core.client.chat.util.sendTranslated
 import dev.slne.surf.core.core.common.permission.CorePermissions
 import it.unimi.dsi.fastutil.chars.CharOpenHashSet
 
@@ -36,9 +36,7 @@ object CharPreChatProcessor : PreChatProcessor {
         }
 
         if (containsIllegalCharacters(messageData.plainMessage)) {
-            messageData.sender.sendText {
-                append(ChatRejectionMessages.ILLEGAL_CHARACTERS)
-            }
+            messageData.sender.sendTranslated(ChatRejectionMessages.ILLEGAL_CHARACTERS)
 
             context.cancel()
             return context

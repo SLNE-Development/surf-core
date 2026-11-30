@@ -3,7 +3,7 @@ package dev.slne.surf.core.core.client.chat.message
 /**
  * How the chat feature handles the vanilla join or quit message of a player on Paper.
  *
- * Matches the original surf-chat behaviour: a message another plugin removed is left alone, and
+ * A message another plugin removed is left alone, and
  * the announcement (the surf `PlayerJoinMessageEvent` / `PlayerQuitMessageEvent`, our message and,
  * on join, the chat MOTD) only happens when connection messages are enabled and the player is not
  * vanished. Who sees our message is decided by [ConnectionMessageRecipients].

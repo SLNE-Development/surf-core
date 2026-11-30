@@ -3,10 +3,10 @@ package dev.slne.surf.core.core.client.chat.service
 import dev.slne.surf.api.core.messages.adventure.uuidOrNull
 import dev.slne.surf.core.api.chat.message.MessageData
 import dev.slne.surf.core.core.client.SurfCoreClient
-import dev.slne.surf.core.core.client.chat.message.format.createMessageDeletedTeamNotification
 import dev.slne.surf.core.core.client.chat.redis.event.DeleteRemoteMessageRedisEvent
-import dev.slne.surf.core.core.client.chat.redis.event.TeamBroadcastRedisEvent
-import dev.slne.surf.core.core.common.permission.CorePermissions
+import dev.slne.surf.core.core.client.chat.redis.event.MessageDeletedRedisEvent
+import dev.slne.surf.core.core.client.chat.util.nameOrUnknown
+import dev.slne.surf.core.core.common.player.lastKnownNameOrUuid
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
 import net.kyori.adventure.audience.Audience
@@ -45,9 +45,10 @@ object DeletionService {
 
             if (notifyTeam) {
                 launch {
-                    val notification = createMessageDeletedTeamNotification(deleter, message)
+                    val senderName = message.senderUser().lastKnownNameOrUuid()
+                    // Rendered by every server for its team members, see ChatRedisListener.
                     redisApi.publishEvent(
-                        TeamBroadcastRedisEvent(notification, CorePermissions.Chat.TEAM_NOTIFY_DELETION)
+                        MessageDeletedRedisEvent(message, senderName, deleter?.nameOrUnknown())
                     ).await()
                 }
             }

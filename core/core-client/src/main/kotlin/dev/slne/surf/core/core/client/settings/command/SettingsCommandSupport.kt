@@ -1,9 +1,10 @@
 package dev.slne.surf.core.core.client.settings.command
 
-import dev.slne.surf.api.core.messages.adventure.buildText
+import dev.slne.surf.api.core.messages.joinToComponent
 import dev.slne.surf.core.api.settings.setting.PlayerSetting
 import dev.slne.surf.core.api.settings.setting.Setting
 import dev.slne.surf.core.core.client.command.runServiceAction
+import dev.slne.surf.core.core.client.i18n.SurfTranslations
 import dev.slne.surf.core.core.client.settings.platform.SettingsPlatform
 import dev.slne.surf.core.core.client.settings.service.DeclaredSettings
 import dev.slne.surf.core.core.client.settings.service.SettingsService
@@ -45,59 +46,38 @@ object SettingsCommandActions {
     }
 }
 
+/** The messages of `/settings` and `/surfcore settings` (`i18n/settings`), each in a given language. */
 object SettingsCommandMessages {
-    val booleanOnly: Component
-        get() = buildText {
-            appendErrorPrefix()
-            error("Nur Boolean Einstellungen können über den Befehl geändert werden.")
-        }
+    const val BOOLEAN_ONLY_KEY = "settings.command.boolean-only"
+    const val NOT_FOUND_KEY = "settings.command.not-found"
+    const val NONE_KEY = "settings.command.none"
 
-    val settingNotFound: Component
-        get() = buildText {
-            appendErrorPrefix()
-            error("Die Einstellung wurde nicht gefunden.")
-        }
+    fun changed(language: String, settingName: String, value: String): Component =
+        SurfTranslations.translate(language, "settings.command.changed", "setting" to settingName, "value" to value)
 
-    val noSettings: Component
-        get() = buildText {
-            appendInfoPrefix()
-            info("Es sind keine Einstellungen verfügbar.")
-        }
+    fun info(language: String, settingName: String, value: String): Component =
+        SurfTranslations.translate(language, "settings.command.info", "setting" to settingName, "value" to value)
 
-    fun changed(settingName: String, value: String): Component = buildText {
-        appendSuccessPrefix()
-        success("Die Einstellung ")
-        variableValue(settingName)
-        success(" wurde auf ")
-        variableValue(value)
-        success(" gesetzt.")
-    }
-
-    fun info(settingName: String, value: String): Component = buildText {
-        appendInfoPrefix()
-        info("Die Einstellung ")
-        variableValue(settingName)
-        info(" hat den Wert ")
-        variableValue(value)
-        info(".")
-    }
-
-    fun refreshed(settingCount: Int, elapsedMillis: Long): Component = buildText {
-        appendSuccessPrefix()
-        success("Es wurden alle Einstellungen neu geladen ($settingCount in ${elapsedMillis}ms)!")
-    }
+    fun refreshed(language: String, settingCount: Int, elapsedMillis: Long): Component =
+        SurfTranslations.translate(
+            language, "settings.command.refreshed",
+            "count" to settingCount.toString(), "millis" to elapsedMillis.toString(),
+        )
 
     /**
      * Every known setting: first those this server declares, then those only stored in the
      * database (created on other servers).
      */
-    fun list(settings: DeclaredSettings): Component = buildText {
-        appendInfoPrefix()
-        info("Von diesem Server deklariert: ")
-        variableValue(settings.declared.joinToString { it.name }.ifEmpty { "-" })
-        appendNewline()
-        appendInfoPrefix()
-        info("Von anderen Servern: ")
-        variableValue(settings.others.joinToString { it.name }.ifEmpty { "-" })
-    }
+    fun list(language: String, settings: DeclaredSettings): Component = SurfTranslations.translate(
+        language, "settings.command.list",
+        "declared" to names(language, settings.declared),
+        "others" to names(language, settings.others),
+    )
+
+    private fun names(language: String, settings: List<Setting>): Component =
+        if (settings.isEmpty()) {
+            SurfTranslations.translate(language, "settings.command.list-empty")
+        } else {
+            settings.joinToComponent { SurfTranslations.translate(language, "settings.command.list-entry", "name" to it.name) }
+        }
 }

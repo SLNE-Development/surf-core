@@ -1,23 +1,23 @@
 package dev.slne.surf.core.core.client.chat.processor.pre.validate
 
-import dev.slne.surf.api.core.messages.Colors
-import dev.slne.surf.api.core.messages.adventure.buildText
 import dev.slne.surf.core.api.chat.message.MessageValidationError
-import net.kyori.adventure.text.Component
 
 /**
- * What the sender sees when their chat message is rejected. Every rejection is a failure, so every
- * one uses the error prefix, like every other failure (docs/command-conventions.md).
+ * The translation keys of what the sender sees when their chat message is rejected. Every
+ * rejection is a failure, so every text starts with the error prefix, like every other failure
+ * (docs/command-conventions.md).
  */
 object ChatRejectionMessages {
-    val DISALLOWED_LINK: Component = rejection(Component.text("Deine Nachricht enthält einen unerlaubten Link!"))
+    const val DISALLOWED_LINK = "chat.reject.link"
+    const val ILLEGAL_CHARACTERS = "chat.reject.illegal-characters"
+    const val REPEATED = "chat.reject.repeated"
+    const val TOO_FAST = "chat.reject.too-fast"
 
-    val ILLEGAL_CHARACTERS: Component = rejection(Component.text("Deine Nachricht enthält unerlaubte Zeichen."))
-
-    fun validationFailed(error: MessageValidationError): Component = rejection(error.errorMessage)
-
-    private fun rejection(reason: Component): Component = buildText {
-        appendErrorPrefix()
-        append(reason.colorIfAbsent(Colors.ERROR))
+    /** The key of the rejection for [error]; the texts of the API's errors are German only. */
+    fun validationFailed(error: MessageValidationError): String = when (error) {
+        is MessageValidationError.EmptyContent -> "chat.reject.empty"
+        is MessageValidationError.TooManyCaps -> "chat.reject.too-many-caps"
+        is MessageValidationError.AutoDisabled -> "chat.reject.auto-disabled"
+        is MessageValidationError.ChatDisabled -> "chat.reject.chat-disabled"
     }
 }

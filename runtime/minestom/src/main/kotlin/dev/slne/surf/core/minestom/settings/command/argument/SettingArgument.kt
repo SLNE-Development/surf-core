@@ -7,6 +7,7 @@ import dev.slne.surf.api.minestom.command.argument.CustomArgument
 import dev.slne.surf.api.minestom.command.argument.ResourceLocationArgument
 import dev.slne.surf.api.minestom.command.suggestion.ArgumentSuggestions
 import dev.slne.surf.core.api.settings.setting.Setting
+import dev.slne.surf.core.core.client.i18n.translate
 import dev.slne.surf.core.core.client.settings.command.SettingsCommandMessages
 import dev.slne.surf.core.core.client.settings.service.SettingsService
 import net.kyori.adventure.key.Key
@@ -19,7 +20,7 @@ import net.kyori.adventure.key.Key
 class SettingArgument(nodeName: String) :
     CustomArgument<Setting, Key>(ResourceLocationArgument(nodeName), { info ->
         SettingsService.findSettingByInput(info.currentInput)
-            ?: CommandAPI.failWithMessage(SettingsCommandMessages.settingNotFound)
+            ?: CommandAPI.failWithMessage(info.sender.translate(SettingsCommandMessages.NOT_FOUND_KEY))
     }) {
     init {
         replaceSuggestions(

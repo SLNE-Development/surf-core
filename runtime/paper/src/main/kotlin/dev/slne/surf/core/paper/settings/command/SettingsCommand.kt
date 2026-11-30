@@ -1,6 +1,5 @@
 package dev.slne.surf.core.paper.settings.command
 
-import com.github.shynixn.mccoroutine.folia.launch
 import dev.jorel.commandapi.kotlindsl.anyExecutor
 import dev.jorel.commandapi.kotlindsl.commandAPICommand
 import dev.jorel.commandapi.kotlindsl.getValue
@@ -8,6 +7,8 @@ import dev.jorel.commandapi.kotlindsl.playerExecutor
 import dev.jorel.commandapi.kotlindsl.subcommand
 import dev.slne.surf.api.paper.inventory.framework.open
 import dev.slne.surf.core.api.settings.setting.Setting
+import dev.slne.surf.core.core.client.i18n.language
+import dev.slne.surf.core.core.client.i18n.sendTranslated
 import dev.slne.surf.core.core.client.settings.command.SettingsCommandActions
 import dev.slne.surf.core.core.client.settings.command.SettingsCommandMessages
 import dev.slne.surf.core.core.client.settings.command.settingsCommandHelp
@@ -35,31 +36,35 @@ fun settingsCommand() = commandAPICommand("settings") {
 
     subcommand("toggle") {
         withPermission(CorePermissions.Settings.COMMAND_TOGGLE)
-        settingArgument("einstellung")
-        toggleArgument("zustand", optional = true)
+        settingArgument("setting")
+        toggleArgument("state", optional = true)
 
         playerExecutor { player, args ->
-            val einstellung: Setting by args
-            val zustand: Boolean? by args
+            val setting: Setting by args
+            val state: Boolean? by args
 
-            if (!einstellung.isBoolean()) {
-                player.sendMessage(SettingsCommandMessages.booleanOnly)
+            if (!setting.isBoolean()) {
+                player.sendTranslated(SettingsCommandMessages.BOOLEAN_ONLY_KEY)
                 return@playerExecutor
             }
 
-            val value = zustand?.let { SettingsCommandActions.set(player.uniqueId, player, einstellung, it) }
-                ?: SettingsCommandActions.toggle(player.uniqueId, player, einstellung)
-            player.sendMessage(SettingsCommandMessages.changed(einstellung.name, value))
+            val value = state?.let { SettingsCommandActions.set(player.uniqueId, player, setting, it) }
+                ?: SettingsCommandActions.toggle(player.uniqueId, player, setting)
+            player.sendMessage(SettingsCommandMessages.changed(player.language(), setting.name, value))
         }
     }
 
     subcommand("info") {
         withPermission(CorePermissions.Settings.COMMAND_INFO)
-        settingArgument("einstellung")
+        settingArgument("setting")
 
         playerExecutor { player, args ->
-            val einstellung: Setting by args
-            player.sendMessage(SettingsCommandMessages.info(einstellung.name, SettingsCommandActions.get(player.uniqueId, einstellung)))
+            val setting: Setting by args
+            player.sendMessage(
+                SettingsCommandMessages.info(
+                    player.language(), setting.name, SettingsCommandActions.get(player.uniqueId, setting)
+                )
+            )
         }
     }
 }
@@ -68,18 +73,18 @@ fun settingsCommand() = commandAPICommand("settings") {
  * The actions of `/surfcore settings`.
  */
 fun settingsAdminActions() = listOf(
-    PaperAdminAction("refresh", CorePermissions.Settings.ADMIN_REFRESH, "Lädt alle Einstellungen neu") {
+    PaperAdminAction("refresh", CorePermissions.Settings.ADMIN_REFRESH, "settings.admin.help.refresh") {
         anyExecutorSuspend { sender, _ ->
             val millis = measureTimeMillis { SettingsService.refreshSettings() }
-            sender.sendMessage(SettingsCommandMessages.refreshed(SettingsService.settings.size, millis))
+            sender.sendMessage(SettingsCommandMessages.refreshed(sender.language(), SettingsService.settings.size, millis))
         }
     },
-    PaperAdminAction("list", CorePermissions.Settings.ADMIN_LIST, "Zeigt alle verfügbaren Einstellungen") {
+    PaperAdminAction("list", CorePermissions.Settings.ADMIN_LIST, "settings.admin.help.list") {
         anyExecutor { sender, _ ->
             if (SettingsService.settings.isEmpty()) {
-                sender.sendMessage(SettingsCommandMessages.noSettings)
+                sender.sendTranslated(SettingsCommandMessages.NONE_KEY)
             } else {
-                sender.sendMessage(SettingsCommandMessages.list(SettingsService.settingsByDeclaration()))
+                sender.sendMessage(SettingsCommandMessages.list(sender.language(), SettingsService.settingsByDeclaration()))
             }
         }
     },

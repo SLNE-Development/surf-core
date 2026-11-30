@@ -11,6 +11,8 @@ import dev.slne.surf.api.minestom.permission.hasPermission
 import dev.slne.surf.core.api.SurfCoreApi
 import dev.slne.surf.core.core.client.chat.platform.ChatPlatform
 import dev.slne.surf.core.core.client.chat.platform.receivesSignedMessage
+import dev.slne.surf.core.core.client.i18n.SurfTranslations
+import dev.slne.surf.core.i18n.Languages
 import dev.slne.surf.core.minestom.chat.player.boundDisplayName
 import dev.slne.surf.core.minestom.chat.service.SignedMessageService
 import java.util.UUID
@@ -33,15 +35,16 @@ class MinestomChatPlatform : ChatPlatform {
         ConnectionManager.getOnlinePlayerByUuid(uuid)?.sendMessage(message)
     }
 
-    override fun broadcast(message: Component) {
-        Audiences.players().sendMessage(message)
-        Audiences.console().sendMessage(message)
-    }
+    override fun broadcast(permission: String?, render: (language: String) -> Component) {
+        val rendered = HashMap<String, Component>()
+        fun inLanguage(language: String) = rendered.getOrPut(language) { render(language) }
 
-    override fun broadcast(message: Component, permission: String) {
-        Audiences.players { it.hasPermission(permission) }
-            .sendMessage(message)
-        Audiences.console().sendMessage(message)
+        for (player in ConnectionManager.onlinePlayers) {
+            if (permission != null && !player.hasPermission(permission)) continue
+            player.sendMessage(inLanguage(SurfTranslations.language(player.uuid)))
+        }
+
+        Audiences.console().sendMessage(inLanguage(Languages.FALLBACK))
     }
 
     override fun deleteMessage(signature: SignedMessage.Signature) {

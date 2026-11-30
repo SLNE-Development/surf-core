@@ -2,8 +2,8 @@ package dev.slne.surf.core.paper.vanish.service
 
 import com.github.shynixn.mccoroutine.folia.launch
 import dev.slne.surf.api.core.font.toSmallCaps
+import dev.slne.surf.api.core.messages.Colors
 import dev.slne.surf.api.core.messages.adventure.buildText
-import dev.slne.surf.api.core.messages.adventure.sendText
 import dev.slne.surf.api.core.minimessage.miniMessage
 import dev.slne.surf.api.core.util.toObjectList
 import dev.slne.surf.api.core.util.toObjectSet
@@ -14,6 +14,10 @@ import dev.slne.surf.api.paper.util.forEachPlayerInRegion
 import dev.slne.surf.core.api.vanish.event.PlayerReappearEvent
 import dev.slne.surf.core.api.vanish.event.PlayerVanishEvent
 import dev.slne.surf.core.core.client.SurfCoreClient
+import dev.slne.surf.core.core.client.i18n.SurfTranslations
+import dev.slne.surf.core.core.client.i18n.language
+import dev.slne.surf.core.core.client.i18n.sendTranslated
+import dev.slne.surf.core.core.client.i18n.translate
 import dev.slne.surf.core.core.client.util.luckPermsPrefix
 import dev.slne.surf.core.core.client.vanish.VanishedPlayers
 import dev.slne.surf.core.paper.plugin
@@ -28,7 +32,6 @@ import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.TimeUnit
 import net.kyori.adventure.text.Component
 import net.kyori.adventure.text.format.NamedTextColor
-import net.kyori.adventure.text.format.TextDecoration
 import org.bukkit.Bukkit
 import org.bukkit.OfflinePlayer
 import org.bukkit.entity.Player
@@ -70,12 +73,6 @@ object VanishService {
 
         val spoofMessage = spoofedConnectionMessage(player, "<red>-")
 
-        val visibleMessage = buildText {
-            appendInfoPrefix()
-            variableValue(player.name)
-            info(" ist nun unsichtbar.")
-        }
-
         plugin.launch {
             forEachPlayerInRegion(plugin, { onlinePlayer ->
                 if (onlinePlayer.uniqueId == player.uniqueId) {
@@ -89,7 +86,7 @@ object VanishService {
 
                     spoofMessage?.let(onlinePlayer::sendMessage)
                 } else {
-                    onlinePlayer.sendMessage(visibleMessage)
+                    onlinePlayer.sendTranslated("vanish.notify.vanished", "player" to player.name)
                 }
             }, true)
         }
@@ -115,12 +112,6 @@ object VanishService {
 
         val spoofMessage = spoofedConnectionMessage(player, "<green>+")
 
-        val visibleMessage = buildText {
-            appendInfoPrefix()
-            variableValue(player.name)
-            info(" ist nun sichtbar.")
-        }
-
         plugin.launch {
             forEachPlayerInRegion(plugin, { onlinePlayer ->
                 if (onlinePlayer.uniqueId == player.uniqueId) {
@@ -134,7 +125,7 @@ object VanishService {
 
                     spoofMessage?.let(onlinePlayer::sendMessage)
                 } else {
-                    onlinePlayer.sendMessage(visibleMessage)
+                    onlinePlayer.sendTranslated("vanish.notify.reappeared", "player" to player.name)
                 }
             }, true)
         }
@@ -204,54 +195,38 @@ object VanishService {
             Bukkit.getOfflinePlayer(it)
         }
 
+    /** The spectate scoreboard of [player], in their language (it has a single viewer). */
     fun createAndShowScoreboard(player: Player) {
-        scoreboards[player.uniqueId] = SurfScoreboardApi.createScoreboard(buildText {
-            primary("    SpectateMode    ", TextDecoration.BOLD)
-        })
-            .addLine(buildText {
-                info("Spieler")
-            })
+        val language = player.language()
+        fun text(key: String, vararg placeholders: Pair<String, Any?>) =
+            SurfTranslations.translate(language, key, *placeholders)
+        val unknown by lazy { SurfTranslations.translator.raw("vanish.scoreboard.unknown", language) }
+
+        scoreboards[player.uniqueId] = SurfScoreboardApi.createScoreboard(text("vanish.scoreboard.title"))
+            .addLine(text("vanish.scoreboard.player"))
             .addUpdatableLine {
+                val name = player.currentTarget?.player?.name ?: return@addUpdatableLine text("vanish.scoreboard.no-player")
+                buildText { spacer(name.toSmallCaps()) }
+            }
+            .addEmptyLine()
+            .addLine(text("vanish.scoreboard.health"))
+            .addUpdatableLine {
+                val target = player.currentTarget?.player
                 buildText {
-                    spacer(
-                        player.currentTarget?.player?.name?.toSmallCaps()
-                            ?: "Kein Spieler".toSmallCaps()
-                    )
+                    spacer("${target?.health?.toInt() ?: unknown}".toSmallCaps() + "/" + "${target?.healthScale?.toInt() ?: unknown}".toSmallCaps())
                 }
             }
             .addEmptyLine()
-            .addLine(buildText {
-                info("Leben")
-            })
+            .addLine(text("vanish.scoreboard.distance"))
             .addUpdatableLine {
-                buildText {
-                    spacer("${player.currentTarget?.player?.health?.toInt() ?: "Unbekannt"}".toSmallCaps() + "/" + "${player.currentTarget?.player?.healthScale?.toInt() ?: "Unbekannt"}".toSmallCaps())
-                }
+                val distance = player.currentTarget?.player?.location?.distance(player.location)?.toInt()
+                text("vanish.scoreboard.distance-value", "distance" to (distance?.toString() ?: unknown))
             }
             .addEmptyLine()
-            .addLine(buildText {
-                info("Entfernung")
-            })
+            .addLine(text("vanish.scoreboard.ping"))
             .addUpdatableLine {
                 buildText {
-                    spacer(
-                        "${
-                            player.currentTarget?.player?.location?.distance(
-                                player.location
-                            )?.toInt() ?: "Unbekannt"
-                        } Blöcke".toSmallCaps()
-                    )
-                }
-            }
-            .addEmptyLine()
-            .addLine(buildText {
-                info("Ping")
-            })
-            .addUpdatableLine {
-                buildText {
-                    spacer(
-                        "${player.currentTarget?.player?.ping ?: "Unbekannt "}ms".toSmallCaps()
-                    )
+                    spacer("${player.currentTarget?.player?.ping ?: "$unknown "}ms".toSmallCaps())
                 }
             }
             .buildAutoUpdatable()
@@ -280,34 +255,17 @@ object VanishService {
 
         createAndShowScoreboard(player)
 
-        player.sendText {
-            appendNewInfoPrefixedLine()
-            darkSpacer("-".repeat(25))
-
-            appendNewInfoPrefixedLine()
-            spacer("Spectate-Mode Steuerung:".toSmallCaps())
-
-            appendNewInfoPrefixedLine()
-            appendNewInfoPrefixedLine()
-            note("Zurück: ")
-            displayKey("sneak")
-            spacer(" + ")
-            displayKey("swapOffhand")
-
-            appendNewInfoPrefixedLine()
-            note("Weiter: ")
-            displayKey("swapOffhand")
-
-            appendNewInfoPrefixedLine()
-            note("Teleport: ")
-            white("2x ")
-            displayKey("sneak")
-
-            appendNewInfoPrefixedLine()
-
-            appendNewInfoPrefixedLine()
-            darkSpacer("-".repeat(25))
-        }
+        val language = player.language()
+        val sneak = keyComponent("sneak")
+        player.sendMessage(
+            SurfTranslations.translate(
+                language, "vanish.spectate.controls",
+                "sneak" to sneak,
+                "swap" to keyComponent("swapOffhand"),
+                "teleport" to SurfTranslations.translate(language, "vanish.spectate.teleport-key", "sneak" to sneak)
+                    .color(Colors.WHITE),
+            )
+        )
     }
 
     fun stopSpectateMode(player: Player) {
@@ -324,9 +282,7 @@ object VanishService {
 
         actionbarTask = Bukkit.getAsyncScheduler().runAtFixedRate(plugin, {
             allOnline().forEach {
-                it.sendActionBar(buildText {
-                    note("Du bist für andere Spieler unsichtbar.")
-                })
+                it.sendActionBar(it.translate("vanish.actionbar"))
             }
         }, 0L, 1, TimeUnit.SECONDS)
     }

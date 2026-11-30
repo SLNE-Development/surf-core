@@ -1,16 +1,16 @@
 package dev.slne.surf.core.core.client.chat.lookup
 
-import dev.slne.surf.api.core.font.toSmallCaps
 import dev.slne.surf.api.core.messages.Colors
 import dev.slne.surf.api.core.messages.adventure.buildText
 import dev.slne.surf.api.core.messages.adventure.clickOpensUrl
-import dev.slne.surf.api.core.messages.pagination.Pagination
 import dev.slne.surf.core.api.chat.entry.HistoryEntry
 import dev.slne.surf.core.api.chat.entry.HistoryFilter
 import dev.slne.surf.core.api.chat.message.MessageType
 import dev.slne.surf.core.core.client.chat.message.format.appendLinePrefix
 import dev.slne.surf.core.core.client.chat.util.formatAgo
 import dev.slne.surf.core.core.client.chat.util.formatTime
+import dev.slne.surf.core.core.client.i18n.SurfTranslations
+import dev.slne.surf.core.core.client.i18n.translatedPagination
 import dev.slne.surf.core.core.common.player.lastKnownNameOrUuid
 import it.unimi.dsi.fastutil.objects.ObjectOpenHashSet
 import java.time.OffsetDateTime
@@ -26,11 +26,15 @@ data class RenderData(
     val entry: HistoryEntry
 )
 
-val lookupPagination = Pagination<RenderData> {
+/** How many results one page of the lookup shows. */
+const val LOOKUP_RESULTS_PER_PAGE = 10
+
+/** The pages of lookup results in [language]. */
+fun lookupPagination(language: String) = translatedPagination<RenderData>(language) {
     title {
-        info("Suchergebnisse".toSmallCaps(), TextDecoration.BOLD)
+        append(SurfTranslations.translate(language, "chat.lookup.title"))
     }
-    resultsPerPage = 10
+    resultsPerPage = LOOKUP_RESULTS_PER_PAGE
 
     rowRenderer { (senderNames, entry), _ ->
         listOf(
@@ -51,39 +55,36 @@ val lookupPagination = Pagination<RenderData> {
                 if (entry.deleted) {
                     append {
                         error("✘")
-                        hoverEvent(buildText {
-                            error("Gelöscht von ")
-                            error(entry.deletedBy?.toString() ?: "System")
-                            appendNewline()
-                            error("Gelöscht am ")
-                            error(entry.deletedAt!!.formatTime())
-                        })
+                        hoverEvent(
+                            SurfTranslations.translate(
+                                language, "chat.lookup.deleted-hover",
+                                "deleter" to (entry.deletedBy?.toString()
+                                    ?: SurfTranslations.translator.raw("chat.lookup.deleted-by-system", language)),
+                                "time" to (entry.deletedAt?.formatTime() ?: "-"),
+                            )
+                        )
                     }
                 } else {
                     spacer("-")
                 }
                 appendSpace()
                 append {
-                    val name = senderNames[entry.senderUuid] ?: "#Unbekannt"
+                    val name = senderNames[entry.senderUuid]
+                        ?: SurfTranslations.translator.raw("chat.lookup.unknown-sender", language)
                     variableValue(name)
                     if (entry.deletedBy != null) {
                         decorate(TextDecoration.STRIKETHROUGH)
                     }
-                    hoverEvent(buildText {
-                        spacer("Klicke, um das Profil zu öffnen.")
-                    })
+                    hoverEvent(SurfTranslations.translate(language, "chat.lookup.profile-hover"))
                     clickOpensUrl("https://laby.net/$name")
                 }
                 appendSpace()
                 append {
-                    info("schrieb")
+                    append(SurfTranslations.translate(language, "chat.lookup.wrote"))
                     if (entry.deletedBy != null) {
                         decorate(TextDecoration.STRIKETHROUGH)
                     }
-                    hoverEvent(buildText {
-                        info("auf Server ")
-                        variableValue(entry.server)
-                    })
+                    hoverEvent(SurfTranslations.translate(language, "chat.lookup.server-hover", "server" to entry.server))
                 }
                 appendSpace()
                 append {

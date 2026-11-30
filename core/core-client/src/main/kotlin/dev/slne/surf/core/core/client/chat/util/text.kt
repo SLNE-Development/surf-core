@@ -1,29 +1,18 @@
 package dev.slne.surf.core.core.client.chat.util
 
-import dev.slne.surf.api.core.messages.Colors
 import dev.slne.surf.api.core.messages.adventure.*
+import dev.slne.surf.core.core.client.i18n.SurfTranslations
 import java.net.URI
 import net.kyori.adventure.text.Component
 import net.kyori.adventure.text.TextReplacementConfig
 
-/**
- * These milliseconds, colored green below [good], yellow below [okay] and red otherwise.
- */
-fun Long.coloredComponent(good: Long = 200L, okay: Long = 1000L): Component {
-    val color = when {
-        this < good -> Colors.GREEN
-        this < okay -> Colors.YELLOW
-        else -> Colors.RED
-    }
-
-    return buildText { append(Component.text("${this@coloredComponent}ms", color)) }
-}
-
 private val linkRegex = Regex("(?i)\\b((https?://)?[\\w-]+(\\.[\\w-]+)+(/\\S*)?)\\b")
 
-fun updateLinks(rawMessage: Component): Component {
+/** [rawMessage] with every link clickable; the hover of the links is in [language]. */
+fun updateLinks(rawMessage: Component, language: String): Component {
     var message = rawMessage
     val text = rawMessage.plain()
+    val hover by lazy { SurfTranslations.translate(language, "chat.message.link-hover") }
 
     linkRegex.findAll(text).forEach { match ->
         runCatching {
@@ -42,9 +31,7 @@ fun updateLinks(rawMessage: Component): Component {
                     .replacement(
                         buildText {
                             text(match.value)
-                            hoverEvent(buildText {
-                                info("Klicke hier, um den Link zu öffnen.")
-                            })
+                            hoverEvent(hover)
                             clickOpensUrl(url)
                         }
                     )

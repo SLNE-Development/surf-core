@@ -6,7 +6,7 @@ import dev.slne.surf.core.api.chat.processor.PreChatProcessor
 import dev.slne.surf.core.core.client.chat.config.chatConfig
 import dev.slne.surf.core.core.client.chat.processor.ProcessorOrder
 import dev.slne.surf.core.core.client.chat.util.hasPermission
-import dev.slne.surf.core.core.client.chat.util.sendText
+import dev.slne.surf.core.core.client.chat.util.sendTranslated
 import dev.slne.surf.core.core.common.permission.CorePermissions
 import java.util.*
 import kotlin.time.Duration
@@ -115,14 +115,11 @@ object SpamPreChatProcessor : PreChatProcessor {
 
         val notice = when (guard.check(sender, messageData.plainMessage)) {
             SpamVerdict.ALLOWED -> return context
-            SpamVerdict.REPEATED -> "Du darfst nicht zweimal hintereinander die gleiche Nachricht senden."
-            SpamVerdict.TOO_FAST -> "Du sendest Nachrichten zu schnell. Bitte warte einen Moment."
+            SpamVerdict.REPEATED -> ChatRejectionMessages.REPEATED
+            SpamVerdict.TOO_FAST -> ChatRejectionMessages.TOO_FAST
         }
 
-        sender.sendText {
-            appendErrorPrefix()
-            error(notice)
-        }
+        sender.sendTranslated(notice)
         context.cancel()
 
         return context

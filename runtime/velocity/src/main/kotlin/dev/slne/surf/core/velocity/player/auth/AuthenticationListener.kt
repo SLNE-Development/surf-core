@@ -10,10 +10,10 @@ import com.velocitypowered.api.event.connection.PreTransferEvent
 import com.velocitypowered.api.event.player.CookieReceiveEvent
 import com.velocitypowered.api.event.player.PlayerChooseInitialServerEvent
 import com.velocitypowered.api.network.HandshakeIntent
-import dev.slne.surf.api.core.messages.CommonComponents
-import dev.slne.surf.api.core.messages.adventure.buildText
-import dev.slne.surf.api.core.messages.adventure.sendText
 import dev.slne.surf.api.core.util.random
+import dev.slne.surf.core.core.client.connection.ConnectionKickMessages
+import dev.slne.surf.core.core.client.i18n.language
+import dev.slne.surf.core.core.client.i18n.sendTranslated
 import dev.slne.surf.core.core.common.permission.CorePermissions
 import dev.slne.surf.core.velocity.core.velocityCoreSettings
 import dev.slne.surf.core.velocity.plugin
@@ -42,25 +42,14 @@ object AuthenticationListener {
             if (isBlockedDomain) {
                 if (event.player.hasPermission(CorePermissions.Player.BYPASS_BLOCKED_DOMAIN)) {
                     continuation.resume()
-                    event.player.sendText {
-                        appendWarningPrefix()
-                        error("Du verbindest dich über eine inoffizielle Methode, hast aber die Berechtigung zum Umgehen.")
-                    }
+                    event.player.sendTranslated("connection.domain.bypass-warning")
                     return
                 }
 
                 continuation.resume()
-                event.result = ResultedEvent.ComponentResult.denied(buildText {
-                    CommonComponents.renderDisconnectMessage(
-                        this,
-                        "INOFFIZIELLE DOMAIN",
-                        {
-                            error("Bitte verbinde dich über die offizielle Domain.")
-                            appendNewline()
-                            variableValue("castcrafter.de")
-                        }
-                    )
-                })
+                event.result = ResultedEvent.ComponentResult.denied(
+                    ConnectionKickMessages.unofficialDomain(event.player.language())
+                )
                 return
             }
 

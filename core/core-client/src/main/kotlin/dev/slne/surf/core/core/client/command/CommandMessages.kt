@@ -1,6 +1,8 @@
 package dev.slne.surf.core.core.client.command
 
 import dev.slne.surf.api.core.messages.adventure.buildText
+import dev.slne.surf.core.core.client.i18n.SurfTranslations
+import dev.slne.surf.core.i18n.Languages
 import net.kyori.adventure.text.Component
 import net.kyori.adventure.text.event.ClickEvent
 import net.kyori.adventure.text.format.TextDecoration
@@ -20,16 +22,14 @@ object CommandMessages {
     const val SERVICE_UNAVAILABLE = "Der Dienst ist gerade nicht erreichbar. Bitte versuche es später erneut."
 
     /**
-     * Reports that the configuration of [feature] was read from disk again, which took [millis].
+     * Reports that the configuration of [feature] was read again, which took [millis], in
+     * [language] (`common.command.config-reloaded`).
      */
-    fun configReloaded(feature: String, millis: Long): Component = buildText {
-        appendSuccessPrefix()
-        success("Die Konfiguration von ")
-        variableValue(feature)
-        success(" wurde neu geladen (")
-        variableValue("${millis}ms")
-        success(").")
-    }
+    fun configReloaded(feature: String, millis: Long, language: String = Languages.FALLBACK): Component =
+        SurfTranslations.translate(
+            language, "common.command.config-reloaded",
+            "feature" to feature, "millis" to "${millis}ms",
+        )
 
     /**
      * Reports that reading the configuration of [feature] failed, optionally with the [reason];

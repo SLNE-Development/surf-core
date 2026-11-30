@@ -2,7 +2,6 @@ package dev.slne.surf.core.core.client.profile.menu.friends
 
 import dev.slne.surf.api.core.font.toSmallCaps
 import dev.slne.surf.api.core.messages.adventure.buildText
-import dev.slne.surf.api.core.util.dateTimeFormatter
 import dev.slne.surf.core.api.friends.SurfFriendsApi
 import dev.slne.surf.core.api.friends.result.FriendRequestRemoveResult
 import dev.slne.surf.core.api.player.SurfPlayer
@@ -11,8 +10,9 @@ import dev.slne.surf.core.core.client.friends.command.NO_SENT_FRIEND_REQUEST_KEY
 import dev.slne.surf.core.core.client.friends.command.handleFriendRemoveClick
 import dev.slne.surf.core.core.client.friends.friendRequestAnswerFailureMessage
 import dev.slne.surf.core.core.client.friends.platform.FriendsPlatform
-import dev.slne.surf.core.core.client.friends.util.format
 import dev.slne.surf.core.core.client.friends.util.resolveUsername
+import dev.slne.surf.core.core.client.i18n.SurfTranslations
+import dev.slne.surf.core.core.client.i18n.formatDateTime
 import dev.slne.surf.core.core.client.i18n.language
 import dev.slne.surf.core.core.client.i18n.sendTranslated
 import dev.slne.surf.core.core.client.profile.menu.own.localColored
@@ -21,13 +21,14 @@ import java.time.OffsetDateTime
 import java.util.*
 import net.kyori.adventure.audience.Audience
 import net.kyori.adventure.text.Component
-import net.kyori.adventure.text.TextComponent
+import net.kyori.adventure.text.Component.empty
 import net.kyori.adventure.text.format.TextDecoration
 
 /**
  * A friend as the friends menu shows them: the details of `/friend info` plus the status.
- * [server] is only set while the friend is [online]
- * (and not hidden from the viewer by vanish).
+ * [server] is only set while the friend is [online] (and not hidden from the viewer by vanish).
+ *
+ * @property language the language of the viewer the menu is shown to
  */
 data class FriendMenuEntry(
     val uuid: UUID,
@@ -35,38 +36,53 @@ data class FriendMenuEntry(
     val online: Boolean,
     val server: String?,
     val friendsSince: OffsetDateTime,
-    val firstSeen: String?,
+    val firstSeen: OffsetDateTime?,
+    val language: String,
 )
 
-/** A pending friend request the viewer received, as the friends menu shows it. */
+/** A pending friend request the viewer received, as the friends menu shows it in [language]. */
 data class FriendRequestMenuEntry(
     val senderUuid: UUID,
     val name: String,
     val createdAt: OffsetDateTime,
+    val language: String,
 )
 
-/** A pending friend request the viewer sent to [targetUuid], as the friends menu shows it. */
+/** A pending friend request the viewer sent to [targetUuid], as the friends menu shows it in [language]. */
 data class SentFriendRequestMenuEntry(
     val targetUuid: UUID,
     val name: String,
     val createdAt: OffsetDateTime,
+    val language: String,
 )
 
 /**
- * The platform-independent data and texts of the friends menus (friend list and received
- * requests), opened from the own-profile menu.
+ * The platform-independent data and texts (`i18n/profile`, `profile.friends.*`) of the friends
+ * menus (friend list and received requests), opened from the own-profile menu.
  *
  * Platform modules supply the inventory items and the click handling and take their display
  * names and lore from here, so both platforms render the same menus.
  */
 object FriendsMenuContent {
 
-    const val TITLE = "Freunde"
-    const val REQUESTS_TITLE = "Freundschaftsanfragen"
-    const val SENT_REQUESTS_TITLE = "Gesendete Anfragen"
+    const val TITLE_KEY = "profile.friends.title"
+    const val REQUESTS_TITLE_KEY = "profile.friends.requests-title"
+    const val SENT_REQUESTS_TITLE_KEY = "profile.friends.sent-title"
 
-    private const val UNKNOWN_SERVER = "Unbekannt"
-    private const val UNKNOWN = "Unbekannt"
+    /** The title of the menu of a single friend. */
+    const val FRIEND_TITLE_KEY = "profile.friends.friend-title"
+
+    /** The title of the menu that asks to confirm ending a friendship. */
+    const val REMOVE_TITLE_KEY = "profile.friends.remove-title"
+
+    /**
+     * The title [key] in [language], set as the container header when the menu opens (the view's
+     * constructor string is the German fallback).
+     */
+    fun title(key: String, language: String): Component = SurfTranslations.translate(language, key)
+
+    private fun text(language: String, key: String, vararg placeholders: Pair<String, Any?>): Component =
+        SurfTranslations.translate(language, key, *placeholders)
 
     /**
      * The friends of [player], online ones first and each group sorted by name. Friends who are
@@ -75,6 +91,8 @@ object FriendsMenuContent {
      */
     suspend fun friends(player: UUID): List<FriendMenuEntry> {
         val viewer = FriendsPlatform.INSTANCE.viewer(player)
+        val language = SurfTranslations.language(player)
+        val unknownServer = SurfTranslations.translator.raw("profile.friends.unknown", language)
 
         val entries = SurfFriendsApi.friendships(player).map { friendship ->
             val friendUuid = friendship.friendUuid
@@ -85,9 +103,10 @@ object FriendsMenuContent {
                 // Never leave a friend out because their name is unknown to the lookup service.
                 name = resolveUsername(friendUuid) ?: friendUuid.toString(),
                 online = visibleFriend != null,
-                server = visibleFriend?.let { it.currentServer?.displayName ?: UNKNOWN_SERVER },
+                server = visibleFriend?.let { it.currentServer?.displayName ?: unknownServer },
                 friendsSince = friendship.createdAt,
-                firstSeen = SurfPlayer(friendUuid).firstSeen()?.format(dateTimeFormatter),
+                firstSeen = SurfPlayer(friendUuid).firstSeen(),
+                language = language,
             )
         }
 
@@ -95,28 +114,34 @@ object FriendsMenuContent {
     }
 
     /** The pending friend requests [player] received, newest first. */
-    suspend fun requests(player: UUID): List<FriendRequestMenuEntry> =
-        SurfFriendsApi.receivedFriendRequests(player)
+    suspend fun requests(player: UUID): List<FriendRequestMenuEntry> {
+        val language = SurfTranslations.language(player)
+        return SurfFriendsApi.receivedFriendRequests(player)
             .sortedByDescending { it.createdAt }
             .map {
                 FriendRequestMenuEntry(
                     senderUuid = it.senderUuid,
                     name = resolveUsername(it.senderUuid) ?: it.senderUuid.toString(),
                     createdAt = it.createdAt,
+                    language = language,
                 )
             }
+    }
 
     /** The pending friend requests [player] sent, newest first. */
-    suspend fun sentRequests(player: UUID): List<SentFriendRequestMenuEntry> =
-        SurfFriendsApi.sentFriendRequests(player)
+    suspend fun sentRequests(player: UUID): List<SentFriendRequestMenuEntry> {
+        val language = SurfTranslations.language(player)
+        return SurfFriendsApi.sentFriendRequests(player)
             .sortedByDescending { it.createdAt }
             .map {
                 SentFriendRequestMenuEntry(
                     targetUuid = it.targetUuid,
                     name = resolveUsername(it.targetUuid) ?: it.targetUuid.toString(),
                     createdAt = it.createdAt,
+                    language = language,
                 )
             }
+    }
 
     /**
      * Revokes the request [player] sent to [target], as `/friend revoke` does. [audience] hears
@@ -142,26 +167,6 @@ object FriendsMenuContent {
         }
     }
 
-    /** The display name of the item of [entry]. */
-    fun friendDisplayName(entry: FriendMenuEntry): Component = buildText {
-        localColored(entry.name.toSmallCaps(), TextDecoration.BOLD)
-    }
-
-    /** The lore of the item of [entry]: status, friendship since and first login (as `/friend info`). */
-    fun friendLore(entry: FriendMenuEntry): Array<TextComponent> = arrayOf(
-        buildText { },
-        buildText { variableValue("Status:".toSmallCaps()) },
-        buildText {
-            if (entry.online) success("Online auf ${entry.server}") else error("Offline")
-        },
-        buildText { },
-        buildText { variableValue("Befreundet seit:".toSmallCaps()) },
-        buildText { note(entry.friendsSince.format()) },
-        buildText { },
-        buildText { variableValue("Erster Login:".toSmallCaps()) },
-        buildText { note(entry.firstSeen ?: UNKNOWN) },
-    )
-
     /**
      * Ends the friendship of [player] with [friend], as `/friend remove` does after its
      * confirmation. [audience] hears about it if they are no longer friends or the service cannot
@@ -171,102 +176,105 @@ object FriendsMenuContent {
         runServiceAction(audience) { handleFriendRemoveClick(audience, player, friend) }
     }
 
-    /** The title of the menu of a single friend. */
-    const val FRIEND_TITLE = "Freund"
+    /** The display name of the item of [entry]. */
+    fun friendDisplayName(entry: FriendMenuEntry): Component = nameDisplay(entry.name)
 
-    /** The title of the menu that asks to confirm ending a friendship. */
-    const val REMOVE_TITLE = "Freundschaft beenden?"
-
-    /** The lore of the item of [entry] in their own menu: the same details as in the list. */
-    fun friendDetailLore(entry: FriendMenuEntry): Array<TextComponent> = friendLore(entry)
-
-    val removeButtonDisplayName: Component = buildText {
-        error("Freundschaft beenden".toSmallCaps(), TextDecoration.BOLD)
+    /** The lore of the item of [entry]: status, friendship since and first login (as `/friend info`). */
+    fun friendLore(entry: FriendMenuEntry): Array<Component> {
+        val language = entry.language
+        return arrayOf(
+            empty(),
+            text(language, "profile.friends.status"),
+            if (entry.online) {
+                text(language, "profile.friends.online-on", "server" to entry.server)
+            } else {
+                text(language, "profile.friends.offline")
+            },
+            empty(),
+            text(language, "profile.friends.since"),
+            buildText { note(entry.friendsSince.formatDateTime(language)) },
+            empty(),
+            text(language, "profile.friends.first-login"),
+            buildText {
+                note(entry.firstSeen?.formatDateTime(language)
+                    ?: SurfTranslations.translator.raw("profile.friends.unknown", language))
+            },
+        )
     }
 
-    val removeButtonLore: Array<TextComponent> = arrayOf(
-        buildText { },
-        buildText { spacer("Klicke, um die Freundschaft zu beenden.") },
-        buildText { spacer("Du wirst vorher um eine Bestätigung gebeten.") },
+    fun removeButtonDisplayName(language: String): Component = text(language, "profile.friends.remove-button")
+
+    fun removeButtonLore(language: String): Array<Component> = arrayOf(
+        empty(),
+        text(language, "profile.friends.remove-button-line-1"),
+        text(language, "profile.friends.remove-button-line-2"),
     )
 
     /** The display name of the item that asks whether to end the friendship with [entry]. */
-    fun removeQuestionDisplayName(entry: FriendMenuEntry): Component = buildText {
-        warning("Möchtest du die Freundschaft mit ")
-        variableValue(entry.name)
-        warning(" wirklich beenden?")
-    }
+    fun removeQuestionDisplayName(entry: FriendMenuEntry): Component =
+        text(entry.language, "profile.friends.remove-question", "player" to entry.name)
 
-    val removeQuestionLore: Array<TextComponent> = arrayOf(
-        buildText { },
-        buildText { spacer("Um wieder befreundet zu sein, braucht ihr eine neue Freundschaftsanfrage.") },
+    fun removeQuestionLore(language: String): Array<Component> = arrayOf(
+        empty(),
+        text(language, "profile.friends.remove-question-line"),
     )
 
-    val removeConfirmDisplayName: Component = buildText {
-        error("Ja, Freundschaft beenden".toSmallCaps(), TextDecoration.BOLD)
-    }
+    fun removeConfirmDisplayName(language: String): Component = text(language, "profile.friends.remove-confirm")
 
-    val removeCancelDisplayName: Component = buildText {
-        success("Abbrechen".toSmallCaps(), TextDecoration.BOLD)
-    }
+    fun removeCancelDisplayName(language: String): Component = text(language, "profile.friends.remove-cancel")
 
     /** The display name of the item of the request [entry]. */
-    fun requestDisplayName(entry: FriendRequestMenuEntry): Component = buildText {
-        localColored(entry.name.toSmallCaps(), TextDecoration.BOLD)
-    }
+    fun requestDisplayName(entry: FriendRequestMenuEntry): Component = nameDisplay(entry.name)
 
     /** The lore of the item of the request [entry]: when it was sent and how to answer it. */
-    fun requestLore(entry: FriendRequestMenuEntry): Array<TextComponent> = arrayOf(
-        buildText { },
-        buildText { variableValue("Gesendet:".toSmallCaps()) },
-        buildText { note(entry.createdAt.format()) },
-        buildText { },
-        buildText { spacer("Linksklick, um die Anfrage anzunehmen.") },
-        buildText { spacer("Rechtsklick, um die Anfrage abzulehnen.") },
+    fun requestLore(entry: FriendRequestMenuEntry): Array<Component> = arrayOf(
+        empty(),
+        text(entry.language, "profile.friends.sent-at"),
+        buildText { note(entry.createdAt.formatDateTime(entry.language)) },
+        empty(),
+        text(entry.language, "profile.friends.request-accept-line"),
+        text(entry.language, "profile.friends.request-deny-line"),
     )
 
     /** The display name of the button that opens the received requests; [count] are pending. */
-    fun requestsButtonDisplayName(count: Int): Component = buildText {
-        localColored("Anfragen".toSmallCaps(), TextDecoration.BOLD)
-        appendSpace()
-        spacer("($count)")
-    }
+    fun requestsButtonDisplayName(language: String, count: Int): Component =
+        countButton(SurfTranslations.translator.raw("profile.friends.requests-button", language), count)
 
-    val requestsButtonLore: Array<TextComponent> = arrayOf(
-        buildText { },
-        buildText { spacer("Klicke, um deine offenen Freundschaftsanfragen zu sehen.") },
+    fun requestsButtonLore(language: String): Array<Component> = arrayOf(
+        empty(),
+        text(language, "profile.friends.requests-button-line"),
     )
 
     /** The display name of the item of the sent request [entry]. */
-    fun sentRequestDisplayName(entry: SentFriendRequestMenuEntry): Component = buildText {
-        localColored(entry.name.toSmallCaps(), TextDecoration.BOLD)
-    }
+    fun sentRequestDisplayName(entry: SentFriendRequestMenuEntry): Component = nameDisplay(entry.name)
 
     /** The lore of the item of the sent request [entry]: when it was sent and how to revoke it. */
-    fun sentRequestLore(entry: SentFriendRequestMenuEntry): Array<TextComponent> = arrayOf(
-        buildText { },
-        buildText { variableValue("Gesendet:".toSmallCaps()) },
-        buildText { note(entry.createdAt.format()) },
-        buildText { },
-        buildText { spacer("Klicke, um die Anfrage zurückzuziehen.") },
+    fun sentRequestLore(entry: SentFriendRequestMenuEntry): Array<Component> = arrayOf(
+        empty(),
+        text(entry.language, "profile.friends.sent-at"),
+        buildText { note(entry.createdAt.formatDateTime(entry.language)) },
+        empty(),
+        text(entry.language, "profile.friends.revoke-line"),
     )
 
     /** The display name of the button that opens the sent requests; [count] are pending. */
-    fun sentRequestsButtonDisplayName(count: Int): Component = buildText {
-        localColored("Gesendet".toSmallCaps(), TextDecoration.BOLD)
+    fun sentRequestsButtonDisplayName(language: String, count: Int): Component =
+        countButton(SurfTranslations.translator.raw("profile.friends.sent-button", language), count)
+
+    fun sentRequestsButtonLore(language: String): Array<Component> = arrayOf(
+        empty(),
+        text(language, "profile.friends.sent-button-line"),
+    )
+
+    fun backDisplayName(language: String): Component = text(language, "profile.friends.back")
+
+    private fun nameDisplay(name: String): Component = buildText {
+        localColored(name.toSmallCaps(), TextDecoration.BOLD)
+    }
+
+    private fun countButton(label: String, count: Int): Component = buildText {
+        localColored(label.toSmallCaps(), TextDecoration.BOLD)
         appendSpace()
         spacer("($count)")
     }
-
-    val sentRequestsButtonLore: Array<TextComponent> = arrayOf(
-        buildText { },
-        buildText { spacer("Klicke, um deine gesendeten Freundschaftsanfragen zu sehen.") },
-    )
-
-    val backDisplayName: Component = buildText { error("Zurück") }
-
-    val noFriends: Array<TextComponent> = arrayOf(
-        buildText { info("Du hast noch keine Freunde.") },
-        buildText { spacer("Sende eine Anfrage mit /friend add <Spieler>.") },
-    )
 }

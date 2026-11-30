@@ -5,7 +5,7 @@ import dev.slne.surf.core.api.chat.processor.PreChatProcessor
 import dev.slne.surf.core.core.client.chat.config.chatConfig
 import dev.slne.surf.core.core.client.chat.processor.ProcessorOrder
 import dev.slne.surf.core.core.client.chat.util.hasPermission
-import dev.slne.surf.core.core.client.chat.util.sendText
+import dev.slne.surf.core.core.client.chat.util.sendTranslated
 import dev.slne.surf.core.core.common.permission.CorePermissions
 import java.net.URI
 
@@ -50,9 +50,7 @@ object LinkPreChatProcessor : PreChatProcessor {
         }
 
         if (findDisallowedLink(messageData.plainMessage, chatConfig.allowedDomains) != null) {
-            messageData.sender.sendText {
-                append(ChatRejectionMessages.DISALLOWED_LINK)
-            }
+            messageData.sender.sendTranslated(ChatRejectionMessages.DISALLOWED_LINK)
             context.cancel()
         }
 

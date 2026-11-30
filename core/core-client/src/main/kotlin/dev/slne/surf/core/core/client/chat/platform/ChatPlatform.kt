@@ -14,8 +14,14 @@ private val platform = requiredService<ChatPlatform>()
 interface ChatPlatform {
     fun hasPermission(uuid: UUID, permission: String): Boolean
     fun sendMessage(uuid: UUID, message: Component)
-    fun broadcast(message: Component)
-    fun broadcast(message: Component, permission: String)
+
+    /**
+     * Sends a message to every player on this server who has [permission] (every player when
+     * `null`) and to the console. [render] builds the message in a language; it is called once
+     * per language among the receivers, the console gets German.
+     */
+    fun broadcast(permission: String?, render: (language: String) -> Component)
+
     fun deleteMessage(signature: SignedMessage.Signature)
     fun onlinePlayerCount(): Int
     fun isOnline(uuid: UUID): Boolean

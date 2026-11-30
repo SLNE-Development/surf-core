@@ -33,6 +33,8 @@ import dev.slne.surf.core.core.client.settings.menu.SettingsMenuDrafts
 import dev.slne.surf.core.core.client.settings.menu.settingKeyMappings
 import net.kyori.adventure.key.Key
 import net.kyori.adventure.text.Component
+import dev.slne.surf.core.core.client.i18n.SurfTranslations
+import dev.slne.surf.core.core.client.i18n.language
 import net.kyori.adventure.text.format.TextDecoration
 import net.minestom.server.entity.Player
 import net.minestom.server.item.Material
@@ -44,7 +46,7 @@ private const val CATEGORY_STATE = "category"
 private const val SELECTED_MARKER = "»"
 private const val OPTION_MARKER = "▪"
 
-val settingsView: AbstractSurfView = surfView("Einstellungen") {
+val settingsView: AbstractSurfView = surfView("Einstellungen") { // German fallback, the title is translated per viewer in onOpen
     settings {
         rows(3)
         navigateBackOnOutsideClick(false)
@@ -56,10 +58,17 @@ val settingsView: AbstractSurfView = surfView("Einstellungen") {
         blockRow(3)
     }
 
+    onOpen {
+        modifyConfig {
+            title(SurfTranslations.translate(this@onOpen.player.language(), "settings.menu.title"))
+        }
+    }
+
     onFirstRender {
+        val language = player.language()
         SettingCategory.entries.forEachIndexed { index, category ->
             slot(2, 3 + index) {
-                withItem(buildCategoryItem(category))
+                withItem(buildCategoryItem(category, language))
                 onItemClick {
                     player.playSound(true) {
                         type(SoundEventKeys.UI_BUTTON_CLICK.key())
@@ -72,7 +81,7 @@ val settingsView: AbstractSurfView = surfView("Einstellungen") {
     }
 }
 
-val settingsCategoryView: AbstractPaginatedSurfView = paginatedSurfView("Einstellungen") {
+val settingsCategoryView: AbstractPaginatedSurfView = paginatedSurfView("Einstellungen") { // German fallback, the title is translated per viewer in onOpen
     settings {
         paginationViewRows(PaginationViewRows.TWO)
     }
@@ -83,15 +92,22 @@ val settingsCategoryView: AbstractPaginatedSurfView = paginatedSurfView("Einstel
 
     onOpen {
         modifyConfig {
-            title("Einstellungen - ${categoryState[this@onOpen].displayName}")
+            val language = this@onOpen.player.language()
+            title(
+                SurfTranslations.translate(
+                    language, "settings.menu.category-title",
+                    "category" to categoryState[this@onOpen].displayName(language),
+                )
+            )
         }
     }
 
     onFirstRender {
+        val language = player.language()
         slot(3, 1) {
             withItem(ViewIcon(ViewIconType.CROSS, ViewIconColor.RED).build {
                 displayName {
-                    error("Zurück")
+                    append(SurfTranslations.translate(language, "settings.menu.back"))
                 }
             })
             onItemClick {
@@ -113,25 +129,29 @@ val settingsCategoryView: AbstractPaginatedSurfView = paginatedSurfView("Einstel
             val display = settingKeyMappings[playerSetting.setting.name]
 
             if (display == null) {
-                withItem(ViewIcon(ViewIconType.QUESTION_MARK, ViewIconColor.RED).build {
-                    displayName {
-                        error("Unbekannte Einstellung", TextDecoration.BOLD)
-                    }
+                onItemRender {
+                    val language = player.language()
+                    item = ViewIcon(ViewIconType.QUESTION_MARK, ViewIconColor.RED).build {
+                        displayName {
+                            append(SurfTranslations.translate(language, "settings.menu.unknown-setting"))
+                        }
 
-                    lore {
-                        spacer(playerSetting.setting.name)
+                        lore {
+                            spacer(playerSetting.setting.name)
+                        }
                     }
-                })
+                }
                 return@itemFactory
             }
 
             onItemRender {
+                val language = player.language()
                 val currentOption =
                     SettingsMenuDrafts.currentOption(player.uuid, playerSetting, display)
 
                 item = buildItem(display.icon.toMaterial()) {
                     displayName {
-                        white(display.displayName.toSmallCaps())
+                        white(display.displayName(language).toSmallCaps())
                     }
 
                     val optionLines = display.options.map { option ->
@@ -139,7 +159,7 @@ val settingsCategoryView: AbstractPaginatedSurfView = paginatedSurfView("Einstel
                         buildText {
                             if (selected) variableValue(SELECTED_MARKER) else darkSpacer(OPTION_MARKER)
                             appendSpace()
-                            variableValue(option.label)
+                            variableValue(option.label(language))
                             if (selected) decorate(TextDecoration.BOLD)
                         }
                     }
@@ -147,7 +167,7 @@ val settingsCategoryView: AbstractPaginatedSurfView = paginatedSurfView("Einstel
                     val lines = (listOf(
                         Component.empty(),
                         buildText {
-                            spacer(display.description)
+                            spacer(display.description(language))
                         },
                         Component.empty(),
                     ) + optionLines).map { it.decoration(TextDecoration.ITALIC, false) }
@@ -182,9 +202,9 @@ fun Player.openSettingsMenu() {
 
 private fun Key.toMaterial(): Material = Material.fromKey(this) ?: error("Unknown item type $this")
 
-private fun buildCategoryItem(category: SettingCategory) = buildItem(category.icon.toMaterial()) {
+private fun buildCategoryItem(category: SettingCategory, language: String) = buildItem(category.icon.toMaterial()) {
     displayName {
-        white(category.displayName.toSmallCaps())
+        white(category.displayName(language).toSmallCaps())
     }
 
     val settingLines = settingKeyMappings.values
@@ -193,14 +213,14 @@ private fun buildCategoryItem(category: SettingCategory) = buildItem(category.ic
             buildText {
                 darkSpacer("▪")
                 appendSpace()
-                variableValue(display.displayName)
+                variableValue(display.displayName(language))
             }
         }
 
     val lines = listOf(
         Component.empty(),
         buildText {
-            spacer(category.description)
+            spacer(category.description(language))
         },
         Component.empty(),
     ).plus(settingLines).map { it.decoration(TextDecoration.ITALIC, false) }

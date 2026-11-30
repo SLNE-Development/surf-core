@@ -1,0 +1,128 @@
+# Texts of the chat feature (docs/translations.md). Keys: chat.<area>.<name>.
+
+# Command help (plain texts: no tags, no placeholders)
+chat.help.ignore.title: 'Ignoring'
+chat.help.ignore.add: 'Ignores the messages of a player'
+chat.help.ignore.remove: 'Stops ignoring a player'
+chat.help.ignore.list: 'Shows the players you ignore'
+chat.help.spy.title: 'Spying'
+chat.help.spy.add: 'Reads the private messages of a player'
+chat.help.spy.remove: 'Stops reading the private messages of a player'
+chat.help.spy.clear: 'Stops reading the private messages of every player'
+chat.help.slowchat.title: 'Slow chat'
+chat.help.slowchat.info: 'Shows whether the slow chat is active'
+chat.help.slowchat.toggle: 'Switches the slow chat on or off'
+
+# Actions of /surfcore chat (plain texts)
+chat.admin.help.reload: 'Reloads the chat configuration'
+chat.admin.help.lookup: 'Searches the chat history (filters: /surfcore chat filters)'
+chat.admin.help.filters: 'Explains the filters of lookup'
+chat.admin.help.status: 'Shows whether the chat is active on this server'
+chat.admin.help.toggle: 'Switches the chat on this server on or off'
+chat.admin.help.servers: 'Shows the chat status of every server'
+chat.admin.help.spy: 'Reads the private messages of players'
+chat.admin.help.slowchat: 'Shows or switches the slow chat'
+chat.admin.help.teamchat: 'Sends a message to every team member in the network'
+
+# A state inserted into other texts as {state} (plain texts)
+chat.state.enabled: 'enabled'
+chat.state.disabled: 'disabled'
+
+# /surfcore chat status|toggle|servers
+chat.admin.status: '<info-prefix/><info>The chat on this server is currently </info><var>{state}</var><info>.</info>'
+chat.admin.toggle-already: '<error-prefix/><error>The chat on this server is already {state}.</error>'
+chat.admin.toggle-notify: '<info-prefix/><var>{player}</var><info> has {state} the chat on the server </info><var>{server}</var><info>.</info>'
+chat.admin.toggled: '<success-prefix/><success>The chat on this server has been {state}.</success>'
+chat.admin.servers-title: '<primary><bold><smallcaps>Chat on the servers</smallcaps></bold></primary>'
+
+# /ignore
+chat.ignore.self: '<error-prefix/><error>You cannot ignore yourself.</error>'
+chat.ignore.already: '<error-prefix/><error>You already ignore {player}.</error>'
+chat.ignore.exempt: '<error-prefix/><error>You cannot ignore {player}.</error>'
+chat.ignore.failed: '<error-prefix/><error>{player} could not be ignored. Please try again.</error>'
+chat.ignore.added: '<success-prefix/><success>You now ignore </success><var>{player}</var><success>.</success>'
+chat.ignore.not-ignored: '<error-prefix/><error>You do not ignore {player}.</error>'
+chat.ignore.removed: '<success-prefix/><success>You no longer ignore </success><var>{player}</var><success>.</success>'
+chat.ignore.list-empty: '<info-prefix/><info>You are not ignoring anyone at the moment.</info>'
+chat.ignore.list-title: '<primary><bold><smallcaps>Ignored players</smallcaps></bold></primary>'
+
+# /surfcore chat spy
+chat.spy.self: '<error-prefix/><error>You cannot spy on yourself.</error>'
+chat.spy.team-member: '<error-prefix/><error>You cannot spy on team members.</error>'
+chat.spy.already: '<error-prefix/><error>You are already reading the private messages of {player}.</error>'
+chat.spy.added: '<success-prefix/><success>You are now reading the private messages of </success><var>{player}</var><success>.</success>'
+chat.spy.not-spying: '<error-prefix/><error>You are not reading the private messages of {player}.</error>'
+chat.spy.removed: '<success-prefix/><success>You are no longer reading the private messages of </success><var>{player}</var><success>.</success>'
+chat.spy.none: '<error-prefix/><error>You are not reading anyone''s private messages.</error>'
+chat.spy.cleared: '<success-prefix/><success>You are no longer reading anyone''s private messages.</success>'
+
+# /surfcore chat slowchat
+chat.slowchat.info: '<info-prefix/><info>The slow chat is currently </info><var>{state}</var><info>.</info>'
+chat.slowchat.already: '<error-prefix/><error>The slow chat is already {state}.</error>'
+chat.slowchat.notify: '<info-prefix/><info>The slow chat has been </info><var>{state}</var><info> by </info><var>{player}</var><info>.</info>'
+chat.slowchat.toggled: '<success-prefix/><success>The slow chat has been </success><var>{state}</var><success>.</success>'
+chat.slowchat.announce-enabled: "<info-prefix/><spacer>------------------------------</spacer>\n<info-prefix/>\n<info-prefix/><info><smallcaps>The slow chat has been enabled,</smallcaps></info>\n<info-prefix/><var><bold><smallcaps>you can only send one message </smallcaps></bold></var>\n<info-prefix/><var><bold><smallcaps>every {seconds} seconds.</smallcaps></bold></var>\n<info-prefix/>\n<info-prefix/><spacer>------------------------------</spacer>"
+chat.slowchat.announce-disabled: "<info-prefix/><spacer>------------------------------</spacer>\n<info-prefix/>\n<info-prefix/><info><smallcaps>The slow chat has been disabled,</smallcaps></info>\n<info-prefix/><var><bold><smallcaps>you can chat normally again.</smallcaps></bold></var>\n<info-prefix/>\n<info-prefix/><spacer>------------------------------</spacer>"
+chat.slowchat.wait: '<error-prefix/><error>Please wait a moment before you send another message.</error>'
+
+# /msg, /reply
+chat.msg.self: '<error-prefix/><error>You cannot send private messages to yourself.</error>'
+chat.msg.no-reply-target: '<error-prefix/><error>You have not received any private messages you could reply to yet.</error>'
+chat.msg.not-online: '<error-prefix/><error>The player is not online.</error>'
+# The other side of a private message as shown in it (plain texts)
+chat.msg.you-receiver: 'You'
+chat.msg.you-sender: 'You'
+
+# Chat messages: buttons, hovers and details
+chat.message.name-hover: '<info>Click to write {player} a private message</info>'
+chat.message.teleport-hover: '<info>Click to teleport to {player}</info>'
+chat.message.link-hover: '<info>Click here to open the link.</info>'
+chat.message.delete-hover: '<error>Delete message</error>'
+chat.message.delete-failed: '<error-prefix/><error>The message has an invalid signature and could not be deleted.</error>'
+chat.message.details: "<dark>></dark> <spacer>from</spacer> <var>{player}</var>\n<dark>></dark> <spacer>at</spacer> <var>{time}</var>\n<dark>></dark> <spacer>on</spacer> <var>{server}</var>"
+chat.message.no-item: '<error-prefix/><error>You have no item in your hand!</error>'
+chat.message.deleted-notify: '<info-prefix/><info>A message from </info><var>{player}</var><info> has been deleted: </info>{message}'
+chat.message.deleted-notify-by: '<info-prefix/><var>{deleter}</var><info> has deleted a message from </info><var>{player}</var><info>: </info>{message}'
+
+# Rejected chat messages
+chat.reject.link: '<error-prefix/><error>Your message contains a forbidden link!</error>'
+chat.reject.illegal-characters: '<error-prefix/><error>Your message contains forbidden characters.</error>'
+chat.reject.empty: '<error-prefix/><error>Your message must not be empty.</error>'
+chat.reject.too-many-caps: '<error-prefix/><error>Your message contains too many capital letters.</error>'
+chat.reject.auto-disabled: '<error-prefix/><error>You cannot write at the moment.</error>'
+chat.reject.chat-disabled: '<error-prefix/><error>The chat on this server is currently disabled.</error>'
+chat.reject.repeated: '<error-prefix/><error>You must not send the same message twice in a row.</error>'
+chat.reject.too-fast: '<error-prefix/><error>You are sending messages too fast. Please wait a moment.</error>'
+
+# AI moderation notice for the team
+chat.moderation.notice: '<info>The message from </info><var>{player}</var><info> was flagged by the AI moderation: </info><spacer>({type}) </spacer>{message}'
+chat.moderation.delete-label: 'DELETE'
+chat.moderation.delete-hover: 'Click here to delete the message'
+chat.moderation.delete-failed: '<error-prefix/><error>The message could not be deleted!</error>'
+
+# /surfcore chat lookup
+chat.lookup.searching: '<info-prefix/><info>Searching for results...</info>'
+chat.lookup.timeout: '<error-prefix/><error>The search took too long and was cancelled.</error>'
+chat.lookup.empty: '<info-prefix/><info>No results were found.</info>'
+chat.lookup.title: '<info><bold><smallcaps>Search results</smallcaps></bold></info>'
+chat.lookup.deleted-hover: "<error>Deleted by {deleter}\nDeleted at {time}</error>"
+chat.lookup.deleted-by-system: 'System'
+chat.lookup.unknown-sender: '#Unknown'
+chat.lookup.profile-hover: '<spacer>Click to open the profile.</spacer>'
+chat.lookup.wrote: '<info>wrote</info>'
+chat.lookup.server-hover: '<info>on server </info><var>{server}</var>'
+
+# /surfcore chat filters
+chat.filters.title: '<primary><bold><smallcaps>Lookup filters</smallcaps></bold></primary>'
+chat.filters.example: '<spacer>e.g. {example}</spacer>'
+chat.filters.type: 'Message type, e.g. TEAM, GLOBAL, DIRECT'
+chat.filters.range: 'Time span until now: 10s, 10m, 5h, 1d, 7w'
+chat.filters.message: 'Text the message contains (ignoring case)'
+chat.filters.sender: 'Sender of the message'
+chat.filters.receiver: 'Receiver of the message'
+chat.filters.server: 'Server the message was written on'
+chat.filters.deleted: 'Only deleted (true) or not deleted (false) messages'
+chat.filters.deleted-by: 'Player who deleted the message'
+chat.filters.message-uuid: 'UUID of the message'
+chat.filters.limit: 'Maximum number of results, newest first (default: 50)'
+chat.filters.page: 'Page of the results'

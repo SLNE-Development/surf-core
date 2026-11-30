@@ -8,13 +8,12 @@ import com.velocitypowered.api.event.player.KickedFromServerEvent
 import com.velocitypowered.api.event.player.PlayerChooseInitialServerEvent
 import com.velocitypowered.api.event.player.ServerConnectedEvent
 import com.velocitypowered.api.proxy.Player
-import dev.slne.surf.api.core.messages.CommonComponents
-import dev.slne.surf.api.core.messages.builder.SurfComponentBuilder
 import dev.slne.surf.api.core.util.logger
 import dev.slne.surf.core.api.server.SurfProxyServer
+import dev.slne.surf.core.core.client.connection.ConnectionKickMessages
+import dev.slne.surf.core.core.client.i18n.language
 import dev.slne.surf.core.core.client.player.PlayerSessionLifecycle
 import dev.slne.surf.core.core.common.error.SurfErrorReporter
-import dev.slne.surf.core.core.common.util.niceRed
 import dev.slne.surf.core.velocity.VelocityFeature
 import dev.slne.surf.core.velocity.player.auth.AuthenticationListener
 import kotlin.coroutines.cancellation.CancellationException
@@ -60,13 +59,14 @@ object ConnectionListener {
                 )
 
             event.result = ResultedEvent.ComponentResult.denied(
-                failedToLoadDataComponent(
-                    "Internal server error: Timeout while loading player data.",
+                ConnectionKickMessages.dataLoadFailure(
+                    event.player.language(),
                     SurfErrorReporter.reportConnectionFailure(
                         player = event.player.uniqueId,
                         name = event.player.username,
                         staffMessage = "Player timed out while logging in, most likely a internal database issue. Is rabbit or microservice down?",
-                    )
+                    ),
+                    ConnectionKickMessages.Reason.LOGIN_TIMEOUT,
                 )
             )
         }
@@ -97,13 +97,14 @@ object ConnectionListener {
         }
 
         event.result = KickedFromServerEvent.DisconnectPlayer.create(
-            failedToConnectComponent(
-                "Internal server error: Failed to connect to the target server.",
+            ConnectionKickMessages.connectFailure(
+                event.player.language(),
                 SurfErrorReporter.reportConnectionFailure(
                     player = event.player.uniqueId,
                     name = event.player.username,
                     staffMessage = "Player was kicked from target server during connection to ${event.server.serverInfo.name}, no other information available.",
-                )
+                ),
+                ConnectionKickMessages.Reason.TARGET_SERVER,
             )
         )
     }
@@ -180,13 +181,14 @@ object ConnectionListener {
 
     private fun disconnectMissingPlayerSession(player: Player) {
         player.disconnect(
-            failedToLoadDataComponent(
-                "Internal server error: Failed to receive data while connecting to the initial server.",
+            ConnectionKickMessages.dataLoadFailure(
+                player.language(),
                 SurfErrorReporter.reportConnectionFailure(
                     player = player.uniqueId,
                     name = player.username,
                     staffMessage = "Player connection session was no longer authoritative while connecting to the initial server.",
                 ),
+                ConnectionKickMessages.Reason.INITIAL_SERVER,
             )
         )
     }
@@ -277,34 +279,4 @@ object ConnectionListener {
         }
     }
 
-
-    private fun failedToLoadDataComponent(message: String, errorCode: String) =
-        CommonComponents.renderDisconnectMessage(
-            SurfComponentBuilder(),
-            "DEINE SPIELERDATEN KONNTEN NICHT GELADEN WERDEN.",
-            {
-                spacer("Fehlercode: ")
-                niceRed(errorCode)
-                appendNewline()
-                error(message)
-                appendNewline(3)
-                spacer("Beim Laden deiner Spielerdaten ist ein interner Fehler aufgetreten.")
-            },
-            issue = true
-        )
-
-    private fun failedToConnectComponent(message: String, errorCode: String) =
-        CommonComponents.renderDisconnectMessage(
-            SurfComponentBuilder(),
-            "DEINE VERBINDUNG KONNTE NICHT HERGESTELLT WERDEN.",
-            {
-                spacer("Fehlercode: ")
-                niceRed(errorCode)
-                appendNewline()
-                error(message)
-                appendNewline(3)
-                spacer("Beim Herstellen der Verbindung ist ein interner Fehler aufgetreten.")
-            },
-            issue = true
-        )
 }

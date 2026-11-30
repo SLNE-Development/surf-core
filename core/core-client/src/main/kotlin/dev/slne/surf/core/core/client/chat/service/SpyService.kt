@@ -60,7 +60,7 @@ class SpyRegistry(private val store: SpyStore) {
 }
 
 /**
- * The spies of the whole network, kept in the synchronized set `surf-player:chat:spies`.
+ * The spies of the whole network, kept in the synchronized set `coreRedisKey("chat", "spies")`.
  */
 object SpyService {
     @Volatile

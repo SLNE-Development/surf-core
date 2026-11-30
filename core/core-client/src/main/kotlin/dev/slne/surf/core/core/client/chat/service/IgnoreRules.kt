@@ -33,7 +33,8 @@ object IgnoreRules {
     }
 
     /**
-     * Why [player] cannot ignore [target] (called [targetName]), or `null` if they can.
+     * The translation key of why [player] cannot ignore [target], or `null` if they can. The texts
+     * name the target as `{player}`.
      *
      * @param alreadyIgnored whether [player] already ignores [target]
      * @param targetExempt whether [target] is a team member, asked only when every other check
@@ -42,13 +43,12 @@ object IgnoreRules {
     inline fun ignoreRefusal(
         player: UUID,
         target: UUID,
-        targetName: String,
         alreadyIgnored: Boolean,
         targetExempt: () -> Boolean,
     ): String? = when {
-        player == target -> "Du kannst dich nicht selbst ignorieren."
-        alreadyIgnored -> "Du ignorierst $targetName bereits."
-        targetExempt() -> "Du kannst $targetName nicht ignorieren."
+        player == target -> "chat.ignore.self"
+        alreadyIgnored -> "chat.ignore.already"
+        targetExempt() -> "chat.ignore.exempt"
         else -> null
     }
 }

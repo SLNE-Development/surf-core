@@ -2,7 +2,6 @@ package dev.slne.surf.core.core.client.chat.processor.post
 
 import dev.slne.surf.api.core.messages.Colors
 import dev.slne.surf.api.core.messages.adventure.buildText
-import dev.slne.surf.api.core.messages.adventure.sendText
 import dev.slne.surf.api.core.util.logger
 import dev.slne.surf.core.api.player.SurfPlayer
 import dev.slne.surf.core.api.chat.message.MessageContext
@@ -20,6 +19,8 @@ import dev.slne.surf.core.core.client.chat.util.hasPermission
 import dev.slne.surf.core.core.client.chat.webhook.DiscordClient
 import dev.slne.surf.core.core.client.chat.webhook.DiscordMessages
 import dev.slne.surf.core.core.client.command.runServiceAction
+import dev.slne.surf.core.core.client.i18n.SurfTranslations
+import dev.slne.surf.core.core.client.i18n.sendTranslated
 import dev.slne.surf.core.core.common.chat.aimoderation.ModerationClassificationAction
 import dev.slne.surf.core.core.common.chat.aimoderation.ModerationClassificationResult
 import dev.slne.surf.core.core.common.permission.CorePermissions
@@ -125,66 +126,67 @@ object AiModerationPostChatProcessor : PostChatProcessor {
 
     /**
      * Shows the moderation notice for [messageData], flagged with [action], to the team members on
-     * this server. The delete button of a [ModerationClassificationAction.SILENT_FLAG] deletes the
-     * message on every server.
+     * this server, each in their language. The delete button of a
+     * [ModerationClassificationAction.SILENT_FLAG] deletes the message on every server.
      */
     suspend fun showModerationNotice(messageData: MessageData, action: ModerationClassificationAction) {
         val plain = messageData.plainMessage
         val name = messageData.senderUser().lastKnownNameOrUuid()
 
-        val notice = buildText {
-            appendBotIcon()
-            info("Die Nachricht von ")
-            variableValue(name)
-            info(" wurde von der KI-Moderation markiert: ")
-            spacer("(${messageData.type.value}) ")
-
-            append {
-                text(plain.take(20), Colors.WHITE)
-                if (plain.length > 20) {
-                    text("...", Colors.GRAY)
-                }
-
-                hoverEvent(buildText {
-                    text(plain, Colors.WHITE)
-                })
+        val preview = buildText {
+            text(plain.take(20), Colors.WHITE)
+            if (plain.length > 20) {
+                text("...", Colors.GRAY)
             }
 
-            if (action == ModerationClassificationAction.SILENT_FLAG) {
-                append {
-                    spacer(" [")
-                    text("LÖSCHEN", Colors.RED)
-                    spacer("]")
-                    hoverEvent(
-                        buildText {
-                            text("Klicke hier, um die Nachricht zu löschen", Colors.RED)
-                        }
-                    )
-                    clickEvent(ClickEvent.callback { clicked ->
-                        ChatPlatform.launchAsync {
-                            runServiceAction(clicked) {
-                                val deleted = DeletionService.deleteMessage(
-                                    messageData,
-                                    deleter = clicked,
-                                    deletionReason = "AI classification: ${action.name}",
-                                    notifyTeam = false
-                                )
+            hoverEvent(buildText {
+                text(plain, Colors.WHITE)
+            })
+        }
 
-                                if (!deleted) {
-                                    clicked.sendText {
-                                        appendErrorPrefix()
-                                        error("Die Nachricht konnte nicht gelöscht werden!")
-                                    }
-                                }
-                            }
-                        }
-                    })
+        ChatPlatform.broadcast(CorePermissions.Chat.TEAM_NOTIFY_MODERATION) { language ->
+            buildText {
+                appendBotIcon()
+                append(
+                    SurfTranslations.translate(
+                        language, "chat.moderation.notice",
+                        "player" to name, "type" to messageData.type.value, "message" to preview,
+                    )
+                )
+
+                if (action == ModerationClassificationAction.SILENT_FLAG) {
+                    append(deleteButton(messageData, action, language))
                 }
             }
         }
-
-        ChatPlatform.broadcast(notice, CorePermissions.Chat.TEAM_NOTIFY_MODERATION)
     }
+
+    /** The `[LÖSCHEN]` button of a notice in [language] that deletes [messageData] everywhere. */
+    private fun deleteButton(messageData: MessageData, action: ModerationClassificationAction, language: String) =
+        buildText {
+            spacer(" [")
+            text(SurfTranslations.translator.raw("chat.moderation.delete-label", language), Colors.RED)
+            spacer("]")
+            hoverEvent(buildText {
+                text(SurfTranslations.translator.raw("chat.moderation.delete-hover", language), Colors.RED)
+            })
+            clickEvent(ClickEvent.callback { clicked ->
+                ChatPlatform.launchAsync {
+                    runServiceAction(clicked) {
+                        val deleted = DeletionService.deleteMessage(
+                            messageData,
+                            deleter = clicked,
+                            deletionReason = "AI classification: ${action.name}",
+                            notifyTeam = false
+                        )
+
+                        if (!deleted) {
+                            clicked.sendTranslated("chat.moderation.delete-failed")
+                        }
+                    }
+                }
+            })
+        }
 
     private suspend fun deleteMessage(
         messageData: MessageData,

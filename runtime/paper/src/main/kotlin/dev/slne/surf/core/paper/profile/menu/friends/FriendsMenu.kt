@@ -8,7 +8,10 @@ import dev.slne.surf.api.paper.inventory.framework.dsl.onItemClick
 import dev.slne.surf.api.paper.inventory.framework.dsl.openForPlayer
 import dev.slne.surf.api.paper.inventory.framework.dsl.slot
 import dev.slne.surf.api.paper.inventory.framework.dsl.withItem
+import dev.slne.surf.api.paper.inventory.framework.modifyConfig
 import dev.slne.surf.api.paper.inventory.framework.open
+import dev.slne.surf.api.paper.inventory.framework.view.onOpen
+import dev.slne.surf.core.core.client.i18n.language
 import dev.slne.surf.api.paper.inventory.framework.view.icon.ViewIcon
 import dev.slne.surf.api.paper.inventory.framework.view.icon.ViewIconColor
 import dev.slne.surf.api.paper.inventory.framework.view.icon.ViewIconType
@@ -45,22 +48,24 @@ private const val FRIEND_STATE = "friend"
 
 /** The friends of the viewer, as a list of player heads. */
 @Suppress("UnstableApiUsage")
-val friendsView: AbstractPaginatedSurfView = paginatedSurfView(FriendsMenuContent.TITLE) {
+val friendsView: AbstractPaginatedSurfView = paginatedSurfView("Freunde") {
     settings {
         paginationViewRows(PaginationViewRows.TWO)
         cancelAllInteractions()
     }
 
     layoutTarget('I')
+    onOpen { val language = player.language(); modifyConfig { title(FriendsMenuContent.title(FriendsMenuContent.TITLE_KEY, language)) } }
 
     val friendsState = initialState<List<FriendMenuEntry>>(FRIENDS_STATE)
     val requestCountState = initialState<Int>(REQUEST_COUNT_STATE)
     val sentCountState = initialState<Int>(SENT_COUNT_STATE)
 
     onFirstRender {
+        val language = player.language()
         slot(3, 1) {
             withItem(ViewIcon(ViewIconType.CROSS, ViewIconColor.RED).build {
-                displayName(FriendsMenuContent.backDisplayName)
+                displayName(FriendsMenuContent.backDisplayName(language))
             })
             onItemClick {
                 playClickSound()
@@ -71,8 +76,8 @@ val friendsView: AbstractPaginatedSurfView = paginatedSurfView(FriendsMenuConten
         if (player.hasPermission(CorePermissions.Friends.COMMAND_REVOKE)) {
             slot(3, 8) {
                 withItem(ItemType.PAPER) {
-                    displayName(FriendsMenuContent.sentRequestsButtonDisplayName(sentCountState[this@onFirstRender]))
-                    lore(*FriendsMenuContent.sentRequestsButtonLore)
+                    displayName(FriendsMenuContent.sentRequestsButtonDisplayName(language, sentCountState[this@onFirstRender]))
+                    lore(*FriendsMenuContent.sentRequestsButtonLore(language))
                 }
                 onItemClick {
                     playClickSound()
@@ -84,8 +89,8 @@ val friendsView: AbstractPaginatedSurfView = paginatedSurfView(FriendsMenuConten
         if (player.hasPermission(CorePermissions.Friends.COMMAND_REQUESTS)) {
             slot(3, 9) {
                 withItem(ItemType.WRITABLE_BOOK) {
-                    displayName(FriendsMenuContent.requestsButtonDisplayName(requestCountState[this@onFirstRender]))
-                    lore(*FriendsMenuContent.requestsButtonLore)
+                    displayName(FriendsMenuContent.requestsButtonDisplayName(language, requestCountState[this@onFirstRender]))
+                    lore(*FriendsMenuContent.requestsButtonLore(language))
                 }
                 onItemClick {
                     playClickSound()
@@ -118,20 +123,22 @@ val friendsView: AbstractPaginatedSurfView = paginatedSurfView(FriendsMenuConten
 
 /** The friend requests the viewer received; a click answers one. */
 @Suppress("UnstableApiUsage")
-val friendRequestsView: AbstractPaginatedSurfView = paginatedSurfView(FriendsMenuContent.REQUESTS_TITLE) {
+val friendRequestsView: AbstractPaginatedSurfView = paginatedSurfView("Freundschaftsanfragen") {
     settings {
         paginationViewRows(PaginationViewRows.TWO)
         cancelAllInteractions()
     }
 
     layoutTarget('I')
+    onOpen { val language = player.language(); modifyConfig { title(FriendsMenuContent.title(FriendsMenuContent.REQUESTS_TITLE_KEY, language)) } }
 
     val requestsState = initialState<List<FriendRequestMenuEntry>>(REQUESTS_STATE)
 
     onFirstRender {
+        val language = player.language()
         slot(3, 1) {
             withItem(ViewIcon(ViewIconType.CROSS, ViewIconColor.RED).build {
-                displayName(FriendsMenuContent.backDisplayName)
+                displayName(FriendsMenuContent.backDisplayName(language))
             })
             onItemClick {
                 playClickSound()
@@ -167,20 +174,22 @@ val friendRequestsView: AbstractPaginatedSurfView = paginatedSurfView(FriendsMen
 
 /** The friend requests the viewer sent; a click revokes one. */
 @Suppress("UnstableApiUsage")
-val sentFriendRequestsView: AbstractPaginatedSurfView = paginatedSurfView(FriendsMenuContent.SENT_REQUESTS_TITLE) {
+val sentFriendRequestsView: AbstractPaginatedSurfView = paginatedSurfView("Gesendete Anfragen") {
     settings {
         paginationViewRows(PaginationViewRows.TWO)
         cancelAllInteractions()
     }
 
     layoutTarget('I')
+    onOpen { val language = player.language(); modifyConfig { title(FriendsMenuContent.title(FriendsMenuContent.SENT_REQUESTS_TITLE_KEY, language)) } }
 
     val sentState = initialState<List<SentFriendRequestMenuEntry>>(SENT_REQUESTS_STATE)
 
     onFirstRender {
+        val language = player.language()
         slot(3, 1) {
             withItem(ViewIcon(ViewIconType.CROSS, ViewIconColor.RED).build {
-                displayName(FriendsMenuContent.backDisplayName)
+                displayName(FriendsMenuContent.backDisplayName(language))
             })
             onItemClick {
                 playClickSound()
@@ -277,30 +286,33 @@ private fun Player.openMenu(open: suspend Player.() -> Unit) {
 
 /** A single friend: their details and the way to end the friendship. */
 @Suppress("UnstableApiUsage")
-val friendDetailView = surfView(FriendsMenuContent.FRIEND_TITLE) {
+val friendDetailView = surfView("Freund") {
     settings {
         rows(3)
         cancelAllInteractions()
     }
 
+    onOpen { val language = player.language(); modifyConfig { title(FriendsMenuContent.title(FriendsMenuContent.FRIEND_TITLE_KEY, language)) } }
+
     val friendState = initialState<FriendMenuEntry>(FRIEND_STATE)
 
     onFirstRender {
         val entry = friendState[this]
+        val language = entry.language
 
         slot(2, 5) {
             withItem(ItemType.PLAYER_HEAD) {
                 displayName(FriendsMenuContent.friendDisplayName(entry))
                 setData(DataComponentTypes.PROFILE, FriendHeads.head(entry.uuid, entry.name))
-                lore(*FriendsMenuContent.friendDetailLore(entry))
+                lore(*FriendsMenuContent.friendLore(entry))
             }
         }
 
         if (player.hasPermission(CorePermissions.Friends.COMMAND_REMOVE)) {
             slot(2, 7) {
                 withItem(ItemType.BARRIER) {
-                    displayName(FriendsMenuContent.removeButtonDisplayName)
-                    lore(*FriendsMenuContent.removeButtonLore)
+                    displayName(FriendsMenuContent.removeButtonDisplayName(language))
+                    lore(*FriendsMenuContent.removeButtonLore(language))
                 }
                 onItemClick {
                     playClickSound()
@@ -311,7 +323,7 @@ val friendDetailView = surfView(FriendsMenuContent.FRIEND_TITLE) {
 
         slot(3, 1) {
             withItem(ViewIcon(ViewIconType.CROSS, ViewIconColor.RED).build {
-                displayName(FriendsMenuContent.backDisplayName)
+                displayName(FriendsMenuContent.backDisplayName(language))
             })
             onItemClick {
                 playClickSound()
@@ -323,28 +335,31 @@ val friendDetailView = surfView(FriendsMenuContent.FRIEND_TITLE) {
 
 /** Asks to confirm ending the friendship with a friend. */
 @Suppress("UnstableApiUsage")
-val friendRemoveView = surfView(FriendsMenuContent.REMOVE_TITLE) {
+val friendRemoveView = surfView("Freundschaft beenden?") {
     settings {
         rows(3)
         cancelAllInteractions()
     }
 
+    onOpen { val language = player.language(); modifyConfig { title(FriendsMenuContent.title(FriendsMenuContent.REMOVE_TITLE_KEY, language)) } }
+
     val friendState = initialState<FriendMenuEntry>(FRIEND_STATE)
 
     onFirstRender {
         val entry = friendState[this]
+        val language = entry.language
 
         slot(2, 5) {
             withItem(ItemType.PLAYER_HEAD) {
                 displayName(FriendsMenuContent.removeQuestionDisplayName(entry))
                 setData(DataComponentTypes.PROFILE, FriendHeads.head(entry.uuid, entry.name))
-                lore(*FriendsMenuContent.removeQuestionLore)
+                lore(*FriendsMenuContent.removeQuestionLore(language))
             }
         }
 
         slot(2, 3) {
             withItem(ItemType.RED_CONCRETE) {
-                displayName(FriendsMenuContent.removeConfirmDisplayName)
+                displayName(FriendsMenuContent.removeConfirmDisplayName(language))
             }
             onItemClick {
                 if (!player.hasPermission(CorePermissions.Friends.COMMAND_REMOVE)) return@onItemClick
@@ -356,7 +371,7 @@ val friendRemoveView = surfView(FriendsMenuContent.REMOVE_TITLE) {
 
         slot(2, 7) {
             withItem(ItemType.LIME_CONCRETE) {
-                displayName(FriendsMenuContent.removeCancelDisplayName)
+                displayName(FriendsMenuContent.removeCancelDisplayName(language))
             }
             onItemClick {
                 playClickSound()

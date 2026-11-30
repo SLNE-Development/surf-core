@@ -1,20 +1,29 @@
 package dev.slne.surf.core.core.client.settings.menu
 
+import dev.slne.surf.core.core.client.i18n.SurfTranslations
 import net.kyori.adventure.key.Key
 
 /**
- * A page of the settings menu.
+ * A page of the settings menu. Its texts are the translation keys `settings.category.<id>.name`
+ * and `settings.category.<id>.description`.
  *
  * @property icon the key of the item type shown for this category
  */
 enum class SettingCategory(
-    val displayName: String,
-    val description: String,
+    val id: String,
     val icon: Key,
 ) {
-    CHAT("Chat", "Nachrichten und Benachrichtigungen im Chat", Key.key("oak_sign")),
-    CLAN("Clan", "Clan-Chat und Clan-Einladungen", Key.key("white_banner")),
-    FRIENDS("Freunde", "Benachrichtigungen und Sounds deiner Freunde", Key.key("poppy")),
-    LOBBY("Lobby", "Einstellungen für die Lobby", Key.key("compass")),
-    GENERAL("Allgemeines", "Anzeige- und Verbindungseinstellungen", Key.key("comparator")),
+    CHAT("chat", Key.key("oak_sign")),
+    CLAN("clan", Key.key("white_banner")),
+    FRIENDS("friends", Key.key("poppy")),
+    LOBBY("lobby", Key.key("compass")),
+    GENERAL("general", Key.key("comparator")),
+    ;
+
+    /** The name of this category in [language], as plain text. */
+    fun displayName(language: String) = SurfTranslations.translator.raw("settings.category.$id.name", language)
+
+    /** The description of this category in [language], as plain text. */
+    fun description(language: String) =
+        SurfTranslations.translator.raw("settings.category.$id.description", language)
 }

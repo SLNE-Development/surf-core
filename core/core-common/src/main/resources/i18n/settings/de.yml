@@ -1,0 +1,83 @@
+# Texts of the settings feature (docs/translations.md). Keys: settings.<area>.<name>.
+
+# /settings help
+settings.help.title: 'Einstellungen'
+settings.help.open: 'Öffnet das Einstellungsmenü'
+settings.help.toggle: 'Schaltet eine Einstellung um'
+settings.help.info: 'Zeigt den Wert einer Einstellung'
+
+# /surfcore settings
+settings.admin.help.refresh: 'Lädt alle Einstellungen neu'
+settings.admin.help.list: 'Zeigt alle verfügbaren Einstellungen'
+settings.admin.help.refresh-proxy: 'Lädt alle Einstellungen auf dem Proxy neu'
+
+# /settings toggle|info, /surfcore settings refresh|list
+settings.command.boolean-only: '<error-prefix/><error>Nur Boolean Einstellungen können über den Befehl geändert werden.</error>'
+settings.command.not-found: '<error-prefix/><error>Die Einstellung wurde nicht gefunden.</error>'
+settings.command.none: '<info-prefix/><info>Es sind keine Einstellungen verfügbar.</info>'
+settings.command.changed: '<success-prefix/><success>Die Einstellung </success><var>{setting}</var><success> wurde auf </success><var>{value}</var><success> gesetzt.</success>'
+settings.command.info: '<info-prefix/><info>Die Einstellung </info><var>{setting}</var><info> hat den Wert </info><var>{value}</var><info>.</info>'
+settings.command.refreshed: '<success-prefix/><success>Es wurden alle Einstellungen neu geladen ({count} in {millis}ms)!</success>'
+settings.command.list: "<info-prefix/><info>Von diesem Server deklariert: </info>{declared}\n<info-prefix/><info>Von anderen Servern: </info>{others}"
+settings.command.list-entry: '<var>{name}</var>'
+settings.command.list-empty: '<var>-</var>'
+
+# Settings menu
+settings.menu.title: 'Einstellungen'
+settings.menu.category-title: 'Einstellungen - {category}'
+settings.menu.back: '<error>Zurück</error>'
+settings.menu.unknown-setting: '<error><bold>Unbekannte Einstellung</bold></error>'
+
+# Categories of the menu
+settings.category.chat.name: 'Chat'
+settings.category.chat.description: 'Nachrichten und Benachrichtigungen im Chat'
+settings.category.clan.name: 'Clan'
+settings.category.clan.description: 'Clan-Chat und Clan-Einladungen'
+settings.category.friends.name: 'Freunde'
+settings.category.friends.description: 'Benachrichtigungen und Sounds deiner Freunde'
+settings.category.lobby.name: 'Lobby'
+settings.category.lobby.description: 'Einstellungen für die Lobby'
+settings.category.general.name: 'Allgemeines'
+settings.category.general.description: 'Anzeige- und Verbindungseinstellungen'
+
+# Settings shown in the menu
+settings.setting.connection-messages.name: 'Verbindungsnachrichten'
+settings.setting.connection-messages.description: 'Zeigt Nachrichten an, wenn Spieler den Server betreten oder verlassen'
+settings.setting.death-messages.name: 'Todesnachrichten'
+settings.setting.death-messages.description: 'Zeigt Todesnachrichten im Chat an'
+settings.setting.advancement-messages.name: 'Fortschrittsnachrichten'
+settings.setting.advancement-messages.description: 'Legt fest, welche Fortschrittsnachrichten du im Chat siehst'
+settings.setting.direct-messages.name: 'Private Nachrichten'
+settings.setting.direct-messages.description: 'Benachrichtigungen für private Nachrichten'
+settings.setting.chat-pings.name: 'Chat Pings'
+settings.setting.chat-pings.description: 'Benachrichtigung, sobald dich jemand erwähnt'
+settings.setting.clan-chat.name: 'Clan-Chat'
+settings.setting.clan-chat.description: 'Zeigt Nachrichten aus dem Clan-Chat an'
+settings.setting.clan-invites.name: 'Clan-Einladungen'
+settings.setting.clan-invites.description: 'Benachrichtigungen für Einladungen zu Clans'
+settings.setting.friend-notifications.name: 'Freunde-Benachrichtigungen'
+settings.setting.friend-notifications.description: 'Benachrichtigungen über Aktivitäten deiner Freunde'
+settings.setting.friend-requests.name: 'Freundschaftsanfragen annehmen'
+settings.setting.friend-requests.description: 'Erlaubt anderen Spielern, dir Freundschaftsanfragen zu senden'
+settings.setting.friend-request-notifications.name: 'Freundschaftsanfrage-Benachrichtigungen'
+settings.setting.friend-request-notifications.description: 'Benachrichtigungen für neue Freundschaftsanfragen'
+settings.setting.friend-sounds.name: 'Freunde-Sounds'
+settings.setting.friend-sounds.description: 'Spielt Sounds bei Benachrichtigungen von Freunden ab'
+settings.setting.lobby-scroll-sound.name: 'Scroll-Sound'
+settings.setting.lobby-scroll-sound.description: 'Spielt einen Sound beim Scrollen in der Lobby ab'
+settings.setting.show-nametags.name: 'Nametags anzeigen'
+settings.setting.show-nametags.description: 'Zeigt die Nametags anderer Spieler an'
+settings.setting.language.name: 'Sprache / Language'
+settings.setting.language.description: 'Sprache der Nachrichten: automatisch (Sprache deines Clients), Deutsch oder Englisch'
+settings.setting.auto-queue.name: 'Automatische Rückkehr'
+settings.setting.auto-queue.description: 'Bringt dich nach einem kurzen Verbindungsabbruch automatisch zurück auf deinen vorherigen Server'
+
+# Values a setting can take in the menu
+settings.option.enabled: 'Aktiviert'
+settings.option.disabled: 'Deaktiviert'
+settings.option.advancements-all: 'Alle'
+settings.option.advancements-own: 'Nur eigene'
+settings.option.advancements-none: 'Aus'
+settings.option.language-auto: 'Automatisch / Automatic'
+settings.option.language-de: 'Deutsch'
+settings.option.language-en: 'English'

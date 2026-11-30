@@ -17,6 +17,7 @@ import dev.slne.surf.core.api.minestom.util.asPlayerViewer
 import dev.slne.surf.core.core.client.chat.platform.ChatPlatform
 import dev.slne.surf.core.core.client.chat.util.formatTime
 import dev.slne.surf.core.core.client.chat.util.updateLinks
+import dev.slne.surf.core.core.client.i18n.SurfTranslations
 import dev.slne.surf.core.core.client.util.luckPermsPrefix
 import dev.slne.surf.core.core.client.vanish.PlayerVisibility
 import dev.slne.surf.core.core.common.permission.CorePermissions
@@ -56,16 +57,18 @@ object MinestomMessageFormatter {
             ?: return Component.empty()
 
         val viewerPlayer = ConnectionManager.getOnlinePlayerByUuid(viewer)
+        val language = SurfTranslations.language(viewer)
 
         if (viewerPlayer != null && viewerPlayer.hasPermission(CorePermissions.Chat.DELETE_MESSAGE)) {
-            appendDelete(messageData)
+            appendDelete(messageData, language)
         }
 
         appendName(
             senderPlayer.username,
             senderPlayer.uuid,
             luckPermsPrefix(senderPlayer.uuid),
-            showTeleportButton = viewerPlayer != null && viewerPlayer.hasPermission(CorePermissions.Chat.TELEPORT)
+            showTeleportButton = viewerPlayer != null && viewerPlayer.hasPermission(CorePermissions.Chat.TELEPORT),
+            language,
         )
         darkSpacer(":")
         appendSpace()
@@ -76,7 +79,7 @@ object MinestomMessageFormatter {
         }
 
         append {
-            append(updateLinks(content))
+            append(updateLinks(content, language))
             hoverEvent(buildText {
                 spacer("(${messageData.sentAt.formatTime()})")
                 appendSpace()

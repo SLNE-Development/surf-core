@@ -5,7 +5,6 @@ package dev.slne.surf.core.paper.chat.message
 import dev.slne.surf.api.core.messages.Colors
 import dev.slne.surf.api.core.messages.adventure.buildText
 import dev.slne.surf.api.core.messages.adventure.plain
-import dev.slne.surf.api.core.messages.adventure.sendText
 import dev.slne.surf.api.paper.extensions.server
 import dev.slne.surf.core.api.chat.message.MessageData
 import dev.slne.surf.core.api.settings.SurfSettingsApi
@@ -15,6 +14,8 @@ import dev.slne.surf.core.core.client.chat.message.format.MentionRules
 import dev.slne.surf.core.core.client.chat.message.format.appendDelete
 import dev.slne.surf.core.core.client.chat.util.formatTime
 import dev.slne.surf.core.core.client.chat.util.updateLinks
+import dev.slne.surf.core.core.client.i18n.SurfTranslations
+import dev.slne.surf.core.core.client.i18n.sendTranslated
 import dev.slne.surf.core.core.client.vanish.PlayerVisibility
 import dev.slne.surf.core.core.common.permission.CorePermissions
 import dev.slne.surf.core.paper.chat.util.appendName
@@ -60,14 +61,16 @@ object MessageFormatter {
     fun formatGlobal(messageData: MessageData, viewer: UUID, highlightMentions: Boolean) = buildText {
         val senderPlayer = server.getPlayer(messageData.sender) ?: return Component.empty()
         val viewerPlayer = server.getPlayer(viewer)
+        val language = SurfTranslations.language(viewer)
 
         if (viewerPlayer != null && viewerPlayer.hasPermission(CorePermissions.Chat.DELETE_MESSAGE)) {
-            appendDelete(messageData)
+            appendDelete(messageData, language)
         }
 
         appendName(
             senderPlayer,
-            showTeleportButton = viewerPlayer != null && viewerPlayer.hasPermission(CorePermissions.Chat.TELEPORT)
+            showTeleportButton = viewerPlayer != null && viewerPlayer.hasPermission(CorePermissions.Chat.TELEPORT),
+            language,
         )
         darkSpacer(":")
         appendSpace()
@@ -78,7 +81,7 @@ object MessageFormatter {
         }
 
         append {
-            append(formatItemTag(updateLinks(content), senderPlayer, viewer, messageData.plainMessage))
+            append(formatItemTag(updateLinks(content, language), senderPlayer, viewer, messageData.plainMessage))
             hoverEvent(buildText {
                 spacer("(${messageData.sentAt.formatTime()})")
                 appendSpace()
@@ -112,10 +115,7 @@ object MessageFormatter {
 
         if (item.type == Material.AIR) {
             if (viewer == null || player.uniqueId == viewer) {
-                player.sendText {
-                    appendErrorPrefix()
-                    error("Du hast kein Item in der Hand!")
-                }
+                player.sendTranslated("chat.message.no-item")
             }
 
             return message

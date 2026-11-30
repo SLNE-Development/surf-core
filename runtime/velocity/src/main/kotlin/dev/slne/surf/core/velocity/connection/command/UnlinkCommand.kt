@@ -1,7 +1,8 @@
 package dev.slne.surf.core.velocity.connection.command
 
 import dev.jorel.commandapi.kotlindsl.commandTree
-import dev.slne.surf.api.core.messages.adventure.sendText
+import dev.slne.surf.core.core.client.i18n.sendTranslated
+import dev.slne.surf.core.core.client.i18n.translate
 import dev.slne.surf.core.core.client.connection.service.SocialConnectionsService
 import dev.slne.surf.core.core.common.connection.rpc.UnlinkResult
 import dev.slne.surf.core.core.common.permission.CorePermissions
@@ -18,7 +19,7 @@ fun unlinkCommand() = commandTree("unlink") {
     playerExecutorSuspend { player, _ ->
         val result = SocialConnectionsService.unlinkMinecraftAccount(player.uniqueId)
 
-        if (result == UnlinkResult.NotLinked) failCommand("Du hast keinen verknüpften Account.")
+        if (result == UnlinkResult.NotLinked) failCommand(player.translate("connection.unlink.not-linked"))
 
         require(result is UnlinkResult.Unlinked) {
             "Unexpected result type: ${result::class.java.name}"
@@ -26,10 +27,7 @@ fun unlinkCommand() = commandTree("unlink") {
 
         result.discordId?.let { revokeDiscordRoles(it) }
 
-        player.sendText {
-            appendSuccessPrefix()
-            success("Dein Minecraft Account wurde entkoppelt.")
-        }
+        player.sendTranslated("connection.unlink.done")
     }
 }
 

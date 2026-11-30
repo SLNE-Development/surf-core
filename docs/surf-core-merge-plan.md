@@ -490,3 +490,91 @@ contract**, so a future web interface can change the database and tell every ser
   tables are reused as they are.
 - **GitHub**: you rename/archive the old surf-core repo and rename this repo; release tags of the
   old surf-core (`v2.x`) stay in the archived repo, this repo continues with `v3.0.0`.
+
+## 14. Monitoring: logs in Loki, metrics in Prometheus, dashboards in Grafana
+
+Modelled on crownclash (`infra/coolify/stacks/monitoring`, `infra/coolify/monitoring/**`): one
+monitoring stack (Prometheus, Loki, Grafana, Alertmanager, Alloy) as a compose project with its
+configuration in the repository; Grafana provisions data sources and dashboards from files.
+Two differences, because the game servers are JVMs that surf-core runs inside of:
+
+- **Logs are pushed by surf-core itself**, not only read from container output. crownclash's
+  Alloy reads `docker.sock` and labels by container name; on Pterodactyl (or any host) the
+  container name says nothing about the surf-core server. surf-core already installs a root
+  Log4j2 appender for error reporting (§10); a second, batched and asynchronous appender pushes
+  every log line of the process (all plugins and the server itself) to Loki.
+- **Metric targets come from surf-core's own server registry** (Prometheus `http_sd_configs`
+  against the microservice), so a new server shows up in Grafana without editing a target list.
+
+### Logs
+
+- Feature `monitoring` (switchable per server, §6). Log shipping is on when `SURF_CORE_LOKI_URL`
+  is set; optional `SURF_CORE_LOKI_USER` / `SURF_CORE_LOKI_PASSWORD` (basic auth for a Loki behind
+  a proxy). Secrets only from the environment, never from the config store.
+- Paper, Velocity, Minestom and the microservice push. Stream labels (low cardinality only):
+  `network` (config, default `surf`), `platform` (`paper`, `velocity`, `minestom`,
+  `microservice`), `server` (surf-core server name), `category`, `level`.
+  Structured metadata (searchable, not labels): `logger`, `thread`, `plugin` (the attribution of
+  §10 for lines with a throwable), `error_code` (the 8-character code of §10, so a player's report
+  leads straight to the log line), `player` (uuid, where a line is about one player).
+- Batching by size and time, a bounded in-memory buffer that drops the oldest lines while Loki is
+  unreachable (counted in a metric, never blocking a server thread), the same reentrancy guard as
+  the error appender. Library: loki4j's Log4j2 appender if it shades cleanly, otherwise a small
+  own appender on the Loki push API (JSON, gzip).
+- Alloy (as in crownclash) only for the infrastructure containers of the monitoring host
+  (Postgres, Redis, RabbitMQ, the monitoring stack itself).
+- Retention 30 days (crownclash `loki.yml`).
+
+### Metrics
+
+- Each platform plugin and the microservice serve `GET /metrics` (Prometheus text format) on
+  `SURF_CORE_METRICS_PORT` (off when unset), protected by `SURF_CORE_METRICS_TOKEN` (bearer, as in
+  crownclash). Implementation: Micrometer with the Prometheus registry (or the Prometheus Java
+  client), shaded into core-common; one registry per process; common tags `network`, `platform`,
+  `server`, `category`.
+- Service discovery: a server announces its `metricsAddress` (`SURF_CORE_METRICS_ADDRESS`,
+  defaulting to its own host and the metrics port) in its registry entry; the microservice serves
+  `GET /monitoring/targets` in Prometheus HTTP SD format (one target group per server with its
+  labels). Prometheus scrapes the microservice statically and every server through it.
+- Metric families (prefix `surf_core_`):
+  - **Players**: online per server and proxy (gauge), network total (microservice, from the
+    sessions in Redis), joins and quits, join denials by `JoinRequirement` id, unique players per
+    day (microservice, from the player records).
+  - **Server performance**: Paper TPS (1m), MSPT average and p95, loaded chunks and entities per
+    world; Minestom tick time; Velocity players per backend.
+  - **JVM**: memory, GC, threads, CPU, uptime (standard binders).
+  - **surf-core internals**: RPC calls, latency and failures by service and method (client and
+    microservice side); change-bus events by type; config and translation reloads; feature
+    enabled state; captured errors by plugin (§10); dropped log lines.
+  - **Features**: queue length, transfers and transfer results per queue (replaces the console
+    output of `QueueMetricsLogger`); chat messages, moderated and blocked messages; friend and clan
+    actions; vanished players; essentials command usage by command.
+  - **Microservice**: DB pool (Hikari), RPC handler latency, Redis and RabbitMQ connection state.
+
+### Grafana, dashboards and alerts in the repository
+
+- `infra/monitoring/compose.yml`: Prometheus, Loki, Alertmanager, Grafana, Alloy, configured from
+  `infra/monitoring/{prometheus,loki,alertmanager,alloy}/…` and
+  `infra/monitoring/grafana/{provisioning,dashboards}/…`, bind-mounted read-only, same images and
+  conventions as crownclash. `.env.example` lists every variable; no secret in the repository.
+- Default dashboards (folder "surf-core", `allowUiUpdates: false`, edited as JSON in the repo):
+  1. **Network**: players online over time (stacked by server), joins and denials, servers up,
+     errors per minute, microservice and RPC health.
+  2. **Server** (variable `server`, multi-select): players, TPS/MSPT, chunks and entities, JVM,
+     errors, and a Loki log panel for that server.
+  3. **Proxy** (variable `proxy`): players per backend, logins and denials, transfers.
+  4. **Queue**: length and wait per queue, transfer rate and results.
+  5. **Microservice and RPC**: calls, p95 latency and failures by method, DB pool, change bus.
+  6. **Logs and errors**: log volume by level and server, error lines with `plugin` and
+     `error_code`, search by player uuid or error code.
+- Alerts (Prometheus rules → Alertmanager → Discord webhook `ALERTMANAGER_DISCORD_WEBHOOK_URL`):
+  server target down for 2 minutes, microservice down, TPS below 15 for 5 minutes, error-rate
+  spike, queue stuck (length > 0 and no transfers for 5 minutes), log shipping dropping lines.
+- Test network: `docker/test-network/compose.monitoring.yml` as an optional overlay (Prometheus,
+  Loki and Grafana only, with memory limits) to check the dashboards locally; off by default
+  because of the 16 GB Docker VM.
+- `docs/monitoring.md`: setup, variables, how to add a metric and a panel.
+
+Implemented by its own session in parallel to phase C (new package
+`dev.slne.surf.core.core.common.monitoring` plus small hooks in the features; hooks in files a
+phase C session owns are added after that session is merged).

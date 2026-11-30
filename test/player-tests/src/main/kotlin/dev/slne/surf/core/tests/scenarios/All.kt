@@ -18,4 +18,5 @@ fun registerAll() {
     registerContentCreator()
     registerConnection()
     registerPlaceholders()
+    registerI18n()
 }

@@ -1,11 +1,11 @@
 package dev.slne.surf.core.core.client.friends.command
 
-import dev.slne.surf.api.core.messages.adventure.buildText
-import dev.slne.surf.api.core.messages.adventure.sendText
 import dev.slne.surf.core.api.SurfCommunityPlayer
 import dev.slne.surf.core.api.friends.result.FriendshipRemoveResult
-import dev.slne.surf.core.core.client.command.CommandMessages
 import dev.slne.surf.core.core.client.friends.util.resolveUsername
+import dev.slne.surf.core.core.client.i18n.SurfTranslations
+import dev.slne.surf.core.core.client.i18n.sendTranslated
+import dev.slne.surf.core.core.client.i18n.translatedConfirmation
 import java.util.*
 import net.kyori.adventure.audience.Audience
 import net.kyori.adventure.text.Component
@@ -14,16 +14,14 @@ import net.kyori.adventure.text.event.ClickEvent
 /**
  * Asks [player] to confirm ending the friendship with [friend]; [click] ends it.
  */
-suspend fun friendRemoveConfirmation(friend: UUID, click: ClickEvent<*>): Component {
+suspend fun friendRemoveConfirmation(player: UUID, friend: UUID, click: ClickEvent<*>): Component {
     val friendName = resolveUsername(friend) ?: friend.toString()
+    val language = SurfTranslations.language(player)
 
-    return CommandMessages.confirmation(
-        buildText {
-            warning("Möchtest du die Freundschaft mit ")
-            variableValue(friendName)
-            warning(" wirklich beenden?")
-        },
-        "Um wieder befreundet zu sein, braucht ihr eine neue Freundschaftsanfrage.",
+    return translatedConfirmation(
+        language,
+        SurfTranslations.translate(language, "friends.remove.question", "friend" to friendName),
+        SurfTranslations.translator.raw("friends.remove.warning", language),
         click
     )
 }
@@ -35,9 +33,6 @@ suspend fun handleFriendRemoveClick(clicked: Audience, clicker: UUID, friend: UU
     val result = SurfCommunityPlayer(clicker).removeFriendship(friend)
 
     if (result is FriendshipRemoveResult.NotFriends) {
-        clicked.sendText {
-            appendErrorPrefix()
-            error("Du bist nicht mehr mit diesem Spieler befreundet.")
-        }
+        clicked.sendTranslated("friends.remove.not-friends")
     }
 }

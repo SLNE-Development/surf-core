@@ -2,9 +2,6 @@ package dev.slne.surf.core.core.client.friends.connection
 
 import com.github.benmanes.caffeine.cache.Cache
 import com.github.benmanes.caffeine.cache.Caffeine
-import dev.slne.surf.api.core.font.toSmallCaps
-import dev.slne.surf.api.core.messages.adventure.buildText
-import dev.slne.surf.api.core.messages.adventure.clickRunsCommand
 import dev.slne.surf.api.core.messages.adventure.sound
 import dev.slne.surf.core.api.friends.SurfFriendsApi
 import dev.slne.surf.core.api.friends.utils.displayName
@@ -13,6 +10,7 @@ import dev.slne.surf.core.api.server.SurfServer
 import dev.slne.surf.core.core.client.friends.FriendsClient
 import dev.slne.surf.core.core.client.friends.platform.FriendsPlatform
 import dev.slne.surf.core.core.client.friends.redis.event.FriendConnectionRedisEvent
+import dev.slne.surf.core.core.client.i18n.SurfTranslations
 import dev.slne.surf.core.core.client.vanish.CommandViewer
 import dev.slne.surf.core.core.client.vanish.PlayerVisibility
 import dev.slne.surf.core.core.client.vanish.VanishedPlayers
@@ -22,6 +20,7 @@ import java.util.*
 import java.util.concurrent.TimeUnit
 import net.kyori.adventure.key.Key
 import net.kyori.adventure.sound.Sound
+import net.kyori.adventure.text.event.ClickEvent
 
 /**
  * Announces players joining and leaving the network to their friends on every server.
@@ -77,9 +76,9 @@ object FriendConnectionNotifier {
             val visibility = PlayerVisibility { if (it == uuid) targetPriority else null }
 
             if (event.online) {
-                announce(uuid, " ist nun online.", ONLINE_SOUND, visibility)
+                announce(uuid, "friends.notify.online", ONLINE_SOUND, visibility)
             } else {
-                announce(uuid, " ist nun offline.", OFFLINE_SOUND, visibility)
+                announce(uuid, "friends.notify.offline", OFFLINE_SOUND, visibility)
             }
         }
 
@@ -127,55 +126,45 @@ object FriendConnectionNotifier {
         val priorities = friendsOnline.associateWith { VanishedPlayers.committedVanishPriority(it) }
         val onlineFriends = visibleFriendCount(viewer, friendsOnline) { priorities[it] }
 
-        if (onlineFriends > 0) {
-            platform.sendMessage(uuid, buildText {
-                appendInfoPrefix()
-                info("Aktuell sind ")
-                variableValue(onlineFriends)
-                info(" deiner Freunde online. ")
+        val language = SurfTranslations.language(uuid)
 
-                append {
-                    clickRunsCommand("/friend list")
-                    info("[Ansehen]".toSmallCaps())
-                    hoverEvent(buildText {
-                        info("Klicke hier, um deine Freunde anzusehen.")
-                    })
-                }
-            })
+        if (onlineFriends > 0) {
+            platform.sendMessage(
+                uuid, SurfTranslations.translate(
+                    language, "friends.greeting.online-friends",
+                    "count" to onlineFriends,
+                    "view" to viewButton(language, "friends.greeting.view-friends-hover", "/friend list"),
+                )
+            )
         }
 
         if (openFriendRequests > 0) {
-            platform.sendMessage(uuid, buildText {
-                appendInfoPrefix()
-                info("Du hast noch ")
-                variableValue(openFriendRequests)
-                info(" Freundschaftsanfragen offen. ")
-
-                append {
-                    clickRunsCommand("/friend requests")
-                    info("[Ansehen]".toSmallCaps())
-                    hoverEvent(buildText {
-                        info("Klicke hier, um deine Freundschaftsanfragen anzusehen.")
-                    })
-                }
-            })
+            platform.sendMessage(
+                uuid, SurfTranslations.translate(
+                    language, "friends.greeting.open-requests",
+                    "count" to openFriendRequests,
+                    "view" to viewButton(language, "friends.greeting.view-requests-hover", "/friend requests"),
+                )
+            )
         }
     }
 
+    /** The `[Ansehen]` button of the greeting: hovering shows [hoverKey], clicking runs [command]. */
+    private fun viewButton(language: String, hoverKey: String, command: String) =
+        SurfTranslations.translate(language, "friends.greeting.view-button")
+            .hoverEvent(SurfTranslations.translate(language, hoverKey))
+            .clickEvent(ClickEvent.runCommand(command))
+
     /**
-     * Tells the friends of [uuid] on this server [message], if they enabled friend notifications
-     * and may see [uuid] according to [visibility], and plays [sound] to those who also enabled
-     * friend sounds.
+     * Tells the friends of [uuid] on this server the text of [key] in their language, if they
+     * enabled friend notifications and may see [uuid] according to [visibility], and plays [sound]
+     * to those who also enabled friend sounds.
      */
-    private suspend fun announce(uuid: UUID, message: String, sound: Sound, visibility: PlayerVisibility) {
+    private suspend fun announce(uuid: UUID, key: String, sound: Sound, visibility: PlayerVisibility) {
         val friendUuids = friendsOnThisServer(uuid)
         if (friendUuids.isEmpty()) return
 
-        val announcement = buildText {
-            appendInfoPrefix()
-            append(uuid.toSurfPlayer().displayName())
-            info(message)
-        }
+        val displayName = uuid.toSurfPlayer().displayName()
         val platform = FriendsPlatform.INSTANCE
 
         for (friendUuid in friendUuids) {
@@ -183,7 +172,7 @@ object FriendConnectionNotifier {
             if (!visibility.canSee(viewer, uuid)) continue
             if (!SurfFriendsApi.friendNotificationsEnabled(friendUuid)) continue
 
-            platform.sendMessage(friendUuid, announcement)
+            platform.sendMessage(friendUuid, SurfTranslations.translate(friendUuid, key, "player" to displayName))
 
             if (SurfFriendsApi.friendSoundsEnabled(friendUuid)) {
                 platform.playSound(friendUuid, sound)

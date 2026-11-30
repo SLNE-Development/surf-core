@@ -20,6 +20,7 @@ import dev.slne.surf.core.velocity.command.VelocityAdminCommand
 import dev.slne.surf.core.velocity.connection.ConnectionVelocityFeature
 import dev.slne.surf.core.velocity.core.CoreVelocityFeature
 import dev.slne.surf.core.velocity.friends.FriendsVelocityFeature
+import dev.slne.surf.core.velocity.i18n.I18nVelocityFeature
 import dev.slne.surf.core.velocity.maintenance.MaintenanceVelocityFeature
 import dev.slne.surf.core.velocity.premium.PremiumVelocityFeature
 import dev.slne.surf.core.velocity.queue.QueueVelocityFeature
@@ -49,6 +50,7 @@ class SurfCoreVelocityPlugin @Inject constructor(
     private val allFeatures: List<VelocityFeature> = listOf(
         CoreVelocityFeature,
         ConfigVelocityFeature,
+        I18nVelocityFeature,
         SettingsVelocityFeature,
         ClanVelocityFeature,
         FriendsVelocityFeature,

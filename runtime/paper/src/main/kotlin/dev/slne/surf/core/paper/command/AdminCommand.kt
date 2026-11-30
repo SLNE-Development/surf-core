@@ -6,6 +6,7 @@ import dev.jorel.commandapi.kotlindsl.commandAPICommand
 import dev.jorel.commandapi.kotlindsl.subcommand
 import dev.slne.surf.core.core.client.command.AdminActionHelp
 import dev.slne.surf.core.core.client.command.AdminCommandHelp
+import dev.slne.surf.core.core.client.i18n.language
 import dev.slne.surf.core.core.common.permission.CorePermissions
 import dev.slne.surf.core.paper.PaperFeature
 
@@ -40,7 +41,7 @@ object PaperAdminCommand {
             withPermission(CorePermissions.Admin.ROOT)
 
             anyExecutor { sender, _ ->
-                sender.sendMessage(AdminCommandHelp.overview(NAME, help, sender::hasPermission))
+                sender.sendMessage(AdminCommandHelp.overview(NAME, help, sender.language(), sender::hasPermission))
             }
 
             for ((feature, actions) in subtrees) {
@@ -49,7 +50,9 @@ object PaperAdminCommand {
 
                     anyExecutor { sender, _ ->
                         sender.sendMessage(
-                            AdminCommandHelp.feature(NAME, feature, help.getValue(feature), sender::hasPermission)
+                            AdminCommandHelp.feature(
+                                NAME, feature, help.getValue(feature), sender.language(), sender::hasPermission
+                            )
                         )
                     }
 

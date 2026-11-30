@@ -8,12 +8,14 @@ import dev.slne.surf.core.api.SurfCoreApi
 import dev.slne.surf.core.api.friends.SurfFriendsApi
 import dev.slne.surf.core.api.friends.result.FriendRequestRemoveResult
 import dev.slne.surf.core.core.client.command.runServiceAction
-import dev.slne.surf.core.core.client.friends.command.NO_SENT_FRIEND_REQUEST_MESSAGE
+import dev.slne.surf.core.core.client.friends.command.NO_SENT_FRIEND_REQUEST_KEY
 import dev.slne.surf.core.core.client.friends.command.handleFriendRemoveClick
 import dev.slne.surf.core.core.client.friends.friendRequestAnswerFailureMessage
 import dev.slne.surf.core.core.client.friends.platform.FriendsPlatform
 import dev.slne.surf.core.core.client.friends.util.format
 import dev.slne.surf.core.core.client.friends.util.resolveUsername
+import dev.slne.surf.core.core.client.i18n.language
+import dev.slne.surf.core.core.client.i18n.sendTranslated
 import dev.slne.surf.core.core.client.profile.menu.own.localColored
 import dev.slne.surf.core.core.client.vanish.PlayerVisibility
 import java.time.OffsetDateTime
@@ -126,7 +128,7 @@ object FriendsMenuContent {
     suspend fun revokeRequest(player: UUID, target: UUID, audience: Audience) {
         runServiceAction(audience) {
             val result = SurfCommunityPlayer(player).revokeFriendRequest(target)
-            if (result !is FriendRequestRemoveResult.Success) audience.sendMessage(NO_SENT_FRIEND_REQUEST_MESSAGE)
+            if (result !is FriendRequestRemoveResult.Success) audience.sendTranslated(NO_SENT_FRIEND_REQUEST_KEY)
         }
     }
 
@@ -139,7 +141,7 @@ object FriendsMenuContent {
         runServiceAction(audience) {
             val me = SurfCommunityPlayer(player)
             val result = if (accept) me.acceptFriendRequest(sender) else me.declineFriendRequest(sender)
-            friendRequestAnswerFailureMessage(result)?.let(audience::sendMessage)
+            friendRequestAnswerFailureMessage(result, audience.language())?.let(audience::sendMessage)
         }
     }
 

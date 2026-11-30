@@ -3,6 +3,7 @@ package dev.slne.surf.core.core.client.command
 import dev.slne.surf.api.core.font.toSmallCaps
 import dev.slne.surf.api.core.messages.CommonComponents
 import dev.slne.surf.api.core.messages.adventure.buildText
+import dev.slne.surf.core.i18n.Languages
 import net.kyori.adventure.text.Component
 import net.kyori.adventure.text.format.TextDecoration
 
@@ -34,10 +35,11 @@ object AdminCommandHelp {
     fun overview(
         root: String,
         features: Map<String, List<AdminActionHelp>>,
+        language: String = Languages.FALLBACK,
         hasPermission: (String) -> Boolean,
     ): Component = buildText {
         appendInfoPrefix()
-        primary("Administration".toSmallCaps(), TextDecoration.BOLD)
+        primary(CommandHelp.helpText("common.admin.title", language, "Administration").toSmallCaps(), TextDecoration.BOLD)
 
         val visible = features.mapValues { (_, actions) -> actions.filter { hasPermission(it.permission) } }
             .filterValues { it.isNotEmpty() }
@@ -45,7 +47,7 @@ object AdminCommandHelp {
         if (visible.isEmpty()) {
             appendNewline()
             appendInfoPrefix()
-            info(CommandMessages.NOTHING_AVAILABLE)
+            info(CommandHelp.helpText("common.command.nothing-available", language, CommandMessages.NOTHING_AVAILABLE))
             return@buildText
         }
 
@@ -56,7 +58,9 @@ object AdminCommandHelp {
             appendSpace()
             append {
                 variableKey("/$root $feature")
-                hoverEvent(buildText { info("Klicke, um die Aktionen anzuzeigen.") })
+                hoverEvent(buildText {
+                    info(CommandHelp.helpText("common.admin.click-to-show", language, "Klicke, um die Aktionen anzuzeigen."))
+                })
                 clickRunsCommand("/$root $feature")
             }
             spacer(" - ")
@@ -71,10 +75,12 @@ object AdminCommandHelp {
         root: String,
         feature: String,
         actions: List<AdminActionHelp>,
+        language: String = Languages.FALLBACK,
         hasPermission: (String) -> Boolean,
     ): Component = CommandHelp.renderHelp(
         "/$root $feature",
         actions.filter { hasPermission(it.permission) }
-            .map { HelpEntry(it.usage(root, feature), it.description, it.permission) }
+            .map { HelpEntry(it.usage(root, feature), it.description, it.permission) },
+        language,
     )
 }

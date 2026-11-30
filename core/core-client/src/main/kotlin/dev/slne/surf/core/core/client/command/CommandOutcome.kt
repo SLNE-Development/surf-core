@@ -9,13 +9,25 @@ import net.kyori.adventure.text.Component
  */
 sealed interface CommandOutcome {
     data class Reply(val message: Component) : CommandOutcome
-    data class Failure(val message: String) : CommandOutcome
+
+    /** Aborts the command with [message], which already carries its error prefix. */
+    data class Failure(val message: Component) : CommandOutcome
     data object Silent : CommandOutcome
 }
 
 fun reply(message: Component): CommandOutcome = CommandOutcome.Reply(message)
 
-fun failure(message: String): CommandOutcome = CommandOutcome.Failure(message)
+/** A failure with [message] after the error prefix. */
+fun failure(message: String): CommandOutcome = CommandOutcome.Failure(errorMessage(message))
+
+/** A failure with [message] as it is, for example a translated text starting with `<error-prefix/>`. */
+fun failure(message: Component): CommandOutcome = CommandOutcome.Failure(message)
+
+/** [message] after the error prefix, in the error colour. */
+fun errorMessage(message: String): Component = buildText {
+    appendErrorPrefix()
+    error(message)
+}
 
 /**
  * A neutral reply with the info prefix (command conventions §4), for results that are not an

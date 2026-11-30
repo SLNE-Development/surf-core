@@ -17,7 +17,7 @@ player-tests [options]
   --failed             only scenarios that were bad/odd in the last report
   --plan <tests.json>  merge the results into this test plan
   --network-dir <dir>  docker/test-network directory (default: ../../docker/test-network)
-  --host/--port        bot proxy (default 127.0.0.1:25566)
+  --host/--port        bot proxy (default 127.0.0.1 and BOT_PROXY_PORT of the network's .env, else 25566)
   --list               list the scenarios and exit
   --parallel <n>       bot groups for the isolated scenarios (default 6; 1 = fully serial)
   --wait-ready         wait until all servers are up before running
@@ -87,9 +87,10 @@ fun main(args: Array<String>) {
         println("Waiting for the network (Paper, Minestom, microservice, proxies)...")
         net.waitReady(600)
     }
-    println("Running ${selected.size} scenarios against $host:$port with $parallel bot groups (network ${net.dir})")
+    val botPort = port ?: net.botProxyPort
+    println("Running ${selected.size} scenarios against $host:$botPort with $parallel bot groups (network ${net.dir}, project ${net.project})")
     provisionGroups(net, parallel)
-    val runner = Runner(net, host, port, reportFile)
+    val runner = Runner(net, host, botPort, reportFile)
     val started = System.currentTimeMillis()
     val results = runner.run(selected, parallel)
     val wall = (System.currentTimeMillis() - started) / 1000

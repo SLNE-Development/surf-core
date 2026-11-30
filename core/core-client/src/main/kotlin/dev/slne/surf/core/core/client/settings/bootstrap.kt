@@ -20,6 +20,7 @@ private val builtinSettings: List<SettingKey<*>> = listOf(
     SettingKeys.FRIEND_SOUNDS,
     SettingKeys.SHOW_NAMETAGS,
     SettingKeys.AUTO_QUEUE_AFTER_RECONNECT,
+    SettingKeys.LANGUAGE_OVERRIDE,
 )
 
 /**

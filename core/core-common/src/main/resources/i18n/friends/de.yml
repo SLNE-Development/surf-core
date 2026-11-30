@@ -1,0 +1,81 @@
+# Texts of the friends feature (docs/translations.md). Keys: friends.<area>.<name>.
+
+# /friend help
+friends.help.title: 'Freunde'
+friends.help.add: 'Sendet eine Freundschaftsanfrage'
+friends.help.list: 'Zeigt deine Freunde'
+friends.help.info: 'Zeigt Informationen über einen Freund'
+friends.help.remove: 'Beendet eine Freundschaft'
+friends.help.requests: 'Zeigt deine offenen Freundschaftsanfragen'
+friends.help.accept: 'Nimmt eine Freundschaftsanfrage an'
+friends.help.deny: 'Lehnt eine Freundschaftsanfrage ab'
+friends.help.revoke: 'Zieht eine gesendete Freundschaftsanfrage zurück'
+
+# Arguments naming a friend or a request
+friends.argument.not-friends: '<error-prefix/><error>Du bist nicht mit diesem Spieler befreundet.</error>'
+friends.argument.no-received-request: '<error-prefix/><error>Du hast keine Freundschaftsanfrage von diesem Spieler erhalten.</error>'
+friends.argument.no-sent-request: '<error-prefix/><error>Du hast keine Freundschaftsanfrage an diesen Spieler gesendet.</error>'
+
+# Sending a request (/friend add)
+friends.request.player-not-found: '<error-prefix/><error>Der angegebene Spieler wurde nicht gefunden.</error>'
+friends.request.self: '<error-prefix/><error>Du kannst dir keine Freundschaftsanfrage selbst senden.</error>'
+friends.request.already-friends: '<error-prefix/><error>Du bist bereits mit </error>{player}<error> befreundet.</error>'
+friends.request.already-sent: '<error-prefix/><error>Du hast bereits eine Freundschaftsanfrage an </error>{player}<error> gesendet.</error>'
+friends.request.already-received: '<error-prefix/><error>Du hast bereits eine Freundschaftsanfrage von </error>{player}<error> erhalten. Möchtest du diese annehmen?</error>{accept}'
+friends.request.accept-button: '<spacer> [</spacer><info><smallcaps>Akzeptieren</smallcaps></info><spacer>]</spacer>'
+friends.request.cooldown: '<error-prefix/><error>Du kannst </error>{player}<error> erst in </error>{remaining}<error> wieder eine Freundschaftsanfrage senden.</error>'
+friends.request.disabled: '<error-prefix/>{player}<error> nimmt keine Freundschaftsanfragen an.</error>'
+
+# What both sides of a request see, on whichever server they are
+friends.request.sent: '<success-prefix/><success>Du hast eine Freundschaftsanfrage an </success>{player}<success> gesendet.</success>{revoke}'
+friends.request.revoke-button: '<spacer> [</spacer><info><smallcaps>Zurückziehen</smallcaps></info><spacer>]</spacer>'
+friends.request.received: '<info-prefix/><info>Du hast eine Freundschaftsanfrage von </info>{player}<info> erhalten.</info> {accept} {deny}'
+friends.request.accept-symbol: '<success>[✔]</success>'
+friends.request.accept-hover: '<spacer>Klicke, um die Freundschaftsanfrage von </spacer>{player}<spacer> anzunehmen.</spacer>'
+friends.request.deny-symbol: '<error>[❌]</error>'
+friends.request.deny-hover: '<spacer>Klicke, um die Freundschaftsanfrage von </spacer>{player}<spacer> abzulehnen.</spacer>'
+friends.request.accepted-target: '<info-prefix/>{player}<info> hat deine Freundschaftsanfrage angenommen.</info>'
+friends.request.accepted-executor: '<success-prefix/><success>Du hast die Freundschaftsanfrage von </success>{player}<success> angenommen.</success>'
+friends.request.declined-target: '<info-prefix/>{player}<info> hat deine Freundschaftsanfrage abgelehnt.</info>'
+friends.request.declined-executor: '<success-prefix/><success>Du hast die Freundschaftsanfrage von </success>{player}<success> abgelehnt.</success>'
+friends.request.revoked-target: '<info-prefix/><info>Die Freundschaftsanfrage von </info>{player}<info> wurde zurückgezogen.</info>'
+friends.request.revoked-executor: '<success-prefix/><success>Du hast die Freundschaftsanfrage an </success>{player}<success> zurückgezogen.</success>'
+
+# /friend requests
+friends.requests.title: '<primary><bold><smallcaps>Offene Freundschaftsanfragen</smallcaps></bold></primary>'
+friends.requests.empty: '<info-prefix/><info>Du hast keine offenen Freundschaftsanfragen.</info>'
+friends.requests.entry: '<key>{player}</key><spacer> ({date})</spacer>'
+friends.requests.entry-hover: '<info>Klicke hier, um die Freundschaftsanfrage von </info><var>{player}</var><info> anzunehmen.</info>'
+
+# /friend list
+friends.list.title: '<primary><bold><smallcaps>Freundesliste</smallcaps></bold></primary>'
+friends.list.empty: '<info-prefix/><info>Du hast keine Freunde.</info>'
+friends.list.entry-online: '{player} <success>(Online auf {server})</success>'
+friends.list.entry-offline: '{player} <error>(Offline)</error>'
+
+# /friend info
+friends.info.details: "<info-prefix/><primary><bold><smallcaps>Freundschaftsinformationen</smallcaps></bold></primary>\n<info-prefix/><key><smallcaps>Freund: </smallcaps></key>{friend}\n<info-prefix/><key><smallcaps>Befreundet seit: </smallcaps></key><var>{since}</var>"
+
+# /friend remove
+friends.remove.question: '<warning>Möchtest du die Freundschaft mit </warning><var>{friend}</var><warning> wirklich beenden?</warning>'
+friends.remove.warning: 'Um wieder befreundet zu sein, braucht ihr eine neue Freundschaftsanfrage.'
+friends.remove.not-friends: '<error-prefix/><error>Du bist nicht mehr mit diesem Spieler befreundet.</error>'
+friends.remove.removed-target: '<info-prefix/>{player}<info> hat dich als Freund entfernt.</info>'
+friends.remove.removed-executor: '<success-prefix/><success>Du hast </success>{player}<success> als Freund entfernt.</success>'
+
+# Friends joining and leaving the network, greeting on join
+friends.notify.online: '<info-prefix/>{player}<info> ist nun online.</info>'
+friends.notify.offline: '<info-prefix/>{player}<info> ist nun offline.</info>'
+friends.greeting.online-friends: '<info-prefix/><info>Aktuell sind </info><var>{count}</var><info> deiner Freunde online. </info>{view}'
+friends.greeting.open-requests: '<info-prefix/><info>Du hast noch </info><var>{count}</var><info> Freundschaftsanfragen offen. </info>{view}'
+friends.greeting.view-button: '<info><smallcaps>[Ansehen]</smallcaps></info>'
+friends.greeting.view-friends-hover: '<info>Klicke hier, um deine Freunde anzusehen.</info>'
+friends.greeting.view-requests-hover: '<info>Klicke hier, um deine Freundschaftsanfragen anzusehen.</info>'
+
+# /surfcore friends
+friends.admin.help.cooldown-clear: 'Löscht die Freundschaftsanfrage-Cooldowns eines Spielers (nur gegenüber ziel, falls angegeben)'
+friends.admin.cooldown.self: '<error-prefix/><error>Ein Spieler hat keinen Cooldown gegenüber sich selbst.</error>'
+friends.admin.cooldown.none: '<info-prefix/><info>{player} hat keine Freundschaftsanfrage-Cooldowns.</info>'
+friends.admin.cooldown.none-towards: '<info-prefix/><info>{player} hat keine Freundschaftsanfrage-Cooldowns gegenüber {target}.</info>'
+friends.admin.cooldown.cleared: '<success-prefix/><success>{count, plural, =1 {Ein Freundschaftsanfrage-Cooldown} other {# Freundschaftsanfrage-Cooldowns}} von </success><var>{player}</var><success> {count, plural, =1 {wurde} other {wurden}} gelöscht.</success>'
+friends.admin.cooldown.cleared-towards: '<success-prefix/><success>{count, plural, =1 {Ein Freundschaftsanfrage-Cooldown} other {# Freundschaftsanfrage-Cooldowns}} von </success><var>{player}</var><success> gegenüber </success><var>{target}</var><success> {count, plural, =1 {wurde} other {wurden}} gelöscht.</success>'

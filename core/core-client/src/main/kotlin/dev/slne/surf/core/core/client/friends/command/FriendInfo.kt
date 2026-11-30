@@ -1,14 +1,12 @@
 package dev.slne.surf.core.core.client.friends.command
 
-import dev.slne.surf.api.core.font.toSmallCaps
-import dev.slne.surf.api.core.messages.adventure.buildText
 import dev.slne.surf.core.api.SurfCommunityPlayer
 import dev.slne.surf.core.api.friends.utils.displayName
 import dev.slne.surf.core.api.friends.utils.toSurfPlayer
-import dev.slne.surf.core.core.client.friends.util.formatComponent
+import dev.slne.surf.core.core.client.i18n.SurfTranslations
+import dev.slne.surf.core.core.client.i18n.formatDateTime
 import java.util.*
 import net.kyori.adventure.text.Component
-import net.kyori.adventure.text.format.TextDecoration
 
 /**
  * The details of the friendship between [player] and [target] as they are shown to [player].
@@ -16,20 +14,11 @@ import net.kyori.adventure.text.format.TextDecoration
 suspend fun friendInfoComponent(player: UUID, target: UUID): Component {
     val friendShip = SurfCommunityPlayer(player).findFriendship(target)
         ?: error("No friendship found between $player and $target")
-    val targetSurfPlayer = target.toSurfPlayer()
+    val language = SurfTranslations.language(player)
 
-    return buildText {
-        appendInfoPrefix()
-        primary("Freundschaftsinformationen".toSmallCaps(), TextDecoration.BOLD)
-        appendNewline()
-
-        appendInfoPrefix()
-        variableKey("Freund: ".toSmallCaps())
-        append(targetSurfPlayer.displayName())
-        appendNewline()
-
-        appendInfoPrefix()
-        variableKey("Befreundet seit: ".toSmallCaps())
-        append(friendShip.createdAt.formatComponent())
-    }
+    return SurfTranslations.translate(
+        language, "friends.info.details",
+        "friend" to target.toSurfPlayer().displayName(),
+        "since" to friendShip.createdAt.formatDateTime(language),
+    )
 }

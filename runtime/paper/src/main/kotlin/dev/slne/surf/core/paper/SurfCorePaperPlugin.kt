@@ -18,6 +18,7 @@ import dev.slne.surf.core.paper.deathmessages.PaperDeathMessagesFeature
 import dev.slne.surf.core.paper.essentials.PaperEssentialsFeature
 import dev.slne.surf.core.paper.essentials.util.world.generator.VoidWorldGenerator
 import dev.slne.surf.core.paper.friends.PaperFriendsFeature
+import dev.slne.surf.core.paper.i18n.PaperI18nFeature
 import dev.slne.surf.core.paper.minimap.PaperMinimapFeature
 import dev.slne.surf.core.paper.nametag.PaperNametagFeature
 import dev.slne.surf.core.paper.playtime.PaperPlaytimeFeature
@@ -38,12 +39,14 @@ class SurfCorePaperPlugin : SuspendingJavaPlugin() {
 
     /**
      * Load/enable order. The core (former surf-core) comes first: every other feature uses its
-     * server and player registry. Clan hooks into chat; nametag and tab hook into clan and
+     * server and player registry. Translations come next, so every feature finds its texts. Clan
+     * hooks into chat; nametag and tab hook into clan and
      * content creator, so dependencies come first. Disabling happens in reverse order.
      */
     private val allFeatures: List<PaperFeature> = listOf(
         PaperCoreFeature,
         PaperConfigFeature,
+        PaperI18nFeature,
         PaperSettingsFeature,
         PaperPlaytimeFeature,
         PaperVanishFeature,

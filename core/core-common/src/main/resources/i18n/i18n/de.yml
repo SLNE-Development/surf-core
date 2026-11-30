@@ -1,0 +1,9 @@
+# /surfcore i18n (docs/translations.md).
+i18n.admin.help.reload: 'Lädt alle Texte auf allen Servern neu'
+i18n.admin.help.set: 'Ändert einen Text auf allen Servern'
+i18n.admin.reloaded: '<success-prefix/><success>Es {count, plural, one {wurde <var>#</var> Text} other {wurden <var>#</var> Texte}} neu geladen, alle anderen Server laden sie ebenfalls neu.</success>'
+i18n.admin.set.stored: '<success-prefix/><success>Der Text <var>{key}</var> (<var>{language}</var>) wurde gespeichert und gilt jetzt auf allen Servern.</success>'
+i18n.admin.set.placeholder-warning: '<warning-prefix/><warning>Die Platzhalter weichen von der anderen Sprache ab: <var>{problems}</var></warning>'
+i18n.admin.set.unknown-language: '<error-prefix/><error>Die Sprache <var>{language}</var> gibt es nicht. Verfügbar: <var>{languages}</var>.</error>'
+i18n.admin.set.unknown-key: '<error-prefix/><error>Den Schlüssel <var>{key}</var> gibt es nicht.</error>'
+i18n.admin.set.invalid-text: '<error-prefix/><error>Der Text ist fehlerhaft: <var>{problems}</var></error>'

@@ -1,8 +1,5 @@
 package dev.slne.surf.core.core.client.friends.redis.listener
 
-import dev.slne.surf.api.core.font.toSmallCaps
-import dev.slne.surf.api.core.messages.adventure.buildText
-import dev.slne.surf.api.core.messages.adventure.clickRunsCommand
 import dev.slne.surf.core.api.friends.SurfFriendsApi
 import dev.slne.surf.core.api.friends.utils.displayName
 import dev.slne.surf.core.api.friends.utils.toSurfPlayer
@@ -13,12 +10,15 @@ import dev.slne.surf.core.core.client.friends.platform.FriendsPlatform
 import dev.slne.surf.core.core.client.friends.redis.event.FriendsAction
 import dev.slne.surf.core.core.client.friends.redis.event.FriendsRedisEvent
 import dev.slne.surf.core.core.client.friends.util.resolveUsername
+import dev.slne.surf.core.core.client.i18n.SurfTranslations
 import dev.slne.surf.redis.event.OnRedisEvent
 import java.util.*
-import net.kyori.adventure.text.event.HoverEvent
+import net.kyori.adventure.text.Component
+import net.kyori.adventure.text.event.ClickEvent
 
 /**
- * Notifies the players on this server about the friends actions of [FriendsRedisEvent].
+ * Notifies the players on this server about the friends actions of [FriendsRedisEvent], each in
+ * their own language.
  */
 object FriendsRedisListener {
     @OnRedisEvent
@@ -38,59 +38,23 @@ object FriendsRedisListener {
     }
 
     private suspend fun onRequestAccepted(event: FriendsRedisEvent, executor: SurfPlayer?, target: SurfPlayer?) {
-        target?.sendText {
-            appendInfoPrefix()
-
-            append(displayNameOf(event.executorUuid))
-            info(" hat deine Freundschaftsanfrage angenommen.")
-        }
+        target?.sendKey("friends.request.accepted-target", "player" to displayNameOf(event.executorUuid))
 
         if (target != null && SurfFriendsApi.friendSoundsEnabled(target.uuid)) {
             FriendsPlatform.INSTANCE.playSound(target.uuid, FriendConnectionNotifier.ONLINE_SOUND)
         }
 
-        executor?.sendText {
-            appendSuccessPrefix()
-
-            success("Du hast die Freundschaftsanfrage von ")
-            append(displayNameOf(event.targetUuid))
-            success(" angenommen.")
-        }
+        executor?.sendKey("friends.request.accepted-executor", "player" to displayNameOf(event.targetUuid))
     }
 
     private suspend fun onRequestDeclined(event: FriendsRedisEvent, executor: SurfPlayer?, target: SurfPlayer?) {
-        target?.sendText {
-            appendInfoPrefix()
-
-            append(displayNameOf(event.executorUuid))
-            info(" hat deine Freundschaftsanfrage abgelehnt.")
-        }
-
-        executor?.sendText {
-            appendSuccessPrefix()
-
-            success("Du hast die Freundschaftsanfrage von ")
-            append(displayNameOf(event.targetUuid))
-            success(" abgelehnt.")
-        }
+        target?.sendKey("friends.request.declined-target", "player" to displayNameOf(event.executorUuid))
+        executor?.sendKey("friends.request.declined-executor", "player" to displayNameOf(event.targetUuid))
     }
 
     private suspend fun onRequestRevoked(event: FriendsRedisEvent, executor: SurfPlayer?, target: SurfPlayer?) {
-        target?.sendText {
-            appendInfoPrefix()
-
-            info("Die Freundschaftsanfrage von ")
-            append(displayNameOf(event.executorUuid))
-            info(" wurde zurückgezogen.")
-        }
-
-        executor?.sendText {
-            appendSuccessPrefix()
-
-            success("Du hast die Freundschaftsanfrage an ")
-            append(displayNameOf(event.targetUuid))
-            success(" zurückgezogen.")
-        }
+        target?.sendKey("friends.request.revoked-target", "player" to displayNameOf(event.executorUuid))
+        executor?.sendKey("friends.request.revoked-executor", "player" to displayNameOf(event.targetUuid))
     }
 
     /**
@@ -105,74 +69,58 @@ object FriendsRedisListener {
             val executorName = displayNameOf(executorUuid)
             // The buttons run the commands, which find the request by the sender's name.
             val executorCommandName = resolveUsername(executorUuid) ?: executorUuid.toString()
+            val language = SurfTranslations.language(targetUuid)
 
             if (SurfFriendsApi.friendSoundsEnabled(targetUuid)) {
                 FriendsPlatform.INSTANCE.playSound(targetUuid, FriendConnectionNotifier.REQUEST_SOUND)
             }
 
-            target.sendText {
-                appendInfoPrefix()
-
-                info("Du hast eine Freundschaftsanfrage von ")
-                append(executorName)
-                info(" erhalten.")
-                appendSpace()
-                append {
-                    success("[✔]")
-                    hoverEvent(HoverEvent.showText(buildText {
-                        spacer("Klicke, um die Freundschaftsanfrage von ")
-                        append(executorName)
-                        spacer(" anzunehmen.")
-                    }))
-                    clickRunsCommand("/friend accept $executorCommandName")
-                }
-                appendSpace()
-                append {
-                    error("[❌]")
-                    hoverEvent(HoverEvent.showText(buildText {
-                        spacer("Klicke, um die Freundschaftsanfrage von ")
-                        append(executorName)
-                        spacer(" abzulehnen.")
-                    }))
-                    clickRunsCommand("/friend deny $executorCommandName")
-                }
-            }
+            target.sendComponent(
+                SurfTranslations.translate(
+                    language, "friends.request.received",
+                    "player" to executorName,
+                    "accept" to button(
+                        language, "friends.request.accept-symbol", "friends.request.accept-hover", executorName,
+                        "/friend accept $executorCommandName"
+                    ),
+                    "deny" to button(
+                        language, "friends.request.deny-symbol", "friends.request.deny-hover", executorName,
+                        "/friend deny $executorCommandName"
+                    ),
+                )
+            )
         }
 
         if (executor != null) {
             val targetPlayer = targetUuid.toSurfPlayer()
+            val language = SurfTranslations.language(executor.uuid)
 
-            executor.sendText {
-                appendSuccessPrefix()
-                success("Du hast eine Freundschaftsanfrage an ")
-                append(targetPlayer.displayName())
-                success(" gesendet.")
-                append {
-                    clickRunsCommand("/friend revoke ${targetPlayer?.username}")
-                    spacer(" [")
-                    info("Zurückziehen".toSmallCaps())
-                    spacer("]")
-                }
-            }
+            executor.sendComponent(
+                SurfTranslations.translate(
+                    language, "friends.request.sent",
+                    "player" to targetPlayer.displayName(),
+                    "revoke" to SurfTranslations.translate(language, "friends.request.revoke-button")
+                        .clickEvent(ClickEvent.runCommand("/friend revoke ${targetPlayer?.username}")),
+                )
+            )
         }
     }
 
     private suspend fun onFriendshipRemoved(event: FriendsRedisEvent, executor: SurfPlayer?, target: SurfPlayer?) {
-        target?.sendText {
-            appendInfoPrefix()
-
-            append(displayNameOf(event.executorUuid))
-            info(" hat dich als Freund entfernt.")
-        }
-
-        executor?.sendText {
-            appendSuccessPrefix()
-
-            success("Du hast ")
-            append(displayNameOf(event.targetUuid))
-            success(" als Freund entfernt.")
-        }
+        target?.sendKey("friends.remove.removed-target", "player" to displayNameOf(event.executorUuid))
+        executor?.sendKey("friends.remove.removed-executor", "player" to displayNameOf(event.targetUuid))
     }
+
+    /** The [✔]/[❌] button of a received request: [symbolKey], hovering shows [hoverKey], clicking runs [command]. */
+    private fun button(language: String, symbolKey: String, hoverKey: String, player: Component, command: String) =
+        SurfTranslations.translate(language, symbolKey)
+            .hoverEvent(SurfTranslations.translate(language, hoverKey, "player" to player))
+            .clickEvent(ClickEvent.runCommand(command))
+
+    private suspend fun SurfPlayer.sendKey(key: String, vararg placeholders: Pair<String, Any?>) =
+        sendComponent(SurfTranslations.translate(uuid, key, *placeholders))
+
+    private suspend fun SurfPlayer.sendComponent(message: Component) = sendText { append(message) }
 
     private suspend fun displayNameOf(uuid: UUID) = uuid.toSurfPlayer().displayName()
 

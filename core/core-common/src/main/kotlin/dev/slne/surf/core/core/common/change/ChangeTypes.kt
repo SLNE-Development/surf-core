@@ -35,4 +35,14 @@ object ChangeTypes {
             put("scope", JsonPrimitive(scope))
             if (features != null) put("features", JsonArray(features.map(::JsonPrimitive)))
         }
+
+    /**
+     * `{"type":"translation","language":…,"keys":[…]}`; `keys` is left out when `null`, which
+     * (like an empty array) means every text of [language].
+     */
+    fun translation(language: String, keys: Collection<String>? = null): JsonObject =
+        Changes.change(TRANSLATION) {
+            put("language", JsonPrimitive(language))
+            if (keys != null) put("keys", JsonArray(keys.map(::JsonPrimitive)))
+        }
 }

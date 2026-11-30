@@ -57,10 +57,13 @@ Every command of surf-player follows these rules, on Paper, Minestom and Velocit
 
 ## 4. Messages
 
-- All player-facing messages are German, built with the surf-api message builder
-  (`appendSuccessPrefix` / `appendErrorPrefix` / `appendInfoPrefix` …) so prefix, colours and
-  tone are the same in every feature. Success uses the success prefix, failures the error prefix,
-  neutral information the info prefix.
+- All player-facing messages are translation keys with a German and an English text
+  ([translations.md](translations.md)), shown in the player's language. Their prefixes and colours
+  are surf-api's (`<success-prefix/>` / `<error-prefix/>` / `<info-prefix/>`, `<var>` …, the same as
+  `appendSuccessPrefix` / `variableValue` … of the message builder), so prefix, colours and tone
+  are the same in every feature. Success uses the success prefix, failures the error prefix,
+  neutral information the info prefix. Features not converted yet still build German texts with
+  the message builder.
 - The same situation produces the same text in every feature: unknown player, no permission,
   player not online, missing argument, cooldown.
 - Errors abort the command (`throw CommandAPI.failWithString(...)` / the shared `failCommand`).

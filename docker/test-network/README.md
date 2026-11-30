@@ -117,7 +117,8 @@ container access and reloaded in game or on the console with `/surfcore <feature
 |----------------------------------------------------|--------------------------------------------------|
 | `data/paper/surf-core-paper/`                    | `paper:/data/plugins/surf-core-paper`          |
 | `data/minestom/surf-core-minestom/`              | `minestom:/server/plugins/surf-core-minestom`  |
-| `data/velocity/surf-core-velocity/`              | `velocity` and `velocity-bots`: `/server/plugins/surf-core-velocity` |
+| `data/velocity/surf-core-velocity/`              | `velocity:/server/plugins/surf-core-velocity`  |
+| `data/velocity-bots/surf-core-velocity/`         | `velocity-bots:/server/plugins/surf-core-velocity` (own folder: its `config.yml` names it `velocity-bots`) |
 | `data/microservice/config/`                        | `microservice:/app/config`                       |
 
 Missing folders are created by Docker and filled with the default configs on the next start
@@ -139,6 +140,27 @@ The microservice runs with short cooldowns so the escalation can be tested in mi
 
 Each repeated decline/withdrawal inside the window doubles the cooldown up to the maximum.
 Change a value and run `docker compose up -d microservice`.
+
+## Standalone Paper (no proxy)
+
+`compose.standalone.yml` adds `paper-standalone`: a Paper server without Velocity in front and
+with `standalone: true` (`config/paper-standalone/`), reachable directly in offline mode on
+`127.0.0.1:${STANDALONE_PORT:-25567}`. It registers joining players itself and answers server
+switches/transfers with "läuft ohne Proxy (Standalone-Modus)".
+
+```sh
+docker compose -f compose.yml -f compose.standalone.yml up -d paper-standalone
+# a bot straight onto it (run from test/player-tests after installDist):
+build/install/player-tests/bin/player-tests --network-dir ../../docker/test-network \
+    --port 25567 --probe DevPlayer2 - /whereami /hub
+```
+
+## Several networks on one machine
+
+Set `COMPOSE_PROJECT_NAME` and shifted ports (`PROXY_PORT`, `BOT_PROXY_PORT`, `POSTGRES_PORT`,
+`REDIS_PORT`, `RABBITMQ_PORT`, `RABBITMQ_MANAGEMENT_PORT`, `STANDALONE_PORT`) in `.env`;
+`docker compose` and `test/player-tests` both read them. Keep an eye on memory: one network needs
+about 7 GB.
 
 ## Where the configuration lives
 

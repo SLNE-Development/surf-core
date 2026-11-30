@@ -166,8 +166,11 @@ services:
 
   # Second proxy for the headless test bots (docker/test-network/bots): OFFLINE mode on host port
   # 25566, same backends, same forwarding secret and plugins as `velocity`. Only bound to
-  # 127.0.0.1 so no one else can join with an arbitrary name. Shares the surf-core-velocity
-  # config folder with the main proxy; its surf-core identity is `velocity-bots`.
+  # 127.0.0.1 so no one else can join with an arbitrary name. Its own surf-core-velocity data
+  # folder: its surf-core identity is `velocity-bots`. With one shared folder (and config.yml)
+  # both proxies ended up with the same name, and each proxy's session repair removed the other's
+  # players. (A file bind of only config.yml inside the shared folder is ignored by Docker
+  # Desktop on Windows.)
   velocity-bots:
     image: itzg/mc-proxy:2026.11.2-java25
     environment:
@@ -184,7 +187,7 @@ services:
       - ./plugins/velocity:/plugins:ro
       - ./config/velocity-bots:/config:ro
       - velocity-bots-data:/server
-      - ./data/velocity/surf-core-velocity:/server/plugins/surf-core-velocity
+      - ./data/velocity-bots/surf-core-velocity:/server/plugins/surf-core-velocity
     ports:
       - "127.0.0.1:${BOT_PROXY_PORT:-25566}:25565"
     depends_on:

@@ -22,7 +22,8 @@ player-tests [options]
   --parallel <n>       bot groups for the isolated scenarios (default 6; 1 = fully serial)
   --wait-ready         wait until all servers are up before running
   --destructive        also run scenarios that stop/restart containers (disturbs human testers)
-  --probe <bot> <server> <command...>  run commands as a bot and print everything it receives
+  --probe <bot> <server|-> <command...>  run commands as a bot and print everything it receives
+                       (server "-": no /server switch, e.g. on a standalone Paper)
 """
 
 fun main(args: Array<String>) {
@@ -127,7 +128,8 @@ private fun provisionGroups(net: Network, parallel: Int) {
 
 private fun runProbe(bots: Bots, args: List<String>) {
     val bot = bots.get(args[0])
-    bots.moveTo(bot, args[1])
+    // "-": stay where the connection lands (e.g. a standalone Paper without a proxy)
+    if (args[1] == "-") bots.ensure(bot.name) else bots.moveTo(bot, args[1])
     for (command in args.drop(2)) {
         val m = bot.mark()
         if (command == "info") bot.resendClientInformation() else if (command.startsWith("/")) bot.cmd(command) else if (command.startsWith("sleep:")) Thread.sleep(command.substringAfter(':').toLong()) else bot.chat(command)

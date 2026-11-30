@@ -1,0 +1,8 @@
+# surf-core identity of the standalone Paper server (compose.standalone.yml). standalone: true
+# makes it register joining players itself, since no proxy does.
+server-name: paper-standalone
+server-display-name: Paper (standalone)
+server-category: test
+server-uuid: 0b5c9c8e-3c43-4c38-9d0a-6d2f0f7a0005
+standalone: true
+_config_version: 1

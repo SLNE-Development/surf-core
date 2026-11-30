@@ -49,17 +49,13 @@ fun Audience.sendStreakPauseList(pauses: List<PlaytimeStreakPause>) {
 
     sendMessage(buildText {
         append(translate("playtime.pause.list-title"))
-
-        for (pause in pauses) {
-            appendNewline()
-            append(
-                SurfTranslations.translate(
-                    language,
-                    "playtime.pause.list-entry",
-                    "id" to pause.id.toString(),
-                    "from" to pause.startDate.formatPauseDate(language),
-                    "to" to pause.endDate.formatPauseDate(language)
-                )
+        appendCollectionNewLine(pauses) { pause ->
+            SurfTranslations.translate(
+                language,
+                "playtime.pause.list-entry",
+                "id" to pause.id.toString(),
+                "from" to pause.startDate.formatPauseDate(language),
+                "to" to pause.endDate.formatPauseDate(language)
             )
         }
     })

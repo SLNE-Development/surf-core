@@ -53,21 +53,20 @@ fun playtimeOverview(
         )
 
         appendNewline().appendInfoPrefix()
-        for ((category, servers) in sessions.sumPlaytime()) {
-            appendNewline()
-            append(
-                t(
-                    "playtime.overview.category",
-                    "category" to category,
-                    "playtime" to servers.values.sum().formatSeconds()
+        appendCollectionNewLine(sessions.sumPlaytime().entries) { (category, servers) ->
+            buildText {
+                append(
+                    t(
+                        "playtime.overview.category",
+                        "category" to category,
+                        "playtime" to servers.values.sum().formatSeconds()
+                    )
                 )
-            )
-
-            for ((server, playtime) in servers) {
-                appendNewline()
-                append(t("playtime.overview.server", "server" to server, "playtime" to playtime.formatSeconds()))
+                appendCollectionNewLine(servers.entries) { (server, playtime) ->
+                    t("playtime.overview.server", "server" to server, "playtime" to playtime.formatSeconds())
+                }
+                appendNewline().appendInfoPrefix()
             }
-            appendNewline().appendInfoPrefix()
         }
     }
 }

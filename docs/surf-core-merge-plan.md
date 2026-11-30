@@ -368,6 +368,14 @@ are left to GlitchTip/Sentry.** surf-core only captures and enriches:
 - Capture hooks as in point 1 below (appender, uncaught handler, coroutine handlers, command,
   listener and RPC wrappers), tags as in point 2 (server, category, feature, causing plugin,
   player uuid/name, platform, version), release = surf-core version.
+- **Server-wide, not only surf-core**: the hooks are installed globally, so errors of every plugin
+  on the server are captured, also of plugins that know nothing about surf-core: a Log4j2 appender
+  on the root logger (Paper and Velocity log "Could not pass event", scheduler and command
+  exceptions there; Minestom: the server's logging backend), `Thread.setDefaultUncaughtExceptionHandler`
+  (chained to any existing handler), plus surf-core's own wrappers for richer context. The causing
+  plugin is found from the stack (first frame whose class loader belongs to a plugin), so an event in
+  GlitchTip is tagged with the plugin that threw, not with surf-core. A bot/integration test throws
+  from a separate dummy plugin and checks the event is captured and attributed to it.
 - The SDK's disk cache (`cacheDirPath` in the plugin folder) keeps events while GlitchTip is
   unreachable and sends them later.
 - The code shown to players is the first 8 characters of the Sentry event id, so staff search for it

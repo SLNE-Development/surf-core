@@ -14,6 +14,7 @@ import dev.slne.surf.core.minestom.clan.ClanMinestomFeature
 import dev.slne.surf.core.minestom.command.MinestomAdminCommand
 import dev.slne.surf.core.minestom.contentcreator.ContentCreatorMinestomFeature
 import dev.slne.surf.core.minestom.core.CoreMinestomFeature
+import dev.slne.surf.core.minestom.error.MinestomErrorReporting
 import dev.slne.surf.core.minestom.friends.FriendsMinestomFeature
 import dev.slne.surf.core.minestom.i18n.I18nMinestomFeature
 import dev.slne.surf.core.minestom.minimap.MinimapMinestomFeature
@@ -56,6 +57,9 @@ object SurfCoreMinestomPlugin : SurfMinestomPlugin() {
     private lateinit var features: List<MinestomFeature>
 
     override suspend fun onLoad() {
+        // First, so everything from here on (including other plugins) is captured.
+        MinestomErrorReporting.install(dataDirectory)
+
         // One shared surf-player RabbitMQ/Redis connection for every social feature, see
         // SurfPlayerClient. The core feature opens surf-core's own connections in its onLoad.
         SurfPlayerClient.load(dataDirectory)
@@ -96,6 +100,7 @@ object SurfCoreMinestomPlugin : SurfMinestomPlugin() {
         }
 
         SurfPlayerClient.disable()
+        MinestomErrorReporting.shutdown()
     }
 
     private fun registerPlayerConnectionListeners() {

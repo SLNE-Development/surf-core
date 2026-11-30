@@ -56,14 +56,14 @@ object ErrorAttribution {
      * Resolves [throwable].
      *
      * @param ownerOf the plugin that defined the class with the given name, `null` if none did
-     * @param frameworkPlugins plugins that only run other plugins' code (surf-api with its bundled
-     * CommandAPI and coroutine dispatchers, the RabbitMQ and Redis plugins); they are blamed only
-     * when no other plugin is on the stack
+     * @param isFramework whether a plugin only runs other plugins' code (surf-api, CommandAPI, the
+     * RabbitMQ and Redis plugins, see [isFrameworkPlugin]); such a plugin is blamed only when no
+     * other plugin is on the stack
      */
     fun resolve(
         throwable: Throwable,
         ownerOf: (String) -> String?,
-        frameworkPlugins: Set<String> = emptySet(),
+        isFramework: (String) -> Boolean = { false },
     ): Attribution {
         val chain = chainOf(throwable)
         val owners = HashMap<String, String?>()
@@ -85,7 +85,7 @@ object ErrorAttribution {
             for ((index, frame) in frames.withIndex()) {
                 val frameOwner = owner(frame.className) ?: continue
                 if (firstOwned < 0) firstOwned = index
-                if (firstNonFramework < 0 && frameOwner !in frameworkPlugins) firstNonFramework = index
+                if (firstNonFramework < 0 && !isFramework(frameOwner)) firstNonFramework = index
                 lastOwner = frameOwner
             }
             if (firstOwned < 0) continue
@@ -116,6 +116,17 @@ object ErrorAttribution {
 
         return Attribution(plugin, entrypoint, feature, fingerprint)
     }
+
+    /**
+     * The plugins of the network that only carry other plugins' code: surf-api (command and
+     * coroutine helpers), CommandAPI, the RabbitMQ and Redis plugins, packetevents.
+     */
+    fun isFrameworkPlugin(name: String): Boolean {
+        val lower = name.lowercase()
+        return FRAMEWORK_PREFIXES.any { lower.startsWith(it) }
+    }
+
+    private val FRAMEWORK_PREFIXES = listOf("surf-api", "surf-rabbitmq", "surf-redis", "commandapi", "packetevents")
 
     /**
      * The surf-core feature a class belongs to, from its package

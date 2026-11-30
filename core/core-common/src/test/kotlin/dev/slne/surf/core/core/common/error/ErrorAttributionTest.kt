@@ -44,7 +44,7 @@ class ErrorAttributionTest {
             frame("com.example.dummy.DummyCommand", "run"),
         )
 
-        assertEquals("dummy", ErrorAttribution.resolve(error, ::ownerOf, setOf("surf-api")).plugin)
+        assertEquals("dummy", ErrorAttribution.resolve(error, ::ownerOf, ErrorAttribution::isFrameworkPlugin).plugin)
         assertEquals("surf-api", ErrorAttribution.resolve(error, ::ownerOf).plugin)
     }
 
@@ -52,7 +52,7 @@ class ErrorAttributionTest {
     fun `a framework plugin is blamed when it is the only plugin on the stack`() {
         val error = throwable(frame("dev.slne.surf.api.Foo"), frame("java.lang.Thread"))
 
-        assertEquals("surf-api", ErrorAttribution.resolve(error, ::ownerOf, setOf("surf-api")).plugin)
+        assertEquals("surf-api", ErrorAttribution.resolve(error, ::ownerOf, ErrorAttribution::isFrameworkPlugin).plugin)
     }
 
     @Test

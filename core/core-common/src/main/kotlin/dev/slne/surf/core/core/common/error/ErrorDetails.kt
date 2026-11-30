@@ -27,6 +27,12 @@ enum class Capture(val id: String, val handled: Boolean) {
     /** Something logged at ERROR or above with a throwable (any plugin, the server itself). */
     LOG("log", true),
 
+    /**
+     * The server's central exception handler (Minestom's `ExceptionManager`: event listeners,
+     * scheduler tasks, packet handling of every plugin).
+     */
+    SERVER("server", true),
+
     /** A thread died of an exception nobody caught. */
     UNCAUGHT("uncaught", false),
 }

@@ -20,8 +20,11 @@ import dev.slne.surf.core.core.client.command.INTERACTIVE_RPC_TIMEOUT
 import dev.slne.surf.core.core.client.command.Toggle
 import dev.slne.surf.core.core.client.command.runServiceAction
 import dev.slne.surf.core.core.client.command.errorMessage
+import dev.slne.surf.core.core.client.command.runReportedCommand
 import dev.slne.surf.core.core.client.command.runServiceCall
 import dev.slne.surf.core.core.client.i18n.language
+import dev.slne.surf.core.core.common.error.ErrorPlayer
+import dev.slne.surf.api.minestom.command.exception.CommandSyntaxException
 import java.time.Duration
 import kotlin.time.Duration as KotlinDuration
 import kotlinx.coroutines.CoroutineScope
@@ -59,7 +62,7 @@ fun <SELF : CommandExecutable<SELF>> SELF.anyExecutorSuspend(
     timeout: KotlinDuration? = INTERACTIVE_RPC_TIMEOUT,
     executor: suspend CoroutineScope.(CommandSender, CommandArguments) -> Unit,
 ): SELF = surfAnyExecutorSuspend { sender, arguments ->
-    serviceCall(timeout) { executor(sender, arguments) }
+    reportedCommand(sender) { serviceCall(timeout) { executor(sender, arguments) } }
 }
 
 /**
@@ -70,8 +73,21 @@ fun <SELF : CommandExecutable<SELF>> SELF.playerExecutorSuspend(
     timeout: KotlinDuration? = INTERACTIVE_RPC_TIMEOUT,
     executor: suspend CoroutineScope.(Player, CommandArguments) -> Unit,
 ): SELF = surfPlayerExecutorSuspend { player, arguments ->
-    serviceCall(timeout) { executor(player, arguments) }
+    reportedCommand(player) { serviceCall(timeout) { executor(player, arguments) } }
 }
+
+/**
+ * Runs a command executor; an unexpected exception is reported and answered with
+ * "Interner Fehler, Code …" (see [runReportedCommand]).
+ */
+suspend fun <T> reportedCommand(sender: CommandSender, block: suspend () -> T): T =
+    runReportedCommand(
+        player = (sender as? Player)?.let { ErrorPlayer(it.uuid, it.username) },
+        command = null,
+        isExpected = { it is CommandSyntaxException },
+        fail = ::failCommand,
+        block = block,
+    )
 
 /**
  * Hands the [outcome] of a shared command to this sender: a reply is sent, a failure aborts the

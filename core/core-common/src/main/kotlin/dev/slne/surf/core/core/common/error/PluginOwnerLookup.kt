@@ -24,15 +24,21 @@ class PluginOwnerLookup(private val plugins: () -> Collection<LoadedPlugin>) : (
     private val absent = Any()
 
     override fun invoke(className: String): String? {
+        cache[className]?.let { return it as? String }
+        val loaded = runCatching { plugins() }.getOrDefault(emptyList())
+        // Before the server knows its plugins (Paper's bootstrap phase) nothing is cached, so a
+        // later lookup of the same class still finds its plugin.
+        if (loaded.isEmpty()) return null
         if (cache.size > MAX_CACHE) cache.clear()
-        return cache.computeIfAbsent(className) { lookup(it) ?: absent } as? String
+        val owner = lookup(className, loaded)
+        cache[className] = owner ?: absent
+        return owner
     }
 
     /** The set of plugins changed (a plugin was loaded or unloaded). */
     fun invalidate() = cache.clear()
 
-    private fun lookup(className: String): String? {
-        val loaded = runCatching { plugins() }.getOrDefault(emptyList())
+    private fun lookup(className: String, loaded: Collection<LoadedPlugin>): String? {
         for (plugin in loaded) {
             // initialize = false: resolving a name must never run someone else's static initialiser.
             val type = runCatching { Class.forName(className, false, plugin.classLoader) }.getOrNull() ?: continue

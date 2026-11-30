@@ -5,6 +5,7 @@ import dev.slne.surf.core.microservice.PlayerMicroserviceModule
 import dev.slne.surf.core.microservice.connection.config.SocialConfig
 import dev.slne.surf.core.microservice.connection.rpc.ConnectionRpcServiceImpl
 import dev.slne.surf.core.microservice.connection.table.AccountsTable
+import dev.slne.surf.core.microservice.error.registerReportedRpcService
 import dev.slne.surf.database.libs.org.jetbrains.exposed.v1.r2dbc.SchemaUtils
 import dev.slne.surf.rabbitmq.api.ServerRabbitMQApi
 import java.nio.file.Path
@@ -24,6 +25,6 @@ object ConnectionMicroserviceModule : PlayerMicroserviceModule {
     }
 
     override fun registerRpcServices(rabbit: ServerRabbitMQApi) {
-        rabbit.registerRpcService<ConnectionRpcService>(ConnectionRpcServiceImpl)
+        rabbit.registerReportedRpcService<ConnectionRpcService>(ConnectionRpcServiceImpl)
     }
 }

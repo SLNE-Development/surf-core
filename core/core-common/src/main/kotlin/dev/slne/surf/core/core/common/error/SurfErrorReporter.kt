@@ -72,7 +72,7 @@ object SurfErrorReporter {
      * @property server the server name, `null` while unknown (it is read per event)
      * @property serverCategory the server category, `null` while unknown
      * @property ownerOf which plugin defined a class, see [PluginOwnerLookup]
-     * @property frameworkPlugins plugins blamed only when no other plugin is on the stack
+     * @property isFramework plugins blamed only when no other plugin is on the stack
      */
     data class Setup(
         val platform: String,
@@ -81,7 +81,7 @@ object SurfErrorReporter {
         val server: () -> String? = { null },
         val serverCategory: () -> String? = { null },
         val ownerOf: (String) -> String? = { null },
-        val frameworkPlugins: Set<String> = emptySet(),
+        val isFramework: (String) -> Boolean = ErrorAttribution::isFrameworkPlugin,
     )
 
     /** A finished report: the [code] the player sees and what the stack told about the cause. */
@@ -241,7 +241,7 @@ object SurfErrorReporter {
             val attribution = ErrorAttribution.resolve(
                 throwable,
                 current?.ownerOf ?: { null },
-                current?.frameworkPlugins.orEmpty(),
+                current?.isFramework ?: ErrorAttribution::isFrameworkPlugin,
             )
             if (sending && current != null && admit(capture, attribution)) {
                 Sentry.captureEvent(buildEvent(eventId, code, throwable, capture, details, attribution, current))
@@ -259,6 +259,20 @@ object SurfErrorReporter {
      */
     fun reportFailure(message: String, capture: Capture, details: ErrorDetails = ErrorDetails()): String =
         report(ReportedFailure(message), capture, details.copy(message = details.message ?: message))
+
+    /**
+     * Reports one of surf-core's connection failures (the player is kicked with the returned code)
+     * and logs it with the code, so the code can also be found in the server log.
+     */
+    fun reportConnectionFailure(player: UUID, name: String?, staffMessage: String): String {
+        val code = reportFailure(
+            staffMessage,
+            Capture.CONNECTION,
+            ErrorDetails(feature = "player", player = ErrorPlayer(player, name)),
+        )
+        log.warning("Connection failure of ${name ?: player} (code $code): $staffMessage")
+        return code
+    }
 
     /**
      * A handler for a surf-core coroutine scope: failures are reported (tagged with [feature]) and

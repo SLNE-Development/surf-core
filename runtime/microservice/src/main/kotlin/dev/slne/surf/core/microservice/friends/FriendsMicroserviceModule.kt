@@ -4,6 +4,7 @@ import dev.slne.surf.core.core.common.friends.rpc.FriendsRpcService
 import dev.slne.surf.core.microservice.PlayerMicroserviceModule
 import dev.slne.surf.core.microservice.PlayerSchemas
 import dev.slne.surf.core.microservice.createSchemaWithTables
+import dev.slne.surf.core.microservice.error.registerReportedRpcService
 import dev.slne.surf.core.microservice.friends.config.FriendsConfig
 import dev.slne.surf.core.microservice.friends.cooldown.FriendRequestCooldowns
 import dev.slne.surf.core.microservice.friends.db.table.FriendRequestCooldownsTable
@@ -30,6 +31,6 @@ object FriendsMicroserviceModule : PlayerMicroserviceModule {
     }
 
     override fun registerRpcServices(rabbit: ServerRabbitMQApi) {
-        rabbit.registerRpcService<FriendsRpcService>(FriendsRpcServiceImpl)
+        rabbit.registerReportedRpcService<FriendsRpcService>(FriendsRpcServiceImpl)
     }
 }

@@ -15,6 +15,7 @@ import dev.slne.surf.core.microservice.chat.table.HistoryTable
 import dev.slne.surf.core.microservice.chat.table.IgnoreListTable
 import dev.slne.surf.core.microservice.chat.table.ModerationsTable
 import dev.slne.surf.core.microservice.createSchemaWithTables
+import dev.slne.surf.core.microservice.error.registerReportedRpcService
 import dev.slne.surf.rabbitmq.api.ServerRabbitMQApi
 
 object ChatMicroserviceModule : PlayerMicroserviceModule {
@@ -29,9 +30,9 @@ object ChatMicroserviceModule : PlayerMicroserviceModule {
     }
 
     override fun registerRpcServices(rabbit: ServerRabbitMQApi) {
-        rabbit.registerRpcService<ChatHistoryRpcService>(ChatHistoryRpcServiceImpl)
-        rabbit.registerRpcService<ChatFunctionalityRpcService>(ChatFunctionalityRpcServiceImpl)
-        rabbit.registerRpcService<ChatIgnoreRpcService>(ChatIgnoreRpcServiceImpl)
-        rabbit.registerRpcService<ChatModerationRpcService>(ChatModerationRpcServiceImpl)
+        rabbit.registerReportedRpcService<ChatHistoryRpcService>(ChatHistoryRpcServiceImpl)
+        rabbit.registerReportedRpcService<ChatFunctionalityRpcService>(ChatFunctionalityRpcServiceImpl)
+        rabbit.registerReportedRpcService<ChatIgnoreRpcService>(ChatIgnoreRpcServiceImpl)
+        rabbit.registerReportedRpcService<ChatModerationRpcService>(ChatModerationRpcServiceImpl)
     }
 }

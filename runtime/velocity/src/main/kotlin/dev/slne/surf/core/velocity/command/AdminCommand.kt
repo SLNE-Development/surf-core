@@ -18,9 +18,13 @@ import dev.slne.surf.core.core.client.command.CommandMessages
 import dev.slne.surf.core.core.client.command.CommandOutcome
 import dev.slne.surf.core.core.client.command.INTERACTIVE_RPC_TIMEOUT
 import dev.slne.surf.core.core.client.command.errorMessage
+import dev.slne.surf.core.core.client.command.runReportedCommand
 import dev.slne.surf.core.core.client.command.runServiceCall
 import dev.slne.surf.core.core.client.i18n.language
 import dev.slne.surf.core.core.common.permission.CorePermissions
+import dev.slne.surf.core.core.common.error.ErrorPlayer
+import com.mojang.brigadier.exceptions.CommandSyntaxException
+import dev.jorel.commandapi.exceptions.WrapperCommandSyntaxException
 import dev.slne.surf.core.velocity.VelocityFeature
 import kotlin.time.Duration
 import kotlinx.coroutines.CoroutineScope
@@ -54,7 +58,7 @@ fun VelocityExecutable<*>.anyExecutorSuspend(
     timeout: Duration? = INTERACTIVE_RPC_TIMEOUT,
     executor: suspend CoroutineScope.(CommandSource, CommandArguments) -> Unit,
 ) = surfAnyExecutorSuspend { sender, arguments ->
-    serviceCall(timeout) { executor(sender, arguments) }
+    reportedCommand(sender, arguments) { serviceCall(timeout) { executor(sender, arguments) } }
 }
 
 /**
@@ -65,8 +69,21 @@ fun VelocityExecutable<*>.playerExecutorSuspend(
     timeout: Duration? = INTERACTIVE_RPC_TIMEOUT,
     executor: suspend CoroutineScope.(Player, CommandArguments) -> Unit,
 ) = surfPlayerExecutorSuspend { player, arguments ->
-    serviceCall(timeout) { executor(player, arguments) }
+    reportedCommand(player, arguments) { serviceCall(timeout) { executor(player, arguments) } }
 }
+
+/**
+ * Runs a command executor; an unexpected exception is reported and answered with
+ * "Interner Fehler, Code …" (see [runReportedCommand]).
+ */
+suspend fun <T> reportedCommand(sender: CommandSource, arguments: CommandArguments, block: suspend () -> T): T =
+    runReportedCommand(
+        player = (sender as? Player)?.let { ErrorPlayer(it.uniqueId, it.username) },
+        command = runCatching { arguments.fullInput() }.getOrNull(),
+        isExpected = { it is WrapperCommandSyntaxException || it is CommandSyntaxException },
+        fail = ::failCommand,
+        block = block,
+    )
 
 /**
  * Hands the [outcome] of a shared command to this sender: a reply is sent, a failure aborts the

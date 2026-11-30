@@ -15,6 +15,7 @@ import dev.slne.surf.core.microservice.clan.rpc.ClanInviteRpcServiceImpl
 import dev.slne.surf.core.microservice.clan.rpc.ClanMemberRpcServiceImpl
 import dev.slne.surf.core.microservice.clan.rpc.ClanRpcServiceImpl
 import dev.slne.surf.core.microservice.createSchemaWithTables
+import dev.slne.surf.core.microservice.error.registerReportedRpcService
 import dev.slne.surf.rabbitmq.api.ServerRabbitMQApi
 
 object ClanMicroserviceModule : PlayerMicroserviceModule {
@@ -32,8 +33,8 @@ object ClanMicroserviceModule : PlayerMicroserviceModule {
     }
 
     override fun registerRpcServices(rabbit: ServerRabbitMQApi) {
-        rabbit.registerRpcService<ClanRpcService>(ClanRpcServiceImpl)
-        rabbit.registerRpcService<ClanInviteRpcService>(ClanInviteRpcServiceImpl)
-        rabbit.registerRpcService<ClanMemberRpcService>(ClanMemberRpcServiceImpl)
+        rabbit.registerReportedRpcService<ClanRpcService>(ClanRpcServiceImpl)
+        rabbit.registerReportedRpcService<ClanInviteRpcService>(ClanInviteRpcServiceImpl)
+        rabbit.registerReportedRpcService<ClanMemberRpcService>(ClanMemberRpcServiceImpl)
     }
 }

@@ -34,6 +34,11 @@ class ChangesTest {
         )
         assertEquals("""{"type":"config","feature":"tab","scope":"global"}""", ChangeTypes.config("tab", "global").toString())
         assertEquals("""{"type":"features","scope":"category:lobby"}""", ChangeTypes.features("category:lobby").toString())
+        assertEquals(
+            """{"type":"translation","language":"en","keys":["friends.add.sent"]}""",
+            ChangeTypes.translation("en", listOf("friends.add.sent")).toString()
+        )
+        assertEquals("""{"type":"translation","language":"de"}""", ChangeTypes.translation("de").toString())
     }
 
     @Test

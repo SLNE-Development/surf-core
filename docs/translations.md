@@ -31,9 +31,9 @@ Translator: player language → German → the key itself
   or, on its very first start, with the defaults.
 - **Live changes**: the microservice publishes `{"type":"translation","language":"de","keys":[…]}`
   on the Redis pub/sub channel `surf-core:changes` after every edit; every server reloads exactly
-  those keys. An empty `keys` list means "every key of that language" (`/surfcore i18n reload`
-  sends one per language). The channel and the JSON are the shared change bus contract
-  (`docs/change-events.md`).
+  those keys. A missing or empty `keys` list means "every key of that language"
+  (`/surfcore i18n reload` sends one per language). This is the `translation` type of the shared
+  change bus `Changes` (`docs/change-events.md`, builder `ChangeTypes.translation`).
 
 ## 2. Converting a feature, step by step
 

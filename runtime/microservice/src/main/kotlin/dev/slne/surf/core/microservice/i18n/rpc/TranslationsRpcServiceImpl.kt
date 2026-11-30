@@ -1,7 +1,7 @@
 package dev.slne.surf.core.microservice.i18n.rpc
 
-import dev.slne.surf.core.core.common.i18n.change.TranslationChange
-import dev.slne.surf.core.core.common.i18n.change.TranslationChangeBus
+import dev.slne.surf.core.core.common.change.ChangeTypes
+import dev.slne.surf.core.core.common.change.Changes
 import dev.slne.surf.core.core.common.i18n.rpc.TranslationSetResult
 import dev.slne.surf.core.core.common.i18n.rpc.TranslationSetResult.Status
 import dev.slne.surf.core.core.common.i18n.rpc.TranslationsRpcService
@@ -11,11 +11,10 @@ import dev.slne.surf.core.microservice.i18n.repository.TranslationRepository
 
 /**
  * Serves and edits the texts. [defaults] are the texts of the jar (language to key to text), the
- * list of keys that may be edited; every edit is announced on [changeBus].
+ * list of keys that may be edited; every edit is announced as a `translation` change on [Changes].
  */
 class TranslationsRpcServiceImpl(
     private val defaults: Map<String, Map<String, String>>,
-    private val changeBus: () -> TranslationChangeBus,
 ) : TranslationsRpcService {
 
     override suspend fun findAllTranslations(): Map<String, Map<String, String>> = TranslationRepository.findAll()
@@ -38,14 +37,13 @@ class TranslationsRpcServiceImpl(
         val warnings = placeholderWarnings(lang, key, parsed.placeholderNames)
 
         TranslationRepository.set(lang, key, text)
-        changeBus().publish(TranslationChange(lang, listOf(key)))
+        Changes.publish(ChangeTypes.translation(lang, listOf(key)))
 
         return TranslationSetResult(if (warnings.isEmpty()) Status.STORED else Status.STORED_WITH_WARNINGS, warnings)
     }
 
     override suspend fun announceReload(): Int {
-        val bus = changeBus()
-        for (language in Languages.SUPPORTED) bus.publish(TranslationChange(language, emptyList()))
+        for (language in Languages.SUPPORTED) Changes.publish(ChangeTypes.translation(language))
         return TranslationRepository.count()
     }
 

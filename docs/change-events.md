@@ -104,11 +104,30 @@ restart**. A feature is never loaded or unloaded at runtime.
 
 ### `translation`
 
-_Placeholder, owned by the translation feature (phase B5): fills in the schema here._ Planned shape:
+Texts of one language changed in the table `"surf-core".translations` (`docs/translations.md`).
+Published by the microservice after `/surfcore i18n set` (one key) and `/surfcore i18n reload`
+(one message per language without `keys`), and by anything that edits the table directly.
 
 ```json
-{"type": "translation", "language": "de", "keys": ["chat.msg.sent"]}
+{"type": "translation", "language": "de", "keys": ["friends.add.sent"]}
 ```
+
+```json
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": ["type", "language"],
+  "properties": {
+    "type": {"const": "translation"},
+    "language": {"type": "string", "enum": ["de", "en"]},
+    "keys": {"type": "array", "items": {"type": "string"}, "description": "Changed keys. Missing or empty: every text of the language may have changed."}
+  }
+}
+```
+
+Receivers: every server (Paper, Minestom, Velocity) fetches the named texts of that language from
+the microservice and uses them for the next message; a key without a stored text falls back to the
+jar's default. Builder: `ChangeTypes.translation(language, keys)`.
 
 ### `commandcontrol`
 

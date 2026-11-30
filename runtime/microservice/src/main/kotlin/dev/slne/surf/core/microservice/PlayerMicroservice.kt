@@ -66,7 +66,6 @@ class PlayerMicroservice : Microservice() {
 
         withContext(Dispatchers.IO) { redisApi.freezeAndConnect() }
         Changes.connect(redisApi)
-        TranslationsMicroserviceModule.connectChangeBus(redisApi)
 
         modules.forEach { it.registerRpcServices(rabbitApi) }
 

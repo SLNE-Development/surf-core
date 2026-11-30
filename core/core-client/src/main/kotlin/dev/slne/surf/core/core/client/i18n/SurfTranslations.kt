@@ -4,8 +4,9 @@ import dev.slne.surf.api.core.util.logger
 import dev.slne.surf.core.api.settings.setting.SettingKeys
 import dev.slne.surf.core.core.client.SurfPlayerClient
 import dev.slne.surf.core.core.client.settings.service.SettingsService
-import dev.slne.surf.core.core.common.i18n.change.RedisTranslationChangeBus
-import dev.slne.surf.core.core.common.i18n.change.TranslationChange
+import dev.slne.surf.core.core.common.change.ChangeSubscription
+import dev.slne.surf.core.core.common.change.ChangeTypes
+import dev.slne.surf.core.core.common.change.Changes
 import dev.slne.surf.core.core.common.i18n.rpc.TranslationsRpcService
 import dev.slne.surf.core.i18n.DefaultTranslations
 import dev.slne.surf.core.i18n.Languages
@@ -19,10 +20,7 @@ import kotlin.io.path.exists
 import kotlin.io.path.readText
 import kotlin.io.path.writeText
 import kotlin.time.Duration.Companion.seconds
-import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
@@ -39,8 +37,8 @@ import net.kyori.adventure.text.Component
  * 1. [load] once RabbitMQ is connected: the defaults of the jar, then the cache file of the last
  *    start on top, then the texts of the microservice (which also rewrites the cache file). If the
  *    microservice is unreachable the server starts with the defaults and the cache.
- * 2. [connectChangeBus] once Redis is connected: every server reloads the texts named by a
- *    [TranslationChange] (`docs/change-events.md`).
+ * 2. [connectChangeBus]: every server reloads the texts named by a `translation` change on
+ *    [Changes] (`docs/change-events.md`).
  *
  * Every lookup falls back from the player's language to German, then to the key itself, see
  * [Translator]. See `docs/translations.md`.
@@ -67,7 +65,6 @@ object SurfTranslations {
 
     /** Serialises reloads, so a change that arrives during a full reload is applied after it. */
     private val reloadLock = Mutex()
-    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
     /** The defaults of the jar, language to key to text. */
     @Volatile
@@ -133,21 +130,26 @@ object SurfTranslations {
     }
 
     /**
-     * Starts reloading the texts named by every [TranslationChange] on the change bus. Redis must
-     * be connected.
+     * Starts reloading the texts named by every `translation` change on the change bus
+     * ([ChangeTypes.TRANSLATION], `docs/change-events.md`). Called once per process.
      */
     fun connectChangeBus() {
-        val bus = RedisTranslationChangeBus(SurfPlayerClient.redisApi)
-        bus.subscribe { change ->
-            scope.launch {
-                try {
-                    reload(change.language, change.keys)
-                } catch (e: Exception) {
-                    log.atWarning().withCause(e).log("Could not reload the translations of %s", change)
-                }
+        if (changeSubscription != null) return
+        changeSubscription = Changes.subscribe(ChangeTypes.TRANSLATION) { change ->
+            val language = change.string("language")?.let(Languages::supported) ?: run {
+                log.atWarning().log("Ignoring a translation change without a known language: %s", change)
+                return@subscribe
+            }
+            try {
+                reload(language, change.strings("keys").orEmpty())
+            } catch (e: Exception) {
+                log.atWarning().withCause(e).log("Could not reload the translations of %s", change)
             }
         }
     }
+
+    @Volatile
+    private var changeSubscription: ChangeSubscription? = null
 
     /**
      * The language of the player identified by [uuid]: the setting `language:override` if they

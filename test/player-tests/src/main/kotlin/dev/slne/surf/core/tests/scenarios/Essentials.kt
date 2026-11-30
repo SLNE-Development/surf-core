@@ -13,7 +13,8 @@ import kotlin.math.abs
 fun registerEssentials() {
     scenario("essentials-01", "/tp: Koordinaten, Rotation bleibt, relative Angaben") {
         on(PAPER, admin)
-        val m = admin.run("tp 100 120 100 90 10")
+        // vanilla has no `tp <location> <rotation>` without targets
+        val m = admin.run("tp @s 100 120 100 90 10")
         admin.expect("Du wurdest zu", "teleportiert", since = m, prefix = Prefix.Success)
         eventually(5000, "Position 100 120 100") { if (near(admin.x, 100.5, 100.0) && near(admin.y, 120.0) && near(admin.z, 100.5, 100.0)) true else null }
         check(near(admin.yaw.toDouble(), 90.0) && near(admin.pitch.toDouble(), 10.0)) { "Rotation nach tp … 90 10: ${admin.yaw}/${admin.pitch}" }
@@ -83,12 +84,16 @@ fun registerEssentials() {
 
     scenario("essentials-06", "/gamerule: Schlüssel ohne Namespace, Abfrage (B10)") {
         on(PAPER, admin)
+        sleep(2000) // Paper kicks for command spam right after the previous scenario
         val m = admin.run("gamerule keep_inventory true")
         admin.expect("Die Spielregel", "true", since = m, prefix = Prefix.Success)
+        sleep(1500)
         val q = admin.run("gamerule keep_inventory")
         admin.expect("ist aktuell auf", "true", since = q)
+        sleep(1500)
         val q2 = admin.run("gamerule minecraft:keep_inventory")
         admin.expect("ist aktuell auf", since = q2)
+        sleep(1500)
         admin.cmd("gamerule keep_inventory false")
         val console = net.console(PAPER, "gamerule keep_inventory")
         note("gamerule keep_inventory setzen/abfragen mit und ohne minecraft:, Konsole: „${console.lines().lastOrNull { it.isNotBlank() }?.take(120)}“")

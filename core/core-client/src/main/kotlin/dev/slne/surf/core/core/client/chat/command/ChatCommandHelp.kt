@@ -1,8 +1,8 @@
 package dev.slne.surf.core.core.client.chat.command
 
-import dev.slne.surf.core.core.client.chat.permission.ChatPermissions
 import dev.slne.surf.core.core.client.command.CommandHelp
 import dev.slne.surf.core.core.client.command.HelpEntry
+import dev.slne.surf.core.core.common.permission.CorePermissions
 
 /**
  * The help `/ignore` shows, the same on every platform.
@@ -10,9 +10,9 @@ import dev.slne.surf.core.core.client.command.HelpEntry
 val ignoreCommandHelp = CommandHelp(
     "Ignorieren",
     listOf(
-        HelpEntry("/ignore add <spieler>", "Ignoriert die Nachrichten eines Spielers", ChatPermissions.COMMAND_IGNORE_ADD),
-        HelpEntry("/ignore remove <spieler>", "Ignoriert einen Spieler nicht mehr", ChatPermissions.COMMAND_IGNORE_REMOVE),
-        HelpEntry("/ignore list [seite]", "Zeigt die Spieler, die du ignorierst", ChatPermissions.COMMAND_IGNORE_LIST),
+        HelpEntry("/ignore add <spieler>", "Ignoriert die Nachrichten eines Spielers", CorePermissions.Chat.COMMAND_IGNORE_ADD),
+        HelpEntry("/ignore remove <spieler>", "Ignoriert einen Spieler nicht mehr", CorePermissions.Chat.COMMAND_IGNORE_REMOVE),
+        HelpEntry("/ignore list [seite]", "Zeigt die Spieler, die du ignorierst", CorePermissions.Chat.COMMAND_IGNORE_LIST),
     )
 )
 

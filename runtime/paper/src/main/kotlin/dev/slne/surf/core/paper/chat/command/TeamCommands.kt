@@ -16,10 +16,10 @@ import dev.slne.surf.core.core.client.chat.command.ChatCommands
 import dev.slne.surf.core.core.client.chat.command.slowChatCommandHelp
 import dev.slne.surf.core.core.client.chat.command.spyCommandHelp
 import dev.slne.surf.core.core.client.chat.message.format.formatTeamchat
-import dev.slne.surf.core.core.client.chat.permission.ChatPermissions
 import dev.slne.surf.core.core.client.chat.redis.event.TeamBroadcastRedisEvent
 import dev.slne.surf.core.core.client.chat.service.HistoryService
 import dev.slne.surf.core.core.client.command.CommandMessages
+import dev.slne.surf.core.core.common.permission.CorePermissions
 import dev.slne.surf.core.paper.chat.util.realName
 import dev.slne.surf.core.paper.command.failCommand
 import dev.slne.surf.core.paper.command.helpExecutor
@@ -38,7 +38,7 @@ import org.bukkit.Bukkit
  */
 fun teamchatCommand() = commandAPICommand("teamchat") {
     withAliases("tc")
-    withPermission(ChatPermissions.TEAM_TEAMCHAT)
+    withPermission(CorePermissions.Chat.TEAM_TEAMCHAT)
     greedyStringArgument("nachricht")
 
     playerExecutorSuspend { player, args ->
@@ -55,7 +55,7 @@ fun teamchatCommand() = commandAPICommand("teamchat") {
         )
 
         SurfPlayerClient.redisApi.publishEvent(
-            TeamBroadcastRedisEvent(formatTeamchat(messageData), ChatPermissions.TEAM_TEAMCHAT)
+            TeamBroadcastRedisEvent(formatTeamchat(messageData), CorePermissions.Chat.TEAM_TEAMCHAT)
         ).await()
 
         HistoryService.logMessage(messageData)
@@ -66,7 +66,7 @@ fun teamchatCommand() = commandAPICommand("teamchat") {
  * `/spy add|remove|clear`: reading the private messages of players anywhere in the network.
  */
 fun spyCommand() = commandAPICommand("spy") {
-    withPermission(ChatPermissions.TEAM_SPY)
+    withPermission(CorePermissions.Chat.TEAM_SPY)
     helpExecutor(spyCommandHelp)
 
     subcommand("add") {
@@ -99,7 +99,7 @@ fun spyCommand() = commandAPICommand("spy") {
  * `/slowchat info|toggle [an|aus]`.
  */
 fun slowChatCommand() = commandAPICommand("slowchat") {
-    withPermission(ChatPermissions.TEAM_SLOWCHAT)
+    withPermission(CorePermissions.Chat.TEAM_SLOWCHAT)
     helpExecutor(slowChatCommandHelp)
 
     subcommand("info") {
@@ -113,7 +113,7 @@ fun slowChatCommand() = commandAPICommand("slowchat") {
             val zustand: Boolean? by args
 
             sender.reply(ChatCommands.slowChatToggle(zustand, sender.realName()) { notification ->
-                Bukkit.broadcast(notification, ChatPermissions.SLOW_CHAT_NOTIFY)
+                Bukkit.broadcast(notification, CorePermissions.Chat.SLOW_CHAT_NOTIFY)
             })
         }
     }

@@ -12,6 +12,7 @@ import dev.slne.surf.core.api.server.SurfProxyServer
 import dev.slne.surf.core.api.server.SurfServer
 import dev.slne.surf.core.core.common.admin.SurfCoreCommandHandler
 import dev.slne.surf.core.core.common.network.NetworkSendCommandHandler
+import dev.slne.surf.core.core.common.permission.CorePermissions
 import dev.slne.surf.core.paper.command.PaperAdminAction
 import dev.slne.surf.core.paper.plugin
 
@@ -23,7 +24,7 @@ import dev.slne.surf.core.paper.plugin
 fun coreAdminActions(): List<PaperAdminAction> = listOf(
     PaperAdminAction(
         name = "reload",
-        permission = PermissionRegistry.COMMAND_CORE,
+        permission = CorePermissions.Core.COMMAND_CORE,
         description = "Lädt die Server-Konfiguration (config.yml) neu",
     ) {
         anyExecutor { executor, _ ->
@@ -33,7 +34,7 @@ fun coreAdminActions(): List<PaperAdminAction> = listOf(
     },
     PaperAdminAction(
         name = "clearinternalplayercache",
-        permission = PermissionRegistry.COMMAND_CORE,
+        permission = CorePermissions.Core.COMMAND_CORE,
         description = "Leert die Spieler-Caches und synchronisiert alle Server neu",
     ) {
         anyExecutor { executor, _ ->
@@ -42,7 +43,7 @@ fun coreAdminActions(): List<PaperAdminAction> = listOf(
     },
     PaperAdminAction(
         name = "testawaitingsend",
-        permission = PermissionRegistry.COMMAND_CORE,
+        permission = CorePermissions.Core.COMMAND_CORE,
         description = "Testet das Senden mit Rückmeldung auf einen Server oder Proxy",
         arguments = "server|proxy <ziel>",
     ) {

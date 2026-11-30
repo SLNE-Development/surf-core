@@ -7,7 +7,7 @@ import dev.jorel.commandapi.kotlindsl.subcommand
 import dev.slne.surf.api.core.font.toSmallCaps
 import dev.slne.surf.api.core.messages.adventure.sendText
 import dev.slne.surf.core.core.client.command.CommandMessages
-import dev.slne.surf.core.core.client.vanish.permission.VanishPermissions
+import dev.slne.surf.core.core.common.permission.CorePermissions
 import dev.slne.surf.core.paper.command.PaperAdminAction
 import dev.slne.surf.core.paper.vanish.config.reloadVanishConfig
 import dev.slne.surf.core.paper.vanish.service.VanishService
@@ -18,7 +18,7 @@ import kotlin.system.measureTimeMillis
  * `/vanish` toggles vanish, `/vanish spectate` the spectate mode.
  */
 fun vanishCommand() = commandAPICommand("vanish") {
-    withPermission(VanishPermissions.TEAM_VANISH)
+    withPermission(CorePermissions.Vanish.TEAM_VANISH)
 
     playerExecutor { player, _ ->
         if (player.isVanished) {
@@ -63,7 +63,7 @@ fun vanishCommand() = commandAPICommand("vanish") {
  * The actions of `/surfcore vanish`.
  */
 fun vanishAdminActions() = listOf(
-    PaperAdminAction("reload", VanishPermissions.ADMIN_RELOAD, "Lädt die Vanish-Konfiguration neu") {
+    PaperAdminAction("reload", CorePermissions.Vanish.ADMIN_RELOAD, "Lädt die Vanish-Konfiguration neu") {
         anyExecutor { sender, _ ->
             val millis = measureTimeMillis { reloadVanishConfig() }
             sender.sendMessage(CommandMessages.configReloaded("vanish", millis))

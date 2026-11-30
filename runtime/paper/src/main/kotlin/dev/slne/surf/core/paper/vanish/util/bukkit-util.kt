@@ -2,7 +2,7 @@ package dev.slne.surf.core.paper.vanish.util
 
 import dev.slne.surf.core.core.client.vanish.VanishSight
 import dev.slne.surf.core.core.client.vanish.VanishedPlayers
-import dev.slne.surf.core.core.client.vanish.permission.VanishPermissions
+import dev.slne.surf.core.core.common.permission.CorePermissions
 import dev.slne.surf.core.paper.plugin
 import dev.slne.surf.core.paper.vanish.service.VanishService
 import org.bukkit.OfflinePlayer
@@ -30,7 +30,7 @@ fun Player.targetVanishPriority(): Int = VanishSight.targetPriority(grantedPermi
  */
 fun Player.canVanishSee(target: Player): Boolean = VanishSight.canSee(
     viewerIsTarget = uniqueId == target.uniqueId,
-    viewerHasBypass = hasPermission(VanishPermissions.VANISH_BYPASS),
+    viewerHasBypass = hasPermission(CorePermissions.Vanish.VANISH_BYPASS),
     viewerPriority = viewerVanishPriority(),
     targetPriority = VanishedPlayers.vanishPriority(target.uniqueId) ?: target.targetVanishPriority(),
 )

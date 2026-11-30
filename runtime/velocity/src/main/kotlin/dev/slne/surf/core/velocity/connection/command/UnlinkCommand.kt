@@ -2,9 +2,9 @@ package dev.slne.surf.core.velocity.connection.command
 
 import dev.jorel.commandapi.kotlindsl.commandTree
 import dev.slne.surf.api.core.messages.adventure.sendText
-import dev.slne.surf.core.core.client.connection.permission.ConnectionPermissions
 import dev.slne.surf.core.core.client.connection.service.SocialConnectionsService
 import dev.slne.surf.core.core.common.connection.rpc.UnlinkResult
+import dev.slne.surf.core.core.common.permission.CorePermissions
 import dev.slne.surf.core.velocity.command.failCommand
 import dev.slne.surf.core.velocity.command.playerExecutorSuspend
 import dev.slne.surf.core.velocity.connection.redis.DiscordRoleAction
@@ -13,7 +13,7 @@ import dev.slne.surf.core.velocity.plugin
 import kotlinx.coroutines.CancellationException
 
 fun unlinkCommand() = commandTree("unlink") {
-    withPermission(ConnectionPermissions.COMMAND_UNLINK)
+    withPermission(CorePermissions.Connection.COMMAND_UNLINK)
 
     playerExecutorSuspend { player, _ ->
         val result = SocialConnectionsService.unlinkMinecraftAccount(player.uniqueId)

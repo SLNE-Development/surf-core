@@ -9,8 +9,8 @@ import dev.slne.surf.core.core.client.minimap.command.sendMapInfo
 import dev.slne.surf.core.core.client.minimap.command.sendReloadResult
 import dev.slne.surf.core.core.client.minimap.config.CompanionConfigs
 import dev.slne.surf.core.core.client.minimap.config.ReloadResult
-import dev.slne.surf.core.core.client.minimap.permission.MinimapPermissions
 import dev.slne.surf.core.core.client.minimap.service.MapSyncService
+import dev.slne.surf.core.core.common.permission.CorePermissions
 import dev.slne.surf.core.paper.command.PaperAdminAction
 import dev.slne.surf.core.paper.command.visibleLocalPlayerArgument
 import dev.slne.surf.core.paper.minimap.platform.PaperMinimapPlayer
@@ -23,7 +23,7 @@ import org.bukkit.entity.Player
  * The actions of `/surfcore minimap`.
  */
 fun minimapAdminActions() = listOf(
-    PaperAdminAction("reload", MinimapPermissions.ADMIN_RELOAD, "Lädt die Minimap-Konfiguration neu") {
+    PaperAdminAction("reload", CorePermissions.Minimap.ADMIN_RELOAD, "Lädt die Minimap-Konfiguration neu") {
         anyExecutor { sender, _ ->
             // Reading and writing the files would stall the main or region thread the command runs on.
             plugin.launch(plugin.asyncDispatcher) {
@@ -45,7 +45,7 @@ fun minimapAdminActions() = listOf(
 
     PaperAdminAction(
         "info",
-        MinimapPermissions.ADMIN_INFO,
+        CorePermissions.Minimap.ADMIN_INFO,
         "Zeigt, was ein Spieler auf diesem Server von den Karten-Mods bekommt",
         "<spieler>"
     ) {

@@ -12,7 +12,6 @@ import dev.slne.surf.core.core.client.SurfPlayerClient.redisApi
 import dev.slne.surf.core.core.client.chat.ai.OpenAiService
 import dev.slne.surf.core.core.client.chat.config.aiModerationConfig
 import dev.slne.surf.core.core.client.chat.message.format.appendBotIcon
-import dev.slne.surf.core.core.client.chat.permission.ChatPermissions
 import dev.slne.surf.core.core.client.chat.platform.ChatPlatform
 import dev.slne.surf.core.core.client.chat.redis.event.AiModerationNoticeRedisEvent
 import dev.slne.surf.core.core.client.chat.rpc.chatModerationRpcService
@@ -23,6 +22,7 @@ import dev.slne.surf.core.core.client.chat.webhook.DiscordMessages
 import dev.slne.surf.core.core.client.command.runServiceAction
 import dev.slne.surf.core.core.common.chat.aimoderation.ModerationClassificationAction
 import dev.slne.surf.core.core.common.chat.aimoderation.ModerationClassificationResult
+import dev.slne.surf.core.core.common.permission.CorePermissions
 import dev.slne.surf.punish.api.common.punishment.PunishType
 import dev.slne.surf.punish.api.common.user.PunishmentUser
 import java.net.URI
@@ -78,7 +78,7 @@ object AiModerationPostChatProcessor : PostChatProcessor {
             return
         }
 
-        if (messageData.sender.hasPermission(ChatPermissions.BYPASS_FILTER)) {
+        if (messageData.sender.hasPermission(CorePermissions.Chat.BYPASS_FILTER)) {
             return
         }
 
@@ -182,7 +182,7 @@ object AiModerationPostChatProcessor : PostChatProcessor {
             }
         }
 
-        ChatPlatform.broadcast(notice, ChatPermissions.TEAM_NOTIFY_MODERATION)
+        ChatPlatform.broadcast(notice, CorePermissions.Chat.TEAM_NOTIFY_MODERATION)
     }
 
     private suspend fun deleteMessage(

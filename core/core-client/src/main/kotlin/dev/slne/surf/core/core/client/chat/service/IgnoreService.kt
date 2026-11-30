@@ -2,10 +2,10 @@ package dev.slne.surf.core.core.client.chat.service
 
 import com.github.benmanes.caffeine.cache.Caffeine
 import dev.slne.surf.core.api.chat.entry.IgnoreListEntry
-import dev.slne.surf.core.core.client.chat.permission.ChatPermissions
 import dev.slne.surf.core.core.client.chat.platform.ChatPlatform
 import dev.slne.surf.core.core.client.chat.rpc.chatIgnoreRpcService
 import dev.slne.surf.core.core.client.friends.FriendsClient
+import dev.slne.surf.core.core.common.permission.CorePermissions
 import java.time.OffsetDateTime
 import java.util.*
 
@@ -64,7 +64,7 @@ object IgnoreService {
      */
     fun blocksMessage(receiver: UUID, sender: UUID): Boolean =
         IgnoreRules.blocksMessage(isIgnored(receiver, sender)) {
-            ChatPlatform.hasPermission(sender, ChatPermissions.IGNORE_EXEMPT)
+            ChatPlatform.hasPermission(sender, CorePermissions.Chat.IGNORE_EXEMPT)
         }
 
     fun getCachedIgnoreList(uuid: UUID): List<IgnoreListEntry> {

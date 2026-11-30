@@ -21,7 +21,7 @@ import dev.slne.surf.core.minestom.command.MinestomAdminAction
 fun coreAdminActions(): List<MinestomAdminAction> = listOf(
     MinestomAdminAction(
         name = "reload",
-        permission = CorePermissions.COMMAND_CORE,
+        permission = CorePermissions.Core.COMMAND_CORE,
         description = "Lädt die Server-Konfiguration (config.yml) neu",
     ) {
         anyExecutor { executor, _ ->
@@ -31,7 +31,7 @@ fun coreAdminActions(): List<MinestomAdminAction> = listOf(
     },
     MinestomAdminAction(
         name = "clearinternalplayercache",
-        permission = CorePermissions.COMMAND_CORE,
+        permission = CorePermissions.Core.COMMAND_CORE,
         description = "Leert die Spieler-Caches und synchronisiert alle Server neu",
     ) {
         anyExecutor { executor, _ ->
@@ -40,7 +40,7 @@ fun coreAdminActions(): List<MinestomAdminAction> = listOf(
     },
     MinestomAdminAction(
         name = "testawaitingsend",
-        permission = CorePermissions.COMMAND_CORE,
+        permission = CorePermissions.Core.COMMAND_CORE,
         description = "Testet das Senden mit Rückmeldung auf einen Server oder Proxy",
         arguments = "server|proxy <ziel>",
     ) {

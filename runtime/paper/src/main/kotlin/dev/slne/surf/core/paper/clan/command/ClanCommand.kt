@@ -31,9 +31,9 @@ import dev.slne.surf.core.core.client.clan.command.RoleChange
 import dev.slne.surf.core.core.client.clan.command.clanCommandHelp
 import dev.slne.surf.core.core.client.clan.command.handleDisbandClick
 import dev.slne.surf.core.core.client.clan.command.handleLeaveClick
-import dev.slne.surf.core.core.client.clan.permission.ClanPermissions
 import dev.slne.surf.core.core.client.command.CommandMessages
 import dev.slne.surf.core.core.client.util.prefixedName
+import dev.slne.surf.core.core.common.permission.CorePermissions
 import dev.slne.surf.core.paper.command.CONFIRMATION_LIFETIME
 import dev.slne.surf.core.paper.command.PaperAdminAction
 import dev.slne.surf.core.paper.command.anyExecutorSuspend
@@ -66,11 +66,11 @@ private const val MESSAGE = "nachricht"
  */
 fun registerClanCommands() {
     commandAPICommand("clan") {
-        withPermission(ClanPermissions.COMMAND_CLAN)
+        withPermission(CorePermissions.Clan.COMMAND_CLAN)
         helpExecutor(clanCommandHelp)
 
         subcommand("create") {
-            withPermission(ClanPermissions.COMMAND_CREATE)
+            withPermission(CorePermissions.Clan.COMMAND_CREATE)
             stringArgument("name")
             stringArgument("tag")
             playerExecutorSuspend { player, args ->
@@ -81,7 +81,7 @@ fun registerClanCommands() {
         }
 
         subcommand("info") {
-            withPermission(ClanPermissions.COMMAND_INFO)
+            withPermission(CorePermissions.Clan.COMMAND_INFO)
             withOptionalArguments(ClanByTagArgument(CLAN))
             anyExecutorSuspend { sender, args ->
                 val clan = args.awaitingOrNull<Clan>(CLAN)
@@ -90,7 +90,7 @@ fun registerClanCommands() {
         }
 
         subcommand("whois") {
-            withPermission(ClanPermissions.COMMAND_WHOIS)
+            withPermission(CorePermissions.Clan.COMMAND_WHOIS)
             visibleOfflinePlayerArgument(PLAYER)
             anyExecutorSuspend { sender, args ->
                 val target = args.awaitingOrNull<SurfPlayer?>(PLAYER) ?: failCommand(CommandMessages.PLAYER_NOT_FOUND)
@@ -99,13 +99,13 @@ fun registerClanCommands() {
         }
 
         subcommand("list") {
-            withPermission(ClanPermissions.COMMAND_LIST)
+            withPermission(CorePermissions.Clan.COMMAND_LIST)
             pageArgument()
             anyExecutorSuspend { sender, args -> sender.reply(ClanCommands.list(args.page)) }
         }
 
         subcommand("members") {
-            withPermission(ClanPermissions.COMMAND_MEMBERS)
+            withPermission(CorePermissions.Clan.COMMAND_MEMBERS)
             withOptionalArguments(ClanByTagArgument(CLAN))
             anyExecutorSuspend { sender, args ->
                 val clan = args.awaitingOrNull<Clan>(CLAN)
@@ -116,7 +116,7 @@ fun registerClanCommands() {
         subcommand(clanChatCommand("chat"))
 
         subcommand("invite") {
-            withPermission(ClanPermissions.COMMAND_INVITE)
+            withPermission(CorePermissions.Clan.COMMAND_INVITE)
             visibleOfflinePlayerArgument(PLAYER)
             playerExecutorSuspend { player, args ->
                 val invitee = args.awaitingOrNull<SurfPlayer?>(PLAYER) ?: failCommand(CommandMessages.PLAYER_NOT_FOUND)
@@ -126,7 +126,7 @@ fun registerClanCommands() {
         }
 
         subcommand("revoke") {
-            withPermission(ClanPermissions.COMMAND_REVOKE)
+            withPermission(CorePermissions.Clan.COMMAND_REVOKE)
             withArguments(PendingClanInviteArgument(PLAYER))
             playerExecutorSuspend { player, args ->
                 player.reply(ClanCommands.revoke(player.uniqueId, args.awaiting<ClanInvite>(PLAYER)))
@@ -134,7 +134,7 @@ fun registerClanCommands() {
         }
 
         subcommand("accept") {
-            withPermission(ClanPermissions.COMMAND_ACCEPT)
+            withPermission(CorePermissions.Clan.COMMAND_ACCEPT)
             withArguments(ClanInviteArgument(CLAN, rejectClanMembers = true))
             playerExecutorSuspend { player, args ->
                 player.reply(ClanCommands.accept(player.name, args.awaiting<ClanInvite>(CLAN)))
@@ -142,7 +142,7 @@ fun registerClanCommands() {
         }
 
         subcommand("deny") {
-            withPermission(ClanPermissions.COMMAND_DENY)
+            withPermission(CorePermissions.Clan.COMMAND_DENY)
             withArguments(ClanInviteArgument(CLAN))
             playerExecutorSuspend { player, args ->
                 player.reply(ClanCommands.deny(player.name, args.awaiting<ClanInvite>(CLAN)))
@@ -150,7 +150,7 @@ fun registerClanCommands() {
         }
 
         subcommand("promote") {
-            withPermission(ClanPermissions.COMMAND_PROMOTE)
+            withPermission(CorePermissions.Clan.COMMAND_PROMOTE)
             withArguments(ClanMemberArgument(MEMBER))
             playerExecutorSuspend { player, args ->
                 val member = args.awaiting<ClanMember>(MEMBER)
@@ -159,7 +159,7 @@ fun registerClanCommands() {
         }
 
         subcommand("demote") {
-            withPermission(ClanPermissions.COMMAND_DEMOTE)
+            withPermission(CorePermissions.Clan.COMMAND_DEMOTE)
             withArguments(ClanMemberArgument(MEMBER))
             playerExecutorSuspend { player, args ->
                 val member = args.awaiting<ClanMember>(MEMBER)
@@ -168,7 +168,7 @@ fun registerClanCommands() {
         }
 
         subcommand("kick") {
-            withPermission(ClanPermissions.COMMAND_KICK)
+            withPermission(CorePermissions.Clan.COMMAND_KICK)
             withArguments(ClanMemberArgument(MEMBER))
             playerExecutorSuspend { player, args ->
                 player.reply(ClanCommands.kick(player.uniqueId, player.name, args.awaiting<ClanMember>(MEMBER)))
@@ -176,7 +176,7 @@ fun registerClanCommands() {
         }
 
         subcommand("discord") {
-            withPermission(ClanPermissions.COMMAND_DISCORD)
+            withPermission(CorePermissions.Clan.COMMAND_DISCORD)
             greedyStringArgument("link") {
                 includeSuggestions(ArgumentSuggestions.strings(DISCORD_LINK_SUGGESTIONS))
             }
@@ -187,10 +187,10 @@ fun registerClanCommands() {
         }
 
         subcommand("color") {
-            withPermission(ClanPermissions.COMMAND_COLOR)
+            withPermission(CorePermissions.Clan.COMMAND_COLOR)
 
             subcommand("foreground") {
-                withPermission(ClanPermissions.TAG_COLOR_FOREGROUND)
+                withPermission(CorePermissions.Clan.TAG_COLOR_FOREGROUND)
                 withArguments(ClanTagColorArgument(COLOR))
                 playerExecutorSuspend { player, args ->
                     val farbe: TextColor by args
@@ -199,7 +199,7 @@ fun registerClanCommands() {
             }
 
             subcommand("background") {
-                withPermission(ClanPermissions.TAG_COLOR_BACKGROUND)
+                withPermission(CorePermissions.Clan.TAG_COLOR_BACKGROUND)
                 withArguments(ClanTagColorArgument(COLOR))
                 playerExecutorSuspend { player, args ->
                     val farbe: TextColor by args
@@ -208,7 +208,7 @@ fun registerClanCommands() {
             }
 
             subcommand("shadow") {
-                withPermission(ClanPermissions.TAG_COLOR_SHADOW)
+                withPermission(CorePermissions.Clan.TAG_COLOR_SHADOW)
                 withArguments(ClanTagShadowColorArgument(COLOR))
                 playerExecutorSuspend { player, args ->
                     val farbe: ShadowColor by args
@@ -218,7 +218,7 @@ fun registerClanCommands() {
         }
 
         subcommand("leave") {
-            withPermission(ClanPermissions.COMMAND_LEAVE)
+            withPermission(CorePermissions.Clan.COMMAND_LEAVE)
             playerExecutorSuspend { player, _ ->
                 player.reply(ClanCommands.leave(player.uniqueId) { clanUuid ->
                     playerClickEvent(CONFIRMATION_LIFETIME) { clicked ->
@@ -229,7 +229,7 @@ fun registerClanCommands() {
         }
 
         subcommand("delete") {
-            withPermission(ClanPermissions.COMMAND_DELETE)
+            withPermission(CorePermissions.Clan.COMMAND_DELETE)
             playerExecutorSuspend { player, _ ->
                 player.reply(ClanCommands.delete(player.uniqueId) { clanUuid ->
                     playerClickEvent(CONFIRMATION_LIFETIME) { clicked ->
@@ -250,7 +250,7 @@ private suspend fun changeColor(player: Player, update: ClanTagColorUpdate) =
  * `/clan chat <nachricht>`, also registered as `/cc <nachricht>` and `/clanchat <nachricht>`.
  */
 private fun clanChatCommand(name: String) = CommandAPICommand(name).apply {
-    withPermission(ClanPermissions.COMMAND_CHAT)
+    withPermission(CorePermissions.Clan.COMMAND_CHAT)
     asyncSignedMessageArgument(MESSAGE)
 
     playerExecutorSuspend { player, args ->
@@ -280,13 +280,13 @@ private fun clanChatCommand(name: String) = CommandAPICommand(name).apply {
  * The actions of `/surfcore clan`.
  */
 fun clanAdminActions() = listOf(
-    PaperAdminAction("reload", ClanPermissions.ADMIN_RELOAD, "Lädt die Clan-Konfiguration neu") {
+    PaperAdminAction("reload", CorePermissions.Clan.ADMIN_RELOAD, "Lädt die Clan-Konfiguration neu") {
         anyExecutor { sender, _ -> sender.reply(ClanCommands.reload()) }
     },
-    PaperAdminAction("invalidatecaches", ClanPermissions.ADMIN_INVALIDATE_CACHES, "Leert alle Clan-Caches") {
+    PaperAdminAction("invalidatecaches", CorePermissions.Clan.ADMIN_INVALIDATE_CACHES, "Leert alle Clan-Caches") {
         anyExecutorSuspend { sender, _ -> sender.reply(ClanCommands.invalidateCaches()) }
     },
-    PaperAdminAction("delete", ClanPermissions.ADMIN_DELETE, "Löscht einen Clan", "<clan>") {
+    PaperAdminAction("delete", CorePermissions.Clan.ADMIN_DELETE, "Löscht einen Clan", "<clan>") {
         withArguments(ClanByTagArgument(CLAN))
         anyExecutorSuspend { sender, args -> sender.reply(ClanCommands.adminDelete(args.awaiting<Clan>(CLAN))) }
     },

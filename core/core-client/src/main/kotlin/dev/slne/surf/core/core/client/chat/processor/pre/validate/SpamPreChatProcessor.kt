@@ -4,10 +4,10 @@ import com.github.benmanes.caffeine.cache.Caffeine
 import dev.slne.surf.core.api.chat.message.MessageContext
 import dev.slne.surf.core.api.chat.processor.PreChatProcessor
 import dev.slne.surf.core.core.client.chat.config.chatConfig
-import dev.slne.surf.core.core.client.chat.permission.ChatPermissions
 import dev.slne.surf.core.core.client.chat.processor.ProcessorOrder
 import dev.slne.surf.core.core.client.chat.util.hasPermission
 import dev.slne.surf.core.core.client.chat.util.sendText
+import dev.slne.surf.core.core.common.permission.CorePermissions
 import java.util.*
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.minutes
@@ -109,7 +109,7 @@ object SpamPreChatProcessor : PreChatProcessor {
         val messageData = context.messageData
         val sender = messageData.sender
 
-        if (sender.hasPermission(ChatPermissions.BYPASS_FILTER)) {
+        if (sender.hasPermission(CorePermissions.Chat.BYPASS_FILTER)) {
             return context
         }
 

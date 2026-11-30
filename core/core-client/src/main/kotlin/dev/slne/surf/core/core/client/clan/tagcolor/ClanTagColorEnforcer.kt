@@ -7,7 +7,7 @@ import dev.slne.surf.api.core.util.logger
 import dev.slne.surf.core.api.clan.SurfClanApi
 import dev.slne.surf.core.api.clan.clan.Clan
 import dev.slne.surf.core.api.clan.member.ClanMemberRole
-import dev.slne.surf.core.core.client.clan.permission.ClanPermissions
+import dev.slne.surf.core.core.common.permission.CorePermissions
 import java.util.*
 import kotlin.time.Duration.Companion.minutes
 import net.luckperms.api.cacheddata.CachedPermissionData
@@ -15,9 +15,9 @@ import net.luckperms.api.cacheddata.CachedPermissionData
 object ClanTagColorEnforcer {
     private val log = logger()
 
-    private val FOREGROUND_NODE = ClanPermissions.TAG_COLOR_FOREGROUND.lowercase()
-    private val BACKGROUND_NODE = ClanPermissions.TAG_COLOR_BACKGROUND.lowercase()
-    private val SHADOW_NODE = ClanPermissions.TAG_COLOR_SHADOW.lowercase()
+    private val FOREGROUND_NODE = CorePermissions.Clan.TAG_COLOR_FOREGROUND.lowercase()
+    private val BACKGROUND_NODE = CorePermissions.Clan.TAG_COLOR_BACKGROUND.lowercase()
+    private val SHADOW_NODE = CorePermissions.Clan.TAG_COLOR_SHADOW.lowercase()
 
     private val recentlyChecked = Caffeine.newBuilder()
         .expireAfterWrite(15.minutes)

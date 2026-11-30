@@ -70,8 +70,45 @@ Every command of surf-player follows these rules, on Paper, Minestom and Velocit
 `surf.core.command.<feature>[.<sub>]` for player commands, `surf.core.team.<name>` for team
 commands, `surf.core.admin.<feature>.<action>` for admin actions (`surf.core.admin` to see
 `/surfcore` at all). Other permissions a feature checks (bypasses, extra visibility) are
-`surf.core.<feature>.<name>`. All permission nodes of a feature are declared in one
-`<Feature>Permissions` object.
+`surf.core.<feature>.<name>`. All permission nodes of a feature are declared in its group of
+`CorePermissions` (see below).
+
+### The permission registry
+
+Every node is declared through one registry in `core-common`
+(`dev.slne.surf.core.core.common.permission`), on every platform:
+
+```kotlin
+interface SurfPermissionRegistry {
+    fun create(node: String): String   // declares the node, returns it; idempotent
+    val nodes: Set<String>
+}
+
+object CorePermissions : SurfPermissionRegistry by permissionRegistry() {
+    object Chat {
+        val TEAM_TEAMCHAT = create("surf.core.team.teamchat")
+    }
+}
+
+withPermission(CorePermissions.Chat.TEAM_TEAMCHAT)
+```
+
+- **Adding a feature**: add a nested `object <Feature>` to `CorePermissions` with
+  `val X = create("…")` (not `const val`: only `create` declares the node). `CorePermissions.declareAll()`
+  initialises every nested object at start, so nothing else needs to be listed.
+- **Nodes known only at runtime** (config-defined groups, per-server nodes): call
+  `CorePermissions.create(node)` (or `SurfPermissions.create`) when they are read; they reach the
+  platforms the same way.
+- **Platforms** (attached by the core feature of each plugin): Paper registers every node as a
+  Bukkit `Permission` (`PaperPermissionRegistrar`); Velocity and Minestom check every node once
+  on LuckPerms' `default` group (`LuckPermsPermissionRegistrar`), which feeds LuckPerms' registry
+  of known permissions, so `/lp(v) … permission set` and the web editor suggest them.
+- **Moving a surf-api `PermissionRegistry` object over** (essentials, whitelist, deathmessages,
+  bitmap, …): replace `object X : PermissionRegistry()` by a nested group in `CorePermissions`,
+  keep the `create(...)` calls. Do not keep both: surf-api's `create` throws when the Bukkit
+  permission already exists. Plain string constants (maintenance, premium, commandcontrol) become
+  `val X = create("…")` the same way. Prefixes that are not nodes themselves (e.g.
+  `Vanish.VANISH_PRIORITY` for `surf.core.vanish.priority.<n>`) stay `const val`.
 
 The old → new mapping of every command and permission node is listed in
 [docs/command-migration.md](command-migration.md); LuckPerms groups on the live network must be

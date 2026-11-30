@@ -13,9 +13,7 @@ import dev.slne.surf.core.api.friends.result.FriendshipRemoveResult
 import dev.slne.surf.core.api.settings.SurfSettingsApi
 import dev.slne.surf.core.api.settings.setting.SettingKeys
 import dev.slne.surf.core.core.client.SurfPlayerClient.redisApi
-import dev.slne.surf.core.core.client.chat.permission.ChatPermissions
 import dev.slne.surf.core.core.client.friends.FriendsClient
-import dev.slne.surf.core.core.client.friends.permission.FriendPermissions
 import dev.slne.surf.core.core.client.friends.redis.event.FriendsAction
 import dev.slne.surf.core.core.client.friends.redis.event.FriendsRedisEvent
 import dev.slne.surf.core.core.client.friends.rpc.friendsRpcService
@@ -23,6 +21,7 @@ import dev.slne.surf.core.core.client.util.hasNetworkPermission
 import dev.slne.surf.core.core.common.friends.rpc.FriendRequestAnswer
 import dev.slne.surf.core.core.common.friends.rpc.FriendRequestPrivileges
 import dev.slne.surf.core.core.common.friends.rpc.FriendRequestState
+import dev.slne.surf.core.core.common.permission.CorePermissions
 import it.unimi.dsi.fastutil.objects.ObjectArrayList
 import it.unimi.dsi.fastutil.objects.ObjectOpenHashSet
 import it.unimi.dsi.fastutil.objects.ObjectSet
@@ -172,8 +171,8 @@ class SurfFriendsApiImpl : SurfFriendsApi {
 
     /** What [sender] may skip when sending a friend request, from their permissions. */
     private suspend fun friendRequestPrivileges(sender: UUID) = FriendRequestPrivileges(
-        ignoreExempt = hasNetworkPermission(sender, ChatPermissions.IGNORE_EXEMPT),
-        cooldownBypass = hasNetworkPermission(sender, FriendPermissions.COOLDOWN_BYPASS),
+        ignoreExempt = hasNetworkPermission(sender, CorePermissions.Chat.IGNORE_EXEMPT),
+        cooldownBypass = hasNetworkPermission(sender, CorePermissions.Friends.COOLDOWN_BYPASS),
     )
 
     override suspend fun revokeFriendRequest(uuid: UUID, target: UUID): FriendRequestRemoveResult {

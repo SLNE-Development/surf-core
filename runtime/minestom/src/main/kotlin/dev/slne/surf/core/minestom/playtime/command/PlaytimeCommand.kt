@@ -8,7 +8,7 @@ import dev.slne.surf.api.minestom.command.dsl.subcommand
 import dev.slne.surf.api.minestom.command.executor.CommandArguments
 import dev.slne.surf.core.api.player.SurfPlayer
 import dev.slne.surf.core.core.client.playtime.command.PlaytimeCommands
-import dev.slne.surf.core.core.client.playtime.permission.PlaytimePermissions
+import dev.slne.surf.core.core.common.permission.CorePermissions
 import dev.slne.surf.core.minestom.command.MinestomAdminAction
 import dev.slne.surf.core.minestom.command.VisibleOfflinePlayerArgument
 import dev.slne.surf.core.minestom.command.anyExecutorSuspend
@@ -22,12 +22,12 @@ private suspend fun CommandArguments.optionalPlayer(): SurfPlayer? =
     if (PLAYER in this) get<Deferred<SurfPlayer?>>(PLAYER).await() else null
 
 /**
- * `/playtime [spieler]` (`/pt`). Other players need [PlaytimePermissions.OTHERS].
+ * `/playtime [spieler]` (`/pt`). Other players need [CorePermissions.Playtime.OTHERS].
  */
 fun playtimeCommand() = commandAPICommand("playtime") {
     withAliases("pt")
-    withPermission(PlaytimePermissions.COMMAND_PLAYTIME)
-    withOptionalArguments(VisibleOfflinePlayerArgument(PLAYER).withPermission(PlaytimePermissions.OTHERS))
+    withPermission(CorePermissions.Playtime.COMMAND_PLAYTIME)
+    withOptionalArguments(VisibleOfflinePlayerArgument(PLAYER).withPermission(CorePermissions.Playtime.OTHERS))
 
     playerExecutorSuspend { player, args ->
         if (PLAYER !in args) {
@@ -42,13 +42,13 @@ fun playtimeCommand() = commandAPICommand("playtime") {
  * The actions of `/surfcore playtime`.
  */
 fun playtimeAdminActions() = listOf(
-    MinestomAdminAction("reload", PlaytimePermissions.ADMIN_RELOAD, "Lädt die Playtime-Konfiguration neu") {
+    MinestomAdminAction("reload", CorePermissions.Playtime.ADMIN_RELOAD, "Lädt die Playtime-Konfiguration neu") {
         anyExecutor { sender, _ -> sender.reply(PlaytimeCommands.reload()) }
     },
 
     MinestomAdminAction(
         "recalculate",
-        PlaytimePermissions.ADMIN_RECALCULATE,
+        CorePermissions.Playtime.ADMIN_RECALCULATE,
         "Berechnet die Login-Streak eines Spielers (ohne Spieler: aller Spieler) neu",
         "[spieler]"
     ) {
@@ -61,7 +61,7 @@ fun playtimeAdminActions() = listOf(
 
     MinestomAdminAction(
         "pause",
-        PlaytimePermissions.ADMIN_PAUSE,
+        CorePermissions.Playtime.ADMIN_PAUSE,
         "Verwaltet Streak-Pausen: create <von> <bis>, delete <id>, list",
         "<create|delete|list>"
     ) {

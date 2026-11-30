@@ -9,6 +9,7 @@ import dev.slne.surf.core.api.player.cache.OfflinePlayerNameCache
 import dev.slne.surf.core.api.server.SurfServer
 import dev.slne.surf.core.api.server.state.SurfServerState
 import dev.slne.surf.core.core.client.ClientCoreInstance
+import dev.slne.surf.core.core.client.permission.LuckPermsPermissionRegistrar
 import dev.slne.surf.core.core.common.CoreInstance
 import dev.slne.surf.core.core.common.event.SurfEventBus
 import dev.slne.surf.core.core.common.server.SurfServerService
@@ -45,6 +46,8 @@ object CoreMinestomFeature : MinestomFeature {
 
     val surfServerConfiguration by lazy { SurfServerConfiguration(SurfCoreMinestomPlugin.dataDirectory) }
 
+    private var permissionRegistration: AutoCloseable? = null
+
     override suspend fun onLoad() {
         validateConfig()
 
@@ -78,6 +81,10 @@ object CoreMinestomFeature : MinestomFeature {
     }
 
     override suspend fun onEnable() {
+        // Minestom has no permission registry of its own; surf-api's LuckPerms integration learns
+        // the nodes by checking them, as on Velocity.
+        permissionRegistration = LuckPermsPermissionRegistrar.attach()
+
         hubCommand()
         lastSeenCommand()
         networkBroadcastCommand()
@@ -103,6 +110,8 @@ object CoreMinestomFeature : MinestomFeature {
         }
 
         ClientCoreInstance.clientLoader.onDisable()
+        permissionRegistration?.close()
+        permissionRegistration = null
     }
 
     override fun adminActions() = coreAdminActions()

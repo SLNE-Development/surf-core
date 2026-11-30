@@ -1,6 +1,6 @@
 package dev.slne.surf.core.core.client.vanish
 
-import dev.slne.surf.core.core.client.vanish.permission.VanishPermissions
+import dev.slne.surf.core.core.common.permission.CorePermissions
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertNull
@@ -8,7 +8,7 @@ import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 
 class VanishSightTest {
-    private fun priority(n: Any) = "${VanishPermissions.VANISH_PRIORITY}.$n"
+    private fun priority(n: Any) = "${CorePermissions.Vanish.VANISH_PRIORITY}.$n"
 
     @Test
     fun `the explicit priority is the highest numeric priority node`() {
@@ -20,7 +20,7 @@ class VanishSightTest {
 
     @Test
     fun `the viewer priority falls back to 0 for team members and none for everyone else`() {
-        val team = { permission: String -> permission == VanishPermissions.TEAM_VANISH }
+        val team = { permission: String -> permission == CorePermissions.Vanish.TEAM_VANISH }
 
         assertEquals(4, VanishSight.viewerPriority(sequenceOf(priority(4)), team))
         assertEquals(0, VanishSight.viewerPriority(emptySequence(), team))

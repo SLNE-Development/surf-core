@@ -10,8 +10,8 @@ import dev.slne.surf.api.core.command.args.awaitingOrNull
 import dev.slne.surf.core.api.player.SurfPlayer
 import dev.slne.surf.core.core.client.chat.command.ChatCommands
 import dev.slne.surf.core.core.client.chat.command.ignoreCommandHelp
-import dev.slne.surf.core.core.client.chat.permission.ChatPermissions
 import dev.slne.surf.core.core.client.command.CommandMessages
+import dev.slne.surf.core.core.common.permission.CorePermissions
 import dev.slne.surf.core.paper.command.failCommand
 import dev.slne.surf.core.paper.command.helpExecutor
 import dev.slne.surf.core.paper.command.page
@@ -27,11 +27,11 @@ import org.bukkit.entity.Player
  * `/ignore add|remove|list`.
  */
 fun ignoreCommand() = commandAPICommand("ignore") {
-    withPermission(ChatPermissions.COMMAND_IGNORE)
+    withPermission(CorePermissions.Chat.COMMAND_IGNORE)
     helpExecutor(ignoreCommandHelp)
 
     subcommand("add") {
-        withPermission(ChatPermissions.COMMAND_IGNORE_ADD)
+        withPermission(CorePermissions.Chat.COMMAND_IGNORE_ADD)
         visibleOfflinePlayerArgument("spieler")
 
         playerExecutorSuspend { player, args ->
@@ -43,7 +43,7 @@ fun ignoreCommand() = commandAPICommand("ignore") {
     }
 
     subcommand("remove") {
-        withPermission(ChatPermissions.COMMAND_IGNORE_REMOVE)
+        withPermission(CorePermissions.Chat.COMMAND_IGNORE_REMOVE)
         withArguments(StringArgument("spieler").replaceSuggestions(ignoredPlayerSuggestions))
 
         playerExecutorSuspend { player, args ->
@@ -56,7 +56,7 @@ fun ignoreCommand() = commandAPICommand("ignore") {
     }
 
     subcommand("list") {
-        withPermission(ChatPermissions.COMMAND_IGNORE_LIST)
+        withPermission(CorePermissions.Chat.COMMAND_IGNORE_LIST)
         pageArgument()
 
         playerExecutorSuspend { player, args ->

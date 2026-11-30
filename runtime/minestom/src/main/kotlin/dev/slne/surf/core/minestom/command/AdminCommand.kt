@@ -7,7 +7,7 @@ import dev.slne.surf.api.minestom.command.dsl.subcommand
 import dev.slne.surf.api.minestom.permission.hasPermission
 import dev.slne.surf.core.core.client.command.AdminActionHelp
 import dev.slne.surf.core.core.client.command.AdminCommandHelp
-import dev.slne.surf.core.core.client.command.AdminPermissions
+import dev.slne.surf.core.core.common.permission.CorePermissions
 import dev.slne.surf.core.minestom.MinestomFeature
 
 /**
@@ -38,7 +38,7 @@ object MinestomAdminCommand {
         val help = subtrees.mapValues { (_, actions) -> actions.map { it.help } }
 
         commandAPICommand(NAME) {
-            withPermission(AdminPermissions.ADMIN)
+            withPermission(CorePermissions.Admin.ROOT)
 
             anyExecutor { sender, _ ->
                 sender.sendMessage(AdminCommandHelp.overview(NAME, help) { sender.hasPermission(it) })

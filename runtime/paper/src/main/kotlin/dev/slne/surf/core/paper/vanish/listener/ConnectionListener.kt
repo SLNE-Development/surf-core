@@ -4,7 +4,7 @@ import com.github.shynixn.mccoroutine.folia.launch
 import dev.slne.surf.api.core.messages.adventure.sendText
 import dev.slne.surf.api.paper.glow.SurfGlowingApi
 import dev.slne.surf.api.paper.util.forEachPlayerInRegion
-import dev.slne.surf.core.core.client.vanish.permission.VanishPermissions
+import dev.slne.surf.core.core.common.permission.CorePermissions
 import dev.slne.surf.core.paper.plugin
 import dev.slne.surf.core.paper.vanish.service.VANISH_GLOW_COLOR
 import dev.slne.surf.core.paper.vanish.service.VanishService
@@ -82,7 +82,7 @@ object ConnectionListener : Listener {
             return
         }
 
-        if (player.hasPermission(VanishPermissions.VANISH_SAVE_FLY_STATE)) {
+        if (player.hasPermission(CorePermissions.Vanish.VANISH_SAVE_FLY_STATE)) {
             if (VanishService.getFlyState(player.uniqueId)) {
                 player.allowFlight = true
                 player.isFlying = true

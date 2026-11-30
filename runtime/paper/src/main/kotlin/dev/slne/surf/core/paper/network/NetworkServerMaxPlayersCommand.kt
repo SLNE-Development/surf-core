@@ -7,10 +7,10 @@ import dev.jorel.commandapi.kotlindsl.integerArgument
 import dev.slne.surf.core.api.paper.command.argument.surfBackendServerArgument
 import dev.slne.surf.core.api.server.CommonSurfServer
 import dev.slne.surf.core.core.common.network.NetworkServerCommandHandler
-import dev.slne.surf.core.paper.core.PermissionRegistry
+import dev.slne.surf.core.core.common.permission.CorePermissions
 
 fun networkServerMaxPlayersCommand() = commandTree("nmaxplayers") {
-    withPermission(PermissionRegistry.COMMAND_NETWORK_SERVER_MAX_PLAYERS)
+    withPermission(CorePermissions.Network.COMMAND_NETWORK_SERVER_MAX_PLAYERS)
 
     surfBackendServerArgument("backend") {
         integerArgument("maxPlayers") {

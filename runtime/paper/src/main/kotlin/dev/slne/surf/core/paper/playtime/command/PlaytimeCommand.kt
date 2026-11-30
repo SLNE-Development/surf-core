@@ -9,7 +9,7 @@ import dev.jorel.commandapi.kotlindsl.subcommand
 import dev.slne.surf.api.core.command.args.awaitingOrNull
 import dev.slne.surf.core.api.player.SurfPlayer
 import dev.slne.surf.core.core.client.playtime.command.PlaytimeCommands
-import dev.slne.surf.core.core.client.playtime.permission.PlaytimePermissions
+import dev.slne.surf.core.core.common.permission.CorePermissions
 import dev.slne.surf.core.paper.command.PaperAdminAction
 import dev.slne.surf.core.paper.command.VisibleOfflinePlayerArgument
 import dev.slne.surf.core.paper.command.anyExecutorSuspend
@@ -19,12 +19,12 @@ import dev.slne.surf.core.paper.command.reply
 private const val PLAYER = "spieler"
 
 /**
- * `/playtime [spieler]` (`/pt`). Other players need [PlaytimePermissions.OTHERS].
+ * `/playtime [spieler]` (`/pt`). Other players need [CorePermissions.Playtime.OTHERS].
  */
 fun playtimeCommand() = commandAPICommand("playtime") {
     withAliases("pt")
-    withPermission(PlaytimePermissions.COMMAND_PLAYTIME)
-    withOptionalArguments(VisibleOfflinePlayerArgument(PLAYER).withPermission(PlaytimePermissions.OTHERS))
+    withPermission(CorePermissions.Playtime.COMMAND_PLAYTIME)
+    withOptionalArguments(VisibleOfflinePlayerArgument(PLAYER).withPermission(CorePermissions.Playtime.OTHERS))
 
     playerExecutorSuspend { player, args ->
         if (args.getOptional(PLAYER).isEmpty) {
@@ -39,13 +39,13 @@ fun playtimeCommand() = commandAPICommand("playtime") {
  * The actions of `/surfcore playtime`.
  */
 fun playtimeAdminActions() = listOf(
-    PaperAdminAction("reload", PlaytimePermissions.ADMIN_RELOAD, "Lädt die Playtime-Konfiguration neu") {
+    PaperAdminAction("reload", CorePermissions.Playtime.ADMIN_RELOAD, "Lädt die Playtime-Konfiguration neu") {
         anyExecutor { sender, _ -> sender.reply(PlaytimeCommands.reload()) }
     },
 
     PaperAdminAction(
         "recalculate",
-        PlaytimePermissions.ADMIN_RECALCULATE,
+        CorePermissions.Playtime.ADMIN_RECALCULATE,
         "Berechnet die Login-Streak eines Spielers (ohne Spieler: aller Spieler) neu",
         "[spieler]"
     ) {
@@ -59,7 +59,7 @@ fun playtimeAdminActions() = listOf(
 
     PaperAdminAction(
         "pause",
-        PlaytimePermissions.ADMIN_PAUSE,
+        CorePermissions.Playtime.ADMIN_PAUSE,
         "Verwaltet Streak-Pausen: create <von> <bis>, delete <id>, list",
         "<create|delete|list>"
     ) {

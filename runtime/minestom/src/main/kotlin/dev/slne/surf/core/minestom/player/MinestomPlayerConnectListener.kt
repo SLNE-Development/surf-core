@@ -36,7 +36,7 @@ object MinestomPlayerConnectListener : EventRegistrar {
     }
 
     private fun onPlayerCountCheck(event: AsyncPlayerCountEvent) {
-        if (!event.player.hasPermission(CorePermissions.BYPASS_MAX_PLAYERS)) {
+        if (!event.player.hasPermission(CorePermissions.Player.BYPASS_MAX_PLAYERS)) {
             return
         }
 
@@ -108,7 +108,7 @@ object MinestomPlayerConnectListener : EventRegistrar {
 
         MinestomPlayerDisplayNameService.update(player)
 
-        if (player.hasPermission(CorePermissions.JOIN_WHERE_AM_I)) {
+        if (player.hasPermission(CorePermissions.Hub.JOIN_WHERE_AM_I)) {
             WhereAmICommandHandler.send(player, player.uuid, player.username)
         }
 

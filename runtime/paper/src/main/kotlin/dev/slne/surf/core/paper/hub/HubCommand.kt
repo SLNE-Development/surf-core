@@ -5,12 +5,12 @@ import dev.jorel.commandapi.kotlindsl.commandTree
 import dev.jorel.commandapi.kotlindsl.playerExecutor
 import dev.slne.surf.core.api.paper.util.surfPlayer
 import dev.slne.surf.core.core.common.hub.HubCommandHandler
-import dev.slne.surf.core.paper.core.PermissionRegistry
+import dev.slne.surf.core.core.common.permission.CorePermissions
 import dev.slne.surf.core.paper.plugin
 
 fun hubCommand() = commandTree("hub") {
     withAliases("lobby", "l")
-    withPermission(PermissionRegistry.COMMAND_HUB)
+    withPermission(CorePermissions.Hub.COMMAND_HUB)
 
     playerExecutor { player, _ ->
         plugin.launch {

@@ -1,6 +1,6 @@
 package dev.slne.surf.core.core.client.vanish
 
-import dev.slne.surf.core.core.client.vanish.permission.VanishPermissions
+import dev.slne.surf.core.core.common.permission.CorePermissions
 
 /**
  * The one rule deciding who sees a vanished player, on every platform: in game on Paper (and the
@@ -8,7 +8,7 @@ import dev.slne.surf.core.core.client.vanish.permission.VanishPermissions
  * in friend notices and lists, and in command suggestions and name lookups ([PlayerVisibility]).
  */
 object VanishSight {
-    private const val PRIORITY_PREFIX = "${VanishPermissions.VANISH_PRIORITY}."
+    private const val PRIORITY_PREFIX = "${CorePermissions.Vanish.VANISH_PRIORITY}."
 
     /**
      * The highest `surf.core.vanish.priority.<n>` among [grantedPermissions] (the permission
@@ -22,7 +22,7 @@ object VanishSight {
 
     /**
      * The vanish priority of a viewer: the highest `surf.core.vanish.priority.<n>` they have;
-     * staff who may vanish themselves ([VanishPermissions.TEAM_VANISH]) without such a node have
+     * staff who may vanish themselves ([CorePermissions.Vanish.TEAM_VANISH]) without such a node have
      * priority 0; everyone else has none (`null`) and sees no vanished player.
      */
     fun effectivePriority(explicitPriority: Int?, mayVanish: Boolean): Int? =
@@ -33,7 +33,7 @@ object VanishSight {
      * and their permission check ([hasPermission]), see [effectivePriority].
      */
     fun viewerPriority(grantedPermissions: Sequence<String>, hasPermission: (String) -> Boolean): Int? =
-        effectivePriority(explicitPriority(grantedPermissions), hasPermission(VanishPermissions.TEAM_VANISH))
+        effectivePriority(explicitPriority(grantedPermissions), hasPermission(CorePermissions.Vanish.TEAM_VANISH))
 
     /**
      * The priority a player is hidden with while vanished: their highest
@@ -43,7 +43,7 @@ object VanishSight {
 
     /**
      * Whether a viewer sees a vanished target: the target themself, viewers with
-     * [VanishPermissions.VANISH_BYPASS], and viewers with a priority (see [effectivePriority]) at
+     * [CorePermissions.Vanish.VANISH_BYPASS], and viewers with a priority (see [effectivePriority]) at
      * least as high as the target's ([targetPriority], `null` counts as 0). A player without any
      * vanish permission never does.
      */

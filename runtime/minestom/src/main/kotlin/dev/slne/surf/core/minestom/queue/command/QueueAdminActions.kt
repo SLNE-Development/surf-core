@@ -11,7 +11,7 @@ import dev.slne.surf.core.api.server.SurfServer
 import dev.slne.surf.core.core.client.command.CommandMessages
 import dev.slne.surf.core.core.client.command.CommandOutcome
 import dev.slne.surf.core.core.client.queue.command.QueueCommands
-import dev.slne.surf.core.core.client.queue.permission.QueuePermissions
+import dev.slne.surf.core.core.common.permission.CorePermissions
 import dev.slne.surf.core.core.common.queue.queue.RedisQueueScore
 import dev.slne.surf.core.minestom.command.MinestomAdminAction
 import dev.slne.surf.core.minestom.command.anyExecutorSuspend
@@ -52,17 +52,17 @@ private fun serverAction(
  * The actions of `/surfcore queue`.
  */
 fun queueAdminActions() = listOf(
-    MinestomAdminAction("reload", QueuePermissions.ADMIN_RELOAD, "Lädt die Warteschlangen-Konfiguration neu") {
+    MinestomAdminAction("reload", CorePermissions.Queue.ADMIN_RELOAD, "Lädt die Warteschlangen-Konfiguration neu") {
         anyExecutor { sender, _ -> sender.reply(QueueCommands.reload()) }
     },
 
-    MinestomAdminAction("list", QueuePermissions.ADMIN_LIST, "Zeigt die Spieler einer Warteschlange", "[server] [seite]") {
+    MinestomAdminAction("list", CorePermissions.Queue.ADMIN_LIST, "Zeigt die Spieler einer Warteschlange", "[server] [seite]") {
         serverArgument()
         pageArgument()
         anyExecutorSuspend { sender, args -> sender.reply(QueueCommands.list(args.serverName, args.page)) }
     },
 
-    MinestomAdminAction("info", QueuePermissions.ADMIN_INFO, "Zeigt den Eintrag eines Spielers", "<spieler> [server]") {
+    MinestomAdminAction("info", CorePermissions.Queue.ADMIN_INFO, "Zeigt den Eintrag eines Spielers", "<spieler> [server]") {
         visibleOfflinePlayerArgument(PLAYER)
         serverArgument()
         anyExecutorSuspend { sender, args ->
@@ -73,7 +73,7 @@ fun queueAdminActions() = listOf(
 
     MinestomAdminAction(
         "enqueue",
-        QueuePermissions.ADMIN_ENQUEUE,
+        CorePermissions.Queue.ADMIN_ENQUEUE,
         "Reiht einen Spieler in eine Warteschlange ein",
         "<spieler> [server] [prioritaet]"
     ) {
@@ -89,7 +89,7 @@ fun queueAdminActions() = listOf(
 
     MinestomAdminAction(
         "dequeue",
-        QueuePermissions.ADMIN_DEQUEUE,
+        CorePermissions.Queue.ADMIN_DEQUEUE,
         "Entfernt einen Spieler aus einer Warteschlange",
         "<spieler> [server]"
     ) {
@@ -101,16 +101,16 @@ fun queueAdminActions() = listOf(
         }
     },
 
-    serverAction("clear", QueuePermissions.ADMIN_CLEAR, "Leert eine Warteschlange", QueueCommands::clear),
-    serverAction("cleanup", QueuePermissions.ADMIN_CLEANUP, "Entfernt abgelaufene Einträge", QueueCommands::cleanup),
-    serverAction("fix", QueuePermissions.ADMIN_FIX, "Repariert eine hängende Warteschlange", QueueCommands::fix),
-    serverAction("pause", QueuePermissions.ADMIN_PAUSE, "Pausiert eine Warteschlange", QueueCommands::pause),
-    serverAction("resume", QueuePermissions.ADMIN_RESUME, "Setzt eine Warteschlange fort", QueueCommands::resume),
-    serverAction("status", QueuePermissions.ADMIN_STATUS, "Zeigt, ob eine Warteschlange pausiert ist", QueueCommands::status),
+    serverAction("clear", CorePermissions.Queue.ADMIN_CLEAR, "Leert eine Warteschlange", QueueCommands::clear),
+    serverAction("cleanup", CorePermissions.Queue.ADMIN_CLEANUP, "Entfernt abgelaufene Einträge", QueueCommands::cleanup),
+    serverAction("fix", CorePermissions.Queue.ADMIN_FIX, "Repariert eine hängende Warteschlange", QueueCommands::fix),
+    serverAction("pause", CorePermissions.Queue.ADMIN_PAUSE, "Pausiert eine Warteschlange", QueueCommands::pause),
+    serverAction("resume", CorePermissions.Queue.ADMIN_RESUME, "Setzt eine Warteschlange fort", QueueCommands::resume),
+    serverAction("status", CorePermissions.Queue.ADMIN_STATUS, "Zeigt, ob eine Warteschlange pausiert ist", QueueCommands::status),
 
     MinestomAdminAction(
         "metrics",
-        QueuePermissions.ADMIN_METRICS,
+        CorePermissions.Queue.ADMIN_METRICS,
         "Metriken: start, stop (Protokollierung), snapshot",
         "<start|stop|snapshot>"
     ) {

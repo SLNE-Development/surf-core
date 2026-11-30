@@ -11,7 +11,7 @@ import dev.slne.surf.core.core.common.permission.CorePermissions
 import kotlinx.coroutines.future.await
 
 fun networkTeleportCommand() = commandTree("ntp") {
-    withPermission(CorePermissions.COMMAND_NETWORK_TELEPORT)
+    withPermission(CorePermissions.Network.COMMAND_NETWORK_TELEPORT)
     surfPlayerArgument("target") {
         playerExecutorSuspend { player, args ->
             val target: SurfPlayer by args

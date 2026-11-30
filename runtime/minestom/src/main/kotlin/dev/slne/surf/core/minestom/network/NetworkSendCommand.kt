@@ -13,7 +13,7 @@ import dev.slne.surf.core.core.common.network.NetworkSendCommandHandler
 import dev.slne.surf.core.core.common.permission.CorePermissions
 
 fun networkSendCommand() = commandTree("nsend") {
-    withPermission(CorePermissions.COMMAND_NETWORK_SEND)
+    withPermission(CorePermissions.Network.COMMAND_NETWORK_SEND)
 
     literalArgument("player") {
         surfPlayerArgument("player") {

@@ -13,10 +13,10 @@ import dev.slne.surf.core.api.settings.setting.SettingKeys
 import dev.slne.surf.core.core.client.chat.config.chatConfig
 import dev.slne.surf.core.core.client.chat.message.format.MentionRules
 import dev.slne.surf.core.core.client.chat.message.format.appendDelete
-import dev.slne.surf.core.core.client.chat.permission.ChatPermissions
 import dev.slne.surf.core.core.client.chat.util.formatTime
 import dev.slne.surf.core.core.client.chat.util.updateLinks
 import dev.slne.surf.core.core.client.vanish.PlayerVisibility
+import dev.slne.surf.core.core.common.permission.CorePermissions
 import dev.slne.surf.core.paper.chat.util.appendName
 import dev.slne.surf.core.paper.chat.util.playPingSound
 import dev.slne.surf.core.paper.command.asViewer
@@ -61,13 +61,13 @@ object MessageFormatter {
         val senderPlayer = server.getPlayer(messageData.sender) ?: return Component.empty()
         val viewerPlayer = server.getPlayer(viewer)
 
-        if (viewerPlayer != null && viewerPlayer.hasPermission(ChatPermissions.DELETE_MESSAGE)) {
+        if (viewerPlayer != null && viewerPlayer.hasPermission(CorePermissions.Chat.DELETE_MESSAGE)) {
             appendDelete(messageData)
         }
 
         appendName(
             senderPlayer,
-            showTeleportButton = viewerPlayer != null && viewerPlayer.hasPermission(ChatPermissions.TELEPORT)
+            showTeleportButton = viewerPlayer != null && viewerPlayer.hasPermission(CorePermissions.Chat.TELEPORT)
         )
         darkSpacer(":")
         appendSpace()

@@ -7,18 +7,15 @@ import dev.slne.surf.core.api.contentcreator.platform.PlatformState
 import dev.slne.surf.core.core.client.command.CommandMessages
 import dev.slne.surf.core.core.client.contentcreator.command.LiveStateDebugCommand
 import dev.slne.surf.core.core.client.contentcreator.config.reloadContentCreatorConfig
-import dev.slne.surf.core.core.client.contentcreator.permission.ContentCreatorPermissions
 import dev.slne.surf.core.core.client.minimap.command.MapInfo
 import dev.slne.surf.core.core.client.minimap.command.sendMapInfo
 import dev.slne.surf.core.core.client.minimap.command.sendReloadResult
 import dev.slne.surf.core.core.client.minimap.config.CompanionConfigs
 import dev.slne.surf.core.core.client.minimap.config.ReloadResult
-import dev.slne.surf.core.core.client.minimap.permission.MinimapPermissions
 import dev.slne.surf.core.core.client.minimap.service.MapSyncService
 import dev.slne.surf.core.core.client.nametag.command.NametagCommands
-import dev.slne.surf.core.core.client.nametag.permission.NametagPermissions
 import dev.slne.surf.core.core.client.tab.command.reloadTablist
-import dev.slne.surf.core.core.client.tab.permission.TabPermissions
+import dev.slne.surf.core.core.common.permission.CorePermissions
 import dev.slne.surf.core.minestom.minimap.platform.MinestomMinimapPlayer
 import kotlin.system.measureTimeMillis
 import kotlinx.coroutines.launch
@@ -27,7 +24,7 @@ import net.minestom.server.entity.Player
 
 /** The actions of `/surfcore tab`. */
 fun tabAdminActions() = listOf(
-    MinestomAdminAction("reload", TabPermissions.ADMIN_RELOAD, "Lädt die Tablist-Konfiguration neu") {
+    MinestomAdminAction("reload", CorePermissions.Tab.ADMIN_RELOAD, "Lädt die Tablist-Konfiguration neu") {
         anyExecutor { sender, _ ->
             val millis = measureTimeMillis { reloadTablist() }
             sender.sendMessage(CommandMessages.configReloaded("tab", millis))
@@ -37,14 +34,14 @@ fun tabAdminActions() = listOf(
 
 /** The actions of `/surfcore nametag`. */
 fun nametagAdminActions() = listOf(
-    MinestomAdminAction("reload", NametagPermissions.ADMIN_RELOAD, "Lädt die Nametag-Konfiguration neu") {
+    MinestomAdminAction("reload", CorePermissions.Nametag.ADMIN_RELOAD, "Lädt die Nametag-Konfiguration neu") {
         anyExecutor { sender, _ -> sender.sendMessage(NametagCommands.reload()) }
     },
 )
 
 /** The actions of `/surfcore contentcreator`. */
 fun contentCreatorAdminActions() = listOf(
-    MinestomAdminAction("reload", ContentCreatorPermissions.ADMIN_RELOAD, "Lädt die Content-Creator-Konfiguration neu") {
+    MinestomAdminAction("reload", CorePermissions.ContentCreator.ADMIN_RELOAD, "Lädt die Content-Creator-Konfiguration neu") {
         anyExecutor { sender, _ ->
             val millis = measureTimeMillis { reloadContentCreatorConfig() }
             sender.sendMessage(CommandMessages.configReloaded("contentcreator", millis))
@@ -52,7 +49,7 @@ fun contentCreatorAdminActions() = listOf(
     },
     MinestomAdminAction(
         "debug",
-        ContentCreatorPermissions.ADMIN_DEBUG,
+        CorePermissions.ContentCreator.ADMIN_DEBUG,
         "Setzt deinen eigenen Twitch-Live-Status zum Testen",
         "<live|offline>"
     ) {
@@ -67,7 +64,7 @@ fun contentCreatorAdminActions() = listOf(
 
 /** The actions of `/surfcore minimap`. */
 fun minimapAdminActions() = listOf(
-    MinestomAdminAction("reload", MinimapPermissions.ADMIN_RELOAD, "Lädt die Minimap-Konfiguration neu") {
+    MinestomAdminAction("reload", CorePermissions.Minimap.ADMIN_RELOAD, "Lädt die Minimap-Konfiguration neu") {
         anyExecutor { sender, _ ->
             // Reading and writing the files would stall the tick thread the command runs on.
             minestomBlockingScope.launch {
@@ -89,7 +86,7 @@ fun minimapAdminActions() = listOf(
     },
     MinestomAdminAction(
         "info",
-        MinimapPermissions.ADMIN_INFO,
+        CorePermissions.Minimap.ADMIN_INFO,
         "Zeigt, was ein Spieler auf diesem Server von den Karten-Mods bekommt",
         "<spieler>"
     ) {

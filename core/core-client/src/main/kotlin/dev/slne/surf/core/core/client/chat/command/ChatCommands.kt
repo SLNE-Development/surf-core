@@ -18,7 +18,6 @@ import dev.slne.surf.core.core.client.chat.lookup.lookupPagination
 import dev.slne.surf.core.core.client.chat.lookup.parseFilters
 import dev.slne.surf.core.core.client.chat.lookup.resolveSenderNames
 import dev.slne.surf.core.core.client.chat.message.format.appendStatusIcon
-import dev.slne.surf.core.core.client.chat.permission.ChatPermissions
 import dev.slne.surf.core.core.client.chat.service.FunctionalityService
 import dev.slne.surf.core.core.client.chat.service.HistoryService
 import dev.slne.surf.core.core.client.chat.service.IgnoreRules
@@ -32,6 +31,7 @@ import dev.slne.surf.core.core.client.command.failure
 import dev.slne.surf.core.core.client.command.notice
 import dev.slne.surf.core.core.client.command.reply
 import dev.slne.surf.core.core.client.util.hasNetworkPermission
+import dev.slne.surf.core.core.common.permission.CorePermissions
 import java.time.OffsetDateTime
 import java.util.*
 import kotlin.system.measureTimeMillis
@@ -51,7 +51,7 @@ object ChatCommands {
 
     suspend fun ignoreAdd(player: UUID, target: UUID, targetName: String): CommandOutcome {
         IgnoreRules.ignoreRefusal(player, target, targetName, IgnoreService.isIgnored(player, target)) {
-            hasNetworkPermission(target, ChatPermissions.IGNORE_EXEMPT)
+            hasNetworkPermission(target, CorePermissions.Chat.IGNORE_EXEMPT)
         }?.let { return failure(it) }
 
         if (!IgnoreService.ignore(player, target)) {
@@ -123,11 +123,11 @@ object ChatCommands {
 
     /**
      * [spy] starts reading the private messages of [target], who may be on any server of the
-     * network; team members ([ChatPermissions.BYPASS_SPY]) cannot be spied on.
+     * network; team members ([CorePermissions.Chat.BYPASS_SPY]) cannot be spied on.
      */
     suspend fun spyAdd(spy: UUID, target: UUID, targetName: String): CommandOutcome {
         if (spy == target) return failure("Du kannst dich nicht selbst ausspionieren.")
-        if (hasNetworkPermission(target, ChatPermissions.BYPASS_SPY)) {
+        if (hasNetworkPermission(target, CorePermissions.Chat.BYPASS_SPY)) {
             return failure("Du kannst keine Teammitglieder ausspionieren.")
         }
         if (SpyService.isSpying(spy, target)) {

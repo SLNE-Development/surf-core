@@ -8,7 +8,7 @@ import dev.slne.surf.core.core.common.permission.CorePermissions
 import net.kyori.adventure.text.Component
 
 fun networkBroadcastCommand() = commandTree("nbroadcast") {
-    withPermission(CorePermissions.COMMAND_NETWORK_BROADCAST)
+    withPermission(CorePermissions.Network.COMMAND_NETWORK_BROADCAST)
     miniMessageArgument("message", greedy = true) {
         anyExecutor { executor, args ->
             val message: Component by args

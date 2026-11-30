@@ -5,7 +5,7 @@ import dev.slne.surf.api.core.command.args.awaitingOrNull
 import dev.slne.surf.core.api.player.SurfPlayer
 import dev.slne.surf.core.core.client.command.CommandMessages
 import dev.slne.surf.core.core.client.friends.command.FriendAdminCommands
-import dev.slne.surf.core.core.client.friends.permission.FriendPermissions
+import dev.slne.surf.core.core.common.permission.CorePermissions
 import dev.slne.surf.core.paper.command.PaperAdminAction
 import dev.slne.surf.core.paper.command.anyExecutorSuspend
 import dev.slne.surf.core.paper.command.failCommand
@@ -18,7 +18,7 @@ import dev.slne.surf.core.paper.command.visibleOfflinePlayerArgument
 fun friendAdminActions() = listOf(
     PaperAdminAction(
         "cooldown",
-        FriendPermissions.ADMIN_COOLDOWN,
+        CorePermissions.Friends.ADMIN_COOLDOWN,
         FriendAdminCommands.COOLDOWN_CLEAR_DESCRIPTION,
         FriendAdminCommands.COOLDOWN_CLEAR_ARGUMENTS
     ) {

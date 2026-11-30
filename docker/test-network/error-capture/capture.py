@@ -1,8 +1,9 @@
 """A fake Sentry endpoint for the error reporting test (docs/error-reporting.md).
 
 Accepts every Sentry envelope request (POST /api/<project>/envelope/), un-gzips the body and
-appends it as one JSON line ({"path": ..., "body": ...}) to /captures/envelopes.jsonl, so a test
-can check what surf-core sent. Answers 200 like Sentry/GlitchTip do.
+appends it as one JSON line ({"path": ..., "body": ...}) to /captures/envelopes.jsonl and the raw
+envelope lines to /captures/envelopes.raw, so a test can check what surf-core sent. Answers 200
+like Sentry/GlitchTip do.
 """
 import gzip
 import json
@@ -10,6 +11,7 @@ import os
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 OUT = os.environ.get("CAPTURE_FILE", "/captures/envelopes.jsonl")
+RAW = os.path.join(os.path.dirname(OUT), "envelopes.raw")
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -21,6 +23,10 @@ class Handler(BaseHTTPRequestHandler):
         body = raw.decode("utf-8", "replace")
         with open(OUT, "a", encoding="utf-8") as out:
             out.write(json.dumps({"path": self.path, "body": body}) + "\n")
+        # The raw envelope too: one JSON document per line, so the event (with its tags and
+        # exception) is one greppable line.
+        with open(RAW, "a", encoding="utf-8") as raw_out:
+            raw_out.write(body.rstrip("\n") + "\n")
         print(f"captured {self.path} ({len(body)} bytes)", flush=True)
         answer = b'{"id":"captured"}'
         self.send_response(200)

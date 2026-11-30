@@ -122,15 +122,16 @@ cd docker/test-network
 ../../gradlew -p ../../test/error-dummy-plugin jar
 cp ../../test/error-dummy-plugin/build/libs/surf-error-dummy.jar plugins/paper/
 docker compose -f compose.yml -f compose.error-reporting.yml up -d paper error-capture
-docker compose exec paper rcon-cli errordummy listener m1   # a listener of the dummy plugin throws
-docker compose exec paper rcon-cli errordummy task m2       # a scheduled task throws
-grep m1 data/error-capture/envelopes.jsonl                  # arrived, "plugin":"ErrorDummy"
-docker compose stop error-capture                           # GlitchTip is down …
-docker compose exec paper rcon-cli errordummy task m3       # … the event goes to the disk cache
-docker compose start error-capture                          # … and arrives within 10 s
+bash error-capture/run-test.sh
 ```
 
+`run-test.sh` lets a listener, a scheduled task and a thread of the dummy plugin throw and checks
+that each event arrives tagged `plugin: ErrorDummy` with the right `capture`; then it stops the
+endpoint, lets the task throw again, checks the event waits in the disk cache, starts the endpoint
+and checks the event arrives. Manually: `docker compose exec paper rcon-cli errordummy
+listener|task|thread <marker>`.
+
 `compose.error-reporting.yml` adds `error-capture` (a tiny Python server that writes every envelope
-to `data/error-capture/envelopes.jsonl`) and the DSN pointing at it; the dummy plugin
-(`test/error-dummy-plugin`) knows nothing about surf-core. Point `SURF_CORE_SENTRY_DSN` at a real
+to `data/error-capture/envelopes.jsonl` and `envelopes.raw`) and the DSN pointing at it; the dummy
+plugin (`test/error-dummy-plugin`) knows nothing about surf-core. Point `SURF_CORE_SENTRY_DSN` at a real
 GlitchTip project to see the events there instead.

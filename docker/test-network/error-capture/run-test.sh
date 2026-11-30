@@ -13,7 +13,7 @@ set -euo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$HERE"
 COMPOSE=(docker compose -f compose.yml -f compose.error-reporting.yml)
-CAPTURES=data/error-capture/envelopes.jsonl
+CAPTURES=data/error-capture/envelopes.raw
 RUN="$(date +%s)"
 CACHE=/data/plugins/surf-core-paper/sentry-cache
 
@@ -39,8 +39,8 @@ check() {
         echo "FAIL  $marker did not arrive"
         exit 1
     fi
-    for expected in '\"plugin\":\"ErrorDummy\"' "\\\"capture\\\":\\\"$capture\\\"" '\"code\":\"'; do
-        if ! grep -q "$expected" <<<"$line"; then
+    for expected in '"plugin":"ErrorDummy"' "\"capture\":\"$capture\"" '"code":"'; do
+        if ! grep -qF "$expected" <<<"$line"; then
             echo "FAIL  $marker: missing $expected"
             exit 1
         fi

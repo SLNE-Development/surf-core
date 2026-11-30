@@ -1,17 +1,17 @@
-package dev.slne.surf.player.minestom.tab
+package dev.slne.surf.core.minestom.tab
 
 import dev.slne.surf.api.core.event.SurfEventBus
-import dev.slne.surf.player.core.client.tab.config.TablistConfigFile
-import dev.slne.surf.player.core.client.tab.hook.ClanHook
-import dev.slne.surf.player.core.client.tab.hook.ContentCreatorHook
-import dev.slne.surf.player.core.client.tab.hook.LuckPermsHook
-import dev.slne.surf.player.core.client.tab.listener.AfkListener
-import dev.slne.surf.player.core.client.tab.redis.TabRedisLoader
-import dev.slne.surf.player.core.client.tab.service.TablistService
-import dev.slne.surf.player.minestom.MinestomPlayerFeature
-import dev.slne.surf.player.minestom.hook.subscribeToLuckPermsUserChanges
-import dev.slne.surf.player.minestom.command.tabAdminActions
-import dev.slne.surf.player.minestom.tab.platform.MinestomTabPlayer
+import dev.slne.surf.core.core.client.tab.config.TablistConfigFile
+import dev.slne.surf.core.core.client.tab.hook.ClanHook
+import dev.slne.surf.core.core.client.tab.hook.ContentCreatorHook
+import dev.slne.surf.core.core.client.tab.hook.LuckPermsHook
+import dev.slne.surf.core.core.client.tab.listener.AfkListener
+import dev.slne.surf.core.core.client.tab.redis.TabRedisLoader
+import dev.slne.surf.core.core.client.tab.service.TablistService
+import dev.slne.surf.core.minestom.MinestomPlayerFeature
+import dev.slne.surf.core.minestom.command.tabAdminActions
+import dev.slne.surf.core.minestom.hook.subscribeToLuckPermsUserChanges
+import dev.slne.surf.core.minestom.tab.platform.MinestomTabPlayer
 import net.minestom.server.entity.Player
 
 object TabMinestomFeature : MinestomPlayerFeature {

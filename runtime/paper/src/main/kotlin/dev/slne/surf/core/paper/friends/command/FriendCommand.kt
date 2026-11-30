@@ -1,24 +1,24 @@
-package dev.slne.surf.player.paper.friends.command
+package dev.slne.surf.core.paper.friends.command
 
 import dev.jorel.commandapi.CommandAPICommand
 import dev.jorel.commandapi.kotlindsl.commandAPICommand
 import dev.jorel.commandapi.kotlindsl.subcommand
 import dev.slne.surf.api.core.command.args.awaiting
 import dev.slne.surf.api.core.command.args.awaitingOrNull
-import dev.slne.surf.player.paper.command.playerExecutorSuspend
-import dev.slne.surf.core.api.common.player.SurfPlayer
-import dev.slne.surf.player.api.SurfCommunityPlayer
-import dev.slne.surf.player.core.client.friends.command.*
-import dev.slne.surf.player.core.client.friends.friendRequestAnswerFailureMessage
-import dev.slne.surf.player.core.client.friends.permission.FriendPermissions
-import dev.slne.surf.player.paper.command.asViewer
-import dev.slne.surf.player.paper.command.CONFIRMATION_LIFETIME
-import dev.slne.surf.player.paper.command.helpExecutor
-import dev.slne.surf.player.paper.command.page
-import dev.slne.surf.player.paper.command.pageArgument
-import dev.slne.surf.player.paper.command.playerClickEvent
-import dev.slne.surf.player.paper.command.visibleOfflinePlayerArgument
-import dev.slne.surf.player.paper.friends.command.argument.FriendsPlayerArgument
+import dev.slne.surf.core.api.SurfCommunityPlayer
+import dev.slne.surf.core.api.player.SurfPlayer
+import dev.slne.surf.core.core.client.friends.command.*
+import dev.slne.surf.core.core.client.friends.friendRequestAnswerFailureMessage
+import dev.slne.surf.core.core.client.friends.permission.FriendPermissions
+import dev.slne.surf.core.paper.command.CONFIRMATION_LIFETIME
+import dev.slne.surf.core.paper.command.asViewer
+import dev.slne.surf.core.paper.command.helpExecutor
+import dev.slne.surf.core.paper.command.page
+import dev.slne.surf.core.paper.command.pageArgument
+import dev.slne.surf.core.paper.command.playerClickEvent
+import dev.slne.surf.core.paper.command.playerExecutorSuspend
+import dev.slne.surf.core.paper.command.visibleOfflinePlayerArgument
+import dev.slne.surf.core.paper.friends.command.argument.FriendsPlayerArgument
 
 private const val PLAYER = "spieler"
 private const val FRIEND = "freund"

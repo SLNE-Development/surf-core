@@ -1,11 +1,11 @@
-package dev.slne.surf.core.minestom.command.impl
+package dev.slne.surf.core.minestom.network
 
 import dev.slne.surf.api.minestom.command.dsl.anyExecutor
 import dev.slne.surf.api.minestom.command.dsl.commandTree
 import dev.slne.surf.api.minestom.command.dsl.integerArgument
-import dev.slne.surf.core.api.common.server.CommonSurfServer
 import dev.slne.surf.core.api.minestom.command.argument.surfBackendServerArgument
-import dev.slne.surf.core.core.common.command.NetworkServerCommandHandler
+import dev.slne.surf.core.api.server.CommonSurfServer
+import dev.slne.surf.core.core.common.network.NetworkServerCommandHandler
 import dev.slne.surf.core.core.common.permission.CorePermissions
 
 fun networkServerMaxPlayersCommand() = commandTree("nmaxplayers") {

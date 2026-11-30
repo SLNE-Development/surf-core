@@ -1,6 +1,6 @@
-package dev.slne.surf.player.core.client.minimap.journeymap
+package dev.slne.surf.core.core.client.minimap.journeymap
 
-import dev.slne.surf.player.core.client.minimap.platform.MinimapPlayer
+import dev.slne.surf.core.core.client.minimap.platform.MinimapPlayer
 import java.util.*
 import java.util.concurrent.ConcurrentHashMap
 import kotlin.math.abs

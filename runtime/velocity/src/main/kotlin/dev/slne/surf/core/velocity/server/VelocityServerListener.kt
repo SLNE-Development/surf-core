@@ -1,4 +1,4 @@
-package dev.slne.surf.core.velocity.listener
+package dev.slne.surf.core.velocity.server
 
 import com.github.shynixn.mccoroutine.velocity.launch
 import com.velocitypowered.api.event.Continuation
@@ -7,23 +7,23 @@ import com.velocitypowered.api.event.proxy.ProxyPreShutdownEvent
 import dev.slne.surf.api.core.messages.CommonComponents
 import dev.slne.surf.api.core.messages.builder.SurfComponentBuilder
 import dev.slne.surf.api.core.util.mutableObjectSetOf
-import dev.slne.surf.core.api.common.SurfCoreApi
-import dev.slne.surf.core.api.common.server.SurfProxyServer
-import dev.slne.surf.core.api.common.server.connection.SurfProxyServerConnectionResult
-import dev.slne.surf.core.api.common.util.sendText
+import dev.slne.surf.core.api.SurfCoreApi
+import dev.slne.surf.core.api.server.SurfProxyServer
+import dev.slne.surf.core.api.server.connection.SurfProxyServerConnectionResult
+import dev.slne.surf.core.api.util.sendText
 import dev.slne.surf.core.api.velocity.util.surfPlayer
 import dev.slne.surf.core.core.common.player.SurfPlayerService
 import dev.slne.surf.core.core.common.server.SurfServerService
 import dev.slne.surf.core.core.common.util.appendCorePrefix
 import dev.slne.surf.core.core.common.util.niceRed
-import dev.slne.surf.core.velocity.plugin
+import dev.slne.surf.core.velocity.core.plugin
 import it.unimi.dsi.fastutil.objects.ObjectSet
+import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.atomic.AtomicInteger
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.supervisorScope
 import net.kyori.adventure.text.format.TextDecoration
-import java.util.concurrent.ConcurrentHashMap
-import java.util.concurrent.atomic.AtomicInteger
 
 @Suppress("UnstableApiUsage")
 object VelocityServerListener {

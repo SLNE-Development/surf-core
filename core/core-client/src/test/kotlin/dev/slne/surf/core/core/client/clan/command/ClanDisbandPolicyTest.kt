@@ -1,14 +1,14 @@
-package dev.slne.surf.player.core.client.clan.command
+package dev.slne.surf.core.core.client.clan.command
 
-import dev.slne.surf.player.api.clan.clan.Clan
-import dev.slne.surf.player.api.clan.member.ClanMember
-import dev.slne.surf.player.api.clan.permission.ClanPermission
+import dev.slne.surf.core.api.clan.clan.Clan
+import dev.slne.surf.core.api.clan.member.ClanMember
+import dev.slne.surf.core.api.clan.permission.ClanPermission
 import io.mockk.every
 import io.mockk.mockk
+import java.util.*
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Test
-import java.util.*
 
 class ClanDisbandPolicyTest {
     private val owner: UUID = UUID.randomUUID()

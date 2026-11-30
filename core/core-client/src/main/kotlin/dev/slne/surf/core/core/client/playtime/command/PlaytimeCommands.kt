@@ -1,16 +1,16 @@
-package dev.slne.surf.player.core.client.playtime.command
+package dev.slne.surf.core.core.client.playtime.command
 
-import dev.slne.surf.core.api.common.player.SurfPlayer
-import dev.slne.surf.player.core.client.command.CommandMessages
-import dev.slne.surf.player.core.client.command.CommandOutcome
-import dev.slne.surf.player.core.client.command.failure
-import dev.slne.surf.player.core.client.command.notice
-import dev.slne.surf.player.core.client.playtime.config.PlaytimeConfigManager
-import dev.slne.surf.player.core.client.playtime.service.PlaytimeService
-import dev.slne.surf.player.core.client.playtime.service.PlaytimeStreakService
-import net.kyori.adventure.audience.Audience
+import dev.slne.surf.core.api.player.SurfPlayer
+import dev.slne.surf.core.core.client.command.CommandMessages
+import dev.slne.surf.core.core.client.command.CommandOutcome
+import dev.slne.surf.core.core.client.command.failure
+import dev.slne.surf.core.core.client.command.notice
+import dev.slne.surf.core.core.client.playtime.config.PlaytimeConfigManager
+import dev.slne.surf.core.core.client.playtime.service.PlaytimeService
+import dev.slne.surf.core.core.client.playtime.service.PlaytimeStreakService
 import java.util.*
 import kotlin.system.measureTimeMillis
+import net.kyori.adventure.audience.Audience
 
 /**
  * The playtime commands every platform runs; the platforms only parse the arguments.

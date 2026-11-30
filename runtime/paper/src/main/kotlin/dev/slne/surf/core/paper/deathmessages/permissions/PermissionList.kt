@@ -1,4 +1,4 @@
-package dev.slne.surf.deathmessages.permissions
+package dev.slne.surf.core.paper.deathmessages.permissions
 
 import dev.slne.surf.api.paper.permission.PermissionRegistry
 

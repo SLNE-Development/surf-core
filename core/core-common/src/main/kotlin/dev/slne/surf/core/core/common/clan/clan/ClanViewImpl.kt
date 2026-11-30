@@ -1,10 +1,10 @@
-package dev.slne.surf.player.core.common.clan.clan
+package dev.slne.surf.core.core.common.clan.clan
 
-import dev.slne.surf.player.api.clan.clan.ClanTagColor
-import dev.slne.surf.player.api.clan.invite.ClanInviteView
-import dev.slne.surf.player.api.clan.member.ClanMemberView
-import dev.slne.surf.player.core.common.clan.CoreClanApi
 import dev.slne.surf.api.core.util.mutableObjectSetOf
+import dev.slne.surf.core.api.clan.clan.ClanTagColor
+import dev.slne.surf.core.api.clan.invite.ClanInviteView
+import dev.slne.surf.core.api.clan.member.ClanMemberView
+import dev.slne.surf.core.core.common.clan.CoreClanApi
 import java.time.OffsetDateTime
 import java.util.*
 

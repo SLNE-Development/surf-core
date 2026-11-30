@@ -1,14 +1,14 @@
-package dev.slne.surf.player.core.client.minimap.config
+package dev.slne.surf.core.core.client.minimap.config
 
-import dev.slne.surf.player.core.client.minimap.xaero.XaeroServerProfile
-import org.junit.jupiter.api.Test
-import org.spongepowered.configurate.BasicConfigurationNode
+import dev.slne.surf.core.core.client.minimap.xaero.XaeroServerProfile
 import java.io.IOException
 import java.io.UncheckedIOException
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
 import kotlin.test.assertSame
 import kotlin.test.assertTrue
+import org.junit.jupiter.api.Test
+import org.spongepowered.configurate.BasicConfigurationNode
 
 class CompanionConfigsTest {
 

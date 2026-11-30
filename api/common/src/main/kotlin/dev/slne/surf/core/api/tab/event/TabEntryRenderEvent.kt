@@ -1,9 +1,9 @@
-package dev.slne.surf.player.api.tab.event
+package dev.slne.surf.core.api.tab.event
 
 import dev.slne.surf.api.core.event.SurfAsyncEvent
 import dev.slne.surf.api.core.event.SurfCancellableEvent
-import net.kyori.adventure.text.Component
 import java.util.*
+import net.kyori.adventure.text.Component
 
 /**
  * Fired before the tab list entry for the player identified by [playerUuid] is shown.

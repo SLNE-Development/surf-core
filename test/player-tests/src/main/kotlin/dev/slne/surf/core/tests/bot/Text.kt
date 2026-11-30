@@ -1,4 +1,4 @@
-package dev.slne.surf.player.tests.bot
+package dev.slne.surf.core.tests.bot
 
 import net.kyori.adventure.text.Component
 import net.kyori.adventure.text.TextComponent

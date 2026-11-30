@@ -1,8 +1,8 @@
-package dev.slne.surf.player.core.client.minimap.command
+package dev.slne.surf.core.core.client.minimap.command
 
 import dev.slne.surf.api.core.messages.adventure.buildText
-import dev.slne.surf.player.core.client.command.CommandMessages
-import dev.slne.surf.player.core.client.minimap.config.ReloadResult
+import dev.slne.surf.core.core.client.command.CommandMessages
+import dev.slne.surf.core.core.client.minimap.config.ReloadResult
 import net.kyori.adventure.audience.Audience
 import net.kyori.adventure.text.Component
 

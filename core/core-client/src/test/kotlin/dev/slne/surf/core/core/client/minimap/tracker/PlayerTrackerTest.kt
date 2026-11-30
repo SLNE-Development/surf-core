@@ -1,14 +1,14 @@
-package dev.slne.surf.player.core.client.minimap.tracker
+package dev.slne.surf.core.core.client.minimap.tracker
 
-import dev.slne.surf.player.core.client.minimap.service.FakePlayer
-import dev.slne.surf.player.core.client.minimap.xaero.XaeroChannels
-import dev.slne.surf.player.core.client.minimap.xaero.XaeroPackets
-import org.junit.jupiter.api.Test
+import dev.slne.surf.core.core.client.minimap.service.FakePlayer
+import dev.slne.surf.core.core.client.minimap.xaero.XaeroChannels
+import dev.slne.surf.core.core.client.minimap.xaero.XaeroPackets
 import java.util.*
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertSame
 import kotlin.test.assertTrue
+import org.junit.jupiter.api.Test
 
 class PlayerTrackerTest {
     private val tracker = PlayerTracker()

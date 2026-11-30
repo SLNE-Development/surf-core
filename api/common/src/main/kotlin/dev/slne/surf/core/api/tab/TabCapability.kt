@@ -1,4 +1,4 @@
-package dev.slne.surf.player.api.tab
+package dev.slne.surf.core.api.tab
 
 import java.util.*
 

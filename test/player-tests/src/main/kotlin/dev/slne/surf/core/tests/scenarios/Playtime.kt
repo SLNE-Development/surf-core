@@ -1,10 +1,10 @@
-package dev.slne.surf.player.tests.scenarios
+package dev.slne.surf.core.tests.scenarios
 
-import dev.slne.surf.player.tests.bot.Bot
-import dev.slne.surf.player.tests.dsl.Ctx
-import dev.slne.surf.player.tests.dsl.notAutomatable
-import dev.slne.surf.player.tests.dsl.scenario
-import dev.slne.surf.player.tests.infra.Yaml
+import dev.slne.surf.core.tests.bot.Bot
+import dev.slne.surf.core.tests.dsl.Ctx
+import dev.slne.surf.core.tests.dsl.notAutomatable
+import dev.slne.surf.core.tests.dsl.scenario
+import dev.slne.surf.core.tests.infra.Yaml
 
 private fun Ctx.playtimeText(bot: Bot, command: String): String {
     val m = bot.run(command)
@@ -48,7 +48,7 @@ fun registerPlaytime() {
         val m = admin.run("playtime NichtExistent123")
         val r = admin.firstMessage(m) ?: bad("Keine Antwort")
         check(r.plain.contains("Der Spieler wurde nicht gefunden.")) { "„${r.plain.trim()}“" }
-        if (!hasPrefix(r, dev.slne.surf.player.tests.dsl.Prefix.Error)) odd("„${r.plain.trim()}“ ohne Fehler-Präfix")
+        if (!hasPrefix(r, dev.slne.surf.core.tests.dsl.Prefix.Error)) odd("„${r.plain.trim()}“ ohne Fehler-Präfix")
         note("„${r.plain.trim()}“")
     }
     scenario("playtime-36", "/surfplayer playtime Aktionsliste") { on(PAPER, admin); note(helpContains(admin, "surfplayer playtime", "reload", "recalculate", "pause")) }

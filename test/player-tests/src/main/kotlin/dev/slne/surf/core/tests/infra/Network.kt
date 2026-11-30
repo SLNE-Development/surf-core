@@ -1,4 +1,4 @@
-package dev.slne.surf.player.tests.infra
+package dev.slne.surf.core.tests.infra
 
 import java.io.File
 import java.net.URI

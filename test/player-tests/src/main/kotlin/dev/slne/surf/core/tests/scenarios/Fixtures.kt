@@ -1,8 +1,8 @@
-package dev.slne.surf.player.tests.scenarios
+package dev.slne.surf.core.tests.scenarios
 
-import dev.slne.surf.player.tests.bot.Bot
-import dev.slne.surf.player.tests.bot.Text
-import dev.slne.surf.player.tests.dsl.Ctx
+import dev.slne.surf.core.tests.bot.Bot
+import dev.slne.surf.core.tests.bot.Text
+import dev.slne.surf.core.tests.dsl.Ctx
 import java.nio.charset.StandardCharsets
 import java.util.*
 
@@ -195,7 +195,7 @@ fun Ctx.restartPaper() = restartServices("paper")
 fun Ctx.isVanished(bot: Bot): Boolean {
     val m = bot.mark()
     return bot.await(2500, m) {
-        it.kind == dev.slne.surf.player.tests.bot.Received.Kind.ACTIONBAR && it.plain.contains("unsichtbar")
+        it.kind == dev.slne.surf.core.tests.bot.Received.Kind.ACTIONBAR && it.plain.contains("unsichtbar")
     } != null
 }
 

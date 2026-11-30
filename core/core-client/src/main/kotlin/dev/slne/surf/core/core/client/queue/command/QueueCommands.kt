@@ -1,20 +1,20 @@
-package dev.slne.surf.player.core.client.queue.command
+package dev.slne.surf.core.core.client.queue.command
 
-import dev.slne.surf.player.core.client.command.CommandMessages
-import dev.slne.surf.player.core.client.command.CommandOutcome
-import dev.slne.surf.player.core.client.command.failure
-import dev.slne.surf.player.core.client.command.notice
-import dev.slne.surf.player.core.client.command.reply
-import dev.slne.surf.player.core.client.queue.config.SurfQueueConfig
-import dev.slne.surf.player.core.client.queue.metrics.QueueMetrics
-import dev.slne.surf.player.core.client.queue.metrics.QueueMetricsLogger
-import dev.slne.surf.player.core.client.queue.queue.ClientQueue
-import dev.slne.surf.player.core.client.util.usernameOrUuid
-import dev.slne.surf.player.core.common.queue.queue.RedisQueueService
 import dev.slne.surf.api.core.util.mapAsync
-import net.kyori.adventure.audience.Audience
+import dev.slne.surf.core.core.client.command.CommandMessages
+import dev.slne.surf.core.core.client.command.CommandOutcome
+import dev.slne.surf.core.core.client.command.failure
+import dev.slne.surf.core.core.client.command.notice
+import dev.slne.surf.core.core.client.command.reply
+import dev.slne.surf.core.core.client.queue.config.SurfQueueConfig
+import dev.slne.surf.core.core.client.queue.metrics.QueueMetrics
+import dev.slne.surf.core.core.client.queue.metrics.QueueMetricsLogger
+import dev.slne.surf.core.core.client.queue.queue.ClientQueue
+import dev.slne.surf.core.core.client.util.usernameOrUuid
+import dev.slne.surf.core.core.common.queue.queue.RedisQueueService
 import java.util.*
 import kotlin.system.measureTimeMillis
+import net.kyori.adventure.audience.Audience
 
 /**
  * The queue admin actions of Paper and Minestom (`/surfplayer queue ...`); the platforms only parse

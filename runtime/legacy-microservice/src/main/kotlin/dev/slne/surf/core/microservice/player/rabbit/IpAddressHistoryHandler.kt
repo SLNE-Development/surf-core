@@ -1,14 +1,14 @@
-package dev.slne.surf.core.microservice.rabbit
+package dev.slne.surf.core.microservice.player.rabbit
 
-import dev.slne.surf.core.api.common.player.history.ip.IpAddressHistoryEntry
-import dev.slne.surf.core.core.common.rabbit.packet.player.history.ip.IpAddressHistoryRequestPacket
-import dev.slne.surf.core.core.common.rabbit.packet.player.history.ip.IpAddressHistoryResponsePacket
-import dev.slne.surf.core.core.common.rabbit.packet.player.history.ip.SaveIpAddressHistoryRequestPacket
-import dev.slne.surf.core.core.common.rabbit.packet.player.history.ip.SaveIpAddressHistoryResponsePacket
-import dev.slne.surf.core.microservice.database.repository.SurfPlayerIpAddressHistoryRepository
+import dev.slne.surf.core.api.player.history.ip.IpAddressHistoryEntry
+import dev.slne.surf.core.core.common.player.rabbit.history.ip.IpAddressHistoryRequestPacket
+import dev.slne.surf.core.core.common.player.rabbit.history.ip.IpAddressHistoryResponsePacket
+import dev.slne.surf.core.core.common.player.rabbit.history.ip.SaveIpAddressHistoryRequestPacket
+import dev.slne.surf.core.core.common.player.rabbit.history.ip.SaveIpAddressHistoryResponsePacket
+import dev.slne.surf.core.microservice.player.database.repository.SurfPlayerIpAddressHistoryRepository
 import dev.slne.surf.rabbitmq.api.handler.RabbitHandler
-import kotlinx.coroutines.launch
 import java.time.OffsetDateTime
+import kotlinx.coroutines.launch
 
 object IpAddressHistoryHandler {
     @RabbitHandler

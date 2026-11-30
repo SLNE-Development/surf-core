@@ -1,18 +1,18 @@
-package dev.slne.surf.player.core.client.command
+package dev.slne.surf.core.core.client.command
 
 import dev.slne.surf.api.core.messages.adventure.buildText
 import dev.slne.surf.api.core.util.logger
-import net.kyori.adventure.audience.Audience
-import net.kyori.adventure.text.Component
 import dev.slne.surf.rabbitmq.api.exception.SurfRabbitConnectionException
 import dev.slne.surf.rabbitmq.api.exception.SurfRabbitRequestTimeoutException
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.TimeoutCancellationException
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.withTimeout
-import kotlin.time.Duration
-import kotlin.time.Duration.Companion.seconds
+import net.kyori.adventure.audience.Audience
+import net.kyori.adventure.text.Component
 
 /**
  * How long a command waits for the microservice before telling the sender that the service is not

@@ -1,4 +1,4 @@
-package dev.slne.surf.player.api.queue
+package dev.slne.surf.core.api.queue
 
 import java.util.*
 

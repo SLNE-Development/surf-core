@@ -1,12 +1,12 @@
-package dev.slne.surf.player.tests
+package dev.slne.surf.core.tests
 
-import dev.slne.surf.player.tests.bot.Received
-import dev.slne.surf.player.tests.bot.Text
-import dev.slne.surf.player.tests.dsl.Bots
-import dev.slne.surf.player.tests.dsl.Registry
-import dev.slne.surf.player.tests.dsl.Status
-import dev.slne.surf.player.tests.infra.Network
-import dev.slne.surf.player.tests.scenarios.registerAll
+import dev.slne.surf.core.tests.bot.Received
+import dev.slne.surf.core.tests.bot.Text
+import dev.slne.surf.core.tests.dsl.Bots
+import dev.slne.surf.core.tests.dsl.Registry
+import dev.slne.surf.core.tests.dsl.Status
+import dev.slne.surf.core.tests.infra.Network
+import dev.slne.surf.core.tests.scenarios.registerAll
 import java.io.File
 import kotlin.system.exitProcess
 
@@ -112,7 +112,7 @@ fun main(args: Array<String>) {
  */
 private fun provisionGroups(net: Network, parallel: Int) {
     for (i in 1..parallel) {
-        val g = dev.slne.surf.player.tests.dsl.BotGroup(i)
+        val g = dev.slne.surf.core.tests.dsl.BotGroup(i)
         val uuid = { n: String -> java.util.UUID.nameUUIDFromBytes("OfflinePlayer:$n".toByteArray()) }
         for (n in g.names) {
             net.velocity("lpv user ${uuid(n)} permission clear")

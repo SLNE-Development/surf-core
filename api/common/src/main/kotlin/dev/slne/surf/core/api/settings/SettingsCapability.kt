@@ -1,6 +1,6 @@
-package dev.slne.surf.player.api.settings
+package dev.slne.surf.core.api.settings
 
-import dev.slne.surf.player.api.settings.setting.SettingKey
+import dev.slne.surf.core.api.settings.setting.SettingKey
 import java.util.*
 
 /** The settings of a single player. See [SurfSettingsApi]. */

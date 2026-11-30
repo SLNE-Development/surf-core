@@ -1,10 +1,10 @@
-package dev.slne.surf.player.core.client.chat.platform
+package dev.slne.surf.core.core.client.chat.platform
 
 import dev.slne.surf.api.core.util.requiredService
+import java.util.UUID
 import kotlinx.coroutines.CoroutineScope
 import net.kyori.adventure.chat.SignedMessage
 import net.kyori.adventure.text.Component
-import java.util.UUID
 
 private val platform = requiredService<ChatPlatform>()
 

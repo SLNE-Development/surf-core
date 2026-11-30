@@ -1,13 +1,13 @@
-package dev.slne.surf.player.velocity.command
+package dev.slne.surf.core.velocity.command
 
 import com.velocitypowered.api.command.CommandSource
 import com.velocitypowered.api.proxy.Player
 import dev.jorel.commandapi.CommandAPICommand
 import dev.jorel.commandapi.arguments.ArgumentSuggestions
 import dev.slne.surf.core.api.velocity.command.argument.SurfOfflinePlayerArgument
-import dev.slne.surf.player.core.client.util.luckPermsGrantedPermissions
-import dev.slne.surf.player.core.client.vanish.CommandViewer
-import dev.slne.surf.player.core.client.vanish.PlayerVisibility
+import dev.slne.surf.core.core.client.util.luckPermsGrantedPermissions
+import dev.slne.surf.core.core.client.vanish.CommandViewer
+import dev.slne.surf.core.core.client.vanish.PlayerVisibility
 import java.util.concurrent.CompletableFuture
 
 /*

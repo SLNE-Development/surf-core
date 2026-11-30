@@ -1,9 +1,9 @@
-package dev.slne.surf.player.microservice.playtime.db.table
+package dev.slne.surf.core.microservice.playtime.db.table
 
+import dev.slne.surf.core.microservice.PlayerSchemas
 import dev.slne.surf.database.columns.nativeUuid
 import dev.slne.surf.database.libs.org.jetbrains.exposed.v1.core.dao.id.LongIdTable
 import dev.slne.surf.database.libs.org.jetbrains.exposed.v1.javatime.datetime
-import dev.slne.surf.player.microservice.PlayerSchemas
 
 object PlaytimeSessionsTable : LongIdTable("${PlayerSchemas.playtime}.playtime_sessions") {
     val sessionUuid = nativeUuid("session_uuid").uniqueIndex()

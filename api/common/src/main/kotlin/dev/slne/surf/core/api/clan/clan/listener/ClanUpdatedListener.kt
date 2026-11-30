@@ -1,6 +1,6 @@
-package dev.slne.surf.player.api.clan.clan.listener
+package dev.slne.surf.core.api.clan.clan.listener
 
-import dev.slne.surf.player.api.clan.clan.Clan
+import dev.slne.surf.core.api.clan.clan.Clan
 
 /**
  * Listener for clan update events.
@@ -22,7 +22,7 @@ import dev.slne.surf.player.api.clan.clan.Clan
  *
  * @see ClanListener
  * @see ClanUpdateMemberListener
- * @see dev.slne.surf.player.api.clan.SurfClanApi.registerListener
+ * @see dev.slne.surf.core.api.clan.SurfClanApi.registerListener
  */
 fun interface ClanUpdatedListener : ClanListener {
 

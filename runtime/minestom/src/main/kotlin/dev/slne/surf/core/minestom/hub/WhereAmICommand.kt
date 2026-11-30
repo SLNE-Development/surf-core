@@ -1,8 +1,8 @@
-package dev.slne.surf.core.minestom.command.impl
+package dev.slne.surf.core.minestom.hub
 
 import dev.slne.surf.api.minestom.command.dsl.commandTree
 import dev.slne.surf.api.minestom.command.dsl.playerExecutor
-import dev.slne.surf.core.core.common.command.WhereAmICommandHandler
+import dev.slne.surf.core.core.common.hub.WhereAmICommandHandler
 import dev.slne.surf.core.core.common.permission.CorePermissions
 
 fun whereAmICommand() = commandTree("whereami") {

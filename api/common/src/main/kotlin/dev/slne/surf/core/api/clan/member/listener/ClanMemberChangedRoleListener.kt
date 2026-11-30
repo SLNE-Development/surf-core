@@ -1,7 +1,7 @@
-package dev.slne.surf.player.api.clan.member.listener
+package dev.slne.surf.core.api.clan.member.listener
 
-import dev.slne.surf.player.api.clan.member.ClanMember
-import dev.slne.surf.player.api.clan.member.ClanMemberRole
+import dev.slne.surf.core.api.clan.member.ClanMember
+import dev.slne.surf.core.api.clan.member.ClanMemberRole
 
 /**
  * Listener for clan member role change events.
@@ -18,7 +18,7 @@ import dev.slne.surf.player.api.clan.member.ClanMemberRole
  * ```
  *
  * @see ClanMemberListener
- * @see dev.slne.surf.player.api.clan.SurfClanApi.registerListener
+ * @see dev.slne.surf.core.api.clan.SurfClanApi.registerListener
  */
 fun interface ClanMemberChangedRoleListener : ClanMemberListener {
 

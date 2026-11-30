@@ -1,10 +1,10 @@
-package dev.slne.surf.player.api.clan.member
+package dev.slne.surf.core.api.clan.member
 
-import dev.slne.surf.player.api.clan.clan.Clan
-import dev.slne.surf.player.api.clan.permission.ClanPermission
-import org.jetbrains.annotations.ApiStatus
+import dev.slne.surf.core.api.clan.clan.Clan
+import dev.slne.surf.core.api.clan.permission.ClanPermission
 import java.time.OffsetDateTime
 import java.util.*
+import org.jetbrains.annotations.ApiStatus
 
 /**
  * Read-only view of a clan member.

@@ -1,7 +1,7 @@
-package dev.slne.surf.player.paper.minimap.platform
+package dev.slne.surf.core.paper.minimap.platform
 
-import dev.slne.surf.player.core.client.minimap.platform.MinimapPlayer
-import dev.slne.surf.player.paper.plugin
+import dev.slne.surf.core.core.client.minimap.platform.MinimapPlayer
+import dev.slne.surf.core.paper.plugin
 import org.bukkit.World
 import org.bukkit.entity.Player
 

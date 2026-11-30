@@ -1,11 +1,11 @@
-package dev.slne.surf.player.tests
+package dev.slne.surf.core.tests
 
 import com.google.gson.GsonBuilder
 import com.google.gson.JsonArray
 import com.google.gson.JsonObject
 import com.google.gson.JsonParser
-import dev.slne.surf.player.tests.dsl.*
-import dev.slne.surf.player.tests.infra.Network
+import dev.slne.surf.core.tests.dsl.*
+import dev.slne.surf.core.tests.infra.Network
 import java.io.File
 
 data class Result(val id: String, val feature: String, val status: Status, val note: String, val durationMs: Long)

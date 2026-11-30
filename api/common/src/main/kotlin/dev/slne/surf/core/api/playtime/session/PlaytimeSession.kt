@@ -1,9 +1,9 @@
-package dev.slne.surf.player.api.playtime.session
+package dev.slne.surf.core.api.playtime.session
 
 import dev.slne.surf.api.core.serializer.java.datetime.datetime.ldt.SerializableLocalDateTime
 import dev.slne.surf.api.core.serializer.java.uuid.SerializableUUID
-import kotlinx.serialization.Serializable
 import java.time.Duration
+import kotlinx.serialization.Serializable
 
 @Serializable
 data class PlaytimeSession(

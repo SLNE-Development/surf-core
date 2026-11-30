@@ -1,8 +1,8 @@
-package dev.slne.surf.essentials.util.weather
+package dev.slne.surf.core.paper.essentials.util.weather
 
 import com.github.shynixn.mccoroutine.folia.globalRegionDispatcher
 import com.github.shynixn.mccoroutine.folia.launch
-import dev.slne.surf.essentials.plugin
+import dev.slne.surf.core.paper.essentials.plugin
 import org.bukkit.World
 
 enum class WeatherType(

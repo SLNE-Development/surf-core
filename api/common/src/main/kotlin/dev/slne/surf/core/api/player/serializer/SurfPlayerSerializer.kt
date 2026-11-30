@@ -1,7 +1,10 @@
-package dev.slne.surf.core.api.common.player.serializer
+package dev.slne.surf.core.api.player.serializer
 
 import dev.slne.surf.api.core.serializer.java.datetime.datetime.offset.OffsetDateTimeSerializer
-import dev.slne.surf.core.api.common.player.SurfPlayer
+import dev.slne.surf.core.api.player.SurfPlayer
+import java.net.InetAddress
+import java.time.OffsetDateTime
+import java.util.*
 import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.KSerializer
 import kotlinx.serialization.builtins.serializer
@@ -10,9 +13,6 @@ import kotlinx.serialization.descriptors.element
 import kotlinx.serialization.encoding.CompositeDecoder
 import kotlinx.serialization.encoding.Decoder
 import kotlinx.serialization.encoding.Encoder
-import java.net.InetAddress
-import java.time.OffsetDateTime
-import java.util.*
 
 @OptIn(ExperimentalSerializationApi::class)
 object SurfPlayerSerializer : KSerializer<SurfPlayer> {

@@ -1,7 +1,7 @@
-package dev.slne.surf.player.tests.scenarios
+package dev.slne.surf.core.tests.scenarios
 
-import dev.slne.surf.player.tests.dsl.Ctx
-import dev.slne.surf.player.tests.dsl.scenario
+import dev.slne.surf.core.tests.dsl.Ctx
+import dev.slne.surf.core.tests.dsl.scenario
 
 private fun Ctx.errorLines(service: String, filter: (String) -> Boolean = { true }): List<String> =
     net.logsOfCurrentRun(service).lines().filter { l ->
@@ -221,7 +221,7 @@ fun registerInfra() {
             // Paper's tab shows the display name without the LuckPerms prefix, as surf-tab did
             // (product decision); the nametag and the Minestom tab carry the prefix.
             val tab = tabDisplay(admin, p1)
-            val tag =eventually(8000, "Nametag-Prefix") { admin.teamOf("${P1}")?.prefix?.let { dev.slne.surf.player.tests.bot.Text.plain(it) }?.takeIf { it.contains("[Test]") } }
+            val tag =eventually(8000, "Nametag-Prefix") { admin.teamOf("${P1}")?.prefix?.let { dev.slne.surf.core.tests.bot.Text.plain(it) }?.takeIf { it.contains("[Test]") } }
             on(LOBBY, admin, p1); sleep(1500)
             val lobby = tabDisplay(admin, p1)
             note("Paper Tab „$tab“, Nametag „$tag“; Lobby Tab „$lobby“")
@@ -318,7 +318,7 @@ fun registerInfra() {
             val r = p1.expect("hat den Wert", since = m)
             check(r.plain.contains("false")) { "Lobby: „${r.plain.trim()}“" }
             val m2 = p1.mark(); admin.chat("${P1} ${uniq()}"); sleep(1500)
-            val ping = p1.since(m2).any { it.kind == dev.slne.surf.player.tests.bot.Received.Kind.SOUND && it.extra.contains("chicken") }
+            val ping = p1.since(m2).any { it.kind == dev.slne.surf.core.tests.bot.Received.Kind.SOUND && it.extra.contains("chicken") }
             check(!ping) { "Ping-Sound trotz chat:pings aus in der Lobby" }
             note("Lobby sofort: „${r.plain.trim()}“, kein Ping")
         } finally { setSetting(p1, "chat:pings", true) }

@@ -1,16 +1,14 @@
-package dev.slne.surf.core.velocity.api
+package dev.slne.surf.core.velocity.core
 
 import com.google.auto.service.AutoService
-import dev.slne.surf.core.api.common.SurfCoreApi
-import dev.slne.surf.core.api.common.player.SurfPlayer
-import dev.slne.surf.core.api.common.server.SurfServer
-import dev.slne.surf.core.api.common.server.connection.SurfServerConnectResult
-import dev.slne.surf.core.client.SurfCoreApiClientImpl
-import dev.slne.surf.core.velocity.plugin
-import dev.slne.surf.core.velocity.redis.handler.connectAwaiting
-import dev.slne.surf.core.velocity.surfServerConfig
-import net.kyori.adventure.util.Services
+import dev.slne.surf.core.api.SurfCoreApi
+import dev.slne.surf.core.api.player.SurfPlayer
+import dev.slne.surf.core.api.server.SurfServer
+import dev.slne.surf.core.api.server.connection.SurfServerConnectResult
+import dev.slne.surf.core.core.client.SurfCoreApiClientImpl
+import dev.slne.surf.core.velocity.transfer.connectAwaiting
 import kotlin.jvm.optionals.getOrNull
+import net.kyori.adventure.util.Services
 
 @AutoService(SurfCoreApi::class)
 class SurfCoreApiVelocityImpl : SurfCoreApiClientImpl(), Services.Fallback {

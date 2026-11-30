@@ -1,4 +1,4 @@
-package dev.slne.surf.player.tests.infra
+package dev.slne.surf.core.tests.infra
 
 /** Minimal line-based YAML editing for plugin configs (keeps comments and formatting). */
 object Yaml {

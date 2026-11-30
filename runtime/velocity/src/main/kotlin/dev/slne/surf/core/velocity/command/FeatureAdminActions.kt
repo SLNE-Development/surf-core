@@ -1,22 +1,22 @@
-package dev.slne.surf.player.velocity.command
+package dev.slne.surf.core.velocity.command
 
 import dev.jorel.commandapi.CommandAPICommand
 import dev.jorel.commandapi.kotlindsl.anyExecutor
 import dev.jorel.commandapi.kotlindsl.getValue
-import dev.slne.surf.core.api.common.server.SurfServer
+import dev.slne.surf.core.api.queue.SurfQueueApi
+import dev.slne.surf.core.api.server.SurfServer
 import dev.slne.surf.core.api.velocity.command.argument.surfBackendServerArgument
-import dev.slne.surf.player.api.queue.SurfQueueApi
-import dev.slne.surf.player.core.client.clan.command.ClanCommands
-import dev.slne.surf.player.core.client.clan.permission.ClanPermissions
-import dev.slne.surf.player.core.client.command.CommandMessages
-import dev.slne.surf.player.core.client.queue.command.QueueMessages
-import dev.slne.surf.player.core.client.queue.permission.QueuePermissions
-import dev.slne.surf.player.core.client.settings.command.SettingsCommandMessages
-import dev.slne.surf.player.core.client.settings.permission.SettingsPermissions
-import dev.slne.surf.player.core.client.settings.service.SettingsService
-import dev.slne.surf.player.velocity.queue.config.VelocityQueueConfig
-import net.kyori.adventure.text.Component
+import dev.slne.surf.core.core.client.clan.command.ClanCommands
+import dev.slne.surf.core.core.client.clan.permission.ClanPermissions
+import dev.slne.surf.core.core.client.command.CommandMessages
+import dev.slne.surf.core.core.client.queue.command.QueueMessages
+import dev.slne.surf.core.core.client.queue.permission.QueuePermissions
+import dev.slne.surf.core.core.client.settings.command.SettingsCommandMessages
+import dev.slne.surf.core.core.client.settings.permission.SettingsPermissions
+import dev.slne.surf.core.core.client.settings.service.SettingsService
+import dev.slne.surf.core.velocity.queue.config.VelocityQueueConfig
 import kotlin.system.measureTimeMillis
+import net.kyori.adventure.text.Component
 
 /** The actions of `/surfplayervelocity clan`. */
 fun clanAdminActions() = listOf(

@@ -1,9 +1,9 @@
-package dev.slne.surf.player.api.contentcreator
+package dev.slne.surf.core.api.contentcreator
 
 import dev.slne.surf.api.core.util.requiredService
-import dev.slne.surf.player.api.contentcreator.listener.StateChangeListener
-import net.kyori.adventure.text.Component
+import dev.slne.surf.core.api.contentcreator.listener.StateChangeListener
 import java.util.*
+import net.kyori.adventure.text.Component
 
 private val instance = requiredService<SurfContentCreatorApi>()
 

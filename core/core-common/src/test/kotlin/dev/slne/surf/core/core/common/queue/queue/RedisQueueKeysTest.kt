@@ -1,4 +1,4 @@
-package dev.slne.surf.player.core.common.queue.queue
+package dev.slne.surf.core.core.common.queue.queue
 
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse

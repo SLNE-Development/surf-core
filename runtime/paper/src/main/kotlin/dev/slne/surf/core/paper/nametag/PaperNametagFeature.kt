@@ -1,17 +1,17 @@
-package dev.slne.surf.player.paper.nametag
+package dev.slne.surf.core.paper.nametag
 
 import dev.jorel.commandapi.kotlindsl.anyExecutor
 import dev.slne.surf.api.paper.event.register
-import dev.slne.surf.player.core.client.nametag.command.NametagCommands
-import dev.slne.surf.player.core.client.nametag.permission.NametagPermissions
-import dev.slne.surf.player.paper.command.PaperAdminAction
-import dev.slne.surf.player.core.client.nametag.config.NametagConfig
-import dev.slne.surf.player.core.client.nametag.hook.ClanHook
-import dev.slne.surf.player.core.client.nametag.hook.ContentCreatorHook
-import dev.slne.surf.player.core.client.nametag.hook.LuckPermsHook
-import dev.slne.surf.player.paper.PaperPlayerFeature
-import dev.slne.surf.player.paper.hook.subscribeToLuckPermsUserChanges
-import dev.slne.surf.player.paper.nametag.listener.NametagListener
+import dev.slne.surf.core.core.client.nametag.command.NametagCommands
+import dev.slne.surf.core.core.client.nametag.config.NametagConfig
+import dev.slne.surf.core.core.client.nametag.hook.ClanHook
+import dev.slne.surf.core.core.client.nametag.hook.ContentCreatorHook
+import dev.slne.surf.core.core.client.nametag.hook.LuckPermsHook
+import dev.slne.surf.core.core.client.nametag.permission.NametagPermissions
+import dev.slne.surf.core.paper.PaperPlayerFeature
+import dev.slne.surf.core.paper.command.PaperAdminAction
+import dev.slne.surf.core.paper.hook.subscribeToLuckPermsUserChanges
+import dev.slne.surf.core.paper.nametag.listener.NametagListener
 
 /**
  * The former surf-nametag Paper plugin.

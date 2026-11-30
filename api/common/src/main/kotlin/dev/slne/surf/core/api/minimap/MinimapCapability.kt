@@ -1,4 +1,4 @@
-package dev.slne.surf.player.api.minimap
+package dev.slne.surf.core.api.minimap
 
 import java.util.*
 

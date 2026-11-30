@@ -1,15 +1,15 @@
-package dev.slne.surf.player.core.common.queue.queue
+package dev.slne.surf.core.core.common.queue.queue
 
 import dev.slne.surf.api.core.util.logger
-import dev.slne.surf.player.core.common.queue.redis.redisApi
+import dev.slne.surf.core.core.common.queue.redis.redisApi
 import dev.slne.surf.redis.libs.redisson.api.RPermitExpirableSemaphoreAsync
+import java.util.concurrent.TimeUnit
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.*
 import kotlinx.coroutines.future.await
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
-import java.util.concurrent.TimeUnit
-import kotlin.time.Duration
-import kotlin.time.Duration.Companion.seconds
 
 class RedisQueueLockManager(private val keys: RedisQueueKeys) {
     private val transferSemaphore = redisApi.redisson.getPermitExpirableSemaphore(keys.transferSemaphoreKey)

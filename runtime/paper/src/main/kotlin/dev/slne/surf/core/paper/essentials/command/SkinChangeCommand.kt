@@ -1,14 +1,14 @@
-package dev.slne.surf.essentials.command
+package dev.slne.surf.core.paper.essentials.command
 
 import com.destroystokyo.paper.profile.ProfileProperty
 import com.github.shynixn.mccoroutine.folia.entityDispatcher
 import com.github.shynixn.mccoroutine.folia.launch
 import dev.jorel.commandapi.kotlindsl.*
 import dev.slne.surf.api.core.messages.adventure.sendText
-import dev.slne.surf.essentials.plugin
-import dev.slne.surf.essentials.util.permission.EssentialsPermissionRegistry
-import dev.slne.surf.essentials.util.skin.SkinData
-import dev.slne.surf.essentials.util.skin.retrieveSkin
+import dev.slne.surf.core.paper.essentials.plugin
+import dev.slne.surf.core.paper.essentials.util.permission.EssentialsPermissionRegistry
+import dev.slne.surf.core.paper.essentials.util.skin.SkinData
+import dev.slne.surf.core.paper.essentials.util.skin.retrieveSkin
 import kotlinx.coroutines.withContext
 import org.bukkit.entity.Player
 

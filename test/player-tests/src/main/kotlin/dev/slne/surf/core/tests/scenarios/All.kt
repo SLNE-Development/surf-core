@@ -1,4 +1,4 @@
-package dev.slne.surf.player.tests.scenarios
+package dev.slne.surf.core.tests.scenarios
 
 /** Registers every scenario, feature by feature, in test-plan order. */
 fun registerAll() {

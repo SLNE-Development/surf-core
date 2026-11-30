@@ -1,16 +1,16 @@
-package dev.slne.surf.player.core.common.queue.queue
+package dev.slne.surf.core.core.common.queue.queue
 
 import dev.slne.surf.api.core.util.logger
-import dev.slne.surf.player.api.queue.SurfQueue
-import dev.slne.surf.player.core.common.queue.priority.LuckpermsPriorityResolver
-import dev.slne.surf.player.core.common.queue.queue.entry.QueueEntry
+import dev.slne.surf.core.api.queue.SurfQueue
+import dev.slne.surf.core.core.common.queue.priority.LuckpermsPriorityResolver
+import dev.slne.surf.core.core.common.queue.queue.entry.QueueEntry
 import it.unimi.dsi.fastutil.objects.Object2IntMap
 import it.unimi.dsi.fastutil.objects.ObjectArrayList
 import it.unimi.dsi.fastutil.objects.ObjectList
-import kotlinx.coroutines.sync.Mutex
-import kotlinx.coroutines.sync.withLock
 import java.util.*
 import java.util.concurrent.atomic.AtomicInteger
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 
 /**
  * Base implementation of [SurfQueue] backed by Redis.

@@ -1,17 +1,17 @@
-package dev.slne.surf.bitmap.common.provider
+package dev.slne.surf.core.api.bitmap.provider
 
 import dev.slne.surf.api.core.messages.adventure.buildText
-import dev.slne.surf.bitmap.common.provider.providers.AlphabetProvider
-import dev.slne.surf.bitmap.common.provider.providers.NumberProvider
-import dev.slne.surf.bitmap.common.provider.providers.UnknownProvider
-import dev.slne.surf.bitmap.common.provider.providers.UtilityProvider
-import dev.slne.surf.bitmap.common.utils.BITMAP_BACKGROUND
-import dev.slne.surf.bitmap.common.utils.Spacing
-import dev.slne.surf.bitmap.common.utils.calculateGlyphSpacing
+import dev.slne.surf.core.api.bitmap.provider.providers.AlphabetProvider
+import dev.slne.surf.core.api.bitmap.provider.providers.NumberProvider
+import dev.slne.surf.core.api.bitmap.provider.providers.UnknownProvider
+import dev.slne.surf.core.api.bitmap.provider.providers.UtilityProvider
+import dev.slne.surf.core.api.bitmap.utils.BITMAP_BACKGROUND
+import dev.slne.surf.core.api.bitmap.utils.Spacing
+import dev.slne.surf.core.api.bitmap.utils.calculateGlyphSpacing
+import java.util.*
 import net.kyori.adventure.text.Component
 import net.kyori.adventure.text.format.ShadowColor
 import net.kyori.adventure.text.format.TextColor
-import java.util.*
 
 /**
  * Provides functionalities for mapping input strings into visual representations of characters using character

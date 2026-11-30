@@ -1,4 +1,4 @@
-package dev.slne.surf.deathmessages.command.subcommand
+package dev.slne.surf.core.paper.deathmessages.command.subcommand
 
 import dev.jorel.commandapi.arguments.MapArgumentBuilder
 import dev.jorel.commandapi.kotlindsl.getValue
@@ -13,21 +13,21 @@ import dev.slne.surf.api.core.service.PlayerLookupService
 import dev.slne.surf.api.core.util.dateTimeFormatter
 import dev.slne.surf.api.paper.command.executors.playerExecutorSuspend
 import dev.slne.surf.api.paper.extensions.server
-import dev.slne.surf.deathmessages.command.sendDeathInfoMessage
-import dev.slne.surf.deathmessages.database.Death
-import dev.slne.surf.deathmessages.database.service.DeathLookupService
-import dev.slne.surf.deathmessages.permissions.PermissionList
+import dev.slne.surf.core.paper.deathmessages.command.sendDeathInfoMessage
+import dev.slne.surf.core.paper.deathmessages.database.Death
+import dev.slne.surf.core.paper.deathmessages.database.service.DeathLookupService
+import dev.slne.surf.core.paper.deathmessages.permissions.PermissionList
+import java.time.Instant
+import java.time.OffsetDateTime
+import java.time.temporal.ChronoUnit
+import java.util.*
+import java.util.concurrent.ConcurrentHashMap
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
 import net.kyori.adventure.text.event.ClickEvent
 import net.kyori.adventure.text.format.TextDecoration
 import org.bukkit.World
 import org.bukkit.entity.Player
-import java.time.Instant
-import java.time.OffsetDateTime
-import java.time.temporal.ChronoUnit
-import java.util.*
-import java.util.concurrent.ConcurrentHashMap
 
 private data class DeathRenderData(
     val names: Map<UUID, String>,

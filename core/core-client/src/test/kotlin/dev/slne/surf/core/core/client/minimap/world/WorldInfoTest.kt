@@ -1,9 +1,9 @@
-package dev.slne.surf.player.core.client.minimap.world
+package dev.slne.surf.core.core.client.minimap.world
 
-import net.kyori.adventure.key.Key
-import org.junit.jupiter.api.Test
 import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
+import net.kyori.adventure.key.Key
+import org.junit.jupiter.api.Test
 
 class WorldInfoTest {
     private fun bytes(vararg values: Int) = ByteArray(values.size) { values[it].toByte() }

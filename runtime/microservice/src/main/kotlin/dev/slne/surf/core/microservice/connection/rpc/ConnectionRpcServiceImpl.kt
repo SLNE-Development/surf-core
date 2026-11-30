@@ -1,10 +1,10 @@
-package dev.slne.surf.player.microservice.connection.rpc
+package dev.slne.surf.core.microservice.connection.rpc
 
-import dev.slne.surf.player.api.connection.impl.DiscordConnection
-import dev.slne.surf.player.api.connection.impl.TwitchConnection
-import dev.slne.surf.player.core.common.connection.rpc.ConnectionRpcService
-import dev.slne.surf.player.core.common.connection.rpc.UnlinkResult
-import dev.slne.surf.player.microservice.connection.repository.AccountsRepository
+import dev.slne.surf.core.api.connection.impl.DiscordConnection
+import dev.slne.surf.core.api.connection.impl.TwitchConnection
+import dev.slne.surf.core.core.common.connection.rpc.ConnectionRpcService
+import dev.slne.surf.core.core.common.connection.rpc.UnlinkResult
+import dev.slne.surf.core.microservice.connection.repository.AccountsRepository
 import java.util.*
 
 object ConnectionRpcServiceImpl : ConnectionRpcService {

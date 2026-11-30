@@ -1,4 +1,4 @@
-package dev.slne.surf.essentials.listener
+package dev.slne.surf.core.paper.essentials.listener
 
 import org.bukkit.entity.Player
 import org.bukkit.event.EventHandler

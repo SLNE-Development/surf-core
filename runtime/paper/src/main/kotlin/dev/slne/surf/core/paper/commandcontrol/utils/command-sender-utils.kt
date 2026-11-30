@@ -1,7 +1,7 @@
-package dev.slne.surf.commandcontrol.paper.utils
+package dev.slne.surf.core.paper.commandcontrol.utils
 
 import dev.slne.surf.api.core.util.mutableObjectListOf
-import dev.slne.surf.commandcontrol.core.config.CommandControlConfig
+import dev.slne.surf.core.core.common.commandcontrol.config.CommandControlConfig
 import it.unimi.dsi.fastutil.objects.ObjectList
 import org.bukkit.Bukkit
 import org.bukkit.command.CommandSender

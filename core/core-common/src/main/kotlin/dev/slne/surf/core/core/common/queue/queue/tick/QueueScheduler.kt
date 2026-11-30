@@ -1,9 +1,9 @@
-package dev.slne.surf.player.core.common.queue.queue.tick
+package dev.slne.surf.core.core.common.queue.queue.tick
 
-import kotlinx.coroutines.*
-import net.kyori.adventure.text.logger.slf4j.ComponentLogger
 import java.lang.AutoCloseable
 import java.util.concurrent.Executors
+import kotlinx.coroutines.*
+import net.kyori.adventure.text.logger.slf4j.ComponentLogger
 
 class QueueScheduler(workerCount: Int) : AutoCloseable {
     init {

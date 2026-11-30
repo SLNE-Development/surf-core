@@ -1,12 +1,12 @@
-package dev.slne.surf.player.microservice.playtime.db.repository
+package dev.slne.surf.core.microservice.playtime.db.repository
 
-import dev.slne.surf.player.api.playtime.session.PlaytimeFilter
+import dev.slne.surf.core.api.playtime.session.PlaytimeFilter
+import java.time.LocalDateTime
+import java.util.*
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertThrows
-import java.time.LocalDateTime
-import java.util.*
 
 class PlaytimeFilterTest {
     private val from = LocalDateTime.parse("2026-11-02T00:00:00")

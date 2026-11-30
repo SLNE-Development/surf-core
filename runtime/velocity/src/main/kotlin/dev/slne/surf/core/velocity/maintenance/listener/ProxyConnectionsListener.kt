@@ -1,12 +1,12 @@
-package dev.slne.surf.maintenance.velocity.listener
+package dev.slne.surf.core.velocity.maintenance.listener
 
 import com.velocitypowered.api.event.ResultedEvent
 import com.velocitypowered.api.event.Subscribe
 import com.velocitypowered.api.event.connection.LoginEvent
 import dev.slne.surf.api.core.messages.CommonComponents
 import dev.slne.surf.api.core.messages.adventure.buildText
-import dev.slne.surf.maintenance.velocity.MaintenanceService
-import dev.slne.surf.maintenance.velocity.util.MaintenancePermissions
+import dev.slne.surf.core.velocity.maintenance.MaintenanceService
+import dev.slne.surf.core.velocity.maintenance.util.MaintenancePermissions
 
 object ProxyConnectionsListener {
     @Subscribe

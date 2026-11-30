@@ -1,17 +1,17 @@
-package dev.slne.surf.player.velocity.queue.listener
+package dev.slne.surf.core.velocity.queue.listener
 
 import dev.slne.surf.api.core.luckperms.LuckPermsAccess
 import dev.slne.surf.api.core.util.logger
-import dev.slne.surf.player.core.common.queue.QueueSystem
-import dev.slne.surf.player.core.common.queue.priority.LuckpermsPriorityResolver
-import dev.slne.surf.player.core.common.queue.queue.RedisQueueService
-import dev.slne.surf.player.velocity.plugin
+import dev.slne.surf.core.core.common.queue.QueueSystem
+import dev.slne.surf.core.core.common.queue.priority.LuckpermsPriorityResolver
+import dev.slne.surf.core.core.common.queue.queue.RedisQueueService
+import dev.slne.surf.core.velocity.plugin
+import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
 import net.luckperms.api.event.EventSubscription
 import net.luckperms.api.event.user.UserDataRecalculateEvent
-import kotlin.coroutines.cancellation.CancellationException
 
 /**
  * Moves queued players forward when their LuckPerms queue priority increases.

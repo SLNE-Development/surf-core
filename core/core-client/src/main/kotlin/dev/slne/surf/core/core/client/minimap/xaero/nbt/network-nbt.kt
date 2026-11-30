@@ -1,10 +1,10 @@
-package dev.slne.surf.player.core.client.minimap.xaero.nbt
+package dev.slne.surf.core.core.client.minimap.xaero.nbt
 
+import java.io.ByteArrayOutputStream
+import java.util.*
 import net.kyori.adventure.nbt.BinaryTagIO
 import net.kyori.adventure.nbt.CompoundBinaryTag
 import net.kyori.adventure.nbt.IntArrayBinaryTag
-import java.io.ByteArrayOutputStream
-import java.util.*
 
 /**
  * Writes this compound the way Minecraft sends NBT over the network: its type, then its payload, without a root name.

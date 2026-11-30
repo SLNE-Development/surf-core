@@ -1,11 +1,11 @@
-package dev.slne.surf.player.core.client.chat.processor.pre.validate
+package dev.slne.surf.core.core.client.chat.processor.pre.validate
 
+import java.util.*
+import kotlin.time.Duration.Companion.minutes
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
-import java.util.*
-import kotlin.time.Duration.Companion.minutes
 
 class SpamPreChatProcessorTest {
 

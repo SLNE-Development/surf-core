@@ -1,11 +1,11 @@
-package dev.slne.surf.player.paper.vanish.api
+package dev.slne.surf.core.paper.vanish.api
 
 import com.google.auto.service.AutoService
 import dev.slne.surf.api.core.util.toObjectSet
-import dev.slne.surf.player.api.vanish.SurfVanishApi
-import dev.slne.surf.player.paper.vanish.service.VanishService
-import net.kyori.adventure.util.Services
+import dev.slne.surf.core.api.vanish.SurfVanishApi
+import dev.slne.surf.core.paper.vanish.service.VanishService
 import java.util.*
+import net.kyori.adventure.util.Services
 
 @AutoService(SurfVanishApi::class)
 class SurfVanishApiImpl : SurfVanishApi, Services.Fallback {

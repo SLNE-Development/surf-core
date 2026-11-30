@@ -1,8 +1,8 @@
-package dev.slne.surf.player.core.client.chat.command
+package dev.slne.surf.core.core.client.chat.command
 
-import dev.slne.surf.player.core.client.chat.permission.ChatPermissions
-import dev.slne.surf.player.core.client.command.CommandHelp
-import dev.slne.surf.player.core.client.command.HelpEntry
+import dev.slne.surf.core.core.client.chat.permission.ChatPermissions
+import dev.slne.surf.core.core.client.command.CommandHelp
+import dev.slne.surf.core.core.client.command.HelpEntry
 
 /**
  * The help `/ignore` shows, the same on every platform.

@@ -1,30 +1,29 @@
 package dev.slne.surf.core.core.common
 
 import dev.slne.surf.api.core.util.mutableObjectSetOf
-import dev.slne.surf.core.api.common.SurfCoreApi
-import dev.slne.surf.core.api.common.event.SurfEvent
-import dev.slne.surf.core.api.common.player.SurfPlayer
-import dev.slne.surf.core.api.common.server.CommonSurfServer
-import dev.slne.surf.core.api.common.server.SurfProxyServer
-import dev.slne.surf.core.api.common.server.SurfServer
-import dev.slne.surf.core.api.common.server.connection.SurfProxyServerConnectionResult
-import dev.slne.surf.core.api.common.server.connection.SurfServerConnectResult
-import dev.slne.surf.core.core.CoreInstance
+import dev.slne.surf.core.api.SurfCoreApi
+import dev.slne.surf.core.api.event.SurfEvent
+import dev.slne.surf.core.api.player.SurfPlayer
+import dev.slne.surf.core.api.server.CommonSurfServer
+import dev.slne.surf.core.api.server.SurfProxyServer
+import dev.slne.surf.core.api.server.SurfServer
+import dev.slne.surf.core.api.server.connection.SurfProxyServerConnectionResult
+import dev.slne.surf.core.api.server.connection.SurfServerConnectResult
 import dev.slne.surf.core.core.common.event.SurfEventBus
 import dev.slne.surf.core.core.common.player.SurfPlayerService
-import dev.slne.surf.core.core.common.redis.event.SurfPlayerMessageRedisEvent
-import dev.slne.surf.core.core.common.redis.request.SendPlayerToProxyRequest
-import dev.slne.surf.core.core.common.redis.request.SendPlayerToServerRequest
-import dev.slne.surf.core.core.common.redis.watcher.PlayerProxyConnectionResultWatcher
-import dev.slne.surf.core.core.common.redis.watcher.PlayerServerConnectionResultWatcher
+import dev.slne.surf.core.core.common.player.redis.SurfPlayerMessageRedisEvent
 import dev.slne.surf.core.core.common.server.SurfServerService
+import dev.slne.surf.core.core.common.transfer.PlayerProxyConnectionResultWatcher
+import dev.slne.surf.core.core.common.transfer.PlayerServerConnectionResultWatcher
+import dev.slne.surf.core.core.common.transfer.SendPlayerToProxyRequest
+import dev.slne.surf.core.core.common.transfer.SendPlayerToServerRequest
 import dev.slne.surf.redis.request.RequestTimeoutException
 import it.unimi.dsi.fastutil.objects.ObjectSet
-import kotlinx.coroutines.withTimeoutOrNull
-import net.kyori.adventure.text.Component
 import java.util.*
 import kotlin.reflect.KClass
 import kotlin.time.Duration.Companion.seconds
+import kotlinx.coroutines.withTimeoutOrNull
+import net.kyori.adventure.text.Component
 
 private val SERVER_CONNECT_RESULT_TIMEOUT = 45.seconds
 

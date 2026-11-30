@@ -1,4 +1,4 @@
-package dev.slne.surf.essentials.command.minecraft
+package dev.slne.surf.core.paper.essentials.command.minecraft
 
 import dev.jorel.commandapi.kotlindsl.*
 import dev.slne.surf.api.core.messages.Colors
@@ -6,7 +6,7 @@ import dev.slne.surf.api.core.messages.adventure.sendText
 import dev.slne.surf.api.paper.command.args.adventureCompoundBinaryTagArgument
 import dev.slne.surf.api.paper.nms.NmsUseWithCaution
 import dev.slne.surf.api.paper.nms.bridges.SurfPaperNmsEntityBridge
-import dev.slne.surf.essentials.util.permission.EssentialsPermissionRegistry
+import dev.slne.surf.core.paper.essentials.util.permission.EssentialsPermissionRegistry
 import net.kyori.adventure.nbt.CompoundBinaryTag
 import org.bukkit.Location
 import org.bukkit.entity.EntityType

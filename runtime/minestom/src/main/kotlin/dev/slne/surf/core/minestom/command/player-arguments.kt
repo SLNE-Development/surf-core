@@ -1,16 +1,16 @@
-package dev.slne.surf.player.minestom.command
+package dev.slne.surf.core.minestom.command
 
 import dev.slne.surf.api.minestom.command.CommandAPICommand
 import dev.slne.surf.api.minestom.command.argument.CustomArgument
 import dev.slne.surf.api.minestom.command.argument.StringArgument
 import dev.slne.surf.api.minestom.command.suggestion.ArgumentSuggestions
 import dev.slne.surf.api.minestom.permission.hasPermission
-import dev.slne.surf.core.api.common.SurfCoreApi
-import dev.slne.surf.core.api.common.player.SurfPlayer
-import dev.slne.surf.player.core.client.command.CommandMessages
-import dev.slne.surf.player.core.client.util.luckPermsGrantedPermissions
-import dev.slne.surf.player.core.client.vanish.CommandViewer
-import dev.slne.surf.player.core.client.vanish.PlayerVisibility
+import dev.slne.surf.core.api.SurfCoreApi
+import dev.slne.surf.core.api.player.SurfPlayer
+import dev.slne.surf.core.core.client.command.CommandMessages
+import dev.slne.surf.core.core.client.util.luckPermsGrantedPermissions
+import dev.slne.surf.core.core.client.vanish.CommandViewer
+import dev.slne.surf.core.core.client.vanish.PlayerVisibility
 import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.async
 import net.minestom.server.MinecraftServer

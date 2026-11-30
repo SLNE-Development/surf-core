@@ -1,22 +1,22 @@
-package dev.slne.surf.maintenance.velocity.command
+package dev.slne.surf.core.velocity.maintenance.command
 
 import dev.jorel.commandapi.kotlindsl.anyExecutor
 import dev.jorel.commandapi.kotlindsl.commandTree
 import dev.jorel.commandapi.kotlindsl.getValue
 import dev.jorel.commandapi.kotlindsl.literalArgument
 import dev.slne.surf.api.core.messages.adventure.sendText
-import dev.slne.surf.maintenance.velocity.MaintenanceService
-import dev.slne.surf.maintenance.velocity.MaintenanceService.broadcastMaintenanceMessage
-import dev.slne.surf.maintenance.velocity.command.argument.durationArgument
-import dev.slne.surf.maintenance.velocity.command.argument.proxiedServerArgument
-import dev.slne.surf.maintenance.velocity.config.MaintenanceConfig
-import dev.slne.surf.maintenance.velocity.proxy
-import dev.slne.surf.maintenance.velocity.redis.event.MaintenanceKickRedisEvent
-import dev.slne.surf.maintenance.velocity.redis.event.MaintenanceServerKickRedisEvent
-import dev.slne.surf.maintenance.velocity.redisApi
-import dev.slne.surf.maintenance.velocity.util.MaintenancePermissions
-import net.kyori.adventure.text.format.TextDecoration
+import dev.slne.surf.core.velocity.maintenance.MaintenanceService
+import dev.slne.surf.core.velocity.maintenance.MaintenanceService.broadcastMaintenanceMessage
+import dev.slne.surf.core.velocity.maintenance.command.argument.durationArgument
+import dev.slne.surf.core.velocity.maintenance.command.argument.proxiedServerArgument
+import dev.slne.surf.core.velocity.maintenance.config.MaintenanceConfig
+import dev.slne.surf.core.velocity.maintenance.proxy
+import dev.slne.surf.core.velocity.maintenance.redis.event.MaintenanceKickRedisEvent
+import dev.slne.surf.core.velocity.maintenance.redis.event.MaintenanceServerKickRedisEvent
+import dev.slne.surf.core.velocity.maintenance.redisApi
+import dev.slne.surf.core.velocity.maintenance.util.MaintenancePermissions
 import java.time.Duration
+import net.kyori.adventure.text.format.TextDecoration
 
 fun maintenanceCommand() = commandTree("maintenance") {
     withPermission(MaintenancePermissions.MAINTENANCE_COMMAND)

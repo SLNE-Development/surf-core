@@ -1,4 +1,4 @@
-package dev.slne.surf.player.tests.bot
+package dev.slne.surf.core.tests.bot
 
 import org.cloudburstmc.nbt.NbtList
 import org.cloudburstmc.nbt.NbtMap

@@ -1,10 +1,10 @@
-package dev.slne.surf.player.core.client.profile.api
+package dev.slne.surf.core.core.client.profile.api
 
 import com.google.auto.service.AutoService
-import dev.slne.surf.player.api.profile.SurfProfileApi
-import dev.slne.surf.player.core.client.profile.platform.ProfilePlatform
-import net.kyori.adventure.util.Services
+import dev.slne.surf.core.api.profile.SurfProfileApi
+import dev.slne.surf.core.core.client.profile.platform.ProfilePlatform
 import java.util.*
+import net.kyori.adventure.util.Services
 
 @AutoService(SurfProfileApi::class)
 class SurfProfileApiImpl : SurfProfileApi, Services.Fallback {

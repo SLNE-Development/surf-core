@@ -1,4 +1,4 @@
-package dev.slne.surf.player.core.client.playtime.config
+package dev.slne.surf.core.core.client.playtime.config
 
 import dev.slne.surf.api.core.config.manager.SpongeConfigManager
 import dev.slne.surf.api.core.config.surfConfigApi

@@ -1,7 +1,7 @@
-package dev.slne.surf.bitmap.paper
+package dev.slne.surf.core.paper.bitmap
 
 import com.github.shynixn.mccoroutine.folia.SuspendingJavaPlugin
-import dev.slne.surf.bitmap.paper.command.lettergenCommand
+import dev.slne.surf.core.paper.bitmap.command.lettergenCommand
 import org.bukkit.plugin.java.JavaPlugin
 
 class BitmapPaperPlugin : SuspendingJavaPlugin() {

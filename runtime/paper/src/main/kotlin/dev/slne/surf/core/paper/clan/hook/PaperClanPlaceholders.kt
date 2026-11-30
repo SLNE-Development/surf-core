@@ -1,15 +1,15 @@
-package dev.slne.surf.player.paper.clan.hook
+package dev.slne.surf.core.paper.clan.hook
 
-import dev.slne.surf.player.placeholder.expansion.clan.ClanDataCache
-import dev.slne.surf.player.placeholder.expansion.clan.ClanExpansionProvider
+import dev.slne.surf.core.placeholder.expansion.clan.ClanDataCache
+import dev.slne.surf.core.placeholder.expansion.clan.ClanExpansionProvider
 import io.github.miniplaceholders.api.Expansion
 import io.papermc.paper.event.connection.configuration.AsyncPlayerConnectionConfigureEvent
+import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeoutOrNull
 import org.bukkit.event.EventHandler
 import org.bukkit.event.EventPriority
 import org.bukkit.event.Listener
-import kotlin.time.Duration.Companion.seconds
 
 /**
  * The MiniPlaceholders clan expansion (`<clan_name>`, `<clan_tag>`, `<clan_tag_raw>`) on Paper, the

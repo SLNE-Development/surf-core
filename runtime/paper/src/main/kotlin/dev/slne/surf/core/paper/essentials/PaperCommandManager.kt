@@ -1,8 +1,8 @@
-package dev.slne.surf.essentials
+package dev.slne.surf.core.paper.essentials
 
-import dev.slne.surf.essentials.command.*
-import dev.slne.surf.essentials.command.minecraft.*
-import dev.slne.surf.essentials.command.table.*
+import dev.slne.surf.core.paper.essentials.command.*
+import dev.slne.surf.core.paper.essentials.command.minecraft.*
+import dev.slne.surf.core.paper.essentials.command.table.*
 
 object PaperCommandManager {
     fun registerAll() {

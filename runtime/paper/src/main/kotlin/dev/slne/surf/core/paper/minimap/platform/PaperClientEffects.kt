@@ -1,4 +1,4 @@
-package dev.slne.surf.player.paper.minimap.platform
+package dev.slne.surf.core.paper.minimap.platform
 
 import com.github.retrooper.packetevents.protocol.player.ClientVersion
 import com.github.retrooper.packetevents.protocol.potion.PotionType

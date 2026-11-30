@@ -1,19 +1,19 @@
-package dev.slne.surf.player.core.client.tab.service
+package dev.slne.surf.core.core.client.tab.service
 
-import dev.slne.surf.player.api.tab.placeholder.TabPlaceholder
-import dev.slne.surf.player.api.tab.placeholder.UpdateCondition
-import dev.slne.surf.player.core.client.tab.platform.TabPlatform
+import dev.slne.surf.core.api.tab.placeholder.TabPlaceholder
+import dev.slne.surf.core.api.tab.placeholder.UpdateCondition
+import dev.slne.surf.core.core.client.tab.platform.TabPlatform
 import it.unimi.dsi.fastutil.objects.ObjectArrayList
-import kotlinx.coroutines.Job
-import kotlinx.coroutines.currentCoroutineContext
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.isActive
 import java.time.ZonedDateTime
 import java.time.temporal.ChronoUnit
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.toKotlinDuration
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.isActive
 
 /**
  * Schedules tab list refreshes for content that can change without an observable external event.

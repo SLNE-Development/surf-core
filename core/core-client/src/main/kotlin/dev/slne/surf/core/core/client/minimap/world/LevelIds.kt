@@ -1,9 +1,9 @@
-package dev.slne.surf.player.core.client.minimap.world
+package dev.slne.surf.core.core.client.minimap.world
 
-import dev.slne.surf.player.core.client.minimap.config.MinimapCompanionConfig
-import net.kyori.adventure.key.Key
+import dev.slne.surf.core.core.client.minimap.config.MinimapCompanionConfig
 import java.nio.ByteBuffer
 import java.security.MessageDigest
+import net.kyori.adventure.key.Key
 
 /**
  * Derives the level ID Xaero's mods use to keep one world's map apart from another's.

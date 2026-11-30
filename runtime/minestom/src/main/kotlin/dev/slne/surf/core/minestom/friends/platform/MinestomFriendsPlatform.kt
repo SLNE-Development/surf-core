@@ -1,18 +1,18 @@
-package dev.slne.surf.player.minestom.friends.platform
+package dev.slne.surf.core.minestom.friends.platform
 
 import com.google.auto.service.AutoService
 import dev.slne.surf.api.minestom.coroutine.MinestomDispatchers
 import dev.slne.surf.api.minestom.coroutine.minestomScope
 import dev.slne.surf.api.minestom.extension.ConnectionManager
-import dev.slne.surf.player.core.client.friends.platform.FriendsPlatform
-import dev.slne.surf.player.core.client.vanish.CommandViewer
-import dev.slne.surf.player.minestom.command.asViewer
+import dev.slne.surf.core.core.client.friends.platform.FriendsPlatform
+import dev.slne.surf.core.core.client.vanish.CommandViewer
+import dev.slne.surf.core.minestom.command.asViewer
+import java.util.*
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import net.kyori.adventure.sound.Sound
 import net.kyori.adventure.text.Component
-import java.util.*
 
 @AutoService(FriendsPlatform::class)
 class MinestomFriendsPlatform : FriendsPlatform {

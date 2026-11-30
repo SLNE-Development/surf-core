@@ -1,4 +1,4 @@
-package dev.slne.surf.player.core.common
+package dev.slne.surf.core.core.common
 
 /**
  * The key of a Redis structure owned by surf-player: `surf-player:<feature>:<name>`.

@@ -1,8 +1,8 @@
-package dev.slne.surf.player.core.client.settings
+package dev.slne.surf.core.core.client.settings
 
-import dev.slne.surf.player.api.settings.setting.SettingKey
-import dev.slne.surf.player.api.settings.setting.SettingKeys
-import dev.slne.surf.player.core.client.settings.service.SettingsService
+import dev.slne.surf.core.api.settings.setting.SettingKey
+import dev.slne.surf.core.api.settings.setting.SettingKeys
+import dev.slne.surf.core.core.client.settings.service.SettingsService
 
 /** The settings every platform registers on startup. */
 private val builtinSettings: List<SettingKey<*>> = listOf(

@@ -1,4 +1,4 @@
-package dev.slne.surf.core.velocity.command
+package dev.slne.surf.core.velocity.core
 
 import com.github.shynixn.mccoroutine.velocity.launch
 import com.velocitypowered.api.proxy.ConsoleCommandSource
@@ -11,9 +11,9 @@ import dev.slne.surf.api.core.minimessage.miniMessage
 import dev.slne.surf.api.core.util.dateTimeFormatter
 import dev.slne.surf.api.velocity.command.executors.anyExecutorSuspend
 import dev.slne.surf.api.velocity.command.executors.playerExecutorSuspend
-import dev.slne.surf.core.api.common.player.SurfPlayer
-import dev.slne.surf.core.api.common.server.CommonSurfServer
-import dev.slne.surf.core.api.common.util.sendText
+import dev.slne.surf.core.api.player.SurfPlayer
+import dev.slne.surf.core.api.server.CommonSurfServer
+import dev.slne.surf.core.api.util.sendText
 import dev.slne.surf.core.api.velocity.command.argument.surfPlayerArgument
 import dev.slne.surf.core.api.velocity.command.argument.surfServerArgument
 import dev.slne.surf.core.core.common.player.SurfPlayerService
@@ -21,16 +21,14 @@ import dev.slne.surf.core.core.common.server.SurfServerService
 import dev.slne.surf.core.core.common.util.appendCorePrefix
 import dev.slne.surf.core.core.common.util.niceRed
 import dev.slne.surf.core.launcher.api.LauncherConstants
-import dev.slne.surf.core.velocity.permission.PermissionList
-import dev.slne.surf.core.velocity.plugin
-import dev.slne.surf.core.velocity.redis.listener.VelocityRedisListener
-import net.kyori.adventure.text.Component
-import net.kyori.adventure.text.event.ClickEvent
-import net.kyori.adventure.text.format.TextDecoration
+import dev.slne.surf.core.velocity.server.VelocityRedisListener
 import java.time.Duration
 import java.time.OffsetDateTime
 import kotlin.jvm.optionals.getOrElse
 import kotlin.time.toKotlinDuration
+import net.kyori.adventure.text.Component
+import net.kyori.adventure.text.event.ClickEvent
+import net.kyori.adventure.text.format.TextDecoration
 
 fun coreCommand() = commandTree("core") {
     withPermission(PermissionList.CORE_COMMAND)

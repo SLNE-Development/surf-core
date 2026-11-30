@@ -1,6 +1,6 @@
-package dev.slne.surf.player.core.client.vanish
+package dev.slne.surf.core.core.client.vanish
 
-import dev.slne.surf.player.core.client.vanish.permission.VanishPermissions
+import dev.slne.surf.core.core.client.vanish.permission.VanishPermissions
 
 /**
  * The one rule deciding who sees a vanished player, on every platform: in game on Paper (and the

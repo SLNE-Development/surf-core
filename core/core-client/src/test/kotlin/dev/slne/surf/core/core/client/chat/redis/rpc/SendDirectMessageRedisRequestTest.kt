@@ -1,9 +1,14 @@
-package dev.slne.surf.player.core.client.chat.redis.rpc
+package dev.slne.surf.core.core.client.chat.redis.rpc
 
 import dev.slne.surf.api.core.serializer.SurfSerializerModule
 import dev.slne.surf.api.core.serializer.java.uuid.JavaUUIDStringSerializer
-import dev.slne.surf.player.api.chat.message.MessageData
-import dev.slne.surf.player.api.chat.message.MessageType
+import dev.slne.surf.core.api.chat.message.MessageData
+import dev.slne.surf.core.api.chat.message.MessageType
+import java.security.KeyPairGenerator
+import java.time.Instant
+import java.time.OffsetDateTime
+import java.time.ZoneOffset
+import java.util.*
 import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonNamingStrategy
@@ -13,11 +18,6 @@ import kotlinx.serialization.modules.overwriteWith
 import net.kyori.adventure.text.Component
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
-import java.security.KeyPairGenerator
-import java.time.Instant
-import java.time.OffsetDateTime
-import java.time.ZoneOffset
-import java.util.*
 
 class SendDirectMessageRedisRequestTest {
 

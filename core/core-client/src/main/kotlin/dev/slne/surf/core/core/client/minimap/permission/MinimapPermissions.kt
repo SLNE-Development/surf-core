@@ -1,4 +1,4 @@
-package dev.slne.surf.player.core.client.minimap.permission
+package dev.slne.surf.core.core.client.minimap.permission
 
 /**
  * Every permission node of the minimap feature, the same on every platform.

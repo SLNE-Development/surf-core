@@ -1,7 +1,7 @@
-package dev.slne.surf.player.core.client.clan.command
+package dev.slne.surf.core.core.client.clan.command
 
-import dev.slne.surf.player.api.clan.member.ClanMemberRole
 import dev.slne.surf.api.core.messages.adventure.buildText
+import dev.slne.surf.core.api.clan.member.ClanMemberRole
 
 const val CANNOT_KICK_SELF = "Du kannst dich nicht selbst rauswerfen."
 const val NO_KICK_PERMISSION = "Du hast keine Berechtigung, diesen Spieler aus dem Clan zu entfernen."

@@ -1,9 +1,9 @@
-package dev.slne.surf.bitmap.minestom.command.subcommands
+package dev.slne.surf.core.minestom.bitmap.command.subcommands
 
 import dev.slne.surf.api.minestom.command.CommandAPICommand
 import dev.slne.surf.api.minestom.command.dsl.*
-import dev.slne.surf.bitmap.common.command.sendPlayerHead
-import dev.slne.surf.bitmap.common.permission.BitmapPermissions
+import dev.slne.surf.core.core.common.bitmap.command.sendPlayerHead
+import dev.slne.surf.core.core.common.bitmap.permission.BitmapPermissions
 
 fun CommandAPICommand.headCommand() = withSubcommand(
     subcommand("head") {

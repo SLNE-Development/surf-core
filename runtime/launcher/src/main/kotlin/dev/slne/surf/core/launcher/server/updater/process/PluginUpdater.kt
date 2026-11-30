@@ -10,12 +10,12 @@ import dev.slne.surf.core.launcher.server.updater.github.GitHubReleaseClient
 import dev.slne.surf.core.launcher.server.updater.github.LatestReleaseResult
 import dev.slne.surf.core.launcher.server.updater.install.PluginInstaller
 import dev.slne.surf.core.launcher.server.updater.version.Version
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.NonCancellable
-import kotlinx.coroutines.withContext
 import java.nio.file.Path
 import java.util.concurrent.ConcurrentLinkedQueue
 import kotlin.time.TimeSource
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.withContext
 
 object PluginUpdater {
     private val pluginsPath = Path.of("plugins")

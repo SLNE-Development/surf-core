@@ -1,4 +1,4 @@
-package dev.slne.surf.core.velocity.config
+package dev.slne.surf.core.velocity.core.config
 
 import org.spongepowered.configurate.objectmapping.ConfigSerializable
 

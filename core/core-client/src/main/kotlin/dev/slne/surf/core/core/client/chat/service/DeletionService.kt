@@ -1,12 +1,12 @@
-package dev.slne.surf.player.core.client.chat.service
+package dev.slne.surf.core.core.client.chat.service
 
 import dev.slne.surf.api.core.messages.adventure.uuidOrNull
-import dev.slne.surf.player.api.chat.message.MessageData
-import dev.slne.surf.player.core.client.SurfPlayerClient
-import dev.slne.surf.player.core.client.chat.message.format.createMessageDeletedTeamNotification
-import dev.slne.surf.player.core.client.chat.permission.ChatPermissions
-import dev.slne.surf.player.core.client.chat.redis.event.DeleteRemoteMessageRedisEvent
-import dev.slne.surf.player.core.client.chat.redis.event.TeamBroadcastRedisEvent
+import dev.slne.surf.core.api.chat.message.MessageData
+import dev.slne.surf.core.core.client.SurfPlayerClient
+import dev.slne.surf.core.core.client.chat.message.format.createMessageDeletedTeamNotification
+import dev.slne.surf.core.core.client.chat.permission.ChatPermissions
+import dev.slne.surf.core.core.client.chat.redis.event.DeleteRemoteMessageRedisEvent
+import dev.slne.surf.core.core.client.chat.redis.event.TeamBroadcastRedisEvent
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
 import net.kyori.adventure.audience.Audience

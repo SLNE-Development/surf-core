@@ -1,8 +1,8 @@
-package dev.slne.surf.player.core.client.friends.command
+package dev.slne.surf.core.core.client.friends.command
 
-import dev.slne.surf.player.core.client.command.CommandHelp
-import dev.slne.surf.player.core.client.command.HelpEntry
-import dev.slne.surf.player.core.client.friends.permission.FriendPermissions
+import dev.slne.surf.core.core.client.command.CommandHelp
+import dev.slne.surf.core.core.client.command.HelpEntry
+import dev.slne.surf.core.core.client.friends.permission.FriendPermissions
 
 /**
  * The help `/friend` shows, the same on every platform.

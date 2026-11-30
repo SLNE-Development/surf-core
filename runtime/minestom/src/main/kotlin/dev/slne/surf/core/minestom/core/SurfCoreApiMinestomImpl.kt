@@ -1,8 +1,8 @@
-package dev.slne.surf.core.minestom
+package dev.slne.surf.core.minestom.core
 
 import com.google.auto.service.AutoService
-import dev.slne.surf.core.api.common.SurfCoreApi
-import dev.slne.surf.core.client.SurfCoreApiClientImpl
+import dev.slne.surf.core.api.SurfCoreApi
+import dev.slne.surf.core.core.client.SurfCoreApiClientImpl
 import net.kyori.adventure.util.Services
 
 @AutoService(SurfCoreApi::class)

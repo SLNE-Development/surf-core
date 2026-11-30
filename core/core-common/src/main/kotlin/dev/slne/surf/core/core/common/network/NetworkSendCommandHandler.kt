@@ -1,11 +1,11 @@
-package dev.slne.surf.core.core.common.command
+package dev.slne.surf.core.core.common.network
 
 import dev.slne.surf.api.core.messages.adventure.sendText
-import dev.slne.surf.core.api.common.SurfCoreApi
-import dev.slne.surf.core.api.common.player.SurfPlayer
-import dev.slne.surf.core.api.common.server.CommonSurfServer
-import dev.slne.surf.core.api.common.server.SurfProxyServer
-import dev.slne.surf.core.api.common.server.SurfServer
+import dev.slne.surf.core.api.SurfCoreApi
+import dev.slne.surf.core.api.player.SurfPlayer
+import dev.slne.surf.core.api.server.CommonSurfServer
+import dev.slne.surf.core.api.server.SurfProxyServer
+import dev.slne.surf.core.api.server.SurfServer
 import dev.slne.surf.core.core.common.util.appendCorePrefix
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll

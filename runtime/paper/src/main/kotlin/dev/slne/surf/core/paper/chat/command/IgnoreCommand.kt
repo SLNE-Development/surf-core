@@ -1,4 +1,4 @@
-package dev.slne.surf.player.paper.chat.command
+package dev.slne.surf.core.paper.chat.command
 
 import com.github.shynixn.mccoroutine.folia.scope
 import dev.jorel.commandapi.arguments.ArgumentSuggestions
@@ -7,19 +7,19 @@ import dev.jorel.commandapi.kotlindsl.commandAPICommand
 import dev.jorel.commandapi.kotlindsl.getValue
 import dev.jorel.commandapi.kotlindsl.subcommand
 import dev.slne.surf.api.core.command.args.awaitingOrNull
-import dev.slne.surf.player.paper.command.playerExecutorSuspend
-import dev.slne.surf.core.api.common.player.SurfPlayer
-import dev.slne.surf.player.core.client.chat.command.ChatCommands
-import dev.slne.surf.player.core.client.chat.command.ignoreCommandHelp
-import dev.slne.surf.player.core.client.chat.permission.ChatPermissions
-import dev.slne.surf.player.core.client.command.CommandMessages
-import dev.slne.surf.player.paper.command.failCommand
-import dev.slne.surf.player.paper.command.helpExecutor
-import dev.slne.surf.player.paper.command.page
-import dev.slne.surf.player.paper.command.pageArgument
-import dev.slne.surf.player.paper.command.reply
-import dev.slne.surf.player.paper.command.visibleOfflinePlayerArgument
-import dev.slne.surf.player.paper.plugin
+import dev.slne.surf.core.api.player.SurfPlayer
+import dev.slne.surf.core.core.client.chat.command.ChatCommands
+import dev.slne.surf.core.core.client.chat.command.ignoreCommandHelp
+import dev.slne.surf.core.core.client.chat.permission.ChatPermissions
+import dev.slne.surf.core.core.client.command.CommandMessages
+import dev.slne.surf.core.paper.command.failCommand
+import dev.slne.surf.core.paper.command.helpExecutor
+import dev.slne.surf.core.paper.command.page
+import dev.slne.surf.core.paper.command.pageArgument
+import dev.slne.surf.core.paper.command.playerExecutorSuspend
+import dev.slne.surf.core.paper.command.reply
+import dev.slne.surf.core.paper.command.visibleOfflinePlayerArgument
+import dev.slne.surf.core.paper.plugin
 import kotlinx.coroutines.future.future
 import org.bukkit.entity.Player
 

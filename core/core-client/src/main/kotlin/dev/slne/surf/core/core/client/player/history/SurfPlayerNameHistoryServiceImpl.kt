@@ -1,12 +1,12 @@
-package dev.slne.surf.core.client.player.history
+package dev.slne.surf.core.core.client.player.history
 
 import com.google.auto.service.AutoService
-import dev.slne.surf.core.api.common.player.SurfPlayer
-import dev.slne.surf.core.api.common.player.history.name.NameHistory
-import dev.slne.surf.core.client.ClientCoreInstance
+import dev.slne.surf.core.api.player.SurfPlayer
+import dev.slne.surf.core.api.player.history.name.NameHistory
+import dev.slne.surf.core.core.client.ClientCoreInstance
 import dev.slne.surf.core.core.common.player.history.SurfPlayerNameHistoryService
-import dev.slne.surf.core.core.common.rabbit.packet.player.history.name.NameHistoryRequestPacket
-import dev.slne.surf.core.core.common.rabbit.packet.player.history.name.SaveNameHistoryRequestPacket
+import dev.slne.surf.core.core.common.player.rabbit.history.name.NameHistoryRequestPacket
+import dev.slne.surf.core.core.common.player.rabbit.history.name.SaveNameHistoryRequestPacket
 import java.util.*
 
 @AutoService(SurfPlayerNameHistoryService::class)

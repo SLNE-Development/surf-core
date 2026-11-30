@@ -1,4 +1,4 @@
-package dev.slne.surf.player.paper.command
+package dev.slne.surf.core.paper.command
 
 import com.github.shynixn.mccoroutine.folia.launch
 import com.github.shynixn.mccoroutine.folia.scope
@@ -14,21 +14,21 @@ import dev.jorel.commandapi.kotlindsl.anyExecutor
 import dev.slne.surf.api.core.messages.adventure.buildText
 import dev.slne.surf.api.paper.command.executors.anyExecutorSuspend as surfAnyExecutorSuspend
 import dev.slne.surf.api.paper.command.executors.playerExecutorSuspend as surfPlayerExecutorSuspend
-import dev.slne.surf.player.core.client.command.CommandHelp
-import dev.slne.surf.player.core.client.command.CommandMessages
-import dev.slne.surf.player.core.client.command.CommandOutcome
-import dev.slne.surf.player.core.client.command.INTERACTIVE_RPC_TIMEOUT
-import dev.slne.surf.player.core.client.command.Toggle
-import dev.slne.surf.player.core.client.command.runServiceAction
-import dev.slne.surf.player.core.client.command.runServiceCall
-import dev.slne.surf.player.paper.plugin
+import dev.slne.surf.core.core.client.command.CommandHelp
+import dev.slne.surf.core.core.client.command.CommandMessages
+import dev.slne.surf.core.core.client.command.CommandOutcome
+import dev.slne.surf.core.core.client.command.INTERACTIVE_RPC_TIMEOUT
+import dev.slne.surf.core.core.client.command.Toggle
+import dev.slne.surf.core.core.client.command.runServiceAction
+import dev.slne.surf.core.core.client.command.runServiceCall
+import dev.slne.surf.core.paper.plugin
+import java.time.Duration
+import kotlin.time.Duration as KotlinDuration
 import kotlinx.coroutines.CoroutineScope
 import net.kyori.adventure.text.event.ClickCallback
 import net.kyori.adventure.text.event.ClickEvent
 import org.bukkit.command.CommandSender
 import org.bukkit.entity.Player
-import java.time.Duration
-import kotlin.time.Duration as KotlinDuration
 
 /**
  * Aborts the running command and shows [message] to its sender as an error.

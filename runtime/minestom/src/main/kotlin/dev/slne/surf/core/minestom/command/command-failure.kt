@@ -1,4 +1,4 @@
-package dev.slne.surf.player.minestom.command
+package dev.slne.surf.core.minestom.command
 
 import dev.slne.surf.api.core.messages.adventure.buildText
 import dev.slne.surf.api.minestom.command.CommandAPI
@@ -14,21 +14,21 @@ import dev.slne.surf.api.minestom.command.executor.CommandExecutable
 import dev.slne.surf.api.minestom.command.suggestion.ArgumentSuggestions
 import dev.slne.surf.api.minestom.coroutine.minestomAsyncScope
 import dev.slne.surf.api.minestom.permission.hasPermission
-import dev.slne.surf.player.core.client.command.CommandHelp
-import dev.slne.surf.player.core.client.command.CommandMessages
-import dev.slne.surf.player.core.client.command.CommandOutcome
-import dev.slne.surf.player.core.client.command.INTERACTIVE_RPC_TIMEOUT
-import dev.slne.surf.player.core.client.command.Toggle
-import dev.slne.surf.player.core.client.command.runServiceAction
-import dev.slne.surf.player.core.client.command.runServiceCall
+import dev.slne.surf.core.core.client.command.CommandHelp
+import dev.slne.surf.core.core.client.command.CommandMessages
+import dev.slne.surf.core.core.client.command.CommandOutcome
+import dev.slne.surf.core.core.client.command.INTERACTIVE_RPC_TIMEOUT
+import dev.slne.surf.core.core.client.command.Toggle
+import dev.slne.surf.core.core.client.command.runServiceAction
+import dev.slne.surf.core.core.client.command.runServiceCall
+import java.time.Duration
+import kotlin.time.Duration as KotlinDuration
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 import net.kyori.adventure.text.event.ClickCallback
 import net.kyori.adventure.text.event.ClickEvent
 import net.minestom.server.command.CommandSender
 import net.minestom.server.entity.Player
-import java.time.Duration
-import kotlin.time.Duration as KotlinDuration
 
 /**
  * Aborts the running command and shows [message] to its sender as an error.

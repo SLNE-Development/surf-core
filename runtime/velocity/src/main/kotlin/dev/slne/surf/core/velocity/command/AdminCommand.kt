@@ -1,4 +1,4 @@
-package dev.slne.surf.player.velocity.command
+package dev.slne.surf.core.velocity.command
 
 import com.velocitypowered.api.command.CommandSource
 import com.velocitypowered.api.command.VelocityBrigadierMessage
@@ -13,16 +13,16 @@ import dev.jorel.commandapi.kotlindsl.subcommand
 import dev.slne.surf.api.core.messages.adventure.buildText
 import dev.slne.surf.api.velocity.command.executors.anyExecutorSuspend as surfAnyExecutorSuspend
 import dev.slne.surf.api.velocity.command.executors.playerExecutorSuspend as surfPlayerExecutorSuspend
-import dev.slne.surf.player.core.client.command.AdminActionHelp
-import dev.slne.surf.player.core.client.command.AdminCommandHelp
-import dev.slne.surf.player.core.client.command.AdminPermissions
-import dev.slne.surf.player.core.client.command.CommandMessages
-import dev.slne.surf.player.core.client.command.CommandOutcome
-import dev.slne.surf.player.core.client.command.INTERACTIVE_RPC_TIMEOUT
-import dev.slne.surf.player.core.client.command.runServiceCall
-import dev.slne.surf.player.velocity.VelocityPlayerFeature
-import kotlinx.coroutines.CoroutineScope
+import dev.slne.surf.core.core.client.command.AdminActionHelp
+import dev.slne.surf.core.core.client.command.AdminCommandHelp
+import dev.slne.surf.core.core.client.command.AdminPermissions
+import dev.slne.surf.core.core.client.command.CommandMessages
+import dev.slne.surf.core.core.client.command.CommandOutcome
+import dev.slne.surf.core.core.client.command.INTERACTIVE_RPC_TIMEOUT
+import dev.slne.surf.core.core.client.command.runServiceCall
+import dev.slne.surf.core.velocity.VelocityPlayerFeature
 import kotlin.time.Duration
+import kotlinx.coroutines.CoroutineScope
 
 /**
  * Aborts the running command and shows [message] to its sender as an error.

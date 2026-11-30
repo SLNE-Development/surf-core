@@ -1,6 +1,6 @@
-package dev.slne.surf.player.velocity
+package dev.slne.surf.core.velocity
 
-import dev.slne.surf.player.velocity.command.VelocityAdminAction
+import dev.slne.surf.core.velocity.command.VelocityAdminAction
 import java.nio.file.Path
 import kotlin.io.path.createDirectories
 

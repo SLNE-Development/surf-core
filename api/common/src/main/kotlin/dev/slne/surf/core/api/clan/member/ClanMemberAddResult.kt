@@ -1,4 +1,4 @@
-package dev.slne.surf.player.api.clan.member
+package dev.slne.surf.core.api.clan.member
 
 import kotlinx.serialization.Serializable
 

@@ -1,7 +1,7 @@
-package dev.slne.surf.player.api.contentcreator
+package dev.slne.surf.core.api.contentcreator
 
-import dev.slne.surf.player.api.contentcreator.platform.PlatformState
-import dev.slne.surf.player.api.contentcreator.platform.PlatformType
+import dev.slne.surf.core.api.contentcreator.platform.PlatformState
+import dev.slne.surf.core.api.contentcreator.platform.PlatformType
 
 /**
  * A streaming platform account of a content creator, e.g. their Twitch channel.

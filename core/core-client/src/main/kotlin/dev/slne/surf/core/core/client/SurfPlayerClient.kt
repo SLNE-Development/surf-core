@@ -1,14 +1,14 @@
-package dev.slne.surf.player.core.client
+package dev.slne.surf.core.core.client
 
+import dev.slne.surf.core.core.client.settings.redis.SettingsRedisListener
+import dev.slne.surf.core.core.client.vanish.VanishedPlayers
+import dev.slne.surf.core.core.common.PLAYER_CONNECTION_NAME
+import dev.slne.surf.core.core.common.PlayerSerializerModule
 import dev.slne.surf.rabbitmq.api.ClientRabbitMQApi
 import dev.slne.surf.redis.RedisApi
-import dev.slne.surf.player.core.common.PLAYER_CONNECTION_NAME
-import dev.slne.surf.player.core.common.PlayerSerializerModule
-import dev.slne.surf.player.core.client.settings.redis.SettingsRedisListener
-import dev.slne.surf.player.core.client.vanish.VanishedPlayers
+import java.nio.file.Path
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import java.nio.file.Path
 
 /**
  * Owns the single RabbitMQ and Redis connection that every surf-player feature on a client

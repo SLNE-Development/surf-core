@@ -1,16 +1,16 @@
-package dev.slne.surf.core.core.common.redis.request
+package dev.slne.surf.core.core.common.transfer
 
-import dev.slne.surf.core.api.common.player.SurfPlayer
-import dev.slne.surf.core.api.common.server.SurfProxyServer
-import dev.slne.surf.core.api.common.server.connection.SurfProxyServerConnectionResult
-import dev.slne.surf.core.core.CoreInstance
+import dev.slne.surf.core.api.player.SurfPlayer
+import dev.slne.surf.core.api.server.SurfProxyServer
+import dev.slne.surf.core.api.server.connection.SurfProxyServerConnectionResult
+import dev.slne.surf.core.core.common.CoreInstance
 import dev.slne.surf.redis.event.RedisEvent
 import dev.slne.surf.redis.request.RedisRequest
 import dev.slne.surf.redis.request.RedisResponse
-import kotlinx.serialization.Contextual
-import kotlinx.serialization.Serializable
 import java.util.*
 import kotlin.time.Duration.Companion.seconds
+import kotlinx.serialization.Contextual
+import kotlinx.serialization.Serializable
 
 object SendPlayerToProxyRequest {
     @Serializable

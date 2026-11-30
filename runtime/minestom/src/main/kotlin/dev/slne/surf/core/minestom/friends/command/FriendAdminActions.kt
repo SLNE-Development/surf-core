@@ -1,15 +1,15 @@
-package dev.slne.surf.player.minestom.friends.command
+package dev.slne.surf.core.minestom.friends.command
 
-import dev.slne.surf.player.minestom.command.anyExecutorSuspend
 import dev.slne.surf.api.minestom.command.dsl.subcommand
-import dev.slne.surf.core.api.common.player.SurfPlayer
-import dev.slne.surf.player.core.client.command.CommandMessages
-import dev.slne.surf.player.core.client.friends.command.FriendAdminCommands
-import dev.slne.surf.player.core.client.friends.permission.FriendPermissions
-import dev.slne.surf.player.minestom.command.MinestomAdminAction
-import dev.slne.surf.player.minestom.command.failCommand
-import dev.slne.surf.player.minestom.command.reply
-import dev.slne.surf.player.minestom.command.visibleOfflinePlayerArgument
+import dev.slne.surf.core.api.player.SurfPlayer
+import dev.slne.surf.core.core.client.command.CommandMessages
+import dev.slne.surf.core.core.client.friends.command.FriendAdminCommands
+import dev.slne.surf.core.core.client.friends.permission.FriendPermissions
+import dev.slne.surf.core.minestom.command.MinestomAdminAction
+import dev.slne.surf.core.minestom.command.anyExecutorSuspend
+import dev.slne.surf.core.minestom.command.failCommand
+import dev.slne.surf.core.minestom.command.reply
+import dev.slne.surf.core.minestom.command.visibleOfflinePlayerArgument
 import kotlinx.coroutines.Deferred
 
 /**

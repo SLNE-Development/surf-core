@@ -1,11 +1,11 @@
-package dev.slne.surf.player.core.client.chat.service
+package dev.slne.surf.core.core.client.chat.service
 
+import java.util.*
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
-import java.util.*
 
 class IgnoreRulesTest {
     private val player = UUID.randomUUID()

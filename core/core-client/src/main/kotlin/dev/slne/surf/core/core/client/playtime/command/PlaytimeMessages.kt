@@ -1,8 +1,8 @@
-package dev.slne.surf.player.core.client.playtime.command
+package dev.slne.surf.core.core.client.playtime.command
 
 import dev.slne.surf.api.core.messages.adventure.sendText
-import dev.slne.surf.player.api.playtime.session.PlaytimeSession
-import dev.slne.surf.player.core.client.playtime.streak.LoginStreak
+import dev.slne.surf.core.api.playtime.session.PlaytimeSession
+import dev.slne.surf.core.core.client.playtime.streak.LoginStreak
 import net.kyori.adventure.audience.Audience
 
 /**
@@ -81,5 +81,5 @@ fun Audience.sendPlaytimeOverview(
  */
 fun Audience.sendPlayerNotFound() = sendText {
     appendErrorPrefix()
-    error(dev.slne.surf.player.core.client.command.CommandMessages.PLAYER_NOT_FOUND)
+    error(dev.slne.surf.core.core.client.command.CommandMessages.PLAYER_NOT_FOUND)
 }

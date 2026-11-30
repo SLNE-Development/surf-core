@@ -1,13 +1,13 @@
-package dev.slne.surf.player.core.client.playtime.api
+package dev.slne.surf.core.core.client.playtime.api
 
 import com.google.auto.service.AutoService
-import dev.slne.surf.player.api.playtime.SurfPlaytimeApi
-import dev.slne.surf.player.api.playtime.session.PlaytimeFilter
-import dev.slne.surf.player.api.playtime.session.PlaytimeSession
-import dev.slne.surf.player.api.playtime.session.PlaytimeStreak
-import dev.slne.surf.player.core.client.playtime.afk.AfkService
-import dev.slne.surf.player.core.client.playtime.service.PlaytimeService
-import dev.slne.surf.player.core.client.playtime.service.PlaytimeStreakService
+import dev.slne.surf.core.api.playtime.SurfPlaytimeApi
+import dev.slne.surf.core.api.playtime.session.PlaytimeFilter
+import dev.slne.surf.core.api.playtime.session.PlaytimeSession
+import dev.slne.surf.core.api.playtime.session.PlaytimeStreak
+import dev.slne.surf.core.core.client.playtime.afk.AfkService
+import dev.slne.surf.core.core.client.playtime.service.PlaytimeService
+import dev.slne.surf.core.core.client.playtime.service.PlaytimeStreakService
 import it.unimi.dsi.fastutil.objects.Object2LongMap
 import it.unimi.dsi.fastutil.objects.ObjectSet
 import java.util.*

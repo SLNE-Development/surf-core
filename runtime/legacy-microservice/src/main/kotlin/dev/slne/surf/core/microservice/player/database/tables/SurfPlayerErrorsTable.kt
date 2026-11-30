@@ -1,4 +1,4 @@
-package dev.slne.surf.core.microservice.database.tables
+package dev.slne.surf.core.microservice.player.database.tables
 
 import dev.slne.surf.database.columns.nativeUuid
 import dev.slne.surf.database.table.AuditableLongIdTable

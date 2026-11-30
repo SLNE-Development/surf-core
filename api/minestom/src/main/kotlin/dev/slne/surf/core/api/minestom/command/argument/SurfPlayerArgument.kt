@@ -8,8 +8,8 @@ import dev.slne.surf.api.minestom.command.argument.Argument
 import dev.slne.surf.api.minestom.command.argument.CustomArgument
 import dev.slne.surf.api.minestom.command.argument.StringArgument
 import dev.slne.surf.api.minestom.command.suggestion.ArgumentSuggestions
-import dev.slne.surf.core.api.common.SurfCoreApi
-import dev.slne.surf.core.api.common.player.SurfPlayer
+import dev.slne.surf.core.api.SurfCoreApi
+import dev.slne.surf.core.api.player.SurfPlayer
 
 class SurfPlayerArgument(nodeName: String) :
     CustomArgument<SurfPlayer, String>(StringArgument(nodeName), { info ->

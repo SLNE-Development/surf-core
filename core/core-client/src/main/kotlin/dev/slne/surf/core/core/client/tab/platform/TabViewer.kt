@@ -1,7 +1,7 @@
-package dev.slne.surf.player.core.client.tab.platform
+package dev.slne.surf.core.core.client.tab.platform
 
-import net.kyori.adventure.audience.Audience
 import java.util.*
+import net.kyori.adventure.audience.Audience
 
 /**
  * Represents a player who can receive tab list header and footer content.

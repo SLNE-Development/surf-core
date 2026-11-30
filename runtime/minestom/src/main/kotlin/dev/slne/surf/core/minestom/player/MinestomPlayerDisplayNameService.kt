@@ -1,4 +1,4 @@
-package dev.slne.surf.core.minestom
+package dev.slne.surf.core.minestom.player
 
 import dev.slne.surf.api.core.minimessage.miniMessage
 import net.luckperms.api.LuckPermsProvider

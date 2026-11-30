@@ -1,8 +1,8 @@
-package dev.slne.surf.player.minestom.playtime.listener
+package dev.slne.surf.core.minestom.playtime.listener
 
 import dev.slne.surf.api.minestom.event.EventRegistrar
 import dev.slne.surf.api.minestom.extension.addListener
-import dev.slne.surf.player.core.client.playtime.afk.AfkTracker
+import dev.slne.surf.core.core.client.playtime.afk.AfkTracker
 import net.minestom.server.event.Event
 import net.minestom.server.event.EventNode
 import net.minestom.server.event.player.PlayerMoveEvent

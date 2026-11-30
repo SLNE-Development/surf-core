@@ -1,14 +1,14 @@
-package dev.slne.surf.player.core.client.clan.services
+package dev.slne.surf.core.core.client.clan.services
 
-import dev.slne.surf.player.api.clan.member.ClanMember
-import dev.slne.surf.player.api.clan.member.ClanMemberAddResult
-import dev.slne.surf.player.api.clan.member.ClanMemberRole
-import dev.slne.surf.player.api.clan.member.listener.ClanMemberChangedRoleListener
-import dev.slne.surf.player.api.clan.member.listener.ClanMemberListener
-import dev.slne.surf.player.core.client.clan.rpc.clanMemberRpcService
-import dev.slne.surf.player.core.client.util.ListenerRegistry
-import dev.slne.surf.player.core.client.util.resolvePlayerUuid
-import dev.slne.surf.player.core.common.clan.member.ClanMemberImpl
+import dev.slne.surf.core.api.clan.member.ClanMember
+import dev.slne.surf.core.api.clan.member.ClanMemberAddResult
+import dev.slne.surf.core.api.clan.member.ClanMemberRole
+import dev.slne.surf.core.api.clan.member.listener.ClanMemberChangedRoleListener
+import dev.slne.surf.core.api.clan.member.listener.ClanMemberListener
+import dev.slne.surf.core.core.client.clan.rpc.clanMemberRpcService
+import dev.slne.surf.core.core.client.util.ListenerRegistry
+import dev.slne.surf.core.core.client.util.resolvePlayerUuid
+import dev.slne.surf.core.core.common.clan.member.ClanMemberImpl
 import java.util.*
 
 /**

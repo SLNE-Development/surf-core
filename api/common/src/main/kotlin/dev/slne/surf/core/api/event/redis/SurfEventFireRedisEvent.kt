@@ -1,6 +1,6 @@
-package dev.slne.surf.core.api.common.event.redis
+package dev.slne.surf.core.api.event.redis
 
-import dev.slne.surf.core.api.common.event.SurfEvent
+import dev.slne.surf.core.api.event.SurfEvent
 import dev.slne.surf.redis.event.RedisEvent
 import kotlinx.serialization.Serializable
 

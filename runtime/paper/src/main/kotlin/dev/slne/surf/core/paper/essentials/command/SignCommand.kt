@@ -1,4 +1,4 @@
-package dev.slne.surf.essentials.command
+package dev.slne.surf.core.paper.essentials.command
 
 import com.github.benmanes.caffeine.cache.Caffeine
 import com.sksamuel.aedile.core.expireAfterWrite
@@ -7,11 +7,11 @@ import dev.jorel.commandapi.kotlindsl.getValue
 import dev.jorel.commandapi.kotlindsl.greedyStringArgument
 import dev.jorel.commandapi.kotlindsl.playerExecutor
 import dev.slne.surf.api.core.messages.adventure.sendText
-import dev.slne.surf.essentials.service.SignService
-import dev.slne.surf.essentials.util.permission.EssentialsPermissionRegistry
-import net.luckperms.api.LuckPermsProvider
+import dev.slne.surf.core.paper.essentials.service.SignService
+import dev.slne.surf.core.paper.essentials.util.permission.EssentialsPermissionRegistry
 import java.util.*
 import kotlin.time.Duration.Companion.minutes
+import net.luckperms.api.LuckPermsProvider
 
 private const val MAX_TEXT_LENGTH = 50
 

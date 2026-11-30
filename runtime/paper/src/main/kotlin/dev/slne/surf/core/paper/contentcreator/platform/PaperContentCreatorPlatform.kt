@@ -1,16 +1,16 @@
-package dev.slne.surf.player.paper.contentcreator.platform
+package dev.slne.surf.core.paper.contentcreator.platform
 
 import com.github.shynixn.mccoroutine.folia.scope
 import com.google.auto.service.AutoService
 import dev.slne.surf.api.core.util.mutableObjectSetOf
-import dev.slne.surf.player.core.client.contentcreator.platform.ContentCreatorPlatform
-import dev.slne.surf.player.paper.contentcreator.PaperContentCreatorFeature
-import dev.slne.surf.player.paper.plugin
+import dev.slne.surf.core.core.client.contentcreator.platform.ContentCreatorPlatform
+import dev.slne.surf.core.paper.contentcreator.PaperContentCreatorFeature
+import dev.slne.surf.core.paper.plugin
 import it.unimi.dsi.fastutil.objects.ObjectSet
-import kotlinx.coroutines.CoroutineScope
-import org.bukkit.Bukkit
 import java.nio.file.Path
 import java.util.*
+import kotlinx.coroutines.CoroutineScope
+import org.bukkit.Bukkit
 
 @AutoService(ContentCreatorPlatform::class)
 class PaperContentCreatorPlatform : ContentCreatorPlatform {

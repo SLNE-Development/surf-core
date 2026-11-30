@@ -1,7 +1,7 @@
-package dev.slne.surf.player.paper.minimap.hook
+package dev.slne.surf.core.paper.minimap.hook
 
-import dev.slne.surf.player.api.friends.SurfFriendsApi
-import dev.slne.surf.player.core.client.minimap.tracker.RelationSource
+import dev.slne.surf.core.api.friends.SurfFriendsApi
+import dev.slne.surf.core.core.client.minimap.tracker.RelationSource
 import java.util.*
 
 /**

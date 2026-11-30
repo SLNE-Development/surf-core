@@ -1,11 +1,11 @@
-package dev.slne.surf.player.tests.scenarios
+package dev.slne.surf.core.tests.scenarios
 
-import dev.slne.surf.player.tests.bot.Bot
-import dev.slne.surf.player.tests.bot.Received
-import dev.slne.surf.player.tests.dsl.Ctx
-import dev.slne.surf.player.tests.dsl.notAutomatable
-import dev.slne.surf.player.tests.dsl.scenario
-import dev.slne.surf.player.tests.infra.Yaml
+import dev.slne.surf.core.tests.bot.Bot
+import dev.slne.surf.core.tests.bot.Received
+import dev.slne.surf.core.tests.dsl.Ctx
+import dev.slne.surf.core.tests.dsl.notAutomatable
+import dev.slne.surf.core.tests.dsl.scenario
+import dev.slne.surf.core.tests.infra.Yaml
 
 /** All messages [bot] gets within [wait] ms after running [command], joined. */
 fun Ctx.answer(bot: Bot, command: String, wait: Long = 2500): String {
@@ -17,7 +17,7 @@ fun Ctx.answer(bot: Bot, command: String, wait: Long = 2500): String {
 
 fun Ctx.answerContains(bot: Bot, command: String, vararg parts: String): String {
     val a = answer(bot, command)
-    val missing = parts.filter { !dev.slne.surf.player.tests.bot.Text.has(a, it) }
+    val missing = parts.filter { !dev.slne.surf.core.tests.bot.Text.has(a, it) }
     if (missing.isNotEmpty()) bad("/$command: erwartet ${missing.joinToString { "„$it“" }}, erhalten „${a.take(400)}“")
     return "/$command → „${a.take(250)}“"
 }

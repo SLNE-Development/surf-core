@@ -1,10 +1,10 @@
-package dev.slne.surf.core.paper.api
+package dev.slne.surf.core.paper.player
 
-import dev.slne.surf.core.api.common.server.SurfServer
 import dev.slne.surf.core.api.paper.CorePlayerInfoProvider
+import dev.slne.surf.core.api.server.SurfServer
+import java.util.*
 import org.bukkit.Bukkit
 import org.bukkit.World
-import java.util.*
 
 object DefaultCorePlayerInfoProvider : CorePlayerInfoProvider {
     override fun createServerInfo(playerUuid: UUID): CorePlayerInfoProvider.ServerInfo? {

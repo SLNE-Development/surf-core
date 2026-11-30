@@ -2,9 +2,9 @@ package dev.slne.surf.core.launcher.server.config
 
 import dev.slne.surf.api.core.config.SpongeYmlConfigClass
 import dev.slne.surf.api.core.serializer.java.uuid.SerializableUUID
-import org.spongepowered.configurate.objectmapping.ConfigSerializable
 import java.util.*
 import kotlin.io.path.Path
+import org.spongepowered.configurate.objectmapping.ConfigSerializable
 
 @ConfigSerializable
 data class CoreLauncherConfig(

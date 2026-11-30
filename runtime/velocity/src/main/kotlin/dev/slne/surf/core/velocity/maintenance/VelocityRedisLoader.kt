@@ -1,6 +1,6 @@
-package dev.slne.surf.maintenance.velocity
+package dev.slne.surf.core.velocity.maintenance
 
-import dev.slne.surf.maintenance.velocity.redis.listener.event.MaintenanceRedisListener
+import dev.slne.surf.core.velocity.maintenance.redis.listener.event.MaintenanceRedisListener
 import dev.slne.surf.redis.RedisApi
 import dev.slne.surf.redis.sync.set.SyncSet
 import dev.slne.surf.redis.sync.value.SyncValue

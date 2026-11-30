@@ -1,19 +1,19 @@
-package dev.slne.surf.player.core.client.playtime.session
+package dev.slne.surf.core.core.client.playtime.session
 
 import dev.slne.surf.api.core.messages.adventure.sendText
-import dev.slne.surf.core.api.common.SurfCoreApi
-import dev.slne.surf.player.api.playtime.session.PlaytimeSession
-import dev.slne.surf.player.core.client.playtime.afk.AfkService
-import dev.slne.surf.player.core.client.playtime.afk.AfkTracker
-import dev.slne.surf.player.core.client.playtime.service.PayCheckService
-import dev.slne.surf.player.core.client.playtime.service.PlaytimeService
-import dev.slne.surf.player.core.client.playtime.service.PlaytimeStreakService
-import dev.slne.surf.player.core.client.playtime.streak.LoginStreak
-import dev.slne.surf.player.core.common.playtime.rpc.LoginStreakUpdate
-import net.kyori.adventure.audience.Audience
+import dev.slne.surf.core.api.SurfCoreApi
+import dev.slne.surf.core.api.playtime.session.PlaytimeSession
+import dev.slne.surf.core.core.client.playtime.afk.AfkService
+import dev.slne.surf.core.core.client.playtime.afk.AfkTracker
+import dev.slne.surf.core.core.client.playtime.service.PayCheckService
+import dev.slne.surf.core.core.client.playtime.service.PlaytimeService
+import dev.slne.surf.core.core.client.playtime.service.PlaytimeStreakService
+import dev.slne.surf.core.core.client.playtime.streak.LoginStreak
+import dev.slne.surf.core.core.common.playtime.rpc.LoginStreakUpdate
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.util.*
+import net.kyori.adventure.audience.Audience
 
 /**
  * Starts tracking the playtime and afk state of a player that just joined this server.

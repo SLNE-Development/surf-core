@@ -1,9 +1,9 @@
-package dev.slne.surf.player.core.client.minimap.config
+package dev.slne.surf.core.core.client.minimap.config
 
-import dev.slne.surf.player.core.client.minimap.global.GlobalSettings
-import dev.slne.surf.player.core.client.minimap.journeymap.JourneyMapProfile
-import dev.slne.surf.player.core.client.minimap.voxelmap.VoxelMapProfile
-import dev.slne.surf.player.core.client.minimap.xaero.XaeroServerProfile
+import dev.slne.surf.core.core.client.minimap.global.GlobalSettings
+import dev.slne.surf.core.core.client.minimap.journeymap.JourneyMapProfile
+import dev.slne.surf.core.core.client.minimap.voxelmap.VoxelMapProfile
+import dev.slne.surf.core.core.client.minimap.xaero.XaeroServerProfile
 
 /**
  * The four config files as they were loaded together, with what they enforce on each mod. A sync reads one snapshot,

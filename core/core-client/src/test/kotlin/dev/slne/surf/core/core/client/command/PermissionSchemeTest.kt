@@ -1,22 +1,22 @@
-package dev.slne.surf.player.core.client.command
+package dev.slne.surf.core.core.client.command
 
-import dev.slne.surf.player.core.client.chat.permission.ChatPermissions
-import dev.slne.surf.player.core.client.clan.permission.ClanPermissions
-import dev.slne.surf.player.core.client.connection.permission.ConnectionPermissions
-import dev.slne.surf.player.core.client.contentcreator.permission.ContentCreatorPermissions
-import dev.slne.surf.player.core.client.friends.permission.FriendPermissions
-import dev.slne.surf.player.core.client.minimap.permission.MinimapPermissions
-import dev.slne.surf.player.core.client.nametag.permission.NametagPermissions
-import dev.slne.surf.player.core.client.playtime.permission.PlaytimePermissions
-import dev.slne.surf.player.core.client.profile.permission.ProfilePermissions
-import dev.slne.surf.player.core.client.queue.permission.QueuePermissions
-import dev.slne.surf.player.core.client.settings.permission.SettingsPermissions
-import dev.slne.surf.player.core.client.tab.permission.TabPermissions
-import dev.slne.surf.player.core.client.vanish.permission.VanishPermissions
+import dev.slne.surf.core.core.client.chat.permission.ChatPermissions
+import dev.slne.surf.core.core.client.clan.permission.ClanPermissions
+import dev.slne.surf.core.core.client.connection.permission.ConnectionPermissions
+import dev.slne.surf.core.core.client.contentcreator.permission.ContentCreatorPermissions
+import dev.slne.surf.core.core.client.friends.permission.FriendPermissions
+import dev.slne.surf.core.core.client.minimap.permission.MinimapPermissions
+import dev.slne.surf.core.core.client.nametag.permission.NametagPermissions
+import dev.slne.surf.core.core.client.playtime.permission.PlaytimePermissions
+import dev.slne.surf.core.core.client.profile.permission.ProfilePermissions
+import dev.slne.surf.core.core.client.queue.permission.QueuePermissions
+import dev.slne.surf.core.core.client.settings.permission.SettingsPermissions
+import dev.slne.surf.core.core.client.tab.permission.TabPermissions
+import dev.slne.surf.core.core.client.vanish.permission.VanishPermissions
+import java.lang.reflect.Modifier
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
-import java.lang.reflect.Modifier
 
 class PermissionSchemeTest {
 

@@ -1,4 +1,4 @@
-package dev.slne.surf.player.paper.chat.hook
+package dev.slne.surf.core.paper.chat.hook
 
 import io.github.miniplaceholders.api.MiniPlaceholders
 import net.kyori.adventure.text.Component

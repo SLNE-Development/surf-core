@@ -1,7 +1,7 @@
-package dev.slne.surf.player.core.client.tab.hook
+package dev.slne.surf.core.core.client.tab.hook
 
-import dev.slne.surf.player.api.contentcreator.SurfContentCreatorApi
-import dev.slne.surf.player.core.client.tab.service.TablistService
+import dev.slne.surf.core.api.contentcreator.SurfContentCreatorApi
+import dev.slne.surf.core.core.client.tab.service.TablistService
 
 object ContentCreatorHook {
     fun registerListener() {

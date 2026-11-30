@@ -14,6 +14,7 @@ import dev.slne.surf.core.launcher.server.updater.github.LatestReleaseResult
 import dev.slne.surf.core.launcher.server.updater.install.PluginInstallationException
 import dev.slne.surf.core.launcher.server.updater.install.PluginInstaller
 import dev.slne.surf.core.launcher.server.updater.version.Version
+import kotlin.coroutines.coroutineContext
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
@@ -23,7 +24,6 @@ import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.supervisorScope
 import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withPermit
-import kotlin.coroutines.coroutineContext
 
 class PluginUpdateService(
     private val cooldownTracker: UpdateCooldownTracker,

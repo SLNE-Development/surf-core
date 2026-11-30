@@ -1,10 +1,10 @@
-package dev.slne.surf.player.core.client.minimap.xaero
+package dev.slne.surf.core.core.client.minimap.xaero
 
-import dev.slne.surf.player.core.client.minimap.xaero.nbt.toNetworkBytes
-import dev.slne.surf.player.core.client.minimap.xaero.nbt.uuidTag
-import net.kyori.adventure.nbt.CompoundBinaryTag
+import dev.slne.surf.core.core.client.minimap.xaero.nbt.toNetworkBytes
+import dev.slne.surf.core.core.client.minimap.xaero.nbt.uuidTag
 import java.nio.ByteBuffer
 import java.util.*
+import net.kyori.adventure.nbt.CompoundBinaryTag
 
 /**
  * Builds the payloads Xaero's World Map and Minimap read: a packet index byte followed by the packet data.

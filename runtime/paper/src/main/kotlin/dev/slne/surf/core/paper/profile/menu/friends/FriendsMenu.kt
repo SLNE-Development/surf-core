@@ -1,4 +1,4 @@
-package dev.slne.surf.player.paper.profile.menu.friends
+package dev.slne.surf.core.paper.profile.menu.friends
 
 import com.github.shynixn.mccoroutine.folia.entityDispatcher
 import com.github.shynixn.mccoroutine.folia.launch
@@ -22,14 +22,14 @@ import dev.slne.surf.api.paper.inventory.framework.view.settings.PaginationViewR
 import dev.slne.surf.api.paper.inventory.framework.view.state.get
 import dev.slne.surf.api.paper.inventory.framework.view.state.initialState
 import dev.slne.surf.api.paper.inventory.framework.view.surfView
-import dev.slne.surf.player.core.client.friends.permission.FriendPermissions
-import dev.slne.surf.player.core.client.profile.menu.friends.FriendMenuEntry
-import dev.slne.surf.player.core.client.profile.menu.friends.FriendRequestMenuEntry
-import dev.slne.surf.player.core.client.profile.menu.friends.FriendsMenuContent
-import dev.slne.surf.player.core.client.profile.menu.friends.SentFriendRequestMenuEntry
-import dev.slne.surf.player.paper.plugin
-import dev.slne.surf.player.paper.profile.menu.own.ownProfileMenu
-import dev.slne.surf.player.paper.profile.menu.playClickSound
+import dev.slne.surf.core.core.client.friends.permission.FriendPermissions
+import dev.slne.surf.core.core.client.profile.menu.friends.FriendMenuEntry
+import dev.slne.surf.core.core.client.profile.menu.friends.FriendRequestMenuEntry
+import dev.slne.surf.core.core.client.profile.menu.friends.FriendsMenuContent
+import dev.slne.surf.core.core.client.profile.menu.friends.SentFriendRequestMenuEntry
+import dev.slne.surf.core.paper.plugin
+import dev.slne.surf.core.paper.profile.menu.own.ownProfileMenu
+import dev.slne.surf.core.paper.profile.menu.playClickSound
 import io.papermc.paper.datacomponent.DataComponentTypes
 import io.papermc.paper.datacomponent.item.ResolvableProfile
 import org.bukkit.Bukkit

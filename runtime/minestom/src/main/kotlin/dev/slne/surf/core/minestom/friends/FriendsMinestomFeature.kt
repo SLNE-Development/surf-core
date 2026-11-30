@@ -1,10 +1,10 @@
-package dev.slne.surf.player.minestom.friends
+package dev.slne.surf.core.minestom.friends
 
-import dev.slne.surf.player.core.client.friends.FriendsClient
-import dev.slne.surf.player.core.client.friends.connection.FriendConnectionNotifier
-import dev.slne.surf.player.minestom.MinestomPlayerFeature
-import dev.slne.surf.player.minestom.friends.command.friendAdminActions
-import dev.slne.surf.player.minestom.friends.command.registerFriendCommands
+import dev.slne.surf.core.core.client.friends.FriendsClient
+import dev.slne.surf.core.core.client.friends.connection.FriendConnectionNotifier
+import dev.slne.surf.core.minestom.MinestomPlayerFeature
+import dev.slne.surf.core.minestom.friends.command.friendAdminActions
+import dev.slne.surf.core.minestom.friends.command.registerFriendCommands
 import net.minestom.server.entity.Player
 
 object FriendsMinestomFeature : MinestomPlayerFeature {

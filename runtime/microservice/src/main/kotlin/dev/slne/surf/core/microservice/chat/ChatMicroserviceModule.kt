@@ -1,21 +1,21 @@
-package dev.slne.surf.player.microservice.chat
+package dev.slne.surf.core.microservice.chat
 
+import dev.slne.surf.core.core.common.chat.rpc.ChatFunctionalityRpcService
+import dev.slne.surf.core.core.common.chat.rpc.ChatHistoryRpcService
+import dev.slne.surf.core.core.common.chat.rpc.ChatIgnoreRpcService
+import dev.slne.surf.core.core.common.chat.rpc.ChatModerationRpcService
+import dev.slne.surf.core.microservice.PlayerMicroserviceModule
+import dev.slne.surf.core.microservice.PlayerSchemas
+import dev.slne.surf.core.microservice.chat.rpc.ChatFunctionalityRpcServiceImpl
+import dev.slne.surf.core.microservice.chat.rpc.ChatHistoryRpcServiceImpl
+import dev.slne.surf.core.microservice.chat.rpc.ChatIgnoreRpcServiceImpl
+import dev.slne.surf.core.microservice.chat.rpc.ChatModerationRpcServiceImpl
+import dev.slne.surf.core.microservice.chat.table.FunctionalityTable
+import dev.slne.surf.core.microservice.chat.table.HistoryTable
+import dev.slne.surf.core.microservice.chat.table.IgnoreListTable
+import dev.slne.surf.core.microservice.chat.table.ModerationsTable
+import dev.slne.surf.core.microservice.createSchemaWithTables
 import dev.slne.surf.rabbitmq.api.ServerRabbitMQApi
-import dev.slne.surf.player.core.common.chat.rpc.ChatFunctionalityRpcService
-import dev.slne.surf.player.core.common.chat.rpc.ChatHistoryRpcService
-import dev.slne.surf.player.core.common.chat.rpc.ChatIgnoreRpcService
-import dev.slne.surf.player.core.common.chat.rpc.ChatModerationRpcService
-import dev.slne.surf.player.microservice.PlayerMicroserviceModule
-import dev.slne.surf.player.microservice.PlayerSchemas
-import dev.slne.surf.player.microservice.chat.rpc.ChatFunctionalityRpcServiceImpl
-import dev.slne.surf.player.microservice.chat.rpc.ChatHistoryRpcServiceImpl
-import dev.slne.surf.player.microservice.chat.rpc.ChatIgnoreRpcServiceImpl
-import dev.slne.surf.player.microservice.chat.rpc.ChatModerationRpcServiceImpl
-import dev.slne.surf.player.microservice.chat.table.FunctionalityTable
-import dev.slne.surf.player.microservice.chat.table.HistoryTable
-import dev.slne.surf.player.microservice.chat.table.IgnoreListTable
-import dev.slne.surf.player.microservice.chat.table.ModerationsTable
-import dev.slne.surf.player.microservice.createSchemaWithTables
 
 object ChatMicroserviceModule : PlayerMicroserviceModule {
     override suspend fun createTables() {

@@ -1,6 +1,6 @@
-package dev.slne.surf.player.core.client.chat.message
+package dev.slne.surf.core.core.client.chat.message
 
-import dev.slne.surf.player.api.chat.message.redirector.MessageRedirector
+import dev.slne.surf.core.api.chat.message.redirector.MessageRedirector
 import java.util.concurrent.CopyOnWriteArrayList
 
 /**

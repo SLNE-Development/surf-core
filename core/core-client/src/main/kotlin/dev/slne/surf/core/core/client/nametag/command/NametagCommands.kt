@@ -1,9 +1,9 @@
-package dev.slne.surf.player.core.client.nametag.command
+package dev.slne.surf.core.core.client.nametag.command
 
-import dev.slne.surf.player.core.client.command.CommandMessages
-import dev.slne.surf.player.core.client.nametag.config.NametagConfig
-import net.kyori.adventure.text.Component
+import dev.slne.surf.core.core.client.command.CommandMessages
+import dev.slne.surf.core.core.client.nametag.config.NametagConfig
 import kotlin.system.measureTimeMillis
+import net.kyori.adventure.text.Component
 
 /**
  * The nametag admin actions every platform runs.

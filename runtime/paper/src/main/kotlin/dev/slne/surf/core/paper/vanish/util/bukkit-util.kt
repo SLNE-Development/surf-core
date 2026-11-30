@@ -1,10 +1,10 @@
-package dev.slne.surf.player.paper.vanish.util
+package dev.slne.surf.core.paper.vanish.util
 
-import dev.slne.surf.player.paper.plugin
-import dev.slne.surf.player.core.client.vanish.VanishSight
-import dev.slne.surf.player.core.client.vanish.VanishedPlayers
-import dev.slne.surf.player.core.client.vanish.permission.VanishPermissions
-import dev.slne.surf.player.paper.vanish.service.VanishService
+import dev.slne.surf.core.core.client.vanish.VanishSight
+import dev.slne.surf.core.core.client.vanish.VanishedPlayers
+import dev.slne.surf.core.core.client.vanish.permission.VanishPermissions
+import dev.slne.surf.core.paper.plugin
+import dev.slne.surf.core.paper.vanish.service.VanishService
 import org.bukkit.OfflinePlayer
 import org.bukkit.entity.Player
 import org.bukkit.metadata.FixedMetadataValue

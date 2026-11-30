@@ -1,12 +1,12 @@
-package dev.slne.surf.player.minestom.command
+package dev.slne.surf.core.minestom.command
 
 import dev.slne.surf.api.minestom.command.argument.CustomArgument
 import dev.slne.surf.api.minestom.command.argument.StringArgument
 import dev.slne.surf.api.minestom.command.suggestion.ArgumentSuggestions
+import java.util.*
 import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.async
 import net.minestom.server.entity.Player
-import java.util.*
 
 /**
  * Looks up a [T] by the typed name in relation to the player running the command, e.g. one of

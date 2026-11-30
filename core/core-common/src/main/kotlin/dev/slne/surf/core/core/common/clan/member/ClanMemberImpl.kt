@@ -1,12 +1,12 @@
-package dev.slne.surf.player.core.common.clan.member
+package dev.slne.surf.core.core.common.clan.member
 
-import dev.slne.surf.player.api.clan.member.ClanMember
-import dev.slne.surf.player.api.clan.member.ClanMemberRole
-import dev.slne.surf.player.core.common.clan.CoreClanApi
 import dev.slne.surf.api.core.serializer.java.datetime.datetime.offset.SerializableOffsetDateTime
 import dev.slne.surf.api.core.serializer.java.uuid.SerializableStringUUID
-import kotlinx.serialization.Serializable
+import dev.slne.surf.core.api.clan.member.ClanMember
+import dev.slne.surf.core.api.clan.member.ClanMemberRole
+import dev.slne.surf.core.core.common.clan.CoreClanApi
 import java.time.OffsetDateTime
+import kotlinx.serialization.Serializable
 
 @Serializable
 data class ClanMemberImpl(

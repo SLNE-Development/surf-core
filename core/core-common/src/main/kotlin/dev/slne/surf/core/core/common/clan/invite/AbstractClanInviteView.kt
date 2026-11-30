@@ -1,8 +1,8 @@
-package dev.slne.surf.player.core.common.clan.invite
+package dev.slne.surf.core.core.common.clan.invite
 
-import dev.slne.surf.player.api.clan.clan.Clan
-import dev.slne.surf.player.api.clan.invite.ClanInviteView
-import dev.slne.surf.player.core.common.clan.CoreClanApi
+import dev.slne.surf.core.api.clan.clan.Clan
+import dev.slne.surf.core.api.clan.invite.ClanInviteView
+import dev.slne.surf.core.core.common.clan.CoreClanApi
 
 abstract class AbstractClanInviteView : ClanInviteView {
     abstract val clanID: ULong

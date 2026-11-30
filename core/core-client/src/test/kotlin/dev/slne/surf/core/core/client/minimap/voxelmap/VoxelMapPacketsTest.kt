@@ -1,8 +1,8 @@
-package dev.slne.surf.player.core.client.minimap.voxelmap
+package dev.slne.surf.core.core.client.minimap.voxelmap
 
-import org.junit.jupiter.api.Test
 import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
+import org.junit.jupiter.api.Test
 
 class VoxelMapPacketsTest {
     private fun bytes(vararg values: Int) = ByteArray(values.size) { values[it].toByte() }

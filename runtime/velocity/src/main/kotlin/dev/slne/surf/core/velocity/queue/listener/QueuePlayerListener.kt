@@ -1,4 +1,4 @@
-package dev.slne.surf.player.velocity.queue.listener
+package dev.slne.surf.core.velocity.queue.listener
 
 import com.velocitypowered.api.event.Subscribe
 import com.velocitypowered.api.event.connection.DisconnectEvent
@@ -6,18 +6,18 @@ import com.velocitypowered.api.event.connection.PostLoginEvent
 import com.velocitypowered.api.event.player.ServerPostConnectEvent
 import dev.slne.surf.api.core.messages.adventure.sendText
 import dev.slne.surf.api.core.util.logger
-import dev.slne.surf.player.api.queue.SurfQueueApi
-import dev.slne.surf.player.api.settings.SurfSettingsApi
-import dev.slne.surf.player.api.settings.setting.SettingKeys
-import dev.slne.surf.player.core.common.queue.queue.RedisQueueService
-import dev.slne.surf.player.velocity.plugin
-import dev.slne.surf.player.velocity.queue.config.VelocityQueueConfig
-import dev.slne.surf.player.velocity.queue.queue.VelocityQueueImpl
-import dev.slne.surf.player.velocity.queue.reconnect.QueueReconnectStore
+import dev.slne.surf.core.api.queue.SurfQueueApi
+import dev.slne.surf.core.api.settings.SurfSettingsApi
+import dev.slne.surf.core.api.settings.setting.SettingKeys
+import dev.slne.surf.core.core.common.queue.queue.RedisQueueService
+import dev.slne.surf.core.velocity.plugin
+import dev.slne.surf.core.velocity.queue.config.VelocityQueueConfig
+import dev.slne.surf.core.velocity.queue.queue.VelocityQueueImpl
+import dev.slne.surf.core.velocity.queue.reconnect.QueueReconnectStore
+import kotlin.jvm.optionals.getOrNull
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
-import kotlin.jvm.optionals.getOrNull
 
 object QueuePlayerListener {
     private val log = logger()

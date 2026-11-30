@@ -1,18 +1,18 @@
-package dev.slne.surf.player.core.client.chat.service
+package dev.slne.surf.core.core.client.chat.service
 
 import dev.slne.surf.api.core.messages.adventure.plain
 import dev.slne.surf.api.core.util.toObjectList
-import dev.slne.surf.player.api.chat.entry.HistoryEntry
-import dev.slne.surf.player.api.chat.entry.HistoryFilter
-import dev.slne.surf.player.api.chat.message.MessageData
-import dev.slne.surf.player.core.client.chat.rpc.chatHistoryRpcService
+import dev.slne.surf.core.api.chat.entry.HistoryEntry
+import dev.slne.surf.core.api.chat.entry.HistoryFilter
+import dev.slne.surf.core.api.chat.message.MessageData
+import dev.slne.surf.core.core.client.chat.rpc.chatHistoryRpcService
 import it.unimi.dsi.fastutil.objects.ObjectList
-import kotlinx.coroutines.sync.Semaphore
-import kotlinx.coroutines.sync.withPermit
-import kotlinx.coroutines.withTimeout
 import java.time.OffsetDateTime
 import java.util.*
 import kotlin.time.Duration.Companion.seconds
+import kotlinx.coroutines.sync.Semaphore
+import kotlinx.coroutines.sync.withPermit
+import kotlinx.coroutines.withTimeout
 
 /**
  * The chat history, stored by the microservice.

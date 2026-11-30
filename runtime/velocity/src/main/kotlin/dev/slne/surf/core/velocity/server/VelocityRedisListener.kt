@@ -1,16 +1,16 @@
-package dev.slne.surf.core.velocity.redis.listener
+package dev.slne.surf.core.velocity.server
 
 import com.github.benmanes.caffeine.cache.Caffeine
 import com.sksamuel.aedile.core.expireAfterWrite
 import dev.slne.surf.api.core.messages.adventure.sendText
 import dev.slne.surf.api.core.util.random
-import dev.slne.surf.core.api.common.server.state.SurfServiceStatus
-import dev.slne.surf.core.core.common.redis.event.SurfPlayerMessageRedisEvent
-import dev.slne.surf.core.core.common.redis.event.SurfPlayerResyncRedisEvent
+import dev.slne.surf.core.api.server.state.SurfServiceStatus
+import dev.slne.surf.core.core.common.player.redis.SurfPlayerMessageRedisEvent
+import dev.slne.surf.core.core.common.player.redis.SurfPlayerResyncRedisEvent
 import dev.slne.surf.core.core.common.util.appendCorePrefix
 import dev.slne.surf.core.launcher.api.redis.ServiceStatusRedisEvent
-import dev.slne.surf.core.velocity.plugin
-import dev.slne.surf.core.velocity.task.surfPlayerSyncTask
+import dev.slne.surf.core.velocity.core.plugin
+import dev.slne.surf.core.velocity.player.surfPlayerSyncTask
 import dev.slne.surf.redis.event.OnRedisEvent
 import java.util.*
 import java.util.concurrent.ConcurrentHashMap

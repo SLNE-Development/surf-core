@@ -1,28 +1,28 @@
-package dev.slne.surf.player.core.client.queue.queue.transfer
+package dev.slne.surf.core.core.client.queue.queue.transfer
 
 import dev.slne.surf.api.core.util.logger
 import dev.slne.surf.api.core.util.mutableObjectSetOf
-import dev.slne.surf.core.api.common.SurfCoreApi
-import dev.slne.surf.core.api.common.player.SurfPlayer
-import dev.slne.surf.core.api.common.server.SurfServer
-import dev.slne.surf.player.api.queue.SurfQueueApi
-import dev.slne.surf.player.core.client.queue.config.SurfQueueConfig
-import dev.slne.surf.player.core.client.queue.metrics.QueueMetrics
-import dev.slne.surf.player.core.common.queue.QueueSystem
-import dev.slne.surf.player.core.common.queue.queue.RedisQueueLockManager
-import dev.slne.surf.player.core.common.queue.queue.RedisQueueScore
-import dev.slne.surf.player.core.common.queue.queue.RedisQueueStore
-import dev.slne.surf.player.core.common.queue.queue.entry.QueueEntry
+import dev.slne.surf.core.api.SurfCoreApi
+import dev.slne.surf.core.api.player.SurfPlayer
+import dev.slne.surf.core.api.queue.SurfQueueApi
+import dev.slne.surf.core.api.server.SurfServer
+import dev.slne.surf.core.core.client.queue.config.SurfQueueConfig
+import dev.slne.surf.core.core.client.queue.metrics.QueueMetrics
+import dev.slne.surf.core.core.common.queue.QueueSystem
+import dev.slne.surf.core.core.common.queue.queue.RedisQueueLockManager
+import dev.slne.surf.core.core.common.queue.queue.RedisQueueScore
+import dev.slne.surf.core.core.common.queue.queue.RedisQueueStore
+import dev.slne.surf.core.core.common.queue.queue.entry.QueueEntry
 import dev.slne.surf.redis.libs.redisson.config.DecorrelatedJitterDelay
 import dev.slne.surf.redis.libs.redisson.config.DelayStrategy
 import it.unimi.dsi.fastutil.objects.ObjectOpenHashSet
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.launch
-import net.kyori.adventure.text.Component
 import java.time.Duration
 import java.util.*
 import kotlin.coroutines.cancellation.CancellationException
 import kotlin.math.min
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.launch
+import net.kyori.adventure.text.Component
 
 class QueueTransferProcessor(
     private val serverName: String,

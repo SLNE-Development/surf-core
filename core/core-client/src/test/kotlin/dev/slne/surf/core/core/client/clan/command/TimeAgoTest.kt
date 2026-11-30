@@ -1,9 +1,9 @@
-package dev.slne.surf.player.core.client.clan.command
+package dev.slne.surf.core.core.client.clan.command
 
-import org.junit.jupiter.api.Assertions.assertEquals
-import org.junit.jupiter.api.Test
 import java.time.OffsetDateTime
 import java.time.ZoneOffset
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Test
 
 class TimeAgoTest {
     private val now: OffsetDateTime = OffsetDateTime.of(2026, 2, 10, 19, 30, 0, 0, ZoneOffset.UTC)

@@ -1,4 +1,4 @@
-package dev.slne.surf.player.microservice
+package dev.slne.surf.core.microservice
 
 import dev.slne.surf.rabbitmq.api.ServerRabbitMQApi
 import java.nio.file.Path

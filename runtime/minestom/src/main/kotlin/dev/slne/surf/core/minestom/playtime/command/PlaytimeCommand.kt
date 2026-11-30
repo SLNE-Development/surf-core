@@ -1,19 +1,19 @@
-package dev.slne.surf.player.minestom.playtime.command
+package dev.slne.surf.core.minestom.playtime.command
 
 import dev.slne.surf.api.minestom.command.dsl.anyExecutor
-import dev.slne.surf.player.minestom.command.anyExecutorSuspend
 import dev.slne.surf.api.minestom.command.dsl.commandAPICommand
 import dev.slne.surf.api.minestom.command.dsl.longArgument
-import dev.slne.surf.player.minestom.command.playerExecutorSuspend
 import dev.slne.surf.api.minestom.command.dsl.stringArgument
 import dev.slne.surf.api.minestom.command.dsl.subcommand
 import dev.slne.surf.api.minestom.command.executor.CommandArguments
-import dev.slne.surf.core.api.common.player.SurfPlayer
-import dev.slne.surf.player.minestom.command.VisibleOfflinePlayerArgument
-import dev.slne.surf.player.core.client.playtime.command.PlaytimeCommands
-import dev.slne.surf.player.core.client.playtime.permission.PlaytimePermissions
-import dev.slne.surf.player.minestom.command.MinestomAdminAction
-import dev.slne.surf.player.minestom.command.reply
+import dev.slne.surf.core.api.player.SurfPlayer
+import dev.slne.surf.core.core.client.playtime.command.PlaytimeCommands
+import dev.slne.surf.core.core.client.playtime.permission.PlaytimePermissions
+import dev.slne.surf.core.minestom.command.MinestomAdminAction
+import dev.slne.surf.core.minestom.command.VisibleOfflinePlayerArgument
+import dev.slne.surf.core.minestom.command.anyExecutorSuspend
+import dev.slne.surf.core.minestom.command.playerExecutorSuspend
+import dev.slne.surf.core.minestom.command.reply
 import kotlinx.coroutines.Deferred
 
 private const val PLAYER = "spieler"

@@ -1,4 +1,4 @@
-package dev.slne.surf.player.core.client.chat.message
+package dev.slne.surf.core.core.client.chat.message
 
 /**
  * How the chat feature handles the vanilla join or quit message of a player on Paper.

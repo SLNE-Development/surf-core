@@ -1,12 +1,12 @@
-package dev.slne.surf.player.core.client.tab.service
+package dev.slne.surf.core.core.client.tab.service
 
-import dev.slne.surf.player.core.client.tab.platform.TabViewer
-import net.kyori.adventure.audience.Audience
-import net.kyori.adventure.text.Component
-import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver
+import dev.slne.surf.core.core.client.tab.platform.TabViewer
 import java.lang.ref.WeakReference
 import java.util.*
 import java.util.concurrent.ConcurrentHashMap
+import net.kyori.adventure.audience.Audience
+import net.kyori.adventure.text.Component
+import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver
 
 /**
  * Renders the header and the footer and sends them only when they actually changed.

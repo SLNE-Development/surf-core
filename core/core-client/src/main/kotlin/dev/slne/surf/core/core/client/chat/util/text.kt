@@ -1,10 +1,10 @@
-package dev.slne.surf.player.core.client.chat.util
+package dev.slne.surf.core.core.client.chat.util
 
 import dev.slne.surf.api.core.messages.Colors
 import dev.slne.surf.api.core.messages.adventure.*
+import java.net.URI
 import net.kyori.adventure.text.Component
 import net.kyori.adventure.text.TextReplacementConfig
-import java.net.URI
 
 /**
  * These milliseconds, colored green below [good], yellow below [okay] and red otherwise.

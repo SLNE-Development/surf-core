@@ -1,13 +1,13 @@
-package dev.slne.surf.player.core.client.util
+package dev.slne.surf.core.core.client.util
 
 import com.github.benmanes.caffeine.cache.Caffeine
 import com.sksamuel.aedile.core.asLoadingCache
 import com.sksamuel.aedile.core.expireAfterWrite
 import dev.slne.surf.api.core.service.PlayerLookupService
-import dev.slne.surf.core.api.common.SurfCoreApi
-import kotlinx.coroutines.CancellationException
+import dev.slne.surf.core.api.SurfCoreApi
 import java.util.*
 import kotlin.time.Duration.Companion.minutes
+import kotlinx.coroutines.CancellationException
 
 /*
  * Player names are resolved from the network's own records first and from Mojang last:

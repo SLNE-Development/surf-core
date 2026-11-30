@@ -1,4 +1,4 @@
-package dev.slne.surf.player.core.client.minimap.xaero.option
+package dev.slne.surf.core.core.client.minimap.xaero.option
 
 import net.kyori.adventure.nbt.*
 

@@ -1,7 +1,7 @@
-package dev.slne.surf.player.api.connection
+package dev.slne.surf.core.api.connection
 
-import dev.slne.surf.player.api.connection.impl.DiscordConnection
-import dev.slne.surf.player.api.connection.impl.TwitchConnection
+import dev.slne.surf.core.api.connection.impl.DiscordConnection
+import dev.slne.surf.core.api.connection.impl.TwitchConnection
 import java.util.*
 
 /** The linked social media accounts of a single player. See [SurfConnectionApi]. */

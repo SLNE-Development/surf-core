@@ -1,4 +1,4 @@
-package dev.slne.surf.player.tests.bot
+package dev.slne.surf.core.tests.bot
 
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.atomic.AtomicLong

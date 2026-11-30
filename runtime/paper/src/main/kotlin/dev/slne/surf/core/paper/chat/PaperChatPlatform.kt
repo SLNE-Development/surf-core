@@ -1,18 +1,18 @@
-package dev.slne.surf.player.paper.chat
+package dev.slne.surf.core.paper.chat
 
 import com.github.shynixn.mccoroutine.folia.launch
 import com.google.auto.service.AutoService
 import dev.slne.surf.api.paper.extensions.server
-import dev.slne.surf.player.core.client.chat.platform.ChatPlatform
-import dev.slne.surf.player.core.client.chat.platform.receivesSignedMessage
-import dev.slne.surf.player.paper.chat.service.SignedMessageSender
-import dev.slne.surf.player.paper.chat.util.schedulePingSound
-import dev.slne.surf.player.paper.plugin
+import dev.slne.surf.core.core.client.chat.platform.ChatPlatform
+import dev.slne.surf.core.core.client.chat.platform.receivesSignedMessage
+import dev.slne.surf.core.paper.chat.service.SignedMessageSender
+import dev.slne.surf.core.paper.chat.util.schedulePingSound
+import dev.slne.surf.core.paper.plugin
+import java.util.UUID
 import kotlinx.coroutines.CoroutineScope
 import net.kyori.adventure.chat.SignedMessage
 import net.kyori.adventure.text.Component
 import org.bukkit.Bukkit
-import java.util.UUID
 
 @AutoService(ChatPlatform::class)
 class PaperChatPlatform : ChatPlatform {

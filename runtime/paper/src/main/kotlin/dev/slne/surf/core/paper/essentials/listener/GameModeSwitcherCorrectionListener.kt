@@ -1,8 +1,8 @@
-package dev.slne.surf.essentials.listener
+package dev.slne.surf.core.paper.essentials.listener
 
 import com.destroystokyo.paper.event.player.PlayerPostRespawnEvent
 import dev.slne.surf.api.core.messages.adventure.sendText
-import dev.slne.surf.essentials.util.permission.EssentialsPermissionRegistry
+import dev.slne.surf.core.paper.essentials.util.permission.EssentialsPermissionRegistry
 import org.bukkit.entity.Player
 import org.bukkit.event.EventHandler
 import org.bukkit.event.Listener

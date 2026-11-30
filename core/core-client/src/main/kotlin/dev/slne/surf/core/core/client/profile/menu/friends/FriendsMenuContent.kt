@@ -1,27 +1,27 @@
-package dev.slne.surf.player.core.client.profile.menu.friends
+package dev.slne.surf.core.core.client.profile.menu.friends
 
 import dev.slne.surf.api.core.font.toSmallCaps
 import dev.slne.surf.api.core.messages.adventure.buildText
 import dev.slne.surf.api.core.util.dateTimeFormatter
-import dev.slne.surf.core.api.common.SurfCoreApi
-import dev.slne.surf.player.api.SurfCommunityPlayer
-import dev.slne.surf.player.api.friends.SurfFriendsApi
-import dev.slne.surf.player.api.friends.result.FriendRequestRemoveResult
-import dev.slne.surf.player.core.client.command.runServiceAction
-import dev.slne.surf.player.core.client.friends.command.NO_SENT_FRIEND_REQUEST_MESSAGE
-import dev.slne.surf.player.core.client.friends.command.handleFriendRemoveClick
-import dev.slne.surf.player.core.client.friends.friendRequestAnswerFailureMessage
-import dev.slne.surf.player.core.client.friends.platform.FriendsPlatform
-import dev.slne.surf.player.core.client.friends.util.format
-import dev.slne.surf.player.core.client.friends.util.resolveUsername
-import dev.slne.surf.player.core.client.profile.menu.own.localColored
-import dev.slne.surf.player.core.client.vanish.PlayerVisibility
+import dev.slne.surf.core.api.SurfCommunityPlayer
+import dev.slne.surf.core.api.SurfCoreApi
+import dev.slne.surf.core.api.friends.SurfFriendsApi
+import dev.slne.surf.core.api.friends.result.FriendRequestRemoveResult
+import dev.slne.surf.core.core.client.command.runServiceAction
+import dev.slne.surf.core.core.client.friends.command.NO_SENT_FRIEND_REQUEST_MESSAGE
+import dev.slne.surf.core.core.client.friends.command.handleFriendRemoveClick
+import dev.slne.surf.core.core.client.friends.friendRequestAnswerFailureMessage
+import dev.slne.surf.core.core.client.friends.platform.FriendsPlatform
+import dev.slne.surf.core.core.client.friends.util.format
+import dev.slne.surf.core.core.client.friends.util.resolveUsername
+import dev.slne.surf.core.core.client.profile.menu.own.localColored
+import dev.slne.surf.core.core.client.vanish.PlayerVisibility
+import java.time.OffsetDateTime
+import java.util.*
 import net.kyori.adventure.audience.Audience
 import net.kyori.adventure.text.Component
 import net.kyori.adventure.text.TextComponent
 import net.kyori.adventure.text.format.TextDecoration
-import java.time.OffsetDateTime
-import java.util.*
 
 /**
  * A friend as the friends menu shows them: the details of `/friend info` plus the status.

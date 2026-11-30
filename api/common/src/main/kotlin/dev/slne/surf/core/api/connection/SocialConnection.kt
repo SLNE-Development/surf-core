@@ -1,4 +1,4 @@
-package dev.slne.surf.player.api.connection
+package dev.slne.surf.core.api.connection
 
 import kotlinx.serialization.Serializable
 

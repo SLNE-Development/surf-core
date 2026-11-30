@@ -1,4 +1,4 @@
-package dev.slne.surf.player.api.vanish.event
+package dev.slne.surf.core.api.vanish.event
 
 import dev.slne.surf.api.core.event.SurfSyncEvent
 import java.util.*

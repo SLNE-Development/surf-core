@@ -1,6 +1,6 @@
-package dev.slne.surf.core.client
+package dev.slne.surf.core.core.client
 
-import dev.slne.surf.core.core.CoreInstance
+import dev.slne.surf.core.core.common.CoreInstance
 import dev.slne.surf.rabbitmq.api.ClientRabbitMQApi
 import dev.slne.surf.redis.RedisApi
 

@@ -1,12 +1,12 @@
-package dev.slne.surf.player.core.client.contentcreator.client
+package dev.slne.surf.core.core.client.contentcreator.client
 
 import dev.slne.surf.api.core.util.logger
-import dev.slne.surf.player.api.contentcreator.ContentCreator
-import dev.slne.surf.player.core.client.contentcreator.service.ContentCreatorService
+import dev.slne.surf.core.api.contentcreator.ContentCreator
+import dev.slne.surf.core.core.client.contentcreator.service.ContentCreatorService
 import it.unimi.dsi.fastutil.objects.ObjectSet
+import java.util.*
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
-import java.util.*
 
 object ContentClientManager {
     private val log = logger()

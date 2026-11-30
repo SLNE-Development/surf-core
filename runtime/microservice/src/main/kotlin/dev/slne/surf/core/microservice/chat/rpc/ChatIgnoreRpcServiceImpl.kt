@@ -1,10 +1,10 @@
-package dev.slne.surf.player.microservice.chat.rpc
+package dev.slne.surf.core.microservice.chat.rpc
 
+import dev.slne.surf.core.api.chat.entry.IgnoreListEntry
+import dev.slne.surf.core.core.common.chat.rpc.ChatIgnoreRpcService
+import dev.slne.surf.core.microservice.chat.repository.ignore.IgnoreRepository
+import dev.slne.surf.core.microservice.friends.db.repository.FriendRequestRepository
 import dev.slne.surf.database.libs.org.jetbrains.exposed.v1.r2dbc.transactions.suspendTransaction
-import dev.slne.surf.player.api.chat.entry.IgnoreListEntry
-import dev.slne.surf.player.core.common.chat.rpc.ChatIgnoreRpcService
-import dev.slne.surf.player.microservice.chat.repository.ignore.IgnoreRepository
-import dev.slne.surf.player.microservice.friends.db.repository.FriendRequestRepository
 import java.util.*
 
 object ChatIgnoreRpcServiceImpl : ChatIgnoreRpcService {

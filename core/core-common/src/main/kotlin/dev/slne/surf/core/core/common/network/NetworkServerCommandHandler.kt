@@ -1,9 +1,9 @@
-package dev.slne.surf.core.core.common.command
+package dev.slne.surf.core.core.common.network
 
 import dev.slne.surf.api.core.messages.adventure.sendText
-import dev.slne.surf.core.api.common.server.CommonSurfServer
-import dev.slne.surf.core.core.CoreInstance
-import dev.slne.surf.core.core.common.redis.event.SurfServerChangeMaxPlayersRedisEvent
+import dev.slne.surf.core.api.server.CommonSurfServer
+import dev.slne.surf.core.core.common.CoreInstance
+import dev.slne.surf.core.core.common.server.redis.SurfServerChangeMaxPlayersRedisEvent
 import dev.slne.surf.core.core.common.util.appendCorePrefix
 import net.kyori.adventure.audience.Audience
 

@@ -1,17 +1,17 @@
-package dev.slne.surf.player.minestom.playtime
+package dev.slne.surf.core.minestom.playtime
 
 import dev.slne.surf.api.minestom.coroutine.minestomAsyncScope
-import dev.slne.surf.player.core.client.playtime.PlaytimeTasks
-import dev.slne.surf.player.core.client.playtime.config.PlaytimeConfigManager
-import dev.slne.surf.player.core.client.playtime.session.endPlaytimeSessions
-import dev.slne.surf.player.core.client.playtime.session.handlePlaytimeJoin
-import dev.slne.surf.player.core.client.playtime.session.invalidatePlaytimeCaches
-import dev.slne.surf.player.core.client.playtime.session.startPlaytimeSession
-import dev.slne.surf.player.minestom.MinestomPlayerFeature
-import dev.slne.surf.player.minestom.PlayerMinestomPlugin
-import dev.slne.surf.player.minestom.playtime.command.playtimeAdminActions
-import dev.slne.surf.player.minestom.playtime.command.playtimeCommand
-import dev.slne.surf.player.minestom.playtime.listener.PlayerAfkListener
+import dev.slne.surf.core.core.client.playtime.PlaytimeTasks
+import dev.slne.surf.core.core.client.playtime.config.PlaytimeConfigManager
+import dev.slne.surf.core.core.client.playtime.session.endPlaytimeSessions
+import dev.slne.surf.core.core.client.playtime.session.handlePlaytimeJoin
+import dev.slne.surf.core.core.client.playtime.session.invalidatePlaytimeCaches
+import dev.slne.surf.core.core.client.playtime.session.startPlaytimeSession
+import dev.slne.surf.core.minestom.MinestomPlayerFeature
+import dev.slne.surf.core.minestom.PlayerMinestomPlugin
+import dev.slne.surf.core.minestom.playtime.command.playtimeAdminActions
+import dev.slne.surf.core.minestom.playtime.command.playtimeCommand
+import dev.slne.surf.core.minestom.playtime.listener.PlayerAfkListener
 import kotlinx.coroutines.launch
 import net.minestom.server.entity.Player
 

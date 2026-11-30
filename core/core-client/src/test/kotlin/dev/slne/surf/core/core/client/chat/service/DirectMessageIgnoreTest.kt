@@ -1,4 +1,4 @@
-package dev.slne.surf.player.core.client.chat.service
+package dev.slne.surf.core.core.client.chat.service
 
 import kotlinx.coroutines.runBlocking
 import org.junit.jupiter.api.Assertions.assertFalse

@@ -1,4 +1,4 @@
-package dev.slne.surf.player.core.client.tab.entry
+package dev.slne.surf.core.core.client.tab.entry
 
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue

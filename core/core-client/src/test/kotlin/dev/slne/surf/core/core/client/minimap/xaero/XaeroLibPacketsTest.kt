@@ -1,11 +1,11 @@
-package dev.slne.surf.player.core.client.minimap.xaero
+package dev.slne.surf.core.core.client.minimap.xaero
 
-import dev.slne.surf.player.core.client.minimap.xaero.nbt.decodedPacket
+import dev.slne.surf.core.core.client.minimap.xaero.nbt.decodedPacket
+import kotlin.test.assertContentEquals
+import kotlin.test.assertEquals
 import net.kyori.adventure.nbt.CompoundBinaryTag
 import net.kyori.adventure.nbt.ListBinaryTag
 import org.junit.jupiter.api.Test
-import kotlin.test.assertContentEquals
-import kotlin.test.assertEquals
 
 class XaeroLibPacketsTest {
 

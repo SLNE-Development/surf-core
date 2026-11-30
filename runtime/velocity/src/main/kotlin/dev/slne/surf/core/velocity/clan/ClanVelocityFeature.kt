@@ -1,11 +1,11 @@
-package dev.slne.surf.player.velocity.clan
+package dev.slne.surf.core.velocity.clan
 
-import dev.slne.surf.player.core.client.clan.ClanClient
-import dev.slne.surf.player.velocity.PlayerVelocityPlugin
-import dev.slne.surf.player.velocity.VelocityPlayerFeature
-import dev.slne.surf.player.velocity.clan.listener.JoinInviteListener
-import dev.slne.surf.player.velocity.command.clanAdminActions
-import dev.slne.surf.player.velocity.plugin
+import dev.slne.surf.core.core.client.clan.ClanClient
+import dev.slne.surf.core.velocity.PlayerVelocityPlugin
+import dev.slne.surf.core.velocity.VelocityPlayerFeature
+import dev.slne.surf.core.velocity.clan.listener.JoinInviteListener
+import dev.slne.surf.core.velocity.command.clanAdminActions
+import dev.slne.surf.core.velocity.plugin
 
 /**
  * The clan feature of [PlayerVelocityPlugin] (formerly the `surf-clan-velocity` plugin).

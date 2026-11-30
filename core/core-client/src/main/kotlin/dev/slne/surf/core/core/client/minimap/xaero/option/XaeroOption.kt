@@ -1,7 +1,7 @@
-package dev.slne.surf.player.core.client.minimap.xaero.option
+package dev.slne.surf.core.core.client.minimap.xaero.option
 
-import net.kyori.adventure.key.Key
 import kotlin.math.pow
+import net.kyori.adventure.key.Key
 
 /**
  * The value types Xaero's enforced options have, with the Kotlin types the companion keeps them as.

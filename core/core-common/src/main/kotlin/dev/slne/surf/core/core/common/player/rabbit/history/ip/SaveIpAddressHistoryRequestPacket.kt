@@ -1,4 +1,4 @@
-package dev.slne.surf.core.core.common.rabbit.packet.player.history.ip
+package dev.slne.surf.core.core.common.player.rabbit.history.ip
 
 import dev.slne.surf.api.core.serializer.java.ip.inet.SerializableInetAddress
 import dev.slne.surf.api.core.serializer.java.uuid.SerializableUUID

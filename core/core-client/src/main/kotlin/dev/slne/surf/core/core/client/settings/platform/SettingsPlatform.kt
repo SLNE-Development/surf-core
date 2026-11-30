@@ -1,8 +1,8 @@
-package dev.slne.surf.player.core.client.settings.platform
+package dev.slne.surf.core.core.client.settings.platform
 
 import dev.slne.surf.api.core.util.requiredService
-import kotlinx.coroutines.CoroutineScope
 import java.util.*
+import kotlinx.coroutines.CoroutineScope
 
 private val platform = requiredService<SettingsPlatform>()
 

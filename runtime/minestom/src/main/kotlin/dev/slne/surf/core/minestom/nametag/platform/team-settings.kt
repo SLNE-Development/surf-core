@@ -1,7 +1,7 @@
-package dev.slne.surf.player.minestom.nametag.platform
+package dev.slne.surf.core.minestom.nametag.platform
 
-import dev.slne.surf.player.api.nametag.nametag.NametagVisibility
-import dev.slne.surf.player.core.client.nametag.config.NametagCollisionRule
+import dev.slne.surf.core.api.nametag.nametag.NametagVisibility
+import dev.slne.surf.core.core.client.nametag.config.NametagCollisionRule
 import net.kyori.adventure.text.format.NamedTextColor
 import net.minestom.server.color.TeamColor
 import net.minestom.server.network.packet.server.play.TeamsPacket

@@ -1,4 +1,4 @@
-package dev.slne.surf.player.paper.chat.service
+package dev.slne.surf.core.paper.chat.service
 
 import com.github.shynixn.mccoroutine.folia.scope
 import dev.slne.surf.api.core.messages.adventure.text
@@ -6,23 +6,23 @@ import dev.slne.surf.api.paper.extensions.server
 import dev.slne.surf.api.paper.nms.NmsUseWithCaution
 import dev.slne.surf.api.paper.nms.bridges.SurfPaperNmsPlayerBridge
 import dev.slne.surf.api.paper.nms.bridges.packets.player.SurfPaperNmsPlayerPackets
-import dev.slne.surf.core.api.common.SurfCoreApi
+import dev.slne.surf.core.api.SurfCoreApi
+import dev.slne.surf.core.core.client.SurfPlayerClient
+import dev.slne.surf.core.core.client.chat.platform.receivesSignedMessage
+import dev.slne.surf.core.core.client.chat.redis.rpc.SendSignedMessageHandledRedisResponse
+import dev.slne.surf.core.core.client.chat.redis.rpc.SendSignedMessageRedisRequest
+import dev.slne.surf.core.core.client.chat.redis.rpc.SignedChatMessage
+import dev.slne.surf.core.paper.chat.redis.rpc.chatSession
+import dev.slne.surf.core.paper.chat.redis.rpc.toMirror
+import dev.slne.surf.core.paper.chat.redis.rpc.toWire
+import dev.slne.surf.core.paper.plugin
 import dev.slne.surf.redis.request.RequestTimeoutException
-import dev.slne.surf.player.core.client.chat.redis.rpc.SendSignedMessageHandledRedisResponse
-import dev.slne.surf.player.core.client.chat.redis.rpc.SendSignedMessageRedisRequest
-import dev.slne.surf.player.core.client.chat.redis.rpc.SignedChatMessage
-import dev.slne.surf.player.core.client.SurfPlayerClient
-import dev.slne.surf.player.core.client.chat.platform.receivesSignedMessage
-import dev.slne.surf.player.paper.chat.redis.rpc.chatSession
-import dev.slne.surf.player.paper.chat.redis.rpc.toMirror
-import dev.slne.surf.player.paper.chat.redis.rpc.toWire
-import dev.slne.surf.player.paper.plugin
+import java.util.*
 import net.kyori.adventure.chat.SignedMessage
 import net.kyori.adventure.text.Component
 import org.bukkit.Bukkit
 import org.bukkit.GameMode
 import org.bukkit.entity.Player
-import java.util.*
 
 /**
  * Delivers signed chat messages with changed content, locally or via Redis to the

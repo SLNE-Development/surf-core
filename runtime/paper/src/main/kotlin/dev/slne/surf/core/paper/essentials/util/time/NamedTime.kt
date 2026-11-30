@@ -1,4 +1,4 @@
-package dev.slne.surf.essentials.util.time
+package dev.slne.surf.core.paper.essentials.util.time
 
 enum class NamedTime(
     val timeName: String,

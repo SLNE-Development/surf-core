@@ -1,8 +1,8 @@
-package dev.slne.surf.player.core.client.friends.command
+package dev.slne.surf.core.core.client.friends.command
 
 import dev.slne.surf.api.core.messages.adventure.buildText
-import dev.slne.surf.player.api.SurfCommunityPlayer
-import dev.slne.surf.player.core.client.friends.util.resolveUsername
+import dev.slne.surf.core.api.SurfCommunityPlayer
+import dev.slne.surf.core.core.client.friends.util.resolveUsername
 import java.util.*
 
 /**

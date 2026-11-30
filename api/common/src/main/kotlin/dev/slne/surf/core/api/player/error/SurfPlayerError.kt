@@ -1,4 +1,4 @@
-package dev.slne.surf.core.api.common.player.error
+package dev.slne.surf.core.api.player.error
 
 import dev.slne.surf.api.core.serializer.java.datetime.datetime.offset.SerializableOffsetDateTime
 import dev.slne.surf.api.core.serializer.java.uuid.SerializableUUID

@@ -1,4 +1,4 @@
-package dev.slne.surf.player.api.clan.clan
+package dev.slne.surf.core.api.clan.clan
 
 import java.util.*
 
@@ -6,12 +6,12 @@ import java.util.*
  * Builder class for configuring optional properties when creating a clan.
  *
  * This class uses a fluent API to set optional clan properties such as tag color,
- * description, and Discord invite. Instances are created by [dev.slne.surf.player.api.clan.SurfClanApi.createClan].
+ * description, and Discord invite. Instances are created by [dev.slne.surf.core.api.clan.SurfClanApi.createClan].
  *
  * @property name the name of the clan being created
  * @property tag the tag of the clan being created
  * @property owner the UUID of the clan owner
- * @see dev.slne.surf.player.api.clan.SurfClanApi.createClan
+ * @see dev.slne.surf.core.api.clan.SurfClanApi.createClan
  */
 data class ClanCreateBuilder(
     val name: String,

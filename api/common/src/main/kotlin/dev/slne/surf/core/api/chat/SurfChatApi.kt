@@ -1,18 +1,18 @@
-package dev.slne.surf.player.api.chat
+package dev.slne.surf.core.api.chat
 
 import dev.slne.surf.api.core.util.requiredService
-import dev.slne.surf.player.api.chat.entry.HistoryEntry
-import dev.slne.surf.player.api.chat.entry.HistoryFilter
-import dev.slne.surf.player.api.chat.entry.IgnoreListEntry
-import dev.slne.surf.player.api.chat.message.MessageData
-import dev.slne.surf.player.api.chat.message.redirector.MessageRedirector
-import dev.slne.surf.player.api.chat.processor.PostChatProcessor
-import dev.slne.surf.player.api.chat.processor.PreChatProcessor
+import dev.slne.surf.core.api.chat.entry.HistoryEntry
+import dev.slne.surf.core.api.chat.entry.HistoryFilter
+import dev.slne.surf.core.api.chat.entry.IgnoreListEntry
+import dev.slne.surf.core.api.chat.message.MessageData
+import dev.slne.surf.core.api.chat.message.redirector.MessageRedirector
+import dev.slne.surf.core.api.chat.processor.PostChatProcessor
+import dev.slne.surf.core.api.chat.processor.PreChatProcessor
 import it.unimi.dsi.fastutil.objects.ObjectList
+import java.util.*
 import kotlinx.coroutines.TimeoutCancellationException
 import net.kyori.adventure.chat.SignedMessage
 import net.kyori.adventure.text.Component
-import java.util.*
 
 private val instance = requiredService<SurfChatApi>()
 

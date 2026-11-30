@@ -1,12 +1,12 @@
-package dev.slne.surf.player.paper.chat.listener
+package dev.slne.surf.core.paper.chat.listener
 
 import dev.slne.surf.api.core.messages.adventure.sendText
 import dev.slne.surf.api.paper.event.common.connection.PlayerJoinMessageEvent
-import dev.slne.surf.player.core.client.chat.config.chatConfig
-import dev.slne.surf.player.core.client.chat.message.ConnectionMessageMode
-import dev.slne.surf.player.core.client.chat.service.IgnoreService
-import dev.slne.surf.player.paper.chat.hook.MiniPlaceholdersHook
-import dev.slne.surf.player.paper.chat.message.MessageFormatter
+import dev.slne.surf.core.core.client.chat.config.chatConfig
+import dev.slne.surf.core.core.client.chat.message.ConnectionMessageMode
+import dev.slne.surf.core.core.client.chat.service.IgnoreService
+import dev.slne.surf.core.paper.chat.hook.MiniPlaceholdersHook
+import dev.slne.surf.core.paper.chat.message.MessageFormatter
 import io.papermc.paper.event.connection.configuration.AsyncPlayerConnectionConfigureEvent
 import kotlinx.coroutines.runBlocking
 import org.bukkit.entity.Player

@@ -1,6 +1,6 @@
-package dev.slne.surf.player.core.client.settings.rpc
+package dev.slne.surf.core.core.client.settings.rpc
 
-import dev.slne.surf.player.core.client.SurfPlayerClient
-import dev.slne.surf.player.core.common.settings.rpc.SettingsRpcService
+import dev.slne.surf.core.core.client.SurfPlayerClient
+import dev.slne.surf.core.core.common.settings.rpc.SettingsRpcService
 
 val settingsRpcService by lazy { SurfPlayerClient.rabbitApi.createRpcService<SettingsRpcService>() }

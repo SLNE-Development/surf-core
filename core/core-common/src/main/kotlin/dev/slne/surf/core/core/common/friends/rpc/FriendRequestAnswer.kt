@@ -1,6 +1,6 @@
-package dev.slne.surf.player.core.common.friends.rpc
+package dev.slne.surf.core.core.common.friends.rpc
 
-import dev.slne.surf.player.api.friends.model.Friendship
+import dev.slne.surf.core.api.friends.model.Friendship
 import kotlinx.serialization.Serializable
 
 /**

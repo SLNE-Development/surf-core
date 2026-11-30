@@ -1,10 +1,10 @@
-package dev.slne.surf.core.velocity.auth
+package dev.slne.surf.core.velocity.player.auth
 
 import com.google.common.hash.Hashing
 import com.velocitypowered.api.event.Continuation
 import dev.slne.surf.api.core.messages.adventure.key
 import dev.slne.surf.api.core.util.logger
-import dev.slne.surf.core.core.CoreInstance
+import dev.slne.surf.core.core.common.CoreInstance
 import java.util.*
 import java.util.concurrent.ConcurrentHashMap
 import kotlin.time.Duration.Companion.seconds

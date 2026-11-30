@@ -1,8 +1,8 @@
-package dev.slne.surf.player.core.common.clan.member
+package dev.slne.surf.core.core.common.clan.member
 
-import dev.slne.surf.player.api.clan.clan.Clan
-import dev.slne.surf.player.api.clan.member.ClanMemberView
-import dev.slne.surf.player.api.clan.permission.ClanPermission
+import dev.slne.surf.core.api.clan.clan.Clan
+import dev.slne.surf.core.api.clan.member.ClanMemberView
+import dev.slne.surf.core.api.clan.permission.ClanPermission
 import java.time.OffsetDateTime
 
 abstract class AbstractClanMemberView : ClanMemberView {

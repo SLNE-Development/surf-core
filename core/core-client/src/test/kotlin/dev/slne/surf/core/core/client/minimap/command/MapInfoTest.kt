@@ -1,24 +1,24 @@
-package dev.slne.surf.player.core.client.minimap.command
+package dev.slne.surf.core.core.client.minimap.command
 
-import dev.slne.surf.player.core.client.minimap.config.CompanionSettings
-import dev.slne.surf.player.core.client.minimap.config.GlobalSettingsConfig
-import dev.slne.surf.player.core.client.minimap.config.MinimapCompanionConfig
-import dev.slne.surf.player.core.client.minimap.config.XaeroConfig
-import dev.slne.surf.player.core.client.minimap.global.GlobalFeature
-import dev.slne.surf.player.core.client.minimap.journeymap.JourneyMapChannels
-import dev.slne.surf.player.core.client.minimap.service.FakePlayer
-import dev.slne.surf.player.core.client.minimap.world.LevelIds
-import dev.slne.surf.player.core.client.minimap.world.WorldInfo
-import dev.slne.surf.player.core.client.minimap.xaero.XaeroChannels
-import dev.slne.surf.player.core.client.minimap.xaero.XaeroSyncService
+import dev.slne.surf.core.core.client.minimap.config.CompanionSettings
+import dev.slne.surf.core.core.client.minimap.config.GlobalSettingsConfig
+import dev.slne.surf.core.core.client.minimap.config.MinimapCompanionConfig
+import dev.slne.surf.core.core.client.minimap.config.XaeroConfig
+import dev.slne.surf.core.core.client.minimap.global.GlobalFeature
+import dev.slne.surf.core.core.client.minimap.journeymap.JourneyMapChannels
+import dev.slne.surf.core.core.client.minimap.service.FakePlayer
+import dev.slne.surf.core.core.client.minimap.world.LevelIds
+import dev.slne.surf.core.core.client.minimap.world.WorldInfo
+import dev.slne.surf.core.core.client.minimap.xaero.XaeroChannels
+import dev.slne.surf.core.core.client.minimap.xaero.XaeroSyncService
+import kotlin.test.assertEquals
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
 import net.kyori.adventure.audience.Audience
 import net.kyori.adventure.text.Component
 import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer
 import org.junit.jupiter.api.Test
 import org.spongepowered.configurate.BasicConfigurationNode
-import kotlin.test.assertEquals
-import kotlin.test.assertNull
-import kotlin.test.assertTrue
 
 class MapInfoTest {
     private val settings = CompanionSettings()

@@ -1,4 +1,4 @@
-package dev.slne.surf.commandcontrol.core.utils
+package dev.slne.surf.core.core.common.commandcontrol.utils
 
 val String.commandLabel: String
     get()  {

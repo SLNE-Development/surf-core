@@ -1,10 +1,10 @@
-package dev.slne.surf.player.core.client.chat.redis.rpc
+package dev.slne.surf.core.core.client.chat.redis.rpc
 
+import java.time.Instant
+import java.util.*
 import kotlinx.serialization.Contextual
 import kotlinx.serialization.Serializable
 import net.kyori.adventure.text.Component
-import java.time.Instant
-import java.util.*
 
 @Serializable
 data class SignedChatMessage(

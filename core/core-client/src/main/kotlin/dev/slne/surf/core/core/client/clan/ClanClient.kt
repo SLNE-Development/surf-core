@@ -1,7 +1,7 @@
-package dev.slne.surf.player.core.client.clan
+package dev.slne.surf.core.core.client.clan
 
-import dev.slne.surf.player.core.client.clan.services.ClientClanService
-import dev.slne.surf.player.core.common.clan.config.ClanConfig
+import dev.slne.surf.core.core.client.clan.services.ClientClanService
+import dev.slne.surf.core.core.common.clan.config.ClanConfig
 import java.nio.file.Path
 
 /**

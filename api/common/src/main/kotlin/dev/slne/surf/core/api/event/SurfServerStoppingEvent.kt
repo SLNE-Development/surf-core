@@ -1,4 +1,4 @@
-package dev.slne.surf.core.api.common.event
+package dev.slne.surf.core.api.event
 
 import kotlinx.serialization.Serializable
 

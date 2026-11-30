@@ -1,14 +1,14 @@
-package dev.slne.surf.player.core.client.chat.processor.post
+package dev.slne.surf.core.core.client.chat.processor.post
 
-import dev.slne.surf.player.api.chat.message.MessageContext
-import dev.slne.surf.player.api.chat.message.MessageType
-import dev.slne.surf.player.api.chat.processor.PostChatProcessor
-import dev.slne.surf.player.core.client.SurfPlayerClient.redisApi
-import dev.slne.surf.player.core.client.chat.message.format.formatPmSpy
-import dev.slne.surf.player.core.client.chat.platform.ChatPlatform
-import dev.slne.surf.player.core.client.chat.redis.event.PrivateMessageSpyRedisEvent
-import dev.slne.surf.player.core.client.chat.service.SpyService
-import dev.slne.surf.player.api.chat.message.MessageData
+import dev.slne.surf.core.api.chat.message.MessageContext
+import dev.slne.surf.core.api.chat.message.MessageData
+import dev.slne.surf.core.api.chat.message.MessageType
+import dev.slne.surf.core.api.chat.processor.PostChatProcessor
+import dev.slne.surf.core.core.client.SurfPlayerClient.redisApi
+import dev.slne.surf.core.core.client.chat.message.format.formatPmSpy
+import dev.slne.surf.core.core.client.chat.platform.ChatPlatform
+import dev.slne.surf.core.core.client.chat.redis.event.PrivateMessageSpyRedisEvent
+import dev.slne.surf.core.core.client.chat.service.SpyService
 import java.util.*
 
 /**

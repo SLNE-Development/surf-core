@@ -1,6 +1,6 @@
-package dev.slne.surf.player.core.client.clan
+package dev.slne.surf.core.core.client.clan
 
-import dev.slne.surf.player.core.client.command.CommandMessages
+import dev.slne.surf.core.core.client.command.CommandMessages
 
 /**
  * The plain player facing texts a clan command reports through its platform's own failure
@@ -12,7 +12,7 @@ object Messages {
     const val NO_LONGER_IN_THAT_CLAN = "Du bist nicht mehr in dem Clan."
     const val ALREADY_IN_CLAN = "Du bist bereits in einem Clan."
 
-    /** For [dev.slne.surf.player.api.clan.invite.ClanInviteAcceptResult.InviteNotFound]. */
+    /** For [dev.slne.surf.core.api.clan.invite.ClanInviteAcceptResult.InviteNotFound]. */
     const val INVITE_NOT_FOUND = "Diese Einladung existiert nicht mehr."
     const val PLAYER_NOT_FOUND = CommandMessages.PLAYER_NOT_FOUND
     const val PLAYER_NOT_IN_YOUR_CLAN = "Der Spieler ist nicht in deinem Clan."

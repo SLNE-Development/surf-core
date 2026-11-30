@@ -1,12 +1,12 @@
-package dev.slne.surf.player.core.client.chat.service
+package dev.slne.surf.core.core.client.chat.service
 
-import dev.slne.surf.player.core.client.SurfPlayerClient.redisApi
-import dev.slne.surf.player.core.common.playerRedisKey
+import dev.slne.surf.core.core.client.SurfPlayerClient.redisApi
+import dev.slne.surf.core.core.common.playerRedisKey
 import dev.slne.surf.redis.codec.UUIDCodec
 import dev.slne.surf.redis.libs.redisson.api.RMapCacheReactive
-import kotlinx.coroutines.reactor.awaitSingleOrNull
 import java.util.UUID
 import java.util.concurrent.TimeUnit
+import kotlinx.coroutines.reactor.awaitSingleOrNull
 
 object ReplyCache {
     private val lastMessages: RMapCacheReactive<UUID, UUID> by lazy {

@@ -1,4 +1,4 @@
-package dev.slne.surf.player.core.client.tab.util
+package dev.slne.surf.core.core.client.tab.util
 
 import java.time.ZonedDateTime
 import java.time.format.DateTimeFormatter

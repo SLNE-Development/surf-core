@@ -1,4 +1,4 @@
-package dev.slne.surf.essentials.listener
+package dev.slne.surf.core.paper.essentials.listener
 
 import dev.slne.surf.api.core.messages.Colors
 import dev.slne.surf.api.core.messages.adventure.buildText

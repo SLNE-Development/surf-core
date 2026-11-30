@@ -1,13 +1,13 @@
-package dev.slne.surf.maintenance.velocity
+package dev.slne.surf.core.velocity.maintenance
 
 import dev.slne.surf.api.core.messages.adventure.buildText
 import dev.slne.surf.api.core.messages.builder.SurfComponentBuilder
-import dev.slne.surf.maintenance.velocity.redis.event.MaintenanceMessageRedisEvent
+import dev.slne.surf.core.velocity.maintenance.redis.event.MaintenanceMessageRedisEvent
 import dev.slne.surf.redis.sync.set.SyncSet
 import dev.slne.surf.redis.sync.value.SyncValue
+import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.*
 import net.kyori.adventure.text.format.TextDecoration
-import kotlin.time.Duration.Companion.seconds
 
 object MaintenanceService {
     private lateinit var _globalState: SyncValue<Boolean>

@@ -1,4 +1,4 @@
-package dev.slne.surf.player.core.client.chat.ai
+package dev.slne.surf.core.core.client.chat.ai
 
 import com.github.benmanes.caffeine.cache.Caffeine
 import com.openai.client.OpenAIClientAsync
@@ -6,16 +6,16 @@ import com.openai.client.okhttp.OpenAIOkHttpClientAsync
 import com.openai.models.moderations.Moderation
 import com.openai.models.moderations.ModerationCreateParams
 import com.sksamuel.aedile.core.asLoadingCache
-import dev.slne.surf.player.core.common.chat.aimoderation.ModerationCategory
-import dev.slne.surf.player.core.common.chat.aimoderation.ModerationClassificationAction
-import dev.slne.surf.player.core.client.chat.config.AiModerationThresholds
-import dev.slne.surf.player.core.client.chat.config.aiModerationConfig
-import dev.slne.surf.player.core.common.chat.aimoderation.ModerationClassificationResult
+import dev.slne.surf.core.core.client.chat.config.AiModerationThresholds
+import dev.slne.surf.core.core.client.chat.config.aiModerationConfig
+import dev.slne.surf.core.core.common.chat.aimoderation.ModerationCategory
+import dev.slne.surf.core.core.common.chat.aimoderation.ModerationClassificationAction
+import dev.slne.surf.core.core.common.chat.aimoderation.ModerationClassificationResult
 import it.unimi.dsi.fastutil.objects.Object2DoubleMap
 import it.unimi.dsi.fastutil.objects.Object2DoubleOpenHashMap
-import kotlinx.coroutines.future.await
 import kotlin.time.Duration.Companion.hours
 import kotlin.time.toJavaDuration
+import kotlinx.coroutines.future.await
 
 object OpenAiService {
     /** The client and the API key it was built with; rebuilt when a reload changes the key. */

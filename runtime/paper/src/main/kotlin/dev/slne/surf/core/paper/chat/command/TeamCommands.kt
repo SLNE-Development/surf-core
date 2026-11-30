@@ -1,4 +1,4 @@
-package dev.slne.surf.player.paper.chat.command
+package dev.slne.surf.core.paper.chat.command
 
 import dev.jorel.commandapi.kotlindsl.anyExecutor
 import dev.jorel.commandapi.kotlindsl.commandAPICommand
@@ -6,32 +6,32 @@ import dev.jorel.commandapi.kotlindsl.getValue
 import dev.jorel.commandapi.kotlindsl.greedyStringArgument
 import dev.jorel.commandapi.kotlindsl.playerExecutor
 import dev.jorel.commandapi.kotlindsl.subcommand
-import dev.slne.surf.player.paper.command.playerExecutorSuspend
-import dev.slne.surf.core.api.common.SurfCoreApi
-import dev.slne.surf.player.api.chat.message.MessageData
-import dev.slne.surf.player.api.chat.message.MessageType
-import dev.slne.surf.player.core.client.SurfPlayerClient
-import dev.slne.surf.player.core.client.chat.command.ChatCommands
-import dev.slne.surf.player.core.client.chat.command.slowChatCommandHelp
-import dev.slne.surf.player.core.client.chat.command.spyCommandHelp
-import dev.slne.surf.player.core.client.chat.message.format.formatTeamchat
-import dev.slne.surf.player.core.client.chat.permission.ChatPermissions
-import dev.slne.surf.player.core.client.chat.redis.event.TeamBroadcastRedisEvent
-import dev.slne.surf.player.core.client.chat.service.HistoryService
-import dev.slne.surf.player.paper.chat.util.realName
-import dev.slne.surf.player.paper.command.helpExecutor
-import dev.slne.surf.player.paper.command.reply
-import dev.slne.surf.player.paper.command.toggleArgument
 import dev.slne.surf.api.core.command.args.awaitingOrNull
-import dev.slne.surf.core.api.common.player.SurfPlayer
-import dev.slne.surf.player.core.client.command.CommandMessages
-import dev.slne.surf.player.paper.command.failCommand
-import dev.slne.surf.player.paper.command.visibleOfflinePlayerArgument
-import dev.slne.surf.player.paper.command.visiblePlayerArgument
-import net.kyori.adventure.text.Component
-import org.bukkit.Bukkit
+import dev.slne.surf.core.api.SurfCoreApi
+import dev.slne.surf.core.api.chat.message.MessageData
+import dev.slne.surf.core.api.chat.message.MessageType
+import dev.slne.surf.core.api.player.SurfPlayer
+import dev.slne.surf.core.core.client.SurfPlayerClient
+import dev.slne.surf.core.core.client.chat.command.ChatCommands
+import dev.slne.surf.core.core.client.chat.command.slowChatCommandHelp
+import dev.slne.surf.core.core.client.chat.command.spyCommandHelp
+import dev.slne.surf.core.core.client.chat.message.format.formatTeamchat
+import dev.slne.surf.core.core.client.chat.permission.ChatPermissions
+import dev.slne.surf.core.core.client.chat.redis.event.TeamBroadcastRedisEvent
+import dev.slne.surf.core.core.client.chat.service.HistoryService
+import dev.slne.surf.core.core.client.command.CommandMessages
+import dev.slne.surf.core.paper.chat.util.realName
+import dev.slne.surf.core.paper.command.failCommand
+import dev.slne.surf.core.paper.command.helpExecutor
+import dev.slne.surf.core.paper.command.playerExecutorSuspend
+import dev.slne.surf.core.paper.command.reply
+import dev.slne.surf.core.paper.command.toggleArgument
+import dev.slne.surf.core.paper.command.visibleOfflinePlayerArgument
+import dev.slne.surf.core.paper.command.visiblePlayerArgument
 import java.time.OffsetDateTime
 import java.util.*
+import net.kyori.adventure.text.Component
+import org.bukkit.Bukkit
 
 /**
  * `/teamchat <nachricht>` (`/tc`): a message to every team member in the network.

@@ -1,12 +1,12 @@
-package dev.slne.surf.player.core.client.settings.menu
+package dev.slne.surf.core.core.client.settings.menu
 
-import dev.slne.surf.player.api.settings.setting.PlayerSetting
-import dev.slne.surf.player.core.client.command.runServiceAction
-import net.kyori.adventure.audience.Audience
-import dev.slne.surf.player.core.client.settings.platform.SettingsPlatform
-import dev.slne.surf.player.core.client.settings.service.SettingsService
+import dev.slne.surf.core.api.settings.setting.PlayerSetting
+import dev.slne.surf.core.core.client.command.runServiceAction
+import dev.slne.surf.core.core.client.settings.platform.SettingsPlatform
+import dev.slne.surf.core.core.client.settings.service.SettingsService
 import java.util.*
 import java.util.concurrent.ConcurrentHashMap
+import net.kyori.adventure.audience.Audience
 
 /**
  * The settings players changed in the settings menu. They are only stored once the player closes

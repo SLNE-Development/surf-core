@@ -1,8 +1,8 @@
-package dev.slne.surf.player.core.common.queue
+package dev.slne.surf.core.core.common.queue
 
-import dev.slne.surf.player.core.common.queue.queue.AbstractQueue
-import dev.slne.surf.player.core.common.queue.queue.RedisQueueService
-import dev.slne.surf.player.core.common.queue.queue.tick.QueueScheduler
+import dev.slne.surf.core.core.common.queue.queue.AbstractQueue
+import dev.slne.surf.core.core.common.queue.queue.RedisQueueService
+import dev.slne.surf.core.core.common.queue.queue.tick.QueueScheduler
 import dev.slne.surf.redis.RedisApi
 
 /**

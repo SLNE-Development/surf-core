@@ -3,10 +3,6 @@ package dev.slne.surf.core.launcher.server.updater.install
 import dev.slne.surf.core.launcher.server.updater.UpdatablePlugin
 import dev.slne.surf.core.launcher.server.updater.asset.ReleaseAsset
 import dev.slne.surf.core.launcher.server.updater.io.moveReplacingAtomically
-import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.NonCancellable
-import kotlinx.coroutines.withContext
 import java.io.Serial
 import java.nio.file.Files
 import java.nio.file.Path
@@ -17,6 +13,10 @@ import java.time.ZoneOffset
 import java.time.format.DateTimeFormatter
 import java.util.UUID
 import java.util.jar.JarFile
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.withContext
 
 data class InstalledPlugin(
     val installedPath: Path,

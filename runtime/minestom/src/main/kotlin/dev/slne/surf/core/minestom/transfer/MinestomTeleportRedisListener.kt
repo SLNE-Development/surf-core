@@ -1,8 +1,8 @@
-package dev.slne.surf.core.minestom.listener.redis
+package dev.slne.surf.core.minestom.transfer
 
 import dev.slne.surf.core.api.minestom.util.minestomPlayer
-import dev.slne.surf.core.core.common.command.NetworkTeleportCommandHandler
-import dev.slne.surf.core.core.common.redis.event.SurfPlayerTeleportRequestRedisEvent
+import dev.slne.surf.core.core.common.network.NetworkTeleportCommandHandler
+import dev.slne.surf.core.core.common.transfer.redis.SurfPlayerTeleportRequestRedisEvent
 import dev.slne.surf.redis.event.OnRedisEvent
 
 object MinestomTeleportRedisListener {

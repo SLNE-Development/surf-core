@@ -1,6 +1,6 @@
-package dev.slne.surf.player.core.common.playtime.rpc
+package dev.slne.surf.core.core.common.playtime.rpc
 
-import dev.slne.surf.player.api.playtime.session.PlaytimeStreak
+import dev.slne.surf.core.api.playtime.session.PlaytimeStreak
 import kotlinx.serialization.Serializable
 
 /** The outcome of [PlaytimeRpcService.updateLoginStreak]; [streak] is the stored streak afterwards. */

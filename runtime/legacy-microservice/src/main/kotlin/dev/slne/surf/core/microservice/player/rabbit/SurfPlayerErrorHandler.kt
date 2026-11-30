@@ -1,8 +1,8 @@
-package dev.slne.surf.core.microservice.rabbit
+package dev.slne.surf.core.microservice.player.rabbit
 
-import dev.slne.surf.core.core.common.rabbit.packet.player.error.SaveSurfPlayerErrorRequestPacket
-import dev.slne.surf.core.core.common.rabbit.packet.player.error.SingleSurfPlayerErrorResponsePacket
-import dev.slne.surf.core.microservice.database.repository.SurfPlayerErrorRepository
+import dev.slne.surf.core.core.common.player.rabbit.error.SaveSurfPlayerErrorRequestPacket
+import dev.slne.surf.core.core.common.player.rabbit.error.SingleSurfPlayerErrorResponsePacket
+import dev.slne.surf.core.microservice.player.database.repository.SurfPlayerErrorRepository
 import dev.slne.surf.rabbitmq.api.handler.RabbitHandler
 import kotlinx.coroutines.launch
 

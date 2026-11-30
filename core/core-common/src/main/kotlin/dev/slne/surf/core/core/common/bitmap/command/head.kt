@@ -1,9 +1,9 @@
-package dev.slne.surf.bitmap.common.command
+package dev.slne.surf.core.core.common.bitmap.command
 
 import dev.slne.surf.api.core.messages.adventure.sendText
 import dev.slne.surf.api.core.service.PlayerLookupService
-import dev.slne.surf.bitmap.common.head.composeHead
-import dev.slne.surf.bitmap.common.head.getHeadRowsByUuid
+import dev.slne.surf.core.api.bitmap.head.composeHead
+import dev.slne.surf.core.api.bitmap.head.getHeadRowsByUuid
 import net.kyori.adventure.audience.Audience
 import net.kyori.adventure.text.Component
 

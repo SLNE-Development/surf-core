@@ -1,9 +1,9 @@
-package dev.slne.surf.player.core.client.tab.util
+package dev.slne.surf.core.core.client.tab.util
 
-import org.junit.jupiter.api.Assertions.assertEquals
-import org.junit.jupiter.api.Test
 import java.time.ZoneId
 import java.time.ZonedDateTime
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Test
 
 class TablistTimeTest {
 

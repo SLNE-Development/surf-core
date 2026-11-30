@@ -1,12 +1,12 @@
-package dev.slne.surf.player.minestom.contentcreator
+package dev.slne.surf.core.minestom.contentcreator
 
 import dev.slne.surf.api.minestom.coroutine.minestomAsyncScope
-import dev.slne.surf.player.core.client.contentcreator.ContentCreatorLifecycle
-import dev.slne.surf.player.core.client.contentcreator.client.ContentClientManager
-import dev.slne.surf.player.core.client.contentcreator.config.loadContentCreatorConfig
-import dev.slne.surf.player.core.client.contentcreator.service.ContentCreatorService
-import dev.slne.surf.player.minestom.MinestomPlayerFeature
-import dev.slne.surf.player.minestom.command.contentCreatorAdminActions
+import dev.slne.surf.core.core.client.contentcreator.ContentCreatorLifecycle
+import dev.slne.surf.core.core.client.contentcreator.client.ContentClientManager
+import dev.slne.surf.core.core.client.contentcreator.config.loadContentCreatorConfig
+import dev.slne.surf.core.core.client.contentcreator.service.ContentCreatorService
+import dev.slne.surf.core.minestom.MinestomPlayerFeature
+import dev.slne.surf.core.minestom.command.contentCreatorAdminActions
 import kotlinx.coroutines.launch
 import net.minestom.server.entity.Player
 

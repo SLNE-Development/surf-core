@@ -1,13 +1,13 @@
-package dev.slne.surf.core.client.player.history
+package dev.slne.surf.core.core.client.player.history
 
 import com.google.auto.service.AutoService
 import com.google.gson.JsonParser
-import dev.slne.surf.core.api.common.player.SurfPlayer
-import dev.slne.surf.core.api.common.player.history.texture.TextureHistory
-import dev.slne.surf.core.client.ClientCoreInstance
+import dev.slne.surf.core.api.player.SurfPlayer
+import dev.slne.surf.core.api.player.history.texture.TextureHistory
+import dev.slne.surf.core.core.client.ClientCoreInstance
 import dev.slne.surf.core.core.common.player.history.SurfPlayerTextureHistoryService
-import dev.slne.surf.core.core.common.rabbit.packet.player.history.texture.SaveTextureHistoryRequestPacket
-import dev.slne.surf.core.core.common.rabbit.packet.player.history.texture.TextureHistoryRequestPacket
+import dev.slne.surf.core.core.common.player.rabbit.history.texture.SaveTextureHistoryRequestPacket
+import dev.slne.surf.core.core.common.player.rabbit.history.texture.TextureHistoryRequestPacket
 import java.util.*
 
 @AutoService(SurfPlayerTextureHistoryService::class)

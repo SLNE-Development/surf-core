@@ -1,10 +1,10 @@
-package dev.slne.surf.essentials.command.minecraft
+package dev.slne.surf.core.paper.essentials.command.minecraft
 
 import dev.jorel.commandapi.kotlindsl.*
 import dev.jorel.commandapi.wrappers.FunctionWrapper
 import dev.slne.surf.api.core.messages.adventure.sendText
-import dev.slne.surf.essentials.util.permission.EssentialsPermissionRegistry
-import dev.slne.surf.essentials.util.util.isFolia
+import dev.slne.surf.core.paper.essentials.util.permission.EssentialsPermissionRegistry
+import dev.slne.surf.core.paper.essentials.util.util.isFolia
 import org.bukkit.Bukkit
 import org.bukkit.entity.Entity
 

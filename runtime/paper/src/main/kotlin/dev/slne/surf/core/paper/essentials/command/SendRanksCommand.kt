@@ -1,4 +1,4 @@
-package dev.slne.surf.essentials.command
+package dev.slne.surf.core.paper.essentials.command
 
 import com.github.retrooper.packetevents.PacketEvents
 import com.github.retrooper.packetevents.protocol.player.GameMode
@@ -12,17 +12,17 @@ import dev.slne.surf.api.core.luckperms.LuckPermsAccess
 import dev.slne.surf.api.core.minimessage.miniMessage
 import dev.slne.surf.api.core.util.random
 import dev.slne.surf.api.paper.command.executors.playerExecutorSuspend
-import dev.slne.surf.essentials.util.permission.EssentialsPermissionRegistry
+import dev.slne.surf.core.paper.essentials.util.permission.EssentialsPermissionRegistry
+import java.util.*
+import java.util.concurrent.ConcurrentHashMap
+import kotlin.math.pow
+import kotlin.math.roundToInt
 import kotlinx.coroutines.future.await
 import net.kyori.adventure.text.Component
 import net.kyori.adventure.text.format.TextColor
 import net.luckperms.api.model.group.Group
 import org.bukkit.Bukkit
 import org.bukkit.entity.Player
-import java.util.*
-import java.util.concurrent.ConcurrentHashMap
-import kotlin.math.pow
-import kotlin.math.roundToInt
 
 private const val DEFAULT_GROUP = "default"
 private const val MULTI_TOTAL = 80

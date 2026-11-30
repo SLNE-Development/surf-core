@@ -1,16 +1,16 @@
-package dev.slne.surf.player.core.client.minimap.service
+package dev.slne.surf.core.core.client.minimap.service
 
-import dev.slne.surf.player.core.client.minimap.config.CompanionConfigs
-import dev.slne.surf.player.core.client.minimap.config.CompanionSettings
-import dev.slne.surf.player.core.client.minimap.journeymap.JourneyMapChannels
-import dev.slne.surf.player.core.client.minimap.journeymap.JourneyMapSyncService
-import dev.slne.surf.player.core.client.minimap.platform.MinimapPlayer
-import dev.slne.surf.player.core.client.minimap.platform.MinimapPlatform
-import dev.slne.surf.player.core.client.minimap.voxelmap.VoxelMapChannels
-import dev.slne.surf.player.core.client.minimap.voxelmap.VoxelMapSyncService
-import dev.slne.surf.player.core.client.minimap.world.WorldInfo
-import dev.slne.surf.player.core.client.minimap.xaero.XaeroChannels
-import dev.slne.surf.player.core.client.minimap.xaero.XaeroSyncService
+import dev.slne.surf.core.core.client.minimap.config.CompanionConfigs
+import dev.slne.surf.core.core.client.minimap.config.CompanionSettings
+import dev.slne.surf.core.core.client.minimap.journeymap.JourneyMapChannels
+import dev.slne.surf.core.core.client.minimap.journeymap.JourneyMapSyncService
+import dev.slne.surf.core.core.client.minimap.platform.MinimapPlatform
+import dev.slne.surf.core.core.client.minimap.platform.MinimapPlayer
+import dev.slne.surf.core.core.client.minimap.voxelmap.VoxelMapChannels
+import dev.slne.surf.core.core.client.minimap.voxelmap.VoxelMapSyncService
+import dev.slne.surf.core.core.client.minimap.world.WorldInfo
+import dev.slne.surf.core.core.client.minimap.xaero.XaeroChannels
+import dev.slne.surf.core.core.client.minimap.xaero.XaeroSyncService
 import java.util.*
 
 /**

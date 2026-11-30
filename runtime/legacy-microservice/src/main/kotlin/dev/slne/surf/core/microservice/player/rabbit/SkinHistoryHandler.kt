@@ -1,14 +1,14 @@
-package dev.slne.surf.core.microservice.rabbit
+package dev.slne.surf.core.microservice.player.rabbit
 
-import dev.slne.surf.core.api.common.player.history.texture.TextureHistoryEntry
-import dev.slne.surf.core.core.common.rabbit.packet.player.history.texture.SaveTextureHistoryRequestPacket
-import dev.slne.surf.core.core.common.rabbit.packet.player.history.texture.SaveTextureHistoryResponsePacket
-import dev.slne.surf.core.core.common.rabbit.packet.player.history.texture.TextureHistoryRequestPacket
-import dev.slne.surf.core.core.common.rabbit.packet.player.history.texture.TextureHistoryResponsePacket
-import dev.slne.surf.core.microservice.database.repository.SurfPlayerTextureHistoryRepository
+import dev.slne.surf.core.api.player.history.texture.TextureHistoryEntry
+import dev.slne.surf.core.core.common.player.rabbit.history.texture.SaveTextureHistoryRequestPacket
+import dev.slne.surf.core.core.common.player.rabbit.history.texture.SaveTextureHistoryResponsePacket
+import dev.slne.surf.core.core.common.player.rabbit.history.texture.TextureHistoryRequestPacket
+import dev.slne.surf.core.core.common.player.rabbit.history.texture.TextureHistoryResponsePacket
+import dev.slne.surf.core.microservice.player.database.repository.SurfPlayerTextureHistoryRepository
 import dev.slne.surf.rabbitmq.api.handler.RabbitHandler
-import kotlinx.coroutines.launch
 import java.time.OffsetDateTime
+import kotlinx.coroutines.launch
 
 object SkinHistoryHandler {
     @RabbitHandler

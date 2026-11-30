@@ -1,8 +1,8 @@
-package dev.slne.surf.player.tests.dsl
+package dev.slne.surf.core.tests.dsl
 
-import dev.slne.surf.player.tests.bot.Bot
-import dev.slne.surf.player.tests.bot.Text
-import dev.slne.surf.player.tests.bot.waitFor
+import dev.slne.surf.core.tests.bot.Bot
+import dev.slne.surf.core.tests.bot.Text
+import dev.slne.surf.core.tests.bot.waitFor
 import java.util.concurrent.ConcurrentHashMap
 
 /**

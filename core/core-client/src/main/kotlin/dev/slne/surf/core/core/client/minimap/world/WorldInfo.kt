@@ -1,7 +1,7 @@
-package dev.slne.surf.player.core.client.minimap.world
+package dev.slne.surf.core.core.client.minimap.world
 
-import dev.slne.surf.player.core.client.minimap.config.MinimapCompanionConfig
-import dev.slne.surf.player.core.client.minimap.platform.MinimapPlayer
+import dev.slne.surf.core.core.client.minimap.config.MinimapCompanionConfig
+import dev.slne.surf.core.core.client.minimap.platform.MinimapPlayer
 import net.kyori.adventure.key.Key
 
 /**

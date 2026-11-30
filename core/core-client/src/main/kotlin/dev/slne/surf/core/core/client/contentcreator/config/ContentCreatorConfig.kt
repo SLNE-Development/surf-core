@@ -1,8 +1,8 @@
-package dev.slne.surf.player.core.client.contentcreator.config
+package dev.slne.surf.core.core.client.contentcreator.config
 
 import dev.slne.surf.api.core.config.createSpongeYmlConfigManager
 import dev.slne.surf.api.core.config.surfConfigApi
-import dev.slne.surf.player.core.client.contentcreator.platform.ContentCreatorPlatform
+import dev.slne.surf.core.core.client.contentcreator.platform.ContentCreatorPlatform
 import org.spongepowered.configurate.objectmapping.ConfigSerializable
 
 @ConfigSerializable

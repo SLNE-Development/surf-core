@@ -1,29 +1,29 @@
 @file:Suppress("RETURN_IN_FUNCTION_WITH_EXPRESSION_BODY_WARNING")
 
-package dev.slne.surf.player.core.client.chat.message.format
+package dev.slne.surf.core.core.client.chat.message.format
 
 import dev.slne.surf.api.core.messages.Colors
-import dev.slne.surf.player.core.client.command.runServiceAction
 import dev.slne.surf.api.core.messages.adventure.buildText
 import dev.slne.surf.api.core.messages.adventure.sendText
 import dev.slne.surf.api.core.messages.adventure.uuidOrNull
 import dev.slne.surf.api.core.messages.builder.SurfComponentBuilder
 import dev.slne.surf.api.core.minimessage.miniMessage
-import dev.slne.surf.player.api.chat.message.MessageData
-import dev.slne.surf.player.core.client.chat.permission.ChatPermissions
-import dev.slne.surf.player.core.client.chat.platform.ChatPlatform
-import dev.slne.surf.player.core.client.chat.util.formatTime
-import dev.slne.surf.player.core.client.chat.util.nameOrUnknown
-import dev.slne.surf.player.core.client.chat.util.updateLinks
-import dev.slne.surf.player.core.client.util.luckPermsPrefix
-import dev.slne.surf.player.core.client.chat.service.DeletionService
-import dev.slne.surf.core.api.common.SurfCoreApi
+import dev.slne.surf.core.api.SurfCoreApi
+import dev.slne.surf.core.api.chat.message.MessageData
+import dev.slne.surf.core.core.client.chat.permission.ChatPermissions
+import dev.slne.surf.core.core.client.chat.platform.ChatPlatform
+import dev.slne.surf.core.core.client.chat.service.DeletionService
+import dev.slne.surf.core.core.client.chat.util.formatTime
+import dev.slne.surf.core.core.client.chat.util.nameOrUnknown
+import dev.slne.surf.core.core.client.chat.util.updateLinks
+import dev.slne.surf.core.core.client.command.runServiceAction
+import dev.slne.surf.core.core.client.util.luckPermsPrefix
+import java.util.*
 import net.kyori.adventure.audience.Audience
 import net.kyori.adventure.text.Component
 import net.kyori.adventure.text.event.ClickCallback
 import net.kyori.adventure.text.event.ClickEvent
 import net.kyori.adventure.text.format.TextDecoration
-import java.util.*
 
 fun SurfComponentBuilder.appendDelete(messageData: MessageData) = append(buildText {
     darkSpacer("[")

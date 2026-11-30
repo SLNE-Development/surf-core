@@ -1,7 +1,7 @@
-package dev.slne.surf.player.velocity.queue.config
+package dev.slne.surf.core.velocity.queue.config
 
 import dev.slne.surf.api.core.config.SpongeYmlConfigClass
-import dev.slne.surf.player.velocity.queue.QueueVelocityFeature
+import dev.slne.surf.core.velocity.queue.QueueVelocityFeature
 import org.spongepowered.configurate.objectmapping.ConfigSerializable
 
 @ConfigSerializable

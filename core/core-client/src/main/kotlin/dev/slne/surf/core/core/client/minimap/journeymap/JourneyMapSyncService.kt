@@ -1,10 +1,10 @@
-package dev.slne.surf.player.core.client.minimap.journeymap
+package dev.slne.surf.core.core.client.minimap.journeymap
 
-import dev.slne.surf.player.core.client.minimap.config.JourneyMapConfig
-import dev.slne.surf.player.core.client.minimap.config.MinimapCompanionConfig
-import dev.slne.surf.player.core.client.minimap.global.GlobalSettings
-import dev.slne.surf.player.core.client.minimap.platform.MinimapPlayer
-import dev.slne.surf.player.core.client.minimap.world.WorldInfo
+import dev.slne.surf.core.core.client.minimap.config.JourneyMapConfig
+import dev.slne.surf.core.core.client.minimap.config.MinimapCompanionConfig
+import dev.slne.surf.core.core.client.minimap.global.GlobalSettings
+import dev.slne.surf.core.core.client.minimap.platform.MinimapPlayer
+import dev.slne.surf.core.core.client.minimap.world.WorldInfo
 
 /**
  * Sends JourneyMap clients what JourneyMap's server addon sends: the world ID, then the permissions.

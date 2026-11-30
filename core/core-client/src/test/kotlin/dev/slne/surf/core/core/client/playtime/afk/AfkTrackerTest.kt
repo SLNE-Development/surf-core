@@ -1,11 +1,11 @@
-package dev.slne.surf.player.core.client.playtime.afk
+package dev.slne.surf.core.core.client.playtime.afk
 
+import java.util.*
+import kotlin.time.Duration.Companion.minutes
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
-import java.util.*
-import kotlin.time.Duration.Companion.minutes
 
 class AfkTrackerTest {
     private val afkTimeNanos = 3.minutes.inWholeNanoseconds

@@ -1,4 +1,4 @@
-package dev.slne.surf.core.minestom.listener
+package dev.slne.surf.core.minestom.player
 
 import dev.slne.surf.api.core.util.logger
 import dev.slne.surf.api.minestom.coroutine.minestomScope
@@ -6,16 +6,17 @@ import dev.slne.surf.api.minestom.event.EventRegistrar
 import dev.slne.surf.api.minestom.extension.addListener
 import dev.slne.surf.api.minestom.permission.hasPermission
 import dev.slne.surf.api.minestom.player.event.AsyncPlayerCountEvent
-import dev.slne.surf.core.api.common.server.connection.SurfProxyServerConnectionResult
-import dev.slne.surf.core.core.CoreInstance
-import dev.slne.surf.core.core.common.command.WhereAmICommandHandler
+import dev.slne.surf.core.api.server.connection.SurfProxyServerConnectionResult
+import dev.slne.surf.core.core.common.CoreInstance
+import dev.slne.surf.core.core.common.hub.WhereAmICommandHandler
 import dev.slne.surf.core.core.common.permission.CorePermissions
 import dev.slne.surf.core.core.common.player.PlayerConnectionMessages
 import dev.slne.surf.core.core.common.player.SurfPlayerService
 import dev.slne.surf.core.core.common.player.error.SurfPlayerErrorService
-import dev.slne.surf.core.core.common.redis.request.SendPlayerToProxyRequest
-import dev.slne.surf.core.core.common.redis.watcher.PlayerProxyConnectionResultWatcher
-import dev.slne.surf.core.minestom.MinestomPlayerDisplayNameService
+import dev.slne.surf.core.core.common.transfer.PlayerProxyConnectionResultWatcher
+import dev.slne.surf.core.core.common.transfer.SendPlayerToProxyRequest
+import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
@@ -24,8 +25,6 @@ import net.minestom.server.event.Event
 import net.minestom.server.event.EventNode
 import net.minestom.server.event.player.AsyncPlayerConfigurationEvent
 import net.minestom.server.event.player.PlayerSpawnEvent
-import kotlin.time.Duration.Companion.milliseconds
-import kotlin.time.Duration.Companion.seconds
 
 object MinestomPlayerConnectListener : EventRegistrar {
     private val log = logger()

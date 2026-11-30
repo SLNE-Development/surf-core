@@ -1,4 +1,4 @@
-package dev.slne.surf.freebuild.whitelist.redis
+package dev.slne.surf.core.paper.whitelist.redis
 
 import dev.slne.surf.redis.RedisApi
 

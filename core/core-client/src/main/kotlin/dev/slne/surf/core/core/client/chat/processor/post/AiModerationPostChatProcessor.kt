@@ -1,35 +1,35 @@
-package dev.slne.surf.player.core.client.chat.processor.post
+package dev.slne.surf.core.core.client.chat.processor.post
 
 import dev.slne.surf.api.core.messages.Colors
-import dev.slne.surf.player.core.client.command.runServiceAction
 import dev.slne.surf.api.core.messages.adventure.buildText
 import dev.slne.surf.api.core.messages.adventure.sendText
 import dev.slne.surf.api.core.util.logger
-import dev.slne.surf.player.api.chat.message.MessageContext
-import dev.slne.surf.player.api.chat.message.MessageData
-import dev.slne.surf.player.api.chat.processor.PostChatProcessor
-import dev.slne.surf.player.core.client.SurfPlayerClient.redisApi
-import dev.slne.surf.player.core.client.chat.ai.OpenAiService
-import dev.slne.surf.player.core.client.chat.config.aiModerationConfig
-import dev.slne.surf.player.core.client.chat.message.format.appendBotIcon
-import dev.slne.surf.player.core.client.chat.permission.ChatPermissions
-import dev.slne.surf.player.core.client.chat.platform.ChatPlatform
-import dev.slne.surf.player.core.client.chat.redis.event.AiModerationNoticeRedisEvent
-import dev.slne.surf.player.core.client.chat.rpc.chatModerationRpcService
-import dev.slne.surf.player.core.client.chat.util.hasPermission
-import dev.slne.surf.player.core.client.chat.webhook.DiscordClient
-import dev.slne.surf.player.core.client.chat.webhook.DiscordMessages
-import dev.slne.surf.player.core.common.chat.aimoderation.ModerationClassificationAction
-import dev.slne.surf.player.core.common.chat.aimoderation.ModerationClassificationResult
-import dev.slne.surf.player.core.client.chat.service.DeletionService
-import dev.slne.surf.core.api.common.SurfCoreApi
+import dev.slne.surf.core.api.SurfCoreApi
+import dev.slne.surf.core.api.chat.message.MessageContext
+import dev.slne.surf.core.api.chat.message.MessageData
+import dev.slne.surf.core.api.chat.processor.PostChatProcessor
+import dev.slne.surf.core.core.client.SurfPlayerClient.redisApi
+import dev.slne.surf.core.core.client.chat.ai.OpenAiService
+import dev.slne.surf.core.core.client.chat.config.aiModerationConfig
+import dev.slne.surf.core.core.client.chat.message.format.appendBotIcon
+import dev.slne.surf.core.core.client.chat.permission.ChatPermissions
+import dev.slne.surf.core.core.client.chat.platform.ChatPlatform
+import dev.slne.surf.core.core.client.chat.redis.event.AiModerationNoticeRedisEvent
+import dev.slne.surf.core.core.client.chat.rpc.chatModerationRpcService
+import dev.slne.surf.core.core.client.chat.service.DeletionService
+import dev.slne.surf.core.core.client.chat.util.hasPermission
+import dev.slne.surf.core.core.client.chat.webhook.DiscordClient
+import dev.slne.surf.core.core.client.chat.webhook.DiscordMessages
+import dev.slne.surf.core.core.client.command.runServiceAction
+import dev.slne.surf.core.core.common.chat.aimoderation.ModerationClassificationAction
+import dev.slne.surf.core.core.common.chat.aimoderation.ModerationClassificationResult
 import dev.slne.surf.punish.api.common.punishment.PunishType
 import dev.slne.surf.punish.api.common.user.PunishmentUser
-import net.kyori.adventure.text.event.ClickEvent
 import java.net.URI
 import java.time.OffsetDateTime
 import java.util.UUID
 import kotlin.coroutines.cancellation.CancellationException
+import net.kyori.adventure.text.event.ClickEvent
 
 object AiModerationPostChatProcessor : PostChatProcessor {
     private val log = logger()

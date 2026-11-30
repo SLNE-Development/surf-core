@@ -1,7 +1,7 @@
-package dev.slne.surf.player.api.queue
+package dev.slne.surf.core.api.queue
 
 import dev.slne.surf.api.core.util.requiredService
-import dev.slne.surf.core.api.common.server.SurfServer
+import dev.slne.surf.core.api.server.SurfServer
 
 private val instance = requiredService<SurfQueueApi>()
 

@@ -1,9 +1,9 @@
-package dev.slne.surf.player.paper.vanish.util
+package dev.slne.surf.core.paper.vanish.util
 
+import java.util.*
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
-import java.util.*
 
 class SpectateHotkeysTest {
     private val player = UUID.randomUUID()

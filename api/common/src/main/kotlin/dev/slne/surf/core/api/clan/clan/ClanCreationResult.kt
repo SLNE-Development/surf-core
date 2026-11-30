@@ -1,4 +1,4 @@
-package dev.slne.surf.player.api.clan.clan
+package dev.slne.surf.core.api.clan.clan
 
 import kotlinx.serialization.Serializable
 
@@ -8,7 +8,7 @@ import kotlinx.serialization.Serializable
  * This sealed interface provides various outcomes when trying to create a new clan,
  * including validation failures and conflicts with existing clans.
  *
- * @see dev.slne.surf.player.api.clan.SurfClanApi.createClan
+ * @see dev.slne.surf.core.api.clan.SurfClanApi.createClan
  */
 @Serializable
 sealed interface ClanCreationResult {

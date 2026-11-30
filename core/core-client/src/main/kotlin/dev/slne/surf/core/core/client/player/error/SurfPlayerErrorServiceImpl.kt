@@ -1,16 +1,16 @@
-package dev.slne.surf.core.client.player.error
+package dev.slne.surf.core.core.client.player.error
 
 import com.google.auto.service.AutoService
-import dev.slne.surf.core.api.common.server.CommonSurfServer
-import dev.slne.surf.core.client.ClientCoreInstance
+import dev.slne.surf.core.api.server.CommonSurfServer
+import dev.slne.surf.core.core.client.ClientCoreInstance
 import dev.slne.surf.core.core.common.player.error.SurfPlayerErrorService
-import dev.slne.surf.core.core.common.rabbit.packet.player.error.SaveSurfPlayerErrorRequestPacket
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.launch
-import net.kyori.adventure.util.Services
+import dev.slne.surf.core.core.common.player.rabbit.error.SaveSurfPlayerErrorRequestPacket
 import java.time.OffsetDateTime
 import java.util.*
 import kotlin.random.Random
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.launch
+import net.kyori.adventure.util.Services
 
 @AutoService(SurfPlayerErrorService::class)
 class SurfPlayerErrorServiceImpl : SurfPlayerErrorService, Services.Fallback {

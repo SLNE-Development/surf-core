@@ -1,4 +1,4 @@
-package dev.slne.surf.player.minestom.profile.menu.own
+package dev.slne.surf.core.minestom.profile.menu.own
 
 import dev.slne.surf.api.minestom.builder.ItemDsl
 import dev.slne.surf.api.minestom.inventory.framework.dsl.slot
@@ -6,13 +6,13 @@ import dev.slne.surf.api.minestom.inventory.framework.dsl.withItem
 import dev.slne.surf.api.minestom.inventory.framework.view.onFirstRender
 import dev.slne.surf.api.minestom.inventory.framework.view.settings
 import dev.slne.surf.api.minestom.inventory.framework.view.surfView
-import dev.slne.surf.core.api.minestom.util.toSurfPlayer
 import dev.slne.surf.api.minestom.permission.hasPermission
-import dev.slne.surf.player.core.client.friends.permission.FriendPermissions
-import dev.slne.surf.player.core.client.profile.menu.own.OwnProfileMenuContent
-import dev.slne.surf.player.minestom.profile.menu.friends.openFriendsMenu
-import dev.slne.surf.player.minestom.settings.menu.openSettingsMenu
-import dev.slne.surf.player.minestom.profile.menu.playClickSound
+import dev.slne.surf.core.api.minestom.util.toSurfPlayer
+import dev.slne.surf.core.core.client.friends.permission.FriendPermissions
+import dev.slne.surf.core.core.client.profile.menu.own.OwnProfileMenuContent
+import dev.slne.surf.core.minestom.profile.menu.friends.openFriendsMenu
+import dev.slne.surf.core.minestom.profile.menu.playClickSound
+import dev.slne.surf.core.minestom.settings.menu.openSettingsMenu
 import net.minestom.server.component.DataComponents
 import net.minestom.server.entity.Player
 import net.minestom.server.item.Material

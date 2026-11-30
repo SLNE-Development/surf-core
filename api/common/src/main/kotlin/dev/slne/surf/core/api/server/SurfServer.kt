@@ -1,12 +1,12 @@
-package dev.slne.surf.core.api.common.server
+package dev.slne.surf.core.api.server
 
 import dev.slne.surf.api.core.serializer.java.datetime.datetime.offset.SerializableOffsetDateTime
 import dev.slne.surf.api.core.serializer.java.uuid.SerializableUUID
 import dev.slne.surf.api.core.util.freeze
 import dev.slne.surf.api.core.util.mutableObjectSetOf
-import dev.slne.surf.core.api.common.SurfCoreApi
-import dev.slne.surf.core.api.common.player.SurfPlayer
-import dev.slne.surf.core.api.common.server.state.SurfServerState
+import dev.slne.surf.core.api.SurfCoreApi
+import dev.slne.surf.core.api.player.SurfPlayer
+import dev.slne.surf.core.api.server.state.SurfServerState
 import it.unimi.dsi.fastutil.objects.ObjectSet
 import kotlinx.serialization.Serializable
 

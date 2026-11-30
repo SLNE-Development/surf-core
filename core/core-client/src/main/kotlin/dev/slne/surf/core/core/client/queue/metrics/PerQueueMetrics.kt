@@ -1,4 +1,4 @@
-package dev.slne.surf.player.core.client.queue.metrics
+package dev.slne.surf.core.core.client.queue.metrics
 
 /**
  * The counters of a single queue within a [QueueMetricsSnapshot].

@@ -1,19 +1,19 @@
-package dev.slne.surf.player.microservice
+package dev.slne.surf.core.microservice
 
 import com.google.auto.service.AutoService
+import dev.slne.surf.core.core.common.PLAYER_CONNECTION_NAME
+import dev.slne.surf.core.core.common.PlayerSerializerModule
+import dev.slne.surf.core.microservice.chat.ChatMicroserviceModule
+import dev.slne.surf.core.microservice.clan.ClanMicroserviceModule
+import dev.slne.surf.core.microservice.connection.ConnectionMicroserviceModule
+import dev.slne.surf.core.microservice.friends.FriendsMicroserviceModule
+import dev.slne.surf.core.microservice.playtime.PlaytimeMicroserviceModule
+import dev.slne.surf.core.microservice.settings.SettingsMicroserviceModule
+import dev.slne.surf.core.microservice.shrieker.ShriekerMicroserviceModule
 import dev.slne.surf.database.DatabaseApi
 import dev.slne.surf.database.libs.org.jetbrains.exposed.v1.r2dbc.transactions.suspendTransaction
 import dev.slne.surf.microservice.api.microservice.Microservice
 import dev.slne.surf.rabbitmq.api.ServerRabbitMQApi
-import dev.slne.surf.player.core.common.PLAYER_CONNECTION_NAME
-import dev.slne.surf.player.core.common.PlayerSerializerModule
-import dev.slne.surf.player.microservice.chat.ChatMicroserviceModule
-import dev.slne.surf.player.microservice.clan.ClanMicroserviceModule
-import dev.slne.surf.player.microservice.connection.ConnectionMicroserviceModule
-import dev.slne.surf.player.microservice.friends.FriendsMicroserviceModule
-import dev.slne.surf.player.microservice.playtime.PlaytimeMicroserviceModule
-import dev.slne.surf.player.microservice.settings.SettingsMicroserviceModule
-import dev.slne.surf.player.microservice.shrieker.ShriekerMicroserviceModule
 import java.nio.file.Path
 import kotlin.io.path.Path
 

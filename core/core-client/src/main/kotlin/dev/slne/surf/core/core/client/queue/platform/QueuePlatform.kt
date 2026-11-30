@@ -1,9 +1,9 @@
-package dev.slne.surf.player.core.client.queue.platform
+package dev.slne.surf.core.core.client.queue.platform
 
 import dev.slne.surf.api.core.util.requiredService
+import java.util.*
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
-import java.util.*
 
 private val platform = requiredService<QueuePlatform>()
 

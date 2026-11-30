@@ -1,14 +1,14 @@
-package dev.slne.surf.player.microservice.playtime.rpc
+package dev.slne.surf.core.microservice.playtime.rpc
 
-import dev.slne.surf.player.api.playtime.session.PlaytimeFilter
-import dev.slne.surf.player.api.playtime.session.PlaytimeSession
-import dev.slne.surf.player.api.playtime.session.PlaytimeStreak
-import dev.slne.surf.player.api.playtime.session.PlaytimeStreakPause
-import dev.slne.surf.player.core.common.playtime.rpc.LoginStreakUpdate
-import dev.slne.surf.player.core.common.playtime.rpc.PlaytimeRpcService
-import dev.slne.surf.player.microservice.playtime.db.repository.PlaytimeRepository
-import dev.slne.surf.player.microservice.playtime.db.repository.PlaytimeStreakPauseRepository
-import dev.slne.surf.player.microservice.playtime.db.repository.PlaytimeStreakRepository
+import dev.slne.surf.core.api.playtime.session.PlaytimeFilter
+import dev.slne.surf.core.api.playtime.session.PlaytimeSession
+import dev.slne.surf.core.api.playtime.session.PlaytimeStreak
+import dev.slne.surf.core.api.playtime.session.PlaytimeStreakPause
+import dev.slne.surf.core.core.common.playtime.rpc.LoginStreakUpdate
+import dev.slne.surf.core.core.common.playtime.rpc.PlaytimeRpcService
+import dev.slne.surf.core.microservice.playtime.db.repository.PlaytimeRepository
+import dev.slne.surf.core.microservice.playtime.db.repository.PlaytimeStreakPauseRepository
+import dev.slne.surf.core.microservice.playtime.db.repository.PlaytimeStreakRepository
 import java.time.LocalDate
 import java.util.*
 

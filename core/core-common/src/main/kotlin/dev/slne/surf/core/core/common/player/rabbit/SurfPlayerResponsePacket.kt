@@ -1,6 +1,6 @@
-package dev.slne.surf.core.core.common.rabbit.packet.player
+package dev.slne.surf.core.core.common.player.rabbit
 
-import dev.slne.surf.core.api.common.player.SurfPlayer
+import dev.slne.surf.core.api.player.SurfPlayer
 import dev.slne.surf.rabbitmq.api.packet.RabbitResponsePacket
 import kotlinx.serialization.Serializable
 

@@ -1,4 +1,4 @@
-package dev.slne.surf.player.api.vanish
+package dev.slne.surf.core.api.vanish
 
 import java.util.*
 

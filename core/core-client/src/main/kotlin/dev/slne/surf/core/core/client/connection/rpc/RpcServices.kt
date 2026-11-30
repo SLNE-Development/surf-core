@@ -1,6 +1,6 @@
-package dev.slne.surf.player.core.client.connection.rpc
+package dev.slne.surf.core.core.client.connection.rpc
 
-import dev.slne.surf.player.core.client.SurfPlayerClient
-import dev.slne.surf.player.core.common.connection.rpc.ConnectionRpcService
+import dev.slne.surf.core.core.client.SurfPlayerClient
+import dev.slne.surf.core.core.common.connection.rpc.ConnectionRpcService
 
 val connectionRpcService by lazy { SurfPlayerClient.rabbitApi.createRpcService<ConnectionRpcService>() }

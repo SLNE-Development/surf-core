@@ -1,4 +1,4 @@
-package dev.slne.surf.player.microservice
+package dev.slne.surf.core.microservice
 
 import dev.slne.surf.database.libs.org.jetbrains.exposed.v1.core.Schema
 import dev.slne.surf.database.libs.org.jetbrains.exposed.v1.core.Table

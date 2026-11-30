@@ -1,11 +1,11 @@
-package dev.slne.surf.player.core.client.contentcreator.command
+package dev.slne.surf.core.core.client.contentcreator.command
 
 import dev.slne.surf.api.core.messages.adventure.sendText
-import dev.slne.surf.player.api.contentcreator.platform.PlatformState
-import dev.slne.surf.player.api.contentcreator.platform.PlatformType
-import dev.slne.surf.player.core.client.contentcreator.service.ContentCreatorService
-import net.kyori.adventure.audience.Audience
+import dev.slne.surf.core.api.contentcreator.platform.PlatformState
+import dev.slne.surf.core.api.contentcreator.platform.PlatformType
+import dev.slne.surf.core.core.client.contentcreator.service.ContentCreatorService
 import java.util.*
+import net.kyori.adventure.audience.Audience
 
 /**
  * Backs the debug command that forces the live state of a content creator.

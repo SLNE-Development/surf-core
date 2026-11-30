@@ -1,14 +1,14 @@
-package dev.slne.surf.player.core.client.profile.menu.own
+package dev.slne.surf.core.core.client.profile.menu.own
 
 import dev.slne.surf.api.core.font.toSmallCaps
 import dev.slne.surf.api.core.messages.adventure.buildText
 import dev.slne.surf.api.core.messages.builder.SurfComponentBuilder
 import dev.slne.surf.api.core.minimessage.miniMessage
 import dev.slne.surf.api.core.util.dateTimeFormatter
-import dev.slne.surf.core.api.common.player.SurfPlayer
-import dev.slne.surf.player.core.client.playtime.command.formatSeconds
-import dev.slne.surf.player.core.client.playtime.service.PlaytimeService
-import dev.slne.surf.player.core.client.util.luckPermsPrefix
+import dev.slne.surf.core.api.player.SurfPlayer
+import dev.slne.surf.core.core.client.playtime.command.formatSeconds
+import dev.slne.surf.core.core.client.playtime.service.PlaytimeService
+import dev.slne.surf.core.core.client.util.luckPermsPrefix
 import net.kyori.adventure.text.Component
 import net.kyori.adventure.text.Component.empty
 import net.kyori.adventure.text.TextComponent

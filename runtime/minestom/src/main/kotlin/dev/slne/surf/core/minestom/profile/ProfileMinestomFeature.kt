@@ -1,14 +1,14 @@
-package dev.slne.surf.player.minestom.profile
+package dev.slne.surf.core.minestom.profile
 
 import dev.slne.surf.api.minestom.inventory.framework.register
-import dev.slne.surf.player.minestom.MinestomPlayerFeature
-import dev.slne.surf.player.minestom.profile.command.profileCommand
-import dev.slne.surf.player.minestom.profile.menu.friends.friendDetailView
-import dev.slne.surf.player.minestom.profile.menu.friends.friendRemoveView
-import dev.slne.surf.player.minestom.profile.menu.friends.friendRequestsView
-import dev.slne.surf.player.minestom.profile.menu.friends.friendsView
-import dev.slne.surf.player.minestom.profile.menu.friends.sentFriendRequestsView
-import dev.slne.surf.player.minestom.profile.menu.own.ownProfileMenu
+import dev.slne.surf.core.minestom.MinestomPlayerFeature
+import dev.slne.surf.core.minestom.profile.command.profileCommand
+import dev.slne.surf.core.minestom.profile.menu.friends.friendDetailView
+import dev.slne.surf.core.minestom.profile.menu.friends.friendRemoveView
+import dev.slne.surf.core.minestom.profile.menu.friends.friendRequestsView
+import dev.slne.surf.core.minestom.profile.menu.friends.friendsView
+import dev.slne.surf.core.minestom.profile.menu.friends.sentFriendRequestsView
+import dev.slne.surf.core.minestom.profile.menu.own.ownProfileMenu
 
 /**
  * The profile menu (formerly the `surf-profile-minestom` plugin).

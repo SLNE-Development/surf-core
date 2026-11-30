@@ -1,15 +1,15 @@
-package dev.slne.surf.essentials.util.skin
+package dev.slne.surf.core.paper.essentials.util.skin
 
 import com.github.benmanes.caffeine.cache.Caffeine
 import com.google.gson.JsonParser
 import com.sksamuel.aedile.core.asLoadingCache
 import com.sksamuel.aedile.core.expireAfterWrite
 import dev.slne.surf.api.core.service.PlayerLookupService
+import kotlin.time.Duration.Companion.hours
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import okhttp3.OkHttpClient
 import okhttp3.Request
-import kotlin.time.Duration.Companion.hours
 
 data class SkinData(
     val value: String,

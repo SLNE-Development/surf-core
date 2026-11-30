@@ -1,9 +1,9 @@
-package dev.slne.surf.player.core.client.minimap.xaero
+package dev.slne.surf.core.core.client.minimap.xaero
 
-import dev.slne.surf.player.core.client.minimap.global.GlobalFeature
-import dev.slne.surf.player.core.client.minimap.global.GlobalSettings
-import org.junit.jupiter.api.Test
+import dev.slne.surf.core.core.client.minimap.global.GlobalFeature
+import dev.slne.surf.core.core.client.minimap.global.GlobalSettings
 import kotlin.test.assertEquals
+import org.junit.jupiter.api.Test
 
 class XaeroGlobalSettingsTest {
     private val allFalse = GlobalSettings(GlobalFeature.entries.associateWith { false })

@@ -1,15 +1,15 @@
-package dev.slne.surf.core.core.common.redis.request
+package dev.slne.surf.core.core.common.transfer
 
-import dev.slne.surf.core.api.common.player.SurfPlayer
-import dev.slne.surf.core.api.common.server.SurfServer
-import dev.slne.surf.core.api.common.server.connection.SurfServerConnectResult
-import dev.slne.surf.core.core.CoreInstance
+import dev.slne.surf.core.api.player.SurfPlayer
+import dev.slne.surf.core.api.server.SurfServer
+import dev.slne.surf.core.api.server.connection.SurfServerConnectResult
+import dev.slne.surf.core.core.common.CoreInstance
 import dev.slne.surf.redis.event.RedisEvent
 import dev.slne.surf.redis.request.RedisRequest
 import dev.slne.surf.redis.request.RedisResponse
+import java.util.*
 import kotlinx.serialization.Contextual
 import kotlinx.serialization.Serializable
-import java.util.*
 
 object SendPlayerToServerRequest {
     @Serializable

@@ -1,11 +1,11 @@
-package dev.slne.surf.player.core.client.chat.service
+package dev.slne.surf.core.core.client.chat.service
 
 import com.github.benmanes.caffeine.cache.Caffeine
-import dev.slne.surf.player.api.chat.entry.IgnoreListEntry
-import dev.slne.surf.player.core.client.chat.permission.ChatPermissions
-import dev.slne.surf.player.core.client.chat.platform.ChatPlatform
-import dev.slne.surf.player.core.client.chat.rpc.chatIgnoreRpcService
-import dev.slne.surf.player.core.client.friends.FriendsClient
+import dev.slne.surf.core.api.chat.entry.IgnoreListEntry
+import dev.slne.surf.core.core.client.chat.permission.ChatPermissions
+import dev.slne.surf.core.core.client.chat.platform.ChatPlatform
+import dev.slne.surf.core.core.client.chat.rpc.chatIgnoreRpcService
+import dev.slne.surf.core.core.client.friends.FriendsClient
 import java.time.OffsetDateTime
 import java.util.*
 

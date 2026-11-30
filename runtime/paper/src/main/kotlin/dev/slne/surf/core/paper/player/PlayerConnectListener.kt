@@ -1,4 +1,4 @@
-package dev.slne.surf.core.paper.listener
+package dev.slne.surf.core.paper.player
 
 import com.github.shynixn.mccoroutine.folia.launch
 import com.github.shynixn.mccoroutine.folia.scope
@@ -6,20 +6,23 @@ import dev.slne.surf.api.core.messages.adventure.uuid
 import dev.slne.surf.api.core.messages.adventure.uuidOrNull
 import dev.slne.surf.api.paper.command.util.idOrThrow
 import dev.slne.surf.api.paper.util.getPrefixedName
-import dev.slne.surf.core.api.common.server.connection.SurfProxyServerConnectionResult
 import dev.slne.surf.core.api.paper.util.surfPlayer
-import dev.slne.surf.core.core.CoreInstance
-import dev.slne.surf.core.core.common.command.WhereAmICommandHandler
+import dev.slne.surf.core.api.server.connection.SurfProxyServerConnectionResult
+import dev.slne.surf.core.core.common.CoreInstance
+import dev.slne.surf.core.core.common.hub.WhereAmICommandHandler
 import dev.slne.surf.core.core.common.player.PlayerConnectionMessages
 import dev.slne.surf.core.core.common.player.SurfPlayerService
 import dev.slne.surf.core.core.common.player.error.SurfPlayerErrorService
-import dev.slne.surf.core.core.common.redis.request.SendPlayerToProxyRequest
-import dev.slne.surf.core.core.common.redis.watcher.PlayerProxyConnectionResultWatcher
-import dev.slne.surf.core.paper.permission.PermissionRegistry
-import dev.slne.surf.core.paper.plugin
+import dev.slne.surf.core.core.common.transfer.PlayerProxyConnectionResultWatcher
+import dev.slne.surf.core.core.common.transfer.SendPlayerToProxyRequest
+import dev.slne.surf.core.paper.core.PermissionRegistry
+import dev.slne.surf.core.paper.core.plugin
 import io.papermc.paper.event.connection.configuration.AsyncPlayerConnectionConfigureEvent
 import io.papermc.paper.event.player.PlayerClientLoadedWorldEvent
 import io.papermc.paper.event.player.PlayerServerFullCheckEvent
+import java.util.*
+import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
@@ -29,9 +32,6 @@ import org.bukkit.event.Listener
 import org.bukkit.event.player.PlayerJoinEvent
 import org.bukkit.event.player.PlayerKickEvent
 import org.jetbrains.annotations.Blocking
-import java.util.*
-import kotlin.time.Duration.Companion.milliseconds
-import kotlin.time.Duration.Companion.seconds
 
 object PlayerConnectListener : Listener {
     private val luckperms by lazy {

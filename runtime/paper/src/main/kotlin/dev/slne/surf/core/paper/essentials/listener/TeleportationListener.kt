@@ -1,6 +1,6 @@
-package dev.slne.surf.essentials.listener
+package dev.slne.surf.core.paper.essentials.listener
 
-import dev.slne.surf.essentials.service.lastLocationService
+import dev.slne.surf.core.paper.essentials.service.lastLocationService
 import org.bukkit.event.EventHandler
 import org.bukkit.event.EventPriority
 import org.bukkit.event.Listener

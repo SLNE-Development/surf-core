@@ -1,20 +1,20 @@
-package dev.slne.surf.player.core.client.queue.command
+package dev.slne.surf.core.core.client.queue.command
 
 import dev.slne.surf.api.core.font.toSmallCaps
 import dev.slne.surf.api.core.messages.adventure.buildText
 import dev.slne.surf.api.core.messages.pagination.Pagination
-import dev.slne.surf.player.core.client.queue.metrics.QueueMetricsSnapshot
-import dev.slne.surf.player.core.client.queue.queue.QueueFixResult
-import dev.slne.surf.player.core.common.queue.queue.RedisQueueScore
-import dev.slne.surf.player.core.common.queue.queue.entry.QueueEntry
+import dev.slne.surf.core.core.client.queue.metrics.QueueMetricsSnapshot
+import dev.slne.surf.core.core.client.queue.queue.QueueFixResult
+import dev.slne.surf.core.core.common.queue.queue.RedisQueueScore
+import dev.slne.surf.core.core.common.queue.queue.entry.QueueEntry
 import it.unimi.dsi.fastutil.objects.ObjectArrayList
 import it.unimi.dsi.fastutil.objects.ObjectList
-import net.kyori.adventure.text.Component
-import net.kyori.adventure.text.format.TextDecoration
 import java.time.Duration
 import java.time.Instant
 import java.util.*
 import kotlin.time.Duration.Companion.seconds
+import net.kyori.adventure.text.Component
+import net.kyori.adventure.text.format.TextDecoration
 
 /**
  * Renders every message the queue commands send, so that all platforms share the exact same

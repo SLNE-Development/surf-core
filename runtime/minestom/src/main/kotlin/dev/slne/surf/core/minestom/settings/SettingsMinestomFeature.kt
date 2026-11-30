@@ -1,14 +1,14 @@
-package dev.slne.surf.player.minestom.settings
+package dev.slne.surf.core.minestom.settings
 
 import dev.slne.surf.api.minestom.coroutine.minestomAsyncScope
 import dev.slne.surf.api.minestom.inventory.framework.register
-import dev.slne.surf.player.core.client.settings.loadSettings
-import dev.slne.surf.player.core.client.settings.service.SettingsService
-import dev.slne.surf.player.minestom.MinestomPlayerFeature
-import dev.slne.surf.player.minestom.settings.command.settingsCommand
-import dev.slne.surf.player.minestom.settings.command.settingsAdminActions
-import dev.slne.surf.player.minestom.settings.menu.settingsCategoryView
-import dev.slne.surf.player.minestom.settings.menu.settingsView
+import dev.slne.surf.core.core.client.settings.loadSettings
+import dev.slne.surf.core.core.client.settings.service.SettingsService
+import dev.slne.surf.core.minestom.MinestomPlayerFeature
+import dev.slne.surf.core.minestom.settings.command.settingsAdminActions
+import dev.slne.surf.core.minestom.settings.command.settingsCommand
+import dev.slne.surf.core.minestom.settings.menu.settingsCategoryView
+import dev.slne.surf.core.minestom.settings.menu.settingsView
 import kotlinx.coroutines.launch
 import net.minestom.server.entity.Player
 

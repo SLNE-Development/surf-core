@@ -1,12 +1,12 @@
-package dev.slne.surf.essentials.util.world.generator
+package dev.slne.surf.core.paper.essentials.util.world.generator
 
-import dev.slne.surf.essentials.plugin
+import dev.slne.surf.core.paper.essentials.plugin
+import java.io.File
+import java.util.*
 import org.bukkit.Location
 import org.bukkit.World
 import org.bukkit.configuration.file.YamlConfiguration
 import org.bukkit.generator.ChunkGenerator
-import java.io.File
-import java.util.*
 
 object VoidWorldGenerator : ChunkGenerator() {
     override fun canSpawn(world: World, x: Int, z: Int) = true

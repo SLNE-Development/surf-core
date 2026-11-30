@@ -1,9 +1,9 @@
-package dev.slne.surf.player.microservice.chat.rpc
+package dev.slne.surf.core.microservice.chat.rpc
 
-import dev.slne.surf.player.api.chat.entry.HistoryEntry
-import dev.slne.surf.player.api.chat.entry.HistoryFilter
-import dev.slne.surf.player.core.common.chat.rpc.ChatHistoryRpcService
-import dev.slne.surf.player.microservice.chat.repository.history.HistoryRepository
+import dev.slne.surf.core.api.chat.entry.HistoryEntry
+import dev.slne.surf.core.api.chat.entry.HistoryFilter
+import dev.slne.surf.core.core.common.chat.rpc.ChatHistoryRpcService
+import dev.slne.surf.core.microservice.chat.repository.history.HistoryRepository
 import java.time.OffsetDateTime
 import java.util.*
 

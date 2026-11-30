@@ -1,13 +1,13 @@
-package dev.slne.surf.core.minestom.command.impl
+package dev.slne.surf.core.minestom.network
 
 import dev.slne.surf.api.minestom.command.dsl.anyExecutor
 import dev.slne.surf.api.minestom.command.dsl.commandTree
 import dev.slne.surf.api.minestom.command.dsl.literalArgument
-import dev.slne.surf.core.api.common.player.SurfPlayer
-import dev.slne.surf.core.api.common.server.CommonSurfServer
 import dev.slne.surf.core.api.minestom.command.argument.surfPlayerArgument
 import dev.slne.surf.core.api.minestom.command.argument.surfServerArgument
-import dev.slne.surf.core.core.common.command.NetworkInformationCommandHandler
+import dev.slne.surf.core.api.player.SurfPlayer
+import dev.slne.surf.core.api.server.CommonSurfServer
+import dev.slne.surf.core.core.common.network.NetworkInformationCommandHandler
 import dev.slne.surf.core.core.common.permission.CorePermissions
 
 fun networkInformationCommand() = commandTree("ninfo") {

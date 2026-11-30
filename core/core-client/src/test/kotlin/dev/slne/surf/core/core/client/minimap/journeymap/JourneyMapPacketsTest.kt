@@ -1,9 +1,9 @@
-package dev.slne.surf.player.core.client.minimap.journeymap
+package dev.slne.surf.core.core.client.minimap.journeymap
 
-import org.junit.jupiter.api.Test
 import java.util.*
 import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
+import org.junit.jupiter.api.Test
 
 class JourneyMapPacketsTest {
     private fun bytes(vararg values: Int) = ByteArray(values.size) { values[it].toByte() }

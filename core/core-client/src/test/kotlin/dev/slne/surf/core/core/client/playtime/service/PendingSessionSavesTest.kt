@@ -1,14 +1,14 @@
-package dev.slne.surf.player.core.client.playtime.service
+package dev.slne.surf.core.core.client.playtime.service
 
-import dev.slne.surf.player.api.playtime.session.PlaytimeSession
+import dev.slne.surf.core.api.playtime.session.PlaytimeSession
 import dev.slne.surf.rabbitmq.api.exception.SurfRabbitConnectionException
+import java.time.LocalDateTime
+import java.util.*
 import kotlinx.coroutines.runBlocking
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
-import java.time.LocalDateTime
-import java.util.*
 
 class PendingSessionSavesTest {
     private val start = LocalDateTime.of(2026, 11, 24, 12, 0)

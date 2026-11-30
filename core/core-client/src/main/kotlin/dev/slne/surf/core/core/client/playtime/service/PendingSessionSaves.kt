@@ -1,10 +1,10 @@
-package dev.slne.surf.player.core.client.playtime.service
+package dev.slne.surf.core.core.client.playtime.service
 
 import dev.slne.surf.api.core.util.logger
-import dev.slne.surf.player.api.playtime.session.PlaytimeSession
-import kotlinx.coroutines.CancellationException
+import dev.slne.surf.core.api.playtime.session.PlaytimeSession
 import java.util.*
 import java.util.concurrent.ConcurrentHashMap
+import kotlinx.coroutines.CancellationException
 
 /**
  * Ended playtime sessions whose final save has not reached the microservice yet.

@@ -1,6 +1,6 @@
-package dev.slne.surf.core.api.common.event
+package dev.slne.surf.core.api.event
 
-import dev.slne.surf.core.api.common.player.SurfPlayer
+import dev.slne.surf.core.api.player.SurfPlayer
 import kotlinx.serialization.Serializable
 
 @Serializable

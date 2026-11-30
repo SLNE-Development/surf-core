@@ -1,4 +1,4 @@
-package dev.slne.surf.core.core.common.config
+package dev.slne.surf.core.core.common.server.config
 
 import dev.slne.surf.api.core.serializer.java.uuid.SerializableUUID
 import org.spongepowered.configurate.objectmapping.ConfigSerializable

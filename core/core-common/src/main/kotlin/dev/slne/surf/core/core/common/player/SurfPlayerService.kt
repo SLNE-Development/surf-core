@@ -1,11 +1,11 @@
 package dev.slne.surf.core.core.common.player
 
 import dev.slne.surf.api.core.util.requiredService
-import dev.slne.surf.core.api.common.player.SurfPlayer
+import dev.slne.surf.core.api.player.SurfPlayer
 import it.unimi.dsi.fastutil.objects.Object2IntMap
 import it.unimi.dsi.fastutil.objects.ObjectSet
-import org.jetbrains.annotations.UnmodifiableView
 import java.util.*
+import org.jetbrains.annotations.UnmodifiableView
 
 private val service = requiredService<SurfPlayerService>()
 

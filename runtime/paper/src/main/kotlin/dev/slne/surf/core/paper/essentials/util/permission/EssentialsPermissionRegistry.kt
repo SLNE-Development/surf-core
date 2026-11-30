@@ -1,4 +1,4 @@
-package dev.slne.surf.essentials.util.permission
+package dev.slne.surf.core.paper.essentials.util.permission
 
 import dev.slne.surf.api.paper.permission.PermissionRegistry
 

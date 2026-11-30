@@ -1,13 +1,13 @@
-package dev.slne.surf.player.core.client.clan.services
+package dev.slne.surf.core.core.client.clan.services
 
-import dev.slne.surf.player.api.clan.invite.ClanInvite
-import dev.slne.surf.player.api.clan.invite.ClanInviteAcceptResult
-import dev.slne.surf.player.api.clan.invite.ClanInviteResult
-import dev.slne.surf.player.api.settings.SurfSettingsApi
-import dev.slne.surf.player.api.settings.setting.SettingKeys
-import dev.slne.surf.player.core.client.clan.rpc.clanInviteRpcService
-import dev.slne.surf.player.core.common.clan.invite.ClanInviteImpl
-import dev.slne.surf.player.core.common.clan.rpc.ClanInviteAcceptance
+import dev.slne.surf.core.api.clan.invite.ClanInvite
+import dev.slne.surf.core.api.clan.invite.ClanInviteAcceptResult
+import dev.slne.surf.core.api.clan.invite.ClanInviteResult
+import dev.slne.surf.core.api.settings.SurfSettingsApi
+import dev.slne.surf.core.api.settings.setting.SettingKeys
+import dev.slne.surf.core.core.client.clan.rpc.clanInviteRpcService
+import dev.slne.surf.core.core.common.clan.invite.ClanInviteImpl
+import dev.slne.surf.core.core.common.clan.rpc.ClanInviteAcceptance
 import java.util.*
 
 /**

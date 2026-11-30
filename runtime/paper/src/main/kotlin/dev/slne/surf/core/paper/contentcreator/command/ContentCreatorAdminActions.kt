@@ -1,14 +1,14 @@
-package dev.slne.surf.player.paper.contentcreator.command
+package dev.slne.surf.core.paper.contentcreator.command
 
 import dev.jorel.commandapi.kotlindsl.anyExecutor
 import dev.jorel.commandapi.kotlindsl.subcommand
-import dev.slne.surf.player.api.contentcreator.platform.PlatformState
-import dev.slne.surf.player.core.client.command.CommandMessages
-import dev.slne.surf.player.core.client.contentcreator.command.LiveStateDebugCommand
-import dev.slne.surf.player.core.client.contentcreator.config.reloadContentCreatorConfig
-import dev.slne.surf.player.core.client.contentcreator.permission.ContentCreatorPermissions
-import dev.slne.surf.player.paper.command.PaperAdminAction
-import dev.slne.surf.player.paper.command.playerExecutorSuspend
+import dev.slne.surf.core.api.contentcreator.platform.PlatformState
+import dev.slne.surf.core.core.client.command.CommandMessages
+import dev.slne.surf.core.core.client.contentcreator.command.LiveStateDebugCommand
+import dev.slne.surf.core.core.client.contentcreator.config.reloadContentCreatorConfig
+import dev.slne.surf.core.core.client.contentcreator.permission.ContentCreatorPermissions
+import dev.slne.surf.core.paper.command.PaperAdminAction
+import dev.slne.surf.core.paper.command.playerExecutorSuspend
 import kotlin.system.measureTimeMillis
 
 /**

@@ -1,4 +1,4 @@
-package dev.slne.surf.player.tests.dsl
+package dev.slne.surf.core.tests.dsl
 
 /**
  * Which scenarios may run in parallel bot groups. A scenario is `isolated` when it only changes

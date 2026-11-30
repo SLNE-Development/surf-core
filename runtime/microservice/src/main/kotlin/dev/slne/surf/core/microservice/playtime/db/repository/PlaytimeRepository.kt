@@ -1,7 +1,11 @@
-package dev.slne.surf.player.microservice.playtime.db.repository
+package dev.slne.surf.core.microservice.playtime.db.repository
 
 import dev.slne.surf.api.core.util.freeze
 import dev.slne.surf.api.core.util.mutableObjectSetOf
+import dev.slne.surf.core.api.playtime.session.PlaytimeFilter
+import dev.slne.surf.core.api.playtime.session.PlaytimeSession
+import dev.slne.surf.core.microservice.playtime.db.table.DurationSecondsExpression
+import dev.slne.surf.core.microservice.playtime.db.table.PlaytimeSessionsTable
 import dev.slne.surf.database.libs.org.jetbrains.exposed.v1.core.Op
 import dev.slne.surf.database.libs.org.jetbrains.exposed.v1.core.ResultRow
 import dev.slne.surf.database.libs.org.jetbrains.exposed.v1.core.and
@@ -17,20 +21,16 @@ import dev.slne.surf.database.libs.org.jetbrains.exposed.v1.r2dbc.select
 import dev.slne.surf.database.libs.org.jetbrains.exposed.v1.r2dbc.selectAll
 import dev.slne.surf.database.libs.org.jetbrains.exposed.v1.r2dbc.transactions.suspendTransaction
 import dev.slne.surf.database.libs.org.jetbrains.exposed.v1.r2dbc.upsert
-import dev.slne.surf.player.api.playtime.session.PlaytimeFilter
-import dev.slne.surf.player.api.playtime.session.PlaytimeSession
-import dev.slne.surf.player.microservice.playtime.db.table.DurationSecondsExpression
-import dev.slne.surf.player.microservice.playtime.db.table.PlaytimeSessionsTable
 import it.unimi.dsi.fastutil.objects.Object2LongMap
 import it.unimi.dsi.fastutil.objects.Object2LongMaps
 import it.unimi.dsi.fastutil.objects.Object2LongOpenHashMap
 import it.unimi.dsi.fastutil.objects.ObjectSet
+import java.time.temporal.ChronoUnit
+import java.util.*
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.toCollection
-import java.time.temporal.ChronoUnit
-import java.util.*
 
 object PlaytimeRepository {
     suspend fun saveSession(session: PlaytimeSession): Boolean {

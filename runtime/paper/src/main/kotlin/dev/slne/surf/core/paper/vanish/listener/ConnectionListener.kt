@@ -1,23 +1,23 @@
-package dev.slne.surf.player.paper.vanish.listener
+package dev.slne.surf.core.paper.vanish.listener
 
 import com.github.shynixn.mccoroutine.folia.launch
 import dev.slne.surf.api.core.messages.adventure.sendText
 import dev.slne.surf.api.paper.glow.SurfGlowingApi
 import dev.slne.surf.api.paper.util.forEachPlayerInRegion
-import dev.slne.surf.player.paper.plugin
-import dev.slne.surf.player.paper.vanish.service.VANISH_GLOW_COLOR
-import dev.slne.surf.player.paper.vanish.service.VanishService
-import dev.slne.surf.player.core.client.vanish.permission.VanishPermissions
-import dev.slne.surf.player.paper.vanish.util.canVanishSee
-import dev.slne.surf.player.paper.vanish.util.isVanished
+import dev.slne.surf.core.core.client.vanish.permission.VanishPermissions
+import dev.slne.surf.core.paper.plugin
+import dev.slne.surf.core.paper.vanish.service.VANISH_GLOW_COLOR
+import dev.slne.surf.core.paper.vanish.service.VanishService
+import dev.slne.surf.core.paper.vanish.util.canVanishSee
+import dev.slne.surf.core.paper.vanish.util.isVanished
 import io.papermc.paper.event.player.PlayerClientLoadedWorldEvent
+import java.util.*
+import java.util.concurrent.ConcurrentHashMap
 import org.bukkit.Bukkit
 import org.bukkit.event.EventHandler
 import org.bukkit.event.Listener
 import org.bukkit.event.player.PlayerJoinEvent
 import org.bukkit.event.player.PlayerQuitEvent
-import java.util.*
-import java.util.concurrent.ConcurrentHashMap
 
 object ConnectionListener : Listener {
     private val pendingFlyRestore = ConcurrentHashMap.newKeySet<UUID>()

@@ -1,8 +1,8 @@
-package dev.slne.surf.player.core.client.clan.command
+package dev.slne.surf.core.core.client.clan.command
 
 import dev.slne.surf.api.core.messages.adventure.buildText
-import dev.slne.surf.player.core.common.clan.clan.ClanImpl
-import dev.slne.surf.player.core.client.clan.components.ClanComponents
+import dev.slne.surf.core.core.client.clan.components.ClanComponents
+import dev.slne.surf.core.core.common.clan.clan.ClanImpl
 import net.kyori.adventure.text.event.ClickEvent
 
 const val NO_INVITE_PERMISSION = "Du hast keine Berechtigung, Spieler in den Clan einzuladen."

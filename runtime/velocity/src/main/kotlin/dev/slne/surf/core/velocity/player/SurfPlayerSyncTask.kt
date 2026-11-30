@@ -1,13 +1,12 @@
-package dev.slne.surf.core.velocity.task
+package dev.slne.surf.core.velocity.player
 
 import com.github.shynixn.mccoroutine.velocity.launch
 import com.velocitypowered.api.scheduler.ScheduledTask
-import dev.slne.surf.core.api.common.player.SurfPlayer
-import dev.slne.surf.core.api.common.server.SurfProxyServer
+import dev.slne.surf.core.api.player.SurfPlayer
+import dev.slne.surf.core.api.server.SurfProxyServer
 import dev.slne.surf.core.core.common.player.SurfPlayerService
-import dev.slne.surf.core.velocity.player.VelocityPlayerSessionRegistry
-import dev.slne.surf.core.velocity.plugin
-import dev.slne.surf.core.velocity.proxy
+import dev.slne.surf.core.velocity.core.plugin
+import dev.slne.surf.core.velocity.core.proxy
 import it.unimi.dsi.fastutil.objects.ObjectArrayList
 import it.unimi.dsi.fastutil.objects.ObjectOpenHashSet
 import java.util.*

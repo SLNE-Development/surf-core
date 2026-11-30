@@ -1,7 +1,7 @@
-package dev.slne.surf.player.core.client.clan.tagcolor
+package dev.slne.surf.core.core.client.clan.tagcolor
 
-import dev.slne.surf.player.api.clan.clan.Clan
-import dev.slne.surf.player.api.clan.clan.ClanTagColor
+import dev.slne.surf.core.api.clan.clan.Clan
+import dev.slne.surf.core.api.clan.clan.ClanTagColor
 import net.kyori.adventure.text.format.ShadowColor
 import net.kyori.adventure.text.format.TextColor
 import org.junit.jupiter.api.Assertions.assertFalse

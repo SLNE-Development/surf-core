@@ -1,24 +1,24 @@
-package dev.slne.surf.player.core.client.chat.lookup
+package dev.slne.surf.core.core.client.chat.lookup
 
 import dev.slne.surf.api.core.font.toSmallCaps
 import dev.slne.surf.api.core.messages.Colors
 import dev.slne.surf.api.core.messages.adventure.buildText
 import dev.slne.surf.api.core.messages.adventure.clickOpensUrl
 import dev.slne.surf.api.core.messages.pagination.Pagination
-import dev.slne.surf.player.api.chat.entry.HistoryEntry
-import dev.slne.surf.player.api.chat.entry.HistoryFilter
-import dev.slne.surf.player.api.chat.message.MessageType
-import dev.slne.surf.player.core.client.chat.message.format.appendLinePrefix
-import dev.slne.surf.player.core.client.chat.util.formatAgo
-import dev.slne.surf.player.core.client.chat.util.formatTime
+import dev.slne.surf.core.api.chat.entry.HistoryEntry
+import dev.slne.surf.core.api.chat.entry.HistoryFilter
+import dev.slne.surf.core.api.chat.message.MessageType
+import dev.slne.surf.core.core.client.chat.message.format.appendLinePrefix
+import dev.slne.surf.core.core.client.chat.util.formatAgo
+import dev.slne.surf.core.core.client.chat.util.formatTime
 import it.unimi.dsi.fastutil.objects.ObjectOpenHashSet
-import kotlinx.coroutines.coroutineScope
-import kotlinx.coroutines.launch
-import net.kyori.adventure.text.format.TextDecoration
 import java.time.OffsetDateTime
 import java.time.temporal.ChronoUnit
 import java.util.UUID
 import java.util.concurrent.ConcurrentHashMap
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.launch
+import net.kyori.adventure.text.format.TextDecoration
 
 data class RenderData(
     val senderNames: Map<UUID, String>,

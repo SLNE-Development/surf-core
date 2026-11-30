@@ -1,15 +1,15 @@
-package dev.slne.surf.player.core.client.minimap.xaero
+package dev.slne.surf.core.core.client.minimap.xaero
 
-import dev.slne.surf.player.core.client.minimap.config.XaeroConfig
-import dev.slne.surf.player.core.client.minimap.global.GlobalFeature
-import dev.slne.surf.player.core.client.minimap.global.GlobalSettings
-import dev.slne.surf.player.core.client.minimap.xaero.option.EnforcedOptions
-import org.junit.jupiter.api.Test
-import org.spongepowered.configurate.BasicConfigurationNode
+import dev.slne.surf.core.core.client.minimap.config.XaeroConfig
+import dev.slne.surf.core.core.client.minimap.global.GlobalFeature
+import dev.slne.surf.core.core.client.minimap.global.GlobalSettings
+import dev.slne.surf.core.core.client.minimap.xaero.option.EnforcedOptions
 import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
 import kotlin.test.assertNotSame
 import kotlin.test.assertSame
+import org.junit.jupiter.api.Test
+import org.spongepowered.configurate.BasicConfigurationNode
 
 class XaeroServerProfileTest {
 

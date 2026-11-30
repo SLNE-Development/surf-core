@@ -1,7 +1,7 @@
-package dev.slne.surf.player.core.client.tab.config
+package dev.slne.surf.core.core.client.tab.config
 
 import dev.slne.surf.api.core.config.SpongeYmlConfigClass
-import dev.slne.surf.player.core.client.tab.platform.TabPlatform
+import dev.slne.surf.core.core.client.tab.platform.TabPlatform
 
 /**
  * The tablist's `config.yml`, loaded from the data directory of the running platform.

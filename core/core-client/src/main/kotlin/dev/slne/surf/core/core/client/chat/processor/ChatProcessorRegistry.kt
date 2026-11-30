@@ -1,7 +1,7 @@
-package dev.slne.surf.player.core.client.chat.processor
+package dev.slne.surf.core.core.client.chat.processor
 
-import dev.slne.surf.player.api.chat.processor.PostChatProcessor
-import dev.slne.surf.player.api.chat.processor.PreChatProcessor
+import dev.slne.surf.core.api.chat.processor.PostChatProcessor
+import dev.slne.surf.core.api.chat.processor.PreChatProcessor
 import java.util.concurrent.CopyOnWriteArrayList
 
 /**

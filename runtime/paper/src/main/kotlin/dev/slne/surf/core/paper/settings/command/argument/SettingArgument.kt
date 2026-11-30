@@ -1,4 +1,4 @@
-package dev.slne.surf.player.paper.settings.command.argument
+package dev.slne.surf.core.paper.settings.command.argument
 
 import dev.jorel.commandapi.CommandAPICommand
 import dev.jorel.commandapi.CommandTree
@@ -6,9 +6,9 @@ import dev.jorel.commandapi.arguments.Argument
 import dev.jorel.commandapi.arguments.ArgumentSuggestions
 import dev.jorel.commandapi.arguments.CustomArgument
 import dev.jorel.commandapi.arguments.NamespacedKeyArgument
-import dev.slne.surf.player.api.settings.setting.Setting
-import dev.slne.surf.player.core.client.settings.command.SettingsCommandMessages
-import dev.slne.surf.player.core.client.settings.service.SettingsService
+import dev.slne.surf.core.api.settings.setting.Setting
+import dev.slne.surf.core.core.client.settings.command.SettingsCommandMessages
+import dev.slne.surf.core.core.client.settings.service.SettingsService
 import org.bukkit.NamespacedKey
 
 /**

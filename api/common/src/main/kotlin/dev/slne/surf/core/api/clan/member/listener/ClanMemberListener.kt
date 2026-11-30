@@ -1,4 +1,4 @@
-package dev.slne.surf.player.api.clan.member.listener
+package dev.slne.surf.core.api.clan.member.listener
 
 /**
  * Marker interface for all clan member-related event listeners.

@@ -1,8 +1,8 @@
-package dev.slne.surf.core.core.common.command
+package dev.slne.surf.core.core.common.network
 
 import dev.slne.surf.api.core.messages.adventure.sendText
-import dev.slne.surf.core.api.common.player.SurfPlayer
-import dev.slne.surf.core.api.common.server.CommonSurfServer
+import dev.slne.surf.core.api.player.SurfPlayer
+import dev.slne.surf.core.api.server.CommonSurfServer
 import dev.slne.surf.core.core.common.player.SurfPlayerService
 import dev.slne.surf.core.core.common.server.SurfServerService
 import dev.slne.surf.core.core.common.util.appendCorePrefix

@@ -1,4 +1,4 @@
-package dev.slne.surf.bitmap.common.provider
+package dev.slne.surf.core.api.bitmap.provider
 
 /**
  * Represents a functional interface that provides a mechanism for retrieving a corresponding

@@ -1,16 +1,16 @@
-package dev.slne.surf.player.microservice.friends
+package dev.slne.surf.core.microservice.friends
 
+import dev.slne.surf.core.core.common.friends.rpc.FriendsRpcService
+import dev.slne.surf.core.microservice.PlayerMicroserviceModule
+import dev.slne.surf.core.microservice.PlayerSchemas
+import dev.slne.surf.core.microservice.createSchemaWithTables
+import dev.slne.surf.core.microservice.friends.config.FriendsConfig
+import dev.slne.surf.core.microservice.friends.cooldown.FriendRequestCooldowns
+import dev.slne.surf.core.microservice.friends.db.table.FriendRequestCooldownsTable
+import dev.slne.surf.core.microservice.friends.db.table.FriendRequestsTable
+import dev.slne.surf.core.microservice.friends.db.table.FriendshipsTable
+import dev.slne.surf.core.microservice.friends.rpc.FriendsRpcServiceImpl
 import dev.slne.surf.rabbitmq.api.ServerRabbitMQApi
-import dev.slne.surf.player.core.common.friends.rpc.FriendsRpcService
-import dev.slne.surf.player.microservice.PlayerMicroserviceModule
-import dev.slne.surf.player.microservice.PlayerSchemas
-import dev.slne.surf.player.microservice.createSchemaWithTables
-import dev.slne.surf.player.microservice.friends.config.FriendsConfig
-import dev.slne.surf.player.microservice.friends.cooldown.FriendRequestCooldowns
-import dev.slne.surf.player.microservice.friends.db.table.FriendRequestCooldownsTable
-import dev.slne.surf.player.microservice.friends.db.table.FriendRequestsTable
-import dev.slne.surf.player.microservice.friends.db.table.FriendshipsTable
-import dev.slne.surf.player.microservice.friends.rpc.FriendsRpcServiceImpl
 import java.nio.file.Path
 
 object FriendsMicroserviceModule : PlayerMicroserviceModule {

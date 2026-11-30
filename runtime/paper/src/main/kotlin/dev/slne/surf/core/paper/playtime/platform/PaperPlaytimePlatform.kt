@@ -1,16 +1,16 @@
-package dev.slne.surf.player.paper.playtime.platform
+package dev.slne.surf.core.paper.playtime.platform
 
 import com.github.shynixn.mccoroutine.folia.entityDispatcher
 import com.github.shynixn.mccoroutine.folia.globalRegionDispatcher
 import com.github.shynixn.mccoroutine.folia.launch
 import com.google.auto.service.AutoService
 import dev.slne.surf.api.paper.extensions.pluginManager
-import dev.slne.surf.player.api.playtime.event.AfkStateChangeEvent
-import dev.slne.surf.player.core.client.playtime.platform.PlaytimePlatform
-import dev.slne.surf.player.paper.plugin
+import dev.slne.surf.core.api.playtime.event.AfkStateChangeEvent
+import dev.slne.surf.core.core.client.playtime.platform.PlaytimePlatform
+import dev.slne.surf.core.paper.plugin
+import java.util.*
 import kotlinx.coroutines.CoroutineScope
 import org.bukkit.Bukkit
-import java.util.*
 
 @AutoService(PlaytimePlatform::class)
 class PaperPlaytimePlatform : PlaytimePlatform {

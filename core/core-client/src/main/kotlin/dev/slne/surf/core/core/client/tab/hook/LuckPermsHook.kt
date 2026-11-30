@@ -1,9 +1,9 @@
-package dev.slne.surf.player.core.client.tab.hook
+package dev.slne.surf.core.core.client.tab.hook
 
 import dev.slne.surf.api.core.luckperms.LuckPermsAccess
-import dev.slne.surf.player.core.client.tab.service.TablistService
-import net.luckperms.api.model.user.User
+import dev.slne.surf.core.core.client.tab.service.TablistService
 import java.util.*
+import net.luckperms.api.model.user.User
 
 object LuckPermsHook {
 

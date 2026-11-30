@@ -1,9 +1,9 @@
-package dev.slne.surf.player.core.common.queue.priority
+package dev.slne.surf.core.core.common.queue.priority
 
 import dev.slne.surf.api.core.luckperms.LuckPermsAccess
 import dev.slne.surf.api.core.luckperms.getMeta
-import net.luckperms.api.model.user.User
 import java.util.*
+import net.luckperms.api.model.user.User
 
 /**
  * [PriorityHook] implementation that resolves queue priority from a LuckPerms

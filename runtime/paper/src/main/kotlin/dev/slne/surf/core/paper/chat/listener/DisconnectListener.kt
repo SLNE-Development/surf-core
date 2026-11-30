@@ -1,12 +1,12 @@
-package dev.slne.surf.player.paper.chat.listener
+package dev.slne.surf.core.paper.chat.listener
 
 import com.destroystokyo.paper.event.player.PlayerConnectionCloseEvent
 import com.github.shynixn.mccoroutine.folia.launch
 import dev.slne.surf.api.paper.event.common.connection.PlayerQuitMessageEvent
-import dev.slne.surf.player.core.client.chat.message.ConnectionMessageMode
-import dev.slne.surf.player.core.client.chat.service.IgnoreService
-import dev.slne.surf.player.paper.chat.message.MessageFormatter
-import dev.slne.surf.player.paper.plugin
+import dev.slne.surf.core.core.client.chat.message.ConnectionMessageMode
+import dev.slne.surf.core.core.client.chat.service.IgnoreService
+import dev.slne.surf.core.paper.chat.message.MessageFormatter
+import dev.slne.surf.core.paper.plugin
 import org.bukkit.event.EventHandler
 import org.bukkit.event.EventPriority
 import org.bukkit.event.Listener

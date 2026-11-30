@@ -1,11 +1,11 @@
-package dev.slne.surf.player.core.client.minimap.xaero
+package dev.slne.surf.core.core.client.minimap.xaero
 
-import dev.slne.surf.player.core.client.minimap.config.CompanionConfigs
-import dev.slne.surf.player.core.client.minimap.config.MinimapCompanionConfig
-import dev.slne.surf.player.core.client.minimap.config.XaeroConfig
-import dev.slne.surf.player.core.client.minimap.global.GlobalSettings
-import dev.slne.surf.player.core.client.minimap.platform.MinimapPlayer
-import dev.slne.surf.player.core.client.minimap.world.LevelIds
+import dev.slne.surf.core.core.client.minimap.config.CompanionConfigs
+import dev.slne.surf.core.core.client.minimap.config.MinimapCompanionConfig
+import dev.slne.surf.core.core.client.minimap.config.XaeroConfig
+import dev.slne.surf.core.core.client.minimap.global.GlobalSettings
+import dev.slne.surf.core.core.client.minimap.platform.MinimapPlayer
+import dev.slne.surf.core.core.client.minimap.world.LevelIds
 import java.util.*
 import java.util.concurrent.ConcurrentHashMap
 import kotlin.time.Duration.Companion.seconds

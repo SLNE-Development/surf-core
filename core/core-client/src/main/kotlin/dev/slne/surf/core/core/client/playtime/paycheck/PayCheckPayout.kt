@@ -1,16 +1,16 @@
-package dev.slne.surf.player.core.client.playtime.paycheck
+package dev.slne.surf.core.core.client.playtime.paycheck
 
 import dev.slne.surf.api.core.messages.adventure.buildText
 import dev.slne.surf.api.core.messages.adventure.sendText
-import dev.slne.surf.player.core.client.playtime.config.playtimeConfig
+import dev.slne.surf.core.core.client.playtime.config.playtimeConfig
 import dev.slne.surf.transaction.api.currency.Currency
 import dev.slne.surf.transaction.api.user.TransactionUser
-import net.kyori.adventure.audience.Audience
 import java.math.BigDecimal
 import java.text.DecimalFormat
 import java.text.DecimalFormatSymbols
 import java.util.*
 import java.util.concurrent.ConcurrentHashMap
+import net.kyori.adventure.audience.Audience
 
 object PayCheckPayout {
     suspend fun give(playerUuid: UUID, audience: Audience) {

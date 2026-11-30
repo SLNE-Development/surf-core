@@ -1,9 +1,9 @@
-package dev.slne.surf.deathmessages.database
+package dev.slne.surf.core.paper.deathmessages.database
 
+import dev.slne.surf.core.paper.deathmessages.database.tables.DeathsTable
 import dev.slne.surf.database.DatabaseApi
 import dev.slne.surf.database.libs.org.jetbrains.exposed.v1.r2dbc.SchemaUtils
 import dev.slne.surf.database.libs.org.jetbrains.exposed.v1.r2dbc.transactions.suspendTransaction
-import dev.slne.surf.deathmessages.database.tables.DeathsTable
 import java.nio.file.Path
 
 val databaseLoader = DatabaseLoader()

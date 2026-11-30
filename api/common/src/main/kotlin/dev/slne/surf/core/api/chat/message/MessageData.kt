@@ -1,13 +1,13 @@
-package dev.slne.surf.player.api.chat.message
+package dev.slne.surf.core.api.chat.message
 
 import dev.slne.surf.api.core.messages.adventure.plain
-import dev.slne.surf.player.api.chat.serializer.SerializableSignature
-import dev.slne.surf.core.api.common.SurfCoreApi
+import dev.slne.surf.core.api.SurfCoreApi
+import dev.slne.surf.core.api.chat.serializer.SerializableSignature
+import java.time.OffsetDateTime
+import java.util.*
 import kotlinx.serialization.Contextual
 import kotlinx.serialization.Serializable
 import net.kyori.adventure.text.Component
-import java.time.OffsetDateTime
-import java.util.*
 
 /**
  * Represents a message in the chat system, including its content, metadata, and context.

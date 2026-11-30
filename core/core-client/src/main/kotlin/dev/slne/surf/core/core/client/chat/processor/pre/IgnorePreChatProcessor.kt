@@ -1,18 +1,18 @@
-package dev.slne.surf.player.core.client.chat.processor.pre
+package dev.slne.surf.core.core.client.chat.processor.pre
 
 import dev.slne.surf.api.core.util.logger
-import dev.slne.surf.player.api.chat.message.MessageContext
-import dev.slne.surf.player.api.chat.processor.PreChatProcessor
-import dev.slne.surf.player.core.client.chat.permission.ChatPermissions
-import dev.slne.surf.player.core.client.chat.platform.ChatPlatform
-import dev.slne.surf.player.core.client.chat.processor.ProcessorOrder
-import dev.slne.surf.player.core.client.chat.rpc.chatIgnoreRpcService
-import dev.slne.surf.player.core.client.chat.service.IgnoreRules
-import dev.slne.surf.player.core.client.chat.service.IgnoreService
-import kotlinx.coroutines.withTimeoutOrNull
+import dev.slne.surf.core.api.chat.message.MessageContext
+import dev.slne.surf.core.api.chat.processor.PreChatProcessor
+import dev.slne.surf.core.core.client.chat.permission.ChatPermissions
+import dev.slne.surf.core.core.client.chat.platform.ChatPlatform
+import dev.slne.surf.core.core.client.chat.processor.ProcessorOrder
+import dev.slne.surf.core.core.client.chat.rpc.chatIgnoreRpcService
+import dev.slne.surf.core.core.client.chat.service.IgnoreRules
+import dev.slne.surf.core.core.client.chat.service.IgnoreService
 import java.util.*
 import kotlin.coroutines.cancellation.CancellationException
 import kotlin.time.Duration.Companion.seconds
+import kotlinx.coroutines.withTimeoutOrNull
 
 /**
  * Cancels direct messages to a receiver who ignores the sender, on this or another server; the

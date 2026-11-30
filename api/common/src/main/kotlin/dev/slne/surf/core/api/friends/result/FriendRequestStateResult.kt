@@ -1,4 +1,4 @@
-package dev.slne.surf.player.api.friends.result
+package dev.slne.surf.core.api.friends.result
 
 import dev.slne.surf.api.core.serializer.java.uuid.SerializableUUID
 import kotlinx.serialization.Serializable

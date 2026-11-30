@@ -1,8 +1,8 @@
-package dev.slne.surf.player.core.client.minimap.xaero
+package dev.slne.surf.core.core.client.minimap.xaero
 
-import dev.slne.surf.player.core.client.minimap.service.FakePlayer
-import org.junit.jupiter.api.Test
+import dev.slne.surf.core.core.client.minimap.service.FakePlayer
 import kotlin.test.assertEquals
+import org.junit.jupiter.api.Test
 
 class XaeroMapEffectsTest {
     private val vanillaEffects = 40

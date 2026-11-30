@@ -1,11 +1,11 @@
-package dev.slne.surf.player.core.client.chat.util
+package dev.slne.surf.core.core.client.chat.util
 
 import dev.slne.surf.api.core.messages.adventure.buildText
 import dev.slne.surf.api.core.messages.adventure.nameOrNull
 import dev.slne.surf.api.core.messages.builder.SurfComponentBuilder
-import dev.slne.surf.player.core.client.chat.platform.ChatPlatform
-import net.kyori.adventure.audience.Audience
+import dev.slne.surf.core.core.client.chat.platform.ChatPlatform
 import java.util.*
+import net.kyori.adventure.audience.Audience
 
 fun Audience.nameOrUnknown() = nameOrNull() ?: "#Unknown"
 

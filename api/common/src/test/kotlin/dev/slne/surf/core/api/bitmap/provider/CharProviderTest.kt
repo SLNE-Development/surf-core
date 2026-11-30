@@ -1,11 +1,11 @@
-package dev.slne.surf.bitmap.common.provider
+package dev.slne.surf.core.api.bitmap.provider
 
-import dev.slne.surf.bitmap.common.provider.providers.AlphabetProvider
-import dev.slne.surf.bitmap.common.provider.providers.NumberProvider
-import dev.slne.surf.bitmap.common.provider.providers.UnknownProvider
-import dev.slne.surf.bitmap.common.provider.providers.UtilityProvider
-import dev.slne.surf.bitmap.common.utils.BITMAP_BACKGROUND
-import dev.slne.surf.bitmap.common.utils.Spacing
+import dev.slne.surf.core.api.bitmap.provider.providers.AlphabetProvider
+import dev.slne.surf.core.api.bitmap.provider.providers.NumberProvider
+import dev.slne.surf.core.api.bitmap.provider.providers.UnknownProvider
+import dev.slne.surf.core.api.bitmap.provider.providers.UtilityProvider
+import dev.slne.surf.core.api.bitmap.utils.BITMAP_BACKGROUND
+import dev.slne.surf.core.api.bitmap.utils.Spacing
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Test

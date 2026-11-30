@@ -2,11 +2,6 @@ package dev.slne.surf.core.launcher.server.updater.github
 
 import dev.slne.surf.core.launcher.server.updater.GitHubRepositoryCoordinates
 import dev.slne.surf.core.launcher.server.updater.asset.ReleaseAsset
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.ensureActive
-import kotlinx.coroutines.runInterruptible
-import kotlinx.coroutines.withContext
-import org.kohsuke.github.*
 import java.io.IOException
 import java.io.InputStream
 import java.io.Serial
@@ -19,6 +14,11 @@ import java.nio.file.Path
 import java.nio.file.StandardOpenOption
 import java.time.Duration
 import kotlin.coroutines.coroutineContext
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.runInterruptible
+import kotlinx.coroutines.withContext
+import org.kohsuke.github.*
 
 class LatestGitHubRelease(
     val repository: GHRepository,

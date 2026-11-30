@@ -1,18 +1,18 @@
-package dev.slne.surf.premium.velocity.listener
+package dev.slne.surf.core.velocity.premium.listener
 
 import com.velocitypowered.api.proxy.Player
 import com.velocitypowered.api.scheduler.ScheduledTask
 import dev.slne.surf.api.core.messages.adventure.sendText
-import dev.slne.surf.premium.velocity.plugin
+import dev.slne.surf.core.velocity.premium.plugin
+import java.time.Duration
+import java.util.UUID
+import java.util.concurrent.ConcurrentHashMap
 import net.kyori.adventure.key.Key
 import net.kyori.adventure.sound.Sound
 import net.kyori.adventure.text.format.TextDecoration
 import net.luckperms.api.actionlog.Action
 import net.luckperms.api.event.EventBus
 import net.luckperms.api.event.log.LogNotifyEvent
-import java.time.Duration
-import java.util.UUID
-import java.util.concurrent.ConcurrentHashMap
 
 private const val TEBEX_SERVER_NAME = "tebex"
 private const val PREMIUM_GROUP = "premium"

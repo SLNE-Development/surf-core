@@ -1,24 +1,24 @@
-package dev.slne.surf.player.core.client.playtime.service
+package dev.slne.surf.core.core.client.playtime.service
 
 import dev.slne.surf.api.core.util.logger
 import dev.slne.surf.api.core.util.mutableObjectSetOf
 import dev.slne.surf.api.core.util.toObjectSet
-import dev.slne.surf.player.api.playtime.session.PlaytimeFilter
-import dev.slne.surf.player.api.playtime.session.PlaytimeSession
-import dev.slne.surf.player.core.client.playtime.afk.AfkService
-import dev.slne.surf.player.core.client.playtime.rpc.playtimeRpcService
+import dev.slne.surf.core.api.playtime.session.PlaytimeFilter
+import dev.slne.surf.core.api.playtime.session.PlaytimeSession
+import dev.slne.surf.core.core.client.playtime.afk.AfkService
+import dev.slne.surf.core.core.client.playtime.rpc.playtimeRpcService
 import it.unimi.dsi.fastutil.objects.Object2LongMap
 import it.unimi.dsi.fastutil.objects.Object2LongMaps
 import it.unimi.dsi.fastutil.objects.Object2LongOpenHashMap
 import it.unimi.dsi.fastutil.objects.ObjectSet
+import java.time.LocalDateTime
+import java.util.*
+import java.util.concurrent.ConcurrentHashMap
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withPermit
-import java.time.LocalDateTime
-import java.util.*
-import java.util.concurrent.ConcurrentHashMap
 
 private const val MAX_CONCURRENT_FLUSHES = 32
 

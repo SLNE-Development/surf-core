@@ -1,14 +1,14 @@
-package dev.slne.surf.player.core.client.chat.message
+package dev.slne.surf.core.core.client.chat.message
 
-import dev.slne.surf.player.api.chat.message.MessageData
-import dev.slne.surf.player.api.chat.message.MessageType
-import dev.slne.surf.player.api.chat.message.MessageValidationError
-import dev.slne.surf.player.api.chat.message.MessageValidationResult
-import dev.slne.surf.player.core.client.chat.config.chatConfig
-import dev.slne.surf.player.core.client.chat.permission.ChatPermissions
-import dev.slne.surf.player.core.client.chat.platform.ChatPlatform
-import dev.slne.surf.player.core.client.chat.util.hasPermission
-import dev.slne.surf.player.core.client.chat.service.FunctionalityService
+import dev.slne.surf.core.api.chat.message.MessageData
+import dev.slne.surf.core.api.chat.message.MessageType
+import dev.slne.surf.core.api.chat.message.MessageValidationError
+import dev.slne.surf.core.api.chat.message.MessageValidationResult
+import dev.slne.surf.core.core.client.chat.config.chatConfig
+import dev.slne.surf.core.core.client.chat.permission.ChatPermissions
+import dev.slne.surf.core.core.client.chat.platform.ChatPlatform
+import dev.slne.surf.core.core.client.chat.service.FunctionalityService
+import dev.slne.surf.core.core.client.chat.util.hasPermission
 import java.util.UUID
 
 /** Whether [message] has more than [maxInRow] upper case characters in a row; exactly [maxInRow] is allowed. */

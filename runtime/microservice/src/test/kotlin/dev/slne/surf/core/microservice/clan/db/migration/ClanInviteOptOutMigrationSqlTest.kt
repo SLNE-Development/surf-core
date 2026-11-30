@@ -1,4 +1,4 @@
-package dev.slne.surf.player.microservice.clan.db.migration
+package dev.slne.surf.core.microservice.clan.db.migration
 
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue

@@ -1,4 +1,4 @@
-package dev.slne.surf.maintenance.velocity.command.argument
+package dev.slne.surf.core.velocity.maintenance.command.argument
 
 import com.mojang.brigadier.arguments.StringArgumentType
 import com.mojang.brigadier.context.CommandContext

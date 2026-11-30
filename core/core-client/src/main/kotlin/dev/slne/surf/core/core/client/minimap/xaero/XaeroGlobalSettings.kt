@@ -1,8 +1,8 @@
-package dev.slne.surf.player.core.client.minimap.xaero
+package dev.slne.surf.core.core.client.minimap.xaero
 
-import dev.slne.surf.player.core.client.minimap.global.GlobalFeature
-import dev.slne.surf.player.core.client.minimap.global.GlobalSettings
-import dev.slne.surf.player.core.client.minimap.global.OptionOverlay
+import dev.slne.surf.core.core.client.minimap.global.GlobalFeature
+import dev.slne.surf.core.core.client.minimap.global.GlobalSettings
+import dev.slne.surf.core.core.client.minimap.global.OptionOverlay
 
 /**
  * An option one entry covers: [off] is the value that turns the feature off. [liftOnly] options are only removed,

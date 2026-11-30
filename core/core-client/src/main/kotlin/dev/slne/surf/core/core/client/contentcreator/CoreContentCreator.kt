@@ -1,9 +1,9 @@
-package dev.slne.surf.player.core.client.contentcreator
+package dev.slne.surf.core.core.client.contentcreator
 
-import dev.slne.surf.player.api.contentcreator.ContentCreator
-import dev.slne.surf.player.api.contentcreator.StreamingPlatform
-import dev.slne.surf.player.api.contentcreator.platform.PlatformType
-import dev.slne.surf.player.api.contentcreator.toStreamingPlatform
+import dev.slne.surf.core.api.contentcreator.ContentCreator
+import dev.slne.surf.core.api.contentcreator.StreamingPlatform
+import dev.slne.surf.core.api.contentcreator.platform.PlatformType
+import dev.slne.surf.core.api.contentcreator.toStreamingPlatform
 import java.util.*
 
 data class CoreContentCreator(

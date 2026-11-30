@@ -1,12 +1,12 @@
-package dev.slne.surf.maintenance.velocity.redis.listener.event
+package dev.slne.surf.core.velocity.maintenance.redis.listener.event
 
 import dev.slne.surf.api.core.messages.CommonComponents
 import dev.slne.surf.api.core.messages.adventure.buildText
-import dev.slne.surf.maintenance.velocity.plugin
-import dev.slne.surf.maintenance.velocity.redis.event.MaintenanceKickRedisEvent
-import dev.slne.surf.maintenance.velocity.redis.event.MaintenanceMessageRedisEvent
-import dev.slne.surf.maintenance.velocity.redis.event.MaintenanceServerKickRedisEvent
-import dev.slne.surf.maintenance.velocity.util.MaintenancePermissions
+import dev.slne.surf.core.velocity.maintenance.plugin
+import dev.slne.surf.core.velocity.maintenance.redis.event.MaintenanceKickRedisEvent
+import dev.slne.surf.core.velocity.maintenance.redis.event.MaintenanceMessageRedisEvent
+import dev.slne.surf.core.velocity.maintenance.redis.event.MaintenanceServerKickRedisEvent
+import dev.slne.surf.core.velocity.maintenance.util.MaintenancePermissions
 import dev.slne.surf.redis.event.OnRedisEvent
 
 object MaintenanceRedisListener {

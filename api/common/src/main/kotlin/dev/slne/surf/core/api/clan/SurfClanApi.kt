@@ -1,14 +1,14 @@
-package dev.slne.surf.player.api.clan
+package dev.slne.surf.core.api.clan
 
 import dev.slne.surf.api.core.util.requiredService
-import dev.slne.surf.player.api.clan.clan.Clan
-import dev.slne.surf.player.api.clan.clan.ClanCreateBuilder
-import dev.slne.surf.player.api.clan.clan.ClanCreationResult
-import dev.slne.surf.player.api.clan.clan.ClanValidationResult
-import dev.slne.surf.player.api.clan.clan.listener.ClanListener
-import dev.slne.surf.player.api.clan.invite.ClanInvite
-import dev.slne.surf.player.api.clan.member.ClanMember
-import dev.slne.surf.player.api.clan.member.listener.ClanMemberListener
+import dev.slne.surf.core.api.clan.clan.Clan
+import dev.slne.surf.core.api.clan.clan.ClanCreateBuilder
+import dev.slne.surf.core.api.clan.clan.ClanCreationResult
+import dev.slne.surf.core.api.clan.clan.ClanValidationResult
+import dev.slne.surf.core.api.clan.clan.listener.ClanListener
+import dev.slne.surf.core.api.clan.invite.ClanInvite
+import dev.slne.surf.core.api.clan.member.ClanMember
+import dev.slne.surf.core.api.clan.member.listener.ClanMemberListener
 import java.util.*
 
 private val instance = requiredService<SurfClanApi>()

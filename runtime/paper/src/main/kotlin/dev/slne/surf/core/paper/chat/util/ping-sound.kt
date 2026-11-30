@@ -1,9 +1,9 @@
-package dev.slne.surf.player.paper.chat.util
+package dev.slne.surf.core.paper.chat.util
 
 import com.github.shynixn.mccoroutine.folia.entityDispatcher
 import com.github.shynixn.mccoroutine.folia.launch
 import dev.slne.surf.api.core.messages.adventure.playSound
-import dev.slne.surf.player.paper.plugin
+import dev.slne.surf.core.paper.plugin
 import org.bukkit.Sound
 import org.bukkit.entity.Player
 

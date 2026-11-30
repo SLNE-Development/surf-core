@@ -1,4 +1,4 @@
-package dev.slne.surf.player.core.client.chat.lookup
+package dev.slne.surf.core.core.client.chat.lookup
 
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse

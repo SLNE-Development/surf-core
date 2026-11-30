@@ -1,10 +1,10 @@
-package dev.slne.surf.deathmessages.database
+package dev.slne.surf.core.paper.deathmessages.database
 
+import java.time.OffsetDateTime
+import java.util.*
 import net.kyori.adventure.text.Component
 import org.bukkit.Location
 import org.bukkit.inventory.ItemStack
-import java.time.OffsetDateTime
-import java.util.*
 
 data class Death(
     val deathUuid: UUID,

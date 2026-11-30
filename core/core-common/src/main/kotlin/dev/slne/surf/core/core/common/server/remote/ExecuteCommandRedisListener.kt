@@ -1,6 +1,5 @@
-package dev.slne.surf.core.core.common.redis.listener
+package dev.slne.surf.core.core.common.server.remote
 
-import dev.slne.surf.core.core.common.redis.request.ExecuteCommandServerRequest
 import dev.slne.surf.redis.request.HandleRedisRequest
 import dev.slne.surf.redis.request.RequestContext
 

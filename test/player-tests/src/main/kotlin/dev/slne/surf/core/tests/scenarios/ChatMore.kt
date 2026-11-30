@@ -1,14 +1,14 @@
-package dev.slne.surf.player.tests.scenarios
+package dev.slne.surf.core.tests.scenarios
 
-import dev.slne.surf.player.tests.bot.Bot
-import dev.slne.surf.player.tests.dsl.Ctx
-import dev.slne.surf.player.tests.dsl.Prefix
-import dev.slne.surf.player.tests.dsl.scenario
+import dev.slne.surf.core.tests.bot.Bot
+import dev.slne.surf.core.tests.dsl.Ctx
+import dev.slne.surf.core.tests.dsl.Prefix
+import dev.slne.surf.core.tests.dsl.scenario
 
 /** Checks a command help/action list: every part must appear in the reply. */
 fun Ctx.helpContains(bot: Bot, command: String, vararg parts: String): String {
     val a = answer(bot, command, 1500)
-    val missing = parts.filter { !dev.slne.surf.player.tests.bot.Text.has(a, it) }
+    val missing = parts.filter { !dev.slne.surf.core.tests.bot.Text.has(a, it) }
     if (missing.isNotEmpty()) bad("/$command: fehlt ${missing.joinToString { "„$it“" }} in „${a.take(500)}“")
     return "/$command: „${a.take(300)}“"
 }
@@ -120,16 +120,16 @@ fun registerChatMore() {
     scenario("chat-124", "lookup unbekannter Absender") {
         on(LOBBY, admin)
         val m = admin.run("surfplayer chat lookup --sender NichtExistent123")
-        val r = admin.await(12000, m) { dev.slne.surf.player.tests.bot.Text.has(it.plain, "Suchergebnisse") || it.plain.contains("keine Ergebnisse") || it.plain.contains("nicht gefunden") }
+        val r = admin.await(12000, m) { dev.slne.surf.core.tests.bot.Text.has(it.plain, "Suchergebnisse") || it.plain.contains("keine Ergebnisse") || it.plain.contains("nicht gefunden") }
             ?: bad("Keine Antwort: ${observed(admin, m)}")
-        check(!dev.slne.surf.player.tests.bot.Text.has(r.plain, "Suchergebnisse")) { "Ungefilterte Treffer für unbekannten Absender: „${r.plain.trim().take(250)}“" }
+        check(!dev.slne.surf.core.tests.bot.Text.has(r.plain, "Suchergebnisse")) { "Ungefilterte Treffer für unbekannten Absender: „${r.plain.trim().take(250)}“" }
         note("„${r.plain.trim()}“")
     }
     scenario("chat-125", "lookup --message mit Leerzeichen") {
         on(PAPER, admin)
         admin.chat("Hallo Welt ${uniq()}"); sleep(1200)
         val m = admin.run("surfplayer chat lookup --message \"Hallo Welt\"")
-        val r = admin.await(12000, m) { dev.slne.surf.player.tests.bot.Text.has(it.plain, "Suchergebnisse") || it.plain.contains("keine Ergebnisse") } ?: bad("Keine Antwort: ${observed(admin, m)}")
+        val r = admin.await(12000, m) { dev.slne.surf.core.tests.bot.Text.has(it.plain, "Suchergebnisse") || it.plain.contains("keine Ergebnisse") } ?: bad("Keine Antwort: ${observed(admin, m)}")
         val rows = r.plain.lines().filter { it.contains("schrieb") }
         check(rows.isNotEmpty() && rows.all { it.contains("Hallo Welt", true) || it.contains("Hallo", true) }) { "„${r.plain.trim().take(300)}“" }
         note("${rows.size} Treffer, alle mit „Hallo Welt“")

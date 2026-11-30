@@ -1,33 +1,33 @@
-package dev.slne.surf.player.core.client.friends.api
+package dev.slne.surf.core.core.client.friends.api
 
 import com.google.auto.service.AutoService
 import dev.slne.surf.api.core.util.freeze
-import dev.slne.surf.core.api.common.SurfCoreApi
-import dev.slne.surf.player.api.friends.SurfFriendsApi
-import dev.slne.surf.player.api.friends.model.FriendRequest
-import dev.slne.surf.player.api.friends.model.Friendship
-import dev.slne.surf.player.api.friends.result.FriendRequestCreateResult
-import dev.slne.surf.player.api.friends.result.FriendRequestRemoveResult
-import dev.slne.surf.player.api.friends.result.FriendRequestStateResult
-import dev.slne.surf.player.api.friends.result.FriendshipRemoveResult
-import dev.slne.surf.player.api.settings.SurfSettingsApi
-import dev.slne.surf.player.api.settings.setting.SettingKeys
-import dev.slne.surf.player.core.client.SurfPlayerClient.redisApi
-import dev.slne.surf.player.core.client.friends.FriendsClient
-import dev.slne.surf.player.core.client.friends.redis.event.FriendsAction
-import dev.slne.surf.player.core.client.friends.redis.event.FriendsRedisEvent
-import dev.slne.surf.player.core.client.friends.rpc.friendsRpcService
-import dev.slne.surf.player.core.client.chat.permission.ChatPermissions
-import dev.slne.surf.player.core.client.friends.permission.FriendPermissions
-import dev.slne.surf.player.core.client.util.hasNetworkPermission
-import dev.slne.surf.player.core.common.friends.rpc.FriendRequestAnswer
-import dev.slne.surf.player.core.common.friends.rpc.FriendRequestPrivileges
-import dev.slne.surf.player.core.common.friends.rpc.FriendRequestState
+import dev.slne.surf.core.api.SurfCoreApi
+import dev.slne.surf.core.api.friends.SurfFriendsApi
+import dev.slne.surf.core.api.friends.model.FriendRequest
+import dev.slne.surf.core.api.friends.model.Friendship
+import dev.slne.surf.core.api.friends.result.FriendRequestCreateResult
+import dev.slne.surf.core.api.friends.result.FriendRequestRemoveResult
+import dev.slne.surf.core.api.friends.result.FriendRequestStateResult
+import dev.slne.surf.core.api.friends.result.FriendshipRemoveResult
+import dev.slne.surf.core.api.settings.SurfSettingsApi
+import dev.slne.surf.core.api.settings.setting.SettingKeys
+import dev.slne.surf.core.core.client.SurfPlayerClient.redisApi
+import dev.slne.surf.core.core.client.chat.permission.ChatPermissions
+import dev.slne.surf.core.core.client.friends.FriendsClient
+import dev.slne.surf.core.core.client.friends.permission.FriendPermissions
+import dev.slne.surf.core.core.client.friends.redis.event.FriendsAction
+import dev.slne.surf.core.core.client.friends.redis.event.FriendsRedisEvent
+import dev.slne.surf.core.core.client.friends.rpc.friendsRpcService
+import dev.slne.surf.core.core.client.util.hasNetworkPermission
+import dev.slne.surf.core.core.common.friends.rpc.FriendRequestAnswer
+import dev.slne.surf.core.core.common.friends.rpc.FriendRequestPrivileges
+import dev.slne.surf.core.core.common.friends.rpc.FriendRequestState
 import it.unimi.dsi.fastutil.objects.ObjectArrayList
 import it.unimi.dsi.fastutil.objects.ObjectOpenHashSet
 import it.unimi.dsi.fastutil.objects.ObjectSet
-import org.jetbrains.annotations.UnmodifiableView
 import java.util.*
+import org.jetbrains.annotations.UnmodifiableView
 
 @AutoService(SurfFriendsApi::class)
 class SurfFriendsApiImpl : SurfFriendsApi {

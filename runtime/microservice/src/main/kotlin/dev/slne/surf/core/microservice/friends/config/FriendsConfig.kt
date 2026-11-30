@@ -1,7 +1,7 @@
-package dev.slne.surf.player.microservice.friends.config
+package dev.slne.surf.core.microservice.friends.config
 
 import dev.slne.surf.api.core.environment.EnvironmentVariables
-import dev.slne.surf.player.microservice.friends.cooldown.FriendRequestCooldownSettings
+import dev.slne.surf.core.microservice.friends.cooldown.FriendRequestCooldownSettings
 import kotlin.time.Duration
 
 /**

@@ -1,9 +1,9 @@
-package dev.slne.surf.player.api.clan.invite
+package dev.slne.surf.core.api.clan.invite
 
-import dev.slne.surf.player.api.clan.clan.Clan
-import org.jetbrains.annotations.ApiStatus
+import dev.slne.surf.core.api.clan.clan.Clan
 import java.time.OffsetDateTime
 import java.util.*
+import org.jetbrains.annotations.ApiStatus
 
 /**
  * Read-only view of a clan invitation.

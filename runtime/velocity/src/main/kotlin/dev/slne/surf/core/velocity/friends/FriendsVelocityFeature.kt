@@ -1,9 +1,9 @@
-package dev.slne.surf.player.velocity.friends
+package dev.slne.surf.core.velocity.friends
 
-import dev.slne.surf.player.velocity.PlayerVelocityPlugin
-import dev.slne.surf.player.velocity.VelocityPlayerFeature
-import dev.slne.surf.player.velocity.friends.listener.FriendNetworkConnectionListener
-import dev.slne.surf.player.velocity.plugin
+import dev.slne.surf.core.velocity.PlayerVelocityPlugin
+import dev.slne.surf.core.velocity.VelocityPlayerFeature
+import dev.slne.surf.core.velocity.friends.listener.FriendNetworkConnectionListener
+import dev.slne.surf.core.velocity.plugin
 
 /**
  * The friends feature of [PlayerVelocityPlugin]: reports network joins and quits, which only the

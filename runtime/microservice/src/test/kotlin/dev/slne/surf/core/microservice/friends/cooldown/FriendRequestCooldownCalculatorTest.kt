@@ -1,8 +1,5 @@
-package dev.slne.surf.player.microservice.friends.cooldown
+package dev.slne.surf.core.microservice.friends.cooldown
 
-import org.junit.jupiter.api.Assertions.assertEquals
-import org.junit.jupiter.api.Assertions.assertNull
-import org.junit.jupiter.api.Test
 import java.time.OffsetDateTime
 import java.time.ZoneOffset
 import kotlin.time.Duration
@@ -10,6 +7,9 @@ import kotlin.time.Duration.Companion.days
 import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.toJavaDuration
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertNull
+import org.junit.jupiter.api.Test
 
 class FriendRequestCooldownCalculatorTest {
     private val settings = FriendRequestCooldownSettings.DEFAULT

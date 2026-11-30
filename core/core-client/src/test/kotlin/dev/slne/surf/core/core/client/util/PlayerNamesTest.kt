@@ -1,10 +1,10 @@
-package dev.slne.surf.player.core.client.util
+package dev.slne.surf.core.core.client.util
 
+import java.util.*
 import kotlinx.coroutines.runBlocking
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Test
-import java.util.*
 
 class PlayerNamesTest {
     private val offlineUuid = UUID.nameUUIDFromBytes("OfflinePlayer:DevPlayer1".toByteArray())

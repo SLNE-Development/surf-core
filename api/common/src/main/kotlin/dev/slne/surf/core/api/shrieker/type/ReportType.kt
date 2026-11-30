@@ -1,4 +1,4 @@
-package dev.slne.surf.player.api.shrieker.type
+package dev.slne.surf.core.api.shrieker.type
 
 import dev.slne.surf.api.core.messages.adventure.buildText
 import net.kyori.adventure.text.Component

@@ -1,12 +1,12 @@
-package dev.slne.surf.core.minestom.remote
+package dev.slne.surf.core.minestom.server
 
 import com.google.auto.service.AutoService
 import dev.slne.surf.api.minestom.extension.CommandManager
 import dev.slne.surf.api.minestom.extension.ConnectionManager
-import dev.slne.surf.core.api.common.server.CommonSurfServer
-import dev.slne.surf.core.api.common.server.SurfServer
-import dev.slne.surf.core.core.common.redis.listener.ServerShutdownHandler
+import dev.slne.surf.core.api.server.CommonSurfServer
+import dev.slne.surf.core.api.server.SurfServer
 import dev.slne.surf.core.core.common.server.ServerShutdownMessage
+import dev.slne.surf.core.core.common.server.remote.ServerShutdownHandler
 import net.kyori.adventure.text.Component
 
 @AutoService(ServerShutdownHandler::class)

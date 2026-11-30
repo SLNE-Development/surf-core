@@ -1,7 +1,7 @@
-package dev.slne.surf.player.core.client.clan.command
+package dev.slne.surf.core.core.client.clan.command
 
-import dev.slne.surf.player.api.clan.clan.Clan
 import dev.slne.surf.api.core.messages.adventure.buildText
+import dev.slne.surf.core.api.clan.clan.Clan
 
 private val DISCORD_LINK_REGEX =
     """^(?:https?://)?(?:www\.)?(?:discord\.gg|discord(?:app)?\.com/invite)/[A-Za-z0-9-]+/?$""".toRegex()

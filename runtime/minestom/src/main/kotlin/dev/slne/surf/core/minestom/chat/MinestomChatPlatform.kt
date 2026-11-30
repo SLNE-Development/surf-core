@@ -1,18 +1,19 @@
-package dev.slne.surf.player.minestom.chat
+package dev.slne.surf.core.minestom.chat
 
 import com.google.auto.service.AutoService
 import dev.slne.surf.api.core.messages.adventure.sound
 import dev.slne.surf.api.core.util.logger
 import dev.slne.surf.api.minestom.chat.deleteSignedMessage
 import dev.slne.surf.api.minestom.chat.sendSignedMessage
-import dev.slne.surf.core.api.common.SurfCoreApi
-import dev.slne.surf.player.minestom.chat.player.boundDisplayName
-import dev.slne.surf.player.minestom.chat.service.SignedMessageService
 import dev.slne.surf.api.minestom.coroutine.minestomAsyncScope
 import dev.slne.surf.api.minestom.extension.ConnectionManager
 import dev.slne.surf.api.minestom.permission.hasPermission
-import dev.slne.surf.player.core.client.chat.platform.ChatPlatform
-import dev.slne.surf.player.core.client.chat.platform.receivesSignedMessage
+import dev.slne.surf.core.api.SurfCoreApi
+import dev.slne.surf.core.core.client.chat.platform.ChatPlatform
+import dev.slne.surf.core.core.client.chat.platform.receivesSignedMessage
+import dev.slne.surf.core.minestom.chat.player.boundDisplayName
+import dev.slne.surf.core.minestom.chat.service.SignedMessageService
+import java.util.UUID
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 import net.kyori.adventure.chat.SignedMessage
@@ -22,7 +23,6 @@ import net.kyori.adventure.text.Component
 import net.minestom.server.adventure.audience.Audiences
 import net.minestom.server.sound.SoundEvent
 import net.minestom.server.sound.SoundEventKeys
-import java.util.UUID
 
 @AutoService(ChatPlatform::class)
 class MinestomChatPlatform : ChatPlatform {

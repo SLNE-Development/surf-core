@@ -1,7 +1,7 @@
-package dev.slne.surf.bitmap.common.provider.providers
+package dev.slne.surf.core.api.bitmap.provider.providers
 
-import dev.slne.surf.bitmap.common.provider.CharProvider
-import dev.slne.surf.bitmap.common.provider.Provider
+import dev.slne.surf.core.api.bitmap.provider.CharProvider
+import dev.slne.surf.core.api.bitmap.provider.Provider
 
 /**
  * UnknownProvider is a singleton implementation of the [Provider] interface that provides

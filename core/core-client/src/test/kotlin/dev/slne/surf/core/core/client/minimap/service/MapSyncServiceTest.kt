@@ -1,21 +1,21 @@
-package dev.slne.surf.player.core.client.minimap.service
+package dev.slne.surf.core.core.client.minimap.service
 
-import dev.slne.surf.player.core.client.minimap.config.CompanionSettings
-import dev.slne.surf.player.core.client.minimap.config.JourneyMapConfig
-import dev.slne.surf.player.core.client.minimap.config.MinimapCompanionConfig
-import dev.slne.surf.player.core.client.minimap.config.TrackerConfig
-import dev.slne.surf.player.core.client.minimap.config.VoxelMapConfig
-import dev.slne.surf.player.core.client.minimap.config.XaeroConfig
-import dev.slne.surf.player.core.client.minimap.journeymap.JourneyMapChannels
-import dev.slne.surf.player.core.client.minimap.journeymap.permissionsJson
-import dev.slne.surf.player.core.client.minimap.voxelmap.VoxelMapChannels
-import dev.slne.surf.player.core.client.minimap.world.WorldInfo
-import dev.slne.surf.player.core.client.minimap.xaero.XaeroChannels
+import dev.slne.surf.core.core.client.minimap.config.CompanionSettings
+import dev.slne.surf.core.core.client.minimap.config.JourneyMapConfig
+import dev.slne.surf.core.core.client.minimap.config.MinimapCompanionConfig
+import dev.slne.surf.core.core.client.minimap.config.TrackerConfig
+import dev.slne.surf.core.core.client.minimap.config.VoxelMapConfig
+import dev.slne.surf.core.core.client.minimap.config.XaeroConfig
+import dev.slne.surf.core.core.client.minimap.journeymap.JourneyMapChannels
+import dev.slne.surf.core.core.client.minimap.journeymap.permissionsJson
+import dev.slne.surf.core.core.client.minimap.voxelmap.VoxelMapChannels
+import dev.slne.surf.core.core.client.minimap.world.WorldInfo
+import dev.slne.surf.core.core.client.minimap.xaero.XaeroChannels
+import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 import kotlinx.serialization.json.JsonPrimitive
 import net.kyori.adventure.key.Key
 import org.junit.jupiter.api.Test
-import kotlin.test.assertEquals
-import kotlin.test.assertTrue
 
 class MapSyncServiceTest {
     private val xaero = XaeroConfig()

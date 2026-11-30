@@ -1,7 +1,7 @@
-package dev.slne.surf.player.core.client.minimap.config
+package dev.slne.surf.core.core.client.minimap.config
 
 import dev.slne.surf.api.core.config.SpongeYmlConfigClass
-import dev.slne.surf.player.core.client.minimap.platform.MinimapPlatform
+import dev.slne.surf.core.core.client.minimap.platform.MinimapPlatform
 
 /**
  * Loads [MinimapCompanionConfig] from `config.yml` in the plugin's data directory.

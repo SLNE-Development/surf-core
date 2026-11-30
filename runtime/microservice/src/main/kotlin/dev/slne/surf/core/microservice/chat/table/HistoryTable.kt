@@ -1,10 +1,10 @@
-package dev.slne.surf.player.microservice.chat.table
+package dev.slne.surf.core.microservice.chat.table
 
-import dev.slne.surf.player.api.chat.message.MessageType
+import dev.slne.surf.core.api.chat.message.MessageType
+import dev.slne.surf.core.microservice.PlayerSchemas
 import dev.slne.surf.database.columns.nativeUuid
 import dev.slne.surf.database.columns.time.offsetDateTime
 import dev.slne.surf.database.libs.org.jetbrains.exposed.v1.core.dao.id.ULongIdTable
-import dev.slne.surf.player.microservice.PlayerSchemas
 
 object HistoryTable : ULongIdTable("${PlayerSchemas.chat}.chat_histories") {
     val messageUuid = nativeUuid("message_uuid").uniqueIndex()

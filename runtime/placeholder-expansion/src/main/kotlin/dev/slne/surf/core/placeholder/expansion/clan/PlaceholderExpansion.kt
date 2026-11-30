@@ -1,4 +1,4 @@
-package dev.slne.surf.player.placeholder.expansion.clan
+package dev.slne.surf.core.placeholder.expansion.clan
 
 import io.github.miniplaceholders.api.Expansion
 import io.github.miniplaceholders.api.provider.ExpansionProvider

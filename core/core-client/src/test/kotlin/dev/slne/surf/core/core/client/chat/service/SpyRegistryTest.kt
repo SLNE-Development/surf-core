@@ -1,16 +1,16 @@
-package dev.slne.surf.player.core.client.chat.service
+package dev.slne.surf.core.core.client.chat.service
 
-import dev.slne.surf.player.api.chat.message.MessageContext
-import dev.slne.surf.player.api.chat.message.MessageData
-import dev.slne.surf.player.api.chat.message.MessageType
-import dev.slne.surf.player.core.client.chat.processor.post.PrivateMessageSpyPostChatProcessor
+import dev.slne.surf.core.api.chat.message.MessageContext
+import dev.slne.surf.core.api.chat.message.MessageData
+import dev.slne.surf.core.api.chat.message.MessageType
+import dev.slne.surf.core.core.client.chat.processor.post.PrivateMessageSpyPostChatProcessor
+import java.time.OffsetDateTime
+import java.util.*
 import net.kyori.adventure.text.Component
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
-import java.time.OffsetDateTime
-import java.util.*
 
 class SpyRegistryTest {
     private class MemoryStore : SpyStore {

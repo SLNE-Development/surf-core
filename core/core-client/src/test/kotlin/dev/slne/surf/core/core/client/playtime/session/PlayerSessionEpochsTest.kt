@@ -1,11 +1,11 @@
-package dev.slne.surf.player.core.client.playtime.session
+package dev.slne.surf.core.core.client.playtime.session
 
+import java.util.*
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
-import java.util.*
 
 class PlayerSessionEpochsTest {
     private val playerUuid: UUID = UUID.randomUUID()

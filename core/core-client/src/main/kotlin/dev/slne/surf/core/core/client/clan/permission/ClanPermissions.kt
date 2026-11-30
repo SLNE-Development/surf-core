@@ -1,4 +1,4 @@
-package dev.slne.surf.player.core.client.clan.permission
+package dev.slne.surf.core.core.client.clan.permission
 
 /**
  * Every permission node of the clan feature, the same on every platform.

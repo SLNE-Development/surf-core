@@ -1,11 +1,11 @@
-package dev.slne.surf.bitmap.paper.command.subcommands
+package dev.slne.surf.core.paper.bitmap.command.subcommands
 
 import com.github.shynixn.mccoroutine.folia.launch
 import dev.jorel.commandapi.CommandAPICommand
 import dev.jorel.commandapi.kotlindsl.*
-import dev.slne.surf.bitmap.common.command.sendPlayerHead
-import dev.slne.surf.bitmap.paper.command.PermissionRegistry
-import dev.slne.surf.bitmap.paper.plugin
+import dev.slne.surf.core.core.common.bitmap.command.sendPlayerHead
+import dev.slne.surf.core.paper.bitmap.command.PermissionRegistry
+import dev.slne.surf.core.paper.bitmap.plugin
 
 fun CommandAPICommand.headCommand() = subcommand("head") {
     withPermission(PermissionRegistry.LETTER_GEN_COMMAND_HEAD)

@@ -1,6 +1,6 @@
-package dev.slne.surf.player.core.client.chat.service
+package dev.slne.surf.core.core.client.chat.service
 
-import dev.slne.surf.player.core.client.chat.permission.ChatPermissions
+import dev.slne.surf.core.core.client.chat.permission.ChatPermissions
 import java.util.*
 
 /**

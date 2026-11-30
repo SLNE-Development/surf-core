@@ -1,4 +1,4 @@
-package dev.slne.surf.deathmessages.deathmessages
+package dev.slne.surf.core.paper.deathmessages.deathmessages
 
 import dev.slne.surf.api.core.messages.Colors
 import dev.slne.surf.api.core.messages.adventure.buildText

@@ -1,4 +1,4 @@
-package dev.slne.surf.core.api.common.player.history.texture
+package dev.slne.surf.core.api.player.history.texture
 
 import kotlinx.serialization.Serializable
 

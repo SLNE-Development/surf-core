@@ -1,6 +1,6 @@
-package dev.slne.surf.player.core.client.tab.redis
+package dev.slne.surf.core.core.client.tab.redis
 
-import dev.slne.surf.player.core.client.SurfPlayerClient
+import dev.slne.surf.core.core.client.SurfPlayerClient
 
 /**
  * Registers tab's listeners on the shared surf-player Redis connection owned by [SurfPlayerClient].

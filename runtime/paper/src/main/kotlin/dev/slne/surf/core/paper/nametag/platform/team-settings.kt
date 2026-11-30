@@ -1,9 +1,9 @@
-package dev.slne.surf.player.paper.nametag.platform
+package dev.slne.surf.core.paper.nametag.platform
 
 import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerTeams
-import dev.slne.surf.player.api.nametag.nametag.NametagVisibility
-import dev.slne.surf.player.core.client.nametag.config.NametagCollisionRule
-import dev.slne.surf.player.core.client.nametag.config.NametagOptionData
+import dev.slne.surf.core.api.nametag.nametag.NametagVisibility
+import dev.slne.surf.core.core.client.nametag.config.NametagCollisionRule
+import dev.slne.surf.core.core.client.nametag.config.NametagOptionData
 
 fun NametagVisibility.toPacketEvents(): WrapperPlayServerTeams.NameTagVisibility = when (this) {
     NametagVisibility.ALWAYS -> WrapperPlayServerTeams.NameTagVisibility.ALWAYS

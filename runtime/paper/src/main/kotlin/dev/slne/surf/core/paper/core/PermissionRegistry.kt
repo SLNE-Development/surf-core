@@ -1,4 +1,4 @@
-package dev.slne.surf.core.paper.permission
+package dev.slne.surf.core.paper.core
 
 import dev.slne.surf.api.paper.permission.PermissionRegistry
 import dev.slne.surf.core.core.common.permission.CorePermissions

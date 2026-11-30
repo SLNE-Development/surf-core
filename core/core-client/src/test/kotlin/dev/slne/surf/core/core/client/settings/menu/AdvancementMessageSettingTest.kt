@@ -1,7 +1,7 @@
-package dev.slne.surf.player.core.client.settings.menu
+package dev.slne.surf.core.core.client.settings.menu
 
-import dev.slne.surf.player.api.settings.setting.AdvancementMessageVisibility
-import dev.slne.surf.player.api.settings.setting.SettingKeys
+import dev.slne.surf.core.api.settings.setting.AdvancementMessageVisibility
+import dev.slne.surf.core.api.settings.setting.SettingKeys
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertNull

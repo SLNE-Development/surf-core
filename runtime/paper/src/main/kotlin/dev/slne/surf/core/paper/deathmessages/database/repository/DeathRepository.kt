@@ -1,7 +1,9 @@
-package dev.slne.surf.deathmessages.database.repository
+package dev.slne.surf.core.paper.deathmessages.database.repository
 
 import dev.slne.surf.api.core.util.logger
 import dev.slne.surf.api.paper.extensions.server
+import dev.slne.surf.core.paper.deathmessages.database.Death
+import dev.slne.surf.core.paper.deathmessages.database.tables.DeathsTable
 import dev.slne.surf.database.libs.org.jetbrains.exposed.v1.core.ResultRow
 import dev.slne.surf.database.libs.org.jetbrains.exposed.v1.core.SortOrder
 import dev.slne.surf.database.libs.org.jetbrains.exposed.v1.core.and
@@ -11,15 +13,13 @@ import dev.slne.surf.database.libs.org.jetbrains.exposed.v1.r2dbc.deleteWhere
 import dev.slne.surf.database.libs.org.jetbrains.exposed.v1.r2dbc.insert
 import dev.slne.surf.database.libs.org.jetbrains.exposed.v1.r2dbc.selectAll
 import dev.slne.surf.database.libs.org.jetbrains.exposed.v1.r2dbc.transactions.suspendTransaction
-import dev.slne.surf.deathmessages.database.Death
-import dev.slne.surf.deathmessages.database.tables.DeathsTable
+import java.util.*
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.toList
 import org.bukkit.Bukkit
 import org.bukkit.Location
 import org.bukkit.inventory.ItemStack
-import java.util.*
 
 object DeathRepository {
     suspend fun findLastDeath(playerUuid: UUID): Death? =

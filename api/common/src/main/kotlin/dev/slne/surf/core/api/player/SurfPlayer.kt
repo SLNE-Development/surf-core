@@ -1,14 +1,14 @@
-package dev.slne.surf.core.api.common.player
+package dev.slne.surf.core.api.player
 
-import dev.slne.surf.core.api.common.SurfCoreApi
-import dev.slne.surf.core.api.common.player.serializer.SurfPlayerSerializer
-import dev.slne.surf.core.api.common.server.SurfProxyServer
-import dev.slne.surf.core.api.common.server.SurfServer
-import kotlinx.serialization.Contextual
-import kotlinx.serialization.Serializable
+import dev.slne.surf.core.api.SurfCoreApi
+import dev.slne.surf.core.api.player.serializer.SurfPlayerSerializer
+import dev.slne.surf.core.api.server.SurfProxyServer
+import dev.slne.surf.core.api.server.SurfServer
 import java.net.InetAddress
 import java.time.OffsetDateTime
 import java.util.*
+import kotlinx.serialization.Contextual
+import kotlinx.serialization.Serializable
 
 @Serializable(with = SurfPlayerSerializer::class)
 data class SurfPlayer(

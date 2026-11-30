@@ -1,10 +1,10 @@
-package dev.slne.surf.player.core.client.minimap.voxelmap
+package dev.slne.surf.core.core.client.minimap.voxelmap
 
-import kotlinx.serialization.json.*
-import org.junit.jupiter.api.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
+import kotlinx.serialization.json.*
+import org.junit.jupiter.api.Test
 
 class VoxelMapSettingsTest {
     private val allKeys = setOf("serverIdentity", "teleportCommand") + VoxelMapProfile.BOOLEANS

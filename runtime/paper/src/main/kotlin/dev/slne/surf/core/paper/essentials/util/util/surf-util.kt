@@ -1,16 +1,16 @@
-package dev.slne.surf.essentials.util.util
+package dev.slne.surf.core.paper.essentials.util.util
 
 import dev.slne.surf.api.core.messages.Colors
 import dev.slne.surf.api.core.messages.adventure.buildText
 import dev.slne.surf.api.core.messages.adventure.clickOpensUrl
 import dev.slne.surf.api.core.messages.adventure.clickRunsCommand
 import dev.slne.surf.api.core.messages.builder.SurfComponentBuilder
+import java.time.Duration
 import net.kyori.adventure.text.Component
 import net.kyori.adventure.text.ComponentLike
 import net.kyori.adventure.text.format.Style
 import net.kyori.adventure.text.format.TextColor
 import net.kyori.adventure.text.format.TextDecoration
-import java.time.Duration
 
 fun SurfComponentBuilder.translatable(key: String, vararg args: ComponentLike) =
     append(Component.translatable(key, Style.empty(), *args))

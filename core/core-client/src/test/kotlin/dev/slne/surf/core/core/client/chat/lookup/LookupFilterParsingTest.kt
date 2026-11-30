@@ -1,8 +1,9 @@
-package dev.slne.surf.player.core.client.chat.lookup
+package dev.slne.surf.core.core.client.chat.lookup
 
-import dev.slne.surf.player.core.client.chat.command.ChatCommands
-import dev.slne.surf.player.core.client.command.CommandMessages
-import dev.slne.surf.player.core.client.command.failure
+import dev.slne.surf.core.core.client.chat.command.ChatCommands
+import dev.slne.surf.core.core.client.command.CommandMessages
+import dev.slne.surf.core.core.client.command.failure
+import java.util.UUID
 import kotlinx.coroutines.runBlocking
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
@@ -11,7 +12,6 @@ import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.ValueSource
-import java.util.UUID
 
 class LookupFilterParsingTest {
     private val keviro = UUID.randomUUID()

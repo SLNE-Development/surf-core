@@ -1,4 +1,4 @@
-package dev.slne.surf.essentials.util
+package dev.slne.surf.core.paper.essentials.util
 
 import io.papermc.paper.registry.RegistryAccess
 import io.papermc.paper.registry.RegistryKey

@@ -1,28 +1,28 @@
-package dev.slne.surf.player.microservice.clan.db.repository
+package dev.slne.surf.core.microservice.clan.db.repository
 
 import dev.slne.surf.api.core.util.logger
 import dev.slne.surf.api.core.util.mutableObjectSetOf
+import dev.slne.surf.core.api.clan.clan.Clan
+import dev.slne.surf.core.api.clan.clan.ClanCreationResult
+import dev.slne.surf.core.api.clan.clan.ClanTagColor
+import dev.slne.surf.core.api.clan.member.ClanMemberRole
+import dev.slne.surf.core.core.common.clan.clan.ClanImpl
+import dev.slne.surf.core.core.common.clan.clan.ClanTagRules
+import dev.slne.surf.core.core.common.clan.member.ClanMemberImpl
+import dev.slne.surf.core.microservice.clan.db.table.ClanMembersTable
+import dev.slne.surf.core.microservice.clan.db.table.ClansTable
+import dev.slne.surf.core.microservice.clan.db.table.SurfPlayersTable
 import dev.slne.surf.database.libs.org.jetbrains.exposed.v1.core.*
 import dev.slne.surf.database.libs.org.jetbrains.exposed.v1.r2dbc.*
 import dev.slne.surf.database.libs.org.jetbrains.exposed.v1.r2dbc.transactions.suspendTransaction
-import dev.slne.surf.player.api.clan.clan.Clan
-import dev.slne.surf.player.api.clan.clan.ClanCreationResult
-import dev.slne.surf.player.api.clan.clan.ClanTagColor
-import dev.slne.surf.player.api.clan.member.ClanMemberRole
-import dev.slne.surf.player.core.common.clan.clan.ClanImpl
-import dev.slne.surf.player.core.common.clan.clan.ClanTagRules
-import dev.slne.surf.player.core.common.clan.member.ClanMemberImpl
-import dev.slne.surf.player.microservice.clan.db.table.ClanMembersTable
-import dev.slne.surf.player.microservice.clan.db.table.ClansTable
-import dev.slne.surf.player.microservice.clan.db.table.SurfPlayersTable
+import java.time.OffsetDateTime
+import java.util.*
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.single
 import kotlinx.coroutines.flow.singleOrNull
 import kotlinx.coroutines.flow.toList
 import net.kyori.adventure.text.format.ShadowColor
 import net.kyori.adventure.text.format.TextColor
-import java.time.OffsetDateTime
-import java.util.*
 
 object ClanRepository {
     private val log = logger()

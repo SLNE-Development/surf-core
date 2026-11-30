@@ -1,19 +1,19 @@
-package dev.slne.surf.player.core.client.queue.queue.transfer
+package dev.slne.surf.core.core.client.queue.queue.transfer
 
 import dev.slne.surf.api.core.util.logger
-import dev.slne.surf.core.api.common.SurfCoreApi
-import dev.slne.surf.core.api.common.player.SurfPlayer
-import dev.slne.surf.core.api.common.server.SurfServer
-import dev.slne.surf.core.api.common.server.connection.SurfServerConnectResult
-import dev.slne.surf.player.core.client.queue.platform.QueuePlatform
-import dev.slne.surf.player.core.client.queue.platform.TransferKickReason
-import kotlinx.coroutines.TimeoutCancellationException
-import kotlinx.coroutines.withTimeout
-import net.kyori.adventure.text.Component
+import dev.slne.surf.core.api.SurfCoreApi
+import dev.slne.surf.core.api.player.SurfPlayer
+import dev.slne.surf.core.api.server.SurfServer
+import dev.slne.surf.core.api.server.connection.SurfServerConnectResult
+import dev.slne.surf.core.core.client.queue.platform.QueuePlatform
+import dev.slne.surf.core.core.client.queue.platform.TransferKickReason
 import java.util.*
 import kotlin.coroutines.cancellation.CancellationException
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.TimeSource
+import kotlinx.coroutines.TimeoutCancellationException
+import kotlinx.coroutines.withTimeout
+import net.kyori.adventure.text.Component
 
 class QueueTransfer(private val serverName: String) {
 

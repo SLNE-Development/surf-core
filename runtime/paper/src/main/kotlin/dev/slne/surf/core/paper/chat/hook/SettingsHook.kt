@@ -1,8 +1,8 @@
-package dev.slne.surf.player.paper.chat.hook
+package dev.slne.surf.core.paper.chat.hook
 
-import dev.slne.surf.player.api.settings.SurfSettingsApi
-import dev.slne.surf.player.api.settings.setting.AdvancementMessageVisibility
-import dev.slne.surf.player.api.settings.setting.SettingKeys
+import dev.slne.surf.core.api.settings.SurfSettingsApi
+import dev.slne.surf.core.api.settings.setting.AdvancementMessageVisibility
+import dev.slne.surf.core.api.settings.setting.SettingKeys
 import java.util.*
 
 object SettingsHook {

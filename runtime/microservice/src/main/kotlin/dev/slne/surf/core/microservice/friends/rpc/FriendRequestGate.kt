@@ -1,7 +1,7 @@
-package dev.slne.surf.player.microservice.friends.rpc
+package dev.slne.surf.core.microservice.friends.rpc
 
-import dev.slne.surf.player.api.friends.result.FriendRequestCreateResult
-import dev.slne.surf.player.core.common.friends.rpc.FriendRequestPrivileges
+import dev.slne.surf.core.api.friends.result.FriendRequestCreateResult
+import dev.slne.surf.core.core.common.friends.rpc.FriendRequestPrivileges
 import java.util.*
 import kotlin.time.Duration
 

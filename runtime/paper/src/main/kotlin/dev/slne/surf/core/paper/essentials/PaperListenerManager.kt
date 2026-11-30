@@ -1,7 +1,7 @@
-package dev.slne.surf.essentials
+package dev.slne.surf.core.paper.essentials
 
 import dev.slne.surf.api.paper.event.register
-import dev.slne.surf.essentials.listener.*
+import dev.slne.surf.core.paper.essentials.listener.*
 
 object PaperListenerManager {
     fun registerAll() {

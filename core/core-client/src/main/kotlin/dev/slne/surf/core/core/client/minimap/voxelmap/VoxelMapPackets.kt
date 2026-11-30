@@ -1,4 +1,4 @@
-package dev.slne.surf.player.core.client.minimap.voxelmap
+package dev.slne.surf.core.core.client.minimap.voxelmap
 
 import java.io.ByteArrayOutputStream
 

@@ -1,15 +1,15 @@
-package dev.slne.surf.player.paper.minimap
+package dev.slne.surf.core.paper.minimap
 
 import dev.slne.surf.api.paper.event.register
-import dev.slne.surf.player.core.client.minimap.config.CompanionConfigs
-import dev.slne.surf.player.core.client.minimap.service.MapSyncService
-import dev.slne.surf.player.paper.PaperPlayerFeature
-import dev.slne.surf.player.paper.minimap.command.minimapAdminActions
-import dev.slne.surf.player.paper.minimap.listener.CompanionListener
-import dev.slne.surf.player.paper.minimap.listener.PluginChannelListener
-import dev.slne.surf.player.paper.minimap.platform.PaperMinimapPlayer
-import dev.slne.surf.player.paper.minimap.tracker.PaperTracker
-import dev.slne.surf.player.paper.plugin
+import dev.slne.surf.core.core.client.minimap.config.CompanionConfigs
+import dev.slne.surf.core.core.client.minimap.service.MapSyncService
+import dev.slne.surf.core.paper.PaperPlayerFeature
+import dev.slne.surf.core.paper.minimap.command.minimapAdminActions
+import dev.slne.surf.core.paper.minimap.listener.CompanionListener
+import dev.slne.surf.core.paper.minimap.listener.PluginChannelListener
+import dev.slne.surf.core.paper.minimap.platform.PaperMinimapPlayer
+import dev.slne.surf.core.paper.minimap.tracker.PaperTracker
+import dev.slne.surf.core.paper.plugin
 import org.bukkit.Bukkit
 
 /**

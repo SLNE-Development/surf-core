@@ -1,19 +1,19 @@
-package dev.slne.surf.player.core.client.minimap.xaero.option
+package dev.slne.surf.core.core.client.minimap.xaero.option
 
-import dev.slne.surf.player.core.client.minimap.xaero.option.XaeroOption.Companion.bool
-import dev.slne.surf.player.core.client.minimap.xaero.option.XaeroOption.Companion.dimensions
-import dev.slne.surf.player.core.client.minimap.xaero.option.XaeroOption.Companion.double
-import dev.slne.surf.player.core.client.minimap.xaero.option.XaeroOption.Companion.indexed
-import dev.slne.surf.player.core.client.minimap.xaero.option.XaeroOption.Companion.int
-import dev.slne.surf.player.core.client.minimap.xaero.option.XaeroOption.Companion.positiveDouble
-import dev.slne.surf.player.core.client.minimap.xaero.option.XaeroOption.Companion.string
+import dev.slne.surf.core.core.client.minimap.xaero.option.XaeroOption.Companion.bool
+import dev.slne.surf.core.core.client.minimap.xaero.option.XaeroOption.Companion.dimensions
+import dev.slne.surf.core.core.client.minimap.xaero.option.XaeroOption.Companion.double
+import dev.slne.surf.core.core.client.minimap.xaero.option.XaeroOption.Companion.indexed
+import dev.slne.surf.core.core.client.minimap.xaero.option.XaeroOption.Companion.int
+import dev.slne.surf.core.core.client.minimap.xaero.option.XaeroOption.Companion.positiveDouble
+import dev.slne.surf.core.core.client.minimap.xaero.option.XaeroOption.Companion.string
+import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 import net.kyori.adventure.nbt.BinaryTagTypes
 import net.kyori.adventure.nbt.CompoundBinaryTag
 import net.kyori.adventure.nbt.ListBinaryTag
 import net.kyori.adventure.nbt.StringBinaryTag
 import org.junit.jupiter.api.Test
-import kotlin.test.assertEquals
-import kotlin.test.assertTrue
 
 class EnforcedOptionsTest {
     private val catalog = XaeroOptionCatalog(

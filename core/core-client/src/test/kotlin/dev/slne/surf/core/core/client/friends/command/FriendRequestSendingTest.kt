@@ -1,13 +1,13 @@
-package dev.slne.surf.player.core.client.friends.command
+package dev.slne.surf.core.core.client.friends.command
 
-import dev.slne.surf.core.api.common.player.SurfPlayer
-import dev.slne.surf.player.api.friends.result.FriendRequestCreateResult
-import dev.slne.surf.player.core.client.friends.friendRequestsDisabledMessage
-import dev.slne.surf.player.core.client.util.undeliverableMessage
+import dev.slne.surf.core.api.friends.result.FriendRequestCreateResult
+import dev.slne.surf.core.api.player.SurfPlayer
+import dev.slne.surf.core.core.client.friends.friendRequestsDisabledMessage
+import dev.slne.surf.core.core.client.util.undeliverableMessage
+import java.util.*
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNotEquals
 import org.junit.jupiter.api.Test
-import java.util.*
 
 class FriendRequestSendingTest {
     private val target = SurfPlayer(

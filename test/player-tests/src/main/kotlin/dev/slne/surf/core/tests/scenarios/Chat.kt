@@ -1,11 +1,11 @@
-package dev.slne.surf.player.tests.scenarios
+package dev.slne.surf.core.tests.scenarios
 
-import dev.slne.surf.player.tests.bot.Received
-import dev.slne.surf.player.tests.bot.Text
-import dev.slne.surf.player.tests.dsl.Prefix
-import dev.slne.surf.player.tests.infra.Yaml
-import dev.slne.surf.player.tests.dsl.notAutomatable
-import dev.slne.surf.player.tests.dsl.scenario
+import dev.slne.surf.core.tests.bot.Received
+import dev.slne.surf.core.tests.bot.Text
+import dev.slne.surf.core.tests.dsl.Prefix
+import dev.slne.surf.core.tests.dsl.notAutomatable
+import dev.slne.surf.core.tests.dsl.scenario
+import dev.slne.surf.core.tests.infra.Yaml
 
 private val AUTO_DISABLE: (String) -> String = {
     Yaml.set(Yaml.set(it, "autoDisabling.enabled", "true"), "autoDisabling.maximum-players-before-disable", "1")
@@ -949,7 +949,7 @@ fun registerChat() {
     }
 
     /** [rawArgs] may use @A / @P1 for the group's admin / player 1. */
-    fun lookup(id: String, title: String, rawArgs: String, prepare: dev.slne.surf.player.tests.dsl.Ctx.() -> Unit = {}, verify: dev.slne.surf.player.tests.dsl.Ctx.(String) -> String?) =
+    fun lookup(id: String, title: String, rawArgs: String, prepare: dev.slne.surf.core.tests.dsl.Ctx.() -> Unit = {}, verify: dev.slne.surf.core.tests.dsl.Ctx.(String) -> String?) =
         scenario(id, title) {
             val args = rawArgs.replace("@P1", P1).replace("@A", A)
             on(PAPER, admin, p1)
@@ -1107,7 +1107,7 @@ fun registerChat() {
 }
 
 /** Scenarios that restart or stop containers run only with --destructive. */
-fun dev.slne.surf.player.tests.dsl.Ctx.requireDestructive() {
+fun dev.slne.surf.core.tests.dsl.Ctx.requireDestructive() {
     if (System.getProperty("playertests.destructive") != "true") {
         skip("Startet/stoppt Container; nur mit --destructive ausgeführt (würde menschliche Tester auf Port 25565 stören)")
     }

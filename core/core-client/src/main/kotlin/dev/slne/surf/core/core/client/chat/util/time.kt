@@ -1,4 +1,4 @@
-package dev.slne.surf.player.core.client.chat.util
+package dev.slne.surf.core.core.client.chat.util
 
 import java.time.Instant
 import java.time.OffsetDateTime

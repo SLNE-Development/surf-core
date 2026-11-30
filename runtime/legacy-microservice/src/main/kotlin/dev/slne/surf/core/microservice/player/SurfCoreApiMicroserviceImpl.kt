@@ -1,7 +1,7 @@
-package dev.slne.surf.core.microservice
+package dev.slne.surf.core.microservice.player
 
 import com.google.auto.service.AutoService
-import dev.slne.surf.core.api.common.SurfCoreApi
+import dev.slne.surf.core.api.SurfCoreApi
 import dev.slne.surf.core.core.common.SurfCoreApiImpl
 
 @AutoService(SurfCoreApi::class)

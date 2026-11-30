@@ -1,6 +1,6 @@
-package dev.slne.surf.essentials.service
+package dev.slne.surf.core.paper.essentials.service
 
-import dev.slne.surf.essentials.plugin
+import dev.slne.surf.core.paper.essentials.plugin
 import org.bukkit.NamespacedKey
 import org.bukkit.entity.Player
 import org.bukkit.persistence.PersistentDataType

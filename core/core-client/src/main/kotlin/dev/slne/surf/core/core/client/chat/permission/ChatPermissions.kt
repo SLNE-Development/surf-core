@@ -1,4 +1,4 @@
-package dev.slne.surf.player.core.client.chat.permission
+package dev.slne.surf.core.core.client.chat.permission
 
 /**
  * Every permission node of the chat feature, the same on every platform.

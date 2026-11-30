@@ -1,18 +1,18 @@
-package dev.slne.surf.player.core.client.minimap.config
+package dev.slne.surf.core.core.client.minimap.config
 
 import dev.slne.surf.api.core.config.manager.SpongeConfigManager
-import dev.slne.surf.player.core.client.minimap.global.GlobalFeature
-import dev.slne.surf.player.core.client.minimap.global.GlobalSettings
-import dev.slne.surf.player.core.client.minimap.journeymap.JourneyMapProfile
-import dev.slne.surf.player.core.client.minimap.voxelmap.VoxelMapProfile
-import dev.slne.surf.player.core.client.minimap.xaero.XaeroServerProfile
-import org.junit.jupiter.api.Test
-import org.junit.jupiter.api.io.TempDir
+import dev.slne.surf.core.core.client.minimap.global.GlobalFeature
+import dev.slne.surf.core.core.client.minimap.global.GlobalSettings
+import dev.slne.surf.core.core.client.minimap.journeymap.JourneyMapProfile
+import dev.slne.surf.core.core.client.minimap.voxelmap.VoxelMapProfile
+import dev.slne.surf.core.core.client.minimap.xaero.XaeroServerProfile
 import java.nio.file.Path
 import kotlin.io.path.readText
 import kotlin.io.path.writeText
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
+import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.io.TempDir
 
 class MinimapCompanionConfigTest {
 

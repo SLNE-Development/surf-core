@@ -1,16 +1,16 @@
-package dev.slne.surf.essentials.command.minecraft
+package dev.slne.surf.core.paper.essentials.command.minecraft
 
 import dev.jorel.commandapi.kotlindsl.*
 import dev.slne.surf.api.core.messages.adventure.sendText
-import dev.slne.surf.essentials.command.argument.durationArgument
-import dev.slne.surf.essentials.command.argument.weatherTypeArgument
-import dev.slne.surf.essentials.util.permission.EssentialsPermissionRegistry
-import dev.slne.surf.essentials.util.util.ticks
-import dev.slne.surf.essentials.util.util.userContent
-import dev.slne.surf.essentials.util.weather.WeatherType
-import dev.slne.surf.essentials.util.weather.getWeatherType
-import org.bukkit.Bukkit
+import dev.slne.surf.core.paper.essentials.command.argument.durationArgument
+import dev.slne.surf.core.paper.essentials.command.argument.weatherTypeArgument
+import dev.slne.surf.core.paper.essentials.util.permission.EssentialsPermissionRegistry
+import dev.slne.surf.core.paper.essentials.util.util.ticks
+import dev.slne.surf.core.paper.essentials.util.util.userContent
+import dev.slne.surf.core.paper.essentials.util.weather.WeatherType
+import dev.slne.surf.core.paper.essentials.util.weather.getWeatherType
 import java.time.Duration
+import org.bukkit.Bukkit
 
 fun weatherCommand() = commandTree("weather") {
     withPermission(EssentialsPermissionRegistry.WEATHER_COMMAND)

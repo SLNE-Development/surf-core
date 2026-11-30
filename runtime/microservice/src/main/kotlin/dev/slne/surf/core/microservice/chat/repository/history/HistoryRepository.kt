@@ -1,18 +1,18 @@
-package dev.slne.surf.player.microservice.chat.repository.history
+package dev.slne.surf.core.microservice.chat.repository.history
 
-import dev.slne.surf.player.api.chat.entry.HistoryEntry
-import dev.slne.surf.player.api.chat.entry.HistoryFilter
-import dev.slne.surf.player.microservice.chat.table.HistoryTable
+import dev.slne.surf.core.api.chat.entry.HistoryEntry
+import dev.slne.surf.core.api.chat.entry.HistoryFilter
+import dev.slne.surf.core.microservice.chat.table.HistoryTable
 import dev.slne.surf.database.libs.org.jetbrains.exposed.v1.core.*
 import dev.slne.surf.database.libs.org.jetbrains.exposed.v1.r2dbc.andWhere
 import dev.slne.surf.database.libs.org.jetbrains.exposed.v1.r2dbc.insert
 import dev.slne.surf.database.libs.org.jetbrains.exposed.v1.r2dbc.selectAll
 import dev.slne.surf.database.libs.org.jetbrains.exposed.v1.r2dbc.transactions.suspendTransaction
 import dev.slne.surf.database.libs.org.jetbrains.exposed.v1.r2dbc.update
-import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.toList
 import java.time.OffsetDateTime
 import java.util.*
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.toList
 
 object HistoryRepository {
     suspend fun createHistoryEntry(

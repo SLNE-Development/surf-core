@@ -1,14 +1,14 @@
-package dev.slne.surf.core.microservice.rabbit
+package dev.slne.surf.core.microservice.player.rabbit
 
-import dev.slne.surf.core.api.common.player.history.name.NameHistoryEntry
-import dev.slne.surf.core.core.common.rabbit.packet.player.history.name.NameHistoryRequestPacket
-import dev.slne.surf.core.core.common.rabbit.packet.player.history.name.NameHistoryResponsePacket
-import dev.slne.surf.core.core.common.rabbit.packet.player.history.name.SaveNameHistoryRequestPacket
-import dev.slne.surf.core.core.common.rabbit.packet.player.history.name.SaveNameHistoryResponsePacket
-import dev.slne.surf.core.microservice.database.repository.SurfPlayerNameHistoryRepository
+import dev.slne.surf.core.api.player.history.name.NameHistoryEntry
+import dev.slne.surf.core.core.common.player.rabbit.history.name.NameHistoryRequestPacket
+import dev.slne.surf.core.core.common.player.rabbit.history.name.NameHistoryResponsePacket
+import dev.slne.surf.core.core.common.player.rabbit.history.name.SaveNameHistoryRequestPacket
+import dev.slne.surf.core.core.common.player.rabbit.history.name.SaveNameHistoryResponsePacket
+import dev.slne.surf.core.microservice.player.database.repository.SurfPlayerNameHistoryRepository
 import dev.slne.surf.rabbitmq.api.handler.RabbitHandler
-import kotlinx.coroutines.launch
 import java.time.OffsetDateTime
+import kotlinx.coroutines.launch
 
 object NameHistoryHandler {
     @RabbitHandler

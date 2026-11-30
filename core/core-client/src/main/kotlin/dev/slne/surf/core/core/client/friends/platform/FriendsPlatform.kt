@@ -1,12 +1,12 @@
-package dev.slne.surf.player.core.client.friends.platform
+package dev.slne.surf.core.core.client.friends.platform
 
 import dev.slne.surf.api.core.util.requiredService
-import dev.slne.surf.player.core.client.vanish.CommandViewer
+import dev.slne.surf.core.core.client.vanish.CommandViewer
+import java.util.*
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import net.kyori.adventure.sound.Sound
 import net.kyori.adventure.text.Component
-import java.util.*
 
 /**
  * The platform-specific operations the shared friends logic relies on.

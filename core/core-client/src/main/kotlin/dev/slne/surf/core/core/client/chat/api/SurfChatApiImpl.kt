@@ -1,27 +1,27 @@
-package dev.slne.surf.player.core.client.chat.api
+package dev.slne.surf.core.core.client.chat.api
 
 import com.google.auto.service.AutoService
-import dev.slne.surf.player.api.chat.SurfChatApi
-import dev.slne.surf.player.api.chat.entry.HistoryEntry
-import dev.slne.surf.player.api.chat.entry.HistoryFilter
-import dev.slne.surf.player.api.chat.entry.IgnoreListEntry
-import dev.slne.surf.player.api.chat.message.MessageData
-import dev.slne.surf.player.api.chat.message.redirector.MessageRedirector
-import dev.slne.surf.player.api.chat.processor.PostChatProcessor
-import dev.slne.surf.player.api.chat.processor.PreChatProcessor
-import dev.slne.surf.player.core.client.SurfPlayerClient
-import dev.slne.surf.player.core.client.chat.message.MessageRedirectorRegistry
-import dev.slne.surf.player.core.client.chat.platform.ChatPlatform
-import dev.slne.surf.player.core.client.chat.processor.ChatProcessorRegistry
-import dev.slne.surf.player.core.client.chat.processor.post.AiModerationPostChatProcessor
-import dev.slne.surf.player.core.client.chat.redis.event.DeleteRemoteMessageRedisEvent
-import dev.slne.surf.player.core.client.chat.service.HistoryService
-import dev.slne.surf.player.core.client.chat.service.IgnoreService
+import dev.slne.surf.core.api.chat.SurfChatApi
+import dev.slne.surf.core.api.chat.entry.HistoryEntry
+import dev.slne.surf.core.api.chat.entry.HistoryFilter
+import dev.slne.surf.core.api.chat.entry.IgnoreListEntry
+import dev.slne.surf.core.api.chat.message.MessageData
+import dev.slne.surf.core.api.chat.message.redirector.MessageRedirector
+import dev.slne.surf.core.api.chat.processor.PostChatProcessor
+import dev.slne.surf.core.api.chat.processor.PreChatProcessor
+import dev.slne.surf.core.core.client.SurfPlayerClient
+import dev.slne.surf.core.core.client.chat.message.MessageRedirectorRegistry
+import dev.slne.surf.core.core.client.chat.platform.ChatPlatform
+import dev.slne.surf.core.core.client.chat.processor.ChatProcessorRegistry
+import dev.slne.surf.core.core.client.chat.processor.post.AiModerationPostChatProcessor
+import dev.slne.surf.core.core.client.chat.redis.event.DeleteRemoteMessageRedisEvent
+import dev.slne.surf.core.core.client.chat.service.HistoryService
+import dev.slne.surf.core.core.client.chat.service.IgnoreService
 import it.unimi.dsi.fastutil.objects.ObjectList
+import java.util.*
 import net.kyori.adventure.chat.SignedMessage
 import net.kyori.adventure.text.Component
 import net.kyori.adventure.util.Services
-import java.util.*
 
 @AutoService(SurfChatApi::class)
 class SurfChatApiImpl : SurfChatApi, Services.Fallback {

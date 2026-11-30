@@ -1,17 +1,17 @@
 package dev.slne.surf.core.launcher.server.ping
 
-import dev.slne.surf.core.api.common.server.state.SurfServiceStatus
+import dev.slne.surf.core.api.server.state.SurfServiceStatus
 import dev.slne.surf.core.launcher.api.redis.ServiceStatusRedisEvent
 import dev.slne.surf.core.launcher.server.CoreLauncher
 import dev.slne.surf.core.launcher.server.CoreLauncherEnvironment
 import dev.slne.surf.core.launcher.server.LOG_PREFIX
-import kotlinx.coroutines.*
-import kotlinx.coroutines.flow.first
 import java.io.DataInputStream
 import java.io.DataOutputStream
 import java.net.InetSocketAddress
 import java.net.Socket
 import kotlin.time.Duration.Companion.seconds
+import kotlinx.coroutines.*
+import kotlinx.coroutines.flow.first
 
 object MinecraftServerPinger {
     suspend fun monitor(process: Process): Unit = coroutineScope {

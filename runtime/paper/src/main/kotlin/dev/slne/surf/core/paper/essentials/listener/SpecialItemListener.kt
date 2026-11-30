@@ -1,4 +1,4 @@
-package dev.slne.surf.essentials.listener
+package dev.slne.surf.core.paper.essentials.listener
 
 import dev.slne.surf.api.core.font.toSmallCaps
 import dev.slne.surf.api.core.messages.Colors
@@ -6,9 +6,11 @@ import dev.slne.surf.api.core.messages.adventure.buildText
 import dev.slne.surf.api.core.messages.adventure.sendText
 import dev.slne.surf.api.core.messages.adventure.sound
 import dev.slne.surf.api.paper.util.forEachPlayer
-import dev.slne.surf.essentials.plugin
-import dev.slne.surf.essentials.service.specialItemService
-import dev.slne.surf.essentials.util.util.appendNewLineArrow
+import dev.slne.surf.core.paper.essentials.plugin
+import dev.slne.surf.core.paper.essentials.service.specialItemService
+import dev.slne.surf.core.paper.essentials.util.util.appendNewLineArrow
+import java.time.ZonedDateTime
+import java.time.format.DateTimeFormatter
 import net.kyori.adventure.text.Component
 import net.kyori.adventure.text.format.TextDecoration
 import org.bukkit.Sound
@@ -17,8 +19,6 @@ import org.bukkit.event.EventHandler
 import org.bukkit.event.Listener
 import org.bukkit.event.entity.EntityPickupItemEvent
 import org.bukkit.inventory.meta.ItemMeta
-import java.time.ZonedDateTime
-import java.time.format.DateTimeFormatter
 
 object SpecialItemListener : Listener {
     private val dateTimeFormatter = DateTimeFormatter.ofPattern("dd.MM.yyyy 'um' HH:mm")

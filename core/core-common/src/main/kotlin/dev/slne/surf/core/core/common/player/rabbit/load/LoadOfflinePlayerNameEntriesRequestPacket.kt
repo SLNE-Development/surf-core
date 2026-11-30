@@ -1,6 +1,6 @@
-package dev.slne.surf.core.core.common.rabbit.packet.player.load
+package dev.slne.surf.core.core.common.player.rabbit.load
 
-import dev.slne.surf.core.core.common.rabbit.packet.player.ManyOfflinePlayerNamesResponsePacket
+import dev.slne.surf.core.core.common.player.rabbit.ManyOfflinePlayerNamesResponsePacket
 import dev.slne.surf.rabbitmq.api.packet.RabbitRequestPacket
 import kotlinx.serialization.Serializable
 

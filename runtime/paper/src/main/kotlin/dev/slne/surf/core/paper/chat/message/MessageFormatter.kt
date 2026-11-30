@@ -1,34 +1,34 @@
 @file:Suppress("RETURN_IN_FUNCTION_WITH_EXPRESSION_BODY_WARNING")
 
-package dev.slne.surf.player.paper.chat.message
+package dev.slne.surf.core.paper.chat.message
 
 import dev.slne.surf.api.core.messages.Colors
 import dev.slne.surf.api.core.messages.adventure.buildText
 import dev.slne.surf.api.core.messages.adventure.plain
 import dev.slne.surf.api.core.messages.adventure.sendText
 import dev.slne.surf.api.paper.extensions.server
-import dev.slne.surf.player.api.chat.message.MessageData
-import dev.slne.surf.player.core.client.chat.config.chatConfig
-import dev.slne.surf.player.api.settings.SurfSettingsApi
-import dev.slne.surf.player.api.settings.setting.SettingKeys
-import dev.slne.surf.player.core.client.chat.message.format.appendDelete
-import dev.slne.surf.player.core.client.chat.util.formatTime
-import dev.slne.surf.player.core.client.chat.util.updateLinks
-import dev.slne.surf.player.core.client.chat.permission.ChatPermissions
-import dev.slne.surf.player.paper.chat.util.appendName
-import dev.slne.surf.player.paper.chat.util.playPingSound
-import dev.slne.surf.player.core.client.chat.message.format.MentionRules
-import dev.slne.surf.player.core.client.vanish.PlayerVisibility
-import dev.slne.surf.player.paper.command.asViewer
+import dev.slne.surf.core.api.chat.message.MessageData
+import dev.slne.surf.core.api.settings.SurfSettingsApi
+import dev.slne.surf.core.api.settings.setting.SettingKeys
+import dev.slne.surf.core.core.client.chat.config.chatConfig
+import dev.slne.surf.core.core.client.chat.message.format.MentionRules
+import dev.slne.surf.core.core.client.chat.message.format.appendDelete
+import dev.slne.surf.core.core.client.chat.permission.ChatPermissions
+import dev.slne.surf.core.core.client.chat.util.formatTime
+import dev.slne.surf.core.core.client.chat.util.updateLinks
+import dev.slne.surf.core.core.client.vanish.PlayerVisibility
+import dev.slne.surf.core.paper.chat.util.appendName
+import dev.slne.surf.core.paper.chat.util.playPingSound
+import dev.slne.surf.core.paper.command.asViewer
 import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap
+import java.util.*
+import java.util.concurrent.atomic.AtomicLong
+import java.util.regex.Pattern
 import net.kyori.adventure.text.Component
 import net.kyori.adventure.text.TextReplacementConfig
 import net.kyori.adventure.text.format.TextDecoration
 import org.bukkit.Material
 import org.bukkit.entity.Player
-import java.util.*
-import java.util.concurrent.atomic.AtomicLong
-import java.util.regex.Pattern
 
 /**
  * Formats messages that require access to Paper specific player state.

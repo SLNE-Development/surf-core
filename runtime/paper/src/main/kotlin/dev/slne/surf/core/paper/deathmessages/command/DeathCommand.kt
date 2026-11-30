@@ -1,4 +1,4 @@
-package dev.slne.surf.deathmessages.command
+package dev.slne.surf.core.paper.deathmessages.command
 
 import dev.jorel.commandapi.kotlindsl.commandAPICommand
 import dev.slne.surf.api.core.messages.Colors
@@ -7,12 +7,12 @@ import dev.slne.surf.api.core.messages.adventure.plain
 import dev.slne.surf.api.core.messages.adventure.sendText
 import dev.slne.surf.api.core.messages.builder.SurfComponentBuilder
 import dev.slne.surf.api.core.util.dateTimeFormatter
-import dev.slne.surf.deathmessages.command.subcommand.findDeathByIdCommand
-import dev.slne.surf.deathmessages.command.subcommand.inventoryCommand
-import dev.slne.surf.deathmessages.command.subcommand.lastDeathCommand
-import dev.slne.surf.deathmessages.command.subcommand.lookupCommand
-import dev.slne.surf.deathmessages.database.Death
-import dev.slne.surf.deathmessages.permissions.PermissionList
+import dev.slne.surf.core.paper.deathmessages.command.subcommand.findDeathByIdCommand
+import dev.slne.surf.core.paper.deathmessages.command.subcommand.inventoryCommand
+import dev.slne.surf.core.paper.deathmessages.command.subcommand.lastDeathCommand
+import dev.slne.surf.core.paper.deathmessages.command.subcommand.lookupCommand
+import dev.slne.surf.core.paper.deathmessages.database.Death
+import dev.slne.surf.core.paper.deathmessages.permissions.PermissionList
 import net.kyori.adventure.text.Component
 import org.bukkit.Location
 import org.bukkit.command.CommandSender

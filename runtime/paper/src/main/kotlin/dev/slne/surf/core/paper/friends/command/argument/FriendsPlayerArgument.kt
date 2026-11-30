@@ -1,4 +1,4 @@
-package dev.slne.surf.player.paper.friends.command.argument
+package dev.slne.surf.core.paper.friends.command.argument
 
 import com.github.shynixn.mccoroutine.folia.scope
 import dev.jorel.commandapi.arguments.ArgumentSuggestions
@@ -6,12 +6,12 @@ import dev.jorel.commandapi.arguments.StringArgument
 import dev.slne.surf.api.core.messages.adventure.uuid
 import dev.slne.surf.api.core.messages.adventure.uuidOrNull
 import dev.slne.surf.api.paper.command.args.SuspendCustomArgument
-import dev.slne.surf.player.api.SurfCommunityPlayer
-import dev.slne.surf.player.paper.plugin
+import dev.slne.surf.core.api.SurfCommunityPlayer
+import dev.slne.surf.core.paper.plugin
+import java.util.*
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.future.future
 import net.kyori.adventure.text.Component
-import java.util.*
 
 /**
  * Resolves a player related to the command sender (a friend, a request sender, ...).

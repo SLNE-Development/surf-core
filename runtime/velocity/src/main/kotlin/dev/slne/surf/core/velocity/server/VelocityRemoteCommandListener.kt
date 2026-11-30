@@ -1,11 +1,11 @@
-package dev.slne.surf.core.velocity.listener
+package dev.slne.surf.core.velocity.server
 
 import com.google.auto.service.AutoService
-import dev.slne.surf.core.api.common.server.CommonSurfServer
-import dev.slne.surf.core.api.common.server.SurfProxyServer
-import dev.slne.surf.core.core.common.redis.listener.RemoteCommandExecutor
-import dev.slne.surf.core.velocity.plugin
-import dev.slne.surf.core.velocity.proxy
+import dev.slne.surf.core.api.server.CommonSurfServer
+import dev.slne.surf.core.api.server.SurfProxyServer
+import dev.slne.surf.core.core.common.server.remote.RemoteCommandExecutor
+import dev.slne.surf.core.velocity.core.plugin
+import dev.slne.surf.core.velocity.core.proxy
 import kotlinx.coroutines.future.await
 
 @AutoService(RemoteCommandExecutor::class)

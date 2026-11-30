@@ -1,16 +1,16 @@
-package dev.slne.surf.player.core.common.clan.clan
+package dev.slne.surf.core.core.common.clan.clan
 
-import dev.slne.surf.player.api.clan.clan.Clan
-import dev.slne.surf.player.api.clan.member.ClanMemberRole
-import dev.slne.surf.player.core.common.clan.member.ClanMemberImpl
-import org.junit.jupiter.api.Assertions.assertEquals
-import org.junit.jupiter.api.Assertions.assertTrue
-import org.junit.jupiter.api.RepeatedTest
-import org.junit.jupiter.api.Test
+import dev.slne.surf.core.api.clan.clan.Clan
+import dev.slne.surf.core.api.clan.member.ClanMemberRole
+import dev.slne.surf.core.core.common.clan.member.ClanMemberImpl
 import java.time.OffsetDateTime
 import java.util.*
 import java.util.concurrent.CyclicBarrier
 import kotlin.concurrent.thread
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.RepeatedTest
+import org.junit.jupiter.api.Test
 
 /**
  * A cached clan is shared by every thread that reads the same cache entry, so the compound updates of

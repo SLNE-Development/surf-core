@@ -1,9 +1,9 @@
-package dev.slne.surf.player.api.friends.result
+package dev.slne.surf.core.api.friends.result
 
 import dev.slne.surf.api.core.serializer.java.uuid.SerializableUUID
-import dev.slne.surf.player.api.friends.model.FriendRequest
-import kotlinx.serialization.Serializable
+import dev.slne.surf.core.api.friends.model.FriendRequest
 import kotlin.time.Duration
+import kotlinx.serialization.Serializable
 
 @Serializable
 sealed class FriendRequestCreateResult {
@@ -48,7 +48,7 @@ sealed class FriendRequestCreateResult {
 
     /**
      * The target turned off the setting
-     * [SettingKeys.FRIEND_REQUESTS][dev.slne.surf.player.api.settings.setting.SettingKeys.FRIEND_REQUESTS]
+     * [SettingKeys.FRIEND_REQUESTS][dev.slne.surf.core.api.settings.setting.SettingKeys.FRIEND_REQUESTS]
      * and accepts no friend requests.
      */
     @Serializable

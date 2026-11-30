@@ -1,10 +1,10 @@
-package dev.slne.surf.player.velocity.connection
+package dev.slne.surf.core.velocity.connection
 
-import dev.slne.surf.player.velocity.VelocityPlayerFeature
-import dev.slne.surf.player.velocity.connection.command.connectionAdminActions
-import dev.slne.surf.player.velocity.connection.command.linkCommand
-import dev.slne.surf.player.velocity.connection.command.unlinkCommand
-import dev.slne.surf.player.velocity.connection.config.SocialConfigManager
+import dev.slne.surf.core.velocity.VelocityPlayerFeature
+import dev.slne.surf.core.velocity.connection.command.connectionAdminActions
+import dev.slne.surf.core.velocity.connection.command.linkCommand
+import dev.slne.surf.core.velocity.connection.command.unlinkCommand
+import dev.slne.surf.core.velocity.connection.config.SocialConfigManager
 import io.ktor.client.*
 import io.ktor.client.plugins.contentnegotiation.*
 import io.ktor.serialization.kotlinx.json.*

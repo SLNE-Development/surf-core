@@ -1,11 +1,11 @@
-package dev.slne.surf.commandcontrol.paper.listeners
+package dev.slne.surf.core.paper.commandcontrol.listeners
 
 import dev.slne.surf.api.paper.api.nms.listener.NmsServerboundPacketListener
 import dev.slne.surf.api.paper.nms.NmsUseWithCaution
 import dev.slne.surf.api.paper.nms.listener.packets.serverbound.CommandSuggestionPacket
 import dev.slne.surf.api.paper.packet.listener.listener.PacketListenerResult
-import dev.slne.surf.commandcontrol.core.config.CommandControlConfig
-import dev.slne.surf.commandcontrol.paper.utils.allowedCommands
+import dev.slne.surf.core.core.common.commandcontrol.config.CommandControlConfig
+import dev.slne.surf.core.paper.commandcontrol.utils.allowedCommands
 import org.bukkit.entity.Player
 
 @OptIn(NmsUseWithCaution::class)

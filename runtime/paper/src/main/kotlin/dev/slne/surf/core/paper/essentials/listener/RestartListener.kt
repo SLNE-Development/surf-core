@@ -1,7 +1,7 @@
-package dev.slne.surf.essentials.listener
+package dev.slne.surf.core.paper.essentials.listener
 
 import dev.slne.surf.api.core.messages.adventure.buildText
-import dev.slne.surf.essentials.command.minecraft.isRestartJoinBlocked
+import dev.slne.surf.core.paper.essentials.command.minecraft.isRestartJoinBlocked
 import org.bukkit.event.EventHandler
 import org.bukkit.event.Listener
 import org.bukkit.event.player.AsyncPlayerPreLoginEvent

@@ -1,7 +1,7 @@
-package dev.slne.surf.bitmap.common.provider
+package dev.slne.surf.core.api.bitmap.provider
 
-import dev.slne.surf.bitmap.common.utils.BITMAP_BACKGROUND
-import dev.slne.surf.bitmap.common.utils.Spacing
+import dev.slne.surf.core.api.bitmap.utils.BITMAP_BACKGROUND
+import dev.slne.surf.core.api.bitmap.utils.Spacing
 
 /**
  * Represents a character provider that specifies a character and its width,

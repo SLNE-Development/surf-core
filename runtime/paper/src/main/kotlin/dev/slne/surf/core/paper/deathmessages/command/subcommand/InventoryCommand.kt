@@ -1,4 +1,4 @@
-package dev.slne.surf.deathmessages.command.subcommand
+package dev.slne.surf.core.paper.deathmessages.command.subcommand
 
 import com.github.shynixn.mccoroutine.folia.entityDispatcher
 import dev.jorel.commandapi.arguments.UUIDArgument
@@ -7,12 +7,12 @@ import dev.jorel.commandapi.kotlindsl.subcommand
 import dev.slne.surf.api.core.messages.adventure.sendText
 import dev.slne.surf.api.paper.command.executors.playerExecutorSuspend
 import dev.slne.surf.api.paper.inventory.framework.viewFrame
-import dev.slne.surf.deathmessages.database.repository.DeathRepository
-import dev.slne.surf.deathmessages.gui.DeathHistoryView
-import dev.slne.surf.deathmessages.permissions.PermissionList
-import dev.slne.surf.deathmessages.plugin
-import kotlinx.coroutines.withContext
+import dev.slne.surf.core.paper.deathmessages.database.repository.DeathRepository
+import dev.slne.surf.core.paper.deathmessages.gui.DeathHistoryView
+import dev.slne.surf.core.paper.deathmessages.permissions.PermissionList
+import dev.slne.surf.core.paper.deathmessages.plugin
 import java.util.*
+import kotlinx.coroutines.withContext
 
 fun inventoryCommand() = subcommand("inventory") {
     withPermission(PermissionList.PLAYER_DEATH_FIND_BY_ID_COMMAND)

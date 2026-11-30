@@ -1,4 +1,4 @@
-package dev.slne.surf.core.core.common.command
+package dev.slne.surf.core.core.common.network
 
 import dev.slne.surf.api.core.messages.adventure.sendText
 import dev.slne.surf.core.core.common.player.SurfPlayerService

@@ -1,15 +1,15 @@
-package dev.slne.surf.player.api.clan.clan
+package dev.slne.surf.core.api.clan.clan
 
-import dev.slne.surf.player.api.clan.invite.ClanInvite
-import dev.slne.surf.player.api.clan.invite.ClanInviteResult
-import dev.slne.surf.player.api.clan.member.ClanMember
-import dev.slne.surf.player.api.clan.member.ClanMemberAddResult
-import dev.slne.surf.player.api.clan.member.ClanMemberRole
+import dev.slne.surf.core.api.clan.invite.ClanInvite
+import dev.slne.surf.core.api.clan.invite.ClanInviteResult
+import dev.slne.surf.core.api.clan.member.ClanMember
+import dev.slne.surf.core.api.clan.member.ClanMemberAddResult
+import dev.slne.surf.core.api.clan.member.ClanMemberRole
+import java.util.*
+import kotlin.time.Duration.Companion.days
 import net.kyori.adventure.text.format.ShadowColor
 import net.kyori.adventure.text.format.TextColor
 import org.jetbrains.annotations.ApiStatus
-import java.util.*
-import kotlin.time.Duration.Companion.days
 
 /**
  * Represents a mutable clan with the ability to perform administrative actions.

@@ -1,13 +1,13 @@
-package dev.slne.surf.player.core.client.minimap.journeymap
+package dev.slne.surf.core.core.client.minimap.journeymap
 
-import dev.slne.surf.player.core.client.minimap.config.JourneyMapConfig
-import dev.slne.surf.player.core.client.minimap.global.GlobalFeature
-import dev.slne.surf.player.core.client.minimap.global.GlobalSettings
-import org.junit.jupiter.api.Test
-import org.spongepowered.configurate.BasicConfigurationNode
+import dev.slne.surf.core.core.client.minimap.config.JourneyMapConfig
+import dev.slne.surf.core.core.client.minimap.global.GlobalFeature
+import dev.slne.surf.core.core.client.minimap.global.GlobalSettings
 import kotlin.test.assertEquals
 import kotlin.test.assertSame
 import kotlin.test.assertTrue
+import org.junit.jupiter.api.Test
+import org.spongepowered.configurate.BasicConfigurationNode
 
 class JourneyMapProfileTest {
     private val warnings = mutableListOf<String>()

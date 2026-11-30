@@ -1,4 +1,4 @@
-package dev.slne.surf.player.core.client.playtime.permission
+package dev.slne.surf.core.core.client.playtime.permission
 
 /**
  * Every permission node of the playtime feature, the same on every platform.

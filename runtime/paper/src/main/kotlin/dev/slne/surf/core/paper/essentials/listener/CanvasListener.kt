@@ -1,10 +1,10 @@
-package dev.slne.surf.essentials.listener
+package dev.slne.surf.core.paper.essentials.listener
 
 import dev.slne.surf.api.core.messages.adventure.sendText
 import dev.slne.surf.api.paper.event.cancel
-import dev.slne.surf.essentials.service.WorldService
-import dev.slne.surf.essentials.service.lastLocationService
-import dev.slne.surf.essentials.util.permission.EssentialsPermissionRegistry
+import dev.slne.surf.core.paper.essentials.service.WorldService
+import dev.slne.surf.core.paper.essentials.service.lastLocationService
+import dev.slne.surf.core.paper.essentials.util.permission.EssentialsPermissionRegistry
 import io.canvasmc.canvas.event.EntityPortalAsyncEvent
 import io.canvasmc.canvas.event.EntityTeleportAsyncEvent
 import org.bukkit.World

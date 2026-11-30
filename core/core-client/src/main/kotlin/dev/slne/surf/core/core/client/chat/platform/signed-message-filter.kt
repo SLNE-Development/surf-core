@@ -1,6 +1,6 @@
-package dev.slne.surf.player.core.client.chat.platform
+package dev.slne.surf.core.core.client.chat.platform
 
-import dev.slne.surf.player.core.client.settings.service.SettingsService
+import dev.slne.surf.core.core.client.settings.service.SettingsService
 import java.util.*
 
 /**

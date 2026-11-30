@@ -1,19 +1,19 @@
-package dev.slne.surf.core.paper.command
+package dev.slne.surf.core.paper.network
 
 import com.github.shynixn.mccoroutine.folia.launch
 import dev.jorel.commandapi.kotlindsl.anyExecutor
 import dev.jorel.commandapi.kotlindsl.commandTree
 import dev.jorel.commandapi.kotlindsl.getValue
 import dev.jorel.commandapi.kotlindsl.literalArgument
-import dev.slne.surf.core.api.common.SurfCoreApi
-import dev.slne.surf.core.api.common.player.SurfPlayer
-import dev.slne.surf.core.api.common.server.CommonSurfServer
-import dev.slne.surf.core.api.common.server.SurfServer
+import dev.slne.surf.core.api.SurfCoreApi
 import dev.slne.surf.core.api.paper.command.argument.surfPlayerArgument
 import dev.slne.surf.core.api.paper.command.argument.surfServerArgument
-import dev.slne.surf.core.core.common.command.NetworkSendCommandHandler
-import dev.slne.surf.core.paper.permission.PermissionRegistry
-import dev.slne.surf.core.paper.plugin
+import dev.slne.surf.core.api.player.SurfPlayer
+import dev.slne.surf.core.api.server.CommonSurfServer
+import dev.slne.surf.core.api.server.SurfServer
+import dev.slne.surf.core.core.common.network.NetworkSendCommandHandler
+import dev.slne.surf.core.paper.core.PermissionRegistry
+import dev.slne.surf.core.paper.core.plugin
 
 fun networkSendCommand() = commandTree("nsend") {
     withPermission(PermissionRegistry.COMMAND_NETWORK_SEND)

@@ -1,8 +1,8 @@
-package dev.slne.surf.player.api.shrieker
+package dev.slne.surf.core.api.shrieker
 
 import dev.slne.surf.api.core.serializer.java.datetime.datetime.offset.SerializableOffsetDateTime
 import dev.slne.surf.api.core.serializer.java.uuid.SerializableUUID
-import dev.slne.surf.player.api.shrieker.type.ReportType
+import dev.slne.surf.core.api.shrieker.type.ReportType
 import kotlinx.serialization.Serializable
 import net.kyori.adventure.key.Key
 

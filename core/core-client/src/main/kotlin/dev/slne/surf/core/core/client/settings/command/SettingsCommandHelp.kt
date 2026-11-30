@@ -1,8 +1,8 @@
-package dev.slne.surf.player.core.client.settings.command
+package dev.slne.surf.core.core.client.settings.command
 
-import dev.slne.surf.player.core.client.command.CommandHelp
-import dev.slne.surf.player.core.client.command.HelpEntry
-import dev.slne.surf.player.core.client.settings.permission.SettingsPermissions
+import dev.slne.surf.core.core.client.command.CommandHelp
+import dev.slne.surf.core.core.client.command.HelpEntry
+import dev.slne.surf.core.core.client.settings.permission.SettingsPermissions
 
 /**
  * The help `/settings help` shows, the same on every platform. `/settings` alone opens the menu.

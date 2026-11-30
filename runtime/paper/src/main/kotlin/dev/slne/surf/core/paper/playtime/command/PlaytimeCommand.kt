@@ -1,4 +1,4 @@
-package dev.slne.surf.player.paper.playtime.command
+package dev.slne.surf.core.paper.playtime.command
 
 import dev.jorel.commandapi.kotlindsl.anyExecutor
 import dev.jorel.commandapi.kotlindsl.commandAPICommand
@@ -7,14 +7,14 @@ import dev.jorel.commandapi.kotlindsl.longArgument
 import dev.jorel.commandapi.kotlindsl.stringArgument
 import dev.jorel.commandapi.kotlindsl.subcommand
 import dev.slne.surf.api.core.command.args.awaitingOrNull
-import dev.slne.surf.player.paper.command.anyExecutorSuspend
-import dev.slne.surf.player.paper.command.playerExecutorSuspend
-import dev.slne.surf.core.api.common.player.SurfPlayer
-import dev.slne.surf.player.core.client.playtime.command.PlaytimeCommands
-import dev.slne.surf.player.core.client.playtime.permission.PlaytimePermissions
-import dev.slne.surf.player.paper.command.PaperAdminAction
-import dev.slne.surf.player.paper.command.VisibleOfflinePlayerArgument
-import dev.slne.surf.player.paper.command.reply
+import dev.slne.surf.core.api.player.SurfPlayer
+import dev.slne.surf.core.core.client.playtime.command.PlaytimeCommands
+import dev.slne.surf.core.core.client.playtime.permission.PlaytimePermissions
+import dev.slne.surf.core.paper.command.PaperAdminAction
+import dev.slne.surf.core.paper.command.VisibleOfflinePlayerArgument
+import dev.slne.surf.core.paper.command.anyExecutorSuspend
+import dev.slne.surf.core.paper.command.playerExecutorSuspend
+import dev.slne.surf.core.paper.command.reply
 
 private const val PLAYER = "spieler"
 

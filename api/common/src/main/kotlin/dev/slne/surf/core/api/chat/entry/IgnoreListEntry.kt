@@ -1,9 +1,9 @@
-package dev.slne.surf.player.api.chat.entry
+package dev.slne.surf.core.api.chat.entry
 
 import dev.slne.surf.api.core.serializer.java.datetime.datetime.offset.SerializableOffsetDateTime
+import java.util.*
 import kotlinx.serialization.Contextual
 import kotlinx.serialization.Serializable
-import java.util.*
 
 /**
  * Represents an entry in the ignore list system.

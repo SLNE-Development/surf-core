@@ -1,7 +1,7 @@
 package dev.slne.surf.core.velocity.player
 
 import com.velocitypowered.api.proxy.Player
-import dev.slne.surf.core.api.common.player.SurfPlayer
+import dev.slne.surf.core.api.player.SurfPlayer
 import java.util.concurrent.ConcurrentHashMap
 
 object VelocityPlayerSessionRegistry {

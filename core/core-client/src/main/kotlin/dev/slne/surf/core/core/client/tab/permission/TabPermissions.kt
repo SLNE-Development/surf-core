@@ -1,4 +1,4 @@
-package dev.slne.surf.player.core.client.tab.permission
+package dev.slne.surf.core.core.client.tab.permission
 
 /**
  * Every permission node of the tab feature, the same on every platform.

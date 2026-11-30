@@ -1,14 +1,14 @@
-package dev.slne.surf.player.core.client.minimap.api
+package dev.slne.surf.core.core.client.minimap.api
 
 import com.google.auto.service.AutoService
-import dev.slne.surf.player.api.minimap.SurfMinimapApi
-import dev.slne.surf.player.core.client.minimap.config.CompanionConfigs
-import dev.slne.surf.player.core.client.minimap.platform.MinimapPlatform
-import dev.slne.surf.player.core.client.minimap.world.LevelIds
-import dev.slne.surf.player.core.client.minimap.xaero.XaeroSyncService
+import dev.slne.surf.core.api.minimap.SurfMinimapApi
+import dev.slne.surf.core.core.client.minimap.config.CompanionConfigs
+import dev.slne.surf.core.core.client.minimap.platform.MinimapPlatform
+import dev.slne.surf.core.core.client.minimap.world.LevelIds
+import dev.slne.surf.core.core.client.minimap.xaero.XaeroSyncService
+import java.util.*
 import net.kyori.adventure.key.Key
 import net.kyori.adventure.util.Services
-import java.util.*
 
 @AutoService(SurfMinimapApi::class)
 class SurfMinimapApiImpl : SurfMinimapApi, Services.Fallback {

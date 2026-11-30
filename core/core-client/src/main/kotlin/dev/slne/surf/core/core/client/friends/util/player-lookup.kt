@@ -1,10 +1,10 @@
-package dev.slne.surf.player.core.client.friends.util
+package dev.slne.surf.core.core.client.friends.util
 
 import com.github.benmanes.caffeine.cache.Caffeine
 import com.sksamuel.aedile.core.asLoadingCache
 import com.sksamuel.aedile.core.expireAfterWrite
 import dev.slne.surf.api.core.service.PlayerLookupService
-import dev.slne.surf.core.api.common.SurfCoreApi
+import dev.slne.surf.core.api.SurfCoreApi
 import java.util.*
 import kotlin.time.Duration.Companion.minutes
 

@@ -1,6 +1,6 @@
-package dev.slne.surf.player.core.client.settings.service
+package dev.slne.surf.core.core.client.settings.service
 
-import dev.slne.surf.player.api.settings.setting.Setting
+import dev.slne.surf.core.api.settings.setting.Setting
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
 

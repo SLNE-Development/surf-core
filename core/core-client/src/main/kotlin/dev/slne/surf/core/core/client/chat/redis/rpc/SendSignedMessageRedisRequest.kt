@@ -1,9 +1,9 @@
-package dev.slne.surf.player.core.client.chat.redis.rpc
+package dev.slne.surf.core.core.client.chat.redis.rpc
 
 import dev.slne.surf.redis.request.RedisRequest
+import java.util.*
 import kotlinx.serialization.Contextual
 import kotlinx.serialization.Serializable
-import java.util.*
 
 /**
  * Asks the server the target of a signed message is on to show [message] to them.

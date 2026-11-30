@@ -1,15 +1,15 @@
-package dev.slne.surf.player.velocity.connection.command
+package dev.slne.surf.core.velocity.connection.command
 
 import dev.jorel.commandapi.kotlindsl.commandTree
 import dev.slne.surf.api.core.messages.adventure.sendText
-import dev.slne.surf.player.velocity.command.playerExecutorSuspend
-import dev.slne.surf.player.core.client.connection.service.SocialConnectionsService
-import dev.slne.surf.player.core.common.connection.rpc.UnlinkResult
-import dev.slne.surf.player.core.client.connection.permission.ConnectionPermissions
-import dev.slne.surf.player.velocity.command.failCommand
-import dev.slne.surf.player.velocity.connection.redis.DiscordRoleAction
-import dev.slne.surf.player.velocity.connection.redis.DiscordRolesPublisher
-import dev.slne.surf.player.velocity.plugin
+import dev.slne.surf.core.core.client.connection.permission.ConnectionPermissions
+import dev.slne.surf.core.core.client.connection.service.SocialConnectionsService
+import dev.slne.surf.core.core.common.connection.rpc.UnlinkResult
+import dev.slne.surf.core.velocity.command.failCommand
+import dev.slne.surf.core.velocity.command.playerExecutorSuspend
+import dev.slne.surf.core.velocity.connection.redis.DiscordRoleAction
+import dev.slne.surf.core.velocity.connection.redis.DiscordRolesPublisher
+import dev.slne.surf.core.velocity.plugin
 import kotlinx.coroutines.CancellationException
 
 fun unlinkCommand() = commandTree("unlink") {

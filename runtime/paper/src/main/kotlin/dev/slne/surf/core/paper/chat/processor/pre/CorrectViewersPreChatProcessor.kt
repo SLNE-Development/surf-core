@@ -1,11 +1,11 @@
-package dev.slne.surf.player.paper.chat.processor.pre
+package dev.slne.surf.core.paper.chat.processor.pre
 
 import dev.slne.surf.api.core.messages.adventure.uuidOrNull
-import dev.slne.surf.player.api.chat.message.MessageContext
-import dev.slne.surf.player.api.chat.processor.PreChatProcessor
-import dev.slne.surf.player.core.client.chat.service.IgnoreService
-import dev.slne.surf.player.core.client.chat.processor.ProcessorOrder
-import dev.slne.surf.player.paper.chat.util.isConsole
+import dev.slne.surf.core.api.chat.message.MessageContext
+import dev.slne.surf.core.api.chat.processor.PreChatProcessor
+import dev.slne.surf.core.core.client.chat.processor.ProcessorOrder
+import dev.slne.surf.core.core.client.chat.service.IgnoreService
+import dev.slne.surf.core.paper.chat.util.isConsole
 import java.util.*
 
 object CorrectViewersPreChatProcessor : PreChatProcessor {

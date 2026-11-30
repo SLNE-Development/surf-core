@@ -1,9 +1,9 @@
 package dev.slne.surf.core.core.common.event
 
-import dev.slne.surf.core.api.common.event.SurfEvent
-import dev.slne.surf.core.api.common.event.SurfEventHandler
-import dev.slne.surf.core.api.common.event.redis.SurfEventFireRedisEvent
-import dev.slne.surf.core.core.CoreInstance
+import dev.slne.surf.core.api.event.SurfEvent
+import dev.slne.surf.core.api.event.SurfEventHandler
+import dev.slne.surf.core.api.event.redis.SurfEventFireRedisEvent
+import dev.slne.surf.core.core.common.CoreInstance
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.CopyOnWriteArrayList
 import kotlin.reflect.KClass

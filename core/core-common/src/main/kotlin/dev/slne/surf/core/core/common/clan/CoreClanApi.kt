@@ -1,15 +1,15 @@
-package dev.slne.surf.player.core.common.clan
+package dev.slne.surf.core.core.common.clan
 
-import dev.slne.surf.player.api.clan.SurfClanApi
-import dev.slne.surf.player.api.clan.clan.ClanTagColorUpdate
-import dev.slne.surf.player.api.clan.invite.ClanInviteAcceptResult
-import dev.slne.surf.player.api.clan.invite.ClanInviteResult
-import dev.slne.surf.player.api.clan.member.ClanMemberAddResult
-import dev.slne.surf.player.api.clan.member.ClanMemberRole
-import dev.slne.surf.player.core.common.clan.clan.AbstractClanView
-import dev.slne.surf.player.core.common.clan.clan.ClanImpl
-import dev.slne.surf.player.core.common.clan.invite.ClanInviteImpl
-import dev.slne.surf.player.core.common.clan.member.ClanMemberImpl
+import dev.slne.surf.core.api.clan.SurfClanApi
+import dev.slne.surf.core.api.clan.clan.ClanTagColorUpdate
+import dev.slne.surf.core.api.clan.invite.ClanInviteAcceptResult
+import dev.slne.surf.core.api.clan.invite.ClanInviteResult
+import dev.slne.surf.core.api.clan.member.ClanMemberAddResult
+import dev.slne.surf.core.api.clan.member.ClanMemberRole
+import dev.slne.surf.core.core.common.clan.clan.AbstractClanView
+import dev.slne.surf.core.core.common.clan.clan.ClanImpl
+import dev.slne.surf.core.core.common.clan.invite.ClanInviteImpl
+import dev.slne.surf.core.core.common.clan.member.ClanMemberImpl
 import java.util.*
 
 /**

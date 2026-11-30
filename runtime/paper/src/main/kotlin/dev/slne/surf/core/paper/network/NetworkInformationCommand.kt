@@ -1,15 +1,15 @@
-package dev.slne.surf.core.paper.command
+package dev.slne.surf.core.paper.network
 
 import dev.jorel.commandapi.kotlindsl.anyExecutor
 import dev.jorel.commandapi.kotlindsl.commandTree
 import dev.jorel.commandapi.kotlindsl.getValue
 import dev.jorel.commandapi.kotlindsl.literalArgument
-import dev.slne.surf.core.api.common.player.SurfPlayer
-import dev.slne.surf.core.api.common.server.CommonSurfServer
 import dev.slne.surf.core.api.paper.command.argument.surfPlayerArgument
 import dev.slne.surf.core.api.paper.command.argument.surfServerArgument
-import dev.slne.surf.core.core.common.command.NetworkInformationCommandHandler
-import dev.slne.surf.core.paper.permission.PermissionRegistry
+import dev.slne.surf.core.api.player.SurfPlayer
+import dev.slne.surf.core.api.server.CommonSurfServer
+import dev.slne.surf.core.core.common.network.NetworkInformationCommandHandler
+import dev.slne.surf.core.paper.core.PermissionRegistry
 
 fun networkInformationCommand() = commandTree("ninfo") {
     withPermission(PermissionRegistry.COMMAND_INFO)

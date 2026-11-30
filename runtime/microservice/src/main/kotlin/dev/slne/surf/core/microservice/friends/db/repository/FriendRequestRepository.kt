@@ -1,5 +1,7 @@
-package dev.slne.surf.player.microservice.friends.db.repository
+package dev.slne.surf.core.microservice.friends.db.repository
 
+import dev.slne.surf.core.api.friends.model.FriendRequest
+import dev.slne.surf.core.microservice.friends.db.table.FriendRequestsTable
 import dev.slne.surf.database.libs.org.jetbrains.exposed.v1.core.Op
 import dev.slne.surf.database.libs.org.jetbrains.exposed.v1.core.and
 import dev.slne.surf.database.libs.org.jetbrains.exposed.v1.core.eq
@@ -8,11 +10,9 @@ import dev.slne.surf.database.libs.org.jetbrains.exposed.v1.r2dbc.deleteWhere
 import dev.slne.surf.database.libs.org.jetbrains.exposed.v1.r2dbc.insert
 import dev.slne.surf.database.libs.org.jetbrains.exposed.v1.r2dbc.selectAll
 import dev.slne.surf.database.libs.org.jetbrains.exposed.v1.r2dbc.transactions.suspendTransaction
-import dev.slne.surf.player.api.friends.model.FriendRequest
-import dev.slne.surf.player.microservice.friends.db.table.FriendRequestsTable
+import java.util.*
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.toList
-import java.util.*
 
 object FriendRequestRepository {
     suspend fun fetchFriendRequests(): List<FriendRequest> = suspendTransaction {

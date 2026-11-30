@@ -1,8 +1,8 @@
-package dev.slne.surf.player.core.client.chat.service
+package dev.slne.surf.core.core.client.chat.service
 
-import dev.slne.surf.core.api.common.SurfCoreApi
-import dev.slne.surf.player.api.chat.functionality.Functionalities
-import dev.slne.surf.player.core.client.chat.rpc.chatFunctionalityRpcService
+import dev.slne.surf.core.api.SurfCoreApi
+import dev.slne.surf.core.api.chat.functionality.Functionalities
+import dev.slne.surf.core.core.client.chat.rpc.chatFunctionalityRpcService
 
 /**
  * The chat functionalities (e.g. local chat) enabled per server.

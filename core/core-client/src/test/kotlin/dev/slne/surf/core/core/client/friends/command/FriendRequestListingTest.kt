@@ -1,11 +1,11 @@
-package dev.slne.surf.player.core.client.friends.command
+package dev.slne.surf.core.core.client.friends.command
 
-import dev.slne.surf.player.api.friends.model.FriendRequest
+import dev.slne.surf.core.api.friends.model.FriendRequest
+import java.time.OffsetDateTime
+import java.util.*
 import kotlinx.coroutines.runBlocking
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
-import java.time.OffsetDateTime
-import java.util.*
 
 class FriendRequestListingTest {
     private val target = UUID.randomUUID()

@@ -1,10 +1,10 @@
-package dev.slne.surf.player.core.client.minimap.tracker
+package dev.slne.surf.core.core.client.minimap.tracker
 
-import org.junit.jupiter.api.Test
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
+import org.junit.jupiter.api.Test
 
 class MapVisibilityTest {
     private val justJoined = 100.milliseconds

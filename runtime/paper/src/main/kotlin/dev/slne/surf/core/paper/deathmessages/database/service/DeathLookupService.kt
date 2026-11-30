@@ -1,8 +1,8 @@
-package dev.slne.surf.deathmessages.database.service
+package dev.slne.surf.core.paper.deathmessages.database.service
 
-import dev.slne.surf.deathmessages.command.subcommand.DeathLookupFilter
-import dev.slne.surf.deathmessages.database.Death
-import dev.slne.surf.deathmessages.database.repository.DeathRepository
+import dev.slne.surf.core.paper.deathmessages.command.subcommand.DeathLookupFilter
+import dev.slne.surf.core.paper.deathmessages.database.Death
+import dev.slne.surf.core.paper.deathmessages.database.repository.DeathRepository
 import kotlin.math.pow
 
 object DeathLookupService {

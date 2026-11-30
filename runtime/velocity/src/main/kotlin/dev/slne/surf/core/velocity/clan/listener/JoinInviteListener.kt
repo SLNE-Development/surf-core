@@ -1,21 +1,21 @@
-package dev.slne.surf.player.velocity.clan.listener
+package dev.slne.surf.core.velocity.clan.listener
 
 import com.github.shynixn.mccoroutine.velocity.launch
 import com.velocitypowered.api.event.Subscribe
 import com.velocitypowered.api.event.player.ServerConnectedEvent
 import dev.slne.surf.api.core.font.toSmallCaps
 import dev.slne.surf.api.core.messages.adventure.sendText
-import dev.slne.surf.player.api.clan.SurfClanApi
-import dev.slne.surf.player.api.clan.invite.ClanInvite
-import dev.slne.surf.player.core.client.clan.components.ClanComponents
-import dev.slne.surf.player.core.common.clan.clan.ClanImpl
-import dev.slne.surf.player.velocity.plugin
+import dev.slne.surf.core.api.clan.SurfClanApi
+import dev.slne.surf.core.api.clan.invite.ClanInvite
+import dev.slne.surf.core.core.client.clan.components.ClanComponents
+import dev.slne.surf.core.core.common.clan.clan.ClanImpl
+import dev.slne.surf.core.velocity.plugin
+import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.supervisorScope
 import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withPermit
-import kotlin.time.Duration.Companion.seconds
 
 private const val MAX_CONCURRENT_CLAN_LOOKUPS = 64
 

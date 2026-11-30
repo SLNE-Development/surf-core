@@ -1,11 +1,11 @@
-package dev.slne.surf.player.core.client.tab.hook
+package dev.slne.surf.core.core.client.tab.hook
 
-import dev.slne.surf.player.api.clan.SurfClanApi
-import dev.slne.surf.player.api.clan.clan.ClanView
-import dev.slne.surf.player.core.client.clan.onEveryClanChange
-import dev.slne.surf.player.core.client.tab.service.TablistService
-import net.kyori.adventure.text.Component
+import dev.slne.surf.core.api.clan.SurfClanApi
+import dev.slne.surf.core.api.clan.clan.ClanView
+import dev.slne.surf.core.core.client.clan.onEveryClanChange
+import dev.slne.surf.core.core.client.tab.service.TablistService
 import java.util.*
+import net.kyori.adventure.text.Component
 
 object ClanHook {
     /**

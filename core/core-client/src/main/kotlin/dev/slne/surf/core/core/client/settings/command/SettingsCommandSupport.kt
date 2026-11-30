@@ -1,15 +1,15 @@
-package dev.slne.surf.player.core.client.settings.command
+package dev.slne.surf.core.core.client.settings.command
 
 import dev.slne.surf.api.core.messages.adventure.buildText
-import dev.slne.surf.player.api.settings.setting.PlayerSetting
-import dev.slne.surf.player.api.settings.setting.Setting
-import dev.slne.surf.player.core.client.settings.platform.SettingsPlatform
-import dev.slne.surf.player.core.client.settings.service.DeclaredSettings
-import dev.slne.surf.player.core.client.settings.service.SettingsService
-import dev.slne.surf.player.core.client.command.runServiceAction
+import dev.slne.surf.core.api.settings.setting.PlayerSetting
+import dev.slne.surf.core.api.settings.setting.Setting
+import dev.slne.surf.core.core.client.command.runServiceAction
+import dev.slne.surf.core.core.client.settings.platform.SettingsPlatform
+import dev.slne.surf.core.core.client.settings.service.DeclaredSettings
+import dev.slne.surf.core.core.client.settings.service.SettingsService
+import java.util.*
 import net.kyori.adventure.audience.Audience
 import net.kyori.adventure.text.Component
-import java.util.*
 
 object SettingsCommandActions {
     /** Toggles [setting] of [playerUuid]; [audience] hears about it if the save cannot reach the microservice. */

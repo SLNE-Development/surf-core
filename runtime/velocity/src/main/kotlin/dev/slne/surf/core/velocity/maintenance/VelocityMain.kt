@@ -1,4 +1,4 @@
-package dev.slne.surf.maintenance.velocity
+package dev.slne.surf.core.velocity.maintenance
 
 import com.github.shynixn.mccoroutine.velocity.SuspendingPluginContainer
 import com.google.inject.Inject
@@ -8,11 +8,11 @@ import com.velocitypowered.api.event.proxy.ProxyInitializeEvent
 import com.velocitypowered.api.event.proxy.ProxyShutdownEvent
 import com.velocitypowered.api.plugin.annotation.DataDirectory
 import com.velocitypowered.api.proxy.ProxyServer
-import dev.slne.surf.maintenance.velocity.command.maintenanceCommand
-import dev.slne.surf.maintenance.velocity.config.MaintenanceConfig
-import dev.slne.surf.maintenance.velocity.listener.ProxyConnectionsListener
-import dev.slne.surf.maintenance.velocity.listener.ProxyPingListener
-import dev.slne.surf.maintenance.velocity.listener.ServerConnectionListener
+import dev.slne.surf.core.velocity.maintenance.command.maintenanceCommand
+import dev.slne.surf.core.velocity.maintenance.config.MaintenanceConfig
+import dev.slne.surf.core.velocity.maintenance.listener.ProxyConnectionsListener
+import dev.slne.surf.core.velocity.maintenance.listener.ProxyPingListener
+import dev.slne.surf.core.velocity.maintenance.listener.ServerConnectionListener
 import java.nio.file.Path
 
 class VelocityMain @Inject constructor(

@@ -1,8 +1,8 @@
-package dev.slne.surf.player.api.friends.model
+package dev.slne.surf.core.api.friends.model
 
 import dev.slne.surf.api.core.serializer.java.datetime.datetime.offset.SerializableOffsetDateTime
 import dev.slne.surf.api.core.serializer.java.uuid.SerializableUUID
-import dev.slne.surf.player.api.SurfCommunityPlayer
+import dev.slne.surf.core.api.SurfCommunityPlayer
 import kotlinx.serialization.Serializable
 
 @Serializable

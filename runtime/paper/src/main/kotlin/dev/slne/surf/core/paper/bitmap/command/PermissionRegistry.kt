@@ -1,7 +1,7 @@
-package dev.slne.surf.bitmap.paper.command
+package dev.slne.surf.core.paper.bitmap.command
 
 import dev.slne.surf.api.paper.permission.PermissionRegistry
-import dev.slne.surf.bitmap.common.permission.BitmapPermissions
+import dev.slne.surf.core.core.common.bitmap.permission.BitmapPermissions
 
 object PermissionRegistry : PermissionRegistry() {
 

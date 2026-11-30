@@ -1,4 +1,4 @@
-package dev.slne.surf.core.velocity.listener
+package dev.slne.surf.core.velocity.player
 
 import com.github.shynixn.mccoroutine.velocity.scope
 import com.velocitypowered.api.event.ResultedEvent
@@ -12,9 +12,9 @@ import com.velocitypowered.api.proxy.Player
 import dev.slne.surf.api.core.messages.CommonComponents
 import dev.slne.surf.api.core.messages.builder.SurfComponentBuilder
 import dev.slne.surf.api.core.util.logger
-import dev.slne.surf.core.api.common.event.SurfPlayerConnectEvent
-import dev.slne.surf.core.api.common.event.SurfPlayerDisconnectEvent
-import dev.slne.surf.core.api.common.server.SurfProxyServer
+import dev.slne.surf.core.api.event.SurfPlayerConnectEvent
+import dev.slne.surf.core.api.event.SurfPlayerDisconnectEvent
+import dev.slne.surf.core.api.server.SurfProxyServer
 import dev.slne.surf.core.core.common.event.SurfEventBus
 import dev.slne.surf.core.core.common.player.SurfPlayerService
 import dev.slne.surf.core.core.common.player.error.SurfPlayerErrorService
@@ -22,14 +22,13 @@ import dev.slne.surf.core.core.common.player.history.SurfPlayerIpAddressHistoryS
 import dev.slne.surf.core.core.common.player.history.SurfPlayerNameHistoryService
 import dev.slne.surf.core.core.common.player.history.SurfPlayerTextureHistoryService
 import dev.slne.surf.core.core.common.util.niceRed
-import dev.slne.surf.core.velocity.auth.AuthenticationListener
-import dev.slne.surf.core.velocity.player.VelocityPlayerSessionRegistry
-import dev.slne.surf.core.velocity.plugin
-import kotlinx.coroutines.withTimeoutOrNull
+import dev.slne.surf.core.velocity.core.plugin
+import dev.slne.surf.core.velocity.player.auth.AuthenticationListener
 import java.time.OffsetDateTime
 import java.util.*
 import kotlin.jvm.optionals.getOrNull
 import kotlin.time.Duration.Companion.seconds
+import kotlinx.coroutines.withTimeoutOrNull
 
 object ConnectionListener {
     private val log = logger()

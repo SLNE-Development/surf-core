@@ -1,17 +1,17 @@
-package dev.slne.surf.player.core.client.friends.command
+package dev.slne.surf.core.core.client.friends.command
 
 import dev.slne.surf.api.core.font.toSmallCaps
 import dev.slne.surf.api.core.messages.adventure.buildText
 import dev.slne.surf.api.core.messages.adventure.clickRunsCommand
-import dev.slne.surf.core.api.common.player.SurfPlayer
-import dev.slne.surf.player.api.friends.SurfFriendsApi
-import dev.slne.surf.player.api.friends.result.FriendRequestCreateResult
-import dev.slne.surf.player.api.friends.utils.displayName
-import dev.slne.surf.player.core.client.friends.friendRequestsDisabledMessage
-import dev.slne.surf.player.core.client.friends.util.formatRemainingComponent
-import net.kyori.adventure.text.Component
+import dev.slne.surf.core.api.friends.SurfFriendsApi
+import dev.slne.surf.core.api.friends.result.FriendRequestCreateResult
+import dev.slne.surf.core.api.friends.utils.displayName
+import dev.slne.surf.core.api.player.SurfPlayer
+import dev.slne.surf.core.core.client.friends.friendRequestsDisabledMessage
+import dev.slne.surf.core.core.client.friends.util.formatRemainingComponent
 import java.util.*
 import kotlin.time.Duration
+import net.kyori.adventure.text.Component
 
 /**
  * Sends a friend request from [sender] to [target].

@@ -1,7 +1,7 @@
-package dev.slne.surf.player.core.client.vanish
+package dev.slne.surf.core.core.client.vanish
 
-import dev.slne.surf.player.core.client.SurfPlayerClient
-import dev.slne.surf.player.core.common.playerRedisKey
+import dev.slne.surf.core.core.client.SurfPlayerClient
+import dev.slne.surf.core.core.common.playerRedisKey
 import dev.slne.surf.redis.RedisApi
 import dev.slne.surf.redis.sync.map.SyncMap
 import java.util.*

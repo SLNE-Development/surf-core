@@ -1,8 +1,8 @@
-package dev.slne.surf.player.core.client.clan.command
+package dev.slne.surf.core.core.client.clan.command
 
-import dev.slne.surf.player.core.client.clan.permission.ClanPermissions
-import dev.slne.surf.player.core.client.command.CommandHelp
-import dev.slne.surf.player.core.client.command.HelpEntry
+import dev.slne.surf.core.core.client.clan.permission.ClanPermissions
+import dev.slne.surf.core.core.client.command.CommandHelp
+import dev.slne.surf.core.core.client.command.HelpEntry
 
 /**
  * The help `/clan` shows, the same on every platform.

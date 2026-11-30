@@ -1,16 +1,16 @@
-package dev.slne.surf.player.core.client.contentcreator.command
+package dev.slne.surf.core.core.client.contentcreator.command
 
-import dev.slne.surf.player.api.connection.impl.TwitchConnection
-import dev.slne.surf.player.api.contentcreator.platform.PlatformState
-import dev.slne.surf.player.api.contentcreator.platform.PlatformType
-import dev.slne.surf.player.core.client.contentcreator.service.ContentCreatorService
+import dev.slne.surf.core.api.connection.impl.TwitchConnection
+import dev.slne.surf.core.api.contentcreator.platform.PlatformState
+import dev.slne.surf.core.api.contentcreator.platform.PlatformType
+import dev.slne.surf.core.core.client.contentcreator.service.ContentCreatorService
+import java.util.*
+import kotlin.test.assertEquals
+import kotlin.test.assertNull
 import kotlinx.coroutines.runBlocking
 import net.kyori.adventure.audience.Audience
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Test
-import java.util.*
-import kotlin.test.assertEquals
-import kotlin.test.assertNull
 
 class LiveStateDebugCommandTest {
     private val player = UUID.randomUUID()

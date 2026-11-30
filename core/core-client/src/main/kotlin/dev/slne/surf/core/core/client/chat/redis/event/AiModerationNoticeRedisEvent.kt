@@ -1,7 +1,7 @@
-package dev.slne.surf.player.core.client.chat.redis.event
+package dev.slne.surf.core.core.client.chat.redis.event
 
-import dev.slne.surf.player.api.chat.message.MessageData
-import dev.slne.surf.player.core.common.chat.aimoderation.ModerationClassificationAction
+import dev.slne.surf.core.api.chat.message.MessageData
+import dev.slne.surf.core.core.common.chat.aimoderation.ModerationClassificationAction
 import dev.slne.surf.redis.event.RedisEvent
 import kotlinx.serialization.Serializable
 

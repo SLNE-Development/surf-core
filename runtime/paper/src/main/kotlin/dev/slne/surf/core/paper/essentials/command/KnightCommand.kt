@@ -1,4 +1,4 @@
-package dev.slne.surf.essentials.command
+package dev.slne.surf.core.paper.essentials.command
 
 import com.github.shynixn.mccoroutine.folia.entityDispatcher
 import com.github.shynixn.mccoroutine.folia.launch
@@ -8,8 +8,8 @@ import dev.slne.surf.api.core.messages.adventure.sendText
 import dev.slne.surf.api.paper.builder.buildItem
 import dev.slne.surf.api.paper.builder.displayName
 import dev.slne.surf.api.paper.builder.meta
-import dev.slne.surf.essentials.plugin
-import dev.slne.surf.essentials.util.permission.EssentialsPermissionRegistry
+import dev.slne.surf.core.paper.essentials.plugin
+import dev.slne.surf.core.paper.essentials.util.permission.EssentialsPermissionRegistry
 import org.bukkit.Material
 import org.bukkit.enchantments.Enchantment
 

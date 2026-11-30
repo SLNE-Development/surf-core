@@ -1,14 +1,14 @@
-package dev.slne.surf.player.api.friends
+package dev.slne.surf.core.api.friends
 
-import dev.slne.surf.player.api.friends.model.FriendRequest
-import dev.slne.surf.player.api.friends.model.Friendship
-import dev.slne.surf.player.api.friends.result.FriendRequestCreateResult
-import dev.slne.surf.player.api.friends.result.FriendRequestRemoveResult
-import dev.slne.surf.player.api.friends.result.FriendRequestStateResult
-import dev.slne.surf.player.api.friends.result.FriendshipRemoveResult
+import dev.slne.surf.core.api.friends.model.FriendRequest
+import dev.slne.surf.core.api.friends.model.Friendship
+import dev.slne.surf.core.api.friends.result.FriendRequestCreateResult
+import dev.slne.surf.core.api.friends.result.FriendRequestRemoveResult
+import dev.slne.surf.core.api.friends.result.FriendRequestStateResult
+import dev.slne.surf.core.api.friends.result.FriendshipRemoveResult
 import it.unimi.dsi.fastutil.objects.ObjectSet
-import org.jetbrains.annotations.UnmodifiableView
 import java.util.*
+import org.jetbrains.annotations.UnmodifiableView
 
 /** Friendships and friend requests of a single player. See [SurfFriendsApi]. */
 interface FriendsCapability {

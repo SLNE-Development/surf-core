@@ -1,4 +1,4 @@
-package dev.slne.surf.player.minestom.chat.service
+package dev.slne.surf.core.minestom.chat.service
 
 import dev.slne.surf.api.core.messages.adventure.text
 import dev.slne.surf.api.core.util.logger
@@ -7,19 +7,19 @@ import dev.slne.surf.api.minestom.chat.captureSignedMessage
 import dev.slne.surf.api.minestom.chat.sendRemoteSignedMessage
 import dev.slne.surf.api.minestom.chat.signedChatSession
 import dev.slne.surf.api.minestom.extension.ConnectionManager
+import dev.slne.surf.core.core.client.SurfPlayerClient.redisApi
+import dev.slne.surf.core.core.client.chat.platform.receivesSignedMessage
+import dev.slne.surf.core.core.client.chat.redis.rpc.SendSignedMessageHandledRedisResponse
+import dev.slne.surf.core.core.client.chat.redis.rpc.SendSignedMessageRedisRequest
+import dev.slne.surf.core.core.client.chat.redis.rpc.SignedChatMessage
+import dev.slne.surf.core.minestom.chat.redis.rpc.chatSession
+import dev.slne.surf.core.minestom.chat.redis.rpc.toRemote
+import dev.slne.surf.core.minestom.chat.redis.rpc.toWire
 import dev.slne.surf.redis.request.RequestTimeoutException
-import dev.slne.surf.player.core.client.chat.redis.rpc.SendSignedMessageHandledRedisResponse
-import dev.slne.surf.player.core.client.chat.redis.rpc.SendSignedMessageRedisRequest
-import dev.slne.surf.player.core.client.chat.redis.rpc.SignedChatMessage
-import dev.slne.surf.player.core.client.SurfPlayerClient.redisApi
-import dev.slne.surf.player.core.client.chat.platform.receivesSignedMessage
-import dev.slne.surf.player.minestom.chat.redis.rpc.chatSession
-import dev.slne.surf.player.minestom.chat.redis.rpc.toRemote
-import dev.slne.surf.player.minestom.chat.redis.rpc.toWire
+import java.util.*
 import net.kyori.adventure.chat.SignedMessage
 import net.kyori.adventure.text.Component
 import net.minestom.server.entity.Player
-import java.util.*
 
 /**
  * Delivers signed messages to players that are not on this server.

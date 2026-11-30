@@ -1,6 +1,6 @@
-package dev.slne.surf.player.core.client.chat.lookup
+package dev.slne.surf.core.core.client.chat.lookup
 
-import dev.slne.surf.player.api.chat.message.MessageType
+import dev.slne.surf.core.api.chat.message.MessageType
 
 /**
  * The tab completion of `/surfplayer chat lookup [--filter wert ...]`, whose filters are typed as

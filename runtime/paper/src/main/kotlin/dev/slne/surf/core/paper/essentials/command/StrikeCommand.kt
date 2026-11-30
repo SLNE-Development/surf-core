@@ -1,4 +1,4 @@
-package dev.slne.surf.essentials.command
+package dev.slne.surf.core.paper.essentials.command
 
 import com.github.shynixn.mccoroutine.folia.launch
 import com.github.shynixn.mccoroutine.folia.regionDispatcher
@@ -7,8 +7,8 @@ import dev.jorel.commandapi.kotlindsl.commandTree
 import dev.jorel.commandapi.kotlindsl.entitySelectorArgumentManyPlayers
 import dev.jorel.commandapi.kotlindsl.getValue
 import dev.slne.surf.api.core.messages.adventure.sendText
-import dev.slne.surf.essentials.plugin
-import dev.slne.surf.essentials.util.permission.EssentialsPermissionRegistry
+import dev.slne.surf.core.paper.essentials.plugin
+import dev.slne.surf.core.paper.essentials.util.permission.EssentialsPermissionRegistry
 import org.bukkit.entity.EntityType
 import org.bukkit.entity.Player
 

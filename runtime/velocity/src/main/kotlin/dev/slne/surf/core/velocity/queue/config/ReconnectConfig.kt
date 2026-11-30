@@ -1,9 +1,9 @@
-package dev.slne.surf.player.velocity.queue.config
+package dev.slne.surf.core.velocity.queue.config
 
 import dev.slne.surf.api.core.config.type.ConfigDuration
+import kotlin.time.Duration.Companion.seconds
 import org.spongepowered.configurate.objectmapping.ConfigSerializable
 import org.spongepowered.configurate.objectmapping.meta.Comment
-import kotlin.time.Duration.Companion.seconds
 
 /**
  * Requeueing players for the server they were on after they lost their connection.

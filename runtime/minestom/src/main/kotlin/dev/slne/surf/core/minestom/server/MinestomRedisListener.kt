@@ -1,9 +1,9 @@
-package dev.slne.surf.core.minestom.listener.redis
+package dev.slne.surf.core.minestom.server
 
 import dev.slne.surf.api.minestom.player.PlayerLimit
-import dev.slne.surf.core.api.common.server.SurfServer
-import dev.slne.surf.core.core.common.redis.event.SurfServerChangeMaxPlayersRedisEvent
+import dev.slne.surf.core.api.server.SurfServer
 import dev.slne.surf.core.core.common.server.SurfServerService
+import dev.slne.surf.core.core.common.server.redis.SurfServerChangeMaxPlayersRedisEvent
 import dev.slne.surf.redis.event.OnRedisEvent
 
 object MinestomRedisListener {

@@ -1,18 +1,18 @@
-package dev.slne.surf.player.api
+package dev.slne.surf.core.api
 
-import dev.slne.surf.player.api.chat.SurfChatApi
-import dev.slne.surf.player.api.connection.SurfConnectionApi
-import dev.slne.surf.player.api.contentcreator.SurfContentCreatorApi
-import dev.slne.surf.player.api.clan.SurfClanApi
-import dev.slne.surf.player.api.friends.SurfFriendsApi
-import dev.slne.surf.player.api.minimap.SurfMinimapApi
-import dev.slne.surf.player.api.nametag.SurfNametagApi
-import dev.slne.surf.player.api.playtime.SurfPlaytimeApi
-import dev.slne.surf.player.api.profile.SurfProfileApi
-import dev.slne.surf.player.api.queue.SurfQueueApi
-import dev.slne.surf.player.api.settings.SurfSettingsApi
-import dev.slne.surf.player.api.tab.SurfTabApi
-import dev.slne.surf.player.api.vanish.SurfVanishApi
+import dev.slne.surf.core.api.chat.SurfChatApi
+import dev.slne.surf.core.api.clan.SurfClanApi
+import dev.slne.surf.core.api.connection.SurfConnectionApi
+import dev.slne.surf.core.api.contentcreator.SurfContentCreatorApi
+import dev.slne.surf.core.api.friends.SurfFriendsApi
+import dev.slne.surf.core.api.minimap.SurfMinimapApi
+import dev.slne.surf.core.api.nametag.SurfNametagApi
+import dev.slne.surf.core.api.playtime.SurfPlaytimeApi
+import dev.slne.surf.core.api.profile.SurfProfileApi
+import dev.slne.surf.core.api.queue.SurfQueueApi
+import dev.slne.surf.core.api.settings.SurfSettingsApi
+import dev.slne.surf.core.api.tab.SurfTabApi
+import dev.slne.surf.core.api.vanish.SurfVanishApi
 import java.util.*
 
 /**

@@ -1,8 +1,8 @@
-package dev.slne.surf.player.api.settings
+package dev.slne.surf.core.api.settings
 
 import dev.slne.surf.api.core.util.requiredService
-import dev.slne.surf.player.api.settings.setting.Setting
-import dev.slne.surf.player.api.settings.setting.SettingKey
+import dev.slne.surf.core.api.settings.setting.Setting
+import dev.slne.surf.core.api.settings.setting.SettingKey
 import it.unimi.dsi.fastutil.objects.ObjectSet
 import java.util.*
 

@@ -1,9 +1,9 @@
-package dev.slne.surf.player.core.client.chat.redis.rpc
+package dev.slne.surf.core.core.client.chat.redis.rpc
 
-import kotlinx.serialization.Contextual
-import kotlinx.serialization.Serializable
 import java.security.PublicKey
 import java.time.Instant
+import kotlinx.serialization.Contextual
+import kotlinx.serialization.Serializable
 
 /**
  * The chat session key a [SignedChatMessage] was signed with.

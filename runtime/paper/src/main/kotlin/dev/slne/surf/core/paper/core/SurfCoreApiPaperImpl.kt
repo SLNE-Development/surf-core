@@ -1,9 +1,8 @@
-package dev.slne.surf.core.paper.api
+package dev.slne.surf.core.paper.core
 
 import com.google.auto.service.AutoService
-import dev.slne.surf.core.api.common.SurfCoreApi
-import dev.slne.surf.core.client.SurfCoreApiClientImpl
-import dev.slne.surf.core.paper.surfServerConfig
+import dev.slne.surf.core.api.SurfCoreApi
+import dev.slne.surf.core.core.client.SurfCoreApiClientImpl
 import net.kyori.adventure.util.Services
 
 @AutoService(SurfCoreApi::class)

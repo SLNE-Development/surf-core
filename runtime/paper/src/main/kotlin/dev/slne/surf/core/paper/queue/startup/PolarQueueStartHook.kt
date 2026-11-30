@@ -1,4 +1,4 @@
-package dev.slne.surf.player.paper.queue.startup
+package dev.slne.surf.core.paper.queue.startup
 
 import top.polar.api.loader.LoaderApi
 

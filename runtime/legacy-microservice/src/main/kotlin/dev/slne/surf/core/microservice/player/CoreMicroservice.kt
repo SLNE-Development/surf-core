@@ -1,8 +1,8 @@
-package dev.slne.surf.core.microservice
+package dev.slne.surf.core.microservice.player
 
 import com.google.auto.service.AutoService
-import dev.slne.surf.core.microservice.database.tables.*
-import dev.slne.surf.core.microservice.rabbit.*
+import dev.slne.surf.core.microservice.player.database.tables.*
+import dev.slne.surf.core.microservice.player.rabbit.*
 import dev.slne.surf.database.DatabaseApi
 import dev.slne.surf.database.libs.org.jetbrains.exposed.v1.r2dbc.SchemaUtils
 import dev.slne.surf.database.libs.org.jetbrains.exposed.v1.r2dbc.transactions.suspendTransaction

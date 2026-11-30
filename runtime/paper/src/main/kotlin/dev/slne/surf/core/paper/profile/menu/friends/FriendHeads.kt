@@ -1,17 +1,17 @@
-package dev.slne.surf.player.paper.profile.menu.friends
+package dev.slne.surf.core.paper.profile.menu.friends
 
 import com.github.benmanes.caffeine.cache.Cache
 import com.github.benmanes.caffeine.cache.Caffeine
 import io.papermc.paper.datacomponent.item.ResolvableProfile
+import java.util.*
+import java.util.concurrent.TimeUnit
+import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.future.await
 import kotlinx.coroutines.withTimeoutOrNull
 import org.bukkit.Bukkit
-import java.util.*
-import java.util.concurrent.TimeUnit
-import kotlin.time.Duration.Companion.seconds
 
 /**
  * The player heads of the friends menus. Offline players have no skin on the server, so their

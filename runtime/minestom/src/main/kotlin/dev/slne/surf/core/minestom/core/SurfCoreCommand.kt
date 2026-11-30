@@ -1,18 +1,17 @@
-package dev.slne.surf.core.minestom.command.impl
+package dev.slne.surf.core.minestom.core
 
 import dev.slne.surf.api.minestom.command.dsl.anyExecutor
 import dev.slne.surf.api.minestom.command.dsl.commandTree
 import dev.slne.surf.api.minestom.command.dsl.literalArgument
 import dev.slne.surf.api.minestom.command.dsl.playerExecutorSuspend
-import dev.slne.surf.core.api.common.server.SurfProxyServer
-import dev.slne.surf.core.api.common.server.SurfServer
 import dev.slne.surf.core.api.minestom.command.argument.surfBackendServerArgument
 import dev.slne.surf.core.api.minestom.command.argument.surfProxyServerArgument
 import dev.slne.surf.core.api.minestom.util.surfPlayer
-import dev.slne.surf.core.core.common.command.NetworkSendCommandHandler
-import dev.slne.surf.core.core.common.command.SurfCoreCommandHandler
+import dev.slne.surf.core.api.server.SurfProxyServer
+import dev.slne.surf.core.api.server.SurfServer
+import dev.slne.surf.core.core.common.admin.SurfCoreCommandHandler
+import dev.slne.surf.core.core.common.network.NetworkSendCommandHandler
 import dev.slne.surf.core.core.common.permission.CorePermissions
-import dev.slne.surf.core.minestom.SurfCoreMinestomPlugin
 
 fun surfCoreCommand() = commandTree("surfcore") {
     withPermission(CorePermissions.COMMAND_CORE)

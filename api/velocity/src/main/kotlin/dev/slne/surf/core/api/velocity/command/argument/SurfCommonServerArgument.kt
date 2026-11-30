@@ -11,8 +11,8 @@ import dev.jorel.commandapi.arguments.ArgumentSuggestions
 import dev.jorel.commandapi.arguments.CommandAPIArgumentType
 import dev.jorel.commandapi.executors.CommandArguments
 import dev.slne.surf.api.core.messages.adventure.buildText
-import dev.slne.surf.core.api.common.SurfCoreApi
-import dev.slne.surf.core.api.common.server.CommonSurfServer
+import dev.slne.surf.core.api.SurfCoreApi
+import dev.slne.surf.core.api.server.CommonSurfServer
 
 open class SurfServerArgument(nodeName: String) :
     Argument<CommonSurfServer>(nodeName, StringArgumentType::string) {

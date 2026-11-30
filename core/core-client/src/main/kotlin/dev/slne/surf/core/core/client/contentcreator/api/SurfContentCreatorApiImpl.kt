@@ -1,13 +1,13 @@
-package dev.slne.surf.player.core.client.contentcreator.api
+package dev.slne.surf.core.core.client.contentcreator.api
 
 import com.google.auto.service.AutoService
-import dev.slne.surf.player.api.contentcreator.ContentCreator
-import dev.slne.surf.player.api.contentcreator.SurfContentCreatorApi
-import dev.slne.surf.player.api.contentcreator.listener.StateChangeListener
-import dev.slne.surf.player.core.client.contentcreator.LiveTagRenderer
-import dev.slne.surf.player.core.client.contentcreator.service.ContentCreatorService
-import net.kyori.adventure.text.Component
+import dev.slne.surf.core.api.contentcreator.ContentCreator
+import dev.slne.surf.core.api.contentcreator.SurfContentCreatorApi
+import dev.slne.surf.core.api.contentcreator.listener.StateChangeListener
+import dev.slne.surf.core.core.client.contentcreator.LiveTagRenderer
+import dev.slne.surf.core.core.client.contentcreator.service.ContentCreatorService
 import java.util.*
+import net.kyori.adventure.text.Component
 
 @AutoService(SurfContentCreatorApi::class)
 class SurfContentCreatorApiImpl : SurfContentCreatorApi {

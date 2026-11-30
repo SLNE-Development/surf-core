@@ -1,7 +1,7 @@
-package dev.slne.surf.player.api.contentcreator.listener
+package dev.slne.surf.core.api.contentcreator.listener
 
-import dev.slne.surf.player.api.contentcreator.StreamingPlatform
-import dev.slne.surf.player.api.contentcreator.platform.PlatformState
+import dev.slne.surf.core.api.contentcreator.StreamingPlatform
+import dev.slne.surf.core.api.contentcreator.platform.PlatformState
 import java.util.UUID
 
 fun interface StateChangeListener {

@@ -1,4 +1,4 @@
-package dev.slne.surf.core.velocity
+package dev.slne.surf.core.velocity.core
 
 import com.github.shynixn.mccoroutine.velocity.SuspendingPluginContainer
 import com.github.shynixn.mccoroutine.velocity.registerSuspend
@@ -13,37 +13,36 @@ import com.velocitypowered.api.plugin.PluginManager
 import com.velocitypowered.api.plugin.annotation.DataDirectory
 import com.velocitypowered.api.proxy.ProxyServer
 import dev.slne.surf.api.core.messages.adventure.buildText
-import dev.slne.surf.core.api.common.SurfCoreApi
-import dev.slne.surf.core.api.common.cache.OfflinePlayerNameCache
-import dev.slne.surf.core.api.common.event.SurfServerOnlineEvent
-import dev.slne.surf.core.api.common.event.SurfServerStartEvent
-import dev.slne.surf.core.api.common.event.SurfServerStoppingEvent
-import dev.slne.surf.core.api.common.server.SurfProxyServer
-import dev.slne.surf.core.api.common.server.state.SurfServerState
-import dev.slne.surf.core.api.common.util.sendText
-import dev.slne.surf.core.client.ClientCoreInstance
-import dev.slne.surf.core.core.common.config.SurfServerConfiguration
+import dev.slne.surf.core.api.SurfCoreApi
+import dev.slne.surf.core.api.event.SurfServerOnlineEvent
+import dev.slne.surf.core.api.event.SurfServerStartEvent
+import dev.slne.surf.core.api.event.SurfServerStoppingEvent
+import dev.slne.surf.core.api.player.cache.OfflinePlayerNameCache
+import dev.slne.surf.core.api.server.SurfProxyServer
+import dev.slne.surf.core.api.server.state.SurfServerState
+import dev.slne.surf.core.api.util.sendText
+import dev.slne.surf.core.core.client.ClientCoreInstance
 import dev.slne.surf.core.core.common.event.SurfEventBus
 import dev.slne.surf.core.core.common.server.SurfServerService
+import dev.slne.surf.core.core.common.server.config.SurfServerConfiguration
 import dev.slne.surf.core.core.common.util.appendCorePrefix
 import dev.slne.surf.core.core.common.util.niceRed
 import dev.slne.surf.core.launcher.api.LauncherConstants
-import dev.slne.surf.core.velocity.auth.AuthenticationListener
-import dev.slne.surf.core.velocity.auth.AuthenticationService
-import dev.slne.surf.core.velocity.command.coreCommand
-import dev.slne.surf.core.velocity.config.VelocityCoreConfigManager
-import dev.slne.surf.core.velocity.listener.ConnectionListener
-import dev.slne.surf.core.velocity.listener.VelocityServerListener
-import dev.slne.surf.core.velocity.redis.handler.SendPlayerToProxyHandler
-import dev.slne.surf.core.velocity.redis.handler.SendPlayerToServerHandler
-import dev.slne.surf.core.velocity.redis.listener.VelocityRedisListener
-import dev.slne.surf.core.velocity.task.surfPlayerSyncTask
-import kotlinx.coroutines.runBlocking
-import net.kyori.adventure.text.format.TextDecoration
-import org.slf4j.Logger
+import dev.slne.surf.core.velocity.core.config.VelocityCoreConfigManager
+import dev.slne.surf.core.velocity.player.ConnectionListener
+import dev.slne.surf.core.velocity.player.auth.AuthenticationListener
+import dev.slne.surf.core.velocity.player.auth.AuthenticationService
+import dev.slne.surf.core.velocity.player.surfPlayerSyncTask
+import dev.slne.surf.core.velocity.server.VelocityRedisListener
+import dev.slne.surf.core.velocity.server.VelocityServerListener
+import dev.slne.surf.core.velocity.transfer.SendPlayerToProxyHandler
+import dev.slne.surf.core.velocity.transfer.SendPlayerToServerHandler
 import java.net.InetSocketAddress
 import java.nio.file.Path
 import java.time.OffsetDateTime
+import kotlinx.coroutines.runBlocking
+import net.kyori.adventure.text.format.TextDecoration
+import org.slf4j.Logger
 
 class VelocityMain @Inject constructor(
     val proxy: ProxyServer,

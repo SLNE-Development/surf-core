@@ -1,14 +1,14 @@
-package dev.slne.surf.core.paper.api.access
+package dev.slne.surf.core.paper.player
 
 import com.google.auto.service.AutoService
-import dev.slne.surf.core.api.common.SurfCoreApi
-import dev.slne.surf.core.api.common.player.SurfPlayer
+import dev.slne.surf.core.api.SurfCoreApi
 import dev.slne.surf.core.api.paper.CorePlayerStatusAccess
 import dev.slne.surf.core.api.paper.PlayerAccessHandler
+import dev.slne.surf.core.api.player.SurfPlayer
+import java.util.concurrent.ConcurrentHashMap
 import net.kyori.adventure.util.Services
 import org.bukkit.command.CommandSender
 import org.bukkit.entity.Player
-import java.util.concurrent.ConcurrentHashMap
 
 @AutoService(CorePlayerStatusAccess::class)
 class CorePlayerStatusAccessImpl : CorePlayerStatusAccess, Services.Fallback {

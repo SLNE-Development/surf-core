@@ -1,9 +1,9 @@
-package dev.slne.surf.core.api.common.player.history.ip
+package dev.slne.surf.core.api.player.history.ip
 
-import kotlinx.serialization.Contextual
-import kotlinx.serialization.Serializable
 import java.net.InetAddress
 import java.time.OffsetDateTime
+import kotlinx.serialization.Contextual
+import kotlinx.serialization.Serializable
 
 @Serializable
 data class IpAddressHistoryEntry(

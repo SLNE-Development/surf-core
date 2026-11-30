@@ -1,7 +1,7 @@
-package dev.slne.surf.player.api.queue
+package dev.slne.surf.core.api.queue
 
-import dev.slne.surf.core.api.common.SurfCoreApi
-import dev.slne.surf.core.api.common.server.SurfServer
+import dev.slne.surf.core.api.SurfCoreApi
+import dev.slne.surf.core.api.server.SurfServer
 import it.unimi.dsi.fastutil.objects.Object2IntMap
 import it.unimi.dsi.fastutil.objects.ObjectList
 import java.util.*

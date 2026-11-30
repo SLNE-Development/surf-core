@@ -1,4 +1,4 @@
-package dev.slne.surf.player.paper.vanish.command
+package dev.slne.surf.core.paper.vanish.command
 
 import dev.jorel.commandapi.kotlindsl.anyExecutor
 import dev.jorel.commandapi.kotlindsl.commandAPICommand
@@ -6,12 +6,12 @@ import dev.jorel.commandapi.kotlindsl.playerExecutor
 import dev.jorel.commandapi.kotlindsl.subcommand
 import dev.slne.surf.api.core.font.toSmallCaps
 import dev.slne.surf.api.core.messages.adventure.sendText
-import dev.slne.surf.player.core.client.command.CommandMessages
-import dev.slne.surf.player.paper.command.PaperAdminAction
-import dev.slne.surf.player.paper.vanish.config.reloadVanishConfig
-import dev.slne.surf.player.core.client.vanish.permission.VanishPermissions
-import dev.slne.surf.player.paper.vanish.service.VanishService
-import dev.slne.surf.player.paper.vanish.util.isVanished
+import dev.slne.surf.core.core.client.command.CommandMessages
+import dev.slne.surf.core.core.client.vanish.permission.VanishPermissions
+import dev.slne.surf.core.paper.command.PaperAdminAction
+import dev.slne.surf.core.paper.vanish.config.reloadVanishConfig
+import dev.slne.surf.core.paper.vanish.service.VanishService
+import dev.slne.surf.core.paper.vanish.util.isVanished
 import kotlin.system.measureTimeMillis
 
 /**

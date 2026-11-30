@@ -1,4 +1,4 @@
-package dev.slne.surf.player.paper.nametag.util
+package dev.slne.surf.core.paper.nametag.util
 
 import com.github.retrooper.packetevents.PacketEvents
 import com.github.retrooper.packetevents.wrapper.PacketWrapper

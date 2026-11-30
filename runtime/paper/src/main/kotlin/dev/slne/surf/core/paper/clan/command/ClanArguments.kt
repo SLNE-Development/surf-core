@@ -1,4 +1,4 @@
-package dev.slne.surf.player.paper.clan.command
+package dev.slne.surf.core.paper.clan.command
 
 import com.github.shynixn.mccoroutine.folia.scope
 import dev.jorel.commandapi.arguments.ArgumentSuggestions
@@ -6,24 +6,24 @@ import dev.jorel.commandapi.arguments.CustomArgument
 import dev.jorel.commandapi.arguments.GreedyStringArgument
 import dev.jorel.commandapi.arguments.StringArgument
 import dev.slne.surf.api.paper.command.args.SuspendCustomArgument
-import dev.slne.surf.player.api.clan.SurfClanApi
-import dev.slne.surf.player.api.clan.clan.Clan
-import dev.slne.surf.player.api.clan.invite.ClanInvite
-import dev.slne.surf.player.api.clan.member.ClanMember
-import dev.slne.surf.player.core.client.clan.Messages
-import dev.slne.surf.player.core.client.clan.command.*
-import dev.slne.surf.player.core.client.clan.services.ClientClanService
-import dev.slne.surf.player.core.client.command.CommandMessages
-import dev.slne.surf.player.paper.command.argumentError
-import dev.slne.surf.player.paper.command.failCommand
-import dev.slne.surf.player.paper.plugin
+import dev.slne.surf.core.api.clan.SurfClanApi
+import dev.slne.surf.core.api.clan.clan.Clan
+import dev.slne.surf.core.api.clan.invite.ClanInvite
+import dev.slne.surf.core.api.clan.member.ClanMember
+import dev.slne.surf.core.core.client.clan.Messages
+import dev.slne.surf.core.core.client.clan.command.*
+import dev.slne.surf.core.core.client.clan.services.ClientClanService
+import dev.slne.surf.core.core.client.command.CommandMessages
+import dev.slne.surf.core.paper.command.argumentError
+import dev.slne.surf.core.paper.command.failCommand
+import dev.slne.surf.core.paper.plugin
+import java.util.*
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.future.future
 import net.kyori.adventure.text.format.ShadowColor
 import net.kyori.adventure.text.format.TextColor
 import org.bukkit.command.CommandSender
 import org.bukkit.entity.Player
-import java.util.*
 
 /**
  * Suggests what [names] returns for the player running the command, nothing for other senders.

@@ -1,7 +1,5 @@
-package dev.slne.surf.core.core.common.redis.listener
+package dev.slne.surf.core.core.common.transfer
 
-import dev.slne.surf.core.core.common.redis.request.SendPlayerToServerRequest
-import dev.slne.surf.core.core.common.redis.watcher.PlayerServerConnectionResultWatcher
 import dev.slne.surf.redis.event.OnRedisEvent
 
 object SendPlayerToServerListener {

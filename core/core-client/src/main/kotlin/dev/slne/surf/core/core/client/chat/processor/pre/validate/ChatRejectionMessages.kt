@@ -1,8 +1,8 @@
-package dev.slne.surf.player.core.client.chat.processor.pre.validate
+package dev.slne.surf.core.core.client.chat.processor.pre.validate
 
 import dev.slne.surf.api.core.messages.Colors
 import dev.slne.surf.api.core.messages.adventure.buildText
-import dev.slne.surf.player.api.chat.message.MessageValidationError
+import dev.slne.surf.core.api.chat.message.MessageValidationError
 import net.kyori.adventure.text.Component
 
 /**

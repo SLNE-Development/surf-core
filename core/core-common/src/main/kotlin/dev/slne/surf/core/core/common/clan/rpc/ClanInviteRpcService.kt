@@ -1,7 +1,7 @@
-package dev.slne.surf.player.core.common.clan.rpc
+package dev.slne.surf.core.core.common.clan.rpc
 
-import dev.slne.surf.player.api.clan.invite.ClanInviteResult
-import dev.slne.surf.player.core.common.clan.invite.ClanInviteImpl
+import dev.slne.surf.core.api.clan.invite.ClanInviteResult
+import dev.slne.surf.core.core.common.clan.invite.ClanInviteImpl
 import dev.slne.surf.rabbitmq.api.rpc.RpcService
 import java.util.*
 

@@ -1,7 +1,7 @@
-package dev.slne.surf.player.core.client.chat.message.format
+package dev.slne.surf.core.core.client.chat.message.format
 
-import dev.slne.surf.player.core.client.vanish.CommandViewer
-import dev.slne.surf.player.core.client.vanish.PlayerVisibility
+import dev.slne.surf.core.core.client.vanish.CommandViewer
+import dev.slne.surf.core.core.client.vanish.PlayerVisibility
 import java.util.*
 
 /**

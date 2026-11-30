@@ -1,4 +1,4 @@
-package dev.slne.surf.player.minestom.settings.menu
+package dev.slne.surf.core.minestom.settings.menu
 
 import dev.slne.surf.api.core.font.toSmallCaps
 import dev.slne.surf.api.core.messages.adventure.buildText
@@ -28,9 +28,9 @@ import dev.slne.surf.api.minestom.inventory.framework.view.settings.PaginationVi
 import dev.slne.surf.api.minestom.inventory.framework.view.state.get
 import dev.slne.surf.api.minestom.inventory.framework.view.state.initialState
 import dev.slne.surf.api.minestom.inventory.framework.view.surfView
-import dev.slne.surf.player.core.client.settings.menu.SettingCategory
-import dev.slne.surf.player.core.client.settings.menu.SettingsMenuDrafts
-import dev.slne.surf.player.core.client.settings.menu.settingKeyMappings
+import dev.slne.surf.core.core.client.settings.menu.SettingCategory
+import dev.slne.surf.core.core.client.settings.menu.SettingsMenuDrafts
+import dev.slne.surf.core.core.client.settings.menu.settingKeyMappings
 import net.kyori.adventure.key.Key
 import net.kyori.adventure.text.Component
 import net.kyori.adventure.text.format.TextDecoration

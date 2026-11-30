@@ -1,20 +1,20 @@
-package dev.slne.surf.player.core.client.friends
+package dev.slne.surf.core.core.client.friends
 
-import dev.slne.surf.player.api.friends.model.FriendRequest
-import dev.slne.surf.player.api.friends.model.Friendship
-import dev.slne.surf.player.core.client.SurfPlayerClient
-import dev.slne.surf.player.core.client.friends.connection.FriendConnectionNotifier
-import dev.slne.surf.player.core.client.friends.redis.listener.FriendsRedisListener
-import dev.slne.surf.player.core.client.friends.rpc.friendsRpcService
-import dev.slne.surf.player.core.common.playerRedisKey
+import dev.slne.surf.core.api.friends.model.FriendRequest
+import dev.slne.surf.core.api.friends.model.Friendship
+import dev.slne.surf.core.core.client.SurfPlayerClient
+import dev.slne.surf.core.core.client.friends.connection.FriendConnectionNotifier
+import dev.slne.surf.core.core.client.friends.redis.listener.FriendsRedisListener
+import dev.slne.surf.core.core.client.friends.rpc.friendsRpcService
+import dev.slne.surf.core.core.common.playerRedisKey
 import dev.slne.surf.redis.sync.list.SyncList
+import java.util.*
+import java.util.concurrent.ThreadLocalRandom
+import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.future.await
-import java.util.*
-import java.util.concurrent.ThreadLocalRandom
-import java.util.concurrent.TimeUnit
 
 /**
  * The friends state shared by every client platform: all friendships and pending friend requests,

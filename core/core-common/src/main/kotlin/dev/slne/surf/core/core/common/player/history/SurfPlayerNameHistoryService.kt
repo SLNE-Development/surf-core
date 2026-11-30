@@ -1,8 +1,8 @@
 package dev.slne.surf.core.core.common.player.history
 
 import dev.slne.surf.api.core.util.requiredService
-import dev.slne.surf.core.api.common.player.SurfPlayer
-import dev.slne.surf.core.api.common.player.history.name.NameHistory
+import dev.slne.surf.core.api.player.SurfPlayer
+import dev.slne.surf.core.api.player.history.name.NameHistory
 import java.util.*
 
 private val service = requiredService<SurfPlayerNameHistoryService>()

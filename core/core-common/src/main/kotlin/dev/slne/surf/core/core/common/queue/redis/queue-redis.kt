@@ -1,7 +1,7 @@
-package dev.slne.surf.player.core.common.queue.redis
+package dev.slne.surf.core.core.common.queue.redis
 
-import dev.slne.surf.player.core.common.playerRedisKey
-import dev.slne.surf.player.core.common.queue.QueueSystem
+import dev.slne.surf.core.core.common.playerRedisKey
+import dev.slne.surf.core.core.common.queue.QueueSystem
 import dev.slne.surf.redis.RedisApi
 
 /**

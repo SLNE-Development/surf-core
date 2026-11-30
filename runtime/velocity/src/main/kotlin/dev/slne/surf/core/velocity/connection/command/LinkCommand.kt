@@ -1,31 +1,31 @@
-package dev.slne.surf.player.velocity.connection.command
+package dev.slne.surf.core.velocity.connection.command
 
 import dev.jorel.commandapi.kotlindsl.*
 import dev.slne.surf.api.core.command.args.awaitingOrNull
 import dev.slne.surf.api.core.messages.adventure.buildText
 import dev.slne.surf.api.core.messages.adventure.sendText
-import dev.slne.surf.player.velocity.command.anyExecutorSuspend
-import dev.slne.surf.player.velocity.command.playerExecutorSuspend
-import dev.slne.surf.core.api.common.player.SurfPlayer
-import dev.slne.surf.player.api.connection.SurfConnectionApi
-import dev.slne.surf.player.core.client.command.CommandMessages
-import dev.slne.surf.player.core.client.connection.permission.ConnectionPermissions
-import dev.slne.surf.player.velocity.command.VelocityAdminAction
-import dev.slne.surf.player.velocity.command.failCommand
-import dev.slne.surf.player.velocity.command.visibleOfflinePlayerArgument
-import dev.slne.surf.player.velocity.connection.ConnectionVelocityFeature
-import dev.slne.surf.player.velocity.connection.config
-import dev.slne.surf.player.velocity.connection.httpClient
+import dev.slne.surf.core.api.connection.SurfConnectionApi
+import dev.slne.surf.core.api.player.SurfPlayer
+import dev.slne.surf.core.core.client.command.CommandMessages
+import dev.slne.surf.core.core.client.connection.permission.ConnectionPermissions
+import dev.slne.surf.core.velocity.command.VelocityAdminAction
+import dev.slne.surf.core.velocity.command.anyExecutorSuspend
+import dev.slne.surf.core.velocity.command.failCommand
+import dev.slne.surf.core.velocity.command.playerExecutorSuspend
+import dev.slne.surf.core.velocity.command.visibleOfflinePlayerArgument
+import dev.slne.surf.core.velocity.connection.ConnectionVelocityFeature
+import dev.slne.surf.core.velocity.connection.config
+import dev.slne.surf.core.velocity.connection.httpClient
 import io.ktor.client.request.*
 import io.ktor.http.*
+import java.util.*
+import kotlin.system.measureTimeMillis
+import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.serialization.Serializable
 import net.kyori.adventure.text.format.TextDecoration
-import java.util.*
-import kotlin.system.measureTimeMillis
-import kotlin.time.Duration.Companion.seconds
 
 private const val ACCOUNT_LINKING_PAGE = "https://auth.castcrafter.de/account?tabs=accounts"
 private const val MINECRAFT_LINK_ENDPOINT = "https://auth.castcrafter.de/api/minecraft-link"

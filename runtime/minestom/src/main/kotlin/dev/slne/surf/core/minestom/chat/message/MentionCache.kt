@@ -1,7 +1,7 @@
-package dev.slne.surf.player.minestom.chat.message
+package dev.slne.surf.core.minestom.chat.message
 
-import net.minestom.server.entity.Player
 import java.util.regex.Pattern
+import net.minestom.server.entity.Player
 
 /**
  * The online players a chat message can mention, as of [generation].

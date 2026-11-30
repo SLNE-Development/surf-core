@@ -1,15 +1,15 @@
-package dev.slne.surf.player.velocity.queue
+package dev.slne.surf.core.velocity.queue
 
-import dev.slne.surf.player.core.client.SurfPlayerClient
-import dev.slne.surf.player.core.common.queue.QueueSystem
-import dev.slne.surf.player.core.common.queue.queue.tick.QueueScheduler
-import dev.slne.surf.player.velocity.VelocityPlayerFeature
-import dev.slne.surf.player.velocity.plugin
-import dev.slne.surf.player.velocity.command.queueAdminActions
-import dev.slne.surf.player.velocity.queue.config.VelocityQueueConfig
-import dev.slne.surf.player.velocity.queue.listener.QueuePlayerListener
-import dev.slne.surf.player.velocity.queue.listener.QueuePriorityListener
-import dev.slne.surf.player.velocity.queue.queue.VelocityQueueImpl
+import dev.slne.surf.core.core.client.SurfPlayerClient
+import dev.slne.surf.core.core.common.queue.QueueSystem
+import dev.slne.surf.core.core.common.queue.queue.tick.QueueScheduler
+import dev.slne.surf.core.velocity.VelocityPlayerFeature
+import dev.slne.surf.core.velocity.command.queueAdminActions
+import dev.slne.surf.core.velocity.plugin
+import dev.slne.surf.core.velocity.queue.config.VelocityQueueConfig
+import dev.slne.surf.core.velocity.queue.listener.QueuePlayerListener
+import dev.slne.surf.core.velocity.queue.listener.QueuePriorityListener
+import dev.slne.surf.core.velocity.queue.queue.VelocityQueueImpl
 
 /**
  * The proxy side of the server queue (formerly the `surf-queue-velocity` plugin): shows queued

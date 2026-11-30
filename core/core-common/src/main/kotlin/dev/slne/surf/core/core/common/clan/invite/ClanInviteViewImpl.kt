@@ -1,4 +1,4 @@
-package dev.slne.surf.player.core.common.clan.invite
+package dev.slne.surf.core.core.common.clan.invite
 
 import java.time.OffsetDateTime
 import java.util.*

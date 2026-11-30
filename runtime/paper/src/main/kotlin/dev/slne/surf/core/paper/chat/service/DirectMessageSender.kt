@@ -1,33 +1,33 @@
-package dev.slne.surf.player.paper.chat.service
+package dev.slne.surf.core.paper.chat.service
 
 import dev.slne.surf.api.core.messages.adventure.text
 import dev.slne.surf.api.core.util.mutableObjectSetOf
 import dev.slne.surf.api.paper.nms.NmsUseWithCaution
 import dev.slne.surf.api.paper.nms.bridges.SurfPaperNmsPlayerBridge
-import dev.slne.surf.core.api.common.SurfCoreApi
-import dev.slne.surf.player.api.chat.message.MessageContext
-import dev.slne.surf.player.api.chat.message.MessageData
-import dev.slne.surf.player.api.chat.message.MessageType
-import dev.slne.surf.player.api.settings.SurfSettingsApi
-import dev.slne.surf.player.api.settings.setting.SettingKeys
-import dev.slne.surf.player.core.client.chat.message.format.formatIncomingPm
-import dev.slne.surf.player.core.client.chat.message.format.formatOutgoingPm
-import dev.slne.surf.player.core.client.chat.processor.runPostProcessors
-import dev.slne.surf.player.core.client.chat.processor.runPreProcessors
-import dev.slne.surf.player.core.client.chat.redis.rpc.SendDirectMessageHandledRedisResponse
-import dev.slne.surf.player.core.client.chat.redis.rpc.SendDirectMessageRedisRequest
-import dev.slne.surf.player.core.client.chat.redis.rpc.SignedChatMessage
-import dev.slne.surf.player.core.client.SurfPlayerClient
-import dev.slne.surf.player.core.client.chat.service.ReplyCache
-import dev.slne.surf.player.core.client.util.undeliverableMessage
-import dev.slne.surf.player.paper.chat.util.schedulePingSound
+import dev.slne.surf.core.api.SurfCoreApi
+import dev.slne.surf.core.api.chat.message.MessageContext
+import dev.slne.surf.core.api.chat.message.MessageData
+import dev.slne.surf.core.api.chat.message.MessageType
+import dev.slne.surf.core.api.settings.SurfSettingsApi
+import dev.slne.surf.core.api.settings.setting.SettingKeys
+import dev.slne.surf.core.core.client.SurfPlayerClient
+import dev.slne.surf.core.core.client.chat.message.format.formatIncomingPm
+import dev.slne.surf.core.core.client.chat.message.format.formatOutgoingPm
+import dev.slne.surf.core.core.client.chat.processor.runPostProcessors
+import dev.slne.surf.core.core.client.chat.processor.runPreProcessors
+import dev.slne.surf.core.core.client.chat.redis.rpc.SendDirectMessageHandledRedisResponse
+import dev.slne.surf.core.core.client.chat.redis.rpc.SendDirectMessageRedisRequest
+import dev.slne.surf.core.core.client.chat.redis.rpc.SignedChatMessage
+import dev.slne.surf.core.core.client.chat.service.ReplyCache
+import dev.slne.surf.core.core.client.util.undeliverableMessage
+import dev.slne.surf.core.paper.chat.util.schedulePingSound
+import java.time.OffsetDateTime
+import java.util.*
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
 import net.kyori.adventure.chat.SignedMessage
 import org.bukkit.Bukkit
 import org.bukkit.entity.Player
-import java.time.OffsetDateTime
-import java.util.*
 
 /**
  * Sends signed direct messages (`/msg`, `/reply`) to players on this or another server.

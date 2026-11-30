@@ -1,4 +1,4 @@
-package dev.slne.surf.core.api.common.server.connection
+package dev.slne.surf.core.api.server.connection
 
 import dev.slne.surf.api.core.serializer.adventure.component.SerializableComponent
 import kotlinx.serialization.Serializable

@@ -1,11 +1,11 @@
-package dev.slne.surf.essentials.command.minecraft
+package dev.slne.surf.core.paper.essentials.command.minecraft
 
 import dev.jorel.commandapi.kotlindsl.*
 import dev.slne.surf.api.core.font.toSmallCaps
 import dev.slne.surf.api.core.messages.adventure.buildText
 import dev.slne.surf.api.core.messages.adventure.clickCopiesToClipboard
 import dev.slne.surf.api.core.messages.adventure.sendText
-import dev.slne.surf.essentials.util.permission.EssentialsPermissionRegistry
+import dev.slne.surf.core.paper.essentials.util.permission.EssentialsPermissionRegistry
 import org.bukkit.World
 
 fun seedCommand() = commandTree("seed") {

@@ -1,10 +1,10 @@
-package dev.slne.surf.commandcontrol.paper.commands
+package dev.slne.surf.core.paper.commandcontrol.commands
 
 import dev.jorel.commandapi.kotlindsl.anyExecutor
 import dev.jorel.commandapi.kotlindsl.commandAPICommand
 import dev.slne.surf.api.core.messages.adventure.sendText
 import dev.slne.surf.api.paper.extensions.server
-import dev.slne.surf.commandcontrol.core.config.CommandControlConfig
+import dev.slne.surf.core.core.common.commandcontrol.config.CommandControlConfig
 
 fun commandControlCommand() = commandAPICommand("commandcontrol") {
     withAliases("commandhide")

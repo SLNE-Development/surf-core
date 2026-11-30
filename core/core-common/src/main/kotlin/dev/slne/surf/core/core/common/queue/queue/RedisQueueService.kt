@@ -1,19 +1,19 @@
-package dev.slne.surf.player.core.common.queue.queue
+package dev.slne.surf.core.core.common.queue.queue
 
 import com.github.benmanes.caffeine.cache.Caffeine
 import dev.slne.surf.api.core.util.logger
 import dev.slne.surf.api.core.util.runAtFixedRate
 import dev.slne.surf.api.core.util.withAutoCloseOnRemoval
-import dev.slne.surf.player.core.common.queue.QueueSystem
-import dev.slne.surf.player.core.common.queue.redis.redisApi
+import dev.slne.surf.core.core.common.queue.QueueSystem
+import dev.slne.surf.core.core.common.queue.redis.redisApi
 import dev.slne.surf.redis.libs.redisson.api.options.KeysScanOptions
-import kotlinx.coroutines.Job
-import kotlinx.coroutines.cancel
-import kotlinx.coroutines.reactive.collect
 import java.lang.AutoCloseable
 import java.time.Duration
 import kotlin.coroutines.cancellation.CancellationException
 import kotlin.time.Duration.Companion.seconds
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.reactive.collect
 
 /**
  * Creates, caches and periodically discovers the queues stored in Redis.

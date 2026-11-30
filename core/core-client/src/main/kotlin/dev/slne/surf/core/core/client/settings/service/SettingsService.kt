@@ -1,14 +1,14 @@
-package dev.slne.surf.player.core.client.settings.service
+package dev.slne.surf.core.core.client.settings.service
 
 import dev.slne.surf.api.core.util.freeze
 import dev.slne.surf.api.core.util.mutableObject2ObjectMapOf
 import dev.slne.surf.api.core.util.mutableObjectSetOf
-import dev.slne.surf.player.api.settings.setting.PlayerSetting
-import dev.slne.surf.player.api.settings.setting.Setting
-import dev.slne.surf.player.core.client.SurfPlayerClient
-import dev.slne.surf.player.core.client.settings.command.SettingNames
-import dev.slne.surf.player.core.client.settings.redis.PlayerSettingChangedRedisEvent
-import dev.slne.surf.player.core.client.settings.rpc.settingsRpcService
+import dev.slne.surf.core.api.settings.setting.PlayerSetting
+import dev.slne.surf.core.api.settings.setting.Setting
+import dev.slne.surf.core.core.client.SurfPlayerClient
+import dev.slne.surf.core.core.client.settings.command.SettingNames
+import dev.slne.surf.core.core.client.settings.redis.PlayerSettingChangedRedisEvent
+import dev.slne.surf.core.core.client.settings.rpc.settingsRpcService
 import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap
 import it.unimi.dsi.fastutil.objects.ObjectSet
 import java.util.*

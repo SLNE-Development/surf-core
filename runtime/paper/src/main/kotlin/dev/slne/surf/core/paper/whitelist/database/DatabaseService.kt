@@ -1,4 +1,4 @@
-package dev.slne.surf.freebuild.whitelist.database
+package dev.slne.surf.core.paper.whitelist.database
 
 import dev.slne.surf.database.DatabaseApi
 import java.nio.file.Path

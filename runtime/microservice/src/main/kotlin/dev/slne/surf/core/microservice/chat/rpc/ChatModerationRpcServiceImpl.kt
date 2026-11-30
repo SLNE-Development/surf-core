@@ -1,9 +1,9 @@
-package dev.slne.surf.player.microservice.chat.rpc
+package dev.slne.surf.core.microservice.chat.rpc
 
-import dev.slne.surf.player.api.chat.message.MessageData
-import dev.slne.surf.player.core.common.chat.aimoderation.ModerationClassificationResult
-import dev.slne.surf.player.core.common.chat.rpc.ChatModerationRpcService
-import dev.slne.surf.player.microservice.chat.table.ModerationsTable
+import dev.slne.surf.core.api.chat.message.MessageData
+import dev.slne.surf.core.core.common.chat.aimoderation.ModerationClassificationResult
+import dev.slne.surf.core.core.common.chat.rpc.ChatModerationRpcService
+import dev.slne.surf.core.microservice.chat.table.ModerationsTable
 import dev.slne.surf.database.libs.org.jetbrains.exposed.v1.r2dbc.insert
 import dev.slne.surf.database.libs.org.jetbrains.exposed.v1.r2dbc.transactions.suspendTransaction
 

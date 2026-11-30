@@ -1,8 +1,8 @@
-package dev.slne.surf.essentials.service
+package dev.slne.surf.core.paper.essentials.service
 
 import dev.slne.surf.api.core.util.mutableObject2ObjectMapOf
-import org.bukkit.Location
 import java.util.*
+import org.bukkit.Location
 
 class LastLocationService {
     private val _latestLocations = mutableObject2ObjectMapOf<UUID, Location>()

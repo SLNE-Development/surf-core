@@ -1,25 +1,25 @@
-package dev.slne.surf.player.minestom.queue.command
+package dev.slne.surf.core.minestom.queue.command
 
 import dev.slne.surf.api.minestom.command.CommandAPICommand
 import dev.slne.surf.api.minestom.command.dsl.anyExecutor
-import dev.slne.surf.player.minestom.command.anyExecutorSuspend
 import dev.slne.surf.api.minestom.command.dsl.integerArgument
 import dev.slne.surf.api.minestom.command.dsl.subcommand
 import dev.slne.surf.api.minestom.command.executor.CommandArguments
-import dev.slne.surf.core.api.common.player.SurfPlayer
-import dev.slne.surf.core.api.common.server.SurfServer
 import dev.slne.surf.core.api.minestom.command.argument.surfBackendServerArgument
-import dev.slne.surf.player.minestom.command.visibleOfflinePlayerArgument
-import dev.slne.surf.player.core.client.command.CommandMessages
-import dev.slne.surf.player.core.client.command.CommandOutcome
-import dev.slne.surf.player.core.client.queue.command.QueueCommands
-import dev.slne.surf.player.core.client.queue.permission.QueuePermissions
-import dev.slne.surf.player.core.common.queue.queue.RedisQueueScore
-import dev.slne.surf.player.minestom.command.MinestomAdminAction
-import dev.slne.surf.player.minestom.command.failCommand
-import dev.slne.surf.player.minestom.command.page
-import dev.slne.surf.player.minestom.command.pageArgument
-import dev.slne.surf.player.minestom.command.reply
+import dev.slne.surf.core.api.player.SurfPlayer
+import dev.slne.surf.core.api.server.SurfServer
+import dev.slne.surf.core.core.client.command.CommandMessages
+import dev.slne.surf.core.core.client.command.CommandOutcome
+import dev.slne.surf.core.core.client.queue.command.QueueCommands
+import dev.slne.surf.core.core.client.queue.permission.QueuePermissions
+import dev.slne.surf.core.core.common.queue.queue.RedisQueueScore
+import dev.slne.surf.core.minestom.command.MinestomAdminAction
+import dev.slne.surf.core.minestom.command.anyExecutorSuspend
+import dev.slne.surf.core.minestom.command.failCommand
+import dev.slne.surf.core.minestom.command.page
+import dev.slne.surf.core.minestom.command.pageArgument
+import dev.slne.surf.core.minestom.command.reply
+import dev.slne.surf.core.minestom.command.visibleOfflinePlayerArgument
 import kotlinx.coroutines.Deferred
 
 private const val SERVER = "server"

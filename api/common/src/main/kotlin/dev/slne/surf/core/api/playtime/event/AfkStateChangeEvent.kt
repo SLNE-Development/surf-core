@@ -1,4 +1,4 @@
-package dev.slne.surf.player.api.playtime.event
+package dev.slne.surf.core.api.playtime.event
 
 import dev.slne.surf.api.core.event.SurfSyncEvent
 import java.util.*

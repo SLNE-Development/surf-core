@@ -1,14 +1,14 @@
-package dev.slne.surf.player.paper.settings
+package dev.slne.surf.core.paper.settings
 
 import dev.slne.surf.api.paper.event.register
 import dev.slne.surf.api.paper.inventory.framework.register
-import dev.slne.surf.player.core.client.settings.loadSettings
-import dev.slne.surf.player.paper.PaperPlayerFeature
-import dev.slne.surf.player.paper.settings.command.settingsCommand
-import dev.slne.surf.player.paper.settings.command.settingsAdminActions
-import dev.slne.surf.player.paper.settings.listener.PlayerConnectionListener
-import dev.slne.surf.player.paper.settings.menu.settingsCategoryView
-import dev.slne.surf.player.paper.settings.menu.settingsView
+import dev.slne.surf.core.core.client.settings.loadSettings
+import dev.slne.surf.core.paper.PaperPlayerFeature
+import dev.slne.surf.core.paper.settings.command.settingsAdminActions
+import dev.slne.surf.core.paper.settings.command.settingsCommand
+import dev.slne.surf.core.paper.settings.listener.PlayerConnectionListener
+import dev.slne.surf.core.paper.settings.menu.settingsCategoryView
+import dev.slne.surf.core.paper.settings.menu.settingsView
 
 /**
  * Player settings (formerly the `surf-settings-paper` plugin). Loaded first, since the other

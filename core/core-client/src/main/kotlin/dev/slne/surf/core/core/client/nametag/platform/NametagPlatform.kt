@@ -1,10 +1,10 @@
-package dev.slne.surf.player.core.client.nametag.platform
+package dev.slne.surf.core.core.client.nametag.platform
 
 import dev.slne.surf.api.core.util.requiredService
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Job
 import java.nio.file.Path
 import java.util.*
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
 
 private val platform = requiredService<NametagPlatform>()
 

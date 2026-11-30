@@ -1,7 +1,7 @@
-package dev.slne.surf.player.core.client.queue.metrics
+package dev.slne.surf.core.core.client.queue.metrics
 
-import dev.slne.surf.player.core.common.queue.queue.RedisQueueService
 import dev.slne.surf.api.core.util.logger
+import dev.slne.surf.core.core.common.queue.queue.RedisQueueService
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.atomic.AtomicLong
 

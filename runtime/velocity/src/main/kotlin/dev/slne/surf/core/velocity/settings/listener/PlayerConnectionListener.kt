@@ -1,10 +1,10 @@
-package dev.slne.surf.player.velocity.settings.listener
+package dev.slne.surf.core.velocity.settings.listener
 
 import com.velocitypowered.api.event.Subscribe
 import com.velocitypowered.api.event.connection.DisconnectEvent
 import com.velocitypowered.api.event.connection.PostLoginEvent
 import dev.slne.surf.api.core.util.logger
-import dev.slne.surf.player.core.client.settings.service.SettingsService
+import dev.slne.surf.core.core.client.settings.service.SettingsService
 
 object PlayerConnectionListener {
     private val log = logger()

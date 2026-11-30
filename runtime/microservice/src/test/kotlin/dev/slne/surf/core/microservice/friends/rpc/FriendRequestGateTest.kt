@@ -1,15 +1,15 @@
-package dev.slne.surf.player.microservice.friends.rpc
+package dev.slne.surf.core.microservice.friends.rpc
 
-import dev.slne.surf.player.api.friends.result.FriendRequestCreateResult
-import dev.slne.surf.player.core.common.friends.rpc.FriendRequestPrivileges
+import dev.slne.surf.core.api.friends.result.FriendRequestCreateResult
+import dev.slne.surf.core.core.common.friends.rpc.FriendRequestPrivileges
+import java.util.*
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.hours
 import kotlinx.coroutines.runBlocking
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Test
-import java.util.*
-import kotlin.time.Duration
-import kotlin.time.Duration.Companion.hours
 
 class FriendRequestGateTest {
     private val target = UUID.randomUUID()

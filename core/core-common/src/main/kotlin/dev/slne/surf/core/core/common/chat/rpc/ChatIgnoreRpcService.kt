@@ -1,7 +1,7 @@
-package dev.slne.surf.player.core.common.chat.rpc
+package dev.slne.surf.core.core.common.chat.rpc
 
+import dev.slne.surf.core.api.chat.entry.IgnoreListEntry
 import dev.slne.surf.rabbitmq.api.rpc.RpcService
-import dev.slne.surf.player.api.chat.entry.IgnoreListEntry
 import java.util.*
 
 /** The players each player ignores in chat, stored by the microservice. */

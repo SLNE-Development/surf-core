@@ -1,7 +1,7 @@
-package dev.slne.surf.player.core.client.minimap.platform
+package dev.slne.surf.core.core.client.minimap.platform
 
-import net.kyori.adventure.key.Key
 import java.util.*
+import net.kyori.adventure.key.Key
 
 /**
  * A player as the shared companion logic sees them, bound to the world they are in.

@@ -1,9 +1,9 @@
-package dev.slne.surf.player.core.client.connection.service
+package dev.slne.surf.core.core.client.connection.service
 
-import dev.slne.surf.player.api.connection.SocialConnection
-import dev.slne.surf.player.api.connection.impl.DiscordConnection
-import dev.slne.surf.player.api.connection.impl.TwitchConnection
-import dev.slne.surf.player.core.client.connection.rpc.connectionRpcService
+import dev.slne.surf.core.api.connection.SocialConnection
+import dev.slne.surf.core.api.connection.impl.DiscordConnection
+import dev.slne.surf.core.api.connection.impl.TwitchConnection
+import dev.slne.surf.core.core.client.connection.rpc.connectionRpcService
 import java.util.*
 
 object SocialConnectionsService {

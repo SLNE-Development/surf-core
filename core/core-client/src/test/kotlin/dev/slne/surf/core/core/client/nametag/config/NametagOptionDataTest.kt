@@ -1,7 +1,7 @@
-package dev.slne.surf.player.core.client.nametag.config
+package dev.slne.surf.core.core.client.nametag.config
 
-import org.junit.jupiter.api.Test
 import kotlin.test.assertEquals
+import org.junit.jupiter.api.Test
 
 class NametagOptionDataTest {
 

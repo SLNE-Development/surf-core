@@ -1,13 +1,13 @@
-package dev.slne.surf.player.minestom.playtime.platform
+package dev.slne.surf.core.minestom.playtime.platform
 
 import com.google.auto.service.AutoService
 import dev.slne.surf.api.minestom.coroutine.minestomAsyncScope
 import dev.slne.surf.api.minestom.extension.ConnectionManager
-import dev.slne.surf.player.api.playtime.event.AfkStateChangeEvent
-import dev.slne.surf.player.core.client.playtime.platform.PlaytimePlatform
+import dev.slne.surf.core.api.playtime.event.AfkStateChangeEvent
+import dev.slne.surf.core.core.client.playtime.platform.PlaytimePlatform
+import java.util.*
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
-import java.util.*
 
 @AutoService(PlaytimePlatform::class)
 class MinestomPlaytimePlatform : PlaytimePlatform {

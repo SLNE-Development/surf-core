@@ -7,12 +7,12 @@ import dev.slne.surf.api.minestom.command.argument.Argument
 import dev.slne.surf.api.minestom.command.argument.CustomArgument
 import dev.slne.surf.api.minestom.command.argument.StringArgument
 import dev.slne.surf.api.minestom.command.suggestion.ArgumentSuggestions
-import dev.slne.surf.core.api.common.SurfCoreApi
-import dev.slne.surf.core.api.common.cache.OfflinePlayerNameCache
-import dev.slne.surf.core.api.common.player.SurfPlayer
+import dev.slne.surf.core.api.SurfCoreApi
+import dev.slne.surf.core.api.player.SurfPlayer
+import dev.slne.surf.core.api.player.cache.OfflinePlayerNameCache
 import it.unimi.dsi.fastutil.objects.ObjectArrayList
-import kotlinx.coroutines.*
 import java.util.*
+import kotlinx.coroutines.*
 
 private const val SUGGESTION_LIMIT = 500
 

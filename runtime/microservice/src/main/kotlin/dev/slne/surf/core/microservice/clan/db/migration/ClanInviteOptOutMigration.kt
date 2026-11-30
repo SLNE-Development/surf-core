@@ -1,15 +1,15 @@
-package dev.slne.surf.player.microservice.clan.db.migration
+package dev.slne.surf.core.microservice.clan.db.migration
 
 import dev.slne.surf.api.core.util.logger
+import dev.slne.surf.core.api.settings.setting.SettingKeys
+import dev.slne.surf.core.microservice.clan.db.table.ClanPlayerTable
+import dev.slne.surf.core.microservice.settings.table.SettingEntriesTable
+import dev.slne.surf.core.microservice.settings.table.SettingsTable
 import dev.slne.surf.database.libs.org.jetbrains.exposed.v1.core.Table
 import dev.slne.surf.database.libs.org.jetbrains.exposed.v1.core.statements.StatementType
 import dev.slne.surf.database.libs.org.jetbrains.exposed.v1.core.vendors.PostgreSQLDialect
 import dev.slne.surf.database.libs.org.jetbrains.exposed.v1.core.vendors.currentDialect
 import dev.slne.surf.database.libs.org.jetbrains.exposed.v1.r2dbc.transactions.TransactionManager
-import dev.slne.surf.player.api.settings.setting.SettingKeys
-import dev.slne.surf.player.microservice.clan.db.table.ClanPlayerTable
-import dev.slne.surf.player.microservice.settings.table.SettingEntriesTable
-import dev.slne.surf.player.microservice.settings.table.SettingsTable
 import kotlinx.coroutines.flow.firstOrNull
 
 private val log = logger()

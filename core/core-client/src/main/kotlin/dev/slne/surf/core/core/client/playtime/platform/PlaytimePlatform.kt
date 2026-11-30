@@ -1,11 +1,11 @@
-package dev.slne.surf.player.core.client.playtime.platform
+package dev.slne.surf.core.core.client.playtime.platform
 
 import dev.slne.surf.api.core.util.requiredService
-import dev.slne.surf.player.api.playtime.event.AfkStateChangeEvent
+import dev.slne.surf.core.api.playtime.event.AfkStateChangeEvent
+import java.util.*
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import net.kyori.adventure.audience.Audience
-import java.util.*
 
 private val platform = requiredService<PlaytimePlatform>()
 

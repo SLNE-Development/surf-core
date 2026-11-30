@@ -1,15 +1,15 @@
-package dev.slne.surf.player.core.client.friends.command
+package dev.slne.surf.core.core.client.friends.command
 
 import dev.slne.surf.api.core.messages.adventure.buildText
 import dev.slne.surf.api.core.messages.adventure.sendText
-import dev.slne.surf.player.api.SurfCommunityPlayer
-import dev.slne.surf.player.api.friends.result.FriendshipRemoveResult
-import dev.slne.surf.player.core.client.command.CommandMessages
-import dev.slne.surf.player.core.client.friends.util.resolveUsername
+import dev.slne.surf.core.api.SurfCommunityPlayer
+import dev.slne.surf.core.api.friends.result.FriendshipRemoveResult
+import dev.slne.surf.core.core.client.command.CommandMessages
+import dev.slne.surf.core.core.client.friends.util.resolveUsername
+import java.util.*
 import net.kyori.adventure.audience.Audience
 import net.kyori.adventure.text.Component
 import net.kyori.adventure.text.event.ClickEvent
-import java.util.*
 
 /**
  * Asks [player] to confirm ending the friendship with [friend]; [click] ends it.

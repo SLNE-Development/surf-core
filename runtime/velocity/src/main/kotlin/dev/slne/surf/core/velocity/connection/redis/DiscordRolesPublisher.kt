@@ -1,8 +1,8 @@
-package dev.slne.surf.player.velocity.connection.redis
+package dev.slne.surf.core.velocity.connection.redis
 
+import dev.slne.surf.core.core.client.SurfPlayerClient
 import dev.slne.surf.redis.libs.redisson.api.stream.StreamAddArgs
 import dev.slne.surf.redis.libs.redisson.client.codec.StringCodec
-import dev.slne.surf.player.core.client.SurfPlayerClient
 import kotlinx.coroutines.future.await
 
 /**

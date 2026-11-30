@@ -1,14 +1,14 @@
-package dev.slne.surf.player.core.client.friends.util
+package dev.slne.surf.core.core.client.friends.util
 
 import dev.slne.surf.api.core.messages.CommonComponents
 import dev.slne.surf.api.core.messages.adventure.buildText
-import net.kyori.adventure.text.Component
 import java.time.OffsetDateTime
 import java.time.format.DateTimeFormatter
 import kotlin.math.ceil
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.DurationUnit
+import net.kyori.adventure.text.Component
 
 private val DATE_TIME_FORMATTER = DateTimeFormatter.ofPattern("dd.MM.yyyy HH:mm")
 

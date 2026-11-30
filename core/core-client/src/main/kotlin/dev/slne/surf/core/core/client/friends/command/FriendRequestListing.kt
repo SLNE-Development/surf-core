@@ -1,17 +1,17 @@
-package dev.slne.surf.player.core.client.friends.command
+package dev.slne.surf.core.core.client.friends.command
 
 import dev.slne.surf.api.core.font.toSmallCaps
 import dev.slne.surf.api.core.messages.CommonComponents
 import dev.slne.surf.api.core.messages.adventure.buildText
 import dev.slne.surf.api.core.messages.pagination.Pagination
-import dev.slne.surf.player.api.friends.SurfFriendsApi
-import dev.slne.surf.player.api.friends.model.FriendRequest
-import dev.slne.surf.player.core.client.friends.util.format
-import dev.slne.surf.player.core.client.friends.util.resolveUsername
-import net.kyori.adventure.text.Component
-import net.kyori.adventure.text.format.TextDecoration
+import dev.slne.surf.core.api.friends.SurfFriendsApi
+import dev.slne.surf.core.api.friends.model.FriendRequest
+import dev.slne.surf.core.core.client.friends.util.format
+import dev.slne.surf.core.core.client.friends.util.resolveUsername
 import java.time.OffsetDateTime
 import java.util.*
+import net.kyori.adventure.text.Component
+import net.kyori.adventure.text.format.TextDecoration
 
 private val pagination = Pagination<LocalFriendRequest> {
     title { primary("Offene Freundschaftsanfragen".toSmallCaps(), TextDecoration.BOLD) }

@@ -1,10 +1,10 @@
-package dev.slne.surf.player.minestom.chat.processor.pre
+package dev.slne.surf.core.minestom.chat.processor.pre
 
-import dev.slne.surf.player.api.chat.message.MessageContext
-import dev.slne.surf.player.api.chat.message.MessageType
-import dev.slne.surf.player.api.chat.processor.PreChatProcessor
-import dev.slne.surf.player.core.client.chat.processor.ProcessorOrder
-import dev.slne.surf.player.minestom.chat.message.MinestomMessageFormatter
+import dev.slne.surf.core.api.chat.message.MessageContext
+import dev.slne.surf.core.api.chat.message.MessageType
+import dev.slne.surf.core.api.chat.processor.PreChatProcessor
+import dev.slne.surf.core.core.client.chat.processor.ProcessorOrder
+import dev.slne.surf.core.minestom.chat.message.MinestomMessageFormatter
 
 object FormatPreChatProcessor : PreChatProcessor {
     override val order = ProcessorOrder.FORMAT

@@ -1,12 +1,12 @@
-package dev.slne.surf.core.core.common.command
+package dev.slne.surf.core.core.common.hub
 
 import dev.slne.surf.api.core.messages.adventure.buildText
 import dev.slne.surf.api.core.messages.adventure.sendText
 import dev.slne.surf.core.core.common.player.SurfPlayerService
 import dev.slne.surf.core.core.common.util.appendCorePrefix
 import dev.slne.surf.core.core.common.util.formatMillis
-import net.kyori.adventure.audience.Audience
 import java.util.UUID
+import net.kyori.adventure.audience.Audience
 
 object WhereAmICommandHandler {
     fun send(audience: Audience, uuid: UUID, username: String) {

@@ -1,14 +1,14 @@
-package dev.slne.surf.bitmap.common.head.image
+package dev.slne.surf.core.api.bitmap.head.image
 
-import dev.slne.surf.bitmap.common.head.*
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
-import net.kyori.adventure.text.format.TextColor
+import dev.slne.surf.core.api.bitmap.head.*
 import java.awt.Color
 import java.awt.Image
 import java.awt.image.BufferedImage
 import java.net.URL
 import javax.imageio.ImageIO
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import net.kyori.adventure.text.format.TextColor
 
 fun getFirstHeadPixelsFromImage(image: Image) =
     getPixelsFromImage(image, HEAD_OFFSET_X, HEAD_OFFSET_Y)

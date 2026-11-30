@@ -1,16 +1,20 @@
-package dev.slne.surf.essentials.service
+package dev.slne.surf.core.paper.essentials.service
 
 import com.github.shynixn.mccoroutine.folia.globalRegionDispatcher
 import dev.jorel.commandapi.CommandAPI
 import dev.slne.surf.api.core.messages.adventure.sendText
 import dev.slne.surf.api.paper.SurfApiPaper
-import dev.slne.surf.essentials.command.argument.world.WorldTypeArgument
-import dev.slne.surf.essentials.command.argument.world.worldPath
-import dev.slne.surf.essentials.plugin
-import dev.slne.surf.essentials.util.util.isFolia
-import dev.slne.surf.essentials.util.world.generator.VoidWorldGenerator
-import dev.slne.surf.essentials.util.world.unloadCanvasWorld
+import dev.slne.surf.core.paper.essentials.command.argument.world.WorldTypeArgument
+import dev.slne.surf.core.paper.essentials.command.argument.world.worldPath
+import dev.slne.surf.core.paper.essentials.plugin
+import dev.slne.surf.core.paper.essentials.util.util.isFolia
+import dev.slne.surf.core.paper.essentials.util.world.generator.VoidWorldGenerator
+import dev.slne.surf.core.paper.essentials.util.world.unloadCanvasWorld
 import io.canvasmc.canvas.WorldUnloadResult
+import kotlin.io.path.ExperimentalPathApi
+import kotlin.io.path.deleteRecursively
+import kotlin.io.path.exists
+import kotlin.io.path.isDirectory
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.future.await
 import kotlinx.coroutines.launch
@@ -24,10 +28,6 @@ import org.bukkit.World
 import org.bukkit.WorldCreator
 import org.bukkit.command.CommandSender
 import org.bukkit.persistence.PersistentDataType
-import kotlin.io.path.ExperimentalPathApi
-import kotlin.io.path.deleteRecursively
-import kotlin.io.path.exists
-import kotlin.io.path.isDirectory
 
 object WorldService {
     private val accessKey = NamespacedKey(plugin, "world_access")

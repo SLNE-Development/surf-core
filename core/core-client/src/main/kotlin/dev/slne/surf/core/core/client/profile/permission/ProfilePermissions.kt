@@ -1,4 +1,4 @@
-package dev.slne.surf.player.core.client.profile.permission
+package dev.slne.surf.core.core.client.profile.permission
 
 /**
  * Every permission node of the profile feature, the same on every platform.

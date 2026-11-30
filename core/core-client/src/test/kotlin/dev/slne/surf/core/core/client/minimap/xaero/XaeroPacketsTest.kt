@@ -1,14 +1,14 @@
-package dev.slne.surf.player.core.client.minimap.xaero
+package dev.slne.surf.core.core.client.minimap.xaero
 
-import dev.slne.surf.player.core.client.minimap.xaero.nbt.decodedPacket
-import net.kyori.adventure.nbt.CompoundBinaryTag
-import net.kyori.adventure.nbt.IntArrayBinaryTag
-import org.junit.jupiter.api.Test
+import dev.slne.surf.core.core.client.minimap.xaero.nbt.decodedPacket
 import java.util.*
 import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
+import net.kyori.adventure.nbt.CompoundBinaryTag
+import net.kyori.adventure.nbt.IntArrayBinaryTag
+import org.junit.jupiter.api.Test
 
 class XaeroPacketsTest {
     private val uuid = UUID(0x0000000100000002, 0x0000000300000004)

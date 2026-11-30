@@ -1,9 +1,9 @@
-package dev.slne.surf.player.microservice.clan.rpc
+package dev.slne.surf.core.microservice.clan.rpc
 
-import dev.slne.surf.player.api.clan.member.ClanMemberAddResult
-import dev.slne.surf.player.api.clan.member.ClanMemberRole
-import dev.slne.surf.player.core.common.clan.rpc.ClanMemberRpcService
-import dev.slne.surf.player.microservice.clan.db.repository.ClanMemberRepository
+import dev.slne.surf.core.api.clan.member.ClanMemberAddResult
+import dev.slne.surf.core.api.clan.member.ClanMemberRole
+import dev.slne.surf.core.core.common.clan.rpc.ClanMemberRpcService
+import dev.slne.surf.core.microservice.clan.db.repository.ClanMemberRepository
 import java.util.*
 
 object ClanMemberRpcServiceImpl : ClanMemberRpcService {

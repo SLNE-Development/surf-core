@@ -1,4 +1,4 @@
-package dev.slne.surf.player.core.common.queue.queue.tick
+package dev.slne.surf.core.core.common.queue.queue.tick
 
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job

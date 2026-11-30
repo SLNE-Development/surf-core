@@ -1,8 +1,8 @@
-package dev.slne.surf.player.core.common.queue.queue
+package dev.slne.surf.core.core.common.queue.queue
 
-import dev.slne.surf.player.core.common.queue.queue.entry.QueueEntryCodec
-import dev.slne.surf.player.core.common.queue.queue.entry.QueueEntry
-import dev.slne.surf.player.core.common.queue.redis.redisApi
+import dev.slne.surf.core.core.common.queue.queue.entry.QueueEntry
+import dev.slne.surf.core.core.common.queue.queue.entry.QueueEntryCodec
+import dev.slne.surf.core.core.common.queue.redis.redisApi
 import dev.slne.surf.redis.codec.UUIDCodec
 import dev.slne.surf.redis.libs.redisson.api.BatchOptions
 import dev.slne.surf.redis.libs.redisson.api.BatchResult
@@ -12,9 +12,9 @@ import dev.slne.surf.redis.libs.redisson.client.codec.IntegerCodec
 import dev.slne.surf.redis.libs.redisson.client.codec.LongCodec
 import dev.slne.surf.redis.libs.redisson.client.protocol.ScoredEntry
 import dev.slne.surf.redis.libs.redisson.codec.CompositeCodec
-import kotlinx.coroutines.future.await
 import java.math.BigDecimal
 import java.util.*
+import kotlinx.coroutines.future.await
 
 class RedisQueueStore(private val keys: RedisQueueKeys) {
     private val scoredSet = redisApi.redisson.getScoredSortedSet<UUID>(keys.entriesKey, UUIDCodec.INSTANCE)

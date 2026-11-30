@@ -1,11 +1,11 @@
-package dev.slne.surf.player.minestom.minimap
+package dev.slne.surf.core.minestom.minimap
 
-import dev.slne.surf.player.core.client.minimap.config.CompanionConfigs
-import dev.slne.surf.player.minestom.MinestomPlayerFeature
-import dev.slne.surf.player.minestom.PlayerMinestomPlugin
-import dev.slne.surf.player.minestom.command.minimapAdminActions
-import dev.slne.surf.player.minestom.minimap.listener.ChannelAnnounceListener
-import dev.slne.surf.player.minestom.minimap.listener.CompanionListener
+import dev.slne.surf.core.core.client.minimap.config.CompanionConfigs
+import dev.slne.surf.core.minestom.MinestomPlayerFeature
+import dev.slne.surf.core.minestom.PlayerMinestomPlugin
+import dev.slne.surf.core.minestom.command.minimapAdminActions
+import dev.slne.surf.core.minestom.minimap.listener.ChannelAnnounceListener
+import dev.slne.surf.core.minestom.minimap.listener.CompanionListener
 import net.minestom.server.entity.Player
 
 /**

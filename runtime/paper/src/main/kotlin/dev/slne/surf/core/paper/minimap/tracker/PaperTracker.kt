@@ -1,35 +1,35 @@
-package dev.slne.surf.player.paper.minimap.tracker
+package dev.slne.surf.core.paper.minimap.tracker
 
 import com.github.shynixn.mccoroutine.folia.asyncDispatcher
 import com.github.shynixn.mccoroutine.folia.launch
 import dev.slne.surf.api.core.util.logger
-import dev.slne.surf.player.core.client.minimap.command.MapTrackerInfo
-import dev.slne.surf.player.core.client.minimap.command.MapTrackerMode
-import dev.slne.surf.player.core.client.minimap.config.CompanionConfigs
-import dev.slne.surf.player.core.client.minimap.journeymap.JourneyMapPlayer
-import dev.slne.surf.player.core.client.minimap.journeymap.JourneyMapTracker
-import dev.slne.surf.player.core.client.minimap.tracker.MapVisibility
-import dev.slne.surf.player.core.client.minimap.tracker.PlayerTracker
-import dev.slne.surf.player.core.client.minimap.tracker.RelationSource
-import dev.slne.surf.player.core.client.minimap.tracker.TrackedPosition
-import dev.slne.surf.player.core.client.minimap.tracker.TrackerRelations
-import dev.slne.surf.player.paper.minimap.hook.ClanHook
-import dev.slne.surf.player.paper.minimap.hook.FriendsHook
-import dev.slne.surf.player.paper.minimap.platform.PaperMinimapPlayer
-import dev.slne.surf.player.paper.plugin
-import dev.slne.surf.player.paper.vanish.util.canVanishSee
-import dev.slne.surf.player.paper.vanish.util.isVanished
+import dev.slne.surf.core.core.client.minimap.command.MapTrackerInfo
+import dev.slne.surf.core.core.client.minimap.command.MapTrackerMode
+import dev.slne.surf.core.core.client.minimap.config.CompanionConfigs
+import dev.slne.surf.core.core.client.minimap.journeymap.JourneyMapPlayer
+import dev.slne.surf.core.core.client.minimap.journeymap.JourneyMapTracker
+import dev.slne.surf.core.core.client.minimap.tracker.MapVisibility
+import dev.slne.surf.core.core.client.minimap.tracker.PlayerTracker
+import dev.slne.surf.core.core.client.minimap.tracker.RelationSource
+import dev.slne.surf.core.core.client.minimap.tracker.TrackedPosition
+import dev.slne.surf.core.core.client.minimap.tracker.TrackerRelations
+import dev.slne.surf.core.paper.minimap.hook.ClanHook
+import dev.slne.surf.core.paper.minimap.hook.FriendsHook
+import dev.slne.surf.core.paper.minimap.platform.PaperMinimapPlayer
+import dev.slne.surf.core.paper.plugin
+import dev.slne.surf.core.paper.vanish.util.canVanishSee
+import dev.slne.surf.core.paper.vanish.util.isVanished
+import java.util.*
+import java.util.concurrent.ConcurrentHashMap
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.seconds
+import kotlin.time.TimeSource
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import org.bukkit.Bukkit
 import org.bukkit.GameMode
 import org.bukkit.entity.Player
-import java.util.*
-import java.util.concurrent.ConcurrentHashMap
-import kotlin.time.Duration
-import kotlin.time.Duration.Companion.seconds
-import kotlin.time.TimeSource
 
 /**
  * Runs Xaero's player tracker on Paper and Folia. Every player syncs on their own scheduler, so positions

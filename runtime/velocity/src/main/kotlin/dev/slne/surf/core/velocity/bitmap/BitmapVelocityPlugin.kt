@@ -1,4 +1,4 @@
-package dev.slne.surf.bitmap.velocity
+package dev.slne.surf.core.velocity.bitmap
 
 import com.github.shynixn.mccoroutine.velocity.SuspendingPluginContainer
 import com.google.inject.Inject

@@ -1,17 +1,14 @@
-package dev.slne.surf.core.paper.command
+package dev.slne.surf.core.paper.core
 
 import com.github.shynixn.mccoroutine.folia.launch
 import dev.jorel.commandapi.kotlindsl.*
-import dev.slne.surf.core.api.common.server.SurfProxyServer
-import dev.slne.surf.core.api.common.server.SurfServer
 import dev.slne.surf.core.api.paper.command.argument.surfBackendServerArgument
 import dev.slne.surf.core.api.paper.command.argument.surfProxyServerArgument
 import dev.slne.surf.core.api.paper.util.surfPlayer
-import dev.slne.surf.core.core.common.command.NetworkSendCommandHandler
-import dev.slne.surf.core.core.common.command.SurfCoreCommandHandler
-import dev.slne.surf.core.paper.PaperBootstrap
-import dev.slne.surf.core.paper.permission.PermissionRegistry
-import dev.slne.surf.core.paper.plugin
+import dev.slne.surf.core.api.server.SurfProxyServer
+import dev.slne.surf.core.api.server.SurfServer
+import dev.slne.surf.core.core.common.admin.SurfCoreCommandHandler
+import dev.slne.surf.core.core.common.network.NetworkSendCommandHandler
 
 fun surfCoreCommand() = commandTree("surfcore") {
     withPermission(PermissionRegistry.COMMAND_CORE)

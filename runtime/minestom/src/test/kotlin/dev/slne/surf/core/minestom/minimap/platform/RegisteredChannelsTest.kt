@@ -1,11 +1,11 @@
-package dev.slne.surf.player.minestom.minimap.platform
+package dev.slne.surf.core.minestom.minimap.platform
 
-import org.junit.jupiter.api.Test
 import java.util.*
 import kotlin.test.AfterTest
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
+import org.junit.jupiter.api.Test
 
 class RegisteredChannelsTest {
     private val uuid = UUID.fromString("00000000-0000-0000-0000-000000000001")

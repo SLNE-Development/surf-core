@@ -1,4 +1,4 @@
-package dev.slne.surf.player.microservice.friends.cooldown
+package dev.slne.surf.core.microservice.friends.cooldown
 
 import java.time.OffsetDateTime
 

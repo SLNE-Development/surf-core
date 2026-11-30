@@ -1,15 +1,15 @@
-package dev.slne.surf.player.core.client.minimap.voxelmap
+package dev.slne.surf.core.core.client.minimap.voxelmap
 
-import dev.slne.surf.player.core.client.minimap.config.GlobalSettingsConfig
-import dev.slne.surf.player.core.client.minimap.config.MinimapCompanionConfig
-import dev.slne.surf.player.core.client.minimap.config.VoxelMapConfig
-import dev.slne.surf.player.core.client.minimap.service.FakePlayer
+import dev.slne.surf.core.core.client.minimap.config.GlobalSettingsConfig
+import dev.slne.surf.core.core.client.minimap.config.MinimapCompanionConfig
+import dev.slne.surf.core.core.client.minimap.config.VoxelMapConfig
+import dev.slne.surf.core.core.client.minimap.service.FakePlayer
+import kotlin.test.assertEquals
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.jsonObject
 import org.junit.jupiter.api.Test
 import org.spongepowered.configurate.BasicConfigurationNode
-import kotlin.test.assertEquals
 
 class VoxelMapSyncServiceTest {
     private val config = MinimapCompanionConfig()

@@ -1,12 +1,12 @@
-package dev.slne.surf.player.tests.scenarios
+package dev.slne.surf.core.tests.scenarios
 
-import dev.slne.surf.player.tests.bot.Bot
-import dev.slne.surf.player.tests.bot.Received
-import dev.slne.surf.player.tests.bot.Window
-import dev.slne.surf.player.tests.dsl.Ctx
-import dev.slne.surf.player.tests.dsl.Prefix
-import dev.slne.surf.player.tests.dsl.notAutomatable
-import dev.slne.surf.player.tests.dsl.scenario
+import dev.slne.surf.core.tests.bot.Bot
+import dev.slne.surf.core.tests.bot.Received
+import dev.slne.surf.core.tests.bot.Window
+import dev.slne.surf.core.tests.dsl.Ctx
+import dev.slne.surf.core.tests.dsl.Prefix
+import dev.slne.surf.core.tests.dsl.notAutomatable
+import dev.slne.surf.core.tests.dsl.scenario
 
 /** Opens a menu with [command] and waits for the window and its items. */
 fun Ctx.openMenu(bot: Bot, command: String, titleContains: String): Window {
@@ -18,7 +18,7 @@ fun Ctx.openMenu(bot: Bot, command: String, titleContains: String): Window {
 }
 
 fun Ctx.slotWith(w: Window, name: String): Int =
-    w.nonEmpty().entries.firstOrNull { dev.slne.surf.player.tests.bot.Text.has(it.value.nameText, name) }?.key
+    w.nonEmpty().entries.firstOrNull { dev.slne.surf.core.tests.bot.Text.has(it.value.nameText, name) }?.key
         ?: bad("Kein Item „$name“ in „${w.titleText}“: ${w.nonEmpty().values.map { it.nameText }}")
 
 private fun Ctx.settingValue(bot: Bot, key: String): String =
@@ -44,7 +44,7 @@ fun registerSettings() {
         on(PAPER, p1)
         val w = openMenu(p1, "settings", "Einstellungen")
         val items = w.nonEmpty()
-        val cats = listOf("Chat", "Clan", "Freunde", "Lobby", "Allgemeines").associateWith { c -> items.entries.firstOrNull { dev.slne.surf.player.tests.bot.Text.norm(it.value.nameText.trim()) == c.lowercase() }?.key }
+        val cats = listOf("Chat", "Clan", "Freunde", "Lobby", "Allgemeines").associateWith { c -> items.entries.firstOrNull { dev.slne.surf.core.tests.bot.Text.norm(it.value.nameText.trim()) == c.lowercase() }?.key }
         check(cats.values.none { it == null }) { "Kategorien fehlen: ${cats.filterValues { it == null }.keys}; Items: ${items.values.map { it.nameText }}" }
         note("Titel „${w.titleText}“ (${w.type}), Kategorien in Slots $cats")
         if (cats.values.toList() != listOf(11, 12, 13, 14, 15)) odd("Kategorien nicht in Reihe 2, Spalten 3–7: $cats")
@@ -56,7 +56,7 @@ fun registerSettings() {
         val w = openMenu(p1, "settings", "Einstellungen")
         val item = w.item(slotWith(w, cat))!!
         val lore = item.loreText.joinToString(" | ")
-        val missing = expected.filter { !dev.slne.surf.player.tests.bot.Text.has(lore, it) }
+        val missing = expected.filter { !dev.slne.surf.core.tests.bot.Text.has(lore, it) }
         p1.closeWindow()
         check(missing.isEmpty()) { "Lore von $cat ohne $missing: „$lore“" }
         note("$cat: „$lore“")
@@ -138,7 +138,7 @@ fun registerSettings() {
         val main = eventually(5000, "Hauptmenü nach Zurück") {
             p1.window?.takeIf { w ->
                 w.titleText.contains("Einstellungen") && !w.titleText.contains("Einstellungen - ") &&
-                    w.nonEmpty().values.any { dev.slne.surf.player.tests.bot.Text.has(it.nameText, "Chat") }
+                    w.nonEmpty().values.any { dev.slne.surf.core.tests.bot.Text.has(it.nameText, "Chat") }
             }
         }
         note("Zurück führt zu „${main.titleText}“")

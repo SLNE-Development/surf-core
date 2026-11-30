@@ -1,9 +1,9 @@
-package dev.slne.surf.player.core.client.vanish
+package dev.slne.surf.core.core.client.vanish
 
-import dev.slne.surf.core.api.common.SurfCoreApi
-import dev.slne.surf.core.api.common.cache.OfflinePlayerNameCache
-import dev.slne.surf.core.api.common.player.SurfPlayer
-import dev.slne.surf.player.core.client.vanish.permission.VanishPermissions
+import dev.slne.surf.core.api.SurfCoreApi
+import dev.slne.surf.core.api.player.SurfPlayer
+import dev.slne.surf.core.api.player.cache.OfflinePlayerNameCache
+import dev.slne.surf.core.core.client.vanish.permission.VanishPermissions
 import java.util.*
 
 /**

@@ -1,10 +1,10 @@
-package dev.slne.surf.bitmap.common.head.texture
+package dev.slne.surf.core.api.bitmap.head.texture
 
-import dev.slne.surf.bitmap.common.head.headJson
-import dev.slne.surf.bitmap.common.head.session.PlayerSession
-import kotlinx.serialization.Serializable
+import dev.slne.surf.core.api.bitmap.head.headJson
+import dev.slne.surf.core.api.bitmap.head.session.PlayerSession
 import java.net.URI
 import java.util.*
+import kotlinx.serialization.Serializable
 
 @Serializable
 data class BaseTexturesProperty(

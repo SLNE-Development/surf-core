@@ -1,12 +1,12 @@
-package dev.slne.surf.player.core.client.chat.message.format
+package dev.slne.surf.core.core.client.chat.message.format
 
 import dev.slne.surf.api.core.messages.adventure.buildText
 import dev.slne.surf.api.core.messages.adventure.plain
+import java.util.*
 import net.kyori.adventure.text.event.ClickEvent
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Test
-import java.util.*
 
 class NameComponentTest {
 

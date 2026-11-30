@@ -1,6 +1,6 @@
-package dev.slne.surf.player.velocity.queue.queue
+package dev.slne.surf.core.velocity.queue.queue
 
-import dev.slne.surf.player.velocity.queue.util.toVelocityPlayer
+import dev.slne.surf.core.velocity.queue.util.toVelocityPlayer
 import it.unimi.dsi.fastutil.objects.ObjectList
 import java.util.*
 

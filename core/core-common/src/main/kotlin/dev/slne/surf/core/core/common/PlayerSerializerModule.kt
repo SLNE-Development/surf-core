@@ -1,6 +1,6 @@
-package dev.slne.surf.player.core.common
+package dev.slne.surf.core.core.common
 
-import dev.slne.surf.player.core.common.clan.ClanCoreSerializerModule
+import dev.slne.surf.core.core.common.clan.ClanCoreSerializerModule
 import kotlinx.serialization.modules.SerializersModule
 
 /**

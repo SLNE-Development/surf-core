@@ -1,18 +1,18 @@
-package dev.slne.surf.freebuild.whitelist.listener
+package dev.slne.surf.core.paper.whitelist.listener
 
 import dev.slne.surf.api.core.luckperms.LuckPermsAccess
 import dev.slne.surf.api.core.messages.adventure.buildText
-import dev.slne.surf.freebuild.whitelist.command.permission.PermissionRegistry
-import dev.slne.surf.freebuild.whitelist.config.WhitelistConfig
-import dev.slne.surf.freebuild.whitelist.database.repository.AccountRepository
-import dev.slne.surf.freebuild.whitelist.plugin
-import dev.slne.surf.freebuild.whitelist.redis.RedisDiscordService
+import dev.slne.surf.core.paper.whitelist.command.permission.PermissionRegistry
+import dev.slne.surf.core.paper.whitelist.config.WhitelistConfig
+import dev.slne.surf.core.paper.whitelist.database.repository.AccountRepository
+import dev.slne.surf.core.paper.whitelist.plugin
+import dev.slne.surf.core.paper.whitelist.redis.RedisDiscordService
+import java.util.*
+import java.util.logging.Level
 import kotlinx.coroutines.runBlocking
 import org.bukkit.event.EventHandler
 import org.bukkit.event.Listener
 import org.bukkit.event.player.AsyncPlayerPreLoginEvent
-import java.util.*
-import java.util.logging.Level
 
 object PlayerAsyncLoginListener : Listener {
     @EventHandler

@@ -1,10 +1,10 @@
-package dev.slne.surf.player.core.client.playtime.command
+package dev.slne.surf.core.core.client.playtime.command
 
-import dev.slne.surf.player.api.playtime.session.PlaytimeSession
-import org.junit.jupiter.api.Assertions.assertEquals
-import org.junit.jupiter.api.Test
+import dev.slne.surf.core.api.playtime.session.PlaytimeSession
 import java.time.LocalDateTime
 import java.util.*
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Test
 
 class PlaytimeSummaryTest {
     private val start: LocalDateTime = LocalDateTime.of(2026, 1, 1, 12, 0)

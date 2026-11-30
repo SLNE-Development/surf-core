@@ -1,4 +1,4 @@
-package dev.slne.surf.player.paper.settings.command
+package dev.slne.surf.core.paper.settings.command
 
 import com.github.shynixn.mccoroutine.folia.launch
 import dev.jorel.commandapi.kotlindsl.anyExecutor
@@ -7,19 +7,19 @@ import dev.jorel.commandapi.kotlindsl.getValue
 import dev.jorel.commandapi.kotlindsl.playerExecutor
 import dev.jorel.commandapi.kotlindsl.subcommand
 import dev.slne.surf.api.paper.inventory.framework.open
-import dev.slne.surf.player.api.settings.setting.Setting
-import dev.slne.surf.player.core.client.settings.command.SettingsCommandActions
-import dev.slne.surf.player.core.client.settings.command.SettingsCommandMessages
-import dev.slne.surf.player.core.client.settings.command.settingsCommandHelp
-import dev.slne.surf.player.core.client.settings.permission.SettingsPermissions
-import dev.slne.surf.player.core.client.settings.service.SettingsService
-import dev.slne.surf.player.paper.command.PaperAdminAction
-import dev.slne.surf.player.paper.command.anyExecutorSuspend
-import dev.slne.surf.player.paper.command.helpExecutor
-import dev.slne.surf.player.paper.command.toggleArgument
-import dev.slne.surf.player.paper.plugin
-import dev.slne.surf.player.paper.settings.command.argument.settingArgument
-import dev.slne.surf.player.paper.settings.menu.settingsView
+import dev.slne.surf.core.api.settings.setting.Setting
+import dev.slne.surf.core.core.client.settings.command.SettingsCommandActions
+import dev.slne.surf.core.core.client.settings.command.SettingsCommandMessages
+import dev.slne.surf.core.core.client.settings.command.settingsCommandHelp
+import dev.slne.surf.core.core.client.settings.permission.SettingsPermissions
+import dev.slne.surf.core.core.client.settings.service.SettingsService
+import dev.slne.surf.core.paper.command.PaperAdminAction
+import dev.slne.surf.core.paper.command.anyExecutorSuspend
+import dev.slne.surf.core.paper.command.helpExecutor
+import dev.slne.surf.core.paper.command.toggleArgument
+import dev.slne.surf.core.paper.plugin
+import dev.slne.surf.core.paper.settings.command.argument.settingArgument
+import dev.slne.surf.core.paper.settings.menu.settingsView
 import kotlin.system.measureTimeMillis
 
 /**

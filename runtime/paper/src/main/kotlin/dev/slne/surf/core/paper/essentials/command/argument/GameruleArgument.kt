@@ -1,12 +1,12 @@
-package dev.slne.surf.essentials.command.argument
+package dev.slne.surf.core.paper.essentials.command.argument
 
 import dev.jorel.commandapi.CommandTree
 import dev.jorel.commandapi.arguments.Argument
 import dev.jorel.commandapi.arguments.ArgumentSuggestions
 import dev.jorel.commandapi.arguments.CustomArgument
 import dev.jorel.commandapi.arguments.NamespacedKeyArgument
-import dev.slne.surf.essentials.util.GameRuleWrapper
 import dev.slne.surf.api.core.messages.adventure.buildText
+import dev.slne.surf.core.paper.essentials.util.GameRuleWrapper
 import org.bukkit.GameRule
 import org.bukkit.NamespacedKey
 

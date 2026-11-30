@@ -1,7 +1,7 @@
-package dev.slne.surf.commandcontrol.core.config
+package dev.slne.surf.core.core.common.commandcontrol.config
 
 import dev.slne.surf.api.core.config.SpongeYmlConfigClass
-import dev.slne.surf.commandcontrol.core.CommandControlInstance
+import dev.slne.surf.core.core.common.commandcontrol.CommandControlInstance
 import org.spongepowered.configurate.objectmapping.ConfigSerializable
 
 @ConfigSerializable

@@ -9,9 +9,9 @@ import dev.jorel.commandapi.arguments.ArgumentSuggestions
 import dev.jorel.commandapi.arguments.CommandAPIArgumentType
 import dev.jorel.commandapi.executors.CommandArguments
 import dev.slne.surf.api.core.util.logger
-import dev.slne.surf.core.api.common.SurfCoreApi
-import dev.slne.surf.core.api.common.cache.OfflinePlayerNameCache
-import dev.slne.surf.core.api.common.player.SurfPlayer
+import dev.slne.surf.core.api.SurfCoreApi
+import dev.slne.surf.core.api.player.SurfPlayer
+import dev.slne.surf.core.api.player.cache.OfflinePlayerNameCache
 import it.unimi.dsi.fastutil.objects.ObjectArrayList
 import it.unimi.dsi.fastutil.objects.ObjectOpenHashSet
 import kotlinx.coroutines.*

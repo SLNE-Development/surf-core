@@ -1,23 +1,20 @@
-package dev.slne.surf.player.core.client.tab.service
+package dev.slne.surf.core.core.client.tab.service
 
 import dev.slne.surf.api.core.event.*
 import dev.slne.surf.api.core.minimessage.miniMessage
 import dev.slne.surf.api.core.util.logger
-import dev.slne.surf.player.api.tab.placeholder.TabPlaceholder
-import dev.slne.surf.player.api.tab.placeholder.UpdateCondition
-import dev.slne.surf.player.core.client.tab.config.tablistConfig
-import dev.slne.surf.player.core.client.tab.config.TablistConfigFile
-import dev.slne.surf.player.core.client.tab.entry.TabEntries
-import dev.slne.surf.player.core.client.tab.platform.TabPlatform
-import dev.slne.surf.player.core.client.tab.platform.TabPlayer
-import dev.slne.surf.player.core.client.tab.redis.TabEntryUpdateRedisEvent
-import dev.slne.surf.player.core.client.SurfPlayerClient.redisApi
-import dev.slne.surf.player.core.client.tab.util.AdventureTablistRenderer
+import dev.slne.surf.core.api.tab.placeholder.TabPlaceholder
+import dev.slne.surf.core.api.tab.placeholder.UpdateCondition
+import dev.slne.surf.core.core.client.SurfPlayerClient.redisApi
+import dev.slne.surf.core.core.client.tab.config.TablistConfigFile
+import dev.slne.surf.core.core.client.tab.config.tablistConfig
+import dev.slne.surf.core.core.client.tab.entry.TabEntries
+import dev.slne.surf.core.core.client.tab.platform.TabPlatform
+import dev.slne.surf.core.core.client.tab.platform.TabPlayer
+import dev.slne.surf.core.core.client.tab.redis.TabEntryUpdateRedisEvent
+import dev.slne.surf.core.core.client.tab.util.AdventureTablistRenderer
 import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap
 import it.unimi.dsi.fastutil.objects.ObjectOpenHashSet
-import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.delay
-import net.kyori.adventure.text.Component
 import java.util.*
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.atomic.AtomicInteger
@@ -25,6 +22,9 @@ import java.util.concurrent.atomic.AtomicLong
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.delay
+import net.kyori.adventure.text.Component
 
 private val log = logger()
 

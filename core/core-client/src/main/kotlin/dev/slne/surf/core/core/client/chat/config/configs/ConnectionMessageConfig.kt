@@ -1,4 +1,4 @@
-package dev.slne.surf.player.core.client.chat.config.configs
+package dev.slne.surf.core.core.client.chat.config.configs
 
 import org.spongepowered.configurate.objectmapping.ConfigSerializable
 import org.spongepowered.configurate.objectmapping.meta.Comment

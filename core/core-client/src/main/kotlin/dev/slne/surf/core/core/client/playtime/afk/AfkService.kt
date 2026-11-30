@@ -1,4 +1,4 @@
-package dev.slne.surf.player.core.client.playtime.afk
+package dev.slne.surf.core.core.client.playtime.afk
 
 import java.util.*
 import java.util.concurrent.ConcurrentHashMap

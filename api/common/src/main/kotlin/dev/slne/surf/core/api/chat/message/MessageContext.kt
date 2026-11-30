@@ -1,9 +1,9 @@
-package dev.slne.surf.player.api.chat.message
+package dev.slne.surf.core.api.chat.message
 
 import dev.slne.surf.api.core.messages.adventure.buildText
+import java.util.*
 import net.kyori.adventure.audience.Audience
 import net.kyori.adventure.text.Component
-import java.util.*
 
 typealias MessageContextRenderer = (viewerUUID: UUID, viewAudience: Audience) -> Component
 

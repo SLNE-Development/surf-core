@@ -1,21 +1,21 @@
-package dev.slne.surf.player.core.common.clan.clan
+package dev.slne.surf.core.core.common.clan.clan
 
-import dev.slne.surf.player.api.clan.clan.Clan
-import dev.slne.surf.player.api.clan.clan.ClanTagColor
-import dev.slne.surf.player.api.clan.clan.ClanTagColorUpdate
-import dev.slne.surf.player.api.clan.invite.ClanInvite
-import dev.slne.surf.player.api.clan.invite.ClanInviteResult
-import dev.slne.surf.player.api.clan.member.ClanMember
-import dev.slne.surf.player.api.clan.member.ClanMemberAddResult
-import dev.slne.surf.player.api.clan.member.ClanMemberRole
-import dev.slne.surf.player.core.common.clan.CoreClanApi
 import dev.slne.surf.api.core.util.freeze
 import dev.slne.surf.api.core.util.mutableObjectSetOf
-import dev.slne.surf.player.core.common.clan.member.ClanMemberImpl
-import kotlinx.serialization.Contextual
-import kotlinx.serialization.Serializable
+import dev.slne.surf.core.api.clan.clan.Clan
+import dev.slne.surf.core.api.clan.clan.ClanTagColor
+import dev.slne.surf.core.api.clan.clan.ClanTagColorUpdate
+import dev.slne.surf.core.api.clan.invite.ClanInvite
+import dev.slne.surf.core.api.clan.invite.ClanInviteResult
+import dev.slne.surf.core.api.clan.member.ClanMember
+import dev.slne.surf.core.api.clan.member.ClanMemberAddResult
+import dev.slne.surf.core.api.clan.member.ClanMemberRole
+import dev.slne.surf.core.core.common.clan.CoreClanApi
+import dev.slne.surf.core.core.common.clan.member.ClanMemberImpl
 import java.time.OffsetDateTime
 import java.util.*
+import kotlinx.serialization.Contextual
+import kotlinx.serialization.Serializable
 
 @Serializable
 data class ClanImpl(

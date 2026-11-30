@@ -1,4 +1,4 @@
-package dev.slne.surf.player.core.client.minimap.config
+package dev.slne.surf.core.core.client.minimap.config
 
 import dev.slne.surf.api.core.config.SpongeConfigClass
 import java.io.UncheckedIOException

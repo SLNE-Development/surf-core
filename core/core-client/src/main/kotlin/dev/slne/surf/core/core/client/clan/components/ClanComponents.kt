@@ -1,18 +1,18 @@
-package dev.slne.surf.player.core.client.clan.components
+package dev.slne.surf.core.core.client.clan.components
 
 import dev.slne.surf.api.core.font.toSmallCaps
 import dev.slne.surf.api.core.messages.Colors
 import dev.slne.surf.api.core.messages.CommonComponents
 import dev.slne.surf.api.core.messages.adventure.buildText
 import dev.slne.surf.api.core.messages.builder.SurfComponentBuilder
-import dev.slne.surf.player.api.clan.clan.Clan.Companion.DISCORD_LINK_REQUIRED_MEMBERS
-import dev.slne.surf.player.api.clan.member.ClanMemberRole
-import dev.slne.surf.player.core.client.util.usernameOrUuid
-import dev.slne.surf.player.core.common.clan.clan.ClanImpl
+import dev.slne.surf.core.api.clan.clan.Clan.Companion.DISCORD_LINK_REQUIRED_MEMBERS
+import dev.slne.surf.core.api.clan.member.ClanMemberRole
+import dev.slne.surf.core.core.client.util.usernameOrUuid
+import dev.slne.surf.core.core.common.clan.clan.ClanImpl
+import java.time.format.DateTimeFormatter
 import net.kyori.adventure.text.ComponentLike
 import net.kyori.adventure.text.event.ClickEvent
 import net.kyori.adventure.text.format.TextDecoration
-import java.time.format.DateTimeFormatter
 
 /**
  * The components that describe a clan, shared by every platform.

@@ -1,15 +1,15 @@
-package dev.slne.surf.player.core.client.playtime.service
+package dev.slne.surf.core.core.client.playtime.service
 
 import dev.slne.surf.api.core.util.logger
-import dev.slne.surf.core.api.common.server.SurfServer
-import dev.slne.surf.player.core.client.playtime.config.playtimeConfig
-import dev.slne.surf.player.core.client.playtime.paycheck.PayCheckPayout
-import dev.slne.surf.player.core.client.playtime.platform.PlaytimePlatform
-import dev.slne.surf.player.core.client.playtime.session.PlayerSessionEpochs
-import net.kyori.adventure.audience.Audience
+import dev.slne.surf.core.api.server.SurfServer
+import dev.slne.surf.core.core.client.playtime.config.playtimeConfig
+import dev.slne.surf.core.core.client.playtime.paycheck.PayCheckPayout
+import dev.slne.surf.core.core.client.playtime.platform.PlaytimePlatform
+import dev.slne.surf.core.core.client.playtime.session.PlayerSessionEpochs
 import java.util.*
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.atomic.AtomicLong
+import net.kyori.adventure.audience.Audience
 
 private val log = logger()
 

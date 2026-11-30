@@ -1,9 +1,9 @@
-package dev.slne.surf.player.core.common.playtime.rpc
+package dev.slne.surf.core.core.common.playtime.rpc
 
-import dev.slne.surf.player.api.playtime.session.PlaytimeFilter
-import dev.slne.surf.player.api.playtime.session.PlaytimeSession
-import dev.slne.surf.player.api.playtime.session.PlaytimeStreak
-import dev.slne.surf.player.api.playtime.session.PlaytimeStreakPause
+import dev.slne.surf.core.api.playtime.session.PlaytimeFilter
+import dev.slne.surf.core.api.playtime.session.PlaytimeSession
+import dev.slne.surf.core.api.playtime.session.PlaytimeStreak
+import dev.slne.surf.core.api.playtime.session.PlaytimeStreakPause
 import dev.slne.surf.rabbitmq.api.rpc.RpcService
 import java.time.LocalDate
 import java.util.*
@@ -37,7 +37,7 @@ interface PlaytimeRpcService {
         excludedSessionId: UUID?
     ): Long
 
-    /** See [dev.slne.surf.player.api.playtime.SurfPlaytimeApi.getPlaytimePerPlayer]. */
+    /** See [dev.slne.surf.core.api.playtime.SurfPlaytimeApi.getPlaytimePerPlayer]. */
     suspend fun findPlaytimePerPlayer(filter: PlaytimeFilter): Map<UUID, Long>
 
     suspend fun findStreak(playerUuid: UUID): PlaytimeStreak?

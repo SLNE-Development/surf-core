@@ -1,7 +1,10 @@
-package dev.slne.surf.essentials.util.util
+package dev.slne.surf.core.paper.essentials.util.util
 
 import dev.slne.surf.api.paper.nms.NmsUseWithCaution
 import dev.slne.surf.api.paper.nms.bridges.SurfPaperNmsPlayerBridge
+import java.io.File
+import java.io.IOException
+import java.util.*
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import net.kyori.adventure.nbt.*
@@ -10,9 +13,6 @@ import org.bukkit.Bukkit
 import org.bukkit.GameMode
 import org.bukkit.Location
 import org.bukkit.OfflinePlayer
-import java.io.File
-import java.io.IOException
-import java.util.*
 
 private const val PLAYER_DATA_FOLDER = "players/data"
 private const val PLAYER_GAME_MODE_FILE = "playerGameType"

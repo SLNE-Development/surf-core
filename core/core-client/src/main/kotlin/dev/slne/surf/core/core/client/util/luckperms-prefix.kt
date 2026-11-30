@@ -1,10 +1,10 @@
-package dev.slne.surf.player.core.client.util
+package dev.slne.surf.core.core.client.util
 
 import dev.slne.surf.api.core.luckperms.LuckPermsAccess
 import dev.slne.surf.api.core.luckperms.prefix
 import dev.slne.surf.api.core.minimessage.miniMessage
-import net.kyori.adventure.text.Component
 import java.util.*
+import net.kyori.adventure.text.Component
 
 /**
  * The LuckPerms prefix of the player identified by [uuid] as MiniMessage, or an empty string when

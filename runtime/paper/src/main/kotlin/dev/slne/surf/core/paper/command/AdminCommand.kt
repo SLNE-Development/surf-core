@@ -1,13 +1,13 @@
-package dev.slne.surf.player.paper.command
+package dev.slne.surf.core.paper.command
 
 import dev.jorel.commandapi.CommandAPICommand
 import dev.jorel.commandapi.kotlindsl.anyExecutor
 import dev.jorel.commandapi.kotlindsl.commandAPICommand
 import dev.jorel.commandapi.kotlindsl.subcommand
-import dev.slne.surf.player.core.client.command.AdminActionHelp
-import dev.slne.surf.player.core.client.command.AdminCommandHelp
-import dev.slne.surf.player.core.client.command.AdminPermissions
-import dev.slne.surf.player.paper.PaperPlayerFeature
+import dev.slne.surf.core.core.client.command.AdminActionHelp
+import dev.slne.surf.core.core.client.command.AdminCommandHelp
+import dev.slne.surf.core.core.client.command.AdminPermissions
+import dev.slne.surf.core.paper.PaperPlayerFeature
 
 /**
  * One action of a feature below `/surfplayer <feature>`: `/surfplayer <feature> <name> <arguments>`.

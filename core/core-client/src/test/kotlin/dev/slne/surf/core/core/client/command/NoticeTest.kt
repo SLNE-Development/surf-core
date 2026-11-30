@@ -1,4 +1,4 @@
-package dev.slne.surf.player.core.client.command
+package dev.slne.surf.core.core.client.command
 
 import dev.slne.surf.api.core.messages.adventure.plain
 import org.junit.jupiter.api.Assertions.assertEquals

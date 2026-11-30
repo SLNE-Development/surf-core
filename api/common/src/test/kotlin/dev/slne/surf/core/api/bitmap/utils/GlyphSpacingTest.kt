@@ -1,4 +1,4 @@
-package dev.slne.surf.bitmap.common.utils
+package dev.slne.surf.core.api.bitmap.utils
 
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test

@@ -1,4 +1,4 @@
-package dev.slne.surf.player.core.client.command
+package dev.slne.surf.core.core.client.command
 
 /**
  * The on/off argument every command uses (`[an|aus]`). German words are suggested; the English

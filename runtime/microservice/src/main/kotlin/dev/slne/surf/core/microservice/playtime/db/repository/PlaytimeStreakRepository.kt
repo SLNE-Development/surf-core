@@ -1,26 +1,26 @@
-package dev.slne.surf.player.microservice.playtime.db.repository
+package dev.slne.surf.core.microservice.playtime.db.repository
 
 import dev.slne.surf.api.core.util.mutableObject2IntMapOf
 import dev.slne.surf.api.core.util.mutableObject2ObjectMapOf
 import dev.slne.surf.api.core.util.mutableObjectSetOf
+import dev.slne.surf.core.api.playtime.session.PlaytimeStreak
+import dev.slne.surf.core.core.common.playtime.rpc.LoginStreakUpdate
+import dev.slne.surf.core.microservice.playtime.db.table.PlaytimeSessionsTable
+import dev.slne.surf.core.microservice.playtime.db.table.PlaytimeStreakPausesTable
+import dev.slne.surf.core.microservice.playtime.db.table.PlaytimeStreaksTable
+import dev.slne.surf.core.microservice.playtime.streak.isGapBridgedByPauses
 import dev.slne.surf.database.libs.org.jetbrains.exposed.v1.core.eq
 import dev.slne.surf.database.libs.org.jetbrains.exposed.v1.r2dbc.select
 import dev.slne.surf.database.libs.org.jetbrains.exposed.v1.r2dbc.selectAll
 import dev.slne.surf.database.libs.org.jetbrains.exposed.v1.r2dbc.transactions.suspendTransaction
 import dev.slne.surf.database.libs.org.jetbrains.exposed.v1.r2dbc.upsert
-import dev.slne.surf.player.api.playtime.session.PlaytimeStreak
-import dev.slne.surf.player.core.common.playtime.rpc.LoginStreakUpdate
-import dev.slne.surf.player.microservice.playtime.streak.isGapBridgedByPauses
-import dev.slne.surf.player.microservice.playtime.db.table.PlaytimeSessionsTable
-import dev.slne.surf.player.microservice.playtime.db.table.PlaytimeStreakPausesTable
-import dev.slne.surf.player.microservice.playtime.db.table.PlaytimeStreaksTable
 import it.unimi.dsi.fastutil.objects.ObjectOpenHashSet
+import java.time.LocalDate
+import java.util.*
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.toCollection
 import kotlinx.coroutines.flow.toList
-import java.time.LocalDate
-import java.util.*
 
 object PlaytimeStreakRepository {
     suspend fun findStreakInformation(playerUuid: UUID) = suspendTransaction {

@@ -1,9 +1,9 @@
-package dev.slne.surf.player.core.client.minimap.xaero.option
+package dev.slne.surf.core.core.client.minimap.xaero.option
 
-import org.junit.jupiter.api.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
+import org.junit.jupiter.api.Test
 
 class OptionCatalogTest {
 

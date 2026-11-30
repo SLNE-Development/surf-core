@@ -1,4 +1,4 @@
-package dev.slne.surf.essentials.command.minecraft
+package dev.slne.surf.core.paper.essentials.command.minecraft
 
 import com.mojang.brigadier.tree.CommandNode
 import dev.jorel.commandapi.Brigadier

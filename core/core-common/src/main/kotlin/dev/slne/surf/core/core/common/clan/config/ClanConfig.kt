@@ -1,8 +1,8 @@
-package dev.slne.surf.player.core.common.clan.config
+package dev.slne.surf.core.core.common.clan.config
 
 import dev.slne.surf.api.core.config.SpongeYmlConfigClass
-import org.spongepowered.configurate.objectmapping.ConfigSerializable
 import java.nio.file.Path
+import org.spongepowered.configurate.objectmapping.ConfigSerializable
 
 @ConfigSerializable
 data class ClanConfig(

@@ -1,4 +1,4 @@
-package dev.slne.surf.player.api.tab.placeholder
+package dev.slne.surf.core.api.tab.placeholder
 
 import dev.slne.surf.api.core.event.SurfEvent
 import kotlin.time.Duration
@@ -21,7 +21,7 @@ sealed interface UpdateCondition {
 
     /**
      * Indicates that the placeholder value changes only when explicitly invalidated through
-     * [dev.slne.surf.player.api.tab.SurfTabApi.invalidate].
+     * [dev.slne.surf.core.api.tab.SurfTabApi.invalidate].
      */
     data object OnDemand : UpdateCondition
 

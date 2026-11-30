@@ -1,4 +1,4 @@
-package dev.slne.surf.player.api.settings.setting
+package dev.slne.surf.core.api.settings.setting
 
 /**
  * Which advancement messages a player sees in chat.

@@ -1,12 +1,12 @@
-package dev.slne.surf.bitmap.common.command
+package dev.slne.surf.core.core.common.bitmap.command
 
 import dev.slne.surf.api.core.messages.adventure.buildText
 import dev.slne.surf.api.core.messages.adventure.clickCopiesToClipboard
 import dev.slne.surf.api.core.messages.adventure.sendText
-import dev.slne.surf.bitmap.common.provider.BitmapProvider
-import dev.slne.surf.bitmap.common.provider.parseBackgroundColor
-import dev.slne.surf.bitmap.common.provider.parseForegroundColor
-import dev.slne.surf.bitmap.common.provider.parseShadowColor
+import dev.slne.surf.core.api.bitmap.provider.BitmapProvider
+import dev.slne.surf.core.api.bitmap.provider.parseBackgroundColor
+import dev.slne.surf.core.api.bitmap.provider.parseForegroundColor
+import dev.slne.surf.core.api.bitmap.provider.parseShadowColor
 import net.kyori.adventure.audience.Audience
 import net.kyori.adventure.text.minimessage.MiniMessage
 

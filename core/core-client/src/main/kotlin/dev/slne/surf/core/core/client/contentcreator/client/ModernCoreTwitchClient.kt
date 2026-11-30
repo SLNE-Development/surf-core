@@ -1,4 +1,4 @@
-package dev.slne.surf.player.core.client.contentcreator.client
+package dev.slne.surf.core.core.client.contentcreator.client
 
 import com.github.twitch4j.TwitchClient
 import com.github.twitch4j.TwitchClientBuilder
@@ -6,15 +6,15 @@ import com.github.twitch4j.events.ChannelGoLiveEvent
 import com.github.twitch4j.events.ChannelGoOfflineEvent
 import com.github.twitch4j.helix.domain.Stream
 import com.netflix.hystrix.exception.HystrixRuntimeException
-import dev.slne.surf.player.api.contentcreator.ContentCreator
-import dev.slne.surf.player.api.contentcreator.platform.PlatformType
-import dev.slne.surf.player.core.client.contentcreator.config.config
-import dev.slne.surf.player.core.client.contentcreator.service.ContentCreatorService
+import dev.slne.surf.core.api.contentcreator.ContentCreator
+import dev.slne.surf.core.api.contentcreator.platform.PlatformType
+import dev.slne.surf.core.core.client.contentcreator.config.config
+import dev.slne.surf.core.core.client.contentcreator.service.ContentCreatorService
 import it.unimi.dsi.fastutil.objects.ObjectSet
-import kotlinx.coroutines.*
 import java.util.concurrent.ConcurrentHashMap
 import kotlin.system.measureTimeMillis
 import kotlin.time.Duration.Companion.milliseconds
+import kotlinx.coroutines.*
 
 object ModernCoreTwitchClient : ContentClient(PlatformType.TWITCH) {
     private const val BATCH_SIZE = 100

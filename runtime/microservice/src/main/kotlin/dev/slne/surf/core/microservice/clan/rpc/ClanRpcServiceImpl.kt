@@ -1,12 +1,12 @@
-package dev.slne.surf.player.microservice.clan.rpc
+package dev.slne.surf.core.microservice.clan.rpc
 
-import dev.slne.surf.player.api.clan.clan.ClanCreationResult
-import dev.slne.surf.player.core.common.clan.clan.ClanImpl
-import dev.slne.surf.player.core.common.clan.rpc.ClanRpcService
-import dev.slne.surf.player.microservice.clan.db.repository.ClanRepository
+import dev.slne.surf.core.api.clan.clan.ClanCreationResult
+import dev.slne.surf.core.core.common.clan.clan.ClanImpl
+import dev.slne.surf.core.core.common.clan.rpc.ClanRpcService
+import dev.slne.surf.core.microservice.clan.db.repository.ClanRepository
+import java.util.*
 import net.kyori.adventure.text.format.ShadowColor
 import net.kyori.adventure.text.format.TextColor
-import java.util.*
 
 object ClanRpcServiceImpl : ClanRpcService {
     override suspend fun createClan(

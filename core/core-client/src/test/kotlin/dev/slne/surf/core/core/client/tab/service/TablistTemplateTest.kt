@@ -1,8 +1,7 @@
-package dev.slne.surf.player.core.client.tab.service
+package dev.slne.surf.core.core.client.tab.service
 
-import dev.slne.surf.player.api.tab.placeholder.TabPlaceholder
-import dev.slne.surf.player.core.client.tab.config.TablistConfig
-import dev.slne.surf.player.core.client.tab.service.TablistUpdateReason
+import dev.slne.surf.core.api.tab.placeholder.TabPlaceholder
+import dev.slne.surf.core.core.client.tab.config.TablistConfig
 import net.kyori.adventure.text.Component
 import net.kyori.adventure.text.minimessage.MiniMessage
 import org.junit.jupiter.api.Assertions.assertEquals

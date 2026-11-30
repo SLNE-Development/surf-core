@@ -1,4 +1,4 @@
-package dev.slne.surf.bitmap.common.head.session
+package dev.slne.surf.core.api.bitmap.head.session
 
 import kotlinx.serialization.Serializable
 

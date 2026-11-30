@@ -1,9 +1,9 @@
-package dev.slne.surf.player.core.client.queue.config
+package dev.slne.surf.core.core.client.queue.config
 
 import dev.slne.surf.api.core.config.manager.SpongeConfigManager
 import dev.slne.surf.api.core.config.surfConfigApi
-import org.spongepowered.configurate.objectmapping.ConfigSerializable
 import java.nio.file.Path
+import org.spongepowered.configurate.objectmapping.ConfigSerializable
 
 @ConfigSerializable
 data class SurfQueueConfig(

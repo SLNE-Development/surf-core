@@ -1,11 +1,11 @@
-package dev.slne.surf.player.core.client.nametag.api
+package dev.slne.surf.core.core.client.nametag.api
 
 import com.google.auto.service.AutoService
-import dev.slne.surf.player.api.nametag.SurfNametagApi
-import dev.slne.surf.player.api.nametag.nametag.NametagVisibility
-import dev.slne.surf.player.core.client.nametag.service.NametagService
-import net.kyori.adventure.util.Services
+import dev.slne.surf.core.api.nametag.SurfNametagApi
+import dev.slne.surf.core.api.nametag.nametag.NametagVisibility
+import dev.slne.surf.core.core.client.nametag.service.NametagService
 import java.util.*
+import net.kyori.adventure.util.Services
 
 @AutoService(SurfNametagApi::class)
 class SurfNametagApiImpl : SurfNametagApi, Services.Fallback {

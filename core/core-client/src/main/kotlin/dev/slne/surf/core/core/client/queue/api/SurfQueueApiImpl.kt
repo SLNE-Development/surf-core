@@ -1,11 +1,11 @@
-package dev.slne.surf.player.core.client.queue.api
+package dev.slne.surf.core.core.client.queue.api
 
 import com.google.auto.service.AutoService
-import dev.slne.surf.player.api.queue.SurfQueue
-import dev.slne.surf.player.api.queue.SurfQueueApi
-import dev.slne.surf.player.api.queue.SurfQueueAvailableSlotsProvider
-import dev.slne.surf.player.core.client.queue.queue.DefaultSurfQueueAvailableSlotsProvider
-import dev.slne.surf.player.core.common.queue.queue.RedisQueueService
+import dev.slne.surf.core.api.queue.SurfQueue
+import dev.slne.surf.core.api.queue.SurfQueueApi
+import dev.slne.surf.core.api.queue.SurfQueueAvailableSlotsProvider
+import dev.slne.surf.core.core.client.queue.queue.DefaultSurfQueueAvailableSlotsProvider
+import dev.slne.surf.core.core.common.queue.queue.RedisQueueService
 import net.kyori.adventure.util.Services
 
 /**

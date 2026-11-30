@@ -1,18 +1,18 @@
-package dev.slne.surf.core.api.common
+package dev.slne.surf.core.api
 
 import dev.slne.surf.api.core.util.requiredService
-import dev.slne.surf.core.api.common.cache.OfflinePlayerNameCache
-import dev.slne.surf.core.api.common.event.SurfEvent
-import dev.slne.surf.core.api.common.player.SurfPlayer
-import dev.slne.surf.core.api.common.server.CommonSurfServer
-import dev.slne.surf.core.api.common.server.SurfProxyServer
-import dev.slne.surf.core.api.common.server.SurfServer
-import dev.slne.surf.core.api.common.server.connection.SurfProxyServerConnectionResult
-import dev.slne.surf.core.api.common.server.connection.SurfServerConnectResult
+import dev.slne.surf.core.api.event.SurfEvent
+import dev.slne.surf.core.api.player.SurfPlayer
+import dev.slne.surf.core.api.player.cache.OfflinePlayerNameCache
+import dev.slne.surf.core.api.server.CommonSurfServer
+import dev.slne.surf.core.api.server.SurfProxyServer
+import dev.slne.surf.core.api.server.SurfServer
+import dev.slne.surf.core.api.server.connection.SurfProxyServerConnectionResult
+import dev.slne.surf.core.api.server.connection.SurfServerConnectResult
 import it.unimi.dsi.fastutil.objects.ObjectSet
-import net.kyori.adventure.text.Component
 import java.util.*
 import kotlin.reflect.KClass
+import net.kyori.adventure.text.Component
 
 private val api = requiredService<SurfCoreApi>()
 

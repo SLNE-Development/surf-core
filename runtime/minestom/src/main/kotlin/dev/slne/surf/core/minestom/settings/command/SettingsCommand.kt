@@ -1,21 +1,21 @@
-package dev.slne.surf.player.minestom.settings.command
+package dev.slne.surf.core.minestom.settings.command
 
 import dev.slne.surf.api.minestom.command.dsl.anyExecutor
-import dev.slne.surf.player.minestom.command.anyExecutorSuspend
 import dev.slne.surf.api.minestom.command.dsl.commandAPICommand
 import dev.slne.surf.api.minestom.command.dsl.playerExecutor
 import dev.slne.surf.api.minestom.command.dsl.subcommand
-import dev.slne.surf.player.api.settings.setting.Setting
-import dev.slne.surf.player.core.client.settings.command.SettingsCommandActions
-import dev.slne.surf.player.core.client.settings.command.SettingsCommandMessages
-import dev.slne.surf.player.core.client.settings.command.settingsCommandHelp
-import dev.slne.surf.player.core.client.settings.permission.SettingsPermissions
-import dev.slne.surf.player.core.client.settings.service.SettingsService
-import dev.slne.surf.player.minestom.command.MinestomAdminAction
-import dev.slne.surf.player.minestom.command.helpExecutor
-import dev.slne.surf.player.minestom.command.toggleArgument
-import dev.slne.surf.player.minestom.settings.command.argument.SettingArgument
-import dev.slne.surf.player.minestom.settings.menu.openSettingsMenu
+import dev.slne.surf.core.api.settings.setting.Setting
+import dev.slne.surf.core.core.client.settings.command.SettingsCommandActions
+import dev.slne.surf.core.core.client.settings.command.SettingsCommandMessages
+import dev.slne.surf.core.core.client.settings.command.settingsCommandHelp
+import dev.slne.surf.core.core.client.settings.permission.SettingsPermissions
+import dev.slne.surf.core.core.client.settings.service.SettingsService
+import dev.slne.surf.core.minestom.command.MinestomAdminAction
+import dev.slne.surf.core.minestom.command.anyExecutorSuspend
+import dev.slne.surf.core.minestom.command.helpExecutor
+import dev.slne.surf.core.minestom.command.toggleArgument
+import dev.slne.surf.core.minestom.settings.command.argument.SettingArgument
+import dev.slne.surf.core.minestom.settings.menu.openSettingsMenu
 import kotlin.system.measureTimeMillis
 
 private const val SETTING = "einstellung"

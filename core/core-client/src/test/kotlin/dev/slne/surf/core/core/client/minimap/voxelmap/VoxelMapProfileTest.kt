@@ -1,13 +1,13 @@
-package dev.slne.surf.player.core.client.minimap.voxelmap
+package dev.slne.surf.core.core.client.minimap.voxelmap
 
-import dev.slne.surf.player.core.client.minimap.config.VoxelMapConfig
-import dev.slne.surf.player.core.client.minimap.global.GlobalFeature
-import dev.slne.surf.player.core.client.minimap.global.GlobalSettings
-import org.junit.jupiter.api.Test
-import org.spongepowered.configurate.BasicConfigurationNode
+import dev.slne.surf.core.core.client.minimap.config.VoxelMapConfig
+import dev.slne.surf.core.core.client.minimap.global.GlobalFeature
+import dev.slne.surf.core.core.client.minimap.global.GlobalSettings
 import kotlin.test.assertEquals
 import kotlin.test.assertSame
 import kotlin.test.assertTrue
+import org.junit.jupiter.api.Test
+import org.spongepowered.configurate.BasicConfigurationNode
 
 class VoxelMapProfileTest {
     private val warnings = mutableListOf<String>()

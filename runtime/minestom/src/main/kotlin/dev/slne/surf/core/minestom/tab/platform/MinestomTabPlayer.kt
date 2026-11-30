@@ -1,11 +1,11 @@
-package dev.slne.surf.player.minestom.tab.platform
+package dev.slne.surf.core.minestom.tab.platform
 
 import dev.slne.surf.api.minestom.coroutine.withEntity
-import dev.slne.surf.player.core.client.tab.platform.TabPlayer
-import dev.slne.surf.player.core.client.util.prefixedName
+import dev.slne.surf.core.core.client.tab.platform.TabPlayer
+import dev.slne.surf.core.core.client.util.prefixedName
+import java.util.*
 import net.kyori.adventure.text.Component
 import net.minestom.server.entity.Player
-import java.util.*
 
 class MinestomTabPlayer(private val player: Player) : TabPlayer {
     override val uuid: UUID get() = player.uuid

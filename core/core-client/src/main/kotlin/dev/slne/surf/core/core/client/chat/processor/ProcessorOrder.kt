@@ -1,4 +1,4 @@
-package dev.slne.surf.player.core.client.chat.processor
+package dev.slne.surf.core.core.client.chat.processor
 
 object ProcessorOrder {
     const val FORMAT = 0

@@ -1,7 +1,7 @@
-package dev.slne.surf.player.paper.chat.listener
+package dev.slne.surf.core.paper.chat.listener
 
 import dev.slne.surf.api.paper.util.forEachPlayer
-import dev.slne.surf.player.paper.chat.hook.SettingsHook
+import dev.slne.surf.core.paper.chat.hook.SettingsHook
 import org.bukkit.Bukkit
 import org.bukkit.event.EventHandler
 import org.bukkit.event.EventPriority

@@ -1,10 +1,10 @@
-package dev.slne.surf.player.paper.chat.redis.rpc
+package dev.slne.surf.core.paper.chat.redis.rpc
 
 import dev.slne.surf.api.paper.nms.NmsUseWithCaution
 import dev.slne.surf.api.paper.nms.bridges.data.chat.PlayerChatMessageMirror
 import dev.slne.surf.api.paper.nms.bridges.data.chat.RemoteChatSessionData
-import dev.slne.surf.player.core.client.chat.redis.rpc.SessionKey
-import dev.slne.surf.player.core.client.chat.redis.rpc.SignedChatMessage
+import dev.slne.surf.core.core.client.chat.redis.rpc.SessionKey
+import dev.slne.surf.core.core.client.chat.redis.rpc.SignedChatMessage
 
 @OptIn(NmsUseWithCaution::class)
 fun PlayerChatMessageMirror.toWire(session: RemoteChatSessionData?) = SignedChatMessage(

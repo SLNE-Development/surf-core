@@ -1,4 +1,4 @@
-package dev.slne.surf.core.core.common.config
+package dev.slne.surf.core.core.common.server.config
 
 import dev.slne.surf.api.core.config.manager.SpongeConfigManager
 import dev.slne.surf.api.core.config.surfConfigApi

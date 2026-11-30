@@ -1,10 +1,10 @@
-package dev.slne.surf.player.velocity.settings
+package dev.slne.surf.core.velocity.settings
 
-import dev.slne.surf.player.core.client.settings.loadSettings
-import dev.slne.surf.player.velocity.VelocityPlayerFeature
-import dev.slne.surf.player.velocity.command.settingsAdminActions
-import dev.slne.surf.player.velocity.plugin
-import dev.slne.surf.player.velocity.settings.listener.PlayerConnectionListener
+import dev.slne.surf.core.core.client.settings.loadSettings
+import dev.slne.surf.core.velocity.VelocityPlayerFeature
+import dev.slne.surf.core.velocity.command.settingsAdminActions
+import dev.slne.surf.core.velocity.plugin
+import dev.slne.surf.core.velocity.settings.listener.PlayerConnectionListener
 
 /**
  * Player settings (formerly the `surf-settings-velocity` plugin). Loaded first, since the other

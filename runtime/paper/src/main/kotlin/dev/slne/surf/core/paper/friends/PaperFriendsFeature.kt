@@ -1,11 +1,11 @@
-package dev.slne.surf.player.paper.friends
+package dev.slne.surf.core.paper.friends
 
 import dev.slne.surf.api.paper.event.register
-import dev.slne.surf.player.core.client.friends.FriendsClient
-import dev.slne.surf.player.paper.PaperPlayerFeature
-import dev.slne.surf.player.paper.friends.command.friendAdminActions
-import dev.slne.surf.player.paper.friends.command.registerFriendCommands
-import dev.slne.surf.player.paper.friends.listener.FriendConnectionListener
+import dev.slne.surf.core.core.client.friends.FriendsClient
+import dev.slne.surf.core.paper.PaperPlayerFeature
+import dev.slne.surf.core.paper.friends.command.friendAdminActions
+import dev.slne.surf.core.paper.friends.command.registerFriendCommands
+import dev.slne.surf.core.paper.friends.listener.FriendConnectionListener
 
 object PaperFriendsFeature : PaperPlayerFeature {
     override val name = "friends"

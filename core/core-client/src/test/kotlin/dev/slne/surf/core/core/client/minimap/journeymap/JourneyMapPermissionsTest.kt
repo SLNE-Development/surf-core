@@ -1,8 +1,8 @@
-package dev.slne.surf.player.core.client.minimap.journeymap
+package dev.slne.surf.core.core.client.minimap.journeymap
 
+import kotlin.test.assertEquals
 import kotlinx.serialization.json.Json
 import org.junit.jupiter.api.Test
-import kotlin.test.assertEquals
 
 class JourneyMapPermissionsTest {
     private fun json(text: String) = Json.parseToJsonElement(text)

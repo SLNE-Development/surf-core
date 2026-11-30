@@ -1,6 +1,6 @@
-package dev.slne.surf.player.minestom.minimap.platform
+package dev.slne.surf.core.minestom.minimap.platform
 
-import dev.slne.surf.player.core.client.minimap.platform.MinimapPlayer
+import dev.slne.surf.core.core.client.minimap.platform.MinimapPlayer
 import net.kyori.adventure.key.Key
 import net.minestom.server.entity.Player
 import net.minestom.server.instance.Instance

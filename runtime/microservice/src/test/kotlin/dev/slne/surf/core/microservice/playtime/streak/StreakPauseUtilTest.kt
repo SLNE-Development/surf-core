@@ -1,10 +1,10 @@
-package dev.slne.surf.player.microservice.playtime.streak
+package dev.slne.surf.core.microservice.playtime.streak
 
-import dev.slne.surf.player.api.playtime.session.PlaytimeStreakPause
+import dev.slne.surf.core.api.playtime.session.PlaytimeStreakPause
+import java.time.LocalDate
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
-import java.time.LocalDate
 
 class StreakPauseUtilTest {
     private fun pause(id: Long, start: String, end: String) =

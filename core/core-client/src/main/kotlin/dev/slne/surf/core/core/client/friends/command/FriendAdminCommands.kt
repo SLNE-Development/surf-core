@@ -1,11 +1,11 @@
-package dev.slne.surf.player.core.client.friends.command
+package dev.slne.surf.core.core.client.friends.command
 
 import dev.slne.surf.api.core.messages.adventure.buildText
-import dev.slne.surf.player.core.client.command.CommandOutcome
-import dev.slne.surf.player.core.client.command.failure
-import dev.slne.surf.player.core.client.command.notice
-import dev.slne.surf.player.core.client.command.reply
-import dev.slne.surf.player.core.client.friends.rpc.friendsRpcService
+import dev.slne.surf.core.core.client.command.CommandOutcome
+import dev.slne.surf.core.core.client.command.failure
+import dev.slne.surf.core.core.client.command.notice
+import dev.slne.surf.core.core.client.command.reply
+import dev.slne.surf.core.core.client.friends.rpc.friendsRpcService
 import java.util.*
 
 /**

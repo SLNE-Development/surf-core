@@ -1,4 +1,4 @@
-package dev.slne.surf.player.api.playtime.session
+package dev.slne.surf.core.api.playtime.session
 
 import dev.slne.surf.api.core.serializer.java.datetime.date.local.SerializableLocalDate
 import dev.slne.surf.api.core.serializer.java.uuid.SerializableUUID

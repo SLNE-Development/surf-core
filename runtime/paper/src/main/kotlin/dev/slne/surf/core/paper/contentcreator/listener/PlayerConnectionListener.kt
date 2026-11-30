@@ -1,9 +1,9 @@
-package dev.slne.surf.player.paper.contentcreator.listener
+package dev.slne.surf.core.paper.contentcreator.listener
 
 import com.github.shynixn.mccoroutine.folia.launch
-import dev.slne.surf.player.core.client.contentcreator.client.ContentClientManager
-import dev.slne.surf.player.core.client.contentcreator.service.ContentCreatorService
-import dev.slne.surf.player.paper.plugin
+import dev.slne.surf.core.core.client.contentcreator.client.ContentClientManager
+import dev.slne.surf.core.core.client.contentcreator.service.ContentCreatorService
+import dev.slne.surf.core.paper.plugin
 import org.bukkit.event.EventHandler
 import org.bukkit.event.Listener
 import org.bukkit.event.player.PlayerJoinEvent

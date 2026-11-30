@@ -1,4 +1,4 @@
-package dev.slne.surf.essentials.command.minecraft
+package dev.slne.surf.core.paper.essentials.command.minecraft
 
 import dev.jorel.commandapi.kotlindsl.anyExecutor
 import dev.jorel.commandapi.kotlindsl.commandTree
@@ -10,21 +10,21 @@ import dev.slne.surf.api.core.messages.adventure.sendText
 import dev.slne.surf.api.core.messages.adventure.sound
 import dev.slne.surf.api.paper.extensions.server
 import dev.slne.surf.api.paper.util.forEachPlayer
-import dev.slne.surf.essentials.command.argument.durationArgument
-import dev.slne.surf.essentials.command.argument.greedyRestartReasonArgument
-import dev.slne.surf.essentials.plugin
-import dev.slne.surf.essentials.util.permission.EssentialsPermissionRegistry
-import dev.slne.surf.essentials.util.util.userContent
+import dev.slne.surf.core.paper.essentials.command.argument.durationArgument
+import dev.slne.surf.core.paper.essentials.command.argument.greedyRestartReasonArgument
+import dev.slne.surf.core.paper.essentials.plugin
+import dev.slne.surf.core.paper.essentials.util.permission.EssentialsPermissionRegistry
+import dev.slne.surf.core.paper.essentials.util.util.userContent
 import io.papermc.paper.threadedregions.scheduler.ScheduledTask
+import java.time.Duration
+import java.util.UUID
+import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.TimeUnit
+import java.util.logging.Level
 import org.bukkit.Bukkit
 import org.bukkit.Sound
 import org.bukkit.World
 import org.bukkit.event.player.PlayerKickEvent
-import java.time.Duration
-import java.util.UUID
-import java.util.logging.Level
-import java.util.concurrent.ConcurrentHashMap
-import java.util.concurrent.TimeUnit
 
 private var restartTask: ScheduledTask? = null
 private var shutdownTask: ScheduledTask? = null

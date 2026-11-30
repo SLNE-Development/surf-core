@@ -1,4 +1,4 @@
-package dev.slne.surf.freebuild.whitelist.command.permission
+package dev.slne.surf.core.paper.whitelist.command.permission
 
 import dev.slne.surf.api.paper.permission.PermissionRegistry
 

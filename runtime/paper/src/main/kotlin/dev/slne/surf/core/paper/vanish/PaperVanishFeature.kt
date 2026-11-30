@@ -1,15 +1,15 @@
-package dev.slne.surf.player.paper.vanish
+package dev.slne.surf.core.paper.vanish
 
 import com.github.retrooper.packetevents.PacketEvents
 import dev.slne.surf.api.paper.event.register
 import dev.slne.surf.core.api.paper.CorePlayerStatusAccess
-import dev.slne.surf.player.paper.PaperPlayerFeature
-import dev.slne.surf.player.paper.vanish.command.vanishAdminActions
-import dev.slne.surf.player.paper.vanish.command.vanishCommand
-import dev.slne.surf.player.paper.vanish.config.initVanishConfig
-import dev.slne.surf.player.paper.vanish.listener.*
-import dev.slne.surf.player.paper.vanish.service.VanishService
-import dev.slne.surf.player.paper.vanish.util.canVanishSee
+import dev.slne.surf.core.paper.PaperPlayerFeature
+import dev.slne.surf.core.paper.vanish.command.vanishAdminActions
+import dev.slne.surf.core.paper.vanish.command.vanishCommand
+import dev.slne.surf.core.paper.vanish.config.initVanishConfig
+import dev.slne.surf.core.paper.vanish.listener.*
+import dev.slne.surf.core.paper.vanish.service.VanishService
+import dev.slne.surf.core.paper.vanish.util.canVanishSee
 import org.bukkit.Bukkit
 
 /**

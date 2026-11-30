@@ -1,4 +1,4 @@
-package dev.slne.surf.player.core.client.settings.menu
+package dev.slne.surf.core.core.client.settings.menu
 
 import net.kyori.adventure.key.Key
 

@@ -1,20 +1,20 @@
-package dev.slne.surf.bitmap.common.head
+package dev.slne.surf.core.api.bitmap.head
 
 import com.github.benmanes.caffeine.cache.Caffeine
 import com.sksamuel.aedile.core.asLoadingCache
 import dev.slne.surf.api.core.messages.adventure.buildText
-import dev.slne.surf.bitmap.common.head.image.getFirstHeadPixelsFromImage
-import dev.slne.surf.bitmap.common.head.image.getImageFromUrl
-import dev.slne.surf.bitmap.common.head.image.getSecondHeadPixelsFromImage
-import dev.slne.surf.bitmap.common.head.texture.decodeTextureString
-import dev.slne.surf.bitmap.common.head.texture.getTextureStringByUuid
-import dev.slne.surf.bitmap.common.utils.Pixels
-import dev.slne.surf.bitmap.common.utils.calculateGlyphSpacing
+import dev.slne.surf.core.api.bitmap.head.image.getFirstHeadPixelsFromImage
+import dev.slne.surf.core.api.bitmap.head.image.getImageFromUrl
+import dev.slne.surf.core.api.bitmap.head.image.getSecondHeadPixelsFromImage
+import dev.slne.surf.core.api.bitmap.head.texture.decodeTextureString
+import dev.slne.surf.core.api.bitmap.head.texture.getTextureStringByUuid
+import dev.slne.surf.core.api.bitmap.utils.Pixels
+import dev.slne.surf.core.api.bitmap.utils.calculateGlyphSpacing
+import java.net.URI
+import java.util.*
 import net.kyori.adventure.text.Component
 import net.kyori.adventure.text.format.ShadowColor
 import net.kyori.adventure.text.format.TextColor
-import java.net.URI
-import java.util.*
 
 private val headPixelCache =
     Caffeine.newBuilder().asLoadingCache<UUID, HeadResponse> { uuid ->

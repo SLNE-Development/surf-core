@@ -1,6 +1,6 @@
-package dev.slne.surf.player.core.client.chat.redis.rpc
+package dev.slne.surf.core.core.client.chat.redis.rpc
 
-import dev.slne.surf.player.api.chat.message.MessageData
+import dev.slne.surf.core.api.chat.message.MessageData
 import dev.slne.surf.redis.request.RedisRequest
 import kotlinx.serialization.Serializable
 

@@ -1,6 +1,6 @@
-package dev.slne.surf.player.core.client.chat.message
+package dev.slne.surf.core.core.client.chat.message
 
-import dev.slne.surf.player.core.client.chat.permission.ChatPermissions
+import dev.slne.surf.core.core.client.chat.permission.ChatPermissions
 
 /**
  * Who sees the announced join and quit message (`[+] Name` / `[-] Name`) of a player.

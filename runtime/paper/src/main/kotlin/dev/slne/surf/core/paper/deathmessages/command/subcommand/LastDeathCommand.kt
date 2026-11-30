@@ -1,14 +1,14 @@
-package dev.slne.surf.deathmessages.command.subcommand
+package dev.slne.surf.core.paper.deathmessages.command.subcommand
 
 import dev.jorel.commandapi.kotlindsl.subcommand
 import dev.slne.surf.api.core.command.args.awaiting
 import dev.slne.surf.api.core.messages.adventure.sendText
 import dev.slne.surf.api.paper.command.executors.anyExecutorSuspend
-import dev.slne.surf.core.api.common.player.SurfPlayer
 import dev.slne.surf.core.api.paper.command.argument.surfOfflinePlayerArgument
-import dev.slne.surf.deathmessages.command.sendDeathInfoMessage
-import dev.slne.surf.deathmessages.database.repository.DeathRepository
-import dev.slne.surf.deathmessages.permissions.PermissionList
+import dev.slne.surf.core.api.player.SurfPlayer
+import dev.slne.surf.core.paper.deathmessages.command.sendDeathInfoMessage
+import dev.slne.surf.core.paper.deathmessages.database.repository.DeathRepository
+import dev.slne.surf.core.paper.deathmessages.permissions.PermissionList
 
 
 fun lastDeathCommand() = subcommand("last") {

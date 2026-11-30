@@ -1,9 +1,9 @@
-package dev.slne.surf.player.microservice.shrieker.table
+package dev.slne.surf.core.microservice.shrieker.table
 
+import dev.slne.surf.core.microservice.PlayerSchemas
 import dev.slne.surf.database.columns.nativeUuid
 import dev.slne.surf.database.columns.time.offsetDateTime
 import dev.slne.surf.database.libs.org.jetbrains.exposed.v1.core.dao.id.ULongIdTable
-import dev.slne.surf.player.microservice.PlayerSchemas
 
 object ReportBansTable : ULongIdTable("${PlayerSchemas.shrieker}.shrieker_bans") {
     val bannedBy = nativeUuid("banned_by")

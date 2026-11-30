@@ -1,7 +1,7 @@
-package dev.slne.surf.core.client
+package dev.slne.surf.core.core.client
 
 import dev.slne.surf.core.core.common.SurfCoreApiImpl
-import dev.slne.surf.core.core.common.rabbit.packet.player.load.LoadOfflinePlayerNameEntriesRequestPacket
+import dev.slne.surf.core.core.common.player.rabbit.load.LoadOfflinePlayerNameEntriesRequestPacket
 
 abstract class SurfCoreApiClientImpl : SurfCoreApiImpl() {
     override suspend fun loadOfflinePlayerNameEntries() =

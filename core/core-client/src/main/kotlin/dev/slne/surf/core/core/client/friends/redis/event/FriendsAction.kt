@@ -1,4 +1,4 @@
-package dev.slne.surf.player.core.client.friends.redis.event
+package dev.slne.surf.core.core.client.friends.redis.event
 
 import kotlinx.serialization.Serializable
 

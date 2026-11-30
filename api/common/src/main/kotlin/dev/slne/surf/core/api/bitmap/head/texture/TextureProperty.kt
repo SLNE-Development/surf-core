@@ -1,4 +1,4 @@
-package dev.slne.surf.bitmap.common.head.texture
+package dev.slne.surf.core.api.bitmap.head.texture
 
 import kotlinx.serialization.Serializable
 

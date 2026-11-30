@@ -1,4 +1,4 @@
-package dev.slne.surf.maintenance.velocity.util
+package dev.slne.surf.core.velocity.maintenance.util
 
 object MaintenancePermissions {
     const val MAINTENANCE_COMMAND = "surf.maintenance.command"

@@ -1,16 +1,16 @@
-package dev.slne.surf.player.microservice.settings.repository
+package dev.slne.surf.core.microservice.settings.repository
 
+import dev.slne.surf.core.microservice.settings.table.SettingEntriesTable
+import dev.slne.surf.core.microservice.settings.table.SettingsTable
 import dev.slne.surf.database.libs.org.jetbrains.exposed.v1.core.and
 import dev.slne.surf.database.libs.org.jetbrains.exposed.v1.core.eq
 import dev.slne.surf.database.libs.org.jetbrains.exposed.v1.r2dbc.select
 import dev.slne.surf.database.libs.org.jetbrains.exposed.v1.r2dbc.transactions.suspendTransaction
 import dev.slne.surf.database.libs.org.jetbrains.exposed.v1.r2dbc.upsert
-import dev.slne.surf.player.microservice.settings.table.SettingEntriesTable
-import dev.slne.surf.player.microservice.settings.table.SettingsTable
+import java.util.*
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.toList
-import java.util.*
 
 object PlayerSettingsRepository {
     suspend fun loadSettingsByPlayerUuid(playerUuid: UUID): Map<String, String> = suspendTransaction {

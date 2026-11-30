@@ -1,15 +1,15 @@
-package dev.slne.surf.player.core.client.minimap.journeymap
+package dev.slne.surf.core.core.client.minimap.journeymap
 
-import dev.slne.surf.player.core.client.minimap.config.GlobalSettingsConfig
-import dev.slne.surf.player.core.client.minimap.config.JourneyMapConfig
-import dev.slne.surf.player.core.client.minimap.config.MinimapCompanionConfig
-import dev.slne.surf.player.core.client.minimap.service.FakePlayer
-import dev.slne.surf.player.core.client.minimap.world.WorldInfo
+import dev.slne.surf.core.core.client.minimap.config.GlobalSettingsConfig
+import dev.slne.surf.core.core.client.minimap.config.JourneyMapConfig
+import dev.slne.surf.core.core.client.minimap.config.MinimapCompanionConfig
+import dev.slne.surf.core.core.client.minimap.service.FakePlayer
+import dev.slne.surf.core.core.client.minimap.world.WorldInfo
+import kotlin.test.assertEquals
 import kotlinx.serialization.json.JsonPrimitive
 import net.kyori.adventure.key.Key
 import org.junit.jupiter.api.Test
 import org.spongepowered.configurate.BasicConfigurationNode
-import kotlin.test.assertEquals
 
 class JourneyMapSyncServiceTest {
     private val config = MinimapCompanionConfig()

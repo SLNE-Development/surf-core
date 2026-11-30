@@ -1,6 +1,6 @@
-package dev.slne.surf.player.core.client.tab.service
+package dev.slne.surf.core.core.client.tab.service
 
-import dev.slne.surf.player.api.tab.placeholder.TabPlaceholder
+import dev.slne.surf.core.api.tab.placeholder.TabPlaceholder
 import net.kyori.adventure.text.minimessage.MiniMessage
 
 /**

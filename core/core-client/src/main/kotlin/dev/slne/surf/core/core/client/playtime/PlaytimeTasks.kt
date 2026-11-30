@@ -1,12 +1,12 @@
-package dev.slne.surf.player.core.client.playtime
+package dev.slne.surf.core.core.client.playtime
 
 import dev.slne.surf.api.core.util.runAtFixedRate
-import dev.slne.surf.player.core.client.playtime.afk.AfkTracker
-import dev.slne.surf.player.core.client.playtime.service.PlaytimeService
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Job
+import dev.slne.surf.core.core.client.playtime.afk.AfkTracker
+import dev.slne.surf.core.core.client.playtime.service.PlaytimeService
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
 
 /**
  * The repeating playtime tasks of a server: counting the running sessions, saving them

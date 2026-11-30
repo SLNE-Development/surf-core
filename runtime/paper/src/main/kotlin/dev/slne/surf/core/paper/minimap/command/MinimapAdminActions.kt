@@ -1,21 +1,21 @@
-package dev.slne.surf.player.paper.minimap.command
+package dev.slne.surf.core.paper.minimap.command
 
 import com.github.shynixn.mccoroutine.folia.asyncDispatcher
 import com.github.shynixn.mccoroutine.folia.launch
 import dev.jorel.commandapi.kotlindsl.anyExecutor
 import dev.jorel.commandapi.kotlindsl.getValue
-import dev.slne.surf.player.core.client.minimap.command.MapInfo
-import dev.slne.surf.player.core.client.minimap.command.sendMapInfo
-import dev.slne.surf.player.core.client.minimap.command.sendReloadResult
-import dev.slne.surf.player.core.client.minimap.config.CompanionConfigs
-import dev.slne.surf.player.core.client.minimap.config.ReloadResult
-import dev.slne.surf.player.core.client.minimap.permission.MinimapPermissions
-import dev.slne.surf.player.core.client.minimap.service.MapSyncService
-import dev.slne.surf.player.paper.command.PaperAdminAction
-import dev.slne.surf.player.paper.command.visibleLocalPlayerArgument
-import dev.slne.surf.player.paper.minimap.platform.PaperMinimapPlayer
-import dev.slne.surf.player.paper.minimap.tracker.PaperTracker
-import dev.slne.surf.player.paper.plugin
+import dev.slne.surf.core.core.client.minimap.command.MapInfo
+import dev.slne.surf.core.core.client.minimap.command.sendMapInfo
+import dev.slne.surf.core.core.client.minimap.command.sendReloadResult
+import dev.slne.surf.core.core.client.minimap.config.CompanionConfigs
+import dev.slne.surf.core.core.client.minimap.config.ReloadResult
+import dev.slne.surf.core.core.client.minimap.permission.MinimapPermissions
+import dev.slne.surf.core.core.client.minimap.service.MapSyncService
+import dev.slne.surf.core.paper.command.PaperAdminAction
+import dev.slne.surf.core.paper.command.visibleLocalPlayerArgument
+import dev.slne.surf.core.paper.minimap.platform.PaperMinimapPlayer
+import dev.slne.surf.core.paper.minimap.tracker.PaperTracker
+import dev.slne.surf.core.paper.plugin
 import org.bukkit.Bukkit
 import org.bukkit.entity.Player
 

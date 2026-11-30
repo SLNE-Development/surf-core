@@ -1,7 +1,7 @@
-package dev.slne.surf.player.core.client.playtime.command
+package dev.slne.surf.core.core.client.playtime.command
 
 import dev.slne.surf.api.core.messages.adventure.sendText
-import dev.slne.surf.player.api.playtime.session.PlaytimeStreakPause
+import dev.slne.surf.core.api.playtime.session.PlaytimeStreakPause
 import net.kyori.adventure.audience.Audience
 
 fun Audience.sendRecalculateAllStarted() = sendText {

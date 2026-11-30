@@ -1,4 +1,4 @@
-package dev.slne.surf.maintenance.velocity.command.argument
+package dev.slne.surf.core.velocity.maintenance.command.argument
 
 import com.mojang.brigadier.arguments.StringArgumentType
 import com.mojang.brigadier.context.CommandContext
@@ -11,7 +11,7 @@ import dev.jorel.commandapi.arguments.ArgumentSuggestions
 import dev.jorel.commandapi.arguments.CommandAPIArgumentType
 import dev.jorel.commandapi.executors.CommandArguments
 import dev.slne.surf.api.core.messages.adventure.buildText
-import dev.slne.surf.maintenance.velocity.plugin
+import dev.slne.surf.core.velocity.maintenance.plugin
 import kotlin.jvm.optionals.getOrNull
 
 open class ProxiedServerArgument(nodeName: String) :

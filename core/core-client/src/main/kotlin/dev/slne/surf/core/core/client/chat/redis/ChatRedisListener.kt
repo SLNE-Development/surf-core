@@ -1,14 +1,14 @@
-package dev.slne.surf.player.core.client.chat.redis
+package dev.slne.surf.core.core.client.chat.redis
 
-import dev.slne.surf.player.core.client.chat.platform.ChatPlatform
-import dev.slne.surf.player.core.client.chat.processor.post.AiModerationPostChatProcessor
-import dev.slne.surf.player.core.client.chat.processor.post.PrivateMessageSpyPostChatProcessor
-import dev.slne.surf.player.core.client.chat.redis.event.AiModerationNoticeRedisEvent
-import dev.slne.surf.player.core.client.chat.redis.event.DeleteRemoteMessageRedisEvent
-import dev.slne.surf.player.core.client.chat.redis.event.PrivateMessageSpyRedisEvent
-import dev.slne.surf.player.core.client.chat.redis.event.TeamBroadcastRedisEvent
-import dev.slne.surf.player.core.client.chat.service.SpyService
-import dev.slne.surf.player.core.client.friends.redis.event.FriendConnectionRedisEvent
+import dev.slne.surf.core.core.client.chat.platform.ChatPlatform
+import dev.slne.surf.core.core.client.chat.processor.post.AiModerationPostChatProcessor
+import dev.slne.surf.core.core.client.chat.processor.post.PrivateMessageSpyPostChatProcessor
+import dev.slne.surf.core.core.client.chat.redis.event.AiModerationNoticeRedisEvent
+import dev.slne.surf.core.core.client.chat.redis.event.DeleteRemoteMessageRedisEvent
+import dev.slne.surf.core.core.client.chat.redis.event.PrivateMessageSpyRedisEvent
+import dev.slne.surf.core.core.client.chat.redis.event.TeamBroadcastRedisEvent
+import dev.slne.surf.core.core.client.chat.service.SpyService
+import dev.slne.surf.core.core.client.friends.redis.event.FriendConnectionRedisEvent
 import dev.slne.surf.redis.event.OnRedisEvent
 
 /**

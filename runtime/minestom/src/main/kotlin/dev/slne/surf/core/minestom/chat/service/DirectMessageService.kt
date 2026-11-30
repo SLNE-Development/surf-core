@@ -1,4 +1,4 @@
-package dev.slne.surf.player.minestom.chat.service
+package dev.slne.surf.core.minestom.chat.service
 
 import dev.slne.surf.api.core.messages.adventure.text
 import dev.slne.surf.api.core.util.logger
@@ -7,33 +7,33 @@ import dev.slne.surf.api.minestom.chat.RemoteChatSender
 import dev.slne.surf.api.minestom.chat.sendRemoteSignedMessage
 import dev.slne.surf.api.minestom.chat.sendSignedMessage
 import dev.slne.surf.api.minestom.extension.ConnectionManager
-import dev.slne.surf.player.api.chat.message.MessageContext
-import dev.slne.surf.player.api.chat.message.MessageData
-import dev.slne.surf.player.api.chat.message.MessageType
-import dev.slne.surf.player.api.settings.SurfSettingsApi
-import dev.slne.surf.player.api.settings.setting.SettingKeys
-import dev.slne.surf.player.core.client.chat.message.format.formatIncomingPm
-import dev.slne.surf.player.core.client.chat.message.format.formatOutgoingPm
-import dev.slne.surf.player.core.client.chat.platform.ChatPlatform
-import dev.slne.surf.player.core.client.chat.processor.runPostProcessors
-import dev.slne.surf.player.core.client.chat.processor.runPreProcessors
-import dev.slne.surf.player.core.client.chat.redis.rpc.SendDirectMessageHandledRedisResponse
-import dev.slne.surf.player.core.client.chat.redis.rpc.SendDirectMessageRedisRequest
-import dev.slne.surf.player.core.client.chat.redis.rpc.SignedChatMessage
-import dev.slne.surf.player.core.client.SurfPlayerClient.redisApi
-import dev.slne.surf.player.core.client.chat.service.ReplyCache
-import dev.slne.surf.player.core.client.util.undeliverableMessage
-import dev.slne.surf.player.minestom.chat.player.boundDisplayName
-import dev.slne.surf.player.minestom.chat.redis.rpc.chatSession
-import dev.slne.surf.player.minestom.chat.redis.rpc.toRemote
-import dev.slne.surf.core.api.common.SurfCoreApi
+import dev.slne.surf.core.api.SurfCoreApi
+import dev.slne.surf.core.api.chat.message.MessageContext
+import dev.slne.surf.core.api.chat.message.MessageData
+import dev.slne.surf.core.api.chat.message.MessageType
+import dev.slne.surf.core.api.settings.SurfSettingsApi
+import dev.slne.surf.core.api.settings.setting.SettingKeys
+import dev.slne.surf.core.core.client.SurfPlayerClient.redisApi
+import dev.slne.surf.core.core.client.chat.message.format.formatIncomingPm
+import dev.slne.surf.core.core.client.chat.message.format.formatOutgoingPm
+import dev.slne.surf.core.core.client.chat.platform.ChatPlatform
+import dev.slne.surf.core.core.client.chat.processor.runPostProcessors
+import dev.slne.surf.core.core.client.chat.processor.runPreProcessors
+import dev.slne.surf.core.core.client.chat.redis.rpc.SendDirectMessageHandledRedisResponse
+import dev.slne.surf.core.core.client.chat.redis.rpc.SendDirectMessageRedisRequest
+import dev.slne.surf.core.core.client.chat.redis.rpc.SignedChatMessage
+import dev.slne.surf.core.core.client.chat.service.ReplyCache
+import dev.slne.surf.core.core.client.util.undeliverableMessage
+import dev.slne.surf.core.minestom.chat.player.boundDisplayName
+import dev.slne.surf.core.minestom.chat.redis.rpc.chatSession
+import dev.slne.surf.core.minestom.chat.redis.rpc.toRemote
 import dev.slne.surf.redis.request.RequestTimeoutException
+import java.time.OffsetDateTime
+import java.util.*
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
 import net.kyori.adventure.chat.SignedMessage
 import net.minestom.server.entity.Player
-import java.time.OffsetDateTime
-import java.util.*
 
 /**
  * Delivers direct messages between players, no matter which server of the network they are on.

@@ -1,27 +1,27 @@
-package dev.slne.surf.player.core.client.friends.connection
+package dev.slne.surf.core.core.client.friends.connection
 
 import com.github.benmanes.caffeine.cache.Cache
 import com.github.benmanes.caffeine.cache.Caffeine
 import dev.slne.surf.api.core.font.toSmallCaps
 import dev.slne.surf.api.core.messages.adventure.buildText
-import dev.slne.surf.api.core.messages.adventure.sound
 import dev.slne.surf.api.core.messages.adventure.clickRunsCommand
-import dev.slne.surf.core.api.common.server.SurfServer
-import dev.slne.surf.player.api.friends.SurfFriendsApi
-import dev.slne.surf.player.api.friends.utils.displayName
-import dev.slne.surf.player.api.friends.utils.toSurfPlayer
-import dev.slne.surf.player.core.client.friends.FriendsClient
-import dev.slne.surf.player.core.client.friends.platform.FriendsPlatform
-import dev.slne.surf.player.core.client.friends.redis.event.FriendConnectionRedisEvent
-import dev.slne.surf.player.core.client.vanish.CommandViewer
-import dev.slne.surf.player.core.client.vanish.PlayerVisibility
-import dev.slne.surf.player.core.client.vanish.VanishedPlayers
+import dev.slne.surf.api.core.messages.adventure.sound
+import dev.slne.surf.core.api.friends.SurfFriendsApi
+import dev.slne.surf.core.api.friends.utils.displayName
+import dev.slne.surf.core.api.friends.utils.toSurfPlayer
+import dev.slne.surf.core.api.server.SurfServer
+import dev.slne.surf.core.core.client.friends.FriendsClient
+import dev.slne.surf.core.core.client.friends.platform.FriendsPlatform
+import dev.slne.surf.core.core.client.friends.redis.event.FriendConnectionRedisEvent
+import dev.slne.surf.core.core.client.vanish.CommandViewer
+import dev.slne.surf.core.core.client.vanish.PlayerVisibility
+import dev.slne.surf.core.core.client.vanish.VanishedPlayers
 import dev.slne.surf.redis.event.OnRedisEvent
 import it.unimi.dsi.fastutil.objects.ObjectArrayList
-import net.kyori.adventure.key.Key
-import net.kyori.adventure.sound.Sound
 import java.util.*
 import java.util.concurrent.TimeUnit
+import net.kyori.adventure.key.Key
+import net.kyori.adventure.sound.Sound
 
 /**
  * Announces players joining and leaving the network to their friends on every server.

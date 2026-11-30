@@ -1,11 +1,11 @@
-package dev.slne.surf.player.core.client.minimap.journeymap
+package dev.slne.surf.core.core.client.minimap.journeymap
 
-import dev.slne.surf.player.core.client.minimap.service.FakePlayer
-import org.junit.jupiter.api.Test
+import dev.slne.surf.core.core.client.minimap.service.FakePlayer
 import java.util.*
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
+import org.junit.jupiter.api.Test
 
 class JourneyMapTrackerTest {
     private val overworld = "minecraft:overworld"

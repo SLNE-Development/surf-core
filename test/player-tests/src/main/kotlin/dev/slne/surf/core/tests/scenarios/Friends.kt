@@ -1,10 +1,10 @@
-package dev.slne.surf.player.tests.scenarios
+package dev.slne.surf.core.tests.scenarios
 
-import dev.slne.surf.player.tests.bot.Bot
-import dev.slne.surf.player.tests.bot.Text
-import dev.slne.surf.player.tests.dsl.Ctx
-import dev.slne.surf.player.tests.dsl.Prefix
-import dev.slne.surf.player.tests.dsl.scenario
+import dev.slne.surf.core.tests.bot.Bot
+import dev.slne.surf.core.tests.bot.Text
+import dev.slne.surf.core.tests.dsl.Ctx
+import dev.slne.surf.core.tests.dsl.Prefix
+import dev.slne.surf.core.tests.dsl.scenario
 
 /** [a] and [b] become friends (from a clean state). */
 fun Ctx.makeFriends(a: Bot, b: Bot) {
@@ -31,13 +31,13 @@ fun registerFriends() {
         val ma = admin.mark()
         val m = p1.run("friend add ${A}")
         val out = p1.expect("Du hast eine Freundschaftsanfrage an ${A} gesendet", since = m, prefix = Prefix.Success)
-        check(dev.slne.surf.player.tests.bot.Text.has(out.plain, "Zurückziehen") && out.clicks.any { it.value.contains("friend revoke") }) { "Kein [Zurückziehen]: „${out.plain}“" }
+        check(dev.slne.surf.core.tests.bot.Text.has(out.plain, "Zurückziehen") && out.clicks.any { it.value.contains("friend revoke") }) { "Kein [Zurückziehen]: „${out.plain}“" }
         val inc = admin.expect("Du hast eine Freundschaftsanfrage von ${P1} erhalten", since = ma)
         check(inc.plain.contains("✔") && inc.plain.contains("❌")) { "Buttons fehlen: „${inc.plain}“" }
         val hovers = inc.hovers.map { it.second }
         check(hovers.any { it.contains("anzunehmen") } && hovers.any { it.contains("abzulehnen") }) { "Hovers: $hovers" }
         sleep(800)
-        val sound = admin.since(ma).firstOrNull { it.kind == dev.slne.surf.player.tests.bot.Received.Kind.SOUND }
+        val sound = admin.since(ma).firstOrNull { it.kind == dev.slne.surf.core.tests.bot.Received.Kind.SOUND }
         note("${P1}: „${out.plain.trim()}“; ${A}: „${inc.plain.trim()}“ mit Hovers annehmen/ablehnen; Sound ${sound?.extra ?: "keiner"}")
         if (sound == null || !sound.extra.contains("pling")) bad("Kein Pling-Sound beim Empfänger; ${notes.last()}")
         resetFriends()
@@ -88,7 +88,7 @@ fun registerFriends() {
         request(p1, admin)
         val m = admin.run("friend add ${P1}")
         val r = admin.expect("bereits eine Freundschaftsanfrage von ${P1}", since = m)
-        val click = r.clicks.firstOrNull { dev.slne.surf.player.tests.bot.Text.has(it.text, "Akzeptieren") } ?: bad("Kein [Akzeptieren]: ${r.clicks.map { it.text }}")
+        val click = r.clicks.firstOrNull { dev.slne.surf.core.tests.bot.Text.has(it.text, "Akzeptieren") } ?: bad("Kein [Akzeptieren]: ${r.clicks.map { it.text }}")
         check(click.value.contains("friend accept ${P1}")) { "Klick: ${click.value}" }
         val m2 = admin.mark()
         admin.click(click.event)
@@ -443,7 +443,7 @@ fun registerFriends() {
         val r = admin.expect("${P1} ist nun online", since = m, prefix = Prefix.Info)
         sleep(800)
         // Mobs nearby play sounds too: look for the notification sound itself.
-        val sounds = admin.since(m).filter { it.kind == dev.slne.surf.player.tests.bot.Received.Kind.SOUND }
+        val sounds = admin.since(m).filter { it.kind == dev.slne.surf.core.tests.bot.Received.Kind.SOUND }
         val sound = sounds.firstOrNull { it.extra.contains("experience_orb") } ?: sounds.firstOrNull()
         note("${A} (Paper), ${P1} betritt die Lobby: „${r.plain.trim()}“, Sound ${sound?.extra ?: "keiner"}")
         resetFriends()
@@ -457,7 +457,7 @@ fun registerFriends() {
         quit(p1)
         val r = admin.expect("${P1} ist nun offline", since = m)
         sleep(800)
-        val sounds = admin.since(m).filter { it.kind == dev.slne.surf.player.tests.bot.Received.Kind.SOUND }
+        val sounds = admin.since(m).filter { it.kind == dev.slne.surf.core.tests.bot.Received.Kind.SOUND }
         val sound = sounds.firstOrNull { it.extra.contains("bass") } ?: sounds.firstOrNull()
         note("„${r.plain.trim()}“, Sound ${sound?.extra ?: "keiner"}")
         resetFriends()
@@ -487,7 +487,7 @@ fun registerFriends() {
         val m1 = admin.mark(); quit(p1); admin.expect("ist nun offline", since = m1)
         val m2 = admin.mark(); join(p1); admin.expect("ist nun online", since = m2)
         sleep(800)
-        val sounds = admin.since(m0).filter { it.kind == dev.slne.surf.player.tests.bot.Received.Kind.SOUND }.map { it.extra }
+        val sounds = admin.since(m0).filter { it.kind == dev.slne.surf.core.tests.bot.Received.Kind.SOUND }.map { it.extra }
         resetFriends()
         val missing = listOf("pling", "bass", "experience_orb").filter { s -> sounds.none { it.contains(s) } }
         note("Sounds: $sounds")
@@ -619,7 +619,7 @@ fun registerFriends() {
             val m = admin.mark()
             p1.cmd("friend add ${A}"); admin.expect("Freundschaftsanfrage von ${P1}", since = m)
             sleep(1000)
-            val sounds = admin.since(m).filter { it.kind == dev.slne.surf.player.tests.bot.Received.Kind.SOUND }.map { it.extra }
+            val sounds = admin.since(m).filter { it.kind == dev.slne.surf.core.tests.bot.Received.Kind.SOUND }.map { it.extra }
             check(sounds.none { it.contains("pling") }) { "Pling trotz friend:sounds aus: $sounds" }
             note("Anfrage ohne Sound")
         } finally { setSetting(admin, "friend:sounds", true); resetFriends() }

@@ -1,11 +1,11 @@
-package dev.slne.surf.player.paper.chat.redis.listener
+package dev.slne.surf.core.paper.chat.redis.listener
 
-import dev.slne.surf.player.core.client.chat.redis.rpc.SendDirectMessageHandledRedisResponse
-import dev.slne.surf.player.core.client.chat.redis.rpc.SendDirectMessageRedisRequest
-import dev.slne.surf.player.core.client.chat.redis.rpc.SendSignedMessageHandledRedisResponse
-import dev.slne.surf.player.core.client.chat.redis.rpc.SendSignedMessageRedisRequest
-import dev.slne.surf.player.paper.chat.service.DirectMessageSender
-import dev.slne.surf.player.paper.chat.service.SignedMessageSender
+import dev.slne.surf.core.core.client.chat.redis.rpc.SendDirectMessageHandledRedisResponse
+import dev.slne.surf.core.core.client.chat.redis.rpc.SendDirectMessageRedisRequest
+import dev.slne.surf.core.core.client.chat.redis.rpc.SendSignedMessageHandledRedisResponse
+import dev.slne.surf.core.core.client.chat.redis.rpc.SendSignedMessageRedisRequest
+import dev.slne.surf.core.paper.chat.service.DirectMessageSender
+import dev.slne.surf.core.paper.chat.service.SignedMessageSender
 import dev.slne.surf.redis.request.HandleRedisRequest
 import dev.slne.surf.redis.request.RequestContext
 import kotlinx.coroutines.launch
@@ -13,7 +13,7 @@ import org.bukkit.Bukkit
 
 /**
  * Handles the chat Redis requests that need Paper types. The platform independent chat events are
- * handled by [dev.slne.surf.player.core.client.chat.redis.ChatRedisListener].
+ * handled by [dev.slne.surf.core.core.client.chat.redis.ChatRedisListener].
  */
 object RedisEventListener {
     @HandleRedisRequest

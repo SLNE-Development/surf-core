@@ -1,12 +1,12 @@
-package dev.slne.surf.player.paper.queue
+package dev.slne.surf.core.paper.queue
 
 import dev.slne.surf.api.paper.event.register
-import dev.slne.surf.player.core.client.queue.ClientQueueSystem
-import dev.slne.surf.player.core.common.queue.QueueSystem
-import dev.slne.surf.player.paper.PaperPlayerFeature
-import dev.slne.surf.player.paper.queue.command.queueAdminActions
-import dev.slne.surf.player.paper.queue.listener.PlayerKickedDueToFullServerListener
-import dev.slne.surf.player.paper.queue.startup.PolarQueueStartHook
+import dev.slne.surf.core.core.client.queue.ClientQueueSystem
+import dev.slne.surf.core.core.common.queue.QueueSystem
+import dev.slne.surf.core.paper.PaperPlayerFeature
+import dev.slne.surf.core.paper.queue.command.queueAdminActions
+import dev.slne.surf.core.paper.queue.listener.PlayerKickedDueToFullServerListener
+import dev.slne.surf.core.paper.queue.startup.PolarQueueStartHook
 import org.bukkit.Bukkit
 
 /**

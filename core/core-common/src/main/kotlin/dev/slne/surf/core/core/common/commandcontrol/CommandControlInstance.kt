@@ -1,9 +1,9 @@
-package dev.slne.surf.commandcontrol.core
+package dev.slne.surf.core.core.common.commandcontrol
 
 import dev.slne.surf.api.core.util.requiredService
-import dev.slne.surf.commandcontrol.core.config.CommandControlConfig
-import org.jetbrains.annotations.MustBeInvokedByOverriders
+import dev.slne.surf.core.core.common.commandcontrol.config.CommandControlConfig
 import java.nio.file.Path
+import org.jetbrains.annotations.MustBeInvokedByOverriders
 
 abstract class CommandControlInstance {
     abstract val dataPath: Path

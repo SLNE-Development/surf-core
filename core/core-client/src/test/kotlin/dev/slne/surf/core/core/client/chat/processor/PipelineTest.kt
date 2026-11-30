@@ -1,10 +1,12 @@
-package dev.slne.surf.player.core.client.chat.processor
+package dev.slne.surf.core.core.client.chat.processor
 
-import dev.slne.surf.player.api.chat.message.MessageContext
-import dev.slne.surf.player.api.chat.message.MessageData
-import dev.slne.surf.player.api.chat.message.MessageType
-import dev.slne.surf.player.api.chat.processor.PostChatProcessor
-import dev.slne.surf.player.core.client.chat.config.isAiModerationActive
+import dev.slne.surf.core.api.chat.message.MessageContext
+import dev.slne.surf.core.api.chat.message.MessageData
+import dev.slne.surf.core.api.chat.message.MessageType
+import dev.slne.surf.core.api.chat.processor.PostChatProcessor
+import dev.slne.surf.core.core.client.chat.config.isAiModerationActive
+import java.time.OffsetDateTime
+import java.util.*
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.runBlocking
 import net.kyori.adventure.text.Component
@@ -13,8 +15,6 @@ import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertThrows
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
-import java.time.OffsetDateTime
-import java.util.*
 
 class PipelineTest {
     private val context = MessageContext(

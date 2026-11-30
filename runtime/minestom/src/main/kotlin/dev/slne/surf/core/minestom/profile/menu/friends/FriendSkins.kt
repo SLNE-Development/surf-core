@@ -1,8 +1,11 @@
-package dev.slne.surf.player.minestom.profile.menu.friends
+package dev.slne.surf.core.minestom.profile.menu.friends
 
 import com.github.benmanes.caffeine.cache.Cache
 import com.github.benmanes.caffeine.cache.Caffeine
 import dev.slne.surf.api.minestom.extension.ConnectionManager
+import java.util.*
+import java.util.concurrent.TimeUnit
+import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
@@ -10,9 +13,6 @@ import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import net.minestom.server.entity.PlayerSkin
-import java.util.*
-import java.util.concurrent.TimeUnit
-import kotlin.time.Duration.Companion.seconds
 
 /**
  * The skins on the player heads of the friends menus. Offline players have no skin on the

@@ -1,22 +1,22 @@
-package dev.slne.surf.core.paper
+package dev.slne.surf.core.paper.core
 
-import dev.slne.surf.core.api.common.event.SurfServerStartEvent
-import dev.slne.surf.core.api.common.server.SurfServer
-import dev.slne.surf.core.api.common.server.state.SurfServerState
+import dev.slne.surf.core.api.event.SurfServerStartEvent
 import dev.slne.surf.core.api.paper.CorePlayerInfoProvider
-import dev.slne.surf.core.client.ClientCoreInstance
-import dev.slne.surf.core.core.CoreInstance
-import dev.slne.surf.core.core.common.config.SurfServerConfiguration
+import dev.slne.surf.core.api.server.SurfServer
+import dev.slne.surf.core.api.server.state.SurfServerState
+import dev.slne.surf.core.core.client.ClientCoreInstance
+import dev.slne.surf.core.core.common.CoreInstance
 import dev.slne.surf.core.core.common.event.SurfEventBus
 import dev.slne.surf.core.core.common.server.SurfServerService
+import dev.slne.surf.core.core.common.server.config.SurfServerConfiguration
 import dev.slne.surf.core.launcher.api.LauncherConstants
-import dev.slne.surf.core.paper.api.DefaultCorePlayerInfoProvider
-import dev.slne.surf.core.paper.redis.listener.PaperRedisListener
-import dev.slne.surf.core.paper.teleport.TeleportRedisListener
+import dev.slne.surf.core.paper.player.DefaultCorePlayerInfoProvider
+import dev.slne.surf.core.paper.server.PaperRedisListener
+import dev.slne.surf.core.paper.transfer.TeleportRedisListener
 import io.papermc.paper.plugin.bootstrap.BootstrapContext
 import io.papermc.paper.plugin.bootstrap.PluginBootstrap
-import kotlinx.coroutines.runBlocking
 import java.time.OffsetDateTime
+import kotlinx.coroutines.runBlocking
 
 @Suppress("UnstableApiUsage")
 class PaperBootstrap : PluginBootstrap {

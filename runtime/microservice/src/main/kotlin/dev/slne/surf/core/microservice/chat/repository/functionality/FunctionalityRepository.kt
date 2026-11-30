@@ -1,7 +1,7 @@
-package dev.slne.surf.player.microservice.chat.repository.functionality
+package dev.slne.surf.core.microservice.chat.repository.functionality
 
-import dev.slne.surf.player.api.chat.functionality.Functionalities
-import dev.slne.surf.player.microservice.chat.table.FunctionalityTable
+import dev.slne.surf.core.api.chat.functionality.Functionalities
+import dev.slne.surf.core.microservice.chat.table.FunctionalityTable
 import dev.slne.surf.database.libs.org.jetbrains.exposed.v1.core.ResultRow
 import dev.slne.surf.database.libs.org.jetbrains.exposed.v1.core.eq
 import dev.slne.surf.database.libs.org.jetbrains.exposed.v1.r2dbc.insertIgnore

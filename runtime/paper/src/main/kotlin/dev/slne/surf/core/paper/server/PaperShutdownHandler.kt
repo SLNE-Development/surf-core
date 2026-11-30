@@ -1,11 +1,11 @@
-package dev.slne.surf.core.paper.listener
+package dev.slne.surf.core.paper.server
 
 import com.google.auto.service.AutoService
 import dev.slne.surf.api.paper.util.forEachPlayer
-import dev.slne.surf.core.api.common.server.CommonSurfServer
-import dev.slne.surf.core.api.common.server.SurfServer
-import dev.slne.surf.core.core.common.redis.listener.ServerShutdownHandler
+import dev.slne.surf.core.api.server.CommonSurfServer
+import dev.slne.surf.core.api.server.SurfServer
 import dev.slne.surf.core.core.common.server.ServerShutdownMessage
+import dev.slne.surf.core.core.common.server.remote.ServerShutdownHandler
 import net.kyori.adventure.text.Component
 import org.bukkit.Bukkit
 

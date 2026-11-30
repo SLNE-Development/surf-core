@@ -1,18 +1,18 @@
-package dev.slne.surf.player.core.client.contentcreator.client
+package dev.slne.surf.core.core.client.contentcreator.client
 
 import com.github.twitch4j.helix.domain.Stream
 import dev.slne.surf.api.core.util.logger
 import dev.slne.surf.api.core.util.runAtFixedRate
-import dev.slne.surf.player.api.contentcreator.ContentCreator
-import dev.slne.surf.player.api.contentcreator.StreamingPlatform
-import dev.slne.surf.player.api.contentcreator.platform.PlatformState
-import dev.slne.surf.player.api.contentcreator.platform.PlatformType
-import dev.slne.surf.player.core.client.contentcreator.config.config
-import dev.slne.surf.player.core.client.contentcreator.service.ContentCreatorService
+import dev.slne.surf.core.api.contentcreator.ContentCreator
+import dev.slne.surf.core.api.contentcreator.StreamingPlatform
+import dev.slne.surf.core.api.contentcreator.platform.PlatformState
+import dev.slne.surf.core.api.contentcreator.platform.PlatformType
+import dev.slne.surf.core.core.client.contentcreator.config.config
+import dev.slne.surf.core.core.client.contentcreator.service.ContentCreatorService
 import it.unimi.dsi.fastutil.objects.ObjectSet
-import kotlinx.coroutines.*
 import java.io.Closeable
 import kotlin.time.Duration.Companion.seconds
+import kotlinx.coroutines.*
 
 abstract class ContentClient(private val platformType: PlatformType) : Closeable {
     protected val log = logger()

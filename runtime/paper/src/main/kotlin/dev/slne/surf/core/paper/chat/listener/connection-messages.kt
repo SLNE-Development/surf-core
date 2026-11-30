@@ -1,16 +1,16 @@
-package dev.slne.surf.player.paper.chat.listener
+package dev.slne.surf.core.paper.chat.listener
 
 import dev.slne.surf.api.paper.util.forEachPlayer
-import dev.slne.surf.player.api.settings.SurfSettingsApi
-import dev.slne.surf.player.api.settings.setting.SettingKeys
-import dev.slne.surf.player.core.client.chat.config.chatConfig
-import dev.slne.surf.player.core.client.chat.message.ConnectionMessageHandling
-import dev.slne.surf.player.core.client.chat.message.ConnectionMessageMode
-import dev.slne.surf.player.core.client.chat.message.ConnectionMessageRecipients
-import dev.slne.surf.player.core.client.chat.message.format.buildConnectionMessage
-import dev.slne.surf.player.core.client.chat.permission.ChatPermissions
-import dev.slne.surf.player.core.client.util.luckPermsPrefix
-import dev.slne.surf.player.core.client.vanish.VanishedPlayers
+import dev.slne.surf.core.api.settings.SurfSettingsApi
+import dev.slne.surf.core.api.settings.setting.SettingKeys
+import dev.slne.surf.core.core.client.chat.config.chatConfig
+import dev.slne.surf.core.core.client.chat.message.ConnectionMessageHandling
+import dev.slne.surf.core.core.client.chat.message.ConnectionMessageMode
+import dev.slne.surf.core.core.client.chat.message.ConnectionMessageRecipients
+import dev.slne.surf.core.core.client.chat.message.format.buildConnectionMessage
+import dev.slne.surf.core.core.client.chat.permission.ChatPermissions
+import dev.slne.surf.core.core.client.util.luckPermsPrefix
+import dev.slne.surf.core.core.client.vanish.VanishedPlayers
 import net.kyori.adventure.text.Component
 import org.bukkit.Bukkit
 import org.bukkit.entity.Player

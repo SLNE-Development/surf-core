@@ -1,12 +1,12 @@
-package dev.slne.surf.player.microservice.connection
+package dev.slne.surf.core.microservice.connection
 
+import dev.slne.surf.core.core.common.connection.rpc.ConnectionRpcService
+import dev.slne.surf.core.microservice.PlayerMicroserviceModule
+import dev.slne.surf.core.microservice.connection.config.SocialConfig
+import dev.slne.surf.core.microservice.connection.rpc.ConnectionRpcServiceImpl
+import dev.slne.surf.core.microservice.connection.table.AccountsTable
 import dev.slne.surf.database.libs.org.jetbrains.exposed.v1.r2dbc.SchemaUtils
 import dev.slne.surf.rabbitmq.api.ServerRabbitMQApi
-import dev.slne.surf.player.core.common.connection.rpc.ConnectionRpcService
-import dev.slne.surf.player.microservice.PlayerMicroserviceModule
-import dev.slne.surf.player.microservice.connection.config.SocialConfig
-import dev.slne.surf.player.microservice.connection.rpc.ConnectionRpcServiceImpl
-import dev.slne.surf.player.microservice.connection.table.AccountsTable
 import java.nio.file.Path
 
 /**

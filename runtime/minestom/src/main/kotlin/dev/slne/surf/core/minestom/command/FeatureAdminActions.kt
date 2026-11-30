@@ -1,29 +1,29 @@
-package dev.slne.surf.player.minestom.command
+package dev.slne.surf.core.minestom.command
 
 import dev.slne.surf.api.minestom.command.dsl.anyExecutor
 import dev.slne.surf.api.minestom.command.dsl.subcommand
 import dev.slne.surf.api.minestom.coroutine.minestomBlockingScope
-import dev.slne.surf.player.api.contentcreator.platform.PlatformState
-import dev.slne.surf.player.core.client.command.CommandMessages
-import dev.slne.surf.player.core.client.contentcreator.command.LiveStateDebugCommand
-import dev.slne.surf.player.core.client.contentcreator.config.reloadContentCreatorConfig
-import dev.slne.surf.player.core.client.contentcreator.permission.ContentCreatorPermissions
-import dev.slne.surf.player.core.client.minimap.command.MapInfo
-import dev.slne.surf.player.core.client.minimap.command.sendMapInfo
-import dev.slne.surf.player.core.client.minimap.command.sendReloadResult
-import dev.slne.surf.player.core.client.minimap.config.CompanionConfigs
-import dev.slne.surf.player.core.client.minimap.config.ReloadResult
-import dev.slne.surf.player.core.client.minimap.permission.MinimapPermissions
-import dev.slne.surf.player.core.client.minimap.service.MapSyncService
-import dev.slne.surf.player.core.client.nametag.command.NametagCommands
-import dev.slne.surf.player.core.client.nametag.permission.NametagPermissions
-import dev.slne.surf.player.core.client.tab.command.reloadTablist
-import dev.slne.surf.player.core.client.tab.permission.TabPermissions
-import dev.slne.surf.player.minestom.minimap.platform.MinestomMinimapPlayer
+import dev.slne.surf.core.api.contentcreator.platform.PlatformState
+import dev.slne.surf.core.core.client.command.CommandMessages
+import dev.slne.surf.core.core.client.contentcreator.command.LiveStateDebugCommand
+import dev.slne.surf.core.core.client.contentcreator.config.reloadContentCreatorConfig
+import dev.slne.surf.core.core.client.contentcreator.permission.ContentCreatorPermissions
+import dev.slne.surf.core.core.client.minimap.command.MapInfo
+import dev.slne.surf.core.core.client.minimap.command.sendMapInfo
+import dev.slne.surf.core.core.client.minimap.command.sendReloadResult
+import dev.slne.surf.core.core.client.minimap.config.CompanionConfigs
+import dev.slne.surf.core.core.client.minimap.config.ReloadResult
+import dev.slne.surf.core.core.client.minimap.permission.MinimapPermissions
+import dev.slne.surf.core.core.client.minimap.service.MapSyncService
+import dev.slne.surf.core.core.client.nametag.command.NametagCommands
+import dev.slne.surf.core.core.client.nametag.permission.NametagPermissions
+import dev.slne.surf.core.core.client.tab.command.reloadTablist
+import dev.slne.surf.core.core.client.tab.permission.TabPermissions
+import dev.slne.surf.core.minestom.minimap.platform.MinestomMinimapPlayer
+import kotlin.system.measureTimeMillis
 import kotlinx.coroutines.launch
 import net.minestom.server.MinecraftServer
 import net.minestom.server.entity.Player
-import kotlin.system.measureTimeMillis
 
 /** The actions of `/surfplayer tab`. */
 fun tabAdminActions() = listOf(

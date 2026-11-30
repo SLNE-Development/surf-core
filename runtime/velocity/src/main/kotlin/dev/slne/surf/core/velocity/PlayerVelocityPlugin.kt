@@ -1,4 +1,4 @@
-package dev.slne.surf.player.velocity
+package dev.slne.surf.core.velocity
 
 import com.github.shynixn.mccoroutine.velocity.SuspendingPluginContainer
 import com.google.inject.Inject
@@ -9,16 +9,16 @@ import com.velocitypowered.api.event.proxy.ProxyShutdownEvent
 import com.velocitypowered.api.plugin.PluginContainer
 import com.velocitypowered.api.plugin.annotation.DataDirectory
 import com.velocitypowered.api.proxy.ProxyServer
-import dev.slne.surf.player.core.client.SurfPlayerClient
-import dev.slne.surf.player.velocity.clan.ClanVelocityFeature
-import dev.slne.surf.player.velocity.command.VelocityAdminCommand
-import dev.slne.surf.player.velocity.connection.ConnectionVelocityFeature
-import dev.slne.surf.player.velocity.friends.FriendsVelocityFeature
-import dev.slne.surf.player.velocity.queue.QueueVelocityFeature
-import dev.slne.surf.player.velocity.settings.SettingsVelocityFeature
+import dev.slne.surf.core.core.client.SurfPlayerClient
+import dev.slne.surf.core.velocity.clan.ClanVelocityFeature
+import dev.slne.surf.core.velocity.command.VelocityAdminCommand
+import dev.slne.surf.core.velocity.connection.ConnectionVelocityFeature
+import dev.slne.surf.core.velocity.friends.FriendsVelocityFeature
+import dev.slne.surf.core.velocity.queue.QueueVelocityFeature
+import dev.slne.surf.core.velocity.settings.SettingsVelocityFeature
+import java.nio.file.Path
 import kotlinx.coroutines.CancellationException
 import org.slf4j.Logger
-import java.nio.file.Path
 
 val plugin get() = PlayerVelocityPlugin.instance
 

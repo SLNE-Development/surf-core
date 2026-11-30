@@ -1,9 +1,9 @@
-package dev.slne.surf.player.core.client.minimap.xaero.nbt
+package dev.slne.surf.core.core.client.minimap.xaero.nbt
 
-import net.kyori.adventure.nbt.CompoundBinaryTag
-import org.junit.jupiter.api.Test
 import java.util.*
 import kotlin.test.assertContentEquals
+import net.kyori.adventure.nbt.CompoundBinaryTag
+import org.junit.jupiter.api.Test
 
 class NetworkNbtTest {
 

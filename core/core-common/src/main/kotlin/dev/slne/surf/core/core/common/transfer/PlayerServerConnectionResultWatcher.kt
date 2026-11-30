@@ -1,13 +1,13 @@
-package dev.slne.surf.core.core.common.redis.watcher
+package dev.slne.surf.core.core.common.transfer
 
 import com.github.benmanes.caffeine.cache.Caffeine
 import com.github.benmanes.caffeine.cache.Scheduler
 import com.sksamuel.aedile.core.expireAfterWrite
-import dev.slne.surf.core.api.common.server.connection.SurfServerConnectResult
-import kotlinx.coroutines.CompletableDeferred
-import kotlinx.coroutines.Deferred
+import dev.slne.surf.core.api.server.connection.SurfServerConnectResult
 import java.util.*
 import kotlin.time.Duration.Companion.minutes
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.Deferred
 
 object PlayerServerConnectionResultWatcher {
     private val pendingRequests = Caffeine.newBuilder()

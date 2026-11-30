@@ -1,11 +1,11 @@
-package dev.slne.surf.player.core.client.chat.service
+package dev.slne.surf.core.core.client.chat.service
 
 import dev.slne.surf.api.core.serializer.java.uuid.SerializableUUID
-import dev.slne.surf.player.core.common.playerRedisKey
+import dev.slne.surf.core.core.common.playerRedisKey
 import dev.slne.surf.redis.RedisApi
 import dev.slne.surf.redis.sync.set.SyncSet
-import kotlinx.serialization.Serializable
 import java.util.*
+import kotlinx.serialization.Serializable
 
 /** [spy] reads the private messages of [observed]. */
 @Serializable

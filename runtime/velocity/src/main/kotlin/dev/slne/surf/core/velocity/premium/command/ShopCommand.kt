@@ -1,4 +1,4 @@
-package dev.slne.surf.premium.velocity.command
+package dev.slne.surf.core.velocity.premium.command
 
 import com.velocitypowered.api.proxy.Player
 import dev.jorel.commandapi.CommandTree
@@ -12,13 +12,13 @@ import dev.slne.surf.api.core.messages.adventure.clickOpensUrl
 import dev.slne.surf.api.core.messages.adventure.sendText
 import dev.slne.surf.api.core.messages.builder.SurfComponentBuilder
 import dev.slne.surf.api.velocity.command.executors.playerExecutorSuspend
-import dev.slne.surf.premium.velocity.plugin
+import dev.slne.surf.core.velocity.premium.plugin
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.milliseconds
 import net.kyori.adventure.text.Component
 import net.kyori.adventure.text.format.TextDecoration
 import net.luckperms.api.model.user.User
 import net.luckperms.api.node.NodeType
-import kotlin.time.Duration
-import kotlin.time.Duration.Companion.milliseconds
 
 private const val SHOP_URL = "https://server.castcrafter.de/shop"
 private const val PRIORITY_GROUP = "priority"

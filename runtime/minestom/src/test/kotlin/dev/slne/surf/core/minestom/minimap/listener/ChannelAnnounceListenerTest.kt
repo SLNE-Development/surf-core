@@ -1,9 +1,11 @@
-package dev.slne.surf.player.minestom.minimap.listener
+package dev.slne.surf.core.minestom.minimap.listener
 
-import dev.slne.surf.player.core.client.minimap.journeymap.JourneyMapChannels
-import dev.slne.surf.player.core.client.minimap.voxelmap.VoxelMapChannels
-import dev.slne.surf.player.core.client.minimap.xaero.XaeroChannels
-import dev.slne.surf.player.minestom.minimap.platform.RegisteredChannels
+import dev.slne.surf.core.core.client.minimap.journeymap.JourneyMapChannels
+import dev.slne.surf.core.core.client.minimap.voxelmap.VoxelMapChannels
+import dev.slne.surf.core.core.client.minimap.xaero.XaeroChannels
+import dev.slne.surf.core.minestom.minimap.platform.RegisteredChannels
+import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 import net.minestom.server.coordinate.Pos
 import net.minestom.server.network.packet.server.common.PluginMessagePacket
 import net.minestom.server.network.packet.server.play.JoinGamePacket
@@ -11,8 +13,6 @@ import net.minestom.server.network.packet.server.play.UpdateViewPositionPacket
 import net.minestom.testing.Env
 import net.minestom.testing.EnvTest
 import org.junit.jupiter.api.Test
-import kotlin.test.assertEquals
-import kotlin.test.assertTrue
 
 @EnvTest
 class ChannelAnnounceListenerTest {

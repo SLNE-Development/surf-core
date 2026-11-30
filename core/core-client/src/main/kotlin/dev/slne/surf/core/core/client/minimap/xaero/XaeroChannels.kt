@@ -1,4 +1,4 @@
-package dev.slne.surf.player.core.client.minimap.xaero
+package dev.slne.surf.core.core.client.minimap.xaero
 
 /**
  * The plugin channels Xaero's World Map, Minimap and Xaero's Lib listen on.

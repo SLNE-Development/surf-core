@@ -1,12 +1,12 @@
-package dev.slne.surf.player.api.clan.clan
+package dev.slne.surf.core.api.clan.clan
 
-import dev.slne.surf.player.api.clan.invite.ClanInviteView
-import dev.slne.surf.player.api.clan.member.ClanMemberView
-import dev.slne.surf.player.api.clan.permission.ClanPermission
-import net.kyori.adventure.text.Component
-import org.jetbrains.annotations.ApiStatus
+import dev.slne.surf.core.api.clan.invite.ClanInviteView
+import dev.slne.surf.core.api.clan.member.ClanMemberView
+import dev.slne.surf.core.api.clan.permission.ClanPermission
 import java.time.OffsetDateTime
 import java.util.*
+import net.kyori.adventure.text.Component
+import org.jetbrains.annotations.ApiStatus
 
 /**
  * Read-only view of a clan.

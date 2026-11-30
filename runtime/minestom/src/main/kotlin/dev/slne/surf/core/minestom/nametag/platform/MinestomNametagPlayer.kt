@@ -1,12 +1,12 @@
-package dev.slne.surf.player.minestom.nametag.platform
+package dev.slne.surf.core.minestom.nametag.platform
 
-import dev.slne.surf.player.api.nametag.nametag.Nametag
-import dev.slne.surf.player.core.client.nametag.config.NametagConfig
-import dev.slne.surf.player.core.client.nametag.platform.NametagPlayer
-import dev.slne.surf.player.core.client.nametag.service.teamDisplayName
+import dev.slne.surf.core.api.nametag.nametag.Nametag
+import dev.slne.surf.core.core.client.nametag.config.NametagConfig
+import dev.slne.surf.core.core.client.nametag.platform.NametagPlayer
+import dev.slne.surf.core.core.client.nametag.service.teamDisplayName
+import java.util.*
 import net.minestom.server.entity.Player
 import net.minestom.server.network.packet.server.play.TeamsPacket
-import java.util.*
 
 class MinestomNametagPlayer(private val player: Player) : NametagPlayer {
     override val uuid: UUID get() = player.uuid

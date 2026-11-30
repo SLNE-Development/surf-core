@@ -1,11 +1,11 @@
-package dev.slne.surf.player.core.client.minimap.tracker
+package dev.slne.surf.core.core.client.minimap.tracker
 
 import dev.slne.surf.api.core.util.logger
-import kotlinx.coroutines.currentCoroutineContext
-import kotlinx.coroutines.ensureActive
 import java.util.*
 import java.util.concurrent.ConcurrentHashMap
 import kotlin.coroutines.cancellation.CancellationException
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 
 /**
  * Tells which players a player is related to, such as their friends. Relations must be symmetric.

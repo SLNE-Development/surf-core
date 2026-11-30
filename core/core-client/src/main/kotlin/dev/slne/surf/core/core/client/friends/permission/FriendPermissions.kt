@@ -1,4 +1,4 @@
-package dev.slne.surf.player.core.client.friends.permission
+package dev.slne.surf.core.core.client.friends.permission
 
 /**
  * Every permission node of the friends feature, the same on every platform.

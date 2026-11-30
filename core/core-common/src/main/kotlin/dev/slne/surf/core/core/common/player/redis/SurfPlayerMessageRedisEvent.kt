@@ -1,10 +1,10 @@
-package dev.slne.surf.core.core.common.redis.event
+package dev.slne.surf.core.core.common.player.redis
 
 import dev.slne.surf.api.core.serializer.adventure.component.SerializableComponent
 import dev.slne.surf.redis.event.RedisEvent
+import java.util.*
 import kotlinx.serialization.Contextual
 import kotlinx.serialization.Serializable
-import java.util.*
 
 @Serializable
 data class SurfPlayerMessageRedisEvent(

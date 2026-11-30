@@ -1,17 +1,17 @@
-package dev.slne.surf.player.paper.command
+package dev.slne.surf.core.paper.command
 
 import com.github.shynixn.mccoroutine.folia.scope
 import dev.jorel.commandapi.CommandAPICommand
 import dev.jorel.commandapi.arguments.ArgumentSuggestions
 import dev.jorel.commandapi.arguments.CustomArgument
 import dev.jorel.commandapi.arguments.StringArgument
-import dev.slne.surf.core.api.common.SurfCoreApi
-import dev.slne.surf.core.api.common.player.SurfPlayer
-import dev.slne.surf.player.core.client.command.CommandMessages
-import dev.slne.surf.player.core.client.vanish.CommandViewer
-import dev.slne.surf.player.core.client.vanish.PlayerVisibility
-import dev.slne.surf.player.paper.plugin
-import dev.slne.surf.player.paper.vanish.util.grantedPermissions
+import dev.slne.surf.core.api.SurfCoreApi
+import dev.slne.surf.core.api.player.SurfPlayer
+import dev.slne.surf.core.core.client.command.CommandMessages
+import dev.slne.surf.core.core.client.vanish.CommandViewer
+import dev.slne.surf.core.core.client.vanish.PlayerVisibility
+import dev.slne.surf.core.paper.plugin
+import dev.slne.surf.core.paper.vanish.util.grantedPermissions
 import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.future.asDeferred

@@ -1,16 +1,16 @@
-package dev.slne.surf.player.core.client.clan.tagcolor
+package dev.slne.surf.core.core.client.clan.tagcolor
 
 import com.github.benmanes.caffeine.cache.Caffeine
 import com.sksamuel.aedile.core.expireAfterWrite
-import dev.slne.surf.player.api.clan.SurfClanApi
-import dev.slne.surf.player.api.clan.clan.Clan
-import dev.slne.surf.player.api.clan.member.ClanMemberRole
 import dev.slne.surf.api.core.luckperms.LuckPermsAccess
 import dev.slne.surf.api.core.util.logger
-import dev.slne.surf.player.core.client.clan.permission.ClanPermissions
-import net.luckperms.api.cacheddata.CachedPermissionData
+import dev.slne.surf.core.api.clan.SurfClanApi
+import dev.slne.surf.core.api.clan.clan.Clan
+import dev.slne.surf.core.api.clan.member.ClanMemberRole
+import dev.slne.surf.core.core.client.clan.permission.ClanPermissions
 import java.util.*
 import kotlin.time.Duration.Companion.minutes
+import net.luckperms.api.cacheddata.CachedPermissionData
 
 object ClanTagColorEnforcer {
     private val log = logger()

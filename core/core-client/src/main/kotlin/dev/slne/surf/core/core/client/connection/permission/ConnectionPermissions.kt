@@ -1,4 +1,4 @@
-package dev.slne.surf.player.core.client.connection.permission
+package dev.slne.surf.core.core.client.connection.permission
 
 /**
  * Every permission node of the connection feature (Discord/Twitch account linking).

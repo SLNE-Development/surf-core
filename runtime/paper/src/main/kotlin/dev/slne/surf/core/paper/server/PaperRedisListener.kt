@@ -1,8 +1,8 @@
-package dev.slne.surf.core.paper.redis.listener
+package dev.slne.surf.core.paper.server
 
-import dev.slne.surf.core.api.common.server.SurfServer
-import dev.slne.surf.core.core.common.redis.event.SurfServerChangeMaxPlayersRedisEvent
+import dev.slne.surf.core.api.server.SurfServer
 import dev.slne.surf.core.core.common.server.SurfServerService
+import dev.slne.surf.core.core.common.server.redis.SurfServerChangeMaxPlayersRedisEvent
 import dev.slne.surf.redis.event.OnRedisEvent
 import org.bukkit.Bukkit
 

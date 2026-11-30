@@ -1,15 +1,15 @@
-package dev.slne.surf.core.client.player
+package dev.slne.surf.core.core.client.player
 
 import com.google.auto.service.AutoService
 import dev.slne.surf.api.core.util.mutableObject2IntMapOf
 import dev.slne.surf.api.core.util.toObjectSet
-import dev.slne.surf.core.api.common.player.SurfPlayer
-import dev.slne.surf.core.client.ClientCoreInstance
-import dev.slne.surf.core.core.CoreInstance
+import dev.slne.surf.core.api.player.SurfPlayer
+import dev.slne.surf.core.core.client.ClientCoreInstance
+import dev.slne.surf.core.core.common.CoreInstance
 import dev.slne.surf.core.core.common.player.SurfPlayerService
-import dev.slne.surf.core.core.common.rabbit.packet.player.load.LoadPlayerByNameRequestPacket
-import dev.slne.surf.core.core.common.rabbit.packet.player.load.LoadPlayerByUuidRequestPacket
-import dev.slne.surf.core.core.common.rabbit.packet.player.save.SaveSurfPlayerRequestPacket
+import dev.slne.surf.core.core.common.player.rabbit.load.LoadPlayerByNameRequestPacket
+import dev.slne.surf.core.core.common.player.rabbit.load.LoadPlayerByUuidRequestPacket
+import dev.slne.surf.core.core.common.player.rabbit.save.SaveSurfPlayerRequestPacket
 import it.unimi.dsi.fastutil.objects.Object2IntMap
 import java.util.*
 

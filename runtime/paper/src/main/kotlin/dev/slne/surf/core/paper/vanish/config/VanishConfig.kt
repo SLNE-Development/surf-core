@@ -1,9 +1,9 @@
-package dev.slne.surf.player.paper.vanish.config
+package dev.slne.surf.core.paper.vanish.config
 
 import dev.slne.surf.api.core.config.manager.SpongeConfigManager
 import dev.slne.surf.api.core.config.surfConfigApi
-import org.spongepowered.configurate.objectmapping.ConfigSerializable
 import java.nio.file.Path
+import org.spongepowered.configurate.objectmapping.ConfigSerializable
 
 @ConfigSerializable
 data class VanishConfig(

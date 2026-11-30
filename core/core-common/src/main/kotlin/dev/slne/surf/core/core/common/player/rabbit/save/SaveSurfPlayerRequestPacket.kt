@@ -1,4 +1,4 @@
-package dev.slne.surf.core.core.common.rabbit.packet.player.save
+package dev.slne.surf.core.core.common.player.rabbit.save
 
 import dev.slne.surf.api.core.serializer.java.datetime.datetime.offset.SerializableOffsetDateTime
 import dev.slne.surf.api.core.serializer.java.uuid.SerializableUUID

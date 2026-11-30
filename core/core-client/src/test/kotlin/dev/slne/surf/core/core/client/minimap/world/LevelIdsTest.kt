@@ -1,9 +1,9 @@
-package dev.slne.surf.player.core.client.minimap.world
+package dev.slne.surf.core.core.client.minimap.world
 
-import dev.slne.surf.player.core.client.minimap.config.MinimapCompanionConfig
+import dev.slne.surf.core.core.client.minimap.config.MinimapCompanionConfig
+import kotlin.test.assertEquals
 import net.kyori.adventure.key.Key
 import org.junit.jupiter.api.Test
-import kotlin.test.assertEquals
 
 class LevelIdsTest {
     private val overworld = Key.key("minecraft:overworld")

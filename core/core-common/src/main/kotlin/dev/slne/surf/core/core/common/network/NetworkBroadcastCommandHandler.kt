@@ -1,8 +1,8 @@
-package dev.slne.surf.core.core.common.command
+package dev.slne.surf.core.core.common.network
 
 import dev.slne.surf.api.core.messages.adventure.sendText
-import dev.slne.surf.core.api.common.SurfCoreApi
-import dev.slne.surf.core.api.common.util.sendText
+import dev.slne.surf.core.api.SurfCoreApi
+import dev.slne.surf.core.api.util.sendText
 import dev.slne.surf.core.core.common.util.appendCorePrefix
 import dev.slne.surf.core.core.common.util.niceRed
 import net.kyori.adventure.audience.Audience

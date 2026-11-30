@@ -1,6 +1,6 @@
-package dev.slne.surf.player.core.common.clan.member
+package dev.slne.surf.core.core.common.clan.member
 
-import dev.slne.surf.player.api.clan.member.ClanMemberRole
+import dev.slne.surf.core.api.clan.member.ClanMemberRole
 import java.time.OffsetDateTime
 import java.util.*
 

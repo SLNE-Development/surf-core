@@ -1,10 +1,10 @@
-package dev.slne.surf.core.minestom.command.impl
+package dev.slne.surf.core.minestom.network
 
 import dev.slne.surf.api.minestom.command.dsl.anyExecutorSuspend
 import dev.slne.surf.api.minestom.command.dsl.commandTree
-import dev.slne.surf.core.api.common.player.SurfPlayer
 import dev.slne.surf.core.api.minestom.command.argument.surfOfflinePlayerArgument
-import dev.slne.surf.core.core.common.command.LastSeenCommandHandler
+import dev.slne.surf.core.api.player.SurfPlayer
+import dev.slne.surf.core.core.common.network.LastSeenCommandHandler
 import dev.slne.surf.core.core.common.permission.CorePermissions
 import kotlinx.coroutines.Deferred
 

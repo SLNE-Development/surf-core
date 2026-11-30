@@ -1,9 +1,9 @@
-package dev.slne.surf.player.api.playtime.session
+package dev.slne.surf.core.api.playtime.session
 
-import kotlinx.serialization.Contextual
-import kotlinx.serialization.Serializable
 import java.time.LocalDateTime
 import java.util.*
+import kotlinx.serialization.Contextual
+import kotlinx.serialization.Serializable
 
 /**
  * Selects stored playtime sessions by time window, server, category and player.

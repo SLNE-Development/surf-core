@@ -1,11 +1,11 @@
-package dev.slne.surf.player.core.common.clan
+package dev.slne.surf.core.core.common.clan
 
-import dev.slne.surf.player.api.clan.clan.Clan
-import dev.slne.surf.player.api.clan.invite.ClanInvite
-import dev.slne.surf.player.api.clan.member.ClanMember
-import dev.slne.surf.player.core.common.clan.clan.ClanImpl
-import dev.slne.surf.player.core.common.clan.invite.ClanInviteImpl
-import dev.slne.surf.player.core.common.clan.member.ClanMemberImpl
+import dev.slne.surf.core.api.clan.clan.Clan
+import dev.slne.surf.core.api.clan.invite.ClanInvite
+import dev.slne.surf.core.api.clan.member.ClanMember
+import dev.slne.surf.core.core.common.clan.clan.ClanImpl
+import dev.slne.surf.core.core.common.clan.invite.ClanInviteImpl
+import dev.slne.surf.core.core.common.clan.member.ClanMemberImpl
 import kotlinx.serialization.modules.SerializersModule
 
 object ClanCoreSerializerModule {

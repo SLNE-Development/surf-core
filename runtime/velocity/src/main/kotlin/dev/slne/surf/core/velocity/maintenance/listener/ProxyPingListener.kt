@@ -1,10 +1,10 @@
-package dev.slne.surf.maintenance.velocity.listener
+package dev.slne.surf.core.velocity.maintenance.listener
 
 import com.velocitypowered.api.event.Subscribe
 import com.velocitypowered.api.event.proxy.ProxyPingEvent
 import com.velocitypowered.api.proxy.server.ServerPing
-import dev.slne.surf.maintenance.velocity.MaintenanceService
-import dev.slne.surf.maintenance.velocity.config.MaintenanceConfig
+import dev.slne.surf.core.velocity.maintenance.MaintenanceService
+import dev.slne.surf.core.velocity.maintenance.config.MaintenanceConfig
 import net.kyori.adventure.text.minimessage.MiniMessage
 import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer
 

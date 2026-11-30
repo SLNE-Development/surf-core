@@ -1,4 +1,4 @@
-package dev.slne.surf.core.api.common.player.history.name
+package dev.slne.surf.core.api.player.history.name
 
 import kotlinx.serialization.Serializable
 

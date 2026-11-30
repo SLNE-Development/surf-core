@@ -1,4 +1,4 @@
-package dev.slne.surf.player.core.client.tab.platform
+package dev.slne.surf.core.core.client.tab.platform
 
 import net.kyori.adventure.text.Component
 

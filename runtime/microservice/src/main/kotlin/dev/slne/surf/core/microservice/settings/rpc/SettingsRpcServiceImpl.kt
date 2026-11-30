@@ -1,9 +1,9 @@
-package dev.slne.surf.player.microservice.settings.rpc
+package dev.slne.surf.core.microservice.settings.rpc
 
-import dev.slne.surf.player.api.settings.setting.Setting
-import dev.slne.surf.player.core.common.settings.rpc.SettingsRpcService
-import dev.slne.surf.player.microservice.settings.repository.PlayerSettingsRepository
-import dev.slne.surf.player.microservice.settings.repository.SettingRepository
+import dev.slne.surf.core.api.settings.setting.Setting
+import dev.slne.surf.core.core.common.settings.rpc.SettingsRpcService
+import dev.slne.surf.core.microservice.settings.repository.PlayerSettingsRepository
+import dev.slne.surf.core.microservice.settings.repository.SettingRepository
 import java.util.*
 
 object SettingsRpcServiceImpl : SettingsRpcService {

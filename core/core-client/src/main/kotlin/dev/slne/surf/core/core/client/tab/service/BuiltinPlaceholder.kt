@@ -1,17 +1,17 @@
-package dev.slne.surf.player.core.client.tab.service
+package dev.slne.surf.core.core.client.tab.service
 
 import dev.slne.surf.api.core.messages.Colors
 import dev.slne.surf.api.core.messages.adventure.text
 import dev.slne.surf.api.core.util.freeze
-import dev.slne.surf.core.api.common.server.SurfServer
-import dev.slne.surf.player.api.tab.placeholder.TabPlaceholder
-import dev.slne.surf.player.api.tab.placeholder.UpdateCondition
-import dev.slne.surf.player.core.client.tab.platform.TabPlatform
-import dev.slne.surf.player.core.client.tab.util.formatTablistDate
-import dev.slne.surf.player.core.client.tab.util.formatTablistTime
+import dev.slne.surf.core.api.server.SurfServer
+import dev.slne.surf.core.api.tab.placeholder.TabPlaceholder
+import dev.slne.surf.core.api.tab.placeholder.UpdateCondition
+import dev.slne.surf.core.core.client.tab.platform.TabPlatform
+import dev.slne.surf.core.core.client.tab.util.formatTablistDate
+import dev.slne.surf.core.core.client.tab.util.formatTablistTime
 import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap
-import net.kyori.adventure.text.Component
 import java.time.ZonedDateTime
+import net.kyori.adventure.text.Component
 
 /**
  * The placeholders the tablist fills in itself.

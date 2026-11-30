@@ -1,4 +1,4 @@
-package dev.slne.surf.player.core.client.vanish.permission
+package dev.slne.surf.core.core.client.vanish.permission
 
 /**
  * Every permission node of the vanish feature.

@@ -1,10 +1,10 @@
-package dev.slne.surf.player.api.playtime
+package dev.slne.surf.core.api.playtime
 
 import dev.slne.surf.api.core.util.requiredService
-import dev.slne.surf.player.api.playtime.event.AfkStateChangeEvent
-import dev.slne.surf.player.api.playtime.session.PlaytimeFilter
-import dev.slne.surf.player.api.playtime.session.PlaytimeSession
-import dev.slne.surf.player.api.playtime.session.PlaytimeStreak
+import dev.slne.surf.core.api.playtime.event.AfkStateChangeEvent
+import dev.slne.surf.core.api.playtime.session.PlaytimeFilter
+import dev.slne.surf.core.api.playtime.session.PlaytimeSession
+import dev.slne.surf.core.api.playtime.session.PlaytimeStreak
 import it.unimi.dsi.fastutil.objects.Object2LongMap
 import it.unimi.dsi.fastutil.objects.ObjectSet
 import java.util.*

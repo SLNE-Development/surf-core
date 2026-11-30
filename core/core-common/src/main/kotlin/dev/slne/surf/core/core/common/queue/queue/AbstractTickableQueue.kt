@@ -1,18 +1,18 @@
-package dev.slne.surf.player.core.common.queue.queue
+package dev.slne.surf.core.core.common.queue.queue
 
 import dev.slne.surf.api.core.util.logger
 import dev.slne.surf.api.core.util.runAtFixedRate
-import dev.slne.surf.player.core.common.queue.queue.tick.QueueScheduler
-import dev.slne.surf.player.core.common.queue.queue.tick.SafeQueueTick
-import dev.slne.surf.player.core.common.queue.queue.tick.TickJobEnd
+import dev.slne.surf.core.core.common.queue.queue.tick.QueueScheduler
+import dev.slne.surf.core.core.common.queue.queue.tick.SafeQueueTick
+import dev.slne.surf.core.core.common.queue.queue.tick.TickJobEnd
+import java.lang.AutoCloseable
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.withContext
 import org.jetbrains.annotations.MustBeInvokedByOverriders
-import java.lang.AutoCloseable
-import kotlin.time.Duration
-import kotlin.time.Duration.Companion.seconds
 
 abstract class AbstractTickableQueue(
     serverName: String,

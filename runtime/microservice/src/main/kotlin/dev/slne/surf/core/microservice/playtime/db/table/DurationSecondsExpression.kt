@@ -1,4 +1,4 @@
-package dev.slne.surf.player.microservice.playtime.db.table
+package dev.slne.surf.core.microservice.playtime.db.table
 
 import dev.slne.surf.database.libs.org.jetbrains.exposed.v1.core.Expression
 import dev.slne.surf.database.libs.org.jetbrains.exposed.v1.core.Function

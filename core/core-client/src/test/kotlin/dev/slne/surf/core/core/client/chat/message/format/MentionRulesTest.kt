@@ -1,11 +1,11 @@
-package dev.slne.surf.player.core.client.chat.message.format
+package dev.slne.surf.core.core.client.chat.message.format
 
-import dev.slne.surf.player.core.client.vanish.CommandViewer
-import dev.slne.surf.player.core.client.vanish.PlayerVisibility
-import dev.slne.surf.player.core.client.vanish.permission.VanishPermissions
+import dev.slne.surf.core.core.client.vanish.CommandViewer
+import dev.slne.surf.core.core.client.vanish.PlayerVisibility
+import dev.slne.surf.core.core.client.vanish.permission.VanishPermissions
+import java.util.*
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
-import java.util.*
 
 class MentionRulesTest {
     private val admin = UUID.randomUUID()

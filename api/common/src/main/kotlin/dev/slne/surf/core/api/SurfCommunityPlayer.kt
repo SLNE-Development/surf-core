@@ -1,18 +1,18 @@
-package dev.slne.surf.player.api
+package dev.slne.surf.core.api
 
-import dev.slne.surf.player.api.chat.ChatCapability
-import dev.slne.surf.player.api.clan.ClanCapability
-import dev.slne.surf.player.api.connection.ConnectionCapability
-import dev.slne.surf.player.api.contentcreator.ContentCreatorCapability
-import dev.slne.surf.player.api.friends.FriendsCapability
-import dev.slne.surf.player.api.minimap.MinimapCapability
-import dev.slne.surf.player.api.nametag.NametagCapability
-import dev.slne.surf.player.api.playtime.PlaytimeCapability
-import dev.slne.surf.player.api.profile.ProfileCapability
-import dev.slne.surf.player.api.queue.QueueCapability
-import dev.slne.surf.player.api.settings.SettingsCapability
-import dev.slne.surf.player.api.tab.TabCapability
-import dev.slne.surf.player.api.vanish.VanishCapability
+import dev.slne.surf.core.api.chat.ChatCapability
+import dev.slne.surf.core.api.clan.ClanCapability
+import dev.slne.surf.core.api.connection.ConnectionCapability
+import dev.slne.surf.core.api.contentcreator.ContentCreatorCapability
+import dev.slne.surf.core.api.friends.FriendsCapability
+import dev.slne.surf.core.api.minimap.MinimapCapability
+import dev.slne.surf.core.api.nametag.NametagCapability
+import dev.slne.surf.core.api.playtime.PlaytimeCapability
+import dev.slne.surf.core.api.profile.ProfileCapability
+import dev.slne.surf.core.api.queue.QueueCapability
+import dev.slne.surf.core.api.settings.SettingsCapability
+import dev.slne.surf.core.api.tab.TabCapability
+import dev.slne.surf.core.api.vanish.VanishCapability
 import java.util.*
 
 /**

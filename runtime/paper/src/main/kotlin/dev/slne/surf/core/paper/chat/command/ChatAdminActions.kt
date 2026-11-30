@@ -1,25 +1,25 @@
-package dev.slne.surf.player.paper.chat.command
+package dev.slne.surf.core.paper.chat.command
 
 import com.github.shynixn.mccoroutine.folia.scope
 import dev.jorel.commandapi.arguments.ArgumentSuggestions
 import dev.jorel.commandapi.arguments.GreedyStringArgument
 import dev.jorel.commandapi.kotlindsl.anyExecutor
-import dev.slne.surf.player.core.client.vanish.PlayerVisibility
-import dev.slne.surf.player.paper.command.asViewer
-import dev.slne.surf.player.paper.plugin
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.future.future
 import dev.jorel.commandapi.kotlindsl.getValue
 import dev.jorel.commandapi.kotlindsl.optionalArgument
-import dev.slne.surf.player.paper.command.anyExecutorSuspend
-import dev.slne.surf.player.core.client.chat.command.ChatCommands
-import dev.slne.surf.player.core.client.chat.permission.ChatPermissions
-import dev.slne.surf.player.paper.chat.util.realName
-import dev.slne.surf.player.paper.command.PaperAdminAction
-import dev.slne.surf.player.paper.command.page
-import dev.slne.surf.player.paper.command.pageArgument
-import dev.slne.surf.player.paper.command.reply
-import dev.slne.surf.player.paper.command.toggleArgument
+import dev.slne.surf.core.core.client.chat.command.ChatCommands
+import dev.slne.surf.core.core.client.chat.permission.ChatPermissions
+import dev.slne.surf.core.core.client.vanish.PlayerVisibility
+import dev.slne.surf.core.paper.chat.util.realName
+import dev.slne.surf.core.paper.command.PaperAdminAction
+import dev.slne.surf.core.paper.command.anyExecutorSuspend
+import dev.slne.surf.core.paper.command.asViewer
+import dev.slne.surf.core.paper.command.page
+import dev.slne.surf.core.paper.command.pageArgument
+import dev.slne.surf.core.paper.command.reply
+import dev.slne.surf.core.paper.command.toggleArgument
+import dev.slne.surf.core.paper.plugin
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.future.future
 import org.bukkit.Bukkit
 
 /**

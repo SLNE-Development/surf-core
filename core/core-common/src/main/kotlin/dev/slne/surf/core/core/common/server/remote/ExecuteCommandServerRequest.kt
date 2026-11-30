@@ -1,11 +1,11 @@
-package dev.slne.surf.core.core.common.redis.request
+package dev.slne.surf.core.core.common.server.remote
 
-import dev.slne.surf.core.api.common.server.CommonSurfServer
-import dev.slne.surf.core.core.CoreInstance
+import dev.slne.surf.core.api.server.CommonSurfServer
+import dev.slne.surf.core.core.common.CoreInstance
 import dev.slne.surf.redis.request.RedisRequest
 import dev.slne.surf.redis.request.RedisResponse
-import kotlinx.serialization.Serializable
 import kotlin.time.Duration.Companion.seconds
+import kotlinx.serialization.Serializable
 
 object ExecuteCommandServerRequest {
     @Serializable

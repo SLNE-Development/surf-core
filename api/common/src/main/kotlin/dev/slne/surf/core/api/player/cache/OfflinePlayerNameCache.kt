@@ -1,12 +1,12 @@
-package dev.slne.surf.core.api.common.cache
+package dev.slne.surf.core.api.player.cache
 
 import dev.slne.surf.api.core.serializer.java.uuid.SerializableUUID
 import dev.slne.surf.api.core.util.logger
-import dev.slne.surf.core.api.common.SurfCoreApi
+import dev.slne.surf.core.api.SurfCoreApi
 import it.unimi.dsi.fastutil.objects.ObjectArrayList
+import kotlin.time.Duration.Companion.minutes
 import kotlinx.coroutines.*
 import kotlinx.serialization.Serializable
-import kotlin.time.Duration.Companion.minutes
 
 object OfflinePlayerNameCache {
     private val logger = logger()

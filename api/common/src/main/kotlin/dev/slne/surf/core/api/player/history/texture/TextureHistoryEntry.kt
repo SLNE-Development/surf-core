@@ -1,8 +1,8 @@
-package dev.slne.surf.core.api.common.player.history.texture
+package dev.slne.surf.core.api.player.history.texture
 
+import java.time.OffsetDateTime
 import kotlinx.serialization.Contextual
 import kotlinx.serialization.Serializable
-import java.time.OffsetDateTime
 
 @Serializable
 data class TextureHistoryEntry(

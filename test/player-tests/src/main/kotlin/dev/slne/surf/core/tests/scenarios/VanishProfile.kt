@@ -1,10 +1,10 @@
-package dev.slne.surf.player.tests.scenarios
+package dev.slne.surf.core.tests.scenarios
 
-import dev.slne.surf.player.tests.bot.Received
-import dev.slne.surf.player.tests.dsl.Prefix
-import dev.slne.surf.player.tests.dsl.notAutomatable
-import dev.slne.surf.player.tests.dsl.scenario
-import dev.slne.surf.player.tests.infra.Yaml
+import dev.slne.surf.core.tests.bot.Received
+import dev.slne.surf.core.tests.dsl.Prefix
+import dev.slne.surf.core.tests.dsl.notAutomatable
+import dev.slne.surf.core.tests.dsl.scenario
+import dev.slne.surf.core.tests.infra.Yaml
 
 private const val NO_MOVEMENT = "Weltinteraktion/Bewegung: Bots können sich auf Paper 26.3 nicht frei bewegen (\"moved too quickly\"-Kick), keine Items/Blöcke/Mobs/Fahrzeuge benutzen."
 
@@ -263,7 +263,7 @@ fun registerProfile() {
         val head = w.nonEmpty().values.firstOrNull { it.nameText.contains("${P1}", true) || it.nameText.contains("ᴅᴇᴠ", true) } ?: w.nonEmpty().values.first()
         val lore = head.loreText.joinToString(" | ")
         p1.closeWindow()
-        val missing = listOf("Rang", "Aktuelle Session", "Server", "Erster Login").filter { !dev.slne.surf.player.tests.bot.Text.has(lore, it) }
+        val missing = listOf("Rang", "Aktuelle Session", "Server", "Erster Login").filter { !dev.slne.surf.core.tests.bot.Text.has(lore, it) }
         check(missing.isEmpty()) { "Lore ohne $missing: „$lore“" }
         note("„${head.nameText}“: „$lore“")
     }
@@ -302,7 +302,7 @@ fun registerProfile() {
     scenario("profile-05", "Rang ohne Prefix") {
         on(PAPER, p1)
         val w = openMenu(p1, "profile", "Profil")
-        val lore = w.nonEmpty().values.flatMap { it.loreText }.let { lines -> lines.indexOfFirst { dev.slne.surf.player.tests.bot.Text.has(it, "Rang") }.takeIf { i -> i >= 0 }?.let { i -> lines.drop(i).take(2).joinToString(" ") } } ?: bad("Keine Rang-Zeile")
+        val lore = w.nonEmpty().values.flatMap { it.loreText }.let { lines -> lines.indexOfFirst { dev.slne.surf.core.tests.bot.Text.has(it, "Rang") }.takeIf { i -> i >= 0 }?.let { i -> lines.drop(i).take(2).joinToString(" ") } } ?: bad("Keine Rang-Zeile")
         p1.closeWindow()
         check(lore.trim().endsWith("/")) { "„$lore“" }
         note("„$lore“")

@@ -1,11 +1,11 @@
-package dev.slne.surf.player.core.client.playtime.service
+package dev.slne.surf.core.core.client.playtime.service
 
 import com.github.benmanes.caffeine.cache.Caffeine
-import dev.slne.surf.player.api.playtime.session.PlaytimeStreak
-import dev.slne.surf.player.api.playtime.session.PlaytimeStreakPause
-import dev.slne.surf.player.core.client.playtime.rpc.playtimeRpcService
-import dev.slne.surf.player.core.client.playtime.streak.LoginStreak
-import dev.slne.surf.player.core.common.playtime.rpc.LoginStreakUpdate
+import dev.slne.surf.core.api.playtime.session.PlaytimeStreak
+import dev.slne.surf.core.api.playtime.session.PlaytimeStreakPause
+import dev.slne.surf.core.core.client.playtime.rpc.playtimeRpcService
+import dev.slne.surf.core.core.client.playtime.streak.LoginStreak
+import dev.slne.surf.core.core.common.playtime.rpc.LoginStreakUpdate
 import java.time.LocalDate
 import java.util.*
 

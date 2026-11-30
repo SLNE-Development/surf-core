@@ -7,8 +7,8 @@ import dev.jorel.commandapi.arguments.ArgumentSuggestions
 import dev.jorel.commandapi.arguments.CustomArgument
 import dev.jorel.commandapi.arguments.StringArgument
 import dev.slne.surf.api.core.messages.adventure.buildText
-import dev.slne.surf.core.api.common.SurfCoreApi
-import dev.slne.surf.core.api.common.server.SurfProxyServer
+import dev.slne.surf.core.api.SurfCoreApi
+import dev.slne.surf.core.api.server.SurfProxyServer
 
 class SurfProxyServerArgument(nodeName: String) :
     CustomArgument<SurfProxyServer, String>(StringArgument(nodeName), { info ->

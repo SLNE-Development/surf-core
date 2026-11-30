@@ -1,24 +1,27 @@
-package dev.slne.surf.core.minestom
+package dev.slne.surf.core.minestom.core
 
 import dev.slne.surf.api.minestom.coroutine.minestomScope
 import dev.slne.surf.api.minestom.player.PlayerLimit
 import dev.slne.surf.api.minestom.plugin.SurfMinestomPlugin
-import dev.slne.surf.core.api.common.cache.OfflinePlayerNameCache
-import dev.slne.surf.core.api.common.event.SurfServerOnlineEvent
-import dev.slne.surf.core.api.common.event.SurfServerStartEvent
-import dev.slne.surf.core.api.common.event.SurfServerStoppingEvent
-import dev.slne.surf.core.api.common.server.SurfServer
-import dev.slne.surf.core.api.common.server.state.SurfServerState
-import dev.slne.surf.core.client.ClientCoreInstance
-import dev.slne.surf.core.core.CoreInstance
-import dev.slne.surf.core.core.common.config.SurfServerConfiguration
+import dev.slne.surf.core.api.event.SurfServerOnlineEvent
+import dev.slne.surf.core.api.event.SurfServerStartEvent
+import dev.slne.surf.core.api.event.SurfServerStoppingEvent
+import dev.slne.surf.core.api.player.cache.OfflinePlayerNameCache
+import dev.slne.surf.core.api.server.SurfServer
+import dev.slne.surf.core.api.server.state.SurfServerState
+import dev.slne.surf.core.core.client.ClientCoreInstance
+import dev.slne.surf.core.core.common.CoreInstance
 import dev.slne.surf.core.core.common.event.SurfEventBus
 import dev.slne.surf.core.core.common.server.SurfServerService
-import dev.slne.surf.core.minestom.command.impl.*
-import dev.slne.surf.core.minestom.listener.MinestomPlayerConnectListener
-import dev.slne.surf.core.minestom.listener.MinestomSurfServerEventListener
-import dev.slne.surf.core.minestom.listener.redis.MinestomRedisListener
-import dev.slne.surf.core.minestom.listener.redis.MinestomTeleportRedisListener
+import dev.slne.surf.core.core.common.server.config.SurfServerConfiguration
+import dev.slne.surf.core.minestom.core.*
+import dev.slne.surf.core.minestom.event.MinestomSurfServerEventListener
+import dev.slne.surf.core.minestom.hub.*
+import dev.slne.surf.core.minestom.network.*
+import dev.slne.surf.core.minestom.player.MinestomPlayerConnectListener
+import dev.slne.surf.core.minestom.player.MinestomPlayerDisplayNameService
+import dev.slne.surf.core.minestom.server.MinestomRedisListener
+import dev.slne.surf.core.minestom.transfer.MinestomTeleportRedisListener
 import java.time.OffsetDateTime
 
 object SurfCoreMinestomPlugin : SurfMinestomPlugin() {

@@ -1,8 +1,13 @@
-package dev.slne.surf.player.microservice.connection.repository
+package dev.slne.surf.core.microservice.connection.repository
 
 import com.github.benmanes.caffeine.cache.Caffeine
 import com.sksamuel.aedile.core.asLoadingCache
 import dev.slne.surf.api.core.util.logger
+import dev.slne.surf.core.api.connection.impl.DiscordConnection
+import dev.slne.surf.core.api.connection.impl.TwitchConnection
+import dev.slne.surf.core.core.common.connection.rpc.UnlinkResult
+import dev.slne.surf.core.microservice.connection.config.SocialConfig
+import dev.slne.surf.core.microservice.connection.table.AccountsTable
 import dev.slne.surf.database.libs.org.jetbrains.exposed.v1.core.Op
 import dev.slne.surf.database.libs.org.jetbrains.exposed.v1.core.and
 import dev.slne.surf.database.libs.org.jetbrains.exposed.v1.core.eq
@@ -11,15 +16,6 @@ import dev.slne.surf.database.libs.org.jetbrains.exposed.v1.core.inSubQuery
 import dev.slne.surf.database.libs.org.jetbrains.exposed.v1.r2dbc.deleteReturning
 import dev.slne.surf.database.libs.org.jetbrains.exposed.v1.r2dbc.select
 import dev.slne.surf.database.libs.org.jetbrains.exposed.v1.r2dbc.transactions.suspendTransaction
-import dev.slne.surf.player.api.connection.impl.DiscordConnection
-import dev.slne.surf.player.api.connection.impl.TwitchConnection
-import dev.slne.surf.player.core.common.connection.rpc.UnlinkResult
-import dev.slne.surf.player.microservice.connection.config.SocialConfig
-import dev.slne.surf.player.microservice.connection.table.AccountsTable
-import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.flow.firstOrNull
-import kotlinx.coroutines.future.await
-import kotlinx.serialization.json.*
 import java.net.URI
 import java.net.http.HttpClient
 import java.net.http.HttpRequest
@@ -27,6 +23,10 @@ import java.net.http.HttpResponse
 import java.time.Duration
 import java.util.*
 import java.util.concurrent.TimeUnit
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.flow.firstOrNull
+import kotlinx.coroutines.future.await
+import kotlinx.serialization.json.*
 
 object AccountsRepository {
     private const val PROVIDER_MINECRAFT = "minecraft"

@@ -1,13 +1,13 @@
-package dev.slne.surf.player.core.client.clan.chat
+package dev.slne.surf.core.core.client.clan.chat
 
-import dev.slne.surf.player.api.clan.clan.Clan
-import dev.slne.surf.player.api.settings.setting.SettingKeys
-import dev.slne.surf.player.core.client.chat.platform.ChatPlatform
+import dev.slne.surf.core.api.clan.clan.Clan
+import dev.slne.surf.core.api.settings.setting.SettingKeys
+import dev.slne.surf.core.core.client.chat.platform.ChatPlatform
+import java.util.*
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
 import net.kyori.adventure.chat.SignedMessage
 import net.kyori.adventure.text.Component
-import java.util.*
 
 /**
  * Sends the clan chat message [signedMessage] of [senderUuid], shown as [formattedMessage], to

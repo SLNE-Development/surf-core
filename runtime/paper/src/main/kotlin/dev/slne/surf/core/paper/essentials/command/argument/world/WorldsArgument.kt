@@ -1,4 +1,4 @@
-package dev.slne.surf.essentials.command.argument.world
+package dev.slne.surf.core.paper.essentials.command.argument.world
 
 import dev.jorel.commandapi.CommandTree
 import dev.jorel.commandapi.arguments.Argument

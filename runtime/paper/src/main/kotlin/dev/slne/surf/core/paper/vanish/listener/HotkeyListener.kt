@@ -1,4 +1,4 @@
-package dev.slne.surf.player.paper.vanish.listener
+package dev.slne.surf.core.paper.vanish.listener
 
 import com.github.retrooper.packetevents.event.PacketListenerAbstract
 import com.github.retrooper.packetevents.event.PacketReceiveEvent
@@ -7,11 +7,11 @@ import com.github.retrooper.packetevents.protocol.player.DiggingAction
 import com.github.retrooper.packetevents.wrapper.play.client.WrapperPlayClientPlayerDigging
 import com.github.retrooper.packetevents.wrapper.play.client.WrapperPlayClientPlayerInput
 import dev.slne.surf.api.core.messages.adventure.sendText
-import dev.slne.surf.player.paper.vanish.service.VanishService
-import dev.slne.surf.player.paper.vanish.util.SpectateHotkeys
-import dev.slne.surf.player.paper.vanish.util.isVanished
-import org.bukkit.entity.Player
+import dev.slne.surf.core.paper.vanish.service.VanishService
+import dev.slne.surf.core.paper.vanish.util.SpectateHotkeys
+import dev.slne.surf.core.paper.vanish.util.isVanished
 import java.util.*
+import org.bukkit.entity.Player
 
 object HotkeyListener : PacketListenerAbstract() {
     private val hotkeys = SpectateHotkeys()

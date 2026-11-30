@@ -1,9 +1,9 @@
-package dev.slne.surf.player.paper.nametag.listener
+package dev.slne.surf.core.paper.nametag.listener
 
 import com.github.shynixn.mccoroutine.folia.launch
-import dev.slne.surf.player.core.client.nametag.service.NametagService
-import dev.slne.surf.player.paper.nametag.platform.PaperNametagPlayer
-import dev.slne.surf.player.paper.plugin
+import dev.slne.surf.core.core.client.nametag.service.NametagService
+import dev.slne.surf.core.paper.nametag.platform.PaperNametagPlayer
+import dev.slne.surf.core.paper.plugin
 import org.bukkit.entity.Player
 import org.bukkit.event.EventHandler
 import org.bukkit.event.Listener

@@ -1,4 +1,4 @@
-package dev.slne.surf.player.core.client.settings.permission
+package dev.slne.surf.core.core.client.settings.permission
 
 /**
  * Every permission node of the settings feature, the same on every platform.

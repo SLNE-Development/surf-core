@@ -1,7 +1,7 @@
-package dev.slne.surf.player.paper.hook
+package dev.slne.surf.core.paper.hook
 
 import dev.slne.surf.api.core.luckperms.LuckPermsAccess
-import dev.slne.surf.player.paper.plugin
+import dev.slne.surf.core.paper.plugin
 import net.luckperms.api.event.node.NodeAddEvent
 import net.luckperms.api.event.node.NodeRemoveEvent
 import net.luckperms.api.event.user.UserDataRecalculateEvent

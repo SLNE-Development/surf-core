@@ -1,15 +1,15 @@
-package dev.slne.surf.player.minestom.contentcreator.platform
+package dev.slne.surf.core.minestom.contentcreator.platform
 
 import com.google.auto.service.AutoService
 import dev.slne.surf.api.core.util.mutableObjectSetOf
 import dev.slne.surf.api.minestom.coroutine.minestomAsyncScope
 import dev.slne.surf.api.minestom.extension.ConnectionManager
-import dev.slne.surf.player.core.client.contentcreator.platform.ContentCreatorPlatform
-import dev.slne.surf.player.minestom.contentcreator.ContentCreatorMinestomFeature
+import dev.slne.surf.core.core.client.contentcreator.platform.ContentCreatorPlatform
+import dev.slne.surf.core.minestom.contentcreator.ContentCreatorMinestomFeature
 import it.unimi.dsi.fastutil.objects.ObjectSet
-import kotlinx.coroutines.CoroutineScope
 import java.nio.file.Path
 import java.util.*
+import kotlinx.coroutines.CoroutineScope
 
 @AutoService(ContentCreatorPlatform::class)
 class MinestomContentCreatorPlatform : ContentCreatorPlatform {

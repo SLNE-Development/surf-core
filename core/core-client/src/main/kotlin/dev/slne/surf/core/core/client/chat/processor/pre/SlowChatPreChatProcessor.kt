@@ -1,12 +1,12 @@
-package dev.slne.surf.player.core.client.chat.processor.pre
+package dev.slne.surf.core.core.client.chat.processor.pre
 
-import dev.slne.surf.player.api.chat.message.MessageContext
-import dev.slne.surf.player.api.chat.message.MessageType
-import dev.slne.surf.player.api.chat.processor.PreChatProcessor
-import dev.slne.surf.player.core.client.chat.platform.ChatPlatform
-import dev.slne.surf.player.core.client.chat.processor.ProcessorOrder
-import dev.slne.surf.player.core.client.chat.service.SlowChatService
-import dev.slne.surf.player.core.client.chat.util.sendText
+import dev.slne.surf.core.api.chat.message.MessageContext
+import dev.slne.surf.core.api.chat.message.MessageType
+import dev.slne.surf.core.api.chat.processor.PreChatProcessor
+import dev.slne.surf.core.core.client.chat.platform.ChatPlatform
+import dev.slne.surf.core.core.client.chat.processor.ProcessorOrder
+import dev.slne.surf.core.core.client.chat.service.SlowChatService
+import dev.slne.surf.core.core.client.chat.util.sendText
 
 object SlowChatPreChatProcessor : PreChatProcessor {
     override val order: Int = ProcessorOrder.SLOW_CHAT

@@ -1,4 +1,4 @@
-package dev.slne.surf.player.core.client.settings.command
+package dev.slne.surf.core.core.client.settings.command
 
 /**
  * Resolves what a player typed as setting argument to a registered setting name.

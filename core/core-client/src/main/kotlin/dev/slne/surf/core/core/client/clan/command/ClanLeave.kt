@@ -1,17 +1,17 @@
-package dev.slne.surf.player.core.client.clan.command
+package dev.slne.surf.core.core.client.clan.command
 
-import dev.slne.surf.player.api.clan.SurfClanApi
-import dev.slne.surf.player.api.clan.clan.Clan
-import dev.slne.surf.player.api.clan.member.ClanMemberRole
 import dev.slne.surf.api.core.messages.adventure.buildText
 import dev.slne.surf.api.core.messages.adventure.sendText
-import dev.slne.surf.player.core.common.clan.clan.ClanImpl
-import dev.slne.surf.player.core.client.clan.Messages
-import dev.slne.surf.player.core.client.clan.components.ClanComponents
+import dev.slne.surf.core.api.clan.SurfClanApi
+import dev.slne.surf.core.api.clan.clan.Clan
+import dev.slne.surf.core.api.clan.member.ClanMemberRole
+import dev.slne.surf.core.core.client.clan.Messages
+import dev.slne.surf.core.core.client.clan.components.ClanComponents
+import dev.slne.surf.core.core.common.clan.clan.ClanImpl
+import java.util.*
 import net.kyori.adventure.audience.Audience
 import net.kyori.adventure.text.event.ClickEvent
 import net.kyori.adventure.text.format.TextDecoration
-import java.util.*
 
 const val CLAN_OWNER_CANNOT_LEAVE =
     "Du bist der Besitzer des Clans und kannst ihn nicht verlassen. Nutze /clan delete, um den Clan aufzulösen."

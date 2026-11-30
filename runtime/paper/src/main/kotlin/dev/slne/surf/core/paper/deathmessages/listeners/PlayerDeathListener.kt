@@ -1,4 +1,4 @@
-package dev.slne.surf.deathmessages.listeners
+package dev.slne.surf.core.paper.deathmessages.listeners
 
 import com.github.benmanes.caffeine.cache.Caffeine
 import com.github.shynixn.mccoroutine.folia.launch
@@ -8,11 +8,14 @@ import dev.slne.surf.api.core.messages.adventure.buildText
 import dev.slne.surf.api.core.util.logger
 import dev.slne.surf.api.paper.event.common.death.PlayerDeathMessageEvent
 import dev.slne.surf.api.paper.util.forEachPlayer
-import dev.slne.surf.deathmessages.database.Death
-import dev.slne.surf.deathmessages.database.repository.DeathRepository
-import dev.slne.surf.deathmessages.deathmessages.DeathMessageProvider
-import dev.slne.surf.deathmessages.hook.SettingsHook
-import dev.slne.surf.deathmessages.plugin
+import dev.slne.surf.core.paper.deathmessages.database.Death
+import dev.slne.surf.core.paper.deathmessages.database.repository.DeathRepository
+import dev.slne.surf.core.paper.deathmessages.deathmessages.DeathMessageProvider
+import dev.slne.surf.core.paper.deathmessages.hook.SettingsHook
+import dev.slne.surf.core.paper.deathmessages.plugin
+import java.time.OffsetDateTime
+import java.util.*
+import kotlin.time.Duration.Companion.minutes
 import net.kyori.adventure.text.Component
 import org.bukkit.entity.LivingEntity
 import org.bukkit.entity.Player
@@ -23,9 +26,6 @@ import org.bukkit.event.Listener
 import org.bukkit.event.entity.EntityDamageEvent
 import org.bukkit.event.entity.PlayerDeathEvent
 import org.bukkit.inventory.ItemStack
-import java.time.OffsetDateTime
-import java.util.*
-import kotlin.time.Duration.Companion.minutes
 
 object PlayerDeathListener : Listener {
 

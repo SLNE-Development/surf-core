@@ -1,7 +1,7 @@
-package dev.slne.surf.player.paper.vanish.listener
+package dev.slne.surf.core.paper.vanish.listener
 
-import dev.slne.surf.player.paper.vanish.service.VanishService
-import dev.slne.surf.player.core.client.vanish.permission.VanishPermissions
+import dev.slne.surf.core.core.client.vanish.permission.VanishPermissions
+import dev.slne.surf.core.paper.vanish.service.VanishService
 import org.bukkit.GameMode
 import org.bukkit.event.EventHandler
 import org.bukkit.event.Listener

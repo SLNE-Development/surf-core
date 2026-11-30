@@ -1,14 +1,14 @@
-package dev.slne.surf.essentials.command.minecraft
+package dev.slne.surf.core.paper.essentials.command.minecraft
 
 import dev.jorel.commandapi.kotlindsl.*
 import dev.slne.surf.api.core.messages.adventure.sendText
 import dev.slne.surf.api.core.messages.adventure.sound
-import dev.slne.surf.essentials.command.argument.soundSourceArgument
-import dev.slne.surf.essentials.util.permission.EssentialsPermissionRegistry
-import org.bukkit.Location
-import org.bukkit.entity.Player
+import dev.slne.surf.core.paper.essentials.command.argument.soundSourceArgument
+import dev.slne.surf.core.paper.essentials.util.permission.EssentialsPermissionRegistry
 import net.kyori.adventure.sound.Sound as AdventureSound
+import org.bukkit.Location
 import org.bukkit.Sound as BukkitSound
+import org.bukkit.entity.Player
 
 fun soundCommand() = commandTree("sound") {
     withPermission(EssentialsPermissionRegistry.SOUND_COMMAND)

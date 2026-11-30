@@ -1,15 +1,15 @@
-package dev.slne.surf.player.tests.scenarios
+package dev.slne.surf.core.tests.scenarios
 
-import dev.slne.surf.player.tests.bot.Bot
-import dev.slne.surf.player.tests.dsl.Ctx
-import dev.slne.surf.player.tests.dsl.Prefix
-import dev.slne.surf.player.tests.dsl.notAutomatable
-import dev.slne.surf.player.tests.dsl.scenario
+import dev.slne.surf.core.tests.bot.Bot
+import dev.slne.surf.core.tests.dsl.Ctx
+import dev.slne.surf.core.tests.dsl.Prefix
+import dev.slne.surf.core.tests.dsl.notAutomatable
+import dev.slne.surf.core.tests.dsl.scenario
 
 /** Runs [command] as [bot] and fails unless the first reply contains [expected]. */
 private fun Ctx.reply(bot: Bot, command: String, expected: String, prefix: Prefix = Prefix.Any): String {
     val m = bot.run(command)
-    val r = bot.await(7000, m) { (it.kind == dev.slne.surf.player.tests.bot.Received.Kind.SYSTEM) && dev.slne.surf.player.tests.bot.Text.has(it.plain, expected) }
+    val r = bot.await(7000, m) { (it.kind == dev.slne.surf.core.tests.bot.Received.Kind.SYSTEM) && dev.slne.surf.core.tests.bot.Text.has(it.plain, expected) }
     // Player names resolve through surf-core's player records first, so the offline-mode bots are
     // found by name (no UUID fallback needed any more).
     if (r == null) bad("${bot.name} /$command: erwartet „$expected“, erhalten: ${observed(bot, m)}")
@@ -85,7 +85,7 @@ fun registerClan() {
         admin.expect("Informationen", since = m)
         sleep(800)
         val all = admin.messagesSince(m).joinToString(" ⏎ ") { it.plain.trim() }
-        val missing = listOf("Name", "Tag", "Anführer", "Offiziere", "Mitglieder", "Erstellt").filter { !dev.slne.surf.player.tests.bot.Text.has(all, it) }
+        val missing = listOf("Name", "Tag", "Anführer", "Offiziere", "Mitglieder", "Erstellt").filter { !dev.slne.surf.core.tests.bot.Text.has(all, it) }
         check(missing.isEmpty()) { "Fehlende Zeilen $missing in „${all.take(400)}“" }
         check(!all.contains("Discord")) { "Discord-Zeile trotz <30 aktiven Mitgliedern" }
         note("„${all.take(350)}“")

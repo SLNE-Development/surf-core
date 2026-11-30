@@ -1,4 +1,4 @@
-package dev.slne.surf.player.core.client.nametag.permission
+package dev.slne.surf.core.core.client.nametag.permission
 
 /**
  * Every permission node of the nametag feature, the same on every platform.

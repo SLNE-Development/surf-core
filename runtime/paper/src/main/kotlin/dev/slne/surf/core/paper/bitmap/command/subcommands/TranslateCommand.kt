@@ -1,9 +1,9 @@
-package dev.slne.surf.bitmap.paper.command.subcommands
+package dev.slne.surf.core.paper.bitmap.command.subcommands
 
 import dev.jorel.commandapi.CommandAPICommand
 import dev.jorel.commandapi.kotlindsl.*
-import dev.slne.surf.bitmap.common.command.sendBitmapTranslation
-import dev.slne.surf.bitmap.paper.command.PermissionRegistry
+import dev.slne.surf.core.core.common.bitmap.command.sendBitmapTranslation
+import dev.slne.surf.core.paper.bitmap.command.PermissionRegistry
 
 fun CommandAPICommand.translateCommand() = subcommand("translate") {
     withPermission(PermissionRegistry.LETTER_GEN_COMMAND_TRANSLATE)

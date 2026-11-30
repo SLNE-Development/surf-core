@@ -1,10 +1,10 @@
-package dev.slne.surf.player.core.client.friends.connection
+package dev.slne.surf.core.core.client.friends.connection
 
-import dev.slne.surf.player.core.client.vanish.CommandViewer
-import dev.slne.surf.player.core.client.vanish.permission.VanishPermissions
+import dev.slne.surf.core.core.client.vanish.CommandViewer
+import dev.slne.surf.core.core.client.vanish.permission.VanishPermissions
+import java.util.*
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
-import java.util.*
 
 class FriendGreetingCountTest {
     private val visibleFriend = UUID.randomUUID()

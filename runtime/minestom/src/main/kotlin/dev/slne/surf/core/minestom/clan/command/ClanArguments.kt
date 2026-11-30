@@ -1,25 +1,25 @@
-package dev.slne.surf.player.minestom.clan.command
+package dev.slne.surf.core.minestom.clan.command
 
 import dev.slne.surf.api.minestom.command.argument.CustomArgument
 import dev.slne.surf.api.minestom.command.argument.GreedyStringArgument
 import dev.slne.surf.api.minestom.command.argument.StringArgument
 import dev.slne.surf.api.minestom.command.executor.CommandArguments
 import dev.slne.surf.api.minestom.command.suggestion.ArgumentSuggestions
-import dev.slne.surf.player.api.clan.SurfClanApi
-import dev.slne.surf.player.api.clan.clan.Clan
-import dev.slne.surf.player.api.clan.invite.ClanInvite
-import dev.slne.surf.player.api.clan.member.ClanMember
-import dev.slne.surf.player.core.client.clan.Messages
-import dev.slne.surf.player.core.client.clan.command.*
-import dev.slne.surf.player.core.client.clan.services.ClientClanService
-import dev.slne.surf.player.minestom.command.PlayerLookupArgument
-import dev.slne.surf.player.minestom.command.commandArgumentScope
-import dev.slne.surf.player.minestom.command.failCommand
+import dev.slne.surf.core.api.clan.SurfClanApi
+import dev.slne.surf.core.api.clan.clan.Clan
+import dev.slne.surf.core.api.clan.invite.ClanInvite
+import dev.slne.surf.core.api.clan.member.ClanMember
+import dev.slne.surf.core.core.client.clan.Messages
+import dev.slne.surf.core.core.client.clan.command.*
+import dev.slne.surf.core.core.client.clan.services.ClientClanService
+import dev.slne.surf.core.minestom.command.PlayerLookupArgument
+import dev.slne.surf.core.minestom.command.commandArgumentScope
+import dev.slne.surf.core.minestom.command.failCommand
+import java.util.*
 import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.async
 import net.kyori.adventure.text.format.ShadowColor
 import net.kyori.adventure.text.format.TextColor
-import java.util.*
 
 /** Any clan, given by its tag; resolves to `null` for an unknown tag. */
 class ClanByTagArgument(nodeName: String) : CustomArgument<Deferred<Clan?>, String>(StringArgument(nodeName), { info ->

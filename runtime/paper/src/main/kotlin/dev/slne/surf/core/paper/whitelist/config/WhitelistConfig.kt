@@ -1,7 +1,7 @@
-package dev.slne.surf.freebuild.whitelist.config
+package dev.slne.surf.core.paper.whitelist.config
 
 import dev.slne.surf.api.core.config.SpongeYmlConfigClass
-import dev.slne.surf.freebuild.whitelist.plugin
+import dev.slne.surf.core.paper.whitelist.plugin
 import org.spongepowered.configurate.objectmapping.ConfigSerializable
 
 @ConfigSerializable

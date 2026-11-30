@@ -1,6 +1,6 @@
-package dev.slne.surf.player.paper
+package dev.slne.surf.core.paper
 
-import dev.slne.surf.player.paper.command.PaperAdminAction
+import dev.slne.surf.core.paper.command.PaperAdminAction
 import java.nio.file.Path
 import kotlin.io.path.createDirectories
 

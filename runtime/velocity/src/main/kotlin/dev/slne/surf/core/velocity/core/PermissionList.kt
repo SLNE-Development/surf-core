@@ -1,4 +1,4 @@
-package dev.slne.surf.core.velocity.permission
+package dev.slne.surf.core.velocity.core
 
 object PermissionList {
     private const val BASE = "surf.core"

@@ -1,9 +1,9 @@
-package dev.slne.surf.player.minestom
+package dev.slne.surf.core.minestom
 
-import dev.slne.surf.player.minestom.command.MinestomAdminAction
-import net.minestom.server.entity.Player
+import dev.slne.surf.core.minestom.command.MinestomAdminAction
 import java.nio.file.Path
 import kotlin.io.path.createDirectories
+import net.minestom.server.entity.Player
 
 /**
  * One feature (chat, friends, clan, tab, ...) bundled into [PlayerMinestomPlugin].

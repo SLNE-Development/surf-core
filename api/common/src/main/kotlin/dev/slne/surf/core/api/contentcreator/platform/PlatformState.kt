@@ -1,4 +1,4 @@
-package dev.slne.surf.player.api.contentcreator.platform
+package dev.slne.surf.core.api.contentcreator.platform
 
 enum class PlatformState {
 

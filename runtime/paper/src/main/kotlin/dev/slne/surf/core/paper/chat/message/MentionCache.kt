@@ -1,7 +1,7 @@
-package dev.slne.surf.player.paper.chat.message
+package dev.slne.surf.core.paper.chat.message
 
-import org.bukkit.entity.Player
 import java.util.regex.Pattern
+import org.bukkit.entity.Player
 
 /**
  * Snapshot of the online players that can be mentioned, valid for one cache [generation].

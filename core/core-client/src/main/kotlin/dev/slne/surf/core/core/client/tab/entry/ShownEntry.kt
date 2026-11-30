@@ -1,8 +1,8 @@
-package dev.slne.surf.player.core.client.tab.entry
+package dev.slne.surf.core.core.client.tab.entry
 
+import java.lang.ref.WeakReference
 import net.kyori.adventure.audience.Audience
 import net.kyori.adventure.text.Component
-import java.lang.ref.WeakReference
 
 /**
  * The tab list entry last shown for a player, kept to suppress identical updates.

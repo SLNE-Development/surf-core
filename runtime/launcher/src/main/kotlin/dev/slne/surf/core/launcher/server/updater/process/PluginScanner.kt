@@ -3,6 +3,9 @@ package dev.slne.surf.core.launcher.server.updater.process
 import com.fasterxml.jackson.databind.ObjectMapper
 import com.fasterxml.jackson.module.kotlin.jacksonObjectMapper
 import dev.slne.surf.core.launcher.server.updater.UpdatablePlugin
+import java.nio.file.Files
+import java.nio.file.Path
+import java.util.jar.JarFile
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ensureActive
@@ -10,9 +13,6 @@ import kotlinx.coroutines.withContext
 import org.yaml.snakeyaml.LoaderOptions
 import org.yaml.snakeyaml.Yaml
 import org.yaml.snakeyaml.constructor.SafeConstructor
-import java.nio.file.Files
-import java.nio.file.Path
-import java.util.jar.JarFile
 
 class PluginScanner(
     private val pluginsPath: Path,

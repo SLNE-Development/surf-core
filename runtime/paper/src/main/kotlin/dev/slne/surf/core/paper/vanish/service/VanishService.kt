@@ -1,4 +1,4 @@
-package dev.slne.surf.player.paper.vanish.service
+package dev.slne.surf.core.paper.vanish.service
 
 import com.github.shynixn.mccoroutine.folia.launch
 import dev.slne.surf.api.core.font.toSmallCaps
@@ -11,27 +11,27 @@ import dev.slne.surf.api.paper.glow.SurfGlowingApi
 import dev.slne.surf.api.paper.scoreboard.SurfScoreboard
 import dev.slne.surf.api.paper.scoreboard.SurfScoreboardApi
 import dev.slne.surf.api.paper.util.forEachPlayerInRegion
-import dev.slne.surf.player.api.vanish.event.PlayerReappearEvent
-import dev.slne.surf.player.api.vanish.event.PlayerVanishEvent
-import dev.slne.surf.player.core.client.SurfPlayerClient
-import dev.slne.surf.player.core.client.util.luckPermsPrefix
-import dev.slne.surf.player.core.client.vanish.VanishedPlayers
-import dev.slne.surf.player.paper.plugin
-import dev.slne.surf.player.paper.vanish.config.vanishConfig
-import dev.slne.surf.player.paper.vanish.listener.HotkeyListener
-import dev.slne.surf.player.paper.vanish.util.*
+import dev.slne.surf.core.api.vanish.event.PlayerReappearEvent
+import dev.slne.surf.core.api.vanish.event.PlayerVanishEvent
+import dev.slne.surf.core.core.client.SurfPlayerClient
+import dev.slne.surf.core.core.client.util.luckPermsPrefix
+import dev.slne.surf.core.core.client.vanish.VanishedPlayers
+import dev.slne.surf.core.paper.plugin
+import dev.slne.surf.core.paper.vanish.config.vanishConfig
+import dev.slne.surf.core.paper.vanish.listener.HotkeyListener
+import dev.slne.surf.core.paper.vanish.util.*
 import dev.slne.surf.redis.sync.map.SyncMap
 import io.papermc.paper.threadedregions.scheduler.ScheduledTask
 import it.unimi.dsi.fastutil.objects.ObjectSet
+import java.util.*
+import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.TimeUnit
 import net.kyori.adventure.text.Component
 import net.kyori.adventure.text.format.NamedTextColor
 import net.kyori.adventure.text.format.TextDecoration
 import org.bukkit.Bukkit
 import org.bukkit.OfflinePlayer
 import org.bukkit.entity.Player
-import java.util.*
-import java.util.concurrent.ConcurrentHashMap
-import java.util.concurrent.TimeUnit
 
 /** The color a spectating player sees their current target glowing in. */
 val VANISH_GLOW_COLOR: NamedTextColor = NamedTextColor.GREEN

@@ -1,6 +1,6 @@
-package dev.slne.surf.player.core.common.settings.rpc
+package dev.slne.surf.core.core.common.settings.rpc
 
-import dev.slne.surf.player.api.settings.setting.Setting
+import dev.slne.surf.core.api.settings.setting.Setting
 import dev.slne.surf.rabbitmq.api.rpc.RpcService
 import java.util.*
 

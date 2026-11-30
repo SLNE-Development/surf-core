@@ -1,4 +1,4 @@
-package dev.slne.surf.bitmap.common.head
+package dev.slne.surf.core.api.bitmap.head
 
 import kotlinx.serialization.json.Json
 import net.kyori.adventure.text.format.TextColor

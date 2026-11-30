@@ -1,16 +1,16 @@
-package dev.slne.surf.player.core.client.minimap.xaero
+package dev.slne.surf.core.core.client.minimap.xaero
 
-import dev.slne.surf.player.core.client.minimap.config.GlobalSettingsConfig
-import dev.slne.surf.player.core.client.minimap.config.XaeroConfig
-import dev.slne.surf.player.core.client.minimap.config.MinimapCompanionConfig
-import dev.slne.surf.player.core.client.minimap.service.FakePlayer
-import net.kyori.adventure.nbt.CompoundBinaryTag
-import net.kyori.adventure.key.Key
-import org.junit.jupiter.api.Test
-import org.spongepowered.configurate.BasicConfigurationNode
+import dev.slne.surf.core.core.client.minimap.config.GlobalSettingsConfig
+import dev.slne.surf.core.core.client.minimap.config.MinimapCompanionConfig
+import dev.slne.surf.core.core.client.minimap.config.XaeroConfig
+import dev.slne.surf.core.core.client.minimap.service.FakePlayer
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import net.kyori.adventure.key.Key
+import net.kyori.adventure.nbt.CompoundBinaryTag
+import org.junit.jupiter.api.Test
+import org.spongepowered.configurate.BasicConfigurationNode
 
 class XaeroSyncServiceTest {
     private val config = MinimapCompanionConfig()

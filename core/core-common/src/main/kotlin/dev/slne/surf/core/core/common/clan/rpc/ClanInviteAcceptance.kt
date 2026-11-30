@@ -1,6 +1,6 @@
-package dev.slne.surf.player.core.common.clan.rpc
+package dev.slne.surf.core.core.common.clan.rpc
 
-import dev.slne.surf.player.core.common.clan.clan.ClanImpl
+import dev.slne.surf.core.core.common.clan.clan.ClanImpl
 import kotlinx.serialization.Serializable
 
 /** The outcome of [ClanInviteRpcService.acceptInvite]. */

@@ -1,14 +1,14 @@
-package dev.slne.surf.player.minestom.queue.platform
+package dev.slne.surf.core.minestom.queue.platform
 
 import com.google.auto.service.AutoService
 import dev.slne.surf.api.minestom.coroutine.minestomAsyncScope
 import dev.slne.surf.api.minestom.extension.ConnectionManager
-import dev.slne.surf.core.api.common.server.SurfServer
-import dev.slne.surf.player.core.client.queue.platform.QueuePlatform
-import dev.slne.surf.player.core.client.queue.platform.TransferKickReason
+import dev.slne.surf.core.api.server.SurfServer
+import dev.slne.surf.core.core.client.queue.platform.QueuePlatform
+import dev.slne.surf.core.core.client.queue.platform.TransferKickReason
+import java.util.*
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
-import java.util.*
 
 @AutoService(QueuePlatform::class)
 class MinestomQueuePlatform : QueuePlatform {

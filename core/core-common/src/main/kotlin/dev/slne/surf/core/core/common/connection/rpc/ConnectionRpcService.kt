@@ -1,8 +1,8 @@
-package dev.slne.surf.player.core.common.connection.rpc
+package dev.slne.surf.core.core.common.connection.rpc
 
+import dev.slne.surf.core.api.connection.impl.DiscordConnection
+import dev.slne.surf.core.api.connection.impl.TwitchConnection
 import dev.slne.surf.rabbitmq.api.rpc.RpcService
-import dev.slne.surf.player.api.connection.impl.DiscordConnection
-import dev.slne.surf.player.api.connection.impl.TwitchConnection
 import java.util.*
 
 /** The Discord and Twitch accounts linked to Minecraft accounts, stored in `public.account`. */

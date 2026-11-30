@@ -1,13 +1,13 @@
-package dev.slne.surf.player.core.common.queue.queue.tick
+package dev.slne.surf.core.core.common.queue.queue.tick
 
 import dev.slne.surf.api.core.util.logger
-import dev.slne.surf.player.core.common.queue.queue.AbstractQueue
+import dev.slne.surf.core.core.common.queue.queue.AbstractQueue
+import kotlin.coroutines.cancellation.CancellationException
+import kotlin.time.Duration
 import kotlinx.coroutines.TimeoutCancellationException
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.withTimeout
-import kotlin.coroutines.cancellation.CancellationException
-import kotlin.time.Duration
 
 /** How a queue's tick job ended, see [SafeQueueTick.tickJobEnd]. */
 enum class TickJobEnd { COMPLETED, STOPPED, FAILED }

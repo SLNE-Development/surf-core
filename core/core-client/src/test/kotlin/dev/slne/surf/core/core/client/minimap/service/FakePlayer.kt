@@ -1,9 +1,9 @@
-package dev.slne.surf.player.core.client.minimap.service
+package dev.slne.surf.core.core.client.minimap.service
 
-import dev.slne.surf.player.core.client.minimap.platform.MinimapPlayer
-import dev.slne.surf.player.core.client.minimap.xaero.XaeroChannels
-import net.kyori.adventure.key.Key
+import dev.slne.surf.core.core.client.minimap.platform.MinimapPlayer
+import dev.slne.surf.core.core.client.minimap.xaero.XaeroChannels
 import java.util.*
+import net.kyori.adventure.key.Key
 
 /**
  * A player that records every plugin message and client effect instead of sending it.

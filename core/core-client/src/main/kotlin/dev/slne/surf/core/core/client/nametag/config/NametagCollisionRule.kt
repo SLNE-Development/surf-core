@@ -1,4 +1,4 @@
-package dev.slne.surf.player.core.client.nametag.config
+package dev.slne.surf.core.core.client.nametag.config
 
 /**
  * Which players push each other while a nametag team is active.

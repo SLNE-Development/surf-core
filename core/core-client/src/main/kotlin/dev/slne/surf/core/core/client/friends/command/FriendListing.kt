@@ -1,19 +1,19 @@
-package dev.slne.surf.player.core.client.friends.command
+package dev.slne.surf.core.core.client.friends.command
 
 import dev.slne.surf.api.core.font.toSmallCaps
 import dev.slne.surf.api.core.messages.CommonComponents
 import dev.slne.surf.api.core.messages.adventure.buildText
 import dev.slne.surf.api.core.messages.pagination.Pagination
-import dev.slne.surf.player.core.client.friends.util.resolveUsername
-import dev.slne.surf.core.api.common.SurfCoreApi
-import dev.slne.surf.player.api.friends.SurfFriendsApi
-import dev.slne.surf.player.api.friends.utils.displayName
-import dev.slne.surf.player.core.client.vanish.CommandViewer
-import dev.slne.surf.player.core.client.vanish.PlayerVisibility
+import dev.slne.surf.core.api.SurfCoreApi
+import dev.slne.surf.core.api.friends.SurfFriendsApi
+import dev.slne.surf.core.api.friends.utils.displayName
+import dev.slne.surf.core.core.client.friends.util.resolveUsername
+import dev.slne.surf.core.core.client.vanish.CommandViewer
+import dev.slne.surf.core.core.client.vanish.PlayerVisibility
 import it.unimi.dsi.fastutil.objects.ObjectArrayList
+import java.util.*
 import net.kyori.adventure.text.Component
 import net.kyori.adventure.text.format.TextDecoration
-import java.util.*
 
 private const val UNKNOWN_SERVER = "Unbekannt"
 

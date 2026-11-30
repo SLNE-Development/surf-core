@@ -1,15 +1,15 @@
 package dev.slne.surf.core.core.common.event
 
-import dev.slne.surf.core.api.common.event.SurfServerStartEvent
-import org.junit.jupiter.api.Assertions.assertEquals
-import org.junit.jupiter.api.Assertions.assertTrue
-import org.junit.jupiter.api.Test
-import java.util.concurrent.CountDownLatch
+import dev.slne.surf.core.api.event.SurfServerStartEvent
 import java.util.concurrent.CopyOnWriteArrayList
+import java.util.concurrent.CountDownLatch
 import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicInteger
 import java.util.concurrent.atomic.AtomicLong
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.Test
 
 /**
  * `fireLocal` runs on redis subscriber threads while `subscribe` may be called from any lifecycle

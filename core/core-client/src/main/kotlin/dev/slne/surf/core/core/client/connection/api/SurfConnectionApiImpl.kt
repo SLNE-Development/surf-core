@@ -1,11 +1,11 @@
-package dev.slne.surf.player.core.client.connection.api
+package dev.slne.surf.core.core.client.connection.api
 
 import com.google.auto.service.AutoService
-import dev.slne.surf.player.api.connection.SocialConnection
-import dev.slne.surf.player.api.connection.SurfConnectionApi
-import dev.slne.surf.player.api.connection.impl.DiscordConnection
-import dev.slne.surf.player.api.connection.impl.TwitchConnection
-import dev.slne.surf.player.core.client.connection.service.SocialConnectionsService
+import dev.slne.surf.core.api.connection.SocialConnection
+import dev.slne.surf.core.api.connection.SurfConnectionApi
+import dev.slne.surf.core.api.connection.impl.DiscordConnection
+import dev.slne.surf.core.api.connection.impl.TwitchConnection
+import dev.slne.surf.core.core.client.connection.service.SocialConnectionsService
 import java.util.*
 
 @AutoService(SurfConnectionApi::class)

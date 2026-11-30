@@ -1,11 +1,11 @@
-package dev.slne.surf.player.core.client.friends
+package dev.slne.surf.core.core.client.friends
 
-import dev.slne.surf.player.api.friends.result.FriendRequestStateResult
-import dev.slne.surf.player.core.client.friends.command.NO_RECEIVED_FRIEND_REQUEST_MESSAGE
+import dev.slne.surf.core.api.friends.result.FriendRequestStateResult
+import dev.slne.surf.core.core.client.friends.command.NO_RECEIVED_FRIEND_REQUEST_MESSAGE
+import java.util.*
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Test
-import java.util.*
 
 class FriendRequestAnswerMessageTest {
     @Test

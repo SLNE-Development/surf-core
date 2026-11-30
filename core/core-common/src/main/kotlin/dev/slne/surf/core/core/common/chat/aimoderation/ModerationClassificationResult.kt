@@ -1,4 +1,4 @@
-package dev.slne.surf.player.core.common.chat.aimoderation
+package dev.slne.surf.core.core.common.chat.aimoderation
 
 import kotlinx.serialization.Serializable
 

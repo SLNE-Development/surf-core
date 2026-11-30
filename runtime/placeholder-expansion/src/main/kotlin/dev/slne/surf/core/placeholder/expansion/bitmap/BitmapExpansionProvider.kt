@@ -1,6 +1,6 @@
-package dev.slne.surf.bitmap.provider.placeholders
+package dev.slne.surf.core.placeholder.expansion.bitmap
 
-import dev.slne.surf.bitmap.common.provider.BitmapProvider
+import dev.slne.surf.core.api.bitmap.provider.BitmapProvider
 import io.github.miniplaceholders.api.Expansion
 import io.github.miniplaceholders.api.provider.ExpansionProvider
 import io.github.miniplaceholders.api.provider.LoadRequirement

@@ -1,4 +1,4 @@
-package dev.slne.surf.player.core.client.clan.services
+package dev.slne.surf.core.core.client.clan.services
 
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test

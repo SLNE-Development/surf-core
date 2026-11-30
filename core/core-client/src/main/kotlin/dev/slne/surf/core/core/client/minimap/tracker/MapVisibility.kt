@@ -1,4 +1,4 @@
-package dev.slne.surf.player.core.client.minimap.tracker
+package dev.slne.surf.core.core.client.minimap.tracker
 
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds

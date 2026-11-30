@@ -1,16 +1,16 @@
-package dev.slne.surf.player.core.client.contentcreator.service
+package dev.slne.surf.core.core.client.contentcreator.service
 
 import dev.slne.surf.api.core.util.logger
 import dev.slne.surf.api.core.util.mutableObjectSetOf
 import dev.slne.surf.api.core.util.toObjectSet
-import dev.slne.surf.player.api.contentcreator.ContentCreator
-import dev.slne.surf.player.api.contentcreator.StreamingPlatform
-import dev.slne.surf.player.api.contentcreator.listener.StateChangeListener
-import dev.slne.surf.player.api.contentcreator.platform.PlatformState
-import dev.slne.surf.player.api.contentcreator.platform.PlatformType
-import dev.slne.surf.player.core.client.contentcreator.CoreContentCreator
-import dev.slne.surf.player.api.connection.SurfConnectionApi
-import dev.slne.surf.player.api.connection.impl.TwitchConnection
+import dev.slne.surf.core.api.connection.SurfConnectionApi
+import dev.slne.surf.core.api.connection.impl.TwitchConnection
+import dev.slne.surf.core.api.contentcreator.ContentCreator
+import dev.slne.surf.core.api.contentcreator.StreamingPlatform
+import dev.slne.surf.core.api.contentcreator.listener.StateChangeListener
+import dev.slne.surf.core.api.contentcreator.platform.PlatformState
+import dev.slne.surf.core.api.contentcreator.platform.PlatformType
+import dev.slne.surf.core.core.client.contentcreator.CoreContentCreator
 import it.unimi.dsi.fastutil.objects.ObjectSet
 import java.util.*
 import java.util.concurrent.ConcurrentHashMap

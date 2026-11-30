@@ -1,8 +1,8 @@
-package dev.slne.surf.player.paper.vanish.listener
+package dev.slne.surf.core.paper.vanish.listener
 
 import com.destroystokyo.paper.event.player.PlayerPickupExperienceEvent
 import dev.slne.surf.api.paper.event.cancel
-import dev.slne.surf.player.paper.vanish.util.isVanished
+import dev.slne.surf.core.paper.vanish.util.isVanished
 import org.bukkit.entity.Player
 import org.bukkit.event.EventHandler
 import org.bukkit.event.Listener

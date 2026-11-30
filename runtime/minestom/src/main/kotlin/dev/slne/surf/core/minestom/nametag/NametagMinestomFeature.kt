@@ -1,15 +1,15 @@
-package dev.slne.surf.player.minestom.nametag
+package dev.slne.surf.core.minestom.nametag
 
 import dev.slne.surf.api.minestom.coroutine.minestomScope
-import dev.slne.surf.player.core.client.nametag.config.NametagConfig
-import dev.slne.surf.player.core.client.nametag.hook.ClanHook
-import dev.slne.surf.player.core.client.nametag.hook.ContentCreatorHook
-import dev.slne.surf.player.core.client.nametag.hook.LuckPermsHook
-import dev.slne.surf.player.core.client.nametag.service.NametagService
-import dev.slne.surf.player.minestom.MinestomPlayerFeature
-import dev.slne.surf.player.minestom.command.nametagAdminActions
-import dev.slne.surf.player.minestom.hook.subscribeToLuckPermsUserChanges
-import dev.slne.surf.player.minestom.nametag.platform.MinestomNametagPlayer
+import dev.slne.surf.core.core.client.nametag.config.NametagConfig
+import dev.slne.surf.core.core.client.nametag.hook.ClanHook
+import dev.slne.surf.core.core.client.nametag.hook.ContentCreatorHook
+import dev.slne.surf.core.core.client.nametag.hook.LuckPermsHook
+import dev.slne.surf.core.core.client.nametag.service.NametagService
+import dev.slne.surf.core.minestom.MinestomPlayerFeature
+import dev.slne.surf.core.minestom.command.nametagAdminActions
+import dev.slne.surf.core.minestom.hook.subscribeToLuckPermsUserChanges
+import dev.slne.surf.core.minestom.nametag.platform.MinestomNametagPlayer
 import kotlinx.coroutines.launch
 import net.minestom.server.entity.Player
 

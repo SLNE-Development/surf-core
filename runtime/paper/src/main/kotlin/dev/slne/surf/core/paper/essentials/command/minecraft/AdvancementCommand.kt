@@ -1,15 +1,15 @@
-package dev.slne.surf.essentials.command.minecraft
+package dev.slne.surf.core.paper.essentials.command.minecraft
 
 import dev.jorel.commandapi.kotlindsl.*
 import dev.slne.surf.api.core.messages.adventure.buildText
 import dev.slne.surf.api.core.messages.adventure.sendText
 import dev.slne.surf.api.core.util.mutableObjectSetOf
-import dev.slne.surf.essentials.command.argument.advancementCriterionArgument
-import dev.slne.surf.essentials.util.permission.EssentialsPermissionRegistry
+import dev.slne.surf.core.paper.essentials.command.argument.advancementCriterionArgument
+import dev.slne.surf.core.paper.essentials.util.permission.EssentialsPermissionRegistry
+import java.util.*
 import org.bukkit.Bukkit
 import org.bukkit.advancement.Advancement
 import org.bukkit.entity.Player
-import java.util.*
 
 
 //TODO: Fix amount display in messages

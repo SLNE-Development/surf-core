@@ -1,6 +1,6 @@
-package dev.slne.surf.player.paper.friends.listener
+package dev.slne.surf.core.paper.friends.listener
 
-import dev.slne.surf.player.core.client.friends.connection.FriendConnectionNotifier
+import dev.slne.surf.core.core.client.friends.connection.FriendConnectionNotifier
 import org.bukkit.event.EventHandler
 import org.bukkit.event.Listener
 import org.bukkit.event.player.PlayerJoinEvent

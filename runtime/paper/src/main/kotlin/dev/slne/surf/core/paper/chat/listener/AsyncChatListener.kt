@@ -1,21 +1,21 @@
-package dev.slne.surf.player.paper.chat.listener
+package dev.slne.surf.core.paper.chat.listener
 
 import com.github.shynixn.mccoroutine.folia.launch
 import dev.slne.surf.api.core.messages.adventure.uuidOrNull
-import dev.slne.surf.core.api.common.SurfCoreApi
-import dev.slne.surf.player.api.chat.message.MessageContext
-import dev.slne.surf.player.api.chat.message.MessageData
-import dev.slne.surf.player.api.chat.message.MessageType
-import dev.slne.surf.player.core.client.chat.message.MessageRedirectorRegistry
-import dev.slne.surf.player.core.client.chat.processor.runPostProcessors
-import dev.slne.surf.player.core.client.chat.processor.runPreProcessors
-import dev.slne.surf.player.paper.plugin
+import dev.slne.surf.core.api.SurfCoreApi
+import dev.slne.surf.core.api.chat.message.MessageContext
+import dev.slne.surf.core.api.chat.message.MessageData
+import dev.slne.surf.core.api.chat.message.MessageType
+import dev.slne.surf.core.core.client.chat.message.MessageRedirectorRegistry
+import dev.slne.surf.core.core.client.chat.processor.runPostProcessors
+import dev.slne.surf.core.core.client.chat.processor.runPreProcessors
+import dev.slne.surf.core.paper.plugin
 import io.papermc.paper.event.player.AsyncChatEvent
+import java.time.OffsetDateTime
+import java.util.*
 import kotlinx.coroutines.runBlocking
 import org.bukkit.event.EventHandler
 import org.bukkit.event.Listener
-import java.time.OffsetDateTime
-import java.util.*
 
 object AsyncChatListener : Listener {
     @EventHandler

@@ -1,4 +1,4 @@
-package dev.slne.surf.player.core.client.minimap.global
+package dev.slne.surf.core.core.client.minimap.global
 
 /**
  * A map feature that more than one supported mod has, switched for all of them by its [key] under

@@ -12,7 +12,7 @@ interface CorePlayerInfoProvider {
      * @param serverDisplayName The nice name of the server the player is currently on.
      * @param serverRegion The region of the server the player is currently on.
      *
-     * NOTE: This method should not be used to gain access to players current server. Use [dev.slne.surf.core.api.common.player.SurfPlayer.currentServer] instead.
+     * NOTE: This method should not be used to gain access to players current server. Use [dev.slne.surf.core.api.player.SurfPlayer.currentServer] instead.
      *
      * @see [getServerInfo]
      */

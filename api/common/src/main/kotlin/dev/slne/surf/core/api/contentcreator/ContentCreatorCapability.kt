@@ -1,7 +1,7 @@
-package dev.slne.surf.player.api.contentcreator
+package dev.slne.surf.core.api.contentcreator
 
-import net.kyori.adventure.text.Component
 import java.util.*
+import net.kyori.adventure.text.Component
 
 /** The content creator state of a single player. See [SurfContentCreatorApi]. */
 interface ContentCreatorCapability {

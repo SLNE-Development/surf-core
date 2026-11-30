@@ -1,4 +1,4 @@
-package dev.slne.surf.essentials.handler
+package dev.slne.surf.core.paper.essentials.handler
 
 import dev.slne.surf.api.core.font.toSmallCaps
 import dev.slne.surf.api.core.messages.Colors
@@ -7,16 +7,16 @@ import dev.slne.surf.api.core.minimessage.miniMessage
 import dev.slne.surf.api.core.util.dateTimeFormatter
 import dev.slne.surf.api.paper.packet.lore.SurfPaperPacketLoreHandler
 import dev.slne.surf.api.paper.packet.lore.SurfPaperPacketLorePriority
-import dev.slne.surf.essentials.service.SignService
+import dev.slne.surf.core.paper.essentials.service.SignService
 import io.papermc.paper.persistence.PersistentDataContainerView
+import java.time.Instant
+import java.time.LocalDateTime
+import java.time.ZoneId
 import net.kyori.adventure.text.Component
 import net.kyori.adventure.text.format.TextDecoration
 import org.apache.commons.text.WordUtils
 import org.bukkit.inventory.ItemStack
 import org.bukkit.persistence.PersistentDataType
-import java.time.Instant
-import java.time.LocalDateTime
-import java.time.ZoneId
 
 object SignVisualHandler : SurfPaperPacketLoreHandler {
 

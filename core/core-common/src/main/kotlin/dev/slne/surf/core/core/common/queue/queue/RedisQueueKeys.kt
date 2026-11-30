@@ -1,6 +1,6 @@
-package dev.slne.surf.player.core.common.queue.queue
+package dev.slne.surf.core.core.common.queue.queue
 
-import dev.slne.surf.player.core.common.queue.redis.queueRedisKey
+import dev.slne.surf.core.core.common.queue.redis.queueRedisKey
 
 /** The Redis keys of the queue of the server named [serverName]: `surf-player:queue:servers:<server>:<name>`. */
 data class RedisQueueKeys(

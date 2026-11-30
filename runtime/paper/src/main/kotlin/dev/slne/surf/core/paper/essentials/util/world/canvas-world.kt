@@ -1,10 +1,10 @@
-package dev.slne.surf.essentials.util.world
+package dev.slne.surf.core.paper.essentials.util.world
 
 import io.canvasmc.canvas.WorldUnloadResult
-import org.bukkit.Bukkit
-import org.bukkit.World
 import kotlin.coroutines.resume
 import kotlin.coroutines.suspendCoroutine
+import org.bukkit.Bukkit
+import org.bukkit.World
 
 @Suppress("SuspendCoroutineLacksCancellationGuarantees")
 suspend fun World.unloadCanvasWorld(save: Boolean = true): WorldUnloadResult =

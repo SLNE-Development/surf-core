@@ -1,4 +1,4 @@
-package dev.slne.surf.player.core.client.playtime.streak
+package dev.slne.surf.core.core.client.playtime.streak
 
 /**
  * The login streak of a player as cached on this server.

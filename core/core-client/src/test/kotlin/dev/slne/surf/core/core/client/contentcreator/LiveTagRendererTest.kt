@@ -1,9 +1,9 @@
-package dev.slne.surf.player.core.client.contentcreator
+package dev.slne.surf.core.core.client.contentcreator
 
+import kotlin.test.assertEquals
 import net.kyori.adventure.text.Component
 import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer
 import org.junit.jupiter.api.Test
-import kotlin.test.assertEquals
 
 class LiveTagRendererTest {
 

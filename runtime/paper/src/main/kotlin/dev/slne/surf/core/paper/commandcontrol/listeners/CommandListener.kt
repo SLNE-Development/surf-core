@@ -1,8 +1,8 @@
-package dev.slne.surf.commandcontrol.paper.listeners
+package dev.slne.surf.core.paper.commandcontrol.listeners
 
-import dev.slne.surf.commandcontrol.core.config.CommandControlConfig
-import dev.slne.surf.commandcontrol.core.utils.commandLabel
-import dev.slne.surf.commandcontrol.paper.utils.allowedCommands
+import dev.slne.surf.core.core.common.commandcontrol.config.CommandControlConfig
+import dev.slne.surf.core.core.common.commandcontrol.utils.commandLabel
+import dev.slne.surf.core.paper.commandcontrol.utils.allowedCommands
 import net.kyori.adventure.text.Component
 import net.kyori.adventure.text.format.TextColor
 import org.bukkit.event.EventHandler

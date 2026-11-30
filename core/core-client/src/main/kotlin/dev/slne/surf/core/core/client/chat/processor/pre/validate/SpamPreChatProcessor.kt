@@ -1,13 +1,13 @@
-package dev.slne.surf.player.core.client.chat.processor.pre.validate
+package dev.slne.surf.core.core.client.chat.processor.pre.validate
 
 import com.github.benmanes.caffeine.cache.Caffeine
-import dev.slne.surf.player.api.chat.message.MessageContext
-import dev.slne.surf.player.api.chat.processor.PreChatProcessor
-import dev.slne.surf.player.core.client.chat.config.chatConfig
-import dev.slne.surf.player.core.client.chat.permission.ChatPermissions
-import dev.slne.surf.player.core.client.chat.processor.ProcessorOrder
-import dev.slne.surf.player.core.client.chat.util.hasPermission
-import dev.slne.surf.player.core.client.chat.util.sendText
+import dev.slne.surf.core.api.chat.message.MessageContext
+import dev.slne.surf.core.api.chat.processor.PreChatProcessor
+import dev.slne.surf.core.core.client.chat.config.chatConfig
+import dev.slne.surf.core.core.client.chat.permission.ChatPermissions
+import dev.slne.surf.core.core.client.chat.processor.ProcessorOrder
+import dev.slne.surf.core.core.client.chat.util.hasPermission
+import dev.slne.surf.core.core.client.chat.util.sendText
 import java.util.*
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.minutes

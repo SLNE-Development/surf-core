@@ -1,4 +1,4 @@
-package dev.slne.surf.player.paper.queue.command
+package dev.slne.surf.core.paper.queue.command
 
 import dev.jorel.commandapi.CommandAPICommand
 import dev.jorel.commandapi.executors.CommandArguments
@@ -6,21 +6,21 @@ import dev.jorel.commandapi.kotlindsl.anyExecutor
 import dev.jorel.commandapi.kotlindsl.integerArgument
 import dev.jorel.commandapi.kotlindsl.subcommand
 import dev.slne.surf.api.core.command.args.awaitingOrNull
-import dev.slne.surf.player.paper.command.anyExecutorSuspend
-import dev.slne.surf.core.api.common.player.SurfPlayer
-import dev.slne.surf.core.api.common.server.SurfServer
 import dev.slne.surf.core.api.paper.command.argument.surfBackendServerArgument
-import dev.slne.surf.player.core.client.command.CommandMessages
-import dev.slne.surf.player.core.client.command.CommandOutcome
-import dev.slne.surf.player.core.client.queue.command.QueueCommands
-import dev.slne.surf.player.core.client.queue.permission.QueuePermissions
-import dev.slne.surf.player.core.common.queue.queue.RedisQueueScore
-import dev.slne.surf.player.paper.command.PaperAdminAction
-import dev.slne.surf.player.paper.command.failCommand
-import dev.slne.surf.player.paper.command.page
-import dev.slne.surf.player.paper.command.pageArgument
-import dev.slne.surf.player.paper.command.reply
-import dev.slne.surf.player.paper.command.visibleOfflinePlayerArgument
+import dev.slne.surf.core.api.player.SurfPlayer
+import dev.slne.surf.core.api.server.SurfServer
+import dev.slne.surf.core.core.client.command.CommandMessages
+import dev.slne.surf.core.core.client.command.CommandOutcome
+import dev.slne.surf.core.core.client.queue.command.QueueCommands
+import dev.slne.surf.core.core.client.queue.permission.QueuePermissions
+import dev.slne.surf.core.core.common.queue.queue.RedisQueueScore
+import dev.slne.surf.core.paper.command.PaperAdminAction
+import dev.slne.surf.core.paper.command.anyExecutorSuspend
+import dev.slne.surf.core.paper.command.failCommand
+import dev.slne.surf.core.paper.command.page
+import dev.slne.surf.core.paper.command.pageArgument
+import dev.slne.surf.core.paper.command.reply
+import dev.slne.surf.core.paper.command.visibleOfflinePlayerArgument
 
 private const val SERVER = "server"
 private const val PLAYER = "spieler"

@@ -1,14 +1,14 @@
-package dev.slne.surf.player.minestom.command
+package dev.slne.surf.core.minestom.command
 
 import dev.slne.surf.api.minestom.command.CommandAPICommand
 import dev.slne.surf.api.minestom.command.dsl.anyExecutor
 import dev.slne.surf.api.minestom.command.dsl.commandAPICommand
 import dev.slne.surf.api.minestom.command.dsl.subcommand
 import dev.slne.surf.api.minestom.permission.hasPermission
-import dev.slne.surf.player.core.client.command.AdminActionHelp
-import dev.slne.surf.player.core.client.command.AdminCommandHelp
-import dev.slne.surf.player.core.client.command.AdminPermissions
-import dev.slne.surf.player.minestom.MinestomPlayerFeature
+import dev.slne.surf.core.core.client.command.AdminActionHelp
+import dev.slne.surf.core.core.client.command.AdminCommandHelp
+import dev.slne.surf.core.core.client.command.AdminPermissions
+import dev.slne.surf.core.minestom.MinestomPlayerFeature
 
 /**
  * One action of a feature below `/surfplayer <feature>`: `/surfplayer <feature> <name> <arguments>`.

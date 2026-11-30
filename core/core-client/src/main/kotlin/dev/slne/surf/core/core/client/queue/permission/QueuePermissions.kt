@@ -1,4 +1,4 @@
-package dev.slne.surf.player.core.client.queue.permission
+package dev.slne.surf.core.core.client.queue.permission
 
 /**
  * Every permission node of the queue feature, the same on every platform (Paper, Minestom and

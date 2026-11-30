@@ -1,4 +1,4 @@
-package dev.slne.surf.player.core.client.chat.config
+package dev.slne.surf.core.core.client.chat.config
 
 import com.openai.core.LogLevel
 import dev.slne.surf.api.core.config.constraints.NotBlank
@@ -8,9 +8,9 @@ import dev.slne.surf.api.core.config.createSpongeYmlConfigManager
 import dev.slne.surf.api.core.config.manager.SpongeConfigManager
 import dev.slne.surf.api.core.config.migration.ConfigMigrationBuilder
 import dev.slne.surf.api.core.config.surfConfigApi
+import java.nio.file.Path
 import org.spongepowered.configurate.objectmapping.ConfigSerializable
 import org.spongepowered.configurate.objectmapping.meta.Comment
-import java.nio.file.Path
 
 @ConfigSerializable
 data class AiModerationConfig(

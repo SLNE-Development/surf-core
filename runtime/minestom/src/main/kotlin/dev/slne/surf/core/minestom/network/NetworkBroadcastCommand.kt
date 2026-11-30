@@ -1,9 +1,9 @@
-package dev.slne.surf.core.minestom.command.impl
+package dev.slne.surf.core.minestom.network
 
 import dev.slne.surf.api.minestom.command.args.miniMessageArgument
 import dev.slne.surf.api.minestom.command.dsl.anyExecutor
 import dev.slne.surf.api.minestom.command.dsl.commandTree
-import dev.slne.surf.core.core.common.command.NetworkBroadcastCommandHandler
+import dev.slne.surf.core.core.common.network.NetworkBroadcastCommandHandler
 import dev.slne.surf.core.core.common.permission.CorePermissions
 import net.kyori.adventure.text.Component
 

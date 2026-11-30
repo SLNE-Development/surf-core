@@ -1,4 +1,4 @@
-package dev.slne.surf.player.minestom.command
+package dev.slne.surf.core.minestom.command
 
 import dev.slne.surf.api.core.util.logger
 import kotlinx.coroutines.CoroutineExceptionHandler

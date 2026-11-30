@@ -1,8 +1,8 @@
-package dev.slne.surf.player.microservice.connection.repository
+package dev.slne.surf.core.microservice.connection.repository
 
+import java.util.*
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
-import java.util.*
 
 class MinecraftAccountIdsTest {
     private val uuid = UUID.fromString("7cd111b0-cd94-3eae-97a4-c5bd35d362f7")

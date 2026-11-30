@@ -1,20 +1,20 @@
-package dev.slne.surf.core.client.server
+package dev.slne.surf.core.core.client.server
 
 import com.google.auto.service.AutoService
 import dev.slne.surf.api.core.util.freeze
 import dev.slne.surf.api.core.util.mutableObjectSetOf
 import dev.slne.surf.api.core.util.toObjectSet
-import dev.slne.surf.core.api.common.server.CommonSurfServer
-import dev.slne.surf.core.api.common.server.SurfProxyServer
-import dev.slne.surf.core.api.common.server.SurfServer
-import dev.slne.surf.core.api.common.server.state.SurfServerState
-import dev.slne.surf.core.client.ClientCoreInstance
-import dev.slne.surf.core.core.common.redis.request.ExecuteCommandServerRequest
-import dev.slne.surf.core.core.common.redis.request.ShutdownServerRequest
+import dev.slne.surf.core.api.server.CommonSurfServer
+import dev.slne.surf.core.api.server.SurfProxyServer
+import dev.slne.surf.core.api.server.SurfServer
+import dev.slne.surf.core.api.server.state.SurfServerState
+import dev.slne.surf.core.core.client.ClientCoreInstance
 import dev.slne.surf.core.core.common.server.SurfServerService
+import dev.slne.surf.core.core.common.server.remote.ExecuteCommandServerRequest
+import dev.slne.surf.core.core.common.server.remote.ShutdownServerRequest
 import it.unimi.dsi.fastutil.objects.ObjectSet
-import net.kyori.adventure.text.Component
 import java.util.*
+import net.kyori.adventure.text.Component
 
 @AutoService(SurfServerService::class)
 class SurfServerServiceImpl : SurfServerService {

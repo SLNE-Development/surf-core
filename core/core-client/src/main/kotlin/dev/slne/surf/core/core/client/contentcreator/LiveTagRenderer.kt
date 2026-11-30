@@ -1,13 +1,13 @@
-package dev.slne.surf.player.core.client.contentcreator
+package dev.slne.surf.core.core.client.contentcreator
 
 import dev.slne.surf.api.core.messages.adventure.buildText
 import dev.slne.surf.api.core.minimessage.miniMessage
-import dev.slne.surf.player.api.contentcreator.platform.PlatformState
-import dev.slne.surf.player.api.contentcreator.platform.PlatformType
-import dev.slne.surf.player.core.client.contentcreator.config.config
-import dev.slne.surf.player.core.client.contentcreator.service.ContentCreatorService
-import net.kyori.adventure.text.Component
+import dev.slne.surf.core.api.contentcreator.platform.PlatformState
+import dev.slne.surf.core.api.contentcreator.platform.PlatformType
+import dev.slne.surf.core.core.client.contentcreator.config.config
+import dev.slne.surf.core.core.client.contentcreator.service.ContentCreatorService
 import java.util.*
+import net.kyori.adventure.text.Component
 
 /**
  * Renders the tag that marks a content creator as currently streaming.

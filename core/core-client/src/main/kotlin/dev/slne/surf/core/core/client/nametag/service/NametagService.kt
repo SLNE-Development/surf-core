@@ -1,21 +1,21 @@
-package dev.slne.surf.player.core.client.nametag.service
+package dev.slne.surf.core.core.client.nametag.service
 
 import dev.slne.surf.api.core.minimessage.miniMessage
-import dev.slne.surf.player.api.nametag.nametag.Nametag
-import dev.slne.surf.player.api.nametag.nametag.NametagVisibility
-import dev.slne.surf.player.api.nametag.nametag.nametag
-import dev.slne.surf.player.api.settings.SurfSettingsApi
-import dev.slne.surf.player.api.settings.setting.SettingKeys
-import dev.slne.surf.player.core.client.settings.service.SettingsService
-import dev.slne.surf.player.core.client.contentcreator.LiveTagRenderer
-import dev.slne.surf.player.core.client.nametag.config.NametagConfig
-import dev.slne.surf.player.core.client.nametag.hook.ClanHook
-import dev.slne.surf.player.core.client.nametag.platform.NametagPlatform
-import dev.slne.surf.player.core.client.util.luckPermsPrefix
-import dev.slne.surf.player.core.client.nametag.platform.NametagPlayer
-import net.kyori.adventure.text.Component
+import dev.slne.surf.core.api.nametag.nametag.Nametag
+import dev.slne.surf.core.api.nametag.nametag.NametagVisibility
+import dev.slne.surf.core.api.nametag.nametag.nametag
+import dev.slne.surf.core.api.settings.SurfSettingsApi
+import dev.slne.surf.core.api.settings.setting.SettingKeys
+import dev.slne.surf.core.core.client.contentcreator.LiveTagRenderer
+import dev.slne.surf.core.core.client.nametag.config.NametagConfig
+import dev.slne.surf.core.core.client.nametag.hook.ClanHook
+import dev.slne.surf.core.core.client.nametag.platform.NametagPlatform
+import dev.slne.surf.core.core.client.nametag.platform.NametagPlayer
+import dev.slne.surf.core.core.client.settings.service.SettingsService
+import dev.slne.surf.core.core.client.util.luckPermsPrefix
 import java.util.*
 import java.util.concurrent.ConcurrentHashMap
+import net.kyori.adventure.text.Component
 
 object NametagService {
     private val preventNametagUpdateUuids = ConcurrentHashMap.newKeySet<UUID>()

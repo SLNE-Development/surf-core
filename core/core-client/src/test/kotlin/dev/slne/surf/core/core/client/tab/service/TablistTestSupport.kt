@@ -1,8 +1,10 @@
-package dev.slne.surf.player.core.client.tab.service
+package dev.slne.surf.core.core.client.tab.service
 
-import dev.slne.surf.player.api.tab.placeholder.TabPlaceholder
-import dev.slne.surf.player.api.tab.placeholder.UpdateCondition
-import dev.slne.surf.player.core.client.tab.platform.TabViewer
+import dev.slne.surf.core.api.tab.placeholder.TabPlaceholder
+import dev.slne.surf.core.api.tab.placeholder.UpdateCondition
+import dev.slne.surf.core.core.client.tab.platform.TabViewer
+import java.util.*
+import java.util.concurrent.CopyOnWriteArrayList
 import kotlinx.coroutines.runBlocking
 import net.kyori.adventure.audience.Audience
 import net.kyori.adventure.text.Component
@@ -11,8 +13,6 @@ import net.kyori.adventure.text.minimessage.tag.Tag.selfClosingInserting
 import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver
 import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver.resolver
 import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer
-import java.util.*
-import java.util.concurrent.CopyOnWriteArrayList
 
 /**
  * A tablist standing on its own, so that what it renders and what it sends can be observed without a

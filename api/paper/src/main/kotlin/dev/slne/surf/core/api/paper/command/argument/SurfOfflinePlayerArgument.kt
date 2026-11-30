@@ -7,15 +7,15 @@ import dev.jorel.commandapi.arguments.ArgumentSuggestions
 import dev.jorel.commandapi.arguments.CustomArgument
 import dev.jorel.commandapi.arguments.StringArgument
 import dev.slne.surf.api.core.util.logger
-import dev.slne.surf.core.api.common.SurfCoreApi
-import dev.slne.surf.core.api.common.cache.OfflinePlayerNameCache
-import dev.slne.surf.core.api.common.player.SurfPlayer
+import dev.slne.surf.core.api.SurfCoreApi
 import dev.slne.surf.core.api.paper.CorePlayerStatusAccess
+import dev.slne.surf.core.api.player.SurfPlayer
+import dev.slne.surf.core.api.player.cache.OfflinePlayerNameCache
 import it.unimi.dsi.fastutil.objects.ObjectArrayList
+import java.util.TreeSet
 import kotlinx.coroutines.*
 import kotlinx.coroutines.future.asDeferred
 import kotlinx.coroutines.future.future
-import java.util.TreeSet
 
 private const val SUGGESTION_LIMIT = 500
 

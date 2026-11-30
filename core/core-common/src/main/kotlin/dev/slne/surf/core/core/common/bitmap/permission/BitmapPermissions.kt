@@ -1,4 +1,4 @@
-package dev.slne.surf.bitmap.common.permission
+package dev.slne.surf.core.core.common.bitmap.permission
 
 /**
  * Platform-neutral registry of all permission node strings used by the bitmap provider.

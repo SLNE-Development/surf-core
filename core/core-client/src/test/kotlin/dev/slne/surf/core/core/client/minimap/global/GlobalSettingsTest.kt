@@ -1,9 +1,9 @@
-package dev.slne.surf.player.core.client.minimap.global
+package dev.slne.surf.core.core.client.minimap.global
 
-import dev.slne.surf.player.core.client.minimap.config.GlobalSettingsConfig
-import org.junit.jupiter.api.Test
+import dev.slne.surf.core.core.client.minimap.config.GlobalSettingsConfig
 import kotlin.test.assertEquals
 import kotlin.test.assertSame
+import org.junit.jupiter.api.Test
 
 class GlobalSettingsTest {
 

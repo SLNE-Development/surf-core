@@ -1,4 +1,4 @@
-package dev.slne.surf.player.api.clan.clan
+package dev.slne.surf.core.api.clan.clan
 
 import it.unimi.dsi.fastutil.chars.Char2BooleanMap
 
@@ -8,7 +8,7 @@ import it.unimi.dsi.fastutil.chars.Char2BooleanMap
  * This sealed interface provides various validation outcomes, indicating whether
  * the proposed clan name and tag meet system requirements.
  *
- * @see dev.slne.surf.player.api.clan.SurfClanApi.validateClanNameAndTag
+ * @see dev.slne.surf.core.api.clan.SurfClanApi.validateClanNameAndTag
  */
 sealed interface ClanValidationResult {
     /**

@@ -1,11 +1,11 @@
-package dev.slne.surf.player.minestom.clan
+package dev.slne.surf.core.minestom.clan
 
 import dev.slne.surf.api.minestom.coroutine.minestomAsyncScope
-import dev.slne.surf.player.core.client.clan.ClanClient
-import dev.slne.surf.player.core.client.clan.tagcolor.ClanTagColorEnforcer
-import dev.slne.surf.player.minestom.MinestomPlayerFeature
-import dev.slne.surf.player.minestom.clan.command.clanAdminActions
-import dev.slne.surf.player.minestom.clan.command.registerClanCommands
+import dev.slne.surf.core.core.client.clan.ClanClient
+import dev.slne.surf.core.core.client.clan.tagcolor.ClanTagColorEnforcer
+import dev.slne.surf.core.minestom.MinestomPlayerFeature
+import dev.slne.surf.core.minestom.clan.command.clanAdminActions
+import dev.slne.surf.core.minestom.clan.command.registerClanCommands
 import kotlinx.coroutines.launch
 import net.minestom.server.entity.Player
 

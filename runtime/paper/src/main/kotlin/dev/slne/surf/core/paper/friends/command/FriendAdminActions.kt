@@ -1,16 +1,16 @@
-package dev.slne.surf.player.paper.friends.command
+package dev.slne.surf.core.paper.friends.command
 
 import dev.jorel.commandapi.kotlindsl.subcommand
 import dev.slne.surf.api.core.command.args.awaitingOrNull
-import dev.slne.surf.player.paper.command.anyExecutorSuspend
-import dev.slne.surf.core.api.common.player.SurfPlayer
-import dev.slne.surf.player.core.client.command.CommandMessages
-import dev.slne.surf.player.core.client.friends.command.FriendAdminCommands
-import dev.slne.surf.player.core.client.friends.permission.FriendPermissions
-import dev.slne.surf.player.paper.command.PaperAdminAction
-import dev.slne.surf.player.paper.command.failCommand
-import dev.slne.surf.player.paper.command.reply
-import dev.slne.surf.player.paper.command.visibleOfflinePlayerArgument
+import dev.slne.surf.core.api.player.SurfPlayer
+import dev.slne.surf.core.core.client.command.CommandMessages
+import dev.slne.surf.core.core.client.friends.command.FriendAdminCommands
+import dev.slne.surf.core.core.client.friends.permission.FriendPermissions
+import dev.slne.surf.core.paper.command.PaperAdminAction
+import dev.slne.surf.core.paper.command.anyExecutorSuspend
+import dev.slne.surf.core.paper.command.failCommand
+import dev.slne.surf.core.paper.command.reply
+import dev.slne.surf.core.paper.command.visibleOfflinePlayerArgument
 
 /**
  * The actions of `/surfplayer friends`.

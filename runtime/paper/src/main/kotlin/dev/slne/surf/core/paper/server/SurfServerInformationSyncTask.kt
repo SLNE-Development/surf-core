@@ -1,11 +1,11 @@
-package dev.slne.surf.core.paper.task
+package dev.slne.surf.core.paper.server
 
-import dev.slne.surf.core.api.common.server.SurfServer
+import dev.slne.surf.core.api.server.SurfServer
 import dev.slne.surf.core.core.common.server.SurfServerService
-import dev.slne.surf.core.paper.plugin
+import dev.slne.surf.core.paper.core.plugin
 import io.papermc.paper.threadedregions.scheduler.ScheduledTask
-import org.bukkit.Bukkit
 import java.util.concurrent.TimeUnit
+import org.bukkit.Bukkit
 
 val surfServerInformationSyncTask = SurfServerInformationSyncTask()
 

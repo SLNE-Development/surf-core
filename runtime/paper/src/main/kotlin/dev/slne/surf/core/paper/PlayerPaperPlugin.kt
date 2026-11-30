@@ -1,23 +1,23 @@
-package dev.slne.surf.player.paper
+package dev.slne.surf.core.paper
 
 import com.github.shynixn.mccoroutine.folia.SuspendingJavaPlugin
-import dev.slne.surf.player.core.client.SurfPlayerClient
-import dev.slne.surf.player.paper.chat.PaperChatFeature
-import dev.slne.surf.player.paper.clan.PaperClanFeature
-import dev.slne.surf.player.paper.command.PaperAdminCommand
-import dev.slne.surf.player.paper.contentcreator.PaperContentCreatorFeature
-import dev.slne.surf.player.paper.friends.PaperFriendsFeature
-import dev.slne.surf.player.paper.minimap.PaperMinimapFeature
-import dev.slne.surf.player.paper.nametag.PaperNametagFeature
-import dev.slne.surf.player.paper.playtime.PaperPlaytimeFeature
-import dev.slne.surf.player.paper.profile.PaperProfileFeature
-import dev.slne.surf.player.paper.queue.PaperQueueFeature
-import dev.slne.surf.player.paper.settings.PaperSettingsFeature
-import dev.slne.surf.player.paper.shrieker.PaperShriekerFeature
-import dev.slne.surf.player.paper.tab.PaperTabFeature
-import dev.slne.surf.player.paper.vanish.PaperVanishFeature
-import org.bukkit.plugin.java.JavaPlugin
+import dev.slne.surf.core.core.client.SurfPlayerClient
+import dev.slne.surf.core.paper.chat.PaperChatFeature
+import dev.slne.surf.core.paper.clan.PaperClanFeature
+import dev.slne.surf.core.paper.command.PaperAdminCommand
+import dev.slne.surf.core.paper.contentcreator.PaperContentCreatorFeature
+import dev.slne.surf.core.paper.friends.PaperFriendsFeature
+import dev.slne.surf.core.paper.minimap.PaperMinimapFeature
+import dev.slne.surf.core.paper.nametag.PaperNametagFeature
+import dev.slne.surf.core.paper.playtime.PaperPlaytimeFeature
+import dev.slne.surf.core.paper.profile.PaperProfileFeature
+import dev.slne.surf.core.paper.queue.PaperQueueFeature
+import dev.slne.surf.core.paper.settings.PaperSettingsFeature
+import dev.slne.surf.core.paper.shrieker.PaperShriekerFeature
+import dev.slne.surf.core.paper.tab.PaperTabFeature
+import dev.slne.surf.core.paper.vanish.PaperVanishFeature
 import java.util.logging.Level
+import org.bukkit.plugin.java.JavaPlugin
 
 val plugin get() = JavaPlugin.getPlugin(PlayerPaperPlugin::class.java)
 

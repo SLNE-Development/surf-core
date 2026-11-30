@@ -1,10 +1,12 @@
-package dev.slne.surf.player.core.client.clan.command
+package dev.slne.surf.core.core.client.clan.command
 
-import dev.slne.surf.player.api.clan.SurfClanApi
-import dev.slne.surf.player.api.clan.invite.ClanInvite
-import dev.slne.surf.player.api.clan.member.ClanMember
-import dev.slne.surf.player.core.client.util.resolvePlayerUuid
-import dev.slne.surf.player.core.client.util.usernameOrUuid
+import dev.slne.surf.core.api.clan.SurfClanApi
+import dev.slne.surf.core.api.clan.invite.ClanInvite
+import dev.slne.surf.core.api.clan.member.ClanMember
+import dev.slne.surf.core.core.client.util.resolvePlayerUuid
+import dev.slne.surf.core.core.client.util.usernameOrUuid
+import java.util.*
+import java.util.concurrent.ConcurrentHashMap
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
@@ -12,8 +14,6 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.supervisorScope
 import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withPermit
-import java.util.*
-import java.util.concurrent.ConcurrentHashMap
 
 private const val LOOKUP_CONCURRENCY = 64
 

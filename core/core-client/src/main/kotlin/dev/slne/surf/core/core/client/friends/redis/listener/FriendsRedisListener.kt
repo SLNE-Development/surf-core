@@ -1,21 +1,21 @@
-package dev.slne.surf.player.core.client.friends.redis.listener
+package dev.slne.surf.core.core.client.friends.redis.listener
 
 import dev.slne.surf.api.core.font.toSmallCaps
 import dev.slne.surf.api.core.messages.adventure.buildText
 import dev.slne.surf.api.core.messages.adventure.clickRunsCommand
-import dev.slne.surf.core.api.common.player.SurfPlayer
-import dev.slne.surf.core.api.common.util.sendText
-import dev.slne.surf.player.api.friends.SurfFriendsApi
-import dev.slne.surf.player.api.friends.utils.displayName
-import dev.slne.surf.player.api.friends.utils.toSurfPlayer
-import dev.slne.surf.player.core.client.friends.connection.FriendConnectionNotifier
-import dev.slne.surf.player.core.client.friends.platform.FriendsPlatform
-import dev.slne.surf.player.core.client.friends.util.resolveUsername
-import dev.slne.surf.player.core.client.friends.redis.event.FriendsAction
-import dev.slne.surf.player.core.client.friends.redis.event.FriendsRedisEvent
+import dev.slne.surf.core.api.friends.SurfFriendsApi
+import dev.slne.surf.core.api.friends.utils.displayName
+import dev.slne.surf.core.api.friends.utils.toSurfPlayer
+import dev.slne.surf.core.api.player.SurfPlayer
+import dev.slne.surf.core.api.util.sendText
+import dev.slne.surf.core.core.client.friends.connection.FriendConnectionNotifier
+import dev.slne.surf.core.core.client.friends.platform.FriendsPlatform
+import dev.slne.surf.core.core.client.friends.redis.event.FriendsAction
+import dev.slne.surf.core.core.client.friends.redis.event.FriendsRedisEvent
+import dev.slne.surf.core.core.client.friends.util.resolveUsername
 import dev.slne.surf.redis.event.OnRedisEvent
-import net.kyori.adventure.text.event.HoverEvent
 import java.util.*
+import net.kyori.adventure.text.event.HoverEvent
 
 /**
  * Notifies the players on this server about the friends actions of [FriendsRedisEvent].

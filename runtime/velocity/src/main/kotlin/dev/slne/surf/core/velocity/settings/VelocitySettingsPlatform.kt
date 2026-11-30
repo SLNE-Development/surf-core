@@ -1,11 +1,11 @@
-package dev.slne.surf.player.velocity.settings
+package dev.slne.surf.core.velocity.settings
 
 import com.github.shynixn.mccoroutine.velocity.launch
 import com.google.auto.service.AutoService
-import dev.slne.surf.player.core.client.settings.platform.SettingsPlatform
-import dev.slne.surf.player.velocity.plugin
-import kotlinx.coroutines.CoroutineScope
+import dev.slne.surf.core.core.client.settings.platform.SettingsPlatform
+import dev.slne.surf.core.velocity.plugin
 import java.util.*
+import kotlinx.coroutines.CoroutineScope
 
 @AutoService(SettingsPlatform::class)
 class VelocitySettingsPlatform : SettingsPlatform {

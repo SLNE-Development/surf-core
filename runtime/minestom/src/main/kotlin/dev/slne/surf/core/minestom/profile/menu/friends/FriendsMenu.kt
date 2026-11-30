@@ -1,4 +1,4 @@
-package dev.slne.surf.player.minestom.profile.menu.friends
+package dev.slne.surf.core.minestom.profile.menu.friends
 
 import dev.slne.surf.api.minestom.builder.ItemDsl
 import dev.slne.surf.api.minestom.inventory.framework.dsl.onItemClick
@@ -20,20 +20,20 @@ import dev.slne.surf.api.minestom.inventory.framework.view.state.get
 import dev.slne.surf.api.minestom.inventory.framework.view.state.initialState
 import dev.slne.surf.api.minestom.inventory.framework.view.surfView
 import dev.slne.surf.api.minestom.permission.hasPermission
-import dev.slne.surf.player.core.client.friends.permission.FriendPermissions
-import dev.slne.surf.player.core.client.friends.platform.FriendsPlatform
-import dev.slne.surf.player.core.client.profile.menu.friends.FriendMenuEntry
-import dev.slne.surf.player.core.client.profile.menu.friends.FriendRequestMenuEntry
-import dev.slne.surf.player.core.client.profile.menu.friends.FriendsMenuContent
-import dev.slne.surf.player.core.client.profile.menu.friends.SentFriendRequestMenuEntry
-import dev.slne.surf.player.minestom.profile.menu.own.ownProfileMenu
-import dev.slne.surf.player.minestom.profile.menu.playClickSound
+import dev.slne.surf.core.core.client.friends.permission.FriendPermissions
+import dev.slne.surf.core.core.client.friends.platform.FriendsPlatform
+import dev.slne.surf.core.core.client.profile.menu.friends.FriendMenuEntry
+import dev.slne.surf.core.core.client.profile.menu.friends.FriendRequestMenuEntry
+import dev.slne.surf.core.core.client.profile.menu.friends.FriendsMenuContent
+import dev.slne.surf.core.core.client.profile.menu.friends.SentFriendRequestMenuEntry
+import dev.slne.surf.core.minestom.profile.menu.own.ownProfileMenu
+import dev.slne.surf.core.minestom.profile.menu.playClickSound
+import java.util.*
 import net.minestom.server.component.DataComponents
 import net.minestom.server.entity.Player
 import net.minestom.server.item.Material
 import net.minestom.server.item.component.TooltipDisplay
 import net.minestom.server.network.player.ResolvableProfile
-import java.util.*
 
 private const val FRIENDS_STATE = "friends"
 private const val REQUEST_COUNT_STATE = "requestCount"

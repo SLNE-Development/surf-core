@@ -1,5 +1,6 @@
-package dev.slne.surf.player.minestom.minimap.platform
+package dev.slne.surf.core.minestom.minimap.platform
 
+import kotlin.test.assertContentEquals
 import net.minestom.server.network.ConnectionState
 import net.minestom.server.network.NetworkBuffer
 import net.minestom.server.network.packet.PacketWriting
@@ -11,7 +12,6 @@ import net.minestom.server.potion.Potion
 import net.minestom.server.potion.PotionEffect
 import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.ValueSource
-import kotlin.test.assertContentEquals
 
 /**
  * The client effect packets must match Minestom's own effect packets byte for byte, or a Minestom update that

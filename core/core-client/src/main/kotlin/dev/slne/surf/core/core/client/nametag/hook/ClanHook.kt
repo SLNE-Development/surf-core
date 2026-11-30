@@ -1,13 +1,13 @@
-package dev.slne.surf.player.core.client.nametag.hook
+package dev.slne.surf.core.core.client.nametag.hook
 
-import dev.slne.surf.player.api.clan.SurfClanApi
-import dev.slne.surf.player.api.clan.clan.ClanView
-import dev.slne.surf.player.core.client.clan.onEveryClanChange
-import dev.slne.surf.player.core.client.nametag.platform.NametagPlatform
-import dev.slne.surf.player.core.client.nametag.service.NametagService
+import dev.slne.surf.core.api.clan.SurfClanApi
+import dev.slne.surf.core.api.clan.clan.ClanView
+import dev.slne.surf.core.core.client.clan.onEveryClanChange
+import dev.slne.surf.core.core.client.nametag.platform.NametagPlatform
+import dev.slne.surf.core.core.client.nametag.service.NametagService
+import java.util.*
 import kotlinx.coroutines.launch
 import net.kyori.adventure.text.Component
-import java.util.*
 
 object ClanHook {
     suspend fun getClanTag(playerUuid: UUID): Component =

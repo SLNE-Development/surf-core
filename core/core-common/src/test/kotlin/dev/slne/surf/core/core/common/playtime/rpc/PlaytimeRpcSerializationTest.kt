@@ -1,17 +1,17 @@
-package dev.slne.surf.player.core.common.playtime.rpc
+package dev.slne.surf.core.core.common.playtime.rpc
 
-import dev.slne.surf.player.api.playtime.session.PlaytimeFilter
+import dev.slne.surf.core.api.playtime.session.PlaytimeFilter
 import dev.slne.surf.rabbitmq.api.InternalRabbitMQ
 import dev.slne.surf.rabbitmq.api.RabbitMQApi
 import it.unimi.dsi.fastutil.objects.Object2LongOpenHashMap
+import java.time.LocalDateTime
+import java.util.*
 import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.KSerializer
 import kotlinx.serialization.modules.EmptySerializersModule
 import kotlinx.serialization.serializer
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
-import java.time.LocalDateTime
-import java.util.*
 
 /**
  * Round trips of the [PlaytimeRpcService] payloads that rely on contextual serializers.

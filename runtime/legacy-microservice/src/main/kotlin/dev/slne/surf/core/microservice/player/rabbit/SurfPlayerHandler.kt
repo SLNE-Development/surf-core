@@ -1,13 +1,13 @@
-package dev.slne.surf.core.microservice.rabbit
+package dev.slne.surf.core.microservice.player.rabbit
 
-import dev.slne.surf.core.core.common.rabbit.packet.player.ManyOfflinePlayerNamesResponsePacket
-import dev.slne.surf.core.core.common.rabbit.packet.player.OptionalSurfPlayerResponsePacket
-import dev.slne.surf.core.core.common.rabbit.packet.player.load.LoadOfflinePlayerNameEntriesRequestPacket
-import dev.slne.surf.core.core.common.rabbit.packet.player.load.LoadPlayerByNameRequestPacket
-import dev.slne.surf.core.core.common.rabbit.packet.player.load.LoadPlayerByUuidRequestPacket
-import dev.slne.surf.core.core.common.rabbit.packet.player.save.SaveSurfPlayerRequestPacket
-import dev.slne.surf.core.core.common.rabbit.packet.player.save.SaveSurfPlayerResponsePacket
-import dev.slne.surf.core.microservice.database.repository.SurfPlayerRepository
+import dev.slne.surf.core.core.common.player.rabbit.ManyOfflinePlayerNamesResponsePacket
+import dev.slne.surf.core.core.common.player.rabbit.OptionalSurfPlayerResponsePacket
+import dev.slne.surf.core.core.common.player.rabbit.load.LoadOfflinePlayerNameEntriesRequestPacket
+import dev.slne.surf.core.core.common.player.rabbit.load.LoadPlayerByNameRequestPacket
+import dev.slne.surf.core.core.common.player.rabbit.load.LoadPlayerByUuidRequestPacket
+import dev.slne.surf.core.core.common.player.rabbit.save.SaveSurfPlayerRequestPacket
+import dev.slne.surf.core.core.common.player.rabbit.save.SaveSurfPlayerResponsePacket
+import dev.slne.surf.core.microservice.player.database.repository.SurfPlayerRepository
 import dev.slne.surf.rabbitmq.api.handler.RabbitHandler
 import kotlinx.coroutines.launch
 

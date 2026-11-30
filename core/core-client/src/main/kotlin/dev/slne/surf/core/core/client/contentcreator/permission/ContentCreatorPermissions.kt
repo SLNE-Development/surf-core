@@ -1,4 +1,4 @@
-package dev.slne.surf.player.core.client.contentcreator.permission
+package dev.slne.surf.core.core.client.contentcreator.permission
 
 /**
  * Every permission node of the content creator feature, the same on every platform.

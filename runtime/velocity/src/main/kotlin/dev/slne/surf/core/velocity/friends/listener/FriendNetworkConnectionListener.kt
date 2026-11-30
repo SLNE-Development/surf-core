@@ -1,11 +1,11 @@
-package dev.slne.surf.player.velocity.friends.listener
+package dev.slne.surf.core.velocity.friends.listener
 
 import com.velocitypowered.api.event.Subscribe
 import com.velocitypowered.api.event.connection.DisconnectEvent
 import com.velocitypowered.api.event.player.ServerConnectedEvent
-import dev.slne.surf.player.core.client.SurfPlayerClient
-import dev.slne.surf.player.core.client.friends.redis.event.FriendConnectionRedisEvent
-import dev.slne.surf.player.velocity.plugin
+import dev.slne.surf.core.core.client.SurfPlayerClient
+import dev.slne.surf.core.core.client.friends.redis.event.FriendConnectionRedisEvent
+import dev.slne.surf.core.velocity.plugin
 
 /**
  * Publishes [FriendConnectionRedisEvent] for network joins (the first server connection) and

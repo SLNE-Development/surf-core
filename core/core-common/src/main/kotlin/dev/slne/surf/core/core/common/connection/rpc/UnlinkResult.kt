@@ -1,4 +1,4 @@
-package dev.slne.surf.player.core.common.connection.rpc
+package dev.slne.surf.core.core.common.connection.rpc
 
 import kotlinx.serialization.Serializable
 

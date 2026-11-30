@@ -1,4 +1,4 @@
-package dev.slne.surf.essentials.command
+package dev.slne.surf.core.paper.essentials.command
 
 import dev.jorel.commandapi.kotlindsl.anyExecutor
 import dev.jorel.commandapi.kotlindsl.commandTree
@@ -6,10 +6,10 @@ import dev.jorel.commandapi.kotlindsl.entitySelectorArgumentOnePlayer
 import dev.jorel.commandapi.kotlindsl.getValue
 import dev.slne.surf.api.core.font.toSmallCaps
 import dev.slne.surf.api.core.messages.adventure.sendText
-import dev.slne.surf.essentials.util.permission.EssentialsPermissionRegistry
-import dev.slne.surf.essentials.util.util.appendCommandButton
-import dev.slne.surf.essentials.util.util.appendLinkButton
-import dev.slne.surf.essentials.util.util.appendPrefixedKeyArrowLine
+import dev.slne.surf.core.paper.essentials.util.permission.EssentialsPermissionRegistry
+import dev.slne.surf.core.paper.essentials.util.util.appendCommandButton
+import dev.slne.surf.core.paper.essentials.util.util.appendLinkButton
+import dev.slne.surf.core.paper.essentials.util.util.appendPrefixedKeyArrowLine
 import org.bukkit.attribute.Attribute
 import org.bukkit.entity.Player
 

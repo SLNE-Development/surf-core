@@ -1,9 +1,9 @@
-package dev.slne.surf.player.minestom.queue
+package dev.slne.surf.core.minestom.queue
 
-import dev.slne.surf.player.core.client.queue.ClientQueueSystem
-import dev.slne.surf.player.core.common.queue.QueueSystem
-import dev.slne.surf.player.minestom.MinestomPlayerFeature
-import dev.slne.surf.player.minestom.queue.command.queueAdminActions
+import dev.slne.surf.core.core.client.queue.ClientQueueSystem
+import dev.slne.surf.core.core.common.queue.QueueSystem
+import dev.slne.surf.core.minestom.MinestomPlayerFeature
+import dev.slne.surf.core.minestom.queue.command.queueAdminActions
 
 /**
  * The server queue (formerly the `surf-queue-minestom` plugin).

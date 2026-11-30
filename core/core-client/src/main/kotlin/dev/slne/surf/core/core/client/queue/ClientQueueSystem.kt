@@ -1,14 +1,14 @@
-package dev.slne.surf.player.core.client.queue
+package dev.slne.surf.core.core.client.queue
 
-import dev.slne.surf.core.api.common.server.SurfServer
-import dev.slne.surf.player.core.client.SurfPlayerClient
-import dev.slne.surf.player.core.client.queue.config.SurfQueueConfig
-import dev.slne.surf.player.core.client.queue.metrics.QueueMetricsLogger
-import dev.slne.surf.player.core.client.queue.queue.ClientQueueImpl
-import dev.slne.surf.player.core.client.queue.queue.OwnedClientQueueImpl
-import dev.slne.surf.player.core.common.queue.QueueSystem
-import dev.slne.surf.player.core.common.queue.queue.AbstractQueue
-import dev.slne.surf.player.core.common.queue.queue.tick.QueueScheduler
+import dev.slne.surf.core.api.server.SurfServer
+import dev.slne.surf.core.core.client.SurfPlayerClient
+import dev.slne.surf.core.core.client.queue.config.SurfQueueConfig
+import dev.slne.surf.core.core.client.queue.metrics.QueueMetricsLogger
+import dev.slne.surf.core.core.client.queue.queue.ClientQueueImpl
+import dev.slne.surf.core.core.client.queue.queue.OwnedClientQueueImpl
+import dev.slne.surf.core.core.common.queue.QueueSystem
+import dev.slne.surf.core.core.common.queue.queue.AbstractQueue
+import dev.slne.surf.core.core.common.queue.queue.tick.QueueScheduler
 import java.nio.file.Path
 
 /**

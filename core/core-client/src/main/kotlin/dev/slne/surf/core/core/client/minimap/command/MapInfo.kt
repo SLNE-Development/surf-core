@@ -1,14 +1,14 @@
-package dev.slne.surf.player.core.client.minimap.command
+package dev.slne.surf.core.core.client.minimap.command
 
-import dev.slne.surf.player.core.client.minimap.config.CompanionSettings
-import dev.slne.surf.player.core.client.minimap.global.GlobalFeature
-import dev.slne.surf.player.core.client.minimap.journeymap.JourneyMapChannels
-import dev.slne.surf.player.core.client.minimap.platform.MinimapPlayer
-import dev.slne.surf.player.core.client.minimap.voxelmap.VoxelMapChannels
-import dev.slne.surf.player.core.client.minimap.world.LevelIds
-import dev.slne.surf.player.core.client.minimap.world.WorldInfo
-import dev.slne.surf.player.core.client.minimap.xaero.XaeroChannels
-import dev.slne.surf.player.core.client.minimap.xaero.XaeroSyncService
+import dev.slne.surf.core.core.client.minimap.config.CompanionSettings
+import dev.slne.surf.core.core.client.minimap.global.GlobalFeature
+import dev.slne.surf.core.core.client.minimap.journeymap.JourneyMapChannels
+import dev.slne.surf.core.core.client.minimap.platform.MinimapPlayer
+import dev.slne.surf.core.core.client.minimap.voxelmap.VoxelMapChannels
+import dev.slne.surf.core.core.client.minimap.world.LevelIds
+import dev.slne.surf.core.core.client.minimap.world.WorldInfo
+import dev.slne.surf.core.core.client.minimap.xaero.XaeroChannels
+import dev.slne.surf.core.core.client.minimap.xaero.XaeroSyncService
 
 enum class MapMod(val displayName: String) {
     XAERO_MINIMAP("Xaero's Minimap"),

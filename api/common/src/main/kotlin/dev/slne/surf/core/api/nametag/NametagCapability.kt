@@ -1,6 +1,6 @@
-package dev.slne.surf.player.api.nametag
+package dev.slne.surf.core.api.nametag
 
-import dev.slne.surf.player.api.nametag.nametag.NametagVisibility
+import dev.slne.surf.core.api.nametag.nametag.NametagVisibility
 import java.util.*
 
 /** The nametag of a single player. See [SurfNametagApi]. */

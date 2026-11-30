@@ -1,11 +1,11 @@
-package dev.slne.surf.player.tests.scenarios
+package dev.slne.surf.core.tests.scenarios
 
-import dev.slne.surf.player.tests.bot.Bot
-import dev.slne.surf.player.tests.bot.Text
-import dev.slne.surf.player.tests.dsl.Ctx
-import dev.slne.surf.player.tests.dsl.notAutomatable
-import dev.slne.surf.player.tests.dsl.scenario
-import dev.slne.surf.player.tests.infra.Yaml
+import dev.slne.surf.core.tests.bot.Bot
+import dev.slne.surf.core.tests.bot.Text
+import dev.slne.surf.core.tests.dsl.Ctx
+import dev.slne.surf.core.tests.dsl.notAutomatable
+import dev.slne.surf.core.tests.dsl.scenario
+import dev.slne.surf.core.tests.infra.Yaml
 
 fun Ctx.header(bot: Bot) = Text.plain(bot.header)
 fun Ctx.footer(bot: Bot) = Text.plain(bot.footer)

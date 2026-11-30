@@ -1,11 +1,11 @@
-package dev.slne.surf.player.api.clan.member
+package dev.slne.surf.core.api.clan.member
 
-import dev.slne.surf.player.api.clan.permission.ClanPermission
 import dev.slne.surf.api.core.messages.Colors
 import dev.slne.surf.api.core.messages.adventure.text
+import dev.slne.surf.core.api.clan.permission.ClanPermission
+import java.util.*
 import net.kyori.adventure.text.Component
 import net.kyori.adventure.text.ComponentLike
-import java.util.*
 
 /**
  * Represents the hierarchical roles within a clan.

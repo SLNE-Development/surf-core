@@ -1,4 +1,4 @@
-package dev.slne.surf.essentials.util.util
+package dev.slne.surf.core.paper.essentials.util.util
 
 import org.bukkit.Server
 

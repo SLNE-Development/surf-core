@@ -1,11 +1,11 @@
-package dev.slne.surf.player.core.common.clan.rpc
+package dev.slne.surf.core.core.common.clan.rpc
 
-import dev.slne.surf.player.api.clan.clan.ClanCreationResult
-import dev.slne.surf.player.core.common.clan.clan.ClanImpl
+import dev.slne.surf.core.api.clan.clan.ClanCreationResult
+import dev.slne.surf.core.core.common.clan.clan.ClanImpl
 import dev.slne.surf.rabbitmq.api.rpc.RpcService
+import java.util.*
 import net.kyori.adventure.text.format.ShadowColor
 import net.kyori.adventure.text.format.TextColor
-import java.util.*
 
 /** Clans, stored by the microservice. The `update*` and `delete*` methods return `false` if the clan does not exist. */
 @RpcService

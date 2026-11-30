@@ -1,4 +1,4 @@
-package dev.slne.surf.player.core.client.profile.platform
+package dev.slne.surf.core.core.client.profile.platform
 
 import dev.slne.surf.api.core.util.requiredService
 import java.util.*

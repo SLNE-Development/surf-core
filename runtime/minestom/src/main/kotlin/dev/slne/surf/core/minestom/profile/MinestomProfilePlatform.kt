@@ -1,10 +1,10 @@
-package dev.slne.surf.player.minestom.profile
+package dev.slne.surf.core.minestom.profile
 
 import com.google.auto.service.AutoService
 import dev.slne.surf.api.minestom.extension.ConnectionManager
 import dev.slne.surf.api.minestom.inventory.framework.open
-import dev.slne.surf.player.core.client.profile.platform.ProfilePlatform
-import dev.slne.surf.player.minestom.profile.menu.own.ownProfileMenu
+import dev.slne.surf.core.core.client.profile.platform.ProfilePlatform
+import dev.slne.surf.core.minestom.profile.menu.own.ownProfileMenu
 import java.util.*
 
 @AutoService(ProfilePlatform::class)

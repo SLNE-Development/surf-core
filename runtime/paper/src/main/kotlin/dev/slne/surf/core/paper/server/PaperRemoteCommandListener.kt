@@ -1,11 +1,11 @@
-package dev.slne.surf.core.paper.listener
+package dev.slne.surf.core.paper.server
 
 import com.github.shynixn.mccoroutine.folia.globalRegionDispatcher
 import com.google.auto.service.AutoService
-import dev.slne.surf.core.api.common.server.CommonSurfServer
-import dev.slne.surf.core.api.common.server.SurfServer
-import dev.slne.surf.core.core.common.redis.listener.RemoteCommandExecutor
-import dev.slne.surf.core.paper.plugin
+import dev.slne.surf.core.api.server.CommonSurfServer
+import dev.slne.surf.core.api.server.SurfServer
+import dev.slne.surf.core.core.common.server.remote.RemoteCommandExecutor
+import dev.slne.surf.core.paper.core.plugin
 import kotlinx.coroutines.withContext
 import org.bukkit.Bukkit
 

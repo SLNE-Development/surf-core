@@ -1,9 +1,9 @@
-package dev.slne.surf.player.api.chat
+package dev.slne.surf.core.api.chat
 
-import dev.slne.surf.player.api.chat.entry.IgnoreListEntry
+import dev.slne.surf.core.api.chat.entry.IgnoreListEntry
+import java.util.*
 import net.kyori.adventure.chat.SignedMessage
 import net.kyori.adventure.text.Component
-import java.util.*
 
 /** What a single player has and can do in the chat feature. See [SurfChatApi]. */
 interface ChatCapability {

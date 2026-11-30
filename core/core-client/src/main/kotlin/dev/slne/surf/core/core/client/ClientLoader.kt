@@ -1,14 +1,14 @@
 @file:Suppress("BlockingMethodInNonBlockingContext")
 
-package dev.slne.surf.core.client
+package dev.slne.surf.core.core.client
 
 import dev.slne.surf.core.core.common.event.LocalSurfEventBusListener
 import dev.slne.surf.core.core.common.player.SurfPlayerService
-import dev.slne.surf.core.core.common.redis.listener.ExecuteCommandRedisListener
-import dev.slne.surf.core.core.common.redis.listener.SendPlayerToProxyListener
-import dev.slne.surf.core.core.common.redis.listener.SendPlayerToServerListener
-import dev.slne.surf.core.core.common.redis.listener.ShutdownServerRedisListener
 import dev.slne.surf.core.core.common.server.SurfServerService
+import dev.slne.surf.core.core.common.server.remote.ExecuteCommandRedisListener
+import dev.slne.surf.core.core.common.server.remote.ShutdownServerRedisListener
+import dev.slne.surf.core.core.common.transfer.SendPlayerToProxyListener
+import dev.slne.surf.core.core.common.transfer.SendPlayerToServerListener
 import dev.slne.surf.rabbitmq.api.ClientRabbitMQApi
 import dev.slne.surf.redis.RedisApi
 import java.nio.file.Path

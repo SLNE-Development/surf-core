@@ -1,24 +1,24 @@
-package dev.slne.surf.player.core.client.tab.entry
+package dev.slne.surf.core.core.client.tab.entry
 
 import dev.slne.surf.api.core.messages.adventure.buildText
 import dev.slne.surf.api.core.util.logger
-import dev.slne.surf.player.api.tab.event.TabEntryRenderEvent
-import dev.slne.surf.player.core.client.contentcreator.LiveTagRenderer
-import dev.slne.surf.player.core.client.playtime.afk.AfkService
-import dev.slne.surf.player.core.client.tab.hook.ClanHook
-import dev.slne.surf.player.core.client.tab.hook.LuckPermsHook
-import dev.slne.surf.player.core.client.tab.platform.TabPlayer
-import dev.slne.surf.player.core.client.tab.platform.TabPlatform
-import dev.slne.surf.player.core.client.tab.service.UpdateCoalescer
+import dev.slne.surf.core.api.tab.event.TabEntryRenderEvent
+import dev.slne.surf.core.core.client.contentcreator.LiveTagRenderer
+import dev.slne.surf.core.core.client.playtime.afk.AfkService
+import dev.slne.surf.core.core.client.tab.hook.ClanHook
+import dev.slne.surf.core.core.client.tab.hook.LuckPermsHook
+import dev.slne.surf.core.core.client.tab.platform.TabPlatform
+import dev.slne.surf.core.core.client.tab.platform.TabPlayer
+import dev.slne.surf.core.core.client.tab.service.UpdateCoalescer
+import java.util.*
+import java.util.concurrent.ConcurrentHashMap
+import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.TimeoutCancellationException
 import kotlinx.coroutines.withTimeout
 import net.kyori.adventure.text.Component
 import net.kyori.adventure.text.TextComponent
 import net.kyori.adventure.text.format.TextColor
-import java.util.*
-import java.util.concurrent.ConcurrentHashMap
-import kotlin.time.Duration.Companion.seconds
 
 private val log = logger()
 

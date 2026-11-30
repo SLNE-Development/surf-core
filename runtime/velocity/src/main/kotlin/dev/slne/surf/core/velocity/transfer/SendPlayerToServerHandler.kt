@@ -1,18 +1,18 @@
-package dev.slne.surf.core.velocity.redis.handler
+package dev.slne.surf.core.velocity.transfer
 
 import com.github.shynixn.mccoroutine.velocity.launch
 import com.velocitypowered.api.proxy.ConnectionRequestBuilder
 import com.velocitypowered.api.proxy.Player
 import com.velocitypowered.api.proxy.server.RegisteredServer
-import dev.slne.surf.core.api.common.server.connection.SurfServerConnectResult
-import dev.slne.surf.core.core.CoreInstance
-import dev.slne.surf.core.core.common.redis.request.SendPlayerToServerRequest
-import dev.slne.surf.core.velocity.plugin
+import dev.slne.surf.core.api.server.connection.SurfServerConnectResult
+import dev.slne.surf.core.core.common.CoreInstance
+import dev.slne.surf.core.core.common.transfer.SendPlayerToServerRequest
+import dev.slne.surf.core.velocity.core.plugin
 import dev.slne.surf.redis.request.HandleRedisRequest
 import dev.slne.surf.redis.request.RequestContext
-import kotlinx.coroutines.future.await
 import kotlin.coroutines.cancellation.CancellationException
 import kotlin.jvm.optionals.getOrNull
+import kotlinx.coroutines.future.await
 
 object SendPlayerToServerHandler {
     @HandleRedisRequest

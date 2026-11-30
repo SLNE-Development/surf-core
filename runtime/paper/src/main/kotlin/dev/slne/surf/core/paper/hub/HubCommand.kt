@@ -1,12 +1,12 @@
-package dev.slne.surf.core.paper.command
+package dev.slne.surf.core.paper.hub
 
 import com.github.shynixn.mccoroutine.folia.launch
 import dev.jorel.commandapi.kotlindsl.commandTree
 import dev.jorel.commandapi.kotlindsl.playerExecutor
 import dev.slne.surf.core.api.paper.util.surfPlayer
-import dev.slne.surf.core.core.common.command.HubCommandHandler
-import dev.slne.surf.core.paper.permission.PermissionRegistry
-import dev.slne.surf.core.paper.plugin
+import dev.slne.surf.core.core.common.hub.HubCommandHandler
+import dev.slne.surf.core.paper.core.PermissionRegistry
+import dev.slne.surf.core.paper.core.plugin
 
 fun hubCommand() = commandTree("hub") {
     withAliases("lobby", "l")

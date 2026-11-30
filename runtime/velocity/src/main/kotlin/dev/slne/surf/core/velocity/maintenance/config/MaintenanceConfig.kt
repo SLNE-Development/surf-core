@@ -1,8 +1,8 @@
-package dev.slne.surf.maintenance.velocity.config
+package dev.slne.surf.core.velocity.maintenance.config
 
 import dev.slne.surf.api.core.config.SpongeYmlConfigClass
 import dev.slne.surf.api.core.font.toSmallCaps
-import dev.slne.surf.maintenance.velocity.plugin
+import dev.slne.surf.core.velocity.maintenance.plugin
 import org.spongepowered.configurate.objectmapping.ConfigSerializable
 
 @ConfigSerializable

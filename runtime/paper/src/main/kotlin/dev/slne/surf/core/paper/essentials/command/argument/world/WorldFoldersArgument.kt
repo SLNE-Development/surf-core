@@ -1,4 +1,4 @@
-package dev.slne.surf.essentials.command.argument.world
+package dev.slne.surf.core.paper.essentials.command.argument.world
 
 import dev.jorel.commandapi.CommandTree
 import dev.jorel.commandapi.arguments.Argument
@@ -6,8 +6,8 @@ import dev.jorel.commandapi.arguments.ArgumentSuggestions
 import dev.jorel.commandapi.arguments.CustomArgument
 import dev.jorel.commandapi.arguments.StringArgument
 import dev.slne.surf.api.core.messages.adventure.buildText
-import org.bukkit.Bukkit
 import java.io.File
+import org.bukkit.Bukkit
 
 
 val worldPath: File

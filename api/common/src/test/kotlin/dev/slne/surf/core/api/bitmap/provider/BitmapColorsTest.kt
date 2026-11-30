@@ -1,4 +1,4 @@
-package dev.slne.surf.bitmap.common.provider
+package dev.slne.surf.core.api.bitmap.provider
 
 import net.kyori.adventure.text.format.NamedTextColor
 import net.kyori.adventure.text.format.ShadowColor

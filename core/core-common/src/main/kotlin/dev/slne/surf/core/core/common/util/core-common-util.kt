@@ -1,12 +1,12 @@
 package dev.slne.surf.core.core.common.util
 
 import dev.slne.surf.api.core.messages.builder.SurfComponentBuilder
-import net.kyori.adventure.text.format.TextColor
-import net.kyori.adventure.text.format.TextDecoration
 import java.time.Instant
 import java.time.OffsetDateTime
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
+import net.kyori.adventure.text.format.TextColor
+import net.kyori.adventure.text.format.TextDecoration
 
 private val zone = ZoneId.of("Europe/Berlin")
 

@@ -2,39 +2,26 @@ package dev.slne.surf.core.paper.deathmessages.command.subcommand
 
 import dev.jorel.commandapi.kotlindsl.subcommand
 import dev.slne.surf.api.core.command.args.awaiting
-import dev.slne.surf.api.core.messages.adventure.sendText
-import dev.slne.surf.api.paper.command.executors.anyExecutorSuspend
 import dev.slne.surf.core.api.paper.command.argument.offlinePlayerArgument
 import dev.slne.surf.core.api.player.SurfPlayer
+import dev.slne.surf.core.core.client.i18n.translate
+import dev.slne.surf.core.core.common.permission.CorePermissions
+import dev.slne.surf.core.paper.command.anyExecutorSuspend
+import dev.slne.surf.core.paper.command.failCommand
 import dev.slne.surf.core.paper.deathmessages.command.sendDeathInfoMessage
 import dev.slne.surf.core.paper.deathmessages.database.repository.DeathRepository
-import dev.slne.surf.core.paper.deathmessages.permissions.PermissionList
 
-
+/** `/death last <player>`: the details of the last death of a player. */
 fun lastDeathCommand() = subcommand("last") {
-    withPermission(PermissionList.PLAYER_DEATH_LOOKUP_COMMAND)
+    withPermission(CorePermissions.DeathMessages.TEAM_DEATH_LAST)
     offlinePlayerArgument("player")
 
     anyExecutorSuspend { sender, args ->
         val surfPlayer = args.awaiting<SurfPlayer?>("player")
-
-        if (surfPlayer == null) {
-            sender.sendText {
-                appendErrorPrefix()
-                error("Der angegebene Spieler konnte nicht gefunden werden.")
-            }
-            return@anyExecutorSuspend
-        }
+            ?: failCommand(sender.translate("common.command.player-not-found"))
 
         val lastDeath = DeathRepository.findLastDeath(surfPlayer.uuid)
-
-        if (lastDeath == null) {
-            sender.sendText {
-                appendErrorPrefix()
-                error("Es wurde kein Tod des Spielers gefunden.")
-            }
-            return@anyExecutorSuspend
-        }
+            ?: failCommand(sender.translate("deathmessages.last.no-death"))
 
         sender.sendDeathInfoMessage(lastDeath, true)
     }

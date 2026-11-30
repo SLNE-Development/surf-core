@@ -1,8 +1,9 @@
 package dev.slne.surf.core.paper.join
 
-import dev.slne.surf.api.core.messages.adventure.buildText
 import dev.slne.surf.core.api.join.JoinAttempt
 import dev.slne.surf.core.api.join.JoinRequirement
+import dev.slne.surf.core.core.client.join.language
+import dev.slne.surf.core.core.client.join.translatedDisconnectMessage
 import net.kyori.adventure.text.Component
 import org.bukkit.Bukkit
 
@@ -14,14 +15,6 @@ import org.bukkit.Bukkit
 object VanillaWhitelistRequirement : JoinRequirement {
     const val ID = "whitelist"
 
-    private val notWhitelisted = buildText {
-        appendDisconnectMessage("DU STEHST NICHT AUF DER WHITELIST", {
-            variableValue("Dieser Server ist nur für freigeschaltete Spieler geöffnet.")
-        }, {
-            spacer("Sollte dies ein Fehler sein, kontaktiere bitte den Support.")
-        })
-    }
-
     override suspend fun check(attempt: JoinAttempt): Component? {
         if (!Bukkit.hasWhitelist()) {
             return null
@@ -32,6 +25,11 @@ object VanillaWhitelistRequirement : JoinRequirement {
             return null
         }
 
-        return notWhitelisted
+        return translatedDisconnectMessage(
+            attempt.language(),
+            "join.whitelist.title",
+            "join.whitelist.reason",
+            "join.whitelist.footer",
+        )
     }
 }

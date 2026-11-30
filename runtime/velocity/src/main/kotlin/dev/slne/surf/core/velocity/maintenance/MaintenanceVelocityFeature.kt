@@ -11,28 +11,25 @@ import dev.slne.surf.core.velocity.plugin
 /**
  * The former surf-maintenance Velocity plugin: global and per-server maintenance with countdowns,
  * MOTD and version text. Who may join is decided by the `maintenance` join gate
- * ([MaintenanceRequirement]); the commands are `/surfcorevelocity maintenance …`. Its state lives
- * in Redis on its own connection, as before; the config is `maintenance/config.yml`.
+ * ([MaintenanceRequirement]); the commands are `/surfcorevelocity maintenance …`.
+ *
+ * The state lives in Redis on surf-core's shared connection ([MaintenanceService]). The proxy keeps
+ * a copy in `maintenance/config.yml` ([MaintenanceConfig]), written on shutdown, which seeds Redis
+ * when it lost the state (no persistence, flush), so a network in maintenance does not open by
+ * accident.
  */
 object MaintenanceVelocityFeature : VelocityFeature {
     override val id = "maintenance"
+
     override suspend fun onLoad() {
         MaintenanceTextsFile.init()
+        MaintenanceService.register(globalDefault = MaintenanceConfig.getConfig().enabled)
     }
 
     override suspend fun onEnable() {
         plugin.eventManager.register(plugin, ProxyPingListener)
 
-        val config = MaintenanceConfig.getConfig()
-        redisLoader.connect(config.enabled)
-
-        if (redisLoader.serverMaintenanceSet.size() == 0 && config.serversInMaintenance.isNotEmpty()) {
-            config.serversInMaintenance.forEach { serverName ->
-                redisLoader.serverMaintenanceSet.add(serverName)
-            }
-        }
-
-        MaintenanceService.initialize(redisLoader.globalState, redisLoader.serverMaintenanceSet)
+        MaintenanceService.seedServers(MaintenanceConfig.getConfig().serversInMaintenance)
         JoinRequirements.register(MaintenanceRequirement.ID, MaintenanceRequirement)
     }
 
@@ -40,7 +37,6 @@ object MaintenanceVelocityFeature : VelocityFeature {
         JoinRequirements.unregister(MaintenanceRequirement.ID)
         MaintenanceService.shutdown()
         saveToConfig()
-        redisLoader.disconnect()
     }
 
     override fun adminActions() = maintenanceAdminActions()

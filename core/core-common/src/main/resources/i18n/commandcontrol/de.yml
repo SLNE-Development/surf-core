@@ -1,0 +1,31 @@
+# Texts of commandcontrol (docs/translations.md, docs/commandcontrol.md). Keys: commandcontrol.<area>.<name>.
+
+# /surfcore commandcontrol help
+commandcontrol.admin.help.list: 'Zeigt die Befehlsgruppen dieses Servers oder eines Bereichs'
+commandcontrol.admin.help.set: 'Legt eine Befehlsgruppe an oder ersetzt sie'
+commandcontrol.admin.help.add: 'Fügt einer Befehlsgruppe Befehle hinzu'
+commandcontrol.admin.help.remove: 'Entfernt Befehle aus einer Befehlsgruppe'
+commandcontrol.admin.help.delete: 'Löscht eine Befehlsgruppe'
+commandcontrol.admin.help.reload: 'Lädt die Befehlsgruppen auf allen Servern neu'
+
+# Listing
+commandcontrol.admin.list.title-server: '<info-prefix/><info>Befehlsgruppen auf </info><var>{server}</var><info>:</info>'
+commandcontrol.admin.list.title-scope: '<info-prefix/><info>Befehlsgruppen in </info><var>{scope}</var><info>:</info>'
+commandcontrol.admin.list.entry: '<var>{name}</var> <spacer>({scope})</spacer> <info>{permission}:</info> {commands}'
+commandcontrol.admin.list.entry-disabled: '<var>{name}</var> <spacer>({scope})</spacer> <error>abgeschaltet</error>'
+commandcontrol.admin.list.everybody: 'alle'
+commandcontrol.admin.list.empty: '<info-prefix/><info>Keine Befehlsgruppen.</info>'
+commandcontrol.admin.list.offline: '<warning-prefix/><warning>Der Microservice ist nicht erreichbar, die Gruppen stammen aus dem Zwischenspeicher.</warning>'
+
+# Editing
+commandcontrol.admin.set.done: '<success-prefix/><success>Die Befehlsgruppe </success><var>{name}</var><success> in </success><var>{scope}</var><success> erlaubt jetzt </success>{commands}<success>.</success>'
+commandcontrol.admin.add.unknown-group: '<error-prefix/><error>Die Befehlsgruppe </error><var>{name}</var><error> gibt es hier nicht. Lege sie mit </error><var>/surfcore commandcontrol set</var><error> an.</error>'
+commandcontrol.admin.remove.not-in-scope: '<error-prefix/><error>Die Befehlsgruppe </error><var>{name}</var><error> gibt es in </error><var>{scope}</var><error> nicht.</error>'
+commandcontrol.admin.delete.done: '<success-prefix/><success>Die Befehlsgruppe </success><var>{name}</var><success> in </success><var>{scope}</var><success> wurde gelöscht.</success>'
+commandcontrol.admin.reload.done: '<success-prefix/><success>Alle Server laden ihre Befehlsgruppen neu.</success>'
+
+# Arguments
+commandcontrol.admin.argument.usage: '<error-prefix/><error>Verwendung: </error><var>{usage}</var>'
+commandcontrol.admin.argument.invalid-scope: '<error-prefix/><error>Ungültiger Bereich. Verwende </error><var>--server \<name></var><error>, </error><var>--category \<name></var><error> oder </error><var>--global</var><error>.</error>'
+commandcontrol.admin.argument.invalid-name: '<error-prefix/><error>Ungültiger Gruppenname </error><var>{name}</var><error> (Kleinbuchstaben, Ziffern, - und _).</error>'
+commandcontrol.admin.argument.invalid: '<error-prefix/><error>Ungültige Eingabe: </error><var>{reason}</var>'

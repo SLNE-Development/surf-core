@@ -501,4 +501,35 @@ object CorePermissions : SurfPermissionRegistry by permissionRegistry() {
         val ADMIN_STATUS = create("$ADMIN.discordlink.status")
         val ADMIN_MEMBERSHIP = create("$ADMIN.discordlink.membership")
     }
+
+    /**
+     * The former surf-commandcontrol: which commands players see and may run on Paper
+     * (docs/commandcontrol.md). The permissions of the groups themselves are declared at runtime
+     * when the groups load.
+     */
+    object CommandControl {
+        /** Sees and runs every command; commandcontrol does not filter anything. */
+        val BYPASS = create("surf.core.commandcontrol.bypass")
+
+        // Admin actions (/surfcore commandcontrol ...)
+        val ADMIN_LIST = create("$ADMIN.commandcontrol.list")
+        val ADMIN_SET = create("$ADMIN.commandcontrol.set")
+        val ADMIN_ADD = create("$ADMIN.commandcontrol.add")
+        val ADMIN_REMOVE = create("$ADMIN.commandcontrol.remove")
+        val ADMIN_DELETE = create("$ADMIN.commandcontrol.delete")
+        val ADMIN_RELOAD = create("$ADMIN.commandcontrol.reload")
+    }
+
+    /** The former surf-deathmessages: the team command `/death` (Paper). */
+    object DeathMessages {
+        // Team commands (/death last|info|lookup|inventory)
+        val TEAM_DEATH = create("$TEAM.death")
+        val TEAM_DEATH_LAST = create("$TEAM.death.last")
+        val TEAM_DEATH_INFO = create("$TEAM.death.info")
+        val TEAM_DEATH_LOOKUP = create("$TEAM.death.lookup")
+        val TEAM_DEATH_INVENTORY = create("$TEAM.death.inventory")
+
+        /** Taking the lost items out of the death inventory view (not offered yet: the view is read-only). */
+        val TAKE_ITEMS = create("surf.core.deathmessages.takeitems")
+    }
 }

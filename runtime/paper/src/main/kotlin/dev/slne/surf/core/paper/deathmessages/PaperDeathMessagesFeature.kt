@@ -1,6 +1,5 @@
 package dev.slne.surf.core.paper.deathmessages
 
-import dev.slne.surf.api.core.messages.builder.SurfComponentBuilder
 import dev.slne.surf.api.paper.event.register
 import dev.slne.surf.api.paper.inventory.framework.viewFrame
 import dev.slne.surf.core.paper.PaperFeature
@@ -25,9 +24,4 @@ object PaperDeathMessagesFeature : PaperFeature {
 
         PlayerDeathListener.register()
     }
-}
-
-fun SurfComponentBuilder.appendBullet() {
-    spacer("-")
-    appendSpace()
 }

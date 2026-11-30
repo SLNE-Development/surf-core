@@ -131,12 +131,29 @@ jar's default. Builder: `ChangeTypes.translation(language, keys)`.
 
 ### `commandcontrol`
 
-_Placeholder, owned by the commandcontrol migration (phase C): fills in the schema here._ Planned
-shape:
+commandcontrol groups changed in the table `"surf-core".command_control_groups`
+([commandcontrol.md](commandcontrol.md)). Published by the microservice after every edit through
+`/surfcore commandcontrol …` and after `/surfcore commandcontrol reload` (global, without `groups`).
 
 ```json
-{"type": "commandcontrol"}
+{"type": "commandcontrol", "scope": "server:event01", "groups": ["warp"]}
 ```
+
+```json
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": ["type"],
+  "properties": {
+    "type": {"const": "commandcontrol"},
+    "scope": {"type": "string", "pattern": "^(global|category:.+|server:.+)$", "description": "Scope of the changed rows. Missing: every server reloads."},
+    "groups": {"type": "array", "items": {"type": "string"}, "description": "Changed group names. Missing: any group of the scope may have changed."}
+  }
+}
+```
+
+Receivers: every Paper server whose scope matches reloads all its groups from the microservice and
+resends the command tree to its players. Builder: `ChangeTypes.commandControl(scope, groups)`.
 
 ## Adding a type
 

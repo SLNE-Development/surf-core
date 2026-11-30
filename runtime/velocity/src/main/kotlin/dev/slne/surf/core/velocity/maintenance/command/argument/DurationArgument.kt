@@ -2,15 +2,12 @@ package dev.slne.surf.core.velocity.maintenance.command.argument
 
 import com.mojang.brigadier.arguments.StringArgumentType
 import com.mojang.brigadier.context.CommandContext
-import com.mojang.brigadier.exceptions.SimpleCommandExceptionType
-import com.velocitypowered.api.command.VelocityBrigadierMessage
 import dev.jorel.commandapi.CommandAPICommand
 import dev.jorel.commandapi.CommandTree
 import dev.jorel.commandapi.arguments.Argument
 import dev.jorel.commandapi.arguments.ArgumentSuggestions
 import dev.jorel.commandapi.arguments.CommandAPIArgumentType
 import dev.jorel.commandapi.executors.CommandArguments
-import dev.slne.surf.api.core.messages.adventure.buildText
 import java.time.Duration
 
 open class DurationArgument(nodeName: String) :
@@ -28,14 +25,7 @@ open class DurationArgument(nodeName: String) :
         key: String,
         previousArgs: CommandArguments,
     ): Duration = parseDuration(StringArgumentType.getString(cmdCtx, key))
-        ?: throw SimpleCommandExceptionType(
-            VelocityBrigadierMessage.tooltip(
-                buildText {
-                    appendErrorPrefix()
-                    error("Bitte gebe eine gültige Dauer an. (z.B. 10s, 5m, 1h, 2d, 1w)")
-                }
-            )
-        ).create()
+        ?: throw argumentError(cmdCtx.source, "maintenance.argument.invalid-duration")
 
     init {
         replaceSuggestions(

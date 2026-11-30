@@ -18,8 +18,18 @@ object ChangeTypes {
     /** Translations changed (owned by the translation feature): `language`, optional `keys`. */
     const val TRANSLATION = "translation"
 
-    /** commandcontrol groups or allow-lists changed (owned by commandcontrol). */
+    /** commandcontrol groups changed: `scope`, optional `groups`. */
     const val COMMANDCONTROL = "commandcontrol"
+
+    /**
+     * `{"type":"commandcontrol","scope":…,"groups":[…]}`; `groups` is left out when `null`, which
+     * means any group of [scope] may have changed.
+     */
+    fun commandControl(scope: String, groups: Collection<String>? = null): JsonObject =
+        Changes.change(COMMANDCONTROL) {
+            put("scope", JsonPrimitive(scope))
+            if (groups != null) put("groups", JsonArray(groups.map(::JsonPrimitive)))
+        }
 
     /** `{"type":"config","feature":…,"scope":…,"keys":[…]}`; `keys` is left out when `null`. */
     fun config(feature: String, scope: String, keys: Collection<String>? = null): JsonObject =

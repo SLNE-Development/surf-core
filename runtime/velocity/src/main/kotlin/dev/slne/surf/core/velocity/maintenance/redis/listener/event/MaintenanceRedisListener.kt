@@ -1,60 +1,52 @@
 package dev.slne.surf.core.velocity.maintenance.redis.listener.event
 
-import dev.slne.surf.api.core.messages.CommonComponents
-import dev.slne.surf.api.core.messages.adventure.buildText
+import com.velocitypowered.api.proxy.Player
+import dev.slne.surf.core.core.client.i18n.SurfTranslations
+import dev.slne.surf.core.core.common.permission.CorePermissions
+import dev.slne.surf.core.velocity.maintenance.MaintenanceMessages
 import dev.slne.surf.core.velocity.maintenance.redis.event.MaintenanceKickRedisEvent
 import dev.slne.surf.core.velocity.maintenance.redis.event.MaintenanceMessageRedisEvent
 import dev.slne.surf.core.velocity.maintenance.redis.event.MaintenanceServerKickRedisEvent
-import dev.slne.surf.core.core.common.permission.CorePermissions
 import dev.slne.surf.core.velocity.plugin
 import dev.slne.surf.redis.event.OnRedisEvent
 
+/** Applies the maintenance events of every proxy to the players of this one, each in their language. */
 object MaintenanceRedisListener {
     @OnRedisEvent
     fun onMaintenanceKick(event: MaintenanceKickRedisEvent) {
-        plugin.proxy.allPlayers.forEach {
-            if (!it.hasPermission(CorePermissions.Maintenance.BYPASS)) {
-                it.disconnect(buildText {
-                    appendDisconnectMessage("DER SERVER BEFINDET SICH IM WARTUNGSMODUS", {
-                        variableValue("Es werden nun Wartungen am Server durchgeführt.")
-                        appendNewline()
-                        spacer("Weitere Informationen findest du in unserem Discord.")
-                    }, {
-                        append(CommonComponents.RETRY_LATER_FOOTER)
-                    })
-                })
-            }
-        }
+        plugin.proxy.allPlayers
+            .filterNot { it.hasPermission(CorePermissions.Maintenance.BYPASS) }
+            .forEach { it.disconnect(MaintenanceMessages.disconnect(it.language(), null, justStarted = true)) }
     }
 
     @OnRedisEvent
     fun onMaintenanceServerKick(event: MaintenanceServerKickRedisEvent) {
         val serverName = event.serverName
         plugin.proxy.allPlayers
-            .filter { player ->
-                player.currentServer
-                    .map { cs -> cs.serverInfo.name == serverName }
-                    .orElse(false)
-            }
-            .forEach { player ->
-                if (!player.hasPermission(CorePermissions.Maintenance.BYPASS)) {
-                    player.disconnect(buildText {
-                        appendDisconnectMessage("SERVER IN WARTUNGSMODUS", {
-                            variableValue("Der Server <yellow>$serverName</yellow> befindet sich im Wartungsmodus.")
-                            appendNewline()
-                            spacer("Weitere Informationen findest du in unserem Discord.")
-                        }, {
-                            append(CommonComponents.RETRY_LATER_FOOTER)
-                        })
-                    })
-                }
-            }
+            .filter { player -> player.currentServer.map { it.serverInfo.name == serverName }.orElse(false) }
+            .filterNot { it.hasPermission(CorePermissions.Maintenance.BYPASS) }
+            .forEach { it.disconnect(MaintenanceMessages.disconnect(it.language(), serverName)) }
     }
 
     @OnRedisEvent
     fun onMaintenanceMessage(event: MaintenanceMessageRedisEvent) {
-        plugin.proxy.allPlayers.forEach {
-            it.sendMessage(event.message)
+        val key = when (event.type) {
+            MaintenanceMessageRedisEvent.Type.COUNTDOWN -> "maintenance.broadcast.countdown"
+            MaintenanceMessageRedisEvent.Type.CANCELLED -> "maintenance.broadcast.cancelled"
+        }.let { MaintenanceMessages.scoped(it, event.server) }
+
+        plugin.proxy.allPlayers.forEach { player ->
+            val language = player.language()
+            player.sendMessage(
+                SurfTranslations.translate(
+                    language,
+                    key,
+                    "server" to event.server,
+                    "time" to MaintenanceMessages.formatTime(language, event.seconds),
+                )
+            )
         }
     }
+
+    private fun Player.language() = SurfTranslations.language(uniqueId)
 }

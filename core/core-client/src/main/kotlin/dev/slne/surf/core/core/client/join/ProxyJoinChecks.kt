@@ -20,12 +20,13 @@ object ProxyJoinChecks {
 
     /**
      * Asks the backend [server] to check the player. `null` when the backend allows them or does not
-     * answer in time (it then checks the player itself when they arrive).
+     * answer in time (it then checks the player itself when they arrive). A refusal is written in
+     * [language], the player's language as this proxy knows it.
      */
-    suspend fun askBackend(uuid: UUID, name: String, server: String): JoinDenial? {
+    suspend fun askBackend(uuid: UUID, name: String, server: String, language: String? = null): JoinDenial? {
         val response = try {
             SurfCoreClient.redisApi.sendRequest<BackendJoinCheck.Response>(
-                BackendJoinCheck.Request(uuid, name, server),
+                BackendJoinCheck.Request(uuid, name, server, language),
                 TIMEOUT.inWholeMilliseconds,
             )
         } catch (e: CancellationException) {

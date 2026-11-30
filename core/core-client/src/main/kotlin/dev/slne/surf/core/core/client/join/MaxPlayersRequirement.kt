@@ -1,7 +1,5 @@
 package dev.slne.surf.core.core.client.join
 
-import dev.slne.surf.api.core.messages.CommonComponents
-import dev.slne.surf.api.core.messages.adventure.buildText
 import dev.slne.surf.core.api.join.JoinAttempt
 import dev.slne.surf.core.api.join.JoinRequirement
 import dev.slne.surf.core.core.common.permission.CorePermissions
@@ -27,18 +25,14 @@ class MaxPlayersRequirement(
             return null
         }
 
-        return serverFull
+        return serverFull(attempt.language())
     }
 
     companion object {
         const val ID = "max-players"
 
-        val serverFull = buildText {
-            appendDisconnectMessage("DER SERVER IST VOLL", {
-                variableValue("Alle Plätze auf diesem Server sind belegt.")
-            }, {
-                append(CommonComponents.RETRY_LATER_FOOTER)
-            })
-        }
+        /** The refusal while the server is full, in [language]. */
+        fun serverFull(language: String) =
+            translatedDisconnectMessage(language, "join.max-players.title", "join.max-players.reason")
     }
 }

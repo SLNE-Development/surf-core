@@ -1,0 +1,25 @@
+# The join gates (docs/join-requirements.md). Keys: join.<area>.<name>.
+# *.title are the headlines of disconnect messages: plain text, written in capitals by surf-api.
+
+# /surfcore join, /surfcorevelocity join
+join.admin.help.maxplayers: 'Sets the maximum player count of a server (without a server: this one)'
+join.admin.help.requirements: 'Shows the join requirements of this server'
+join.admin.help.requirements-proxy: 'Shows the join requirements of the proxy'
+# {requirements}: the ids, each join.requirements.entry, separated by ", "
+join.requirements.entry: '<var>{id}</var>'
+join.requirements.none: '<info-prefix/><info>This server has no join requirements.</info>'
+join.requirements.list: '<info-prefix/><info>Join requirements of this server (in check order): </info>{requirements}'
+join.requirements.proxy-none: '<info-prefix/><info>The proxy has no join requirements of its own. Backends additionally check their own.</info>'
+join.requirements.proxy-list: '<info-prefix/><info>Join requirements of the proxy (in check order): </info>{requirements}<info> Backends additionally check their own.</info>'
+
+# Footer of disconnect messages (surf-api's RETRY_LATER_FOOTER)
+join.disconnect.retry-later: "\n\n<error>Please try again later.</error>"
+
+# Gate: whitelist (the vanilla whitelist)
+join.whitelist.title: 'YOU ARE NOT ON THE WHITELIST'
+join.whitelist.reason: '<var>This server is only open to approved players.</var>'
+join.whitelist.footer: '<spacer>If you think this is a mistake, please contact the support.</spacer>'
+
+# Gate: max-players
+join.max-players.title: 'THE SERVER IS FULL'
+join.max-players.reason: '<var>All slots on this server are taken.</var>'

@@ -76,6 +76,11 @@ the LuckPerms groups of the live network can be updated.
 | `/slowchat #status` | `/slowchat info` |
 | `/slowchat <on\|off>` | `/slowchat toggle [an\|aus]` |
 | `/vanish`, `/vanish spectate` (Paper) | unchanged |
+| `/death` (Paper) | `/death` (shows the help) |
+| `/death last <player>` (Paper) | unchanged |
+| `/death findById <deathId>` (Paper) | `/death info <deathId>` |
+| `/death lookup [--player\|--time\|--radius\|--world\|--limit\|--page …]` (Paper) | unchanged (`--range` removed, use `--radius`) |
+| `/death inventory <deathId>` (Paper) | unchanged |
 
 ### Admin commands
 
@@ -322,6 +327,27 @@ permission nodes do not depend on the path; the old → new node mapping is in
 | `surf.social.command.unlink` | `surf.player.command.unlink` |
 | `surf.social.command.link.lookup` | `surf.player.admin.connection.lookup` |
 | `surf.social.command.surfsocial` | `surf.player.admin.connection.reload` |
+
+### Deathmessages (Paper)
+
+| Old node | New node |
+|---|---|
+| `surf.deathmessages.command.generic` | `surf.core.team.death` (needed for `/death` at all) |
+| `surf.deathmessages.command.lookup` | `surf.core.team.death.last`, `surf.core.team.death.lookup` |
+| `surf.deathmessages.command.findById` | `surf.core.team.death.info`, `surf.core.team.death.inventory` |
+| `surf.deathmessages.interaction.takeitems` | `surf.core.deathmessages.takeitems` (declared; the inventory view is read-only) |
+
+### commandcontrol (Paper)
+
+Groups live in the database now ([commandcontrol.md](commandcontrol.md)); each server's
+`commandcontrol/config.yml` is migrated once on start.
+
+| Old command / node | New command / node |
+|---|---|
+| `/commandcontrol`, `/commandhide` (reload the file) | `/surfcore commandcontrol reload` (`surf.core.admin.commandcontrol.reload`); edits reload by themselves |
+| – (edit `config.yml`) | `/surfcore commandcontrol list\|set\|add\|remove\|delete … [--server <s>\|--category <c>\|--global]` (`surf.core.admin.commandcontrol.<action>`) |
+| `surf.commandcontrol.bypass` (or the file's `bypass-permission`) | `surf.core.commandcontrol.bypass` |
+| group permissions from `allowed-commands.<group>.permission` | unchanged, stored per group |
 
 ## Behaviour changes
 

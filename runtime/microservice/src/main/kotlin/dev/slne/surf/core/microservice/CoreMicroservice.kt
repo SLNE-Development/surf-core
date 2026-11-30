@@ -6,6 +6,7 @@ import dev.slne.surf.core.core.common.CoreSerializerModule
 import dev.slne.surf.core.core.common.change.Changes
 import dev.slne.surf.core.microservice.chat.ChatMicroserviceModule
 import dev.slne.surf.core.microservice.clan.ClanMicroserviceModule
+import dev.slne.surf.core.microservice.commandcontrol.CommandControlMicroserviceModule
 import dev.slne.surf.core.microservice.config.ConfigMicroserviceModule
 import dev.slne.surf.core.microservice.connection.ConnectionMicroserviceModule
 import dev.slne.surf.core.microservice.deathmessages.DeathMessagesMicroserviceModule
@@ -66,6 +67,7 @@ class CoreMicroservice : Microservice() {
         ShriekerMicroserviceModule,
         ConnectionMicroserviceModule,
         DeathMessagesMicroserviceModule,
+        CommandControlMicroserviceModule,
     )
 
     /**

@@ -40,6 +40,7 @@ import org.bukkit.Bukkit
  */
 object PaperCoreFeature : PaperFeature {
     override val name = "core"
+    override val switchable = false
 
     override suspend fun onLoad() {
         SurfEventBus.registerListener(SurfServerEventListener)

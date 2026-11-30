@@ -2,22 +2,18 @@ package dev.slne.surf.core.core.client.minimap.command
 
 import dev.slne.surf.api.core.messages.adventure.plain
 import dev.slne.surf.core.core.client.command.CommandMessages
-import dev.slne.surf.core.core.client.minimap.config.CompanionConfigs
+import dev.slne.surf.core.core.client.minimap.config.CompanionSettings
 import dev.slne.surf.core.core.client.minimap.config.JourneyMapConfig
 import dev.slne.surf.core.core.client.minimap.config.MinimapCompanionConfig
 import dev.slne.surf.core.core.client.minimap.config.ReloadResult
-import dev.slne.surf.core.core.client.minimap.config.ReloadableConfig
 import dev.slne.surf.core.core.client.minimap.config.VoxelMapConfig
 import dev.slne.surf.core.core.client.minimap.config.XaeroConfig
 import kotlin.test.assertEquals
-import kotlin.test.assertIs
 import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.milliseconds
 import org.junit.jupiter.api.Test
 
 class ReloadMessagesTest {
-
-    private fun <C> file(name: String, config: C) = ReloadableConfig(name, { config }, { config }, {})
 
     @Test
     fun `the shared reload message names the feature`() {
@@ -29,13 +25,10 @@ class ReloadMessagesTest {
 
     @Test
     fun `a successful minimap reload uses the shared reload message`() {
-        val result = CompanionConfigs.reload(
-            file("config.yml", MinimapCompanionConfig()),
-            file("xaero.yml", XaeroConfig()),
-            file("journeymap.yml", JourneyMapConfig()),
-            file("voxelmap.yml", VoxelMapConfig()),
+        val result = ReloadResult.Reloaded(
+            CompanionSettings(MinimapCompanionConfig(), XaeroConfig(), JourneyMapConfig(), VoxelMapConfig()),
+            6.milliseconds,
         )
-        assertIs<ReloadResult.Reloaded>(result)
 
         val first = reloadResultMessages(result).first()
 

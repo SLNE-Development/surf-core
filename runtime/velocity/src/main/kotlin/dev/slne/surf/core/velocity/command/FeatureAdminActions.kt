@@ -19,7 +19,7 @@ import net.kyori.adventure.text.Component
 /** The actions of `/surfcorevelocity clan`. */
 fun clanAdminActions() = listOf(
     VelocityAdminAction("reload", CorePermissions.Clan.ADMIN_RELOAD, "Lädt die Clan-Konfiguration des Proxys neu") {
-        anyExecutor { sender, _ -> sender.reply(ClanCommands.reload()) }
+        anyExecutorSuspend { sender, _ -> sender.reply(ClanCommands.reload()) }
     },
 )
 
@@ -61,8 +61,8 @@ private fun CommandAPICommand.serverArgument() = surfBackendServerArgument("serv
 /** The actions of `/surfcorevelocity queue`. */
 fun queueAdminActions() = listOf(
     VelocityAdminAction("reload", CorePermissions.Queue.ADMIN_RELOAD, "Lädt die Warteschlangen-Konfiguration des Proxys neu") {
-        anyExecutor { sender, _ ->
-            val millis = measureTimeMillis { VelocityQueueConfig.reloadFromFile() }
+        anyExecutorSuspend { sender, _ ->
+            val millis = measureTimeMillis { VelocityQueueConfig.reload() }
             sender.sendMessage(CommandMessages.configReloaded("queue", millis))
         }
     },

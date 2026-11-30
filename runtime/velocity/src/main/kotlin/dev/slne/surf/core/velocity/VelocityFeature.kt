@@ -1,5 +1,6 @@
 package dev.slne.surf.core.velocity
 
+import dev.slne.surf.core.core.client.feature.FeatureDescriptor
 import dev.slne.surf.core.velocity.command.VelocityAdminAction
 import java.nio.file.Path
 import kotlin.io.path.createDirectories
@@ -25,16 +26,19 @@ interface VelocityFeature {
         get() = plugin.dataPath.resolve(id).createDirectories()
 
     /**
-     * Whether this feature can be switched on or off per proxy in `features.yml` (only the
-     * features that were separate plugins), see
-     * [dev.slne.surf.core.core.client.feature.FeatureSwitches].
+     * Whether this feature can be switched off per proxy or category in the config store
+     * (`/surfcorevelocity config set features <id> false --server <s>`), see
+     * [dev.slne.surf.core.core.client.feature.FeatureSwitches]. Only the core cannot.
      */
     val switchable: Boolean
-        get() = false
+        get() = true
 
-    /** Whether a [switchable] feature is on when `features.yml` does not list it yet. */
+    /** Whether a [switchable] feature is on when no switch in the store says otherwise. */
     val enabledByDefault: Boolean
         get() = true
+
+    val descriptor: FeatureDescriptor
+        get() = FeatureDescriptor(id, switchable, enabledByDefault)
 
     /**
      * Creates and loads every config file of the feature first (so they exist right after

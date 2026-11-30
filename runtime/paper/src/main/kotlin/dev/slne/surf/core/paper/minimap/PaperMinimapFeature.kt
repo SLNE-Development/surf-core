@@ -27,6 +27,21 @@ object PaperMinimapFeature : PaperFeature {
         CompanionListener.register()
         PaperTracker.configure()
         syncOnlinePlayers()
+        // An admin edited the config somewhere in the network.
+        CompanionConfigs.onChange { applySettings() }
+    }
+
+    /**
+     * Applies new settings: configures the tracker again and syncs every player, since the settings can change the
+     * level IDs and what each mod enforces. Called off the players' threads.
+     */
+    fun applySettings() {
+        PaperTracker.configure()
+
+        for (player in Bukkit.getOnlinePlayers()) {
+            // Reads the settings when it runs, so a later reload that overtook this one wins.
+            player.scheduler.run(plugin, { MapSyncService.sync(PaperMinimapPlayer(player)) }, null)
+        }
     }
 
     override suspend fun onDisable() {

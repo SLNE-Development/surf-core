@@ -23,10 +23,10 @@ import java.nio.file.Path
 object ClientQueueSystem {
 
     /**
-     * Loads the configuration from [dataPath] and sets up [QueueSystem]. Runs before Redis is
-     * connected.
+     * Registers the configuration (migrating the legacy file in [dataPath]) and sets up
+     * [QueueSystem]. Runs before Redis is connected.
      */
-    fun load(dataPath: Path) {
+    suspend fun load(dataPath: Path) {
         SurfQueueConfig.init(dataPath)
         QueueSystem.init(
             redisApi = { SurfPlayerClient.redisApi },

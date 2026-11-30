@@ -4,11 +4,12 @@ import com.openai.core.LogLevel
 import dev.slne.surf.api.core.config.constraints.NotBlank
 import dev.slne.surf.api.core.config.constraints.PositiveNumber
 import dev.slne.surf.api.core.config.constraints.Range
-import dev.slne.surf.api.core.config.createSpongeYmlConfigManager
-import dev.slne.surf.api.core.config.manager.SpongeConfigManager
-import dev.slne.surf.api.core.config.migration.ConfigMigrationBuilder
-import dev.slne.surf.api.core.config.surfConfigApi
+import dev.slne.surf.core.core.client.config.ConfigStore
+import dev.slne.surf.core.core.client.config.StoredConfig
 import java.nio.file.Path
+import kotlin.io.path.exists
+import kotlin.io.path.readText
+import kotlin.io.path.writeText
 import org.spongepowered.configurate.objectmapping.ConfigSerializable
 import org.spongepowered.configurate.objectmapping.meta.Comment
 
@@ -32,9 +33,6 @@ data class AiModerationConfig(
     )
     val userPanelPrefix: String = "https://support.castcrafter.de/players/",
 
-    @Comment("The OpenAI API key used for AI moderation.")
-    val apiKey: String = "",
-
     @Comment("The OpenAI moderation model used to classify chat messages.")
     @NotBlank
     val model: String = "omni-moderation-latest",
@@ -53,38 +51,44 @@ data class AiModerationConfig(
     val thresholds: AiModerationThresholds = AiModerationThresholds()
 ) {
     /** Whether messages are classified at all, see [isAiModerationActive]. */
-    val isActive: Boolean get() = isAiModerationActive(enabled, apiKey)
+    val isActive: Boolean get() = isAiModerationActive(enabled, openAiApiKey)
 
     companion object {
-        private lateinit var manager: SpongeConfigManager<AiModerationConfig>
+        /** The environment variable holding the OpenAI API key (a secret, never in the store). */
+        const val API_KEY_ENV = "SURF_CORE_CHAT_OPENAI_API_KEY"
 
-        fun init(dataPath: Path) {
-            manager = surfConfigApi.createSpongeYmlConfigManager<AiModerationConfig>(
-                dataPath,
-                "ai-moderation.yml",
-                ConfigMigrationBuilder()
-                    .migration(1) { node ->
-                        val userPanelPrefix = node.node("user-panel-prefix")
-                        if (!userPanelPrefix.virtual()) {
-                            if (userPanelPrefix.string == "https://support.castcrafter.de/core/core-players/") {
-                                userPanelPrefix.set("https://support.castcrafter.de/players/")
-                            }
-                        }
-                    }
-            )
+        /** The former `user-panel-prefix` default, replaced by the current one when migrating. */
+        private const val OLD_USER_PANEL_PREFIX = "https://support.castcrafter.de/core/core-players/"
+
+        lateinit var stored: StoredConfig<AiModerationConfig>
+            private set
+
+        /**
+         * Registers the AI moderation config in the config store as section `ai-moderation` of
+         * feature `chat`. The former `ai-moderation.yml` in [dataPath] is migrated once; its
+         * `api-key` is not (set [API_KEY_ENV] instead).
+         */
+        suspend fun init(dataPath: Path) {
+            val legacyFile = dataPath.resolve("ai-moderation.yml")
+            fixLegacyUserPanelPrefix(legacyFile)
+            stored = ConfigStore.register(CHAT_CONFIG_FEATURE, section = "ai-moderation", legacyFile = legacyFile)
         }
 
-        fun save() {
-            manager.save()
+        /** The former migration 1 of `ai-moderation.yml`, applied before the file is migrated. */
+        private fun fixLegacyUserPanelPrefix(legacyFile: Path) {
+            if (!legacyFile.exists()) return
+            val text = legacyFile.readText()
+            if (OLD_USER_PANEL_PREFIX in text) {
+                legacyFile.writeText(text.replace(OLD_USER_PANEL_PREFIX, "https://support.castcrafter.de/players/"))
+            }
         }
 
-        fun reload() {
-            manager.reloadFromFile()
-        }
-
-        fun getConfig() = manager.config
+        fun getConfig() = stored.value
     }
 }
+
+/** The OpenAI API key from [AiModerationConfig.API_KEY_ENV], or `""` when it is not set. */
+val openAiApiKey: String get() = System.getenv(AiModerationConfig.API_KEY_ENV)?.trim().orEmpty()
 
 @ConfigSerializable
 data class AiModerationThresholds(

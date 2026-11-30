@@ -1,10 +1,10 @@
 package dev.slne.surf.core.api.tab
 
-import dev.slne.surf.api.core.util.requiredService
+import dev.slne.surf.core.api.feature.requiredFeatureService
 import dev.slne.surf.core.api.tab.placeholder.TabPlaceholder
 import java.util.*
 
-private val instance = requiredService<SurfTabApi>()
+private val instance = requiredFeatureService<SurfTabApi>("tab")
 
 interface SurfTabApi {
 

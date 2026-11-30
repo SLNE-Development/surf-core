@@ -2,7 +2,11 @@ package dev.slne.surf.core.paper
 
 import com.github.shynixn.mccoroutine.folia.SuspendingJavaPlugin
 import dev.slne.surf.core.core.client.SurfPlayerClient
+import dev.slne.surf.core.core.client.config.ConfigStore
 import dev.slne.surf.core.core.client.feature.FeatureSwitches
+import dev.slne.surf.core.core.common.config.ConfigIdentity
+import dev.slne.surf.core.paper.config.PaperConfigFeature
+import dev.slne.surf.core.paper.core.surfServerConfig
 import dev.slne.surf.core.paper.bitmap.PaperBitmapFeature
 import dev.slne.surf.core.paper.chat.PaperChatFeature
 import dev.slne.surf.core.paper.clan.PaperClanFeature
@@ -39,6 +43,7 @@ class SurfCorePaperPlugin : SuspendingJavaPlugin() {
      */
     private val allFeatures: List<PaperFeature> = listOf(
         PaperCoreFeature,
+        PaperConfigFeature,
         PaperSettingsFeature,
         PaperPlaytimeFeature,
         PaperVanishFeature,
@@ -59,18 +64,20 @@ class SurfCorePaperPlugin : SuspendingJavaPlugin() {
         PaperDeathMessagesFeature,
     )
 
-    /** The features running on this server, see [PaperFeature.switchable]. */
+    /** The features running on this server, see [FeatureSwitches]. */
     private lateinit var features: List<PaperFeature>
 
     override suspend fun onLoadAsync() {
-        val switchable = allFeatures.filter { it.switchable }
-        val switches = FeatureSwitches.load(dataPath, switchable.associate { it.name to it.enabledByDefault })
-        features = allFeatures.filter { !it.switchable || switches.getValue(it.name) }
-
         // One shared surf-player RabbitMQ/Redis connection for every social feature, see
         // SurfPlayerClient. The core's own surf-core connections were opened in the bootstrap.
         SurfPlayerClient.load(dataPath)
         SurfPlayerClient.connectRabbit()
+
+        // The config store decides which features run here (from its cache file when the
+        // microservice is not reachable yet), so it starts before any feature loads.
+        ConfigStore.start(ConfigIdentity(surfServerConfig.serverName, surfServerConfig.serverCategory), dataPath)
+        val decision = FeatureSwitches.load(allFeatures.map { it.descriptor }, dataPath)
+        features = allFeatures.filter { it.name in decision.enabled }
 
         // Features register everything Redis needs here, before Redis is frozen.
         for (feature in features) {

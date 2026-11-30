@@ -10,7 +10,11 @@ import com.velocitypowered.api.plugin.PluginContainer
 import com.velocitypowered.api.plugin.annotation.DataDirectory
 import com.velocitypowered.api.proxy.ProxyServer
 import dev.slne.surf.core.core.client.SurfPlayerClient
+import dev.slne.surf.core.core.client.config.ConfigStore
 import dev.slne.surf.core.core.client.feature.FeatureSwitches
+import dev.slne.surf.core.core.common.config.ConfigIdentity
+import dev.slne.surf.core.velocity.config.ConfigVelocityFeature
+import dev.slne.surf.core.velocity.core.surfServerConfig
 import dev.slne.surf.core.velocity.clan.ClanVelocityFeature
 import dev.slne.surf.core.velocity.command.VelocityAdminCommand
 import dev.slne.surf.core.velocity.connection.ConnectionVelocityFeature
@@ -44,6 +48,7 @@ class SurfCoreVelocityPlugin @Inject constructor(
      */
     private val allFeatures: List<VelocityFeature> = listOf(
         CoreVelocityFeature,
+        ConfigVelocityFeature,
         SettingsVelocityFeature,
         ClanVelocityFeature,
         FriendsVelocityFeature,
@@ -53,16 +58,12 @@ class SurfCoreVelocityPlugin @Inject constructor(
         PremiumVelocityFeature,
     )
 
-    /** The features running on this proxy, see [VelocityFeature.switchable]. */
-    private val features: List<VelocityFeature>
+    /** The features running on this proxy, see [FeatureSwitches]. Decided on initialization. */
+    private var features: List<VelocityFeature> = emptyList()
 
     init {
         instance = this
         suspendingPluginContainer.initialize(this)
-
-        val switchable = allFeatures.filter { it.switchable }
-        val switches = FeatureSwitches.load(dataPath, switchable.associate { it.id to it.enabledByDefault })
-        features = allFeatures.filter { !it.switchable || switches.getValue(it.id) }
 
         // surf-core registered the proxy while being constructed, before any plugin initialises.
         CoreVelocityFeature.bootstrap()
@@ -74,6 +75,12 @@ class SurfCoreVelocityPlugin @Inject constructor(
         // SurfPlayerClient. The core's own surf-core connections were opened in the constructor.
         SurfPlayerClient.load(dataPath)
         SurfPlayerClient.connectRabbit()
+
+        // The config store decides which features run here (from its cache file when the
+        // microservice is not reachable yet), so it starts before any feature loads.
+        ConfigStore.start(ConfigIdentity(surfServerConfig.serverName, surfServerConfig.serverCategory), dataPath)
+        val decision = FeatureSwitches.load(allFeatures.map { it.descriptor }, dataPath)
+        features = allFeatures.filter { it.id in decision.enabled }
 
         // Features register everything Redis needs here, before Redis is frozen.
         for (feature in features) {

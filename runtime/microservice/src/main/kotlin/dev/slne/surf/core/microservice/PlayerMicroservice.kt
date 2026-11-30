@@ -6,6 +6,7 @@ import dev.slne.surf.core.core.common.PlayerSerializerModule
 import dev.slne.surf.core.core.common.change.Changes
 import dev.slne.surf.core.microservice.chat.ChatMicroserviceModule
 import dev.slne.surf.core.microservice.clan.ClanMicroserviceModule
+import dev.slne.surf.core.microservice.config.ConfigMicroserviceModule
 import dev.slne.surf.core.microservice.connection.ConnectionMicroserviceModule
 import dev.slne.surf.core.microservice.friends.FriendsMicroserviceModule
 import dev.slne.surf.core.microservice.playtime.PlaytimeMicroserviceModule
@@ -16,6 +17,7 @@ import dev.slne.surf.database.libs.org.jetbrains.exposed.v1.r2dbc.transactions.s
 import dev.slne.surf.microservice.api.microservice.Microservice
 import dev.slne.surf.rabbitmq.api.ServerRabbitMQApi
 import dev.slne.surf.redis.RedisApi
+import dev.slne.surf.redis.StandaloneRedisInstance
 import java.nio.file.Path
 import kotlin.io.path.Path
 import kotlinx.coroutines.Dispatchers
@@ -36,6 +38,7 @@ class PlayerMicroservice : Microservice() {
     )
 
     private val modules: List<PlayerMicroserviceModule> = listOf(
+        ConfigMicroserviceModule,
         SettingsMicroserviceModule,
         PlaytimeMicroserviceModule,
         ChatMicroserviceModule,
@@ -49,6 +52,7 @@ class PlayerMicroservice : Microservice() {
      * Only used for the change bus ([Changes]): the microservice announces edits made through RPC
      * there, the same way a web interface would.
      */
+    private val redisInstance = StandaloneRedisInstance(PLAYER_CONNECTION_NAME, dataPath).also { it.create() }
     private val redisApi = RedisApi.create(PLAYER_CONNECTION_NAME)
 
     override suspend fun onBootstrap(args: List<String>) {
@@ -69,6 +73,7 @@ class PlayerMicroservice : Microservice() {
         rabbitApi.disconnect()
         Changes.disconnect()
         withContext(Dispatchers.IO) { redisApi.disconnect() }
+        redisInstance.shutdown()
         databaseApi.shutdown()
     }
 }

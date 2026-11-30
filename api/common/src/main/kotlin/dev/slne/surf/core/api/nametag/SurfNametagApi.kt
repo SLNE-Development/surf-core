@@ -1,10 +1,10 @@
 package dev.slne.surf.core.api.nametag
 
-import dev.slne.surf.api.core.util.requiredService
+import dev.slne.surf.core.api.feature.requiredFeatureService
 import dev.slne.surf.core.api.nametag.nametag.NametagVisibility
 import java.util.*
 
-private val instance = requiredService<SurfNametagApi>()
+private val instance = requiredFeatureService<SurfNametagApi>("nametag")
 
 interface SurfNametagApi {
 

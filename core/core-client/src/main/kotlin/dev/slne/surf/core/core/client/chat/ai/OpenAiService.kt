@@ -8,6 +8,8 @@ import com.openai.models.moderations.ModerationCreateParams
 import com.sksamuel.aedile.core.asLoadingCache
 import dev.slne.surf.core.core.client.chat.config.AiModerationThresholds
 import dev.slne.surf.core.core.client.chat.config.aiModerationConfig
+import dev.slne.surf.core.core.client.chat.config.openAiApiKey
+import com.openai.core.LogLevel
 import dev.slne.surf.core.core.common.chat.aimoderation.ModerationCategory
 import dev.slne.surf.core.core.common.chat.aimoderation.ModerationClassificationAction
 import dev.slne.surf.core.core.common.chat.aimoderation.ModerationClassificationResult
@@ -18,19 +20,21 @@ import kotlin.time.toJavaDuration
 import kotlinx.coroutines.future.await
 
 object OpenAiService {
-    /** The client and the API key it was built with; rebuilt when a reload changes the key. */
+    /** What a client was built with; it is rebuilt when the key or the log level changes. */
+    private data class ClientSettings(val apiKey: String, val logLevel: LogLevel)
+
     @Volatile
-    private var current: Pair<String, OpenAIClientAsync>? = null
+    private var current: Pair<ClientSettings, OpenAIClientAsync>? = null
 
     private fun client(): OpenAIClientAsync {
-        val config = aiModerationConfig
-        current?.let { (apiKey, client) -> if (apiKey == config.apiKey) return client }
+        val settings = ClientSettings(openAiApiKey, aiModerationConfig.logLevel)
+        current?.let { (builtWith, client) -> if (builtWith == settings) return client }
 
         val client = OpenAIOkHttpClientAsync.builder()
-            .apiKey(config.apiKey)
-            .logLevel(config.logLevel)
+            .apiKey(settings.apiKey)
+            .logLevel(settings.logLevel)
             .build()
-        current = config.apiKey to client
+        current = settings to client
         return client
     }
 

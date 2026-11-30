@@ -1,22 +1,13 @@
 package dev.slne.surf.core.core.client.minimap.config
 
-import dev.slne.surf.api.core.config.SpongeConfigClass
-import java.io.UncheckedIOException
+import dev.slne.surf.api.core.util.logger
+import dev.slne.surf.core.core.client.config.ConfigStore
+import dev.slne.surf.core.core.client.config.StoredConfig
+import dev.slne.surf.core.core.client.minimap.platform.MinimapPlatform
+import java.nio.file.Path
+import java.util.concurrent.CopyOnWriteArrayList
 import kotlin.time.Duration
 import kotlin.time.TimeSource
-
-/**
- * A config file a reload reads again with [load], and puts back with [restore] when a later file fails.
- */
-class ReloadableConfig<C>(
-    val fileName: String,
-    val load: () -> C,
-    val current: () -> C,
-    val restore: (C) -> Unit,
-)
-
-private fun <C> SpongeConfigClass<C>.reloadable(fileName: String) =
-    ReloadableConfig(fileName, ::reloadFromFile, ::getConfig) { manager.config = it }
 
 /**
  * The outcome of [CompanionConfigs.reload].
@@ -42,88 +33,81 @@ sealed interface ReloadResult {
 }
 
 /**
- * Loads the companion's config files: `config.yml` for every map mod, `xaero.yml` for Xaero's mods,
- * `journeymap.yml` for JourneyMap and `voxelmap.yml` for VoxelMap.
+ * The companion's config, stored in the config store as feature `minimap` with one section per former file:
+ * `config` (every map mod, former `config.yml`), `xaero` (`xaero.yml`), `journeymap` (`journeymap.yml`) and
+ * `voxelmap` (`voxelmap.yml`). The former files are migrated once. Per-server mod rules are set with
+ * `/surfcore config set minimap <path> <value> --server <s>`.
+ *
+ * Edits reach every server at runtime: [current] is rebuilt and the [onChange] listeners (the platforms, which
+ * sync every player again) are called.
  */
 object CompanionConfigs {
+    const val FEATURE = "minimap"
+
+    private val log = logger()
+    private val listeners = CopyOnWriteArrayList<(CompanionSettings) -> Unit>()
+
+    private lateinit var main: StoredConfig<MinimapCompanionConfig>
+    private lateinit var xaero: StoredConfig<XaeroConfig>
+    private lateinit var journeyMap: StoredConfig<JourneyMapConfig>
+    private lateinit var voxelMap: StoredConfig<VoxelMapConfig>
 
     @Volatile
     private var settings: CompanionSettings? = null
 
     /**
-     * The settings every sync reads: all four files as they were last loaded together.
+     * The settings every sync reads: all four sections as they were last loaded together.
      */
     val current: CompanionSettings
-        get() = settings ?: error("The companion's config files are not loaded yet")
+        get() = settings ?: error("The companion's config is not loaded yet")
 
     /**
-     * Loads every file and checks the global settings and the options of the map mods, so their warnings and the
-     * options the global settings override show up at startup.
+     * Registers the four sections in the config store and checks the global settings and the options of the map
+     * mods, so their warnings and the options the global settings override show up at startup.
      */
-    fun init() {
-        CompanionConfig.init()
-        CompanionXaeroConfig.init()
-        CompanionJourneyMapConfig.init()
-        CompanionVoxelMapConfig.init()
-        settings = CompanionSettings(
-            CompanionConfig.getConfig(),
-            CompanionXaeroConfig.getConfig(),
-            CompanionJourneyMapConfig.getConfig(),
-            CompanionVoxelMapConfig.getConfig(),
-        )
+    suspend fun init(dataPath: Path = MinimapPlatform.dataPath) {
+        main = ConfigStore.register(FEATURE, "config", dataPath.resolve("config.yml"))
+        xaero = ConfigStore.register(FEATURE, "xaero", dataPath.resolve("xaero.yml"))
+        journeyMap = ConfigStore.register(FEATURE, "journeymap", dataPath.resolve("journeymap.yml"))
+        voxelMap = ConfigStore.register(FEATURE, "voxelmap", dataPath.resolve("voxelmap.yml"))
+        settings = snapshot()
+
+        for (stored in listOf(main, xaero, journeyMap, voxelMap)) {
+            stored.onChange { changed() }
+        }
     }
 
     /**
-     * Reads every file again and checks the global settings and the options of the map mods, which logs their
-     * warnings. Only once every file loaded do the new settings become [current]; the platforms then sync every
-     * player again, since the reloaded files can change the level IDs and what each mod enforces. One reload runs
-     * at a time.
+     * Calls [listener] with the new settings whenever an admin edits the config anywhere in the network.
      */
-    @Synchronized
-    fun reload(
-        main: ReloadableConfig<MinimapCompanionConfig> = CompanionConfig.reloadable("config.yml"),
-        xaero: ReloadableConfig<XaeroConfig> = CompanionXaeroConfig.reloadable("xaero.yml"),
-        journeyMap: ReloadableConfig<JourneyMapConfig> = CompanionJourneyMapConfig.reloadable("journeymap.yml"),
-        voxelMap: ReloadableConfig<VoxelMapConfig> = CompanionVoxelMapConfig.reloadable("voxelmap.yml"),
-    ): ReloadResult {
+    fun onChange(listener: (CompanionSettings) -> Unit) {
+        listeners += listener
+    }
+
+    /**
+     * Loads the config of the feature from the config store again. Changed sections become [current] (and are
+     * checked, which logs their warnings) and reach the [onChange] listeners; the caller syncs every player again
+     * anyway, as the file-based reload did.
+     */
+    suspend fun reload(): ReloadResult {
         val start = TimeSource.Monotonic.markNow()
-        val reload = FileReload()
+        ConfigStore.reloadFeature(FEATURE)
+        return ReloadResult.Reloaded(current, start.elapsedNow())
+    }
 
-        return try {
-            val config = reload.load(main)
-            val xaeroConfig = reload.load(xaero)
-            val journeyMapConfig = reload.load(journeyMap)
-            val voxelMapConfig = reload.load(voxelMap)
-            val loaded = CompanionSettings(config, xaeroConfig, journeyMapConfig, voxelMapConfig)
-            settings = loaded
-            ReloadResult.Reloaded(loaded, start.elapsedNow())
-        } catch (e: FileFailed) {
-            reload.restore()
-            // The config manager already logged the cause; the admin only needs to know what broke.
-            val reason = e.cause.cause?.message ?: e.cause.message ?: e.cause.javaClass.simpleName
-            ReloadResult.Failed(e.file.fileName, reason, start.elapsedNow())
+    @Synchronized
+    private fun refresh(): CompanionSettings = snapshot().also { settings = it }
+
+    private fun snapshot() = CompanionSettings(main.value, xaero.value, journeyMap.value, voxelMap.value)
+
+    private fun changed() {
+        val loaded = refresh()
+        for (listener in listeners) {
+            try {
+                listener(loaded)
+            } catch (e: Exception) {
+                log.atSevere().withCause(e).log("Minimap config listener failed")
+            }
         }
     }
 }
-
-/**
- * Loads files one after another and remembers how to put back the ones already loaded.
- */
-private class FileReload {
-    private val restores = mutableListOf<() -> Unit>()
-
-    fun <C> load(file: ReloadableConfig<C>): C {
-        val previous = file.current()
-        val loaded = try {
-            file.load()
-        } catch (e: UncheckedIOException) {
-            throw FileFailed(file, e)
-        }
-        restores += { file.restore(previous) }
-        return loaded
-    }
-
-    fun restore() = restores.forEach { it() }
-}
-
-private class FileFailed(val file: ReloadableConfig<*>, override val cause: UncheckedIOException) : Exception(cause)

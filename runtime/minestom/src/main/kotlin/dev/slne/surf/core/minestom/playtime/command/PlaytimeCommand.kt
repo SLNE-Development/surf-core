@@ -1,6 +1,5 @@
 package dev.slne.surf.core.minestom.playtime.command
 
-import dev.slne.surf.api.minestom.command.dsl.anyExecutor
 import dev.slne.surf.api.minestom.command.dsl.commandAPICommand
 import dev.slne.surf.api.minestom.command.dsl.longArgument
 import dev.slne.surf.api.minestom.command.dsl.stringArgument
@@ -43,7 +42,7 @@ fun playtimeCommand() = commandAPICommand("playtime") {
  */
 fun playtimeAdminActions() = listOf(
     MinestomAdminAction("reload", CorePermissions.Playtime.ADMIN_RELOAD, "Lädt die Playtime-Konfiguration neu") {
-        anyExecutor { sender, _ -> sender.reply(PlaytimeCommands.reload()) }
+        anyExecutorSuspend { sender, _ -> sender.reply(PlaytimeCommands.reload()) }
     },
 
     MinestomAdminAction(

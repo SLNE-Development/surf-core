@@ -1,6 +1,6 @@
 package dev.slne.surf.core.api.clan
 
-import dev.slne.surf.api.core.util.requiredService
+import dev.slne.surf.core.api.feature.requiredFeatureService
 import dev.slne.surf.core.api.clan.clan.Clan
 import dev.slne.surf.core.api.clan.clan.ClanCreateBuilder
 import dev.slne.surf.core.api.clan.clan.ClanCreationResult
@@ -11,7 +11,7 @@ import dev.slne.surf.core.api.clan.member.ClanMember
 import dev.slne.surf.core.api.clan.member.listener.ClanMemberListener
 import java.util.*
 
-private val instance = requiredService<SurfClanApi>()
+private val instance = requiredFeatureService<SurfClanApi>("clan")
 
 /**
  * Entry point to clans, their members and invites.

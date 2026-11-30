@@ -15,7 +15,7 @@ import dev.slne.surf.api.core.messages.adventure.buildText
 import dev.slne.surf.api.core.messages.adventure.sendText
 import dev.slne.surf.api.core.util.random
 import dev.slne.surf.core.core.common.permission.CorePermissions
-import dev.slne.surf.core.velocity.core.velocityCoreConfigManager
+import dev.slne.surf.core.velocity.core.velocityCoreSettings
 import dev.slne.surf.core.velocity.plugin
 import java.util.*
 import java.util.concurrent.ConcurrentHashMap
@@ -28,9 +28,10 @@ object AuthenticationListener {
     fun onLogin(event: LoginEvent, continuation: Continuation) {
         if (event.player.handshakeIntent != HandshakeIntent.TRANSFER) {
             val domain = event.player.virtualHost.getOrNull()?.hostString
-            val isTeamDomain = domain == velocityCoreConfigManager.config.teamDomain
+            val settings = velocityCoreSettings
+            val isTeamDomain = domain == settings.teamDomain
             val isBlockedDomain =
-                isTeamDomain || (domain != null && velocityCoreConfigManager.config.blockedDomains
+                isTeamDomain || (domain != null && settings.blockedDomains
                     .any { it.equals(domain, true) })
 
             if (isTeamDomain && event.player.hasPermission(CorePermissions.Player.TEAM_DOMAIN)) {

@@ -36,7 +36,7 @@ object PlaytimeCommands {
         return CommandOutcome.Silent
     }
 
-    fun reload(): CommandOutcome {
+    suspend fun reload(): CommandOutcome {
         val millis = measureTimeMillis { PlaytimeConfigManager.reload() }
         return CommandOutcome.Reply(CommandMessages.configReloaded("playtime", millis))
     }

@@ -20,7 +20,7 @@ object ConnectionVelocityFeature : VelocityFeature {
         private set
 
     override suspend fun onLoad() {
-        socialConfigManager = SocialConfigManager(dataDirectory)
+        socialConfigManager = SocialConfigManager.load(dataDirectory)
     }
 
     override suspend fun onEnable() {

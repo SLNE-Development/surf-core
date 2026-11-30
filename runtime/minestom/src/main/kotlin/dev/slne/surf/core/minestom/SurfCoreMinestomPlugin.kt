@@ -3,7 +3,11 @@ package dev.slne.surf.core.minestom
 import dev.slne.surf.api.minestom.extension.addListener
 import dev.slne.surf.api.minestom.plugin.SurfMinestomPlugin
 import dev.slne.surf.core.core.client.SurfPlayerClient
+import dev.slne.surf.core.core.client.config.ConfigStore
 import dev.slne.surf.core.core.client.feature.FeatureSwitches
+import dev.slne.surf.core.core.common.config.ConfigIdentity
+import dev.slne.surf.core.minestom.config.ConfigMinestomFeature
+import dev.slne.surf.core.minestom.core.surfServerConfig
 import dev.slne.surf.core.minestom.bitmap.BitmapMinestomFeature
 import dev.slne.surf.core.minestom.chat.ChatMinestomFeature
 import dev.slne.surf.core.minestom.clan.ClanMinestomFeature
@@ -31,6 +35,7 @@ import net.minestom.server.event.player.PlayerSpawnEvent
 object SurfCoreMinestomPlugin : SurfMinestomPlugin() {
     private val allFeatures: List<MinestomFeature> = listOf(
         CoreMinestomFeature,
+        ConfigMinestomFeature,
         SettingsMinestomFeature,
         PlaytimeMinestomFeature,
         ChatMinestomFeature,
@@ -45,18 +50,20 @@ object SurfCoreMinestomPlugin : SurfMinestomPlugin() {
         BitmapMinestomFeature,
     )
 
-    /** The features running on this server, see [MinestomFeature.switchable]. */
+    /** The features running on this server, see [FeatureSwitches]. */
     private lateinit var features: List<MinestomFeature>
 
     override suspend fun onLoad() {
-        val switchable = allFeatures.filter { it.switchable }
-        val switches = FeatureSwitches.load(dataDirectory, switchable.associate { it.id to it.enabledByDefault })
-        features = allFeatures.filter { !it.switchable || switches.getValue(it.id) }
-
         // One shared surf-player RabbitMQ/Redis connection for every social feature, see
         // SurfPlayerClient. The core feature opens surf-core's own connections in its onLoad.
         SurfPlayerClient.load(dataDirectory)
         SurfPlayerClient.connectRabbit()
+
+        // The config store decides which features run here (from its cache file when the
+        // microservice is not reachable yet), so it starts before any feature loads.
+        ConfigStore.start(ConfigIdentity(surfServerConfig.serverName, surfServerConfig.serverCategory), dataDirectory)
+        val decision = FeatureSwitches.load(allFeatures.map { it.descriptor }, dataDirectory)
+        features = allFeatures.filter { it.id in decision.enabled }
 
         // Features register everything Redis needs here, before Redis is frozen.
         for (feature in features) {

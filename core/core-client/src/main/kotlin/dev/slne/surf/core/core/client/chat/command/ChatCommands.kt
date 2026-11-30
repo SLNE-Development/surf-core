@@ -9,8 +9,8 @@ import dev.slne.surf.api.core.util.mapAsync
 import dev.slne.surf.core.api.SurfCoreApi
 import dev.slne.surf.core.api.chat.entry.HistoryEntry
 import dev.slne.surf.core.api.chat.entry.HistoryFilter
-import dev.slne.surf.core.core.client.chat.config.AiModerationConfig
-import dev.slne.surf.core.core.client.chat.config.chatConfigProvider
+import dev.slne.surf.core.core.client.chat.config.CHAT_CONFIG_FEATURE
+import dev.slne.surf.core.core.client.config.ConfigStore
 import dev.slne.surf.core.core.client.chat.lookup.LookupQuerySuggestions
 import dev.slne.surf.core.core.client.chat.lookup.ParsedLookupFilters
 import dev.slne.surf.core.core.client.chat.lookup.RenderData
@@ -217,10 +217,10 @@ object ChatCommands {
 
     // region admin
 
-    fun reload(): Component {
+    /** Applies the chat config from the config store again (both sections). */
+    suspend fun reload(): Component {
         val millis = measureTimeMillis {
-            chatConfigProvider.reloadFromFile()
-            AiModerationConfig.reload()
+            ConfigStore.reloadFeature(CHAT_CONFIG_FEATURE)
         }
 
         return CommandMessages.configReloaded("chat", millis)

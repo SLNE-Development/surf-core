@@ -43,6 +43,7 @@ import java.time.OffsetDateTime
  */
 object CoreMinestomFeature : MinestomFeature {
     override val id = "core"
+    override val switchable = false
 
     val surfServerConfiguration by lazy { SurfServerConfiguration(SurfCoreMinestomPlugin.dataDirectory) }
 

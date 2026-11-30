@@ -13,7 +13,9 @@ import dev.slne.surf.core.api.clan.invite.ClanInviteAcceptResult
 import dev.slne.surf.core.api.clan.invite.ClanInviteResult
 import dev.slne.surf.core.api.clan.member.ClanMember
 import dev.slne.surf.core.api.clan.permission.ClanPermission
+import dev.slne.surf.core.core.client.clan.ClanClient
 import dev.slne.surf.core.core.client.clan.Messages
+import dev.slne.surf.core.core.client.config.ConfigStore
 import dev.slne.surf.core.core.client.clan.components.ClanComponents
 import dev.slne.surf.core.core.client.clan.redis.ClanCaches
 import dev.slne.surf.core.core.client.clan.services.ClientClanService
@@ -24,7 +26,6 @@ import dev.slne.surf.core.core.client.command.reply
 import dev.slne.surf.core.core.client.util.usernameOrUuid
 import dev.slne.surf.core.core.client.vanish.CommandViewer
 import dev.slne.surf.core.core.common.clan.clan.ClanImpl
-import dev.slne.surf.core.core.common.clan.config.ClanConfig
 import java.util.*
 import kotlin.system.measureTimeMillis
 import net.kyori.adventure.text.event.ClickEvent
@@ -252,9 +253,9 @@ object ClanCommands {
 
     // region admin
 
-    fun reload(): CommandOutcome {
-        val millis = measureTimeMillis { ClanConfig.reloadFromFile() }
-        return reply(CommandMessages.configReloaded("clan", millis))
+    suspend fun reload(): CommandOutcome {
+        val millis = measureTimeMillis { ConfigStore.reloadFeature(ClanClient.FEATURE) }
+        return reply(CommandMessages.configReloaded(ClanClient.FEATURE, millis))
     }
 
     suspend fun invalidateCaches(): CommandOutcome {

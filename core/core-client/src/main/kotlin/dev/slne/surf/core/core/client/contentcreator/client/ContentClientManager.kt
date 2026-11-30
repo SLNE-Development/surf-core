@@ -21,6 +21,11 @@ object ContentClientManager {
         }
     }
 
+    /** Restarts the periodic live state refresh of every started client (interval changed). */
+    fun restartRefresh() {
+        clients.forEach { it.restartRefresh() }
+    }
+
     fun closeAll() {
         clients.forEach { client ->
             try {

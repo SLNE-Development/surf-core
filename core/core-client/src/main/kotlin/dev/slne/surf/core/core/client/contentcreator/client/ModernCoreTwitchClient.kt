@@ -8,7 +8,7 @@ import com.github.twitch4j.helix.domain.Stream
 import com.netflix.hystrix.exception.HystrixRuntimeException
 import dev.slne.surf.core.api.contentcreator.ContentCreator
 import dev.slne.surf.core.api.contentcreator.platform.PlatformType
-import dev.slne.surf.core.core.client.contentcreator.config.config
+import dev.slne.surf.core.core.client.contentcreator.config.TwitchConfig
 import dev.slne.surf.core.core.client.contentcreator.service.ContentCreatorService
 import it.unimi.dsi.fastutil.objects.ObjectSet
 import java.util.concurrent.ConcurrentHashMap
@@ -36,9 +36,17 @@ object ModernCoreTwitchClient : ContentClient(PlatformType.TWITCH) {
     override suspend fun build(pluginScope: CoroutineScope) {
         twitchClient = TwitchClientBuilder.builder()
             .withEnableHelix(true)
-            .withClientId(config.twitch.clientId)
-            .withClientSecret(config.twitch.clientSecret)
+            .withClientId(TwitchConfig.clientId)
+            .withClientSecret(TwitchConfig.clientSecret)
             .build()
+
+        if (TwitchConfig.clientId.isEmpty() || TwitchConfig.clientSecret.isEmpty()) {
+            log.atWarning().log(
+                "Twitch credentials are missing; set %s and %s",
+                TwitchConfig.CLIENT_ID_ENV,
+                TwitchConfig.CLIENT_SECRET_ENV,
+            )
+        }
 
         log.atInfo()
             .log("Fetching streams for all content creators. This may take a while...")

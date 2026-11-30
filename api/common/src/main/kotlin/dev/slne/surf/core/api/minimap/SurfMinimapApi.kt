@@ -1,10 +1,10 @@
 package dev.slne.surf.core.api.minimap
 
-import dev.slne.surf.api.core.util.requiredService
+import dev.slne.surf.core.api.feature.requiredFeatureService
 import java.util.*
 import net.kyori.adventure.key.Key
 
-private val instance = requiredService<SurfMinimapApi>()
+private val instance = requiredFeatureService<SurfMinimapApi>("minimap")
 
 interface SurfMinimapApi {
 

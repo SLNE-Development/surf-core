@@ -76,6 +76,13 @@ object NametagService {
     private fun showsNametags(viewerUuid: UUID) =
         SurfSettingsApi.getSettingValue(viewerUuid, SettingKeys.SHOW_NAMETAGS)
 
+    /** Re-renders the nametag of every online player for every viewer, after the config changed. */
+    fun refreshAll() {
+        for (player in NametagPlatform.onlinePlayers()) {
+            NametagPlatform.launch { handleDataUpdate(player) }
+        }
+    }
+
     private fun refresh(uuid: UUID) {
         val player = NametagPlatform.player(uuid) ?: return
         NametagPlatform.launch { handleDataUpdate(player) }

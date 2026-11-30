@@ -281,7 +281,7 @@ private fun clanChatCommand(name: String) = CommandAPICommand(name).apply {
  */
 fun clanAdminActions() = listOf(
     PaperAdminAction("reload", CorePermissions.Clan.ADMIN_RELOAD, "Lädt die Clan-Konfiguration neu") {
-        anyExecutor { sender, _ -> sender.reply(ClanCommands.reload()) }
+        anyExecutorSuspend { sender, _ -> sender.reply(ClanCommands.reload()) }
     },
     PaperAdminAction("invalidatecaches", CorePermissions.Clan.ADMIN_INVALIDATE_CACHES, "Leert alle Clan-Caches") {
         anyExecutorSuspend { sender, _ -> sender.reply(ClanCommands.invalidateCaches()) }

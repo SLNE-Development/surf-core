@@ -1,12 +1,12 @@
 package dev.slne.surf.core.api.settings
 
-import dev.slne.surf.api.core.util.requiredService
+import dev.slne.surf.core.api.feature.requiredFeatureService
 import dev.slne.surf.core.api.settings.setting.Setting
 import dev.slne.surf.core.api.settings.setting.SettingKey
 import it.unimi.dsi.fastutil.objects.ObjectSet
 import java.util.*
 
-private val instance = requiredService<SurfSettingsApi>()
+private val instance = requiredFeatureService<SurfSettingsApi>("settings")
 
 interface SurfSettingsApi {
     /**

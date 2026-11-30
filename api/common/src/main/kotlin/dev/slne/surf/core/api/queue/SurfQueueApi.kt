@@ -1,9 +1,9 @@
 package dev.slne.surf.core.api.queue
 
-import dev.slne.surf.api.core.util.requiredService
+import dev.slne.surf.core.api.feature.requiredFeatureService
 import dev.slne.surf.core.api.server.SurfServer
 
-private val instance = requiredService<SurfQueueApi>()
+private val instance = requiredFeatureService<SurfQueueApi>("queue")
 
 /**
  * The queues of players waiting to join a server of the network.

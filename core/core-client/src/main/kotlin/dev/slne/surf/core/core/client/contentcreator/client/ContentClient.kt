@@ -20,6 +20,10 @@ abstract class ContentClient(private val platformType: PlatformType) : Closeable
     @Volatile
     private var refreshJob: Job? = null
 
+    /** The scope the refresh runs in while the client is started, for [restartRefresh]. */
+    @Volatile
+    private var refreshScope: CoroutineScope? = null
+
     /**
      * The dispatcher every blocking platform call of this client runs on. Subclasses override it to
      * bound how much of the shared IO dispatcher they are allowed to occupy.
@@ -68,10 +72,17 @@ abstract class ContentClient(private val platformType: PlatformType) : Closeable
         return true
     }
 
+    /** Restarts the periodic refresh with the current interval, if it was started. */
+    fun restartRefresh() {
+        val scope = refreshScope ?: return
+        startRefresh(scope)
+    }
+
     fun startRefresh(pluginScope: CoroutineScope) {
         val intervalSeconds = config.liveStateRefreshSeconds
 
         stopRefreshing()
+        refreshScope = pluginScope
 
         if (intervalSeconds <= 0) {
             log.atWarning()
@@ -103,6 +114,7 @@ abstract class ContentClient(private val platformType: PlatformType) : Closeable
 
     override fun close() {
         stopRefreshing()
+        refreshScope = null
     }
 
     protected open suspend fun updateStreamers(contentCreators: ObjectSet<out ContentCreator>) =

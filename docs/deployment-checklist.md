@@ -40,6 +40,44 @@ offline for it; old and new versions cannot talk to each other.
       `_WITHDRAW_COOLDOWN` (30m), `_COOLDOWN_ESCALATION_WINDOW` (30d), `_MAX_COOLDOWN` (7d).
 - [ ] Configure the Discord bot token in `config/social.properties` of the microservice.
 
+## Configuration in the database (surf-core 3.0, config store)
+
+Feature configs no longer live in YAML files on every server but in the table
+`"surf-core".config_entries` of the microservice (see [config-store.md](config-store.md)). Only
+`config.yml` (server name/category/uuid, `standalone`), the RabbitMQ/Redis/database connection and
+the launcher config stay files.
+
+- [ ] Optional: `SURF_CORE_SCHEMA_CORE` on the microservice if surf-core's schema is not
+      `surf-core`. The table is created on the first start.
+- [ ] Start the **microservice first**, then the servers. On its first start every server:
+      - seeds the defaults of its features into the store (`updated_by = default`);
+      - migrates its old feature YAML files (`plugins/surf-core-*/<feature>/*.yml`): values that
+        differ from the defaults go to the **global** scope while nobody edited that key globally
+        yet (so the first server to start defines the network value), otherwise to
+        `server:<its name>` if they differ from the global value. The file is renamed to
+        `*.migrated`; the log says `Migrated <feature>: global [...], server [...]`;
+      - imports phase A's `features.yml` as `server:<name>` switches (renamed to
+        `features.yml.imported`).
+      Start one representative server per category first if the categories used different values.
+- [ ] Check the result: `/surfcore config get <feature>` lists every entry and its scope. Fold
+      server overrides that should be network-wide into the global scope with
+      `/surfcore config export|import <feature>` (`--server`, `--category`) or `set`/`reset`.
+- [ ] Feature switches: switch off what a server never had (`/surfcore config set features
+      whitelist true --server lobby01`, `… features tab false --category event`); takes effect on
+      the next restart. whitelist and deathmessages are off by default.
+- [ ] Move secrets to environment variables (they are no longer read from config files and are
+      never stored in the database):
+      - Paper/Minestom (content creator): `SURF_CORE_CONTENTCREATOR_TWITCH_CLIENT_ID`,
+        `SURF_CORE_CONTENTCREATOR_TWITCH_CLIENT_SECRET`
+      - Velocity (connection, `/link`): `SURF_CORE_CONNECTION_MINECRAFT_AUTH_TOKEN`
+      - Paper/Minestom (chat AI moderation): `SURF_CORE_CHAT_OPENAI_API_KEY`
+      - The Discord bot token stays in the microservice's `config/social.properties` for now.
+      Migrated `*.migrated` files may still contain the old secrets in plain text: delete them.
+- [ ] Every server keeps the last loaded entries in `plugins/surf-core-*/cache/config.json` and
+      starts from it when the microservice is unreachable; nothing to back up, but do not copy one
+      server's cache to another.
+- [ ] After a successful start the `*.migrated` / `features.yml.imported` files can be deleted.
+
 ## Redis and RabbitMQ
 
 - [ ] Flush Redis (`FLUSHALL`). Every key was renamed to `surf-player:<feature>:<name>`; old keys

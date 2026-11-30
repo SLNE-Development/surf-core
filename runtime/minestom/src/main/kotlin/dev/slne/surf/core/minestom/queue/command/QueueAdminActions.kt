@@ -53,7 +53,7 @@ private fun serverAction(
  */
 fun queueAdminActions() = listOf(
     MinestomAdminAction("reload", CorePermissions.Queue.ADMIN_RELOAD, "Lädt die Warteschlangen-Konfiguration neu") {
-        anyExecutor { sender, _ -> sender.reply(QueueCommands.reload()) }
+        anyExecutorSuspend { sender, _ -> sender.reply(QueueCommands.reload()) }
     },
 
     MinestomAdminAction("list", CorePermissions.Queue.ADMIN_LIST, "Zeigt die Spieler einer Warteschlange", "[server] [seite]") {

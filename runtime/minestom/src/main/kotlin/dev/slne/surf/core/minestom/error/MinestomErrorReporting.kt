@@ -3,7 +3,7 @@ package dev.slne.surf.core.minestom.error
 import dev.slne.surf.api.minestom.plugin.PluginManager
 import dev.slne.surf.core.api.server.CommonSurfServer
 import dev.slne.surf.core.core.common.error.Capture
-import dev.slne.surf.core.core.common.error.ErrorMessages
+import dev.slne.surf.core.core.client.error.ErrorMessages
 import dev.slne.surf.core.core.common.error.ErrorPlatformHooks
 import dev.slne.surf.core.core.common.error.ErrorPlayer
 import dev.slne.surf.core.core.common.error.LoadedPlugin
@@ -73,6 +73,6 @@ private object MinestomErrorHooks : ErrorPlatformHooks {
 
     override fun tellCommandFailure(player: ErrorPlayer, code: String) {
         MinecraftServer.getConnectionManager().getOnlinePlayerByUuid(player.uuid)
-            ?.sendMessage(ErrorMessages.internalError(code))
+            ?.sendMessage(ErrorMessages.internalError(player.uuid, code))
     }
 }

@@ -85,7 +85,8 @@ suspend fun <T> reportedCommand(sender: CommandSender, block: suspend () -> T): 
         player = (sender as? Player)?.let { ErrorPlayer(it.uuid, it.username) },
         command = null,
         isExpected = { it is CommandSyntaxException },
-        fail = ::failCommand,
+        language = sender::language,
+        fail = { failCommand(it) },
         block = block,
     )
 

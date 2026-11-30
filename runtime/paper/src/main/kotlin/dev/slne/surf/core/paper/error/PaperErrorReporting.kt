@@ -3,7 +3,7 @@ package dev.slne.surf.core.paper.error
 import com.github.shynixn.mccoroutine.folia.MCCoroutineExceptionEvent
 import dev.slne.surf.core.core.common.error.Capture
 import dev.slne.surf.core.core.common.error.ErrorDetails
-import dev.slne.surf.core.core.common.error.ErrorMessages
+import dev.slne.surf.core.core.client.error.ErrorMessages
 import dev.slne.surf.core.core.common.error.ErrorPlatformHooks
 import dev.slne.surf.core.core.common.error.ErrorPlayer
 import dev.slne.surf.core.core.common.error.LoadedPlugin
@@ -112,6 +112,6 @@ internal object PaperErrorHooks : ErrorPlatformHooks {
     }
 
     override fun tellCommandFailure(player: ErrorPlayer, code: String) {
-        Bukkit.getPlayer(player.uuid)?.sendMessage(ErrorMessages.internalError(code))
+        Bukkit.getPlayer(player.uuid)?.sendMessage(ErrorMessages.internalError(player.uuid, code))
     }
 }

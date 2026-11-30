@@ -81,7 +81,8 @@ suspend fun <T> reportedCommand(sender: CommandSource, arguments: CommandArgumen
         player = (sender as? Player)?.let { ErrorPlayer(it.uniqueId, it.username) },
         command = runCatching { arguments.fullInput() }.getOrNull(),
         isExpected = { it is WrapperCommandSyntaxException || it is CommandSyntaxException },
-        fail = ::failCommand,
+        language = sender::language,
+        fail = { failCommand(it) },
         block = block,
     )
 

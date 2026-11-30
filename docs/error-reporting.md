@@ -99,7 +99,11 @@ Where players see one:
 
 Without a DSN the code still exists; it is in the server log next to the error.
 
-The German texts move into the translations in phase C.
+The command answer is the translation key `error.command.internal` (placeholder `{code}`, hover
+`error.command.internal-hover`; `core-common/src/main/resources/i18n/error/{de,en}.yml`, see
+[translations.md](translations.md)), rendered in the sender's language (`ErrorMessages` in
+core-client). The kick screens of the connection failures belong to the connection feature and
+are still German; they are converted with it in phase C.
 
 ## For feature code
 

@@ -8,7 +8,7 @@ import com.velocitypowered.api.proxy.ProxyServer
 import dev.slne.surf.core.api.server.CommonSurfServer
 import dev.slne.surf.core.core.common.error.Capture
 import dev.slne.surf.core.core.common.error.ErrorDetails
-import dev.slne.surf.core.core.common.error.ErrorMessages
+import dev.slne.surf.core.core.client.error.ErrorMessages
 import dev.slne.surf.core.core.common.error.ErrorPlatformHooks
 import dev.slne.surf.core.core.common.error.ErrorPlayer
 import dev.slne.surf.core.core.common.error.LoadedPlugin
@@ -65,6 +65,6 @@ private class VelocityErrorHooks(private val proxy: ProxyServer) : ErrorPlatform
         (value as? Player)?.let { ErrorPlayer(it.uniqueId, it.username) }
 
     override fun tellCommandFailure(player: ErrorPlayer, code: String) {
-        proxy.getPlayer(player.uuid).getOrNull()?.sendMessage(ErrorMessages.internalError(code))
+        proxy.getPlayer(player.uuid).getOrNull()?.sendMessage(ErrorMessages.internalError(player.uuid, code))
     }
 }

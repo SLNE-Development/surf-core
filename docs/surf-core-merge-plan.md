@@ -360,7 +360,23 @@ player state). Findings:
 - There is no way for staff to look a code up in game; the table is named `surf_player_errros`
   (typo).
 
-Proposal (surf-core does all of it itself; no web interface in this change):
+**Decision (supersedes the list below where they differ): storage, grouping, alerting and the UI
+are left to GlitchTip/Sentry.** surf-core only captures and enriches:
+
+- Sentry Java SDK in core-client and the microservice; DSN from `SURF_CORE_SENTRY_DSN` (GlitchTip
+  speaks the Sentry protocol). Without a DSN, errors are only logged.
+- Capture hooks as in point 1 below (appender, uncaught handler, coroutine handlers, command,
+  listener and RPC wrappers), tags as in point 2 (server, category, feature, causing plugin,
+  player uuid/name, platform, version), release = surf-core version.
+- The SDK's disk cache (`cacheDirPath` in the plugin folder) keeps events while GlitchTip is
+  unreachable and sends them later.
+- The code shown to players is the first 8 characters of the Sentry event id, so staff search for it
+  in GlitchTip. The four connection failures of surf-core report through the same path.
+- No `error_groups`/`error_events` tables and no `/surfcore errors` command; the old
+  `surf_player_errros` table is left untouched (dropped manually after the cutover, listed in the
+  deployment checklist).
+
+Original proposal, kept for the capture details:
 
 1. **Capture everything**: one `ErrorReporter` in core-client and the microservice, fed by a log
    appender (ERROR level and above with a throwable), the thread uncaught-exception handler, a

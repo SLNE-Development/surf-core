@@ -1,91 +1,74 @@
 package dev.slne.surf.core.core.client.playtime.command
 
-import dev.slne.surf.api.core.messages.adventure.sendText
+import dev.slne.surf.api.core.messages.adventure.buildText
 import dev.slne.surf.core.api.playtime.session.PlaytimeStreakPause
+import dev.slne.surf.core.core.client.i18n.SurfTranslations
+import dev.slne.surf.core.core.client.i18n.language
+import dev.slne.surf.core.core.client.i18n.sendTranslated
+import dev.slne.surf.core.core.client.i18n.translate
+import java.time.LocalDate
+import java.time.format.DateTimeFormatter
+import java.util.concurrent.ConcurrentHashMap
 import net.kyori.adventure.audience.Audience
 
-fun Audience.sendRecalculateAllStarted() = sendText {
-    appendInfoPrefix()
-    info("Die Login-Streaks aller Spieler werden neu berechnet...")
-}
+/*
+ * The answers of `/surfcore playtime`, each rendered in the language of the receiving audience.
+ */
 
-fun Audience.sendRecalculateAllFinished(count: Int) = sendText {
-    appendSuccessPrefix()
-    success("Die Login-Streaks von ")
-    variableValue("$count Spielern")
-    success(" wurden neu berechnet.")
-}
+fun Audience.sendRecalculateAllStarted() = sendTranslated("playtime.recalculate.all-started")
+
+fun Audience.sendRecalculateAllFinished(count: Int) =
+    sendTranslated("playtime.recalculate.all-finished", "count" to count)
 
 fun Audience.sendStreakRecalculated(
     playerName: String,
     currentLoginStreak: Int,
     longestLoginStreak: Int
-) = sendText {
-    appendSuccessPrefix()
-    success("Die Login-Streak von ")
-    variableValue(playerName)
-    success(" wurde neu berechnet: ")
-    variableValue("$currentLoginStreak Tage")
-    success(" (Best: ")
-    variableValue("$longestLoginStreak Tage")
-    success(").")
+) = sendTranslated(
+    "playtime.recalculate.finished",
+    "player" to playerName,
+    "current" to currentLoginStreak,
+    "longest" to longestLoginStreak
+)
+
+fun Audience.sendStreakPauseCreated(pause: PlaytimeStreakPause) {
+    val language = language()
+    sendTranslated(
+        "playtime.pause.created",
+        "id" to pause.id.toString(),
+        "from" to pause.startDate.formatPauseDate(language),
+        "to" to pause.endDate.formatPauseDate(language)
+    )
 }
 
-fun Audience.sendInvalidDate() = sendText {
-    appendErrorPrefix()
-    error("Ungültiges Datum. Erlaubte Formate: ")
-    variableValue("31.12.2026")
-    error(" oder ")
-    variableValue("2026-12-31")
-    error(".")
+fun Audience.sendStreakPauseDeleted(pauseId: Long) =
+    sendTranslated("playtime.pause.deleted", "id" to pauseId.toString())
+
+fun Audience.sendStreakPauseList(pauses: List<PlaytimeStreakPause>) {
+    val language = language()
+
+    sendMessage(buildText {
+        append(translate("playtime.pause.list-title"))
+
+        for (pause in pauses) {
+            appendNewline()
+            append(
+                SurfTranslations.translate(
+                    language,
+                    "playtime.pause.list-entry",
+                    "id" to pause.id.toString(),
+                    "from" to pause.startDate.formatPauseDate(language),
+                    "to" to pause.endDate.formatPauseDate(language)
+                )
+            )
+        }
+    })
 }
 
-fun Audience.sendEndDateBeforeStartDate() = sendText {
-    appendErrorPrefix()
-    error("Das Enddatum darf nicht vor dem Startdatum liegen.")
-}
+private val pauseDateFormatters = ConcurrentHashMap<String, DateTimeFormatter>()
 
-fun Audience.sendStreakPauseCreated(pause: PlaytimeStreakPause) = sendText {
-    appendSuccessPrefix()
-    success("Die Streak-Pause ")
-    variableValue("#${pause.id}")
-    success(" wurde von ")
-    variableValue(pause.startDate.format(germanDateFormat))
-    success(" bis ")
-    variableValue(pause.endDate.format(germanDateFormat))
-    success(" eingetragen.")
-}
-
-fun Audience.sendStreakPauseDeleted(pauseId: Long) = sendText {
-    appendSuccessPrefix()
-    success("Die Streak-Pause ")
-    variableValue("#$pauseId")
-    success(" wurde gelöscht.")
-}
-
-fun Audience.sendStreakPauseNotFound(pauseId: Long) = sendText {
-    appendErrorPrefix()
-    error("Es wurde keine Streak-Pause mit der ID ")
-    variableValue("#$pauseId")
-    error(" gefunden.")
-}
-
-fun Audience.sendNoStreakPauses() = sendText {
-    appendInfoPrefix()
-    info("Es sind keine Streak-Pausen eingetragen.")
-}
-
-fun Audience.sendStreakPauseList(pauses: List<PlaytimeStreakPause>) = sendText {
-    appendInfoPrefix()
-    info("Eingetragene Streak-Pausen:")
-
-    for (pause in pauses) {
-        appendNewline().appendInfoPrefix()
-        spacer("- ")
-        variableKey("#${pause.id}")
-        spacer(": ")
-        variableValue(pause.startDate.format(germanDateFormat))
-        spacer(" - ")
-        variableValue(pause.endDate.format(germanDateFormat))
-    }
+/** This date written with the pattern of `playtime.pause.date-pattern` in [language]. */
+fun LocalDate.formatPauseDate(language: String): String {
+    val pattern = SurfTranslations.translator.raw("playtime.pause.date-pattern", language)
+    return format(pauseDateFormatters.computeIfAbsent(pattern) { DateTimeFormatter.ofPattern(it) })
 }

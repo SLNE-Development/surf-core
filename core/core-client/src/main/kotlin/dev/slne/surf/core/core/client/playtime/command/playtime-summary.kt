@@ -16,10 +16,3 @@ fun Collection<PlaytimeSession>.sumPlaytime(): Map<String, Map<String, Long>> {
 
     return playtimeByCategory
 }
-
-/**
- * Sums the playtime of these sessions that belong to [category].
- */
-fun Collection<PlaytimeSession>.sumByCategory(category: String): Long = this
-    .filter { it.category == category }
-    .sumOf { it.durationSeconds }

@@ -1,8 +1,8 @@
 package dev.slne.surf.core.core.client.playtime.session
 
-import dev.slne.surf.api.core.messages.adventure.sendText
 import dev.slne.surf.core.api.SurfCoreApi
 import dev.slne.surf.core.api.playtime.session.PlaytimeSession
+import dev.slne.surf.core.core.client.i18n.SurfTranslations
 import dev.slne.surf.core.core.client.playtime.afk.AfkService
 import dev.slne.surf.core.core.client.playtime.afk.AfkTracker
 import dev.slne.surf.core.core.client.playtime.service.PayCheckService
@@ -55,12 +55,9 @@ suspend fun handlePlaytimeJoin(playerUuid: UUID, audience: Audience) {
     )
 
     if (update is LoginStreakUpdate.Created) {
-        audience.sendText {
-            appendInfoPrefix()
-            info("Deine Login-Streak wurde neu erstellt und auf ")
-            variableValue("${streak.currentLoginStreak} Tage")
-            info(" berechnet.")
-        }
+        audience.sendMessage(
+            SurfTranslations.translate(playerUuid, "playtime.streak.created", "days" to streak.currentLoginStreak)
+        )
     }
 }
 

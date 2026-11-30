@@ -1,8 +1,9 @@
 package dev.slne.surf.core.core.client.playtime.paycheck
 
-import dev.slne.surf.api.core.messages.adventure.buildText
-import dev.slne.surf.api.core.messages.adventure.sendText
+import dev.slne.surf.api.core.messages.Colors
+import dev.slne.surf.core.core.client.i18n.SurfTranslations
 import dev.slne.surf.core.core.client.playtime.config.playtimeConfig
+import dev.slne.surf.core.i18n.Languages
 import dev.slne.surf.transaction.api.currency.Currency
 import dev.slne.surf.transaction.api.user.TransactionUser
 import java.math.BigDecimal
@@ -11,117 +12,96 @@ import java.text.DecimalFormatSymbols
 import java.util.*
 import java.util.concurrent.ConcurrentHashMap
 import net.kyori.adventure.audience.Audience
+import net.kyori.adventure.text.Component
 
+/**
+ * Pays out paychecks and event coins; every message is rendered in the language of the player.
+ */
 object PayCheckPayout {
     suspend fun give(playerUuid: UUID, audience: Audience) {
+        val language = SurfTranslations.language(playerUuid)
         val transactionUser = TransactionUser[playerUuid]
-        val balance = transactionUser.balance(Currency.default())
+        val currency = Currency.default()
+        val maxBalance = playtimeConfig.paycheck.maxBalance.toBigDecimal()
 
-        if (balance >= playtimeConfig.paycheck.maxBalance.toBigDecimal()) {
-            audience.sendText {
-                appendErrorPrefix()
-                error("Du kannst keine weiteren PayChecks erhalten, weil du bereits mehr als ")
-                variableValue(
-                    formatCurrency(
-                        playtimeConfig.paycheck.maxBalance.toBigDecimal(),
-                        Currency.default()
-                    )
-                )
-                error(" hast!")
-            }
-            return
-        }
-
-        val result = transactionUser.deposit(
-            playtimeConfig.paycheck.amount.toBigDecimal(),
-            Currency.default()
-        )
-
-        if (!result.success) {
-            audience.sendText {
-                appendErrorPrefix()
-                error("Bei der Auszahlung deines PayChecks ist ein Fehler aufgetreten: $result, sollte dieser Fehler weiterhin auftreten, wende dich bitte an den Support.")
-            }
-            return
-        }
-
-        audience.sendText {
-            appendInfoPrefix()
-            info("Du hast einen PayCheck von ")
-            variableValue(
-                formatCurrency(
-                    playtimeConfig.paycheck.amount.toBigDecimal(),
-                    Currency.default()
+        if (transactionUser.balance(currency) >= maxBalance) {
+            audience.sendMessage(
+                SurfTranslations.translate(
+                    language,
+                    "playtime.paycheck.max-balance",
+                    "amount" to formatCurrency(maxBalance, currency, language)
                 )
             )
-            info(" erhalten!")
+            return
         }
+
+        val amount = playtimeConfig.paycheck.amount.toBigDecimal()
+        val result = transactionUser.deposit(amount, currency)
+
+        if (!result.success) {
+            audience.sendMessage(
+                SurfTranslations.translate(language, "playtime.paycheck.failed", "result" to result.toString())
+            )
+            return
+        }
+
+        audience.sendMessage(
+            SurfTranslations.translate(
+                language,
+                "playtime.paycheck.received",
+                "amount" to formatCurrency(amount, currency, language)
+            )
+        )
     }
 
     suspend fun giveEventCoinPayout(playerUuid: UUID, audience: Audience) {
+        val language = SurfTranslations.language(playerUuid)
         val transactionUser = TransactionUser[playerUuid]
         val currency = Currency.byName(playtimeConfig.eventCoinPayout.currencyName)
             ?: error("Event Coin Currency ${playtimeConfig.eventCoinPayout.currencyName} not found!")
-        val balance = transactionUser.balance(currency)
         val maxBalance = playtimeConfig.eventCoinPayout.maxBalance?.toBigDecimal()
 
-        if (maxBalance != null && balance >= maxBalance) {
-            audience.sendText {
-                appendErrorPrefix()
-                error("Du kannst keine weiteren Event Paychecks erhalten, weil du bereits mehr als ")
-                variableValue(
-                    formatCurrency(
-                        maxBalance,
-                        currency
-                    )
+        if (maxBalance != null && transactionUser.balance(currency) >= maxBalance) {
+            audience.sendMessage(
+                SurfTranslations.translate(
+                    language,
+                    "playtime.event-payout.max-balance",
+                    "amount" to formatCurrency(maxBalance, currency, language)
                 )
-                error(" hast!")
-            }
+            )
             return
         }
 
-        val result = transactionUser.deposit(
-            playtimeConfig.eventCoinPayout.amount.toBigDecimal(),
-            currency
-        )
+        val amount = playtimeConfig.eventCoinPayout.amount.toBigDecimal()
+        val result = transactionUser.deposit(amount, currency)
 
         if (!result.success) {
-            audience.sendText {
-                appendErrorPrefix()
-                error("Bei der Auszahlung deines Event Coin Payouts ist ein Fehler aufgetreten: $result. Bitte wende dich an den Support.")
-            }
+            audience.sendMessage(
+                SurfTranslations.translate(language, "playtime.event-payout.failed", "result" to result.toString())
+            )
             return
         }
 
-        audience.sendText {
-            appendInfoPrefix()
-            info("Du hast einen Event Paycheck von ")
-            append {
-                variableValue(
-                    formatCurrency(
-                        playtimeConfig.eventCoinPayout.amount.toBigDecimal(),
-                        currency
-                    )
-                )
-                hoverEvent(buildText {
-                    append(currency.displayName)
-                })
-            }
+        val amountComponent = Component.text(formatCurrency(amount, currency, language), Colors.VARIABLE_VALUE)
+            .hoverEvent(currency.displayName)
 
-            info(" erhalten!")
-        }
+        audience.sendMessage(
+            SurfTranslations.translate(language, "playtime.event-payout.received", "amount" to amountComponent)
+        )
     }
 
     private val currencyFormats = ConcurrentHashMap<String, DecimalFormat>()
 
-    private fun formatCurrency(amount: BigDecimal, currency: Currency): String {
-        val formatter = currencyFormats.computeIfAbsent(currency.symbol) {
+    /** [amount] with the symbol of [currency], separators as written in [language]. */
+    private fun formatCurrency(amount: BigDecimal, currency: Currency, language: String): String {
+        val german = language == Languages.DE
+        val formatter = currencyFormats.computeIfAbsent("$language:${currency.symbol}") {
             DecimalFormat(
                 "#,##0.## ¤",
-                DecimalFormatSymbols(Locale.GERMANY).apply {
-                    decimalSeparator = ','
-                    groupingSeparator = '.'
-                    currencySymbol = it
+                DecimalFormatSymbols(Locale.ROOT).apply {
+                    decimalSeparator = if (german) ',' else '.'
+                    groupingSeparator = if (german) '.' else ','
+                    currencySymbol = currency.symbol
                 }
             )
         }

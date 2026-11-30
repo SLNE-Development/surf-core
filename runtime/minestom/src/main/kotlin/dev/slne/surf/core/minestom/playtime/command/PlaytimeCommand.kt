@@ -15,13 +15,13 @@ import dev.slne.surf.core.minestom.command.playerExecutorSuspend
 import dev.slne.surf.core.minestom.command.reply
 import kotlinx.coroutines.Deferred
 
-private const val PLAYER = "spieler"
+private const val PLAYER = "player"
 
 private suspend fun CommandArguments.optionalPlayer(): SurfPlayer? =
     if (PLAYER in this) get<Deferred<SurfPlayer?>>(PLAYER).await() else null
 
 /**
- * `/playtime [spieler]` (`/pt`). Other players need [CorePermissions.Playtime.OTHERS].
+ * `/playtime [player]` (`/pt`). Other players need [CorePermissions.Playtime.OTHERS].
  */
 fun playtimeCommand() = commandAPICommand("playtime") {
     withAliases("pt")
@@ -41,15 +41,15 @@ fun playtimeCommand() = commandAPICommand("playtime") {
  * The actions of `/surfcore playtime`.
  */
 fun playtimeAdminActions() = listOf(
-    MinestomAdminAction("reload", CorePermissions.Playtime.ADMIN_RELOAD, "Lädt die Playtime-Konfiguration neu") {
-        anyExecutorSuspend { sender, _ -> sender.reply(PlaytimeCommands.reload()) }
+    MinestomAdminAction("reload", CorePermissions.Playtime.ADMIN_RELOAD, "playtime.admin.help.reload") {
+        anyExecutorSuspend { sender, _ -> sender.reply(PlaytimeCommands.reload(sender)) }
     },
 
     MinestomAdminAction(
         "recalculate",
         CorePermissions.Playtime.ADMIN_RECALCULATE,
-        "Berechnet die Login-Streak eines Spielers (ohne Spieler: aller Spieler) neu",
-        "[spieler]"
+        "playtime.admin.help.recalculate",
+        PlaytimeCommands.RECALCULATE_ARGUMENTS
     ) {
         withOptionalArguments(OfflinePlayerArgument(PLAYER))
         // Recalculating every streak legitimately takes longer than an interactive call may wait.
@@ -61,16 +61,16 @@ fun playtimeAdminActions() = listOf(
     MinestomAdminAction(
         "pause",
         CorePermissions.Playtime.ADMIN_PAUSE,
-        "Verwaltet Streak-Pausen: create <von> <bis>, delete <id>, list",
-        "<create|delete|list>"
+        "playtime.admin.help.pause",
+        PlaytimeCommands.PAUSE_ARGUMENTS
     ) {
         withSubcommand(subcommand("create") {
-            stringArgument("von")
-            stringArgument("bis")
+            stringArgument("from")
+            stringArgument("to")
             anyExecutorSuspend { sender, args ->
-                val von: String by args
-                val bis: String by args
-                sender.reply(PlaytimeCommands.createPause(sender, von, bis))
+                val from: String by args
+                val to: String by args
+                sender.reply(PlaytimeCommands.createPause(sender, from, to))
             }
         })
 

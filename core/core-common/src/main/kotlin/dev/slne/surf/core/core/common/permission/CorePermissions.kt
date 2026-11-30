@@ -238,7 +238,7 @@ object CorePermissions : SurfPermissionRegistry by permissionRegistry() {
         // Player commands (/playtime, /pt)
         val COMMAND_PLAYTIME = create("$COMMAND.playtime")
 
-        /** Lets `/playtime <spieler>` show the playtime of other players. */
+        /** Lets `/playtime <player>` show the playtime of other players. */
         val OTHERS = create("surf.core.playtime.others")
 
         // Admin actions (/surfcore playtime ...)

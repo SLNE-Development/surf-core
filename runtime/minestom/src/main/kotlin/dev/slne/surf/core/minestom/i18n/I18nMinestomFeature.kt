@@ -9,7 +9,7 @@ import dev.slne.surf.core.core.client.i18n.I18nAdminCommands
 import dev.slne.surf.core.core.client.i18n.I18nPlatform
 import dev.slne.surf.core.core.client.i18n.SurfTranslations
 import dev.slne.surf.core.core.client.i18n.language
-import dev.slne.surf.core.core.common.i18n.I18nPermissions
+import dev.slne.surf.core.core.common.permission.CorePermissions
 import dev.slne.surf.core.minestom.MinestomFeature
 import dev.slne.surf.core.minestom.SurfCoreMinestomPlugin
 import dev.slne.surf.core.minestom.command.MinestomAdminAction
@@ -33,14 +33,14 @@ object I18nMinestomFeature : MinestomFeature {
     }
 
     override fun adminActions() = listOf(
-        MinestomAdminAction("reload", I18nPermissions.ADMIN_RELOAD, I18nAdminCommands.RELOAD_DESCRIPTION) {
+        MinestomAdminAction("reload", CorePermissions.I18n.ADMIN_RELOAD, I18nAdminCommands.RELOAD_DESCRIPTION) {
             anyExecutorSuspend { sender, _ ->
                 sender.reply(I18nAdminCommands.reload(sender.language()))
             }
         },
         MinestomAdminAction(
             "set",
-            I18nPermissions.ADMIN_SET,
+            CorePermissions.I18n.ADMIN_SET,
             I18nAdminCommands.SET_DESCRIPTION,
             I18nAdminCommands.SET_ARGUMENTS
         ) {

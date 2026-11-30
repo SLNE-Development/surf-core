@@ -271,6 +271,15 @@ object CorePermissions : SurfPermissionRegistry by permissionRegistry() {
         val ADMIN_METRICS = create("$ADMIN_QUEUE.metrics")
     }
 
+    /** Translations (docs/translations.md): `/surfcore i18n …`, `/surfcorevelocity i18n …`. */
+    object I18n {
+        /** Every server loads all texts again. */
+        val ADMIN_RELOAD = create("$ADMIN.i18n.reload")
+
+        /** Changes a text on every server. */
+        val ADMIN_SET = create("$ADMIN.i18n.set")
+    }
+
     object Settings {
         private const val COMMAND_SETTINGS_ROOT = "$COMMAND.settings"
 

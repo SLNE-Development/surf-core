@@ -1,68 +1,50 @@
 package dev.slne.surf.core.paper.essentials.command
 
-import dev.jorel.commandapi.kotlindsl.commandTree
-import dev.jorel.commandapi.kotlindsl.literalArgument
-import dev.jorel.commandapi.kotlindsl.playerExecutor
+import dev.jorel.commandapi.kotlindsl.anyExecutor
+import dev.jorel.commandapi.kotlindsl.subcommand
 import dev.slne.surf.api.core.messages.adventure.sendText
-import dev.slne.surf.core.paper.essentials.util.permission.EssentialsPermissionRegistry
+import dev.slne.surf.core.core.common.permission.CorePermissions
+import dev.slne.surf.core.paper.command.PaperAdminAction
+import dev.slne.surf.core.paper.command.failCommand
 import org.bukkit.Material
 import org.bukkit.inventory.ItemStack
 import org.bukkit.inventory.meta.Damageable
 
-fun toolCommand() = commandTree("tool") {
-    withPermission(EssentialsPermissionRegistry.TOOL_COMMAND)
+/**
+ * `/surfcore essentials tool repair|upgrade|downgrade`: repairs the item in the main hand or turns
+ * it into the next better or worse material.
+ */
+fun toolAction() = PaperAdminAction(
+    "tool",
+    CorePermissions.Essentials.TOOL_COMMAND,
+    "Repariert, verbessert oder verschlechtert das Item in der Hand",
+    "repair | upgrade | downgrade",
+) {
+    subcommand("repair") {
+        anyExecutor { sender, _ ->
+            val player = sender.sourcePlayer()
+            val itemInHand = itemInHand(sender)
 
-    literalArgument("repair") {
-        playerExecutor { player, _ ->
-            val itemInHand = player.inventory.itemInMainHand
-
-            if (itemInHand.isEmpty) {
-                player.sendText {
-                    appendErrorPrefix()
-                    error("Du musst ein Item in der Hand halten.")
-                }
-                return@playerExecutor
+            val meta = itemInHand.itemMeta as? Damageable
+            if (meta == null || !meta.hasDamage()) {
+                failCommand("Das Item in deiner Hand ist nicht beschädigt.")
             }
 
-            itemInHand.editMeta(Damageable::class.java) {
-                if (!it.hasDamage()) {
-                    player.sendText {
-                        appendErrorPrefix()
-                        error("Das Item in deiner Hand ist nicht beschädigt.")
-                    }
-                    return@editMeta
-                }
+            itemInHand.editMeta(Damageable::class.java) { it.damage = 0 }
 
-                it.damage = 0
-
-                player.sendText {
-                    appendSuccessPrefix()
-                    success("Das Item wurde repariert.")
-                }
+            player.sendText {
+                appendSuccessPrefix()
+                success("Das Item wurde repariert.")
             }
         }
     }
 
-    literalArgument("upgrade") {
-        withPermission(EssentialsPermissionRegistry.TOOL_COMMAND_UPGRADE)
-        playerExecutor { player, _ ->
-            val itemInHand = player.inventory.itemInMainHand
-
-            if (itemInHand.type.isAir) {
-                player.sendText {
-                    appendErrorPrefix()
-                    error("Du musst ein Item in der Hand halten.")
-                }
-                return@playerExecutor
-            }
-
-            val upgradedItem = upgradeItem(itemInHand) ?: run {
-                player.sendText {
-                    appendErrorPrefix()
-                    error("Dieses Item kann nicht verbessert werden.")
-                }
-                return@playerExecutor
-            }
+    subcommand("upgrade") {
+        withPermission(CorePermissions.Essentials.TOOL_COMMAND_UPGRADE)
+        anyExecutor { sender, _ ->
+            val player = sender.sourcePlayer()
+            val upgradedItem = upgradeItem(itemInHand(sender))
+                ?: failCommand("Dieses Item kann nicht verbessert werden.")
 
             player.inventory.setItemInMainHand(upgradedItem)
 
@@ -73,26 +55,12 @@ fun toolCommand() = commandTree("tool") {
         }
     }
 
-    literalArgument("downgrade") {
-        withPermission(EssentialsPermissionRegistry.TOOL_COMMAND_DOWNGRADE)
-        playerExecutor { player, _ ->
-            val itemInHand = player.inventory.itemInMainHand
-
-            if (itemInHand.type.isAir) {
-                player.sendText {
-                    appendErrorPrefix()
-                    error("Du musst ein Item in der Hand halten.")
-                }
-                return@playerExecutor
-            }
-
-            val downgradedItem = downgradeItem(itemInHand) ?: run {
-                player.sendText {
-                    appendErrorPrefix()
-                    error("Dieses Item kann nicht verschlechtert werden.")
-                }
-                return@playerExecutor
-            }
+    subcommand("downgrade") {
+        withPermission(CorePermissions.Essentials.TOOL_COMMAND_DOWNGRADE)
+        anyExecutor { sender, _ ->
+            val player = sender.sourcePlayer()
+            val downgradedItem = downgradeItem(itemInHand(sender))
+                ?: failCommand("Dieses Item kann nicht verschlechtert werden.")
 
             player.inventory.setItemInMainHand(downgradedItem)
 

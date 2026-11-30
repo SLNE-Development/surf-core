@@ -2,12 +2,12 @@ package dev.slne.surf.core.paper.essentials.command
 
 import dev.jorel.commandapi.kotlindsl.*
 import dev.slne.surf.api.core.messages.adventure.sendText
-import dev.slne.surf.core.paper.essentials.util.permission.EssentialsPermissionRegistry
+import dev.slne.surf.core.core.common.permission.CorePermissions
 import dev.slne.surf.core.paper.essentials.util.util.coloredPing
 import org.bukkit.entity.Player
 
 fun pingCommand() = commandTree("ping") {
-    withPermission(EssentialsPermissionRegistry.PING_COMMAND)
+    withPermission(CorePermissions.Essentials.PING_COMMAND)
     playerExecutor { player, _ ->
         val ping = player.ping.toLong()
 
@@ -20,7 +20,7 @@ fun pingCommand() = commandTree("ping") {
     }
 
     entitySelectorArgumentOnePlayer("target") {
-        withPermission(EssentialsPermissionRegistry.PING_COMMAND_OTHER)
+        withPermission(CorePermissions.Essentials.PING_COMMAND_OTHER)
         anyExecutor { executor, args ->
             val target: Player by args
 

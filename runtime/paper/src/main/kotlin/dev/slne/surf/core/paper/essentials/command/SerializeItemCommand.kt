@@ -1,16 +1,21 @@
 package dev.slne.surf.core.paper.essentials.command
 
-import dev.jorel.commandapi.kotlindsl.commandTree
-import dev.jorel.commandapi.kotlindsl.playerExecutor
+import dev.jorel.commandapi.kotlindsl.anyExecutor
 import dev.slne.surf.api.core.messages.adventure.sendText
-import dev.slne.surf.core.paper.essentials.util.permission.EssentialsPermissionRegistry
+import dev.slne.surf.core.core.common.permission.CorePermissions
+import dev.slne.surf.core.paper.command.PaperAdminAction
 import kotlin.io.encoding.Base64
 import net.kyori.adventure.text.format.TextDecoration
 
-fun serializeItemCommand() = commandTree("serializeitem") {
-    withPermission(EssentialsPermissionRegistry.SERIALIZE_ITEM_COMMAND)
-    playerExecutor { player, _ ->
-        val item = player.inventory.itemInMainHand
+/** `/surfcore essentials serializeitem`: the item in the main hand as Base64, to copy. */
+fun serializeItemAction() = PaperAdminAction(
+    "serializeitem",
+    CorePermissions.Essentials.SERIALIZE_ITEM_COMMAND,
+    "Serialisiert das Item in der Hand als Base64",
+) {
+    anyExecutor { sender, _ ->
+        val player = sender.sourcePlayer()
+        val item = itemInHand(sender)
         val bytes = item.serializeAsBytes()
         val base64 = Base64.encode(bytes)
 

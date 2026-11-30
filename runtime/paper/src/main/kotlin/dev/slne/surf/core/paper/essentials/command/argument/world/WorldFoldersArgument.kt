@@ -6,6 +6,9 @@ import dev.jorel.commandapi.arguments.ArgumentSuggestions
 import dev.jorel.commandapi.arguments.CustomArgument
 import dev.jorel.commandapi.arguments.StringArgument
 import dev.slne.surf.api.core.messages.adventure.buildText
+import dev.slne.surf.core.paper.command.argumentError
+import dev.slne.surf.core.paper.essentials.util.world.INVALID_WORLD_FOLDER_NAME
+import dev.slne.surf.core.paper.essentials.util.world.isValidWorldFolderName
 import java.io.File
 import org.bukkit.Bukkit
 
@@ -16,6 +19,10 @@ val worldPath: File
 
 class WorldFoldersArgument(nodeName: String) :
     CustomArgument<String, String>(StringArgument(nodeName), { info ->
+        if (!isValidWorldFolderName(info.input)) {
+            throw argumentError(INVALID_WORLD_FOLDER_NAME)
+        }
+
         if (File(worldPath, info.input).exists()) {
             info.input
         } else {
@@ -31,7 +38,7 @@ class WorldFoldersArgument(nodeName: String) :
         this.replaceSuggestions(
             ArgumentSuggestions.stringCollection {
                 worldPath.listFiles()
-                    ?.filter(::isMinecraftWorldFolder)
+                    ?.filter { isMinecraftWorldFolder(it) && isValidWorldFolderName(it.name) }
                     ?.map(File::getName)
                     ?: emptyList()
             }

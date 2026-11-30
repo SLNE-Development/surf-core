@@ -6,12 +6,12 @@ import dev.jorel.commandapi.kotlindsl.greedyStringArgument
 import dev.jorel.commandapi.kotlindsl.playerExecutor
 import dev.slne.surf.api.core.messages.adventure.sendText
 import dev.slne.surf.api.core.minimessage.miniMessage
-import dev.slne.surf.core.paper.essentials.util.permission.EssentialsPermissionRegistry
+import dev.slne.surf.core.core.common.permission.CorePermissions
 import net.kyori.adventure.text.Component
 import net.kyori.adventure.text.format.TextDecoration
 
 fun renameCommand() = commandTree("rename") {
-    withPermission(EssentialsPermissionRegistry.RENAME_COMMAND)
+    withPermission(CorePermissions.Essentials.RENAME_COMMAND)
 
     greedyStringArgument("content") {
         playerExecutor { player, arguments ->
@@ -26,7 +26,7 @@ fun renameCommand() = commandTree("rename") {
                 return@playerExecutor
             }
 
-            if (content.length > 32 && !player.hasPermission(EssentialsPermissionRegistry.RENAME_COMMAND_BYPASS)) {
+            if (content.length > 32 && !player.hasPermission(CorePermissions.Essentials.RENAME_COMMAND_BYPASS)) {
                 player.sendText {
                     appendErrorPrefix()
                     error("Der Name darf nicht länger als 32 Zeichen sein.")
@@ -35,7 +35,7 @@ fun renameCommand() = commandTree("rename") {
             }
 
             val displayName =
-                if (player.hasPermission(EssentialsPermissionRegistry.RENAME_COMMAND_MINIMESSAGE)) miniMessage.deserialize(
+                if (player.hasPermission(CorePermissions.Essentials.RENAME_COMMAND_MINIMESSAGE)) miniMessage.deserialize(
                     content
                 ) else Component.text(content)
 

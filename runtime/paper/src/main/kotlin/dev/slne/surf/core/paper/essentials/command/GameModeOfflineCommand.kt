@@ -1,43 +1,53 @@
 package dev.slne.surf.core.paper.essentials.command
 
-import com.github.shynixn.mccoroutine.folia.launch
-import dev.jorel.commandapi.kotlindsl.anyExecutor
-import dev.jorel.commandapi.kotlindsl.commandTree
 import dev.jorel.commandapi.kotlindsl.getValue
-import dev.jorel.commandapi.kotlindsl.stringArgument
 import dev.slne.surf.api.core.messages.Colors
 import dev.slne.surf.api.core.messages.adventure.sendText
-import dev.slne.surf.core.paper.essentials.command.argument.gameModeArgument
-import dev.slne.surf.core.paper.essentials.util.permission.EssentialsPermissionRegistry
+import dev.slne.surf.core.api.player.SurfPlayer
+import dev.slne.surf.core.core.client.command.CommandMessages
+import dev.slne.surf.core.core.common.permission.CorePermissions
+import dev.slne.surf.core.paper.command.PaperAdminAction
+import dev.slne.surf.core.paper.command.VisibleOfflinePlayerArgument
+import dev.slne.surf.core.paper.command.anyExecutorSuspend
+import dev.slne.surf.core.paper.command.failCommand
+import dev.slne.surf.core.paper.essentials.command.argument.GameModeArgument
 import dev.slne.surf.core.paper.essentials.util.util.setOfflineGameMode
-import dev.slne.surf.core.paper.plugin
-import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Deferred
 import org.bukkit.Bukkit
 import org.bukkit.GameMode
 
-fun gameModeOfflineCommand() = commandTree("gamemodeoffline") {
-    withAliases("gmo")
-    withPermission(EssentialsPermissionRegistry.GAME_MODE_COMMAND_OFFLINE)
-    gameModeArgument("gameMode") {
-        stringArgument("target") {
-            anyExecutor { executor, args ->
-                val gameMode: GameMode by args
-                val target: String by args
+/**
+ * `/surfcore essentials gmoffline <gamemode> <player>`: changes the stored game mode of a player
+ * who is not on this server (a player online here is changed directly).
+ */
+fun gameModeOfflineAction() = PaperAdminAction(
+    "gmoffline",
+    CorePermissions.Essentials.GAME_MODE_COMMAND_OFFLINE,
+    "Ändert den Spielmodus eines Offline-Spielers",
+    "<gamemode> <player>",
+) {
+    withArguments(GameModeArgument("gamemode"), VisibleOfflinePlayerArgument("player"))
 
-                plugin.launch(Dispatchers.IO) {
-                    val player = Bukkit.getOfflinePlayer(target)
+    anyExecutorSuspend { sender, args ->
+        val gamemode: GameMode by args
+        val player: Deferred<SurfPlayer?> by args
 
-                    player.setOfflineGameMode(gameMode)
-                    executor.sendText {
-                        appendSuccessPrefix()
-                        success("Der Spielmodus von ")
-                        variableValue(player.name ?: target)
-                        success(" wurde zu ")
-                        translatable(gameMode.translationKey()).color(Colors.VARIABLE_VALUE)
-                        success(" geändert.")
-                    }
-                }
-            }
+        val surfPlayer = player.await() ?: failCommand(CommandMessages.PLAYER_NOT_FOUND)
+        val online = Bukkit.getPlayer(surfPlayer.uuid)
+
+        if (online != null) {
+            online.runOwned { it.gameMode = gamemode }
+        } else {
+            Bukkit.getOfflinePlayer(surfPlayer.uuid).setOfflineGameMode(gamemode)
+        }
+
+        sender.sendText {
+            appendSuccessPrefix()
+            success("Der Spielmodus von ")
+            variableValue(surfPlayer.username)
+            success(" wurde zu ")
+            translatable(gamemode.translationKey()).color(Colors.VARIABLE_VALUE)
+            success(" geändert.")
         }
     }
 }

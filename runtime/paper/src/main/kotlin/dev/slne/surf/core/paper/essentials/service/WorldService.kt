@@ -7,7 +7,9 @@ import dev.slne.surf.api.paper.SurfApiPaper
 import dev.slne.surf.core.paper.essentials.command.argument.world.WorldTypeArgument
 import dev.slne.surf.core.paper.essentials.command.argument.world.worldPath
 import dev.slne.surf.core.paper.essentials.util.util.isFolia
+import dev.slne.surf.core.paper.essentials.util.world.INVALID_WORLD_FOLDER_NAME
 import dev.slne.surf.core.paper.essentials.util.world.generator.VoidWorldGenerator
+import dev.slne.surf.core.paper.essentials.util.world.isValidWorldFolderName
 import dev.slne.surf.core.paper.essentials.util.world.unloadCanvasWorld
 import dev.slne.surf.core.paper.plugin
 import io.canvasmc.canvas.WorldUnloadResult
@@ -54,6 +56,14 @@ object WorldService {
             sender.sendText {
                 appendErrorPrefix()
                 error("Das Erstellen von Welten wird auf Folia-Servern nicht unterstützt.")
+            }
+            return
+        }
+
+        if (!isValidWorldFolderName(name)) {
+            sender.sendText {
+                appendErrorPrefix()
+                error(INVALID_WORLD_FOLDER_NAME)
             }
             return
         }

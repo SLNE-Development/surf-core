@@ -5,14 +5,14 @@ import dev.slne.surf.api.core.font.toSmallCaps
 import dev.slne.surf.api.core.messages.adventure.buildText
 import dev.slne.surf.api.core.messages.adventure.sendText
 import dev.slne.surf.api.core.messages.adventure.sound
-import dev.slne.surf.core.paper.essentials.util.permission.EssentialsPermissionRegistry
+import dev.slne.surf.core.core.common.permission.CorePermissions
 import net.kyori.adventure.sound.Sound
 import net.kyori.adventure.text.format.TextDecoration
 import org.bukkit.Bukkit
 import org.bukkit.entity.Player
 
 fun trashCommand() = commandTree("trash") {
-    withPermission(EssentialsPermissionRegistry.TRASH_COMMAND)
+    withPermission(CorePermissions.Essentials.TRASH_COMMAND)
     playerExecutor { executor, _ ->
         executor.openInventory(Bukkit.createInventory(executor, 54, buildText {
             info("Mülleimer".toSmallCaps(), TextDecoration.BOLD)
@@ -28,7 +28,7 @@ fun trashCommand() = commandTree("trash") {
             type(org.bukkit.Sound.BLOCK_BARREL_OPEN)
         }, Sound.Emitter.self())
     }
-    withPermission(EssentialsPermissionRegistry.TRASH_COMMAND_OTHERS)
+    withPermission(CorePermissions.Essentials.TRASH_COMMAND_OTHERS)
     entitySelectorArgumentOnePlayer("player") {
         anyExecutor { executor, args ->
             val player: Player by args

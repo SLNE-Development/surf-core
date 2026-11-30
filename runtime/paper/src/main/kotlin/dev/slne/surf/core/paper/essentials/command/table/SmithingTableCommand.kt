@@ -5,10 +5,10 @@ package dev.slne.surf.core.paper.essentials.command.table
 import dev.jorel.commandapi.kotlindsl.commandTree
 import dev.jorel.commandapi.kotlindsl.playerExecutor
 import dev.slne.surf.api.core.messages.adventure.sendText
-import dev.slne.surf.core.paper.essentials.util.permission.EssentialsPermissionRegistry
+import dev.slne.surf.core.core.common.permission.CorePermissions
 
 fun smithingTableCommand() = commandTree("smithingtable") {
-    withPermission(EssentialsPermissionRegistry.SMITHING_TABLE_COMMAND)
+    withPermission(CorePermissions.Essentials.SMITHING_TABLE_COMMAND)
     playerExecutor { player, _ ->
         player.openSmithingTable(null, true)
         player.sendText {

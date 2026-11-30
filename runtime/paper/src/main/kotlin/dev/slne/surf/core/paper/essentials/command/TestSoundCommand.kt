@@ -1,70 +1,42 @@
 package dev.slne.surf.core.paper.essentials.command
 
-import dev.jorel.commandapi.kotlindsl.*
-import dev.slne.surf.api.core.messages.adventure.playSound
+import dev.jorel.commandapi.kotlindsl.anyExecutor
+import dev.jorel.commandapi.kotlindsl.floatArgument
+import dev.jorel.commandapi.kotlindsl.getValue
+import dev.jorel.commandapi.kotlindsl.soundArgument
 import dev.slne.surf.api.core.messages.adventure.sendText
-import dev.slne.surf.api.paper.util.BukkitSound
-import dev.slne.surf.core.paper.essentials.util.permission.EssentialsPermissionRegistry
-import org.bukkit.Registry
+import dev.slne.surf.core.core.common.permission.CorePermissions
+import dev.slne.surf.core.paper.command.PaperAdminAction
+import net.kyori.adventure.sound.Sound
+import org.bukkit.NamespacedKey
 
-fun testSoundCommand() = commandTree("testsound") {
-    withPermission(EssentialsPermissionRegistry.TEST_SOUND_COMMAND)
+/**
+ * `/surfcore essentials testsound <sound> [pitch] [volume]`: plays any sound key to yourself,
+ * custom resource pack sounds included. Pitch 0 to 2, volume at least 0.
+ */
+fun testSoundAction() = PaperAdminAction(
+    "testsound",
+    CorePermissions.Essentials.TEST_SOUND_COMMAND,
+    "Spielt einen Sound ab (auch eigene Sounds aus dem Ressourcenpaket)",
+    "<sound> [pitch] [volume]",
+) {
+    soundArgument("sound", useNamespacedKey = true)
+    floatArgument("pitch", min = 0.0f, max = 2.0f, optional = true)
+    floatArgument("volume", min = 0.0f, optional = true)
 
-    soundArgument("sound") {
-        playerExecutor { player, arguments ->
-            val sound: BukkitSound by arguments
+    anyExecutor { sender, args ->
+        val sound: NamespacedKey by args
+        val pitch = args.getOptional("pitch").orElse(1.0f) as Float
+        val volume = args.getOptional("volume").orElse(1.0f) as Float
+        val player = sender.sourcePlayer()
 
-            player.playSound(true) {
-                type(sound)
-            }
+        player.playSound(Sound.sound(sound, Sound.Source.MASTER, volume, pitch), Sound.Emitter.self())
 
-            player.sendText {
-                appendSuccessPrefix()
-                success("Der Sound ")
-                variableValue(Registry.SOUNDS.getKey(sound)?.key.toString())
-                success(" wurde erfolgreich abgespielt.")
-            }
-        }
-        floatArgument("pitch") {
-            playerExecutor { player, arguments ->
-                val sound: BukkitSound by arguments
-                val pitch: Float by arguments
-
-                player.playSound(true) {
-                    type(sound)
-                    pitch(pitch)
-                }
-
-                player.sendText {
-                    appendSuccessPrefix()
-                    success("Der Sound ")
-                    variableValue(Registry.SOUNDS.getKey(sound)?.key.toString())
-                    success(" wurde erfolgreich abgespielt.")
-                }
-            }
-
-            floatArgument("volume") {
-                playerExecutor { player, arguments ->
-                    val sound: BukkitSound by arguments
-                    val pitch: Float by arguments
-                    val volume: Float? by arguments
-
-                    player.playSound(true) {
-                        type(sound)
-                        pitch(pitch)
-                        volume?.let {
-                            volume(it)
-                        }
-                    }
-
-                    player.sendText {
-                        appendSuccessPrefix()
-                        success("Der Sound ")
-                        variableValue(Registry.SOUNDS.getKey(sound)?.key.toString())
-                        success(" wurde erfolgreich abgespielt.")
-                    }
-                }
-            }
+        player.sendText {
+            appendSuccessPrefix()
+            success("Der Sound ")
+            variableValue(sound.asString())
+            success(" wurde erfolgreich abgespielt.")
         }
     }
 }

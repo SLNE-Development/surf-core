@@ -5,11 +5,11 @@ import dev.jorel.commandapi.kotlindsl.commandTree
 import dev.jorel.commandapi.kotlindsl.getValue
 import dev.jorel.commandapi.kotlindsl.integerArgument
 import dev.slne.surf.api.core.messages.adventure.sendText
-import dev.slne.surf.core.paper.essentials.util.permission.EssentialsPermissionRegistry
+import dev.slne.surf.core.core.common.permission.CorePermissions
 import org.bukkit.Bukkit
 
 fun changeSlotCommand() = commandTree("changeslot") {
-    withPermission(EssentialsPermissionRegistry.CHANGESLOT_COMMAND)
+    withPermission(CorePermissions.Essentials.CHANGESLOT_COMMAND)
     integerArgument("amount") {
         anyExecutor { executor, args ->
             val amount: Int by args

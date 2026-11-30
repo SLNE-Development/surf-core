@@ -7,19 +7,19 @@ import dev.jorel.commandapi.kotlindsl.getValue
 import dev.jorel.commandapi.kotlindsl.playerExecutor
 import dev.slne.surf.api.core.messages.adventure.buildText
 import dev.slne.surf.api.core.messages.adventure.sendText
-import dev.slne.surf.core.paper.essentials.util.permission.EssentialsPermissionRegistry
+import dev.slne.surf.core.core.common.permission.CorePermissions
 import io.papermc.paper.datacomponent.DataComponentTypes
 import org.bukkit.enchantments.Enchantment
 import org.bukkit.entity.Player
 import org.bukkit.inventory.ItemStack
 
 fun hatCommand() = commandTree("hat") {
-    withPermission(EssentialsPermissionRegistry.HAT_COMMAND)
+    withPermission(CorePermissions.Essentials.HAT_COMMAND)
     playerExecutor { player, _ ->
         val itemInHand = player.inventory.itemInMainHand
         val helmet = player.inventory.helmet
 
-        if (!player.hasPermission(EssentialsPermissionRegistry.HAT_COMMAND_BYPASS)) {
+        if (!player.hasPermission(CorePermissions.Essentials.HAT_COMMAND_BYPASS)) {
             if (helmet.isPreventArmorChange()) {
                 throw CommandAPIPaper.failWithAdventureComponent(buildText {
                     appendErrorPrefix()
@@ -44,13 +44,13 @@ fun hatCommand() = commandTree("hat") {
         }
     }
     entitySelectorArgumentOnePlayer("player") {
-        withPermission(EssentialsPermissionRegistry.HAT_COMMAND_OTHERS)
+        withPermission(CorePermissions.Essentials.HAT_COMMAND_OTHERS)
         playerExecutor { executor, args ->
             val player: Player by args
             val itemInHand = executor.inventory.itemInMainHand
             val helmet = player.inventory.helmet
 
-            if (!executor.hasPermission(EssentialsPermissionRegistry.HAT_COMMAND_BYPASS)) {
+            if (!executor.hasPermission(CorePermissions.Essentials.HAT_COMMAND_BYPASS)) {
                 if (helmet.isPreventArmorChange()) {
                     throw CommandAPIPaper.failWithAdventureComponent(buildText {
                         appendErrorPrefix()

@@ -120,6 +120,9 @@ data class Item(val id: Int, val amount: Int, val name: Component?, val lore: Li
     }
 }
 
+/** One active potion effect as the client sees it. */
+data class MobEffect(val amplifier: Int, val duration: Int, val particles: Boolean)
+
 class Window(val id: Int, val type: String, val title: Component) {
     @Volatile var stateId: Int = 0
     val items: MutableMap<Int, Item> = ConcurrentHashMap()
@@ -159,6 +162,11 @@ class Bot(val name: String, private val host: String, private val port: Int) {
     @Volatile var z = 0.0
     @Volatile var yaw = 0f
     @Volatile var pitch = 0f
+    @Volatile var xpLevel = 0
+    @Volatile var xpProgress = 0f
+
+    /** Active potion effects of this bot by lower-case effect name (e.g. `speed`). */
+    val effects = ConcurrentHashMap<String, MobEffect>()
     val customPayloads = CopyOnWriteArrayList<Pair<String, ByteArray>>()
     /** Number of server-side teleports (position packets) received. */
     val teleports = AtomicInteger()
@@ -387,7 +395,18 @@ class Bot(val name: String, private val host: String, private val port: Int) {
             is ClientboundRespawnPacket -> {
                 players.clear()
                 glowing.clear()
+                effects.clear()
             }
+            is org.geysermc.mcprotocollib.protocol.packet.ingame.clientbound.entity.player.ClientboundSetExperiencePacket -> {
+                xpLevel = packet.level
+                xpProgress = packet.experience
+            }
+            is org.geysermc.mcprotocollib.protocol.packet.ingame.clientbound.entity.ClientboundUpdateMobEffectPacket ->
+                if (packet.entityId == entityId) {
+                    effects[packet.effect.name.lowercase()] = MobEffect(packet.amplifier, packet.duration, packet.isShowParticles)
+                }
+            is org.geysermc.mcprotocollib.protocol.packet.ingame.clientbound.entity.ClientboundRemoveMobEffectPacket ->
+                if (packet.entityId == entityId) effects.remove(packet.effect.name.lowercase())
             is ClientboundPlayerPositionPacket -> {
                 teleports.incrementAndGet()
                 val rel = packet.relatives

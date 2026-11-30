@@ -38,7 +38,9 @@ fun registerJoin() {
             check(isOnline(p1)) { "${P1} wurde getrennt statt auf der Lobby zu bleiben" }
             note("${P1} bleibt auf der Lobby und bekommt den Wartungsgrund")
         } finally {
-            admin.cmd("surfcorevelocity maintenance server disable $PAPER"); sleep(1500)
+            val d = admin.run("surfcorevelocity maintenance server disable $PAPER")
+            admin.expect("Wartungsmodus für den Server $PAPER wurde deaktiviert", since = d)
+            sleep(1500)
         }
 
         on(PAPER, p1)

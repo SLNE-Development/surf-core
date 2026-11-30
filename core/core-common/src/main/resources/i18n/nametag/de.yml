@@ -1,0 +1,4 @@
+# Texts of the nametags (docs/translations.md). Keys: nametag.<area>.<name>.
+nametag.admin.help.reload: 'Lädt die Nametag-Konfiguration neu'
+nametag.admin.reloaded: '<success-prefix/><success>Die Konfiguration von <var>nametag</var> wurde neu geladen (<var>{millis}ms</var>).</success>'
+nametag.admin.reload-failed: '<error-prefix/><error>Die Konfiguration von <var>nametag</var> konnte nicht neu geladen werden. Die bisherige Konfiguration bleibt aktiv.</error>'

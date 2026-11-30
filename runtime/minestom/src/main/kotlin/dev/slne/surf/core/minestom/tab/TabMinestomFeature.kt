@@ -9,8 +9,8 @@ import dev.slne.surf.core.core.client.tab.listener.AfkListener
 import dev.slne.surf.core.core.client.tab.redis.TabRedisLoader
 import dev.slne.surf.core.core.client.tab.service.TablistService
 import dev.slne.surf.core.minestom.MinestomFeature
-import dev.slne.surf.core.minestom.command.tabAdminActions
 import dev.slne.surf.core.minestom.hook.subscribeToLuckPermsUserChanges
+import dev.slne.surf.core.minestom.tab.command.tabAdminActions
 import dev.slne.surf.core.minestom.tab.platform.MinestomTabPlayer
 import net.minestom.server.entity.Player
 

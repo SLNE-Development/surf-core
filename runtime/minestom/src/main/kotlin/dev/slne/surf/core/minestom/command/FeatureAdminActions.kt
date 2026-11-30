@@ -12,31 +12,12 @@ import dev.slne.surf.core.core.client.minimap.command.sendMapInfo
 import dev.slne.surf.core.core.client.minimap.command.sendReloadResult
 import dev.slne.surf.core.core.client.minimap.config.CompanionConfigs
 import dev.slne.surf.core.core.client.minimap.config.ReloadResult
-import dev.slne.surf.core.core.client.nametag.command.NametagCommands
-import dev.slne.surf.core.core.client.tab.command.reloadTablist
 import dev.slne.surf.core.core.common.permission.CorePermissions
 import dev.slne.surf.core.minestom.minimap.MinimapMinestomFeature
 import dev.slne.surf.core.minestom.minimap.platform.MinestomMinimapPlayer
 import kotlin.system.measureTimeMillis
 import kotlinx.coroutines.launch
 import net.minestom.server.entity.Player
-
-/** The actions of `/surfcore tab`. */
-fun tabAdminActions() = listOf(
-    MinestomAdminAction("reload", CorePermissions.Tab.ADMIN_RELOAD, "Lädt die Tablist-Konfiguration neu") {
-        anyExecutor { sender, _ ->
-            val millis = measureTimeMillis { reloadTablist() }
-            sender.sendMessage(CommandMessages.configReloaded("tab", millis))
-        }
-    },
-)
-
-/** The actions of `/surfcore nametag`. */
-fun nametagAdminActions() = listOf(
-    MinestomAdminAction("reload", CorePermissions.Nametag.ADMIN_RELOAD, "Lädt die Nametag-Konfiguration neu") {
-        anyExecutorSuspend { sender, _ -> sender.sendMessage(NametagCommands.reload()) }
-    },
-)
 
 /** The actions of `/surfcore contentcreator`. */
 fun contentCreatorAdminActions() = listOf(

@@ -1,14 +1,18 @@
 package dev.slne.surf.core.core.client.chat.lookup
 
+import dev.slne.surf.api.core.messages.adventure.plain
 import dev.slne.surf.core.core.client.chat.command.ChatCommands
-import dev.slne.surf.core.core.client.command.CommandMessages
+import dev.slne.surf.core.core.client.command.CommandOutcome
 import dev.slne.surf.core.core.client.command.failure
+import dev.slne.surf.core.core.client.i18n.SurfTranslations
+import dev.slne.surf.core.core.client.i18n.TestTranslations
 import java.util.UUID
 import kotlinx.coroutines.runBlocking
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.ValueSource
@@ -21,6 +25,9 @@ class LookupFilterParsingTest {
     private val resolve: suspend (String) -> UUID? = { known[it.lowercase()] }
 
     private fun parse(query: Map<String, String>) = runBlocking { query.parseFilters(resolve) }
+
+    @BeforeEach
+    fun loadTexts() = TestTranslations.load()
 
     @Test
     fun `known players are resolved into the filter`() {
@@ -60,14 +67,24 @@ class LookupFilterParsingTest {
         var queried = false
 
         val outcome = runBlocking {
-            ChatCommands.lookup(mapOf("--sender" to "Keviro", "--receiver" to "NichtExistent123"), resolve) {
+            ChatCommands.lookup(mapOf("--sender" to "Keviro", "--receiver" to "NichtExistent123"), "en", resolve) {
                 queried = true
                 emptyList()
             }
         }
 
-        assertEquals(failure(CommandMessages.PLAYER_NOT_FOUND), outcome)
+        assertEquals(failure(SurfTranslations.translate("en", "common.command.player-not-found")), outcome)
         assertFalse(queried)
+    }
+
+    @Test
+    fun `a lookup without results says so in the sender's language`() {
+        fun outcome(language: String) = runBlocking {
+            ChatCommands.lookup(mapOf("--sender" to "Keviro"), language, resolve) { emptyList() }
+        }
+
+        assertEquals("Es wurden keine Ergebnisse gefunden.", (outcome("de") as CommandOutcome.Reply).message.plain().substringAfter("| "))
+        assertEquals("No results were found.", (outcome("en") as CommandOutcome.Reply).message.plain().substringAfter("| "))
     }
 
     @Test
@@ -105,7 +122,7 @@ class LookupFilterParsingTest {
         var queriedSender: UUID? = null
 
         runBlocking {
-            ChatCommands.lookup(mapOf("--sender" to "Keviro"), resolve) {
+            ChatCommands.lookup(mapOf("--sender" to "Keviro"), "de", resolve) {
                 queriedSender = it.senderUuid
                 emptyList()
             }

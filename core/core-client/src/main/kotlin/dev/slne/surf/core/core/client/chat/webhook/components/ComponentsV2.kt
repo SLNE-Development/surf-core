@@ -159,7 +159,7 @@ class MessageBuilder internal constructor() : ComponentParentBuilder() {
     }
 
     internal fun build(): JsonObject {
-        require(components.isNotEmpty()) { "Eine Components-v2-Nachricht benötigt mindestens eine Komponente" }
+        require(components.isNotEmpty()) { "A components v2 message needs at least one component" }
         return buildJsonObject {
             put("flags", flags)
             username?.let { put("username", it) }
@@ -173,7 +173,7 @@ class MessageBuilder internal constructor() : ComponentParentBuilder() {
 @ComponentsV2Dsl
 class ContainerBuilder internal constructor() : ComponentParentBuilder() {
     internal fun build(accentColor: Int?, spoiler: Boolean, id: Int?): JsonObject {
-        require(components.isNotEmpty()) { "Ein Container benötigt mindestens eine Komponente" }
+        require(components.isNotEmpty()) { "A container needs at least one component" }
         return buildJsonObject {
             put("type", ComponentType.CONTAINER)
             putId(id)
@@ -229,8 +229,8 @@ class SectionBuilder internal constructor() {
     }
 
     internal fun build(id: Int?): JsonObject {
-        require(texts.size in 1..3) { "Eine Section benötigt 1 bis 3 Text Displays" }
-        val accessory = requireNotNull(accessory) { "Eine Section benötigt ein Accessory (thumbnail/accessoryButton)" }
+        require(texts.size in 1..3) { "A section needs 1 to 3 text displays" }
+        val accessory = requireNotNull(accessory) { "A section needs an accessory (thumbnail/accessoryButton)" }
         return buildJsonObject {
             put("type", ComponentType.SECTION)
             putId(id)
@@ -253,7 +253,7 @@ class MediaGalleryBuilder internal constructor() {
     }
 
     internal fun build(id: Int?): JsonObject {
-        require(items.size in 1..10) { "Eine Media Gallery benötigt 1 bis 10 Items" }
+        require(items.size in 1..10) { "A media gallery needs 1 to 10 items" }
         return buildJsonObject {
             put("type", ComponentType.MEDIA_GALLERY)
             putId(id)
@@ -275,7 +275,7 @@ class ActionRowBuilder internal constructor() {
         id: Int? = null
     ) {
         require(style != ButtonStyle.LINK && style != ButtonStyle.PREMIUM) {
-            "Für LINK/PREMIUM linkButton() bzw. premiumButton() verwenden"
+            "Use linkButton() or premiumButton() for LINK/PREMIUM"
         }
         components += buildButton(style, label, emoji, customId = customId, url = null, skuId = null, disabled = disabled, id = id)
     }
@@ -304,7 +304,7 @@ class ActionRowBuilder internal constructor() {
         block: StringSelectBuilder.() -> Unit
     ) {
         val options = StringSelectBuilder().apply(block).options
-        require(options.size in 1..25) { "Ein String Select benötigt 1 bis 25 Optionen" }
+        require(options.size in 1..25) { "A string select needs 1 to 25 options" }
         components += buildSelect(ComponentType.STRING_SELECT, customId, placeholder, minValues, maxValues, disabled, id) {
             putJsonArray("options") { options.forEach { add(it) } }
         }
@@ -373,7 +373,7 @@ class ActionRowBuilder internal constructor() {
     }
 
     internal fun build(id: Int?): JsonObject {
-        require(components.isNotEmpty()) { "Eine Action Row benötigt mindestens eine Komponente" }
+        require(components.isNotEmpty()) { "An action row needs at least one component" }
         return buildJsonObject {
             put("type", ComponentType.ACTION_ROW)
             putId(id)

@@ -1,7 +1,7 @@
 package dev.slne.surf.core.paper.vanish.listener
 
 import com.github.shynixn.mccoroutine.folia.launch
-import dev.slne.surf.api.core.messages.adventure.sendText
+import dev.slne.surf.core.core.client.i18n.sendTranslated
 import dev.slne.surf.api.paper.glow.SurfGlowingApi
 import dev.slne.surf.api.paper.util.forEachPlayerInRegion
 import dev.slne.surf.core.core.common.permission.CorePermissions
@@ -58,19 +58,12 @@ object ConnectionListener : Listener {
                     if (!onlinePlayer.canVanishSee(player)) {
                         onlinePlayer.hidePlayer(plugin, player)
                     } else {
-                        onlinePlayer.sendText {
-                            appendInfoPrefix()
-                            variableValue(player.name)
-                            info(" hat den Server unsichtbar betreten.")
-                        }
+                        onlinePlayer.sendTranslated("vanish.notify.joined", "player" to player.name)
                     }
                 }, true)
             }
 
-            player.sendText {
-                appendInfoPrefix()
-                info("Du bist für andere Spieler unsichtbar.")
-            }
+            player.sendTranslated("vanish.notify.still-vanished")
         }
     }
 
@@ -106,11 +99,7 @@ object ConnectionListener : Listener {
                 .filterNot { it.uniqueId == player.uniqueId }
                 .forEach { onlinePlayer ->
                     if (onlinePlayer.canVanishSee(player)) {
-                        onlinePlayer.sendText {
-                            appendInfoPrefix()
-                            variableValue(player.name)
-                            info(" hat den Server unsichtbar verlassen.")
-                        }
+                        onlinePlayer.sendTranslated("vanish.notify.left", "player" to player.name)
                     }
                 }
         }

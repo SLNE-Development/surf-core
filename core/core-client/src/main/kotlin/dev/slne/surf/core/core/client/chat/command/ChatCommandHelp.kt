@@ -8,33 +8,33 @@ import dev.slne.surf.core.core.common.permission.CorePermissions
  * The help `/ignore` shows, the same on every platform.
  */
 val ignoreCommandHelp = CommandHelp(
-    "Ignorieren",
+    "chat.help.ignore.title",
     listOf(
-        HelpEntry("/ignore add <spieler>", "Ignoriert die Nachrichten eines Spielers", CorePermissions.Chat.COMMAND_IGNORE_ADD),
-        HelpEntry("/ignore remove <spieler>", "Ignoriert einen Spieler nicht mehr", CorePermissions.Chat.COMMAND_IGNORE_REMOVE),
-        HelpEntry("/ignore list [seite]", "Zeigt die Spieler, die du ignorierst", CorePermissions.Chat.COMMAND_IGNORE_LIST),
+        HelpEntry("/ignore add <player>", "chat.help.ignore.add", CorePermissions.Chat.COMMAND_IGNORE_ADD),
+        HelpEntry("/ignore remove <player>", "chat.help.ignore.remove", CorePermissions.Chat.COMMAND_IGNORE_REMOVE),
+        HelpEntry("/ignore list [page]", "chat.help.ignore.list", CorePermissions.Chat.COMMAND_IGNORE_LIST),
     )
 )
 
 /**
- * The help `/spy` shows, the same on every platform.
+ * The help `/surfcore chat spy` shows, the same on every platform.
  */
 val spyCommandHelp = CommandHelp(
-    "Spionieren",
+    "chat.help.spy.title",
     listOf(
-        HelpEntry("/spy add <spieler>", "Liest die privaten Nachrichten eines Spielers mit"),
-        HelpEntry("/spy remove <spieler>", "Liest die privaten Nachrichten eines Spielers nicht mehr mit"),
-        HelpEntry("/spy clear", "Beendet das Mitlesen bei allen Spielern"),
+        HelpEntry("/surfcore chat spy add <player>", "chat.help.spy.add"),
+        HelpEntry("/surfcore chat spy remove <player>", "chat.help.spy.remove"),
+        HelpEntry("/surfcore chat spy clear", "chat.help.spy.clear"),
     )
 )
 
 /**
- * The help `/slowchat` shows, the same on every platform.
+ * The help `/surfcore chat slowchat` shows, the same on every platform.
  */
 val slowChatCommandHelp = CommandHelp(
-    "Slowchat",
+    "chat.help.slowchat.title",
     listOf(
-        HelpEntry("/slowchat info", "Zeigt, ob der Slowchat aktiv ist"),
-        HelpEntry("/slowchat toggle [an|aus]", "Schaltet den Slowchat an oder aus"),
+        HelpEntry("/surfcore chat slowchat info", "chat.help.slowchat.info"),
+        HelpEntry("/surfcore chat slowchat toggle [on|off]", "chat.help.slowchat.toggle"),
     )
 )

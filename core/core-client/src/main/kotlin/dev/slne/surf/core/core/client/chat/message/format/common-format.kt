@@ -4,29 +4,27 @@ package dev.slne.surf.core.core.client.chat.message.format
 
 import dev.slne.surf.api.core.messages.Colors
 import dev.slne.surf.api.core.messages.adventure.buildText
-import dev.slne.surf.api.core.messages.adventure.sendText
 import dev.slne.surf.api.core.messages.adventure.uuidOrNull
 import dev.slne.surf.api.core.messages.builder.SurfComponentBuilder
 import dev.slne.surf.api.core.minimessage.miniMessage
 import dev.slne.surf.core.api.chat.message.MessageData
-import dev.slne.surf.core.api.player.SurfPlayer
 import dev.slne.surf.core.core.client.chat.platform.ChatPlatform
 import dev.slne.surf.core.core.client.chat.service.DeletionService
 import dev.slne.surf.core.core.client.chat.util.formatTime
-import dev.slne.surf.core.core.client.chat.util.nameOrUnknown
 import dev.slne.surf.core.core.client.chat.util.updateLinks
 import dev.slne.surf.core.core.client.command.runServiceAction
-import dev.slne.surf.core.core.client.util.luckPermsPrefix
+import dev.slne.surf.core.core.client.i18n.SurfTranslations
+import dev.slne.surf.core.core.client.i18n.sendTranslated
 import dev.slne.surf.core.core.common.permission.CorePermissions
 import dev.slne.surf.core.core.common.player.lastKnownNameOrUuid
 import java.util.*
-import net.kyori.adventure.audience.Audience
 import net.kyori.adventure.text.Component
 import net.kyori.adventure.text.event.ClickCallback
 import net.kyori.adventure.text.event.ClickEvent
 import net.kyori.adventure.text.format.TextDecoration
 
-fun SurfComponentBuilder.appendDelete(messageData: MessageData) = append(buildText {
+/** The `[✘]` button that deletes [messageData] everywhere, its hover in [language]. */
+fun SurfComponentBuilder.appendDelete(messageData: MessageData, language: String) = append(buildText {
     darkSpacer("[")
     error("✘")
     darkSpacer("]")
@@ -40,40 +38,38 @@ fun SurfComponentBuilder.appendDelete(messageData: MessageData) = append(buildTe
                 )
 
                 if (!deleted) {
-                    clicked.sendText {
-                        appendErrorPrefix()
-                        error("Die Nachricht besitzt eine ungültige Signatur und konnte nicht gelöscht werden.")
-                    }
+                    clicked.sendTranslated("chat.message.delete-failed")
                 }
             }
         }
     })
-    hoverEvent(buildText {
-        error("Nachricht löschen")
-    })
+    hoverEvent(SurfTranslations.translate(language, "chat.message.delete-hover"))
 })
 
 /**
  * The name of a chat message's sender: clicking it suggests `/msg <name> ` to everyone. Viewers
  * with [CorePermissions.Chat.TELEPORT] ([showTeleportButton]) additionally get a `[TP]` button in front
- * of the name that teleports them to the sender.
+ * of the name that teleports them to the sender. The hovers are in [language], the viewer's.
  */
-fun SurfComponentBuilder.appendName(name: String, senderUuid: UUID, prefix: String, showTeleportButton: Boolean) =
-    append {
-        if (showTeleportButton) {
-            appendTeleport(name, senderUuid, ClickCallback.Options.builder().uses(Int.MAX_VALUE).build())
-        }
-
-        append(nameComponent(name, prefix))
+fun SurfComponentBuilder.appendName(
+    name: String,
+    senderUuid: UUID,
+    prefix: String,
+    showTeleportButton: Boolean,
+    language: String,
+) = append {
+    if (showTeleportButton) {
+        appendTeleport(name, senderUuid, language, ClickCallback.Options.builder().uses(Int.MAX_VALUE).build())
     }
 
-/** The prefixed [name], suggesting `/msg <name> ` when clicked. */
-fun nameComponent(name: String, prefix: String): Component = buildText {
+    append(nameComponent(name, prefix, language))
+}
+
+/** The prefixed [name], suggesting `/msg <name> ` when clicked; its hover is in [language]. */
+fun nameComponent(name: String, prefix: String, language: String): Component = buildText {
     append(miniMessage.deserialize(prefix + name))
     clickSuggestsCommand("/msg $name ")
-    hoverEvent(buildText {
-        info("Klicke, um $name eine private Nachricht zu schreiben")
-    })
+    hoverEvent(SurfTranslations.translate(language, "chat.message.name-hover", "player" to name))
 }
 
 fun buildConnectionMessage(name: String, prefix: String, joined: Boolean): Component = buildText {
@@ -87,10 +83,14 @@ fun buildConnectionMessage(name: String, prefix: String, joined: Boolean): Compo
     append(miniMessage.deserialize(prefix + name))
 }
 
-/** The `[TP]` button that teleports the clicking player to the player [uuid] (called [name]). */
+/**
+ * The `[TP]` button that teleports the clicking player to the player [uuid] (called [name]); its
+ * hover is in [language].
+ */
 fun SurfComponentBuilder.appendTeleport(
     name: String,
     uuid: UUID,
+    language: String,
     options: ClickCallback.Options = ClickCallback.Options.builder().build()
 ) = append {
     darkSpacer("[")
@@ -101,9 +101,7 @@ fun SurfComponentBuilder.appendTeleport(
         val who = clicked.uuidOrNull() ?: return@callback
         ChatPlatform.teleportToPlayer(who, uuid)
     }, options))
-    hoverEvent(buildText {
-        info("Klicke, um dich zu $name zu teleportieren")
-    })
+    hoverEvent(SurfTranslations.translate(language, "chat.message.teleport-hover", "player" to name))
 }
 
 fun SurfComponentBuilder.appendSpyIcon() = append {
@@ -134,29 +132,18 @@ fun SurfComponentBuilder.appendStatusIcon(status: Boolean) = append {
 
 fun SurfComponentBuilder.appendLinePrefix() = darkSpacer(">")
 
-fun SurfComponentBuilder.appendMessageData(senderName: String, messageData: MessageData) = append {
-    appendLinePrefix()
-    appendSpace()
-    spacer("von")
-    appendSpace()
-    variableValue(senderName)
+/** Who wrote [messageData] ([senderName]), when and on which server, in [language]. */
+fun messageDetails(senderName: String, messageData: MessageData, language: String): Component =
+    SurfTranslations.translate(
+        language,
+        "chat.message.details",
+        "player" to senderName,
+        "time" to messageData.sentAt.formatTime(),
+        "server" to messageData.server,
+    )
 
-    appendNewline()
-    appendLinePrefix()
-    appendSpace()
-    spacer("am")
-    appendSpace()
-    variableValue(messageData.sentAt.formatTime())
-
-    appendNewline()
-    appendLinePrefix()
-    appendSpace()
-    spacer("auf")
-    appendSpace()
-    variableValue(messageData.server)
-}
-
-suspend fun formatIncomingPm(messageData: MessageData) = buildText {
+/** A private message as its receiver sees it, in [language]. */
+suspend fun formatIncomingPm(messageData: MessageData, language: String) = buildText {
     val senderUser = messageData.senderUser()
     val senderName = senderUser.lastKnownNameOrUuid()
 
@@ -165,59 +152,60 @@ suspend fun formatIncomingPm(messageData: MessageData) = buildText {
     darkSpacer(" | ")
     variableValue(senderName)
     darkSpacer(" -> ")
-    variableValue("Dir")
+    variableValue(SurfTranslations.translator.raw("chat.msg.you-receiver", language))
     darkSpacer(" >> ")
-    append(updateLinks(messageData.message))
-    hoverEvent(buildText { appendMessageData(senderName, messageData) })
+    append(updateLinks(messageData.message, language))
+    hoverEvent(messageDetails(senderName, messageData, language))
     clickSuggestsCommand("/msg $senderName ")
 }
 
-suspend fun formatOutgoingPm(messageData: MessageData) = buildText {
+/** A private message as its sender sees it, in [language]. */
+suspend fun formatOutgoingPm(messageData: MessageData, language: String) = buildText {
     val receiverName = messageData.receiverUser()?.lastKnownName() ?: "Error"
 
     darkSpacer(">> ")
     text("PM", Colors.RED)
     darkSpacer(" | ")
-    variableValue("Du")
+    variableValue(SurfTranslations.translator.raw("chat.msg.you-sender", language))
     darkSpacer(" -> ")
     variableValue(receiverName)
     darkSpacer(" >> ")
-    append(updateLinks(messageData.message))
+    append(updateLinks(messageData.message, language))
 
-    hoverEvent(buildText { appendMessageData(receiverName, messageData) })
+    hoverEvent(messageDetails(receiverName, messageData, language))
     clickSuggestsCommand("/msg $receiverName ")
 }
 
-suspend fun formatTeamchat(messageData: MessageData) = buildText {
-    val sender = messageData.sender
-    val senderName = SurfPlayer(sender).lastKnownName() ?: return Component.empty()
-
+/** The team chat message [messageData] of [senderName] (LuckPerms prefix [senderPrefix]) in [language]. */
+fun formatTeamchat(messageData: MessageData, senderName: String, senderPrefix: String, language: String) = buildText {
     darkSpacer(">> ")
     text("TEAM", Colors.RED, TextDecoration.BOLD)
     darkSpacer(" | ")
-    appendName(senderName, sender, luckPermsPrefix(sender), showTeleportButton = false)
+    appendName(senderName, messageData.sender, senderPrefix, showTeleportButton = false, language)
     darkSpacer(" >> ")
-    append(updateLinks(messageData.message))
+    append(updateLinks(messageData.message, language))
 
-    hoverEvent(buildText { appendMessageData(senderName, messageData) })
+    hoverEvent(messageDetails(senderName, messageData, language))
     clickSuggestsCommand("/teamchat ")
 }
 
 /**
- * Formats the direct message in [messageData] for the spy [spy], who is on this server; the
- * teleport button is only shown when [spy] may teleport and the receiver is on this server too.
+ * Formats the direct message in [messageData] for the spy [spy], who is on this server, in the
+ * spy's language; the teleport button is only shown when [spy] may teleport and the receiver is on
+ * this server too.
  */
 suspend fun formatPmSpy(messageData: MessageData, spy: UUID) = buildText {
     val receiver = messageData.receiver ?: return Component.empty()
     val receiverUser = messageData.receiverUser()
     val receiverName = receiverUser?.lastKnownName() ?: return Component.empty()
     val senderName = messageData.senderUser().lastKnownName() ?: return Component.empty()
+    val language = SurfTranslations.language(spy)
 
     appendSpyIcon()
     appendSpace()
 
     if (ChatPlatform.hasPermission(spy, CorePermissions.Chat.TELEPORT) && ChatPlatform.isOnline(receiver)) {
-        appendTeleport(receiverName, receiver)
+        appendTeleport(receiverName, receiver, language)
     }
 
     variableValue(senderName)
@@ -227,22 +215,24 @@ suspend fun formatPmSpy(messageData: MessageData, spy: UUID) = buildText {
     variableValue(receiverName)
     spacer(":")
     appendSpace()
-    append(updateLinks(messageData.message))
-    hoverEvent(buildText { appendMessageData(senderName, messageData) })
+    append(updateLinks(messageData.message, language))
+    hoverEvent(messageDetails(senderName, messageData, language))
     clickSuggestsCommand("/msg $senderName ")
 }
 
-suspend fun createMessageDeletedTeamNotification(deleter: Audience?, data: MessageData) = buildText {
-    val senderName = data.senderUser().lastKnownNameOrUuid()
-
-    appendInfoPrefix()
-    if (deleter != null) {
-        variableValue(deleter.nameOrUnknown())
-        info(" hat eine Nachricht von ")
+/**
+ * Tells the team in [language] that the message [data] of [senderName] was deleted, by
+ * [deleterName] or (when `null`) automatically.
+ */
+fun messageDeletedNotification(data: MessageData, senderName: String, deleterName: String?, language: String): Component =
+    if (deleterName != null) {
+        SurfTranslations.translate(
+            language, "chat.message.deleted-notify-by",
+            "deleter" to deleterName, "player" to senderName, "message" to data.message,
+        )
     } else {
-        info("Es wurde eine Nachricht von ")
+        SurfTranslations.translate(
+            language, "chat.message.deleted-notify",
+            "player" to senderName, "message" to data.message,
+        )
     }
-    variableValue(senderName)
-    info(" gelöscht: ")
-    append(data.message)
-}

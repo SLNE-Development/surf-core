@@ -23,6 +23,8 @@ import dev.slne.surf.core.core.client.chat.redis.rpc.SendDirectMessageHandledRed
 import dev.slne.surf.core.core.client.chat.redis.rpc.SendDirectMessageRedisRequest
 import dev.slne.surf.core.core.client.chat.redis.rpc.SignedChatMessage
 import dev.slne.surf.core.core.client.chat.service.ReplyCache
+import dev.slne.surf.core.core.client.i18n.SurfTranslations
+import dev.slne.surf.core.i18n.Languages
 import dev.slne.surf.core.core.client.util.undeliverableMessage
 import dev.slne.surf.core.core.common.player.lastKnownNameOrUuid
 import dev.slne.surf.core.minestom.chat.player.boundDisplayName
@@ -58,12 +60,12 @@ object DirectMessageService {
         messageData = result.messageData
 
         if (result.isCancelled) {
-            sender.sendMessage(undeliverableMessage())
+            sender.sendMessage(undeliverableMessage(SurfTranslations.language(sender.uuid)))
         } else {
             sender.sendSignedMessage(
                 message,
                 sender.boundDisplayName(),
-                formatOutgoingPm(messageData)
+                formatOutgoingPm(messageData, SurfTranslations.language(sender.uuid))
             )
 
             val target = ConnectionManager.getOnlinePlayerByUuid(targetUuid)
@@ -102,7 +104,7 @@ object DirectMessageService {
         target.sendSignedMessage(
             message,
             sender.boundDisplayName(),
-            formatIncomingPm(messageData)
+            formatIncomingPm(messageData, SurfTranslations.language(target.uuid))
         )
 
         if (SurfSettingsApi.getSettingValue(target.uuid, SettingKeys.CHAT_PINGS)) {
@@ -115,10 +117,11 @@ object DirectMessageService {
         messageData: MessageData,
         message: SignedMessage,
     ) {
+        // The receiving server renders the content again in the receiver's language, see handleRemotePm.
         val captured = SignedMessageService.captureForRemoteDelivery(
             sender,
             message,
-            formatIncomingPm(messageData)
+            formatIncomingPm(messageData, Languages.FALLBACK)
         )
 
         try {
@@ -142,10 +145,11 @@ object DirectMessageService {
         if (!SurfSettingsApi.getSettingValue(target.uuid, SettingKeys.DIRECT_MESSAGES)) return true
 
         val senderName = messageData.senderUser().lastKnownNameOrUuid()
+        val content = formatIncomingPm(messageData, SurfTranslations.language(target.uuid))
 
         target.sendRemoteSignedMessage(
             RemoteChatSender(messageData.sender, senderName, message.chatSession()),
-            message.toRemote(),
+            message.copy(unsignedContent = content).toRemote(),
             text(senderName)
         )
 

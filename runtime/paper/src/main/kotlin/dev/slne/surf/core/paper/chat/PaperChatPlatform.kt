@@ -5,6 +5,8 @@ import com.google.auto.service.AutoService
 import dev.slne.surf.api.paper.extensions.server
 import dev.slne.surf.core.core.client.chat.platform.ChatPlatform
 import dev.slne.surf.core.core.client.chat.platform.receivesSignedMessage
+import dev.slne.surf.core.core.client.i18n.SurfTranslations
+import dev.slne.surf.core.i18n.Languages
 import dev.slne.surf.core.paper.chat.service.SignedMessageSender
 import dev.slne.surf.core.paper.chat.util.schedulePingSound
 import dev.slne.surf.core.paper.plugin
@@ -23,12 +25,16 @@ class PaperChatPlatform : ChatPlatform {
         Bukkit.getPlayer(uuid)?.sendMessage(message)
     }
 
-    override fun broadcast(message: Component) {
-        server.broadcast(message)
-    }
+    override fun broadcast(permission: String?, render: (language: String) -> Component) {
+        val rendered = HashMap<String, Component>()
+        fun inLanguage(language: String) = rendered.getOrPut(language) { render(language) }
 
-    override fun broadcast(message: Component, permission: String) {
-        server.broadcast(message, permission)
+        for (player in Bukkit.getOnlinePlayers()) {
+            if (permission != null && !player.hasPermission(permission)) continue
+            player.sendMessage(inLanguage(SurfTranslations.language(player.uniqueId)))
+        }
+
+        Bukkit.getConsoleSender().sendMessage(inLanguage(Languages.FALLBACK))
     }
 
     override fun deleteMessage(signature: SignedMessage.Signature) {

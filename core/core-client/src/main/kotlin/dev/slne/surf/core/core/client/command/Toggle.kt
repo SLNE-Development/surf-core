@@ -1,17 +1,18 @@
 package dev.slne.surf.core.core.client.command
 
 /**
- * The on/off argument every command uses (`[an|aus]`). German words are suggested; the English
- * ones are still accepted.
+ * The on/off argument every command uses (`[on|off]`). Arguments are English only
+ * (docs/surf-core-merge-plan.md §5).
  */
 object Toggle {
-    val suggestions = listOf("an", "aus")
+    val suggestions = listOf("on", "off")
 
-    const val INVALID = "Bitte gib 'an' oder 'aus' an."
+    /** The translation key shown when the input is neither `on` nor `off`. */
+    const val INVALID_KEY = "common.command.toggle-invalid"
 
     fun parse(input: String): Boolean? = when (input.lowercase()) {
-        "an", "on", "enable", "true" -> true
-        "aus", "off", "disable", "false" -> false
+        "on", "enable", "true" -> true
+        "off", "disable", "false" -> false
         else -> null
     }
 }

@@ -1,17 +1,18 @@
 package dev.slne.surf.core.core.client.chat.command
 
-import dev.slne.surf.api.core.font.toSmallCaps
 import dev.slne.surf.api.core.messages.CommonComponents
 import dev.slne.surf.api.core.messages.adventure.buildText
-import dev.slne.surf.api.core.messages.pagination.Pagination
 import dev.slne.surf.api.core.service.PlayerLookupService
 import dev.slne.surf.api.core.util.mapAsync
 import dev.slne.surf.core.api.SurfCoreApi
 import dev.slne.surf.core.api.chat.entry.HistoryEntry
 import dev.slne.surf.core.api.chat.entry.HistoryFilter
+import dev.slne.surf.core.api.chat.message.MessageData
+import dev.slne.surf.core.api.chat.message.MessageType
 import dev.slne.surf.core.api.player.SurfPlayer
+import dev.slne.surf.core.core.client.SurfCoreClient
 import dev.slne.surf.core.core.client.chat.config.CHAT_CONFIG_FEATURE
-import dev.slne.surf.core.core.client.config.ConfigStore
+import dev.slne.surf.core.core.client.chat.lookup.LOOKUP_RESULTS_PER_PAGE
 import dev.slne.surf.core.core.client.chat.lookup.LookupQuerySuggestions
 import dev.slne.surf.core.core.client.chat.lookup.ParsedLookupFilters
 import dev.slne.surf.core.core.client.chat.lookup.RenderData
@@ -19,6 +20,8 @@ import dev.slne.surf.core.core.client.chat.lookup.lookupPagination
 import dev.slne.surf.core.core.client.chat.lookup.parseFilters
 import dev.slne.surf.core.core.client.chat.lookup.resolveSenderNames
 import dev.slne.surf.core.core.client.chat.message.format.appendStatusIcon
+import dev.slne.surf.core.core.client.chat.platform.ChatPlatform
+import dev.slne.surf.core.core.client.chat.redis.event.TeamChatRedisEvent
 import dev.slne.surf.core.core.client.chat.service.FunctionalityService
 import dev.slne.surf.core.core.client.chat.service.HistoryService
 import dev.slne.surf.core.core.client.chat.service.IgnoreRules
@@ -29,10 +32,14 @@ import dev.slne.surf.core.core.client.chat.util.formatTime
 import dev.slne.surf.core.core.client.command.CommandMessages
 import dev.slne.surf.core.core.client.command.CommandOutcome
 import dev.slne.surf.core.core.client.command.failure
-import dev.slne.surf.core.core.client.command.notice
 import dev.slne.surf.core.core.client.command.reply
+import dev.slne.surf.core.core.client.config.ConfigStore
+import dev.slne.surf.core.core.client.i18n.SurfTranslations
+import dev.slne.surf.core.core.client.i18n.translatedPagination
+import dev.slne.surf.core.core.client.i18n.unknownPageMessage
 import dev.slne.surf.core.core.client.player.rpc.playerRpcService
 import dev.slne.surf.core.core.client.util.hasNetworkPermission
+import dev.slne.surf.core.core.client.util.luckPermsPrefix
 import dev.slne.surf.core.core.common.permission.CorePermissions
 import dev.slne.surf.core.core.common.player.PlayerSessionService
 import dev.slne.surf.core.core.common.player.lastKnownNameOrUuid
@@ -41,44 +48,48 @@ import java.util.*
 import kotlin.system.measureTimeMillis
 import kotlinx.coroutines.TimeoutCancellationException
 import net.kyori.adventure.text.Component
-import net.kyori.adventure.text.format.TextDecoration
 
 /**
  * The chat commands every platform runs: the platforms only parse the arguments and hand the
- * outcome back to the sender.
+ * outcome back to the sender. Every message is rendered in [language], the sender's.
  */
 object ChatCommands {
-    const val CANNOT_MESSAGE_YOURSELF = "Du kannst dir selbst keine privaten Nachrichten senden."
-    const val NO_REPLY_TARGET = "Du hast noch keine privaten Nachrichten erhalten, auf die du antworten könntest."
+    const val CANNOT_MESSAGE_YOURSELF_KEY = "chat.msg.self"
+    const val NO_REPLY_TARGET_KEY = "chat.msg.no-reply-target"
+    const val NOT_ONLINE_KEY = "chat.msg.not-online"
+    const val NOT_IGNORED_KEY = "chat.ignore.not-ignored"
+
+    private fun text(language: String, key: String, vararg placeholders: Pair<String, Any?>): Component =
+        SurfTranslations.translate(language, key, *placeholders)
+
+    private fun fail(language: String, key: String, vararg placeholders: Pair<String, Any?>): CommandOutcome =
+        failure(text(language, key, *placeholders))
+
+    private fun answer(language: String, key: String, vararg placeholders: Pair<String, Any?>): CommandOutcome =
+        reply(text(language, key, *placeholders))
+
+    /** `aktiviert` / `deaktiviert` in [language], inserted into other texts as `{state}`. */
+    private fun stateText(enabled: Boolean, language: String): String =
+        SurfTranslations.translator.raw(if (enabled) "chat.state.enabled" else "chat.state.disabled", language)
 
     // region ignore
 
-    suspend fun ignoreAdd(player: UUID, target: UUID, targetName: String): CommandOutcome {
-        IgnoreRules.ignoreRefusal(player, target, targetName, IgnoreService.isIgnored(player, target)) {
+    suspend fun ignoreAdd(player: UUID, target: UUID, targetName: String, language: String): CommandOutcome {
+        IgnoreRules.ignoreRefusal(player, target, IgnoreService.isIgnored(player, target)) {
             hasNetworkPermission(target, CorePermissions.Chat.IGNORE_EXEMPT)
-        }?.let { return failure(it) }
+        }?.let { return fail(language, it, "player" to targetName) }
 
         if (!IgnoreService.ignore(player, target)) {
-            return failure("$targetName konnte nicht ignoriert werden. Bitte versuche es erneut.")
+            return fail(language, "chat.ignore.failed", "player" to targetName)
         }
 
-        return reply(buildText {
-            appendSuccessPrefix()
-            success("Du ignorierst nun ")
-            variableValue(targetName)
-            success(".")
-        })
+        return answer(language, "chat.ignore.added", "player" to targetName)
     }
 
-    suspend fun ignoreRemove(player: UUID, target: UUID, targetName: String): CommandOutcome {
-        if (!IgnoreService.unignore(player, target)) return failure("Du ignorierst $targetName nicht.")
+    suspend fun ignoreRemove(player: UUID, target: UUID, targetName: String, language: String): CommandOutcome {
+        if (!IgnoreService.unignore(player, target)) return fail(language, NOT_IGNORED_KEY, "player" to targetName)
 
-        return reply(buildText {
-            appendSuccessPrefix()
-            success("Du ignorierst ")
-            variableValue(targetName)
-            success(" nicht mehr.")
-        })
+        return answer(language, "chat.ignore.removed", "player" to targetName)
     }
 
     /** The names of the players [player] ignores, for suggestions. */
@@ -92,20 +103,21 @@ object ChatCommands {
             .firstOrNull { (_, name) -> name.equals(input, ignoreCase = true) }
             ?.first
 
-    suspend fun ignoreList(player: UUID, page: Int): CommandOutcome {
+    suspend fun ignoreList(player: UUID, page: Int, language: String): CommandOutcome {
         val entries = IgnoreService.getCachedIgnoreList(player).mapAsync {
             IgnoreListEntry(nameOf(it.target), it.createdAt)
         }
 
-        if (entries.isEmpty()) return notice("Du ignorierst aktuell niemanden.")
+        if (entries.isEmpty()) return answer(language, "chat.ignore.list-empty")
+        unknownPageMessage(language, page, entries.size)?.let { return failure(it) }
 
-        return reply(ignoreListPagination.renderComponent(entries, page))
+        return reply(ignoreListPagination(language).renderComponent(entries, page))
     }
 
     private data class IgnoreListEntry(val targetName: String, val createdAt: OffsetDateTime)
 
-    private val ignoreListPagination = Pagination<IgnoreListEntry> {
-        title { primary("Ignorierte Spieler".toSmallCaps(), TextDecoration.BOLD) }
+    private fun ignoreListPagination(language: String) = translatedPagination<IgnoreListEntry>(language) {
+        title { append(text(language, "chat.ignore.list-title")) }
 
         rowRenderer { entry, _ ->
             listOf(buildText {
@@ -122,98 +134,100 @@ object ChatCommands {
 
     // endregion
 
+    // region team chat
+
+    /**
+     * Sends [message] of [sender] (called [senderName], on this server) to every team member in
+     * the network and logs it; every server renders it for its team members, see
+     * [TeamChatRedisEvent].
+     */
+    suspend fun teamchat(sender: UUID, senderName: String, message: String) {
+        val messageData = MessageData(
+            Component.text(message),
+            UUID.randomUUID(),
+            sender,
+            null,
+            OffsetDateTime.now(),
+            SurfCoreApi.getCurrentServerName(),
+            null,
+            MessageType.TEAM
+        )
+
+        SurfCoreClient.redisApi.publishEvent(
+            TeamChatRedisEvent(messageData, senderName, luckPermsPrefix(sender))
+        ).await()
+
+        HistoryService.logMessage(messageData)
+    }
+
+    // endregion
+
     // region spy
 
     /**
      * [spy] starts reading the private messages of [target], who may be on any server of the
      * network; team members ([CorePermissions.Chat.BYPASS_SPY]) cannot be spied on.
      */
-    suspend fun spyAdd(spy: UUID, target: UUID, targetName: String): CommandOutcome {
-        if (spy == target) return failure("Du kannst dich nicht selbst ausspionieren.")
+    suspend fun spyAdd(spy: UUID, target: UUID, targetName: String, language: String): CommandOutcome {
+        if (spy == target) return fail(language, "chat.spy.self")
         if (hasNetworkPermission(target, CorePermissions.Chat.BYPASS_SPY)) {
-            return failure("Du kannst keine Teammitglieder ausspionieren.")
+            return fail(language, "chat.spy.team-member")
         }
         if (SpyService.isSpying(spy, target)) {
-            return failure("Du liest die privaten Nachrichten von $targetName bereits mit.")
+            return fail(language, "chat.spy.already", "player" to targetName)
         }
 
         SpyService.addPrivateMessageSpy(spy, target)
 
-        return reply(buildText {
-            appendSuccessPrefix()
-            success("Du liest nun die privaten Nachrichten von ")
-            variableValue(targetName)
-            success(" mit.")
-        })
+        return answer(language, "chat.spy.added", "player" to targetName)
     }
 
-    fun spyRemove(spy: UUID, target: UUID, targetName: String): CommandOutcome {
+    fun spyRemove(spy: UUID, target: UUID, targetName: String, language: String): CommandOutcome {
         if (!SpyService.isSpying(spy, target)) {
-            return failure("Du liest die privaten Nachrichten von $targetName nicht mit.")
+            return fail(language, "chat.spy.not-spying", "player" to targetName)
         }
 
         SpyService.removePrivateMessageSpy(spy, target)
 
-        return reply(buildText {
-            appendSuccessPrefix()
-            success("Du liest die privaten Nachrichten von ")
-            variableValue(targetName)
-            success(" nicht mehr mit.")
-        })
+        return answer(language, "chat.spy.removed", "player" to targetName)
     }
 
-    fun spyClear(spy: UUID): CommandOutcome {
-        if (!SpyService.isSpyingAnyone(spy)) return failure("Du liest bei keinem Spieler mit.")
+    fun spyClear(spy: UUID, language: String): CommandOutcome {
+        if (!SpyService.isSpyingAnyone(spy)) return fail(language, "chat.spy.none")
 
         SpyService.clearPrivateMessageSpies(spy)
 
-        return reply(buildText {
-            appendSuccessPrefix()
-            success("Du liest bei keinem Spieler mehr mit.")
-        })
+        return answer(language, "chat.spy.cleared")
     }
 
     // endregion
 
     // region slowchat
 
-    private fun stateText(enabled: Boolean) = if (enabled) "aktiviert" else "deaktiviert"
-
-    fun slowChatInfo(): Component = buildText {
-        appendInfoPrefix()
-        info("Der Slowchat ist derzeit ")
-        variableValue(stateText(SlowChatService.isSlowChat()))
-        info(".")
-    }
+    fun slowChatInfo(language: String): Component =
+        text(language, "chat.slowchat.info", "state" to stateText(SlowChatService.isSlowChat(), language))
 
     /**
-     * Switches the slow chat to [enabled] (or toggles it when `null`); [broadcast] receives the
-     * notification for the team.
+     * Switches the slow chat to [enabled] (or toggles it when `null`) and tells the team on this
+     * server ([CorePermissions.Chat.SLOW_CHAT_NOTIFY]) that [senderName] did it.
      */
-    fun slowChatToggle(enabled: Boolean?, senderName: String, broadcast: (Component) -> Unit): CommandOutcome {
+    fun slowChatToggle(enabled: Boolean?, senderName: String, language: String): CommandOutcome {
         val target = enabled ?: !SlowChatService.isSlowChat()
 
         if (target == SlowChatService.isSlowChat()) {
-            return failure("Der Slowchat ist bereits ${stateText(target)}.")
+            return fail(language, "chat.slowchat.already", "state" to stateText(target, language))
         }
 
         SlowChatService.setSlowChat(target)
 
-        broadcast(buildText {
-            appendInfoPrefix()
-            info("Der Slowchat wurde von ")
-            variableValue(senderName)
-            info(" ")
-            variableValue(stateText(target))
-            info(".")
-        })
+        ChatPlatform.broadcast(CorePermissions.Chat.SLOW_CHAT_NOTIFY) { receiverLanguage ->
+            text(
+                receiverLanguage, "chat.slowchat.notify",
+                "player" to senderName, "state" to stateText(target, receiverLanguage),
+            )
+        }
 
-        return reply(buildText {
-            appendSuccessPrefix()
-            success("Der Slowchat wurde ")
-            variableValue(stateText(target))
-            success(".")
-        })
+        return answer(language, "chat.slowchat.toggled", "state" to stateText(target, language))
     }
 
     // endregion
@@ -221,55 +235,53 @@ object ChatCommands {
     // region admin
 
     /** Applies the chat config from the config store again (both sections). */
-    suspend fun reload(): Component {
+    suspend fun reload(language: String): Component {
         val millis = measureTimeMillis {
             ConfigStore.reloadFeature(CHAT_CONFIG_FEATURE)
         }
 
-        return CommandMessages.configReloaded("chat", millis)
+        return CommandMessages.configReloaded("chat", millis, language)
     }
 
-    fun chatStatus(): Component = buildText {
-        appendInfoPrefix()
-        info("Der Chat ist auf diesem Server ")
-        variableValue(stateText(FunctionalityService.getFunctionalities().localChatEnabled))
-        info(".")
-    }
+    fun chatStatus(language: String): Component =
+        text(
+            language, "chat.admin.status",
+            "state" to stateText(FunctionalityService.getFunctionalities().localChatEnabled, language),
+        )
 
     /**
-     * Switches the chat on this server to [enabled]; [broadcast] receives the notification for the
-     * team.
+     * Switches the chat on this server to [enabled] and tells the team on this server
+     * ([CorePermissions.Chat.TEAM_NOTIFY_FUNCTIONALITY]) that [senderName] did it.
      */
-    suspend fun chatToggle(enabled: Boolean, senderName: String, broadcast: (Component) -> Unit): CommandOutcome {
+    suspend fun chatToggle(enabled: Boolean, senderName: String, language: String): CommandOutcome {
         if (FunctionalityService.getFunctionalities().localChatEnabled == enabled) {
-            return failure("Der Chat ist auf diesem Server bereits ${stateText(enabled)}.")
+            return fail(language, "chat.admin.toggle-already", "state" to stateText(enabled, language))
         }
 
         FunctionalityService.updateLocalFunctionalities { it.copy(localChatEnabled = enabled) }
 
-        broadcast(buildText {
-            appendInfoPrefix()
-            variableValue(senderName)
-            info(" hat den Chat auf dem Server ")
-            variableValue(SurfCoreApi.getCurrentServerName())
-            info(" ${stateText(enabled)}.")
-        })
+        val server = SurfCoreApi.getCurrentServerName()
+        ChatPlatform.broadcast(CorePermissions.Chat.TEAM_NOTIFY_FUNCTIONALITY) { receiverLanguage ->
+            text(
+                receiverLanguage, "chat.admin.toggle-notify",
+                "player" to senderName, "server" to server, "state" to stateText(enabled, receiverLanguage),
+            )
+        }
 
-        return reply(buildText {
-            appendSuccessPrefix()
-            success("Der Chat wurde auf diesem Server ${stateText(enabled)}.")
-        })
+        return answer(language, "chat.admin.toggled", "state" to stateText(enabled, language))
     }
 
-    suspend fun chatServers(page: Int): Component {
+    suspend fun chatServers(page: Int, language: String): Component {
         val entries = FunctionalityService.getFunctionalitiesForAllServers()
             .map { (server, functionalities) -> server to functionalities.localChatEnabled }
 
-        return serverPagination.renderComponent(entries, page)
+        unknownPageMessage(language, page, entries.size)?.let { return it }
+
+        return serverPagination(language).renderComponent(entries, page)
     }
 
-    private val serverPagination = Pagination<Pair<String, Boolean>> {
-        title { primary("Chat auf den Servern".toSmallCaps(), TextDecoration.BOLD) }
+    private fun serverPagination(language: String) = translatedPagination<Pair<String, Boolean>>(language) {
+        title { append(text(language, "chat.admin.servers-title")) }
         rowRenderer { (server, enabled), _ ->
             listOf(buildText {
                 append(CommonComponents.EM_DASH)
@@ -282,16 +294,13 @@ object ChatCommands {
         }
     }
 
-    val lookupSearching: Component = buildText {
-        appendInfoPrefix()
-        info("Es wird nach Ergebnissen gesucht...")
-    }
+    fun lookupSearching(language: String): Component = text(language, "chat.lookup.searching")
 
     /**
      * Looks the chat history up with the filters in [query] (`--sender Name --range 1d ...`).
      */
-    suspend fun lookup(query: Map<String, String>?): CommandOutcome =
-        lookup(query, { resolveLookupPlayer(it) }, HistoryService::findHistoryEntry)
+    suspend fun lookup(query: Map<String, String>?, language: String): CommandOutcome =
+        lookup(query, language, { resolveLookupPlayer(it) }, HistoryService::findHistoryEntry)
 
     /**
      * The UUID of the player named [name], as the chat history stores it: the UUID the network
@@ -310,16 +319,17 @@ object ChatCommands {
 
     /**
      * [lookup] with the player resolution and the history query passed in: an unknown player in a
-     * player filter fails with [CommandMessages.PLAYER_NOT_FOUND] before [findHistory] runs.
+     * player filter fails with `common.command.player-not-found` before [findHistory] runs.
      */
     internal suspend fun lookup(
         query: Map<String, String>?,
+        language: String,
         resolvePlayer: suspend (String) -> UUID?,
         findHistory: suspend (HistoryFilter) -> List<HistoryEntry>,
     ): CommandOutcome {
         val filter = when (val parsed = query?.parseFilters(resolvePlayer)) {
             null -> HistoryFilter.empty()
-            is ParsedLookupFilters.UnknownPlayer -> return failure(CommandMessages.PLAYER_NOT_FOUND)
+            is ParsedLookupFilters.UnknownPlayer -> return fail(language, "common.command.player-not-found")
             is ParsedLookupFilters.Valid -> parsed.filter
         }
         val page = query?.get("--page")?.toIntOrNull() ?: 1
@@ -327,15 +337,16 @@ object ChatCommands {
         val history = try {
             findHistory(filter)
         } catch (_: TimeoutCancellationException) {
-            return failure("Die Suche hat zu lange gedauert und wurde abgebrochen.")
+            return fail(language, "chat.lookup.timeout")
         }
 
-        if (history.isEmpty()) return notice("Es wurden keine Ergebnisse gefunden.")
+        if (history.isEmpty()) return answer(language, "chat.lookup.empty")
+        unknownPageMessage(language, page, history.size, LOOKUP_RESULTS_PER_PAGE)?.let { return failure(it) }
 
         val senderNames = resolveSenderNames(history)
         val renderData = history.map { RenderData(senderNames, it) }
 
-        return reply(lookupPagination.renderComponent(renderData, page))
+        return reply(lookupPagination(language).renderComponent(renderData, page))
     }
 
     private val queryPairRegex = Regex("""\s+(?=--)""")
@@ -362,24 +373,25 @@ object ChatCommands {
             SurfCoreApi.getServers().map { it.name }.sorted()
         }
 
-    private data class FilterHelp(val key: String, val description: String, val example: String)
+    /** A filter of the lookup: its name, the key of its description and an example. */
+    private data class FilterHelp(val key: String, val descriptionKey: String, val example: String)
 
     private val filterHelp = listOf(
-        FilterHelp("type", "Nachrichtentyp, z. B. TEAM, GLOBAL, DIRECT", "--type team"),
-        FilterHelp("range", "Zeitraum bis jetzt: 10s, 10m, 5h, 1d, 7w", "--range 1d"),
-        FilterHelp("message", "Text, den die Nachricht enthält (ohne Groß-/Kleinschreibung)", "--message \"Hallo Welt\""),
-        FilterHelp("sender", "Absender der Nachricht", "--sender TheBjoRedCraft"),
-        FilterHelp("receiver", "Empfänger der Nachricht", "--receiver Keviro"),
-        FilterHelp("server", "Server, auf dem die Nachricht geschrieben wurde", "--server survival01"),
-        FilterHelp("deleted", "Nur gelöschte (true) oder nicht gelöschte (false) Nachrichten", "--deleted true"),
-        FilterHelp("deletedBy", "Spieler, der die Nachricht gelöscht hat", "--deletedBy Jo_field"),
-        FilterHelp("messageUuid", "UUID der Nachricht", "--messageUuid 1c779cb1-3860-4e23-9cac-7f160b2acc61"),
-        FilterHelp("limit", "Höchstzahl der Ergebnisse, neueste zuerst (Standard: 50)", "--limit 10"),
-        FilterHelp("page", "Seite der Ergebnisse", "--page 2"),
+        FilterHelp("type", "chat.filters.type", "--type team"),
+        FilterHelp("range", "chat.filters.range", "--range 1d"),
+        FilterHelp("message", "chat.filters.message", "--message \"Hallo Welt\""),
+        FilterHelp("sender", "chat.filters.sender", "--sender TheBjoRedCraft"),
+        FilterHelp("receiver", "chat.filters.receiver", "--receiver Keviro"),
+        FilterHelp("server", "chat.filters.server", "--server survival01"),
+        FilterHelp("deleted", "chat.filters.deleted", "--deleted true"),
+        FilterHelp("deletedBy", "chat.filters.deleted-by", "--deletedBy Jo_field"),
+        FilterHelp("messageUuid", "chat.filters.message-uuid", "--messageUuid 1c779cb1-3860-4e23-9cac-7f160b2acc61"),
+        FilterHelp("limit", "chat.filters.limit", "--limit 10"),
+        FilterHelp("page", "chat.filters.page", "--page 2"),
     )
 
-    private val filterPagination = Pagination<FilterHelp> {
-        title { primary("Lookup-Filter".toSmallCaps(), TextDecoration.BOLD) }
+    private fun filterPagination(language: String) = translatedPagination<FilterHelp>(language) {
+        title { append(text(language, "chat.filters.title")) }
         rowRenderer { help, _ ->
             listOf(buildText {
                 append(CommonComponents.EM_DASH)
@@ -387,15 +399,17 @@ object ChatCommands {
                 variableKey("--${help.key}")
                 spacer(":")
                 appendSpace()
-                variableValue(help.description)
+                variableValue(SurfTranslations.translator.raw(help.descriptionKey, language))
                 appendNewline()
                 repeat(5) { appendSpace() }
-                spacer("z. B. ${help.example}")
+                append(text(language, "chat.filters.example", "example" to help.example))
             })
         }
     }
 
-    fun lookupFilters(page: Int): Component = filterPagination.renderComponent(filterHelp, page)
+    fun lookupFilters(page: Int, language: String): Component =
+        unknownPageMessage(language, page, filterHelp.size)
+            ?: filterPagination(language).renderComponent(filterHelp, page)
 
     // endregion
 }

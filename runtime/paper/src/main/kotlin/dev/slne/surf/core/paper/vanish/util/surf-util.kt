@@ -1,9 +1,9 @@
 package dev.slne.surf.core.paper.vanish.util
 
 import dev.slne.surf.api.core.messages.Colors
-import dev.slne.surf.api.core.messages.builder.SurfComponentBuilder
+import net.kyori.adventure.text.Component
 import net.kyori.adventure.text.format.TextColor
-import net.kyori.adventure.text.minimessage.MiniMessage
 
-fun SurfComponentBuilder.displayKey(key: String, color: TextColor = Colors.WHITE) =
-    append(MiniMessage.miniMessage().deserialize("<key:key.$key>").color(color))
+/** The client's key bound to `key.<key>` (e.g. `sneak`), shown in [color]. */
+fun keyComponent(key: String, color: TextColor = Colors.WHITE): Component =
+    Component.keybind("key.$key").color(color)

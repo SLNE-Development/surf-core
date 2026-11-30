@@ -5,7 +5,7 @@ import dev.slne.surf.core.api.chat.processor.PreChatProcessor
 import dev.slne.surf.core.core.client.chat.message.MessageValidator
 import dev.slne.surf.core.core.client.chat.processor.ProcessorOrder
 import dev.slne.surf.core.core.client.chat.processor.pre.validate.ChatRejectionMessages
-import dev.slne.surf.core.core.client.chat.util.sendText
+import dev.slne.surf.core.core.client.chat.util.sendTranslated
 
 object ValidatorPreChatProcessor : PreChatProcessor {
     override val order = ProcessorOrder.VALIDATE
@@ -18,9 +18,7 @@ object ValidatorPreChatProcessor : PreChatProcessor {
         if (validationResult.isFailure()) {
             val error = validationResult.getErrorOrThrow()
 
-            senderUuid.sendText {
-                append(ChatRejectionMessages.validationFailed(error))
-            }
+            senderUuid.sendTranslated(ChatRejectionMessages.validationFailed(error))
 
             context.cancel()
         }

@@ -32,7 +32,7 @@ object ConnectListener : Listener {
 
         val player = event.player
 
-        // As in the original surf-chat: a message another plugin removed stays removed, and the
+        // A message another plugin removed stays removed, and the
         // surf event, our message and the MOTD only follow an announcement (enabled, not vanished,
         // event not cancelled). broadcastConnectionMessage decides who sees our message.
         when (connectionMessageMode(player, event.joinMessage())) {

@@ -11,9 +11,14 @@ import dev.slne.surf.core.core.client.minimap.config.XaeroConfig
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.milliseconds
+import dev.slne.surf.core.core.client.i18n.TestTranslations
+import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 
 class ReloadMessagesTest {
+
+    @BeforeEach
+    fun loadTranslations() = TestTranslations.load()
 
     @Test
     fun `the shared reload message names the feature`() {

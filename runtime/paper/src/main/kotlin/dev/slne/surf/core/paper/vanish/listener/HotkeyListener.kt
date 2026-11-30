@@ -6,13 +6,18 @@ import com.github.retrooper.packetevents.protocol.packettype.PacketType
 import com.github.retrooper.packetevents.protocol.player.DiggingAction
 import com.github.retrooper.packetevents.wrapper.play.client.WrapperPlayClientPlayerDigging
 import com.github.retrooper.packetevents.wrapper.play.client.WrapperPlayClientPlayerInput
-import dev.slne.surf.api.core.messages.adventure.sendText
+import dev.slne.surf.core.core.client.i18n.sendTranslated
 import dev.slne.surf.core.paper.vanish.service.VanishService
 import dev.slne.surf.core.paper.vanish.util.SpectateHotkeys
 import dev.slne.surf.core.paper.vanish.util.isVanished
 import java.util.*
+import org.bukkit.OfflinePlayer
 import org.bukkit.entity.Player
 
+/**
+ * The hotkeys of the spectate mode: sneaking twice teleports back to the watched player, swapping
+ * the offhand item watches the next player, and with sneak held the previous one.
+ */
 object HotkeyListener : PacketListenerAbstract() {
     private val hotkeys = SpectateHotkeys()
 
@@ -35,93 +40,40 @@ object HotkeyListener : PacketListenerAbstract() {
                 val packet = WrapperPlayClientPlayerInput(event)
 
                 if (hotkeys.onInput(player.uniqueId, packet.isShift, System.currentTimeMillis())) {
-                    val current = VanishService.current(player) ?: run {
-                        player.sendText {
-                            appendErrorPrefix()
-                            error("Du schaust gerade niemandem zu.")
-                        }
-                        return
-                    }
+                    val current = VanishService.current(player)
+                        ?: return player.sendTranslated("vanish.spectate.not-watching")
 
-                    val vanishTarget = current.player ?: run {
-                        player.sendText {
-                            appendErrorPrefix()
-                            error("Der Spieler, dem du zuschaust, ist nicht mehr online.")
-                        }
-                        return
-                    }
-
-                    player.teleportAsync(vanishTarget.location)
-                    player.sendText {
-                        appendSuccessPrefix()
-                        success("Du bist nun wieder bei")
-                        appendSpace()
-                        variableValue(vanishTarget.name)
-                        success(".")
-                    }
+                    teleportTo(player, current, "vanish.spectate.target-offline", "vanish.spectate.back-at")
                 }
             }
 
             PacketType.Play.Client.PLAYER_DIGGING -> {
                 val packet = WrapperPlayClientPlayerDigging(event)
 
-                if (packet.action == DiggingAction.SWAP_ITEM_WITH_OFFHAND) {
-                    if (hotkeys.isSneaking(player.uniqueId)) {
-                        val previous = VanishService.previous(player) ?: run {
-                            player.sendText {
-                                appendErrorPrefix()
-                                error("Es wurde kein Spieler gefunden, den du zuvor angeschaut hast.")
-                            }
-                            return
-                        }
-
-                        val vanishTarget = previous.player ?: run {
-                            player.sendText {
-                                appendErrorPrefix()
-                                error("Der Spieler, dem du zuschauen möchtest, ist nicht mehr online.")
-                            }
-                            return
-                        }
-
-                        player.teleportAsync(vanishTarget.location)
-                        player.sendText {
-                            appendSuccessPrefix()
-                            success("Du schaust nun wieder")
-                            appendSpace()
-                            variableValue(vanishTarget.name)
-                            appendSpace()
-                            success("zu.")
-                        }
-                        return
-                    }
-
-                    val next = VanishService.next(player) ?: run {
-                        player.sendText {
-                            appendErrorPrefix()
-                            error("Es wurde kein weiterer Spieler gefunden, dem du zuschauen könntest.")
-                        }
-                        return
-                    }
-
-                    val vanishTarget = next.player ?: run {
-                        player.sendText {
-                            appendErrorPrefix()
-                            error("Der Spieler, dem du zuschauen möchtest, ist nicht mehr online.")
-                        }
-                        return
-                    }
-
-                    player.teleportAsync(vanishTarget.location)
-                    player.sendText {
-                        appendSuccessPrefix()
-                        success("Du schaust nun")
-                        appendSpace()
-                        variableValue(vanishTarget.name)
-                        appendSpace()
-                        success("zu.")
-                    }
+                if (packet.action != DiggingAction.SWAP_ITEM_WITH_OFFHAND) {
+                    return
                 }
+
+                if (hotkeys.isSneaking(player.uniqueId)) {
+                    val previous = VanishService.previous(player)
+                        ?: return player.sendTranslated("vanish.spectate.no-previous")
+
+                    teleportTo(player, previous, "vanish.spectate.next-target-offline", "vanish.spectate.watching-again")
+                    return
+                }
+
+                val next = VanishService.next(player)
+                    ?: return player.sendTranslated("vanish.spectate.no-next")
+
+                teleportTo(player, next, "vanish.spectate.next-target-offline", "vanish.spectate.watching")
             }
         }
+    }
+
+    private fun teleportTo(player: Player, target: OfflinePlayer, offlineKey: String, successKey: String) {
+        val online = target.player ?: return player.sendTranslated(offlineKey)
+
+        player.teleportAsync(online.location)
+        player.sendTranslated(successKey, "player" to online.name)
     }
 }

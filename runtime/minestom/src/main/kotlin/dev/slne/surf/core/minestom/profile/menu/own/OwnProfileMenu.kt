@@ -3,7 +3,10 @@ package dev.slne.surf.core.minestom.profile.menu.own
 import dev.slne.surf.api.minestom.builder.ItemDsl
 import dev.slne.surf.api.minestom.inventory.framework.dsl.slot
 import dev.slne.surf.api.minestom.inventory.framework.dsl.withItem
+import dev.slne.surf.api.minestom.inventory.framework.modifyConfig
 import dev.slne.surf.api.minestom.inventory.framework.view.onFirstRender
+import dev.slne.surf.api.minestom.inventory.framework.view.onOpen
+import dev.slne.surf.core.core.client.i18n.language
 import dev.slne.surf.api.minestom.inventory.framework.view.settings
 import dev.slne.surf.api.minestom.inventory.framework.view.surfView
 import dev.slne.surf.api.minestom.permission.hasPermission
@@ -19,28 +22,34 @@ import net.minestom.server.item.Material
 import net.minestom.server.item.component.TooltipDisplay
 import net.minestom.server.network.player.ResolvableProfile
 
-val ownProfileMenu = surfView(OwnProfileMenuContent.TITLE) {
+val ownProfileMenu = surfView("Dein Profil") { // German fallback, translated per viewer in onOpen
     settings {
         rows(3)
         cancelAllInteractions()
     }
 
+    onOpen {
+        val language = player.language()
+        modifyConfig { title(OwnProfileMenuContent.title(language)) }
+    }
+
     onFirstRender {
         val player = this.player
         val surfPlayer = player.surfPlayer
+        val language = player.language()
 
         slot(2, 5) {
             withItem(Material.PLAYER_HEAD) {
                 displayName(OwnProfileMenuContent.headDisplayName(player.username))
                 headOf(player)
-                lore(*OwnProfileMenuContent.headLore(surfPlayer))
+                lore(*OwnProfileMenuContent.headLore(surfPlayer, language))
             }
         }
 
         slot(2, 3) {
             withItem(Material.POPPY) {
-                displayName(OwnProfileMenuContent.friendsDisplayName)
-                lore(*OwnProfileMenuContent.friendsLore)
+                displayName(OwnProfileMenuContent.friendsDisplayName(language))
+                lore(*OwnProfileMenuContent.friendsLore(language))
             }
 
             onClick { click ->
@@ -53,8 +62,8 @@ val ownProfileMenu = surfView(OwnProfileMenuContent.TITLE) {
 
         slot(2, 7) {
             withItem(Material.REPEATER) {
-                displayName(OwnProfileMenuContent.settingsDisplayName)
-                lore(*OwnProfileMenuContent.settingsLore)
+                displayName(OwnProfileMenuContent.settingsDisplayName(language))
+                lore(*OwnProfileMenuContent.settingsLore(language))
             }
 
             onClick { click ->

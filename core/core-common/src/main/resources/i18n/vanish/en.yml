@@ -1,0 +1,42 @@
+# Texts of the vanish feature (docs/translations.md). Keys: vanish.<area>.<name>.
+
+# /surfcore vanish
+vanish.admin.help.reload: 'Reloads the vanish configuration'
+vanish.admin.help.toggle: 'Makes you invisible or visible again (short: /vanish, /v)'
+vanish.admin.help.spectate: 'Turns spectate mode on or off (short: /vanish spectate)'
+
+# /vanish, /v
+vanish.toggle.visible: '<success-prefix/><success>You are visible now.</success>'
+vanish.toggle.vanished: "<success-prefix/><success>You are invisible now.</success>\n<info-prefix/><spacer><smallcaps>Use /vanish spectate to watch other players.</smallcaps></spacer>"
+
+# /vanish spectate
+vanish.spectate.started: '<success-prefix/><success>You are in spectate mode now.</success>'
+vanish.spectate.stopped: '<success-prefix/><success>You are no longer watching anyone.</success>'
+vanish.spectate.controls: "<info-prefix/><dark>-------------------------</dark>\n<info-prefix/><spacer><smallcaps>Spectate mode controls:</smallcaps></spacer>\n<info-prefix/>\n<info-prefix/><note>Back: </note>{sneak}<spacer> + </spacer>{swap}\n<info-prefix/><note>Next: </note>{swap}\n<info-prefix/><note>Teleport: </note>{teleport}\n<info-prefix/>\n<info-prefix/><dark>-------------------------</dark>"
+vanish.spectate.teleport-key: '2x {sneak}'
+vanish.spectate.not-watching: '<error-prefix/><error>You are not watching anyone right now.</error>'
+vanish.spectate.target-offline: '<error-prefix/><error>The player you are watching is no longer online.</error>'
+vanish.spectate.next-target-offline: '<error-prefix/><error>The player you want to watch is no longer online.</error>'
+vanish.spectate.no-previous: '<error-prefix/><error>No player you watched before was found.</error>'
+vanish.spectate.no-next: '<error-prefix/><error>No other player you could watch was found.</error>'
+vanish.spectate.back-at: '<success-prefix/><success>You are back at </success><var>{player}</var><success>.</success>'
+vanish.spectate.watching-again: '<success-prefix/><success>You are watching </success><var>{player}</var><success> again.</success>'
+vanish.spectate.watching: '<success-prefix/><success>You are now watching </success><var>{player}</var><success>.</success>'
+
+# Scoreboard while spectating
+vanish.scoreboard.title: '<primary><bold>    SpectateMode    </bold></primary>'
+vanish.scoreboard.player: '<info>Player</info>'
+vanish.scoreboard.no-player: '<spacer><smallcaps>No player</smallcaps></spacer>'
+vanish.scoreboard.health: '<info>Health</info>'
+vanish.scoreboard.distance: '<info>Distance</info>'
+vanish.scoreboard.distance-value: '<spacer><smallcaps>{distance} blocks</smallcaps></spacer>'
+vanish.scoreboard.ping: '<info>Ping</info>'
+vanish.scoreboard.unknown: 'Unknown'
+
+# What the vanished player and the team see
+vanish.notify.vanished: '<info-prefix/><var>{player}</var><info> is invisible now.</info>'
+vanish.notify.reappeared: '<info-prefix/><var>{player}</var><info> is visible now.</info>'
+vanish.notify.joined: '<info-prefix/><var>{player}</var><info> joined the server invisibly.</info>'
+vanish.notify.left: '<info-prefix/><var>{player}</var><info> left the server invisibly.</info>'
+vanish.notify.still-vanished: '<info-prefix/><info>You are invisible to other players.</info>'
+vanish.actionbar: '<note>You are invisible to other players.</note>'

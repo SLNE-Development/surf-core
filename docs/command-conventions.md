@@ -15,8 +15,11 @@ Every command of surf-player follows these rules, on Paper, Minestom and Velocit
   command: `/surfcore <feature> <action> [arguments]`. There are no other admin roots
   (`/playtimeadmin`, `/surftab`, `/surfchat`, `/surfcontentcreator`, `/minimapcompanion`,
   `/squeue`, `/squeue-velocity`, `/surfsocial`, `/clan admin …` are gone).
-- **Team** commands are the moderation tools staff use while playing: `/vanish`, `/teamchat`
-  (`/tc`), `/spy`, `/slowchat`. They keep short top-level names.
+- **Team** commands are the moderation tools staff use while playing. Only these shortcuts stay
+  top level: `/vanish` (`/v`), `/teamchat` (`/tc`), `/fly`, `/heal`, `/restart`; each has a long
+  form below `/surfcore` (`/surfcore vanish toggle|spectate`, `/surfcore chat teamchat`, …). Every
+  other team tool lives below `/surfcore <feature>` only, e.g. `/surfcore chat spy …` and
+  `/surfcore chat slowchat …` (plan §3, "Where team and admin commands live").
 - **Player** commands are everything a normal player uses.
 
 ## 2. `/surfcore`

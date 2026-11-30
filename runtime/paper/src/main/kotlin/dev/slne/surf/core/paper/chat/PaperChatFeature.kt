@@ -23,8 +23,6 @@ import dev.slne.surf.core.paper.chat.command.chatAdminActions
 import dev.slne.surf.core.paper.chat.command.directMessageCommand
 import dev.slne.surf.core.paper.chat.command.ignoreCommand
 import dev.slne.surf.core.paper.chat.command.replyCommand
-import dev.slne.surf.core.paper.chat.command.slowChatCommand
-import dev.slne.surf.core.paper.chat.command.spyCommand
 import dev.slne.surf.core.paper.chat.command.teamchatCommand
 import dev.slne.surf.core.paper.chat.listener.AdvancementMessageListener
 import dev.slne.surf.core.paper.chat.listener.AsyncChatListener
@@ -64,10 +62,8 @@ object PaperChatFeature : PaperFeature {
     override suspend fun onEnable() {
         teamchatCommand()
         ignoreCommand()
-        spyCommand()
         directMessageCommand()
         replyCommand()
-        slowChatCommand()
 
         AsyncChatListener.register()
         DisconnectListener.register()

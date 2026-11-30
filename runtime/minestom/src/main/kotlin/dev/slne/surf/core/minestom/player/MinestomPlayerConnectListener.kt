@@ -13,7 +13,8 @@ import dev.slne.surf.core.core.client.join.BackendJoinChecks
 import dev.slne.surf.core.core.common.CoreInstance
 import dev.slne.surf.core.core.common.hub.WhereAmICommandHandler
 import dev.slne.surf.core.core.common.permission.CorePermissions
-import dev.slne.surf.core.core.common.player.PlayerConnectionMessages
+import dev.slne.surf.core.core.client.connection.ConnectionKickMessages
+import dev.slne.surf.core.core.client.i18n.language
 import dev.slne.surf.core.core.common.error.SurfErrorReporter
 import dev.slne.surf.core.core.common.player.PlayerSessionService
 import dev.slne.surf.core.core.common.transfer.PlayerProxyConnectionResultWatcher
@@ -85,7 +86,7 @@ object MinestomPlayerConnectListener : EventRegistrar {
             staffMessage = "Player state could not be verified in Redis while connecting to a Minestom server.",
         )
 
-        player.kick(PlayerConnectionMessages.dataLoadFailure(errorCode))
+        player.kick(ConnectionKickMessages.dataLoadFailure(player.language(), errorCode))
     }
 
     /**

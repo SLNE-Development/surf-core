@@ -3,8 +3,13 @@ package dev.slne.surf.core.velocity.connection.command
 import dev.jorel.commandapi.kotlindsl.*
 import dev.slne.surf.api.core.command.args.awaitingOrNull
 import dev.slne.surf.api.core.messages.adventure.buildText
-import dev.slne.surf.api.core.messages.adventure.sendText
 import dev.slne.surf.core.api.connection.SurfConnectionApi
+import dev.slne.surf.core.core.client.i18n.SurfTranslations
+import dev.slne.surf.core.core.client.i18n.language
+import dev.slne.surf.core.core.client.i18n.sendTranslated
+import dev.slne.surf.core.core.client.i18n.translate
+import dev.slne.surf.api.core.messages.joinToComponent
+import net.kyori.adventure.text.Component
 import dev.slne.surf.core.api.player.SurfPlayer
 import dev.slne.surf.core.api.velocity.command.argument.offlinePlayerArgument
 import dev.slne.surf.core.core.common.player.lastKnownNameOrUuid
@@ -39,17 +44,11 @@ fun linkCommand() = commandTree("link") {
 
     playerExecutor { player, _ ->
         val accountLinkingPage = config.accountLinkingPage
-        player.sendText {
-            appendInfoPrefix()
-            info("Du kannst deine Konten unter ")
-            append {
-                variableValue(accountLinkingPage)
-                decorate(TextDecoration.UNDERLINED)
-                clickOpensUrl(accountLinkingPage)
-            }
-
-            info(" verknüpfen.")
-        }
+        player.sendTranslated("connection.link.info", "page" to buildText {
+            variableValue(accountLinkingPage)
+            decorate(TextDecoration.UNDERLINED)
+            clickOpensUrl(accountLinkingPage)
+        })
     }
 
     stringArgument("code") {
@@ -57,13 +56,10 @@ fun linkCommand() = commandTree("link") {
             val code: String by arguments
 
             if (!respondMinecraftAuth(player.uniqueId, code)) {
-                failCommand("Es ist ein Fehler aufgetreten. Bitte versuche es später erneut.")
+                failCommand(player.translate("connection.link.failed"))
             }
 
-            player.sendText {
-                appendSuccessPrefix()
-                success("Dein Minecraft Account wurde erfolgreich verifiziert.")
-            }
+            player.sendTranslated("connection.link.verified")
         }
     }
 }
@@ -72,58 +68,54 @@ fun linkCommand() = commandTree("link") {
  * The actions of `/surfcorevelocity connection`.
  */
 fun connectionAdminActions() = listOf(
-    VelocityAdminAction("reload", CorePermissions.Connection.ADMIN_RELOAD, "Lädt die Connection-Konfiguration neu") {
+    VelocityAdminAction("reload", CorePermissions.Connection.ADMIN_RELOAD, "connection.admin.help.reload") {
         anyExecutorSuspend { sender, _ ->
             val millis = measureTimeMillis { ConnectionVelocityFeature.socialConfigManager.reload() }
-            sender.sendMessage(CommandMessages.configReloaded(CONNECTION_FEATURE, millis))
+            sender.sendMessage(CommandMessages.configReloaded(CONNECTION_FEATURE, millis, sender.language()))
         }
     },
 
     VelocityAdminAction(
         "lookup",
         CorePermissions.Connection.ADMIN_LOOKUP,
-        "Zeigt die verknüpften Twitch- und Discord-Konten eines Spielers",
-        "<spieler>"
+        "connection.admin.help.lookup",
+        "<player>"
     ) {
-        offlinePlayerArgument("spieler")
+        offlinePlayerArgument("player")
         anyExecutorSuspend { sender, arguments ->
-            val target = arguments.awaitingOrNull<SurfPlayer?>("spieler") ?: failCommand(CommandMessages.PLAYER_NOT_FOUND)
+            val target = arguments.awaitingOrNull<SurfPlayer?>("player")
+                ?: failCommand(sender.translate("common.command.player-not-found"))
             val name = target.lastKnownNameOrUuid()
+            val language = sender.language()
 
             val start = System.currentTimeMillis()
-            val linkedAccounts = linkedAccountNames(target.uuid)
+            val linkedAccounts = linkedAccounts(target.uuid, language)
+            val millis = (System.currentTimeMillis() - start).toString()
 
-            sender.sendMessage(buildText {
-                appendInfoPrefix()
-                variableValue(name)
-
-                if (linkedAccounts.isEmpty()) {
-                    info(" hat keine verknüpften Konten.")
-                } else {
-                    info(" ist mit dem ")
-                    linkedAccounts.forEachIndexed { index, account ->
-                        if (index > 0) info(" und dem ")
-                        variableValue(account)
-                    }
-                    info(" verknüpft.")
-                }
-
-                spacer(" (${System.currentTimeMillis() - start}ms)")
-            })
+            if (linkedAccounts.isEmpty()) {
+                sender.sendTranslated("connection.lookup.none", "player" to name, "millis" to millis)
+            } else {
+                sender.sendTranslated(
+                    "connection.lookup.linked",
+                    "player" to name,
+                    "accounts" to linkedAccounts.joinToComponent { it },
+                    "millis" to millis,
+                )
+            }
         }
     },
 )
 
 /**
- * The display names of the Twitch and Discord accounts linked to [playerUuid], Twitch first.
+ * The Twitch and Discord accounts linked to [playerUuid] as shown in [language], Twitch first.
  */
-private suspend fun linkedAccountNames(playerUuid: UUID): List<String> = coroutineScope {
+private suspend fun linkedAccounts(playerUuid: UUID, language: String): List<Component> = coroutineScope {
     val discord = async { SurfConnectionApi.findDiscordConnection(playerUuid) }
     val twitch = async { SurfConnectionApi.findTwitchConnection(playerUuid) }
 
     listOfNotNull(
-        twitch.await()?.let { "Twitch-Konto '${it.twitchName}'" },
-        discord.await()?.let { "Discord-Konto '${it.discordName}'" }
+        twitch.await()?.let { SurfTranslations.translate(language, "connection.lookup.twitch", "name" to it.twitchName) },
+        discord.await()?.let { SurfTranslations.translate(language, "connection.lookup.discord", "name" to it.discordName) },
     )
 }
 

@@ -7,6 +7,7 @@ import dev.jorel.commandapi.arguments.ArgumentSuggestions
 import dev.jorel.commandapi.arguments.CustomArgument
 import dev.jorel.commandapi.arguments.NamespacedKeyArgument
 import dev.slne.surf.core.api.settings.setting.Setting
+import dev.slne.surf.core.core.client.i18n.translate
 import dev.slne.surf.core.core.client.settings.command.SettingsCommandMessages
 import dev.slne.surf.core.core.client.settings.service.SettingsService
 import org.bukkit.NamespacedKey
@@ -20,7 +21,7 @@ class SettingArgument(nodeName: String) :
     CustomArgument<Setting, NamespacedKey>(NamespacedKeyArgument(nodeName), { info ->
         SettingsService.findSettingByInput(info.input)
             ?: throw CustomArgumentException.fromAdventureComponent(
-                SettingsCommandMessages.settingNotFound
+                info.sender.translate(SettingsCommandMessages.NOT_FOUND_KEY)
             )
     }) {
     init {

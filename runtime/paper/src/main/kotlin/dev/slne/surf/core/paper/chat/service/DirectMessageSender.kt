@@ -19,6 +19,8 @@ import dev.slne.surf.core.core.client.chat.redis.rpc.SendDirectMessageHandledRed
 import dev.slne.surf.core.core.client.chat.redis.rpc.SendDirectMessageRedisRequest
 import dev.slne.surf.core.core.client.chat.redis.rpc.SignedChatMessage
 import dev.slne.surf.core.core.client.chat.service.ReplyCache
+import dev.slne.surf.core.core.client.i18n.SurfTranslations
+import dev.slne.surf.core.i18n.Languages
 import dev.slne.surf.core.core.client.util.undeliverableMessage
 import dev.slne.surf.core.core.common.player.nameOrUuid
 import dev.slne.surf.core.paper.chat.util.schedulePingSound
@@ -42,7 +44,7 @@ object DirectMessageSender {
         val messageData = preProcessed.messageData
 
         if (preProcessed.isCancelled) {
-            sender.sendMessage(undeliverableMessage())
+            sender.sendMessage(undeliverableMessage(SurfTranslations.language(sender.uniqueId)))
         } else {
             deliver(sender, message, messageData, targetUuid)
         }
@@ -67,7 +69,14 @@ object DirectMessageSender {
         }
 
         pingIfEnabled(target)
-        SignedMessageSender.showRemoteSignedMessage(target, data.sender, data.senderUser().nameOrUuid(), signed)
+        // The sender's server cannot know the receiver's language: render the content here.
+        val content = formatIncomingPm(data, SurfTranslations.language(target.uniqueId))
+        SignedMessageSender.showRemoteSignedMessage(
+            target,
+            data.sender,
+            data.senderUser().nameOrUuid(),
+            signed.copy(unsignedContent = content)
+        )
 
         return true
     }
@@ -93,7 +102,7 @@ object DirectMessageSender {
             sender,
             message,
             SurfPaperNmsPlayerBridge.getPaperRawChatType().bind(sender.name()),
-            formatOutgoingPm(messageData)
+            formatOutgoingPm(messageData, SurfTranslations.language(sender.uniqueId))
         )
 
         val target = Bukkit.getPlayer(targetUuid)
@@ -115,7 +124,12 @@ object DirectMessageSender {
         }
 
         pingIfEnabled(target)
-        SignedMessageSender.sendLocalSignedMessage(sender, target, formatIncomingPm(messageData), signedMessage)
+        SignedMessageSender.sendLocalSignedMessage(
+            sender,
+            target,
+            formatIncomingPm(messageData, SurfTranslations.language(target.uniqueId)),
+            signedMessage
+        )
     }
 
     private suspend fun sendToOtherServer(
@@ -123,7 +137,9 @@ object DirectMessageSender {
         messageData: MessageData,
         signedMessage: SignedMessage,
     ) {
-        SignedMessageSender.forwardToRemoteServer(sender, signedMessage, formatIncomingPm(messageData)) { wireMessage ->
+        // The receiving server renders the content again in the receiver's language, see receiveRemoteMessage.
+        val content = formatIncomingPm(messageData, Languages.FALLBACK)
+        SignedMessageSender.forwardToRemoteServer(sender, signedMessage, content) { wireMessage ->
             SurfCoreClient.redisApi.sendRequest<SendDirectMessageHandledRedisResponse>(
                 SendDirectMessageRedisRequest(messageData, wireMessage),
             )

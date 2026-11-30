@@ -18,3 +18,8 @@ common.time.minutes: '{count, plural, one {# minute} other {# minutes}}'
 common.time.separator: ' : '
 common.time.date-time-pattern: 'yyyy-MM-dd HH:mm'
 common.server.unknown: 'Unknown'
+
+# C1 (chat, vanish, settings, profile, connection)
+common.command.toggle-invalid: '<error-prefix/><error>Please enter ''on'' or ''off''.</error>'
+common.command.config-reloaded: '<success-prefix/><success>The configuration of </success><var>{feature}</var><success> was reloaded (</success><var>{millis}</var><success>).</success>'
+common.command.undeliverable: '<error-prefix/><error>Your message could not be delivered.</error>'

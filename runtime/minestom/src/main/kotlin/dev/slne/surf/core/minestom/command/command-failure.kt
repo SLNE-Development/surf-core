@@ -23,6 +23,7 @@ import dev.slne.surf.core.core.client.command.errorMessage
 import dev.slne.surf.core.core.client.command.runReportedCommand
 import dev.slne.surf.core.core.client.command.runServiceCall
 import dev.slne.surf.core.core.client.i18n.language
+import dev.slne.surf.core.core.client.i18n.translate
 import dev.slne.surf.core.core.common.error.ErrorPlayer
 import dev.slne.surf.api.minestom.command.exception.CommandSyntaxException
 import java.time.Duration
@@ -125,10 +126,10 @@ fun playerClickEvent(
 val CONFIRMATION_LIFETIME: Duration = Duration.ofMinutes(1)
 
 /**
- * The `[an|aus]` argument, see [Toggle].
+ * The `[on|off]` argument, see [Toggle].
  */
 class ToggleArgument(nodeName: String) : CustomArgument<Boolean, String>(StringArgument(nodeName), { info ->
-    Toggle.parse(info.currentInput) ?: failCommand(Toggle.INVALID)
+    Toggle.parse(info.currentInput) ?: failCommand(info.sender.translate(Toggle.INVALID_KEY))
 }) {
     init {
         replaceSuggestions(ArgumentSuggestions.strings(Toggle.suggestions))
@@ -139,9 +140,9 @@ fun CommandAPICommand.toggleArgument(nodeName: String, optional: Boolean = false
     withArguments(ToggleArgument(nodeName).setOptional(optional = optional))
 
 /** The node name of every page argument. */
-const val PAGE_ARGUMENT = "seite"
+const val PAGE_ARGUMENT = "page"
 
-/** The optional `[seite]` argument of every list. */
+/** The optional `[page]` argument of every list. */
 fun CommandAPICommand.pageArgument(): CommandAPICommand =
     withArguments(IntegerArgument(PAGE_ARGUMENT, min = 1).setOptional(optional = true))
 

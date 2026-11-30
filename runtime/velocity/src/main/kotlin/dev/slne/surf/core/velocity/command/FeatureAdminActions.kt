@@ -9,6 +9,8 @@ import dev.slne.surf.core.api.velocity.command.argument.surfBackendServerArgumen
 import dev.slne.surf.core.core.client.clan.command.ClanCommands
 import dev.slne.surf.core.core.client.command.CommandMessages
 import dev.slne.surf.core.core.client.queue.command.QueueMessages
+import dev.slne.surf.core.core.client.i18n.language
+import dev.slne.surf.core.core.client.i18n.sendTranslated
 import dev.slne.surf.core.core.client.settings.command.SettingsCommandMessages
 import dev.slne.surf.core.core.client.settings.service.SettingsService
 import dev.slne.surf.core.core.common.permission.CorePermissions
@@ -25,18 +27,18 @@ fun clanAdminActions() = listOf(
 
 /** The actions of `/surfcorevelocity settings`. */
 fun settingsAdminActions() = listOf(
-    VelocityAdminAction("refresh", CorePermissions.Settings.ADMIN_REFRESH, "Lädt alle Einstellungen auf dem Proxy neu") {
+    VelocityAdminAction("refresh", CorePermissions.Settings.ADMIN_REFRESH, "settings.admin.help.refresh-proxy") {
         anyExecutorSuspend { sender, _ ->
             val millis = measureTimeMillis { SettingsService.refreshSettings() }
-            sender.sendMessage(SettingsCommandMessages.refreshed(SettingsService.settings.size, millis))
+            sender.sendMessage(SettingsCommandMessages.refreshed(sender.language(), SettingsService.settings.size, millis))
         }
     },
-    VelocityAdminAction("list", CorePermissions.Settings.ADMIN_LIST, "Zeigt alle verfügbaren Einstellungen") {
+    VelocityAdminAction("list", CorePermissions.Settings.ADMIN_LIST, "settings.admin.help.list") {
         anyExecutor { sender, _ ->
             if (SettingsService.settings.isEmpty()) {
-                sender.sendMessage(SettingsCommandMessages.noSettings)
+                sender.sendTranslated(SettingsCommandMessages.NONE_KEY)
             } else {
-                sender.sendMessage(SettingsCommandMessages.list(SettingsService.settingsByDeclaration()))
+                sender.sendMessage(SettingsCommandMessages.list(sender.language(), SettingsService.settingsByDeclaration()))
             }
         }
     },

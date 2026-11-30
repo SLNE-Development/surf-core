@@ -24,11 +24,12 @@ class CommandHelpTest {
     }
 
     @Test
-    fun `toggle accepts german and english words`() {
-        assertEquals(true, Toggle.parse("an"))
-        assertEquals(false, Toggle.parse("AUS"))
+    fun `toggle accepts english words only`() {
         assertEquals(true, Toggle.parse("on"))
-        assertEquals(null, Toggle.parse("vielleicht"))
+        assertEquals(false, Toggle.parse("OFF"))
+        assertEquals(null, Toggle.parse("an"))
+        assertEquals(null, Toggle.parse("aus"))
+        assertEquals(null, Toggle.parse("maybe"))
     }
 
     @Test

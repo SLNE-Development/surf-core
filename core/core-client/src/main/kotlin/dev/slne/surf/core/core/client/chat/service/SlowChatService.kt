@@ -2,14 +2,12 @@ package dev.slne.surf.core.core.client.chat.service
 
 import com.github.benmanes.caffeine.cache.Caffeine
 import com.sksamuel.aedile.core.expireAfterWrite
-import dev.slne.surf.api.core.font.toSmallCaps
-import dev.slne.surf.api.core.messages.adventure.buildText
 import dev.slne.surf.core.core.client.chat.platform.ChatPlatform
+import dev.slne.surf.core.core.client.i18n.SurfTranslations
 import dev.slne.surf.core.core.common.permission.CorePermissions
 import java.util.*
 import java.util.concurrent.atomic.AtomicBoolean
 import kotlin.time.Duration.Companion.seconds
-import net.kyori.adventure.text.format.TextDecoration
 
 object SlowChatService {
     private val slowChatInterval = 30.seconds
@@ -45,29 +43,16 @@ object SlowChatService {
         return cooldowns.putIfAbsent(uuid, true) == null
     }
 
+    /** Announces the new slow chat mode to every player on this server, each in their language. */
     private fun handleSlowChatModeChange(enabled: Boolean) {
-        ChatPlatform.broadcast(buildText {
-            appendInfoPrefix()
-            spacer("-".repeat(30))
-
-            appendNewInfoPrefixedLine()
-
-            appendNewInfoPrefixedLine()
+        ChatPlatform.broadcast(permission = null) { language ->
             if (enabled) {
-                info("Der Slow Chat wurde aktiviert,".toSmallCaps())
-                appendNewInfoPrefixedLine()
-                variableValue("du kannst nur alle 30 Sekunden ".toSmallCaps(), TextDecoration.BOLD)
-                appendNewInfoPrefixedLine()
-                variableValue("eine Nachricht senden.".toSmallCaps(), TextDecoration.BOLD)
+                SurfTranslations.translate(
+                    language, "chat.slowchat.announce-enabled", "seconds" to slowChatInterval.inWholeSeconds
+                )
             } else {
-                info("Der Slow Chat wurde deaktiviert,".toSmallCaps())
-                appendNewInfoPrefixedLine()
-                variableValue("du kannst wieder normal chatten.".toSmallCaps(), TextDecoration.BOLD)
+                SurfTranslations.translate(language, "chat.slowchat.announce-disabled")
             }
-            appendNewInfoPrefixedLine()
-
-            appendNewInfoPrefixedLine()
-            spacer("-".repeat(30))
-        })
+        }
     }
 }

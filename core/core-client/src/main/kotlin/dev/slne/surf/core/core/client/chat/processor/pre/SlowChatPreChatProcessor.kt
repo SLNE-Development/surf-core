@@ -6,7 +6,7 @@ import dev.slne.surf.core.api.chat.processor.PreChatProcessor
 import dev.slne.surf.core.core.client.chat.platform.ChatPlatform
 import dev.slne.surf.core.core.client.chat.processor.ProcessorOrder
 import dev.slne.surf.core.core.client.chat.service.SlowChatService
-import dev.slne.surf.core.core.client.chat.util.sendText
+import dev.slne.surf.core.core.client.chat.util.sendTranslated
 
 object SlowChatPreChatProcessor : PreChatProcessor {
     override val order: Int = ProcessorOrder.SLOW_CHAT
@@ -23,10 +23,7 @@ object SlowChatPreChatProcessor : PreChatProcessor {
         }
 
         if (!SlowChatService.checkPlayer(sender)) {
-            sender.sendText {
-                appendErrorPrefix()
-                error("Bitte warte einen Moment bevor du erneut eine Nachricht sendest.")
-            }
+            sender.sendTranslated("chat.slowchat.wait")
             context.cancel()
             return context
         }

@@ -55,8 +55,8 @@ object ChatConnectionHandler {
 
     /**
      * Sends the join/quit [message] of [player] to the console and to every player on this server
-     * who sees it, see [ConnectionMessageRecipients.receives]. As in the original surf-chat,
-     * nothing is sent with connection messages disabled, and (as on Paper) nothing for a vanished
+     * who sees it, see [ConnectionMessageRecipients.receives]. Nothing is sent with connection
+     * messages disabled, and (as on Paper) nothing for a vanished
      * player.
      */
     private fun sendConnectionMessage(player: Player, message: Component) {

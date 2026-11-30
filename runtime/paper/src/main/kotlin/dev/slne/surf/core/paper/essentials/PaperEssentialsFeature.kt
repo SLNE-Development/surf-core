@@ -7,6 +7,7 @@ import dev.slne.surf.api.paper.packet.SurfPaperPacketApi
 import dev.slne.surf.core.paper.PaperFeature
 import dev.slne.surf.core.paper.essentials.command.essentialsAdminActions
 import dev.slne.surf.core.paper.essentials.handler.SignVisualHandler
+import dev.slne.surf.core.api.feature.SurfFeatures
 import dev.slne.surf.core.api.join.JoinRequirements
 import dev.slne.surf.core.paper.essentials.listener.CanvasListener
 import dev.slne.surf.core.paper.essentials.listener.RestartRequirement
@@ -34,7 +35,9 @@ object PaperEssentialsFeature : PaperFeature {
             CanvasListener.register()
         }
 
-        JoinRequirements.register(RestartRequirement.ID, RestartRequirement)
+        if (SurfFeatures.isEnabled(JoinRequirements.FEATURE)) {
+            JoinRequirements.register(RestartRequirement.ID, RestartRequirement)
+        }
     }
 
     override suspend fun onDisable() {

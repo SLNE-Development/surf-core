@@ -13,10 +13,8 @@ import dev.slne.surf.core.paper.PaperFeature
  */
 object PaperDiscordLinkFeature : PaperFeature {
     override val name = "discord-link"
-    override val switchable = true
-
     override suspend fun onLoad() {
-        DiscordLinkConfig.getConfig()
+        DiscordLinkConfigFile.init()
     }
 
     override suspend fun onEnable() {

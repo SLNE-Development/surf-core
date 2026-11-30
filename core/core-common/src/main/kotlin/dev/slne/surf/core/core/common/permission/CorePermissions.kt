@@ -488,7 +488,6 @@ object CorePermissions : SurfPermissionRegistry by permissionRegistry() {
         val ADMIN_KICK = create("$ADMIN.maintenance.kick")
         val ADMIN_CANCEL = create("$ADMIN.maintenance.cancel")
         val ADMIN_SERVER = create("$ADMIN.maintenance.server")
-        val ADMIN_RELOAD = create("$ADMIN.maintenance.reload")
     }
 
     /** The former surf-whitelist: the `discord-link` join gate and `/surfcore discord-link …`. */

@@ -7,6 +7,8 @@ import dev.slne.surf.api.minestom.extension.addListener
 import dev.slne.surf.api.minestom.permission.hasPermission
 import dev.slne.surf.api.minestom.player.event.AsyncPlayerCountEvent
 import dev.slne.surf.core.api.server.connection.SurfProxyServerConnectionResult
+import dev.slne.surf.core.api.feature.SurfFeatures
+import dev.slne.surf.core.api.join.JoinRequirements
 import dev.slne.surf.core.core.client.join.BackendJoinChecks
 import dev.slne.surf.core.core.common.CoreInstance
 import dev.slne.surf.core.core.common.hub.WhereAmICommandHandler
@@ -87,6 +89,7 @@ object MinestomPlayerConnectListener : EventRegistrar {
 
         if (available) {
             // Join gates, for players the proxy did not check for this server.
+            if (!SurfFeatures.isEnabled(JoinRequirements.FEATURE)) return
             val denial = runBlocking { BackendJoinChecks.checkArrival(player.uuid, player.username) }
             if (denial != null) {
                 player.kick(denial.reason)

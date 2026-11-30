@@ -4,7 +4,7 @@ import com.velocitypowered.api.event.Subscribe
 import com.velocitypowered.api.event.proxy.ProxyPingEvent
 import com.velocitypowered.api.proxy.server.ServerPing
 import dev.slne.surf.core.velocity.maintenance.MaintenanceService
-import dev.slne.surf.core.velocity.maintenance.config.MaintenanceConfig
+import dev.slne.surf.core.velocity.maintenance.config.maintenanceTexts
 import net.kyori.adventure.text.minimessage.MiniMessage
 import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer
 
@@ -15,9 +15,10 @@ object ProxyPingListener {
             return
         }
 
+        val texts = maintenanceTexts
         event.ping = event.ping.asBuilder().apply {
             description(
-                MiniMessage.miniMessage().deserialize(MaintenanceConfig.getConfig().maintenanceMotd)
+                MiniMessage.miniMessage().deserialize(texts.maintenanceMotd)
             )
 
             version(
@@ -25,7 +26,7 @@ object ProxyPingListener {
                     1,
                     LegacyComponentSerializer.legacySection().serialize(
                         MiniMessage.miniMessage()
-                            .deserialize(MaintenanceConfig.getConfig().versionMessage)
+                            .deserialize(texts.versionMessage)
                     )
                 )
             )

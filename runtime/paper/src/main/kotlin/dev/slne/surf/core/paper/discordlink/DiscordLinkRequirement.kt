@@ -36,7 +36,7 @@ object DiscordLinkRequirement : JoinRequirement {
         }
 
     override suspend fun check(attempt: JoinAttempt): Component? {
-        val config = DiscordLinkConfig.getConfig()
+        val config = discordLinkConfig
         if (!config.enabled || attempt.hasPermission(CorePermissions.DiscordLink.BYPASS)) {
             return null
         }
@@ -45,6 +45,7 @@ object DiscordLinkRequirement : JoinRequirement {
             ?: return notLinked
 
         if (config.membershipRequired && !isDiscordMember(discordId)) {
+            // checked last: it is the only check that leaves the network (the bot)
             return notMember
         }
 

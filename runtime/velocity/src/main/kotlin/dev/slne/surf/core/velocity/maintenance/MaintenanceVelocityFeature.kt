@@ -4,6 +4,7 @@ import dev.slne.surf.core.api.join.JoinRequirements
 import dev.slne.surf.core.velocity.VelocityFeature
 import dev.slne.surf.core.velocity.maintenance.command.maintenanceAdminActions
 import dev.slne.surf.core.velocity.maintenance.config.MaintenanceConfig
+import dev.slne.surf.core.velocity.maintenance.config.MaintenanceTextsFile
 import dev.slne.surf.core.velocity.maintenance.listener.ProxyPingListener
 import dev.slne.surf.core.velocity.plugin
 
@@ -15,7 +16,9 @@ import dev.slne.surf.core.velocity.plugin
  */
 object MaintenanceVelocityFeature : VelocityFeature {
     override val id = "maintenance"
-    override val switchable = true
+    override suspend fun onLoad() {
+        MaintenanceTextsFile.init()
+    }
 
     override suspend fun onEnable() {
         plugin.eventManager.register(plugin, ProxyPingListener)

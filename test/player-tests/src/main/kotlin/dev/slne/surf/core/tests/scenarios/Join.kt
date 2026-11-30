@@ -66,14 +66,19 @@ fun registerJoin() {
     scenario("join-04", "discord-link sperrt Spieler ohne verknüpften Discord Account") {
         on(PAPER, admin); on(LOBBY, p1)
         val enabled = admin.run("surfcore discord-link enable")
-        admin.expect("Discord-Verknüpfung auf diesem Server", "verlangt", since = enabled)
+        admin.expect("discord-link.enabled", "server:$PAPER", since = enabled)
+        // the store announces the change; wait until this server applied it
+        eventually(8000, "discord-link aktiv auf $PAPER") {
+            val status = admin.run("surfcore discord-link status")
+            admin.await(2000, status) { it.plain.contains("Discord-Verknüpfung auf diesem Server: verlangt") }
+        }
         try {
             val m = p1.run("server $PAPER")
             p1.expect("DISCORD ACCOUNT NICHT VERKNÜPFT", since = m, timeout = 10000)
             check(isOnline(p1)) { "${P1} wurde getrennt statt auf der Lobby zu bleiben" }
             note("${P1} (kein Link) abgewiesen; ${A} (Bypass) bleibt auf $PAPER")
         } finally {
-            admin.cmd("surfcore discord-link disable"); sleep(1000)
+            admin.cmd("surfcore discord-link disable"); sleep(2500)
         }
 
         on(PAPER, p1)

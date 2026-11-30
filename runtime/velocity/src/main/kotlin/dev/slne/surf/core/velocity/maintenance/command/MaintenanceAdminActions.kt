@@ -12,7 +12,6 @@ import dev.slne.surf.core.velocity.maintenance.MaintenanceService
 import dev.slne.surf.core.velocity.maintenance.MaintenanceService.broadcastMaintenanceMessage
 import dev.slne.surf.core.velocity.maintenance.command.argument.durationArgument
 import dev.slne.surf.core.velocity.maintenance.command.argument.proxiedServerArgument
-import dev.slne.surf.core.velocity.maintenance.config.MaintenanceConfig
 import dev.slne.surf.core.velocity.maintenance.proxy
 import dev.slne.surf.core.velocity.maintenance.redis.event.MaintenanceKickRedisEvent
 import dev.slne.surf.core.velocity.maintenance.redis.event.MaintenanceServerKickRedisEvent
@@ -22,7 +21,7 @@ import net.kyori.adventure.text.format.TextDecoration
 
 /**
  * The actions of `/surfcorevelocity maintenance` (formerly the top-level `/maintenance`):
- * `enable [countdown]`, `disable`, `status`, `kick`, `cancel`, `reload` for the whole network and
+ * `enable [countdown]`, `disable`, `status`, `kick`, `cancel` for the whole network and
  * `server enable|disable|status|kick|cancel <server> [countdown]` for one backend.
  */
 fun maintenanceAdminActions() = listOf(
@@ -52,14 +51,6 @@ fun maintenanceAdminActions() = listOf(
         "cancel", CorePermissions.Maintenance.ADMIN_CANCEL, "Bricht den globalen Wartungs-Countdown ab",
     ) {
         anyExecutor { sender, _ -> cancel(sender, null) }
-    },
-    VelocityAdminAction(
-        "reload", CorePermissions.Maintenance.ADMIN_RELOAD, "Lädt die Wartungskonfiguration neu",
-    ) {
-        anyExecutor { sender, _ ->
-            MaintenanceConfig.reloadFromFile()
-            sender.success("Die Wartungskonfiguration wurde neu geladen.")
-        }
     },
     VelocityAdminAction(
         "server", CorePermissions.Maintenance.ADMIN_SERVER,

@@ -2,6 +2,7 @@ package dev.slne.surf.core.api.join
 
 import dev.slne.surf.api.core.messages.adventure.buildText
 import dev.slne.surf.api.core.util.logger
+import dev.slne.surf.core.api.feature.SurfFeatures
 import kotlinx.coroutines.CancellationException
 
 /**
@@ -18,6 +19,13 @@ import kotlinx.coroutines.CancellationException
  * did not check (no proxy in front, or the proxy could not reach it).
  */
 object JoinRequirements {
+    /**
+     * The feature that evaluates the requirements. Where it is switched off nobody checks them, so
+     * [register] and [check] throw [dev.slne.surf.core.api.feature.FeatureDisabledException]
+     * (check [SurfFeatures.isEnabled] first when registering from an optional integration).
+     */
+    const val FEATURE = "join"
+
     private val log = logger()
 
     /** Copy-on-write, so [check] reads without locking and keeps the registration order. */
@@ -33,6 +41,7 @@ object JoinRequirements {
      */
     @Synchronized
     fun register(id: String, requirement: JoinRequirement) {
+        SurfFeatures.requireEnabled(FEATURE)
         require(id.isNotBlank()) { "Join requirement id must not be blank" }
         requirements = LinkedHashMap(requirements).apply { put(id, requirement) }
     }
@@ -49,6 +58,7 @@ object JoinRequirements {
 
     /** Checks [attempt] against every requirement; `null` when the player may join. */
     suspend fun check(attempt: JoinAttempt): JoinDenial? {
+        SurfFeatures.requireEnabled(FEATURE)
         for ((id, requirement) in requirements) {
             val reason = try {
                 requirement.check(attempt)

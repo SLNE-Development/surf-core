@@ -72,7 +72,7 @@ that server.
 | `/maintenance status` | `/surfcorevelocity maintenance status` | `surf.core.admin.maintenance.status` |
 | `/maintenance kick` | `/surfcorevelocity maintenance kick` | `surf.core.admin.maintenance.kick` |
 | `/maintenance #cancel` | `/surfcorevelocity maintenance cancel` | `surf.core.admin.maintenance.cancel` |
-| `/maintenance reload` | `/surfcorevelocity maintenance reload` | `surf.core.admin.maintenance.reload` |
+| `/maintenance reload` | removed: MOTD and version text are in the config store (`/surfcorevelocity config set maintenance maintenanceMotd …`), which reloads on change | |
 | `/maintenance server <server> enable\|disable\|status\|kick\|#cancel [countdown]` | `/surfcorevelocity maintenance server enable\|disable\|status\|kick\|cancel <server> [countdown]` | `surf.core.admin.maintenance.server` |
 | `surf.maintenance.command` | the action nodes above | |
 | `surf.maintenance.bypass` | `surf.core.maintenance.bypass` | |
@@ -96,8 +96,17 @@ Minestom keeps its `/nmaxplayers` until the network commands are swept (phase C)
     them in `"surf-death-messages".death_deaths` (schema configurable with
     `SURF_CORE_SCHEMA_DEATHMESSAGES`).
 - The **gate** `discord-link` is off on every server until enabled there
-  (`/surfcore discord-link enable`, stored in `plugins/surf-core-paper/discord-link/config.yml`),
+  (`/surfcore discord-link enable` writes `enabled = true` in scope `server:<name>` of the config
+  store feature `discord-link`; `membershipRequired` likewise; see config-store.md),
   because the old plugin was only installed on the survival servers.
+- The gates themselves belong to the feature `join` (on every platform). Switched off on a server,
+  nobody evaluates them there and `JoinRequirements.register`/`check` throw
+  `FeatureDisabledException`; `maintenance` and `discord-link` depend on `join`
+  (`FeatureDependencies`), essentials registers `restart` only when `join` runs.
+- Config: maintenance's MOTD and version text are feature `maintenance` in the config store
+  (`MaintenanceTexts`); the maintenance **state** stays in Redis, with `maintenance/config.yml` as
+  the proxy's local fallback. discord-link's `enabled`/`membershipRequired` are feature
+  `discord-link`. The join gates have no config of their own (the player limit is the server's).
 
 ## Deployment notes
 

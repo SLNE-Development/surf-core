@@ -280,8 +280,7 @@ class QueueTransferProcessor(
     private fun sendConnectionResultMessage(uuid: UUID, message: Component?) {
         try {
             if (message != null) {
-                val player = SurfCoreApi.getPlayer(uuid) ?: return
-                SurfCoreApi.sendText(player, message)
+                SurfPlayer(uuid).sendText(message)
             }
         } catch (e: Exception) {
             log.atWarning()

@@ -1,6 +1,6 @@
 package dev.slne.surf.core.core.client.chat.message.format
 
-import dev.slne.surf.core.core.client.vanish.CommandViewer
+import dev.slne.surf.core.api.player.PlayerViewer
 import dev.slne.surf.core.core.client.vanish.PlayerVisibility
 import java.util.*
 
@@ -40,8 +40,8 @@ object MentionRules {
     /** [decide] with the visibility of [sender] and [viewer] read from [visibility]. */
     fun decide(
         visibility: PlayerVisibility,
-        sender: CommandViewer,
-        viewer: CommandViewer,
+        sender: PlayerViewer,
+        viewer: PlayerViewer,
         mentioned: UUID,
     ): MentionDecision {
         val viewerUuid = viewer.uuid ?: return MentionDecision(highlight = true, ping = false)

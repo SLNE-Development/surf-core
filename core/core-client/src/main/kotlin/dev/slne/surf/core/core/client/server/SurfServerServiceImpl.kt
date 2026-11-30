@@ -8,7 +8,8 @@ import dev.slne.surf.core.api.server.CommonSurfServer
 import dev.slne.surf.core.api.server.SurfProxyServer
 import dev.slne.surf.core.api.server.SurfServer
 import dev.slne.surf.core.api.server.state.SurfServerState
-import dev.slne.surf.core.core.client.ClientCoreInstance
+import dev.slne.surf.core.core.client.SurfCoreClient
+import dev.slne.surf.core.core.common.coreRedisKey
 import dev.slne.surf.core.core.common.server.SurfServerService
 import dev.slne.surf.core.core.common.server.remote.ExecuteCommandServerRequest
 import dev.slne.surf.core.core.common.server.remote.ShutdownServerRequest
@@ -19,9 +20,9 @@ import net.kyori.adventure.text.Component
 @AutoService(SurfServerService::class)
 class SurfServerServiceImpl : SurfServerService {
     private val _servers =
-        ClientCoreInstance.redisApi.createSyncMap<String, SurfServer>("surf-core:surf-servers")
+        SurfCoreClient.redisApi.createSyncMap<String, SurfServer>(coreRedisKey("server", "servers"))
     private val _proxies =
-        ClientCoreInstance.redisApi.createSyncMap<String, SurfProxyServer>("surf-core:surf-server-proxies")
+        SurfCoreClient.redisApi.createSyncMap<String, SurfProxyServer>(coreRedisKey("server", "proxies"))
 
     override val servers get() = _servers.snapshot().values.toObjectSet()
     override val proxyServers: ObjectSet<SurfProxyServer> get() = _proxies.snapshot().values.toObjectSet()

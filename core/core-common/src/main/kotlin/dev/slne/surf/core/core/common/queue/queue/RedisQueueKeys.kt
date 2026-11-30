@@ -2,7 +2,7 @@ package dev.slne.surf.core.core.common.queue.queue
 
 import dev.slne.surf.core.core.common.queue.redis.queueRedisKey
 
-/** The Redis keys of the queue of the server named [serverName]: `surf-player:queue:servers:<server>:<name>`. */
+/** The Redis keys of the queue of the server named [serverName]: `surf-core:queue:servers:<server>:<name>`. */
 data class RedisQueueKeys(
     val serverName: String,
 ) {

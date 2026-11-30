@@ -13,6 +13,7 @@ import dev.slne.surf.core.api.clan.invite.ClanInviteAcceptResult
 import dev.slne.surf.core.api.clan.invite.ClanInviteResult
 import dev.slne.surf.core.api.clan.member.ClanMember
 import dev.slne.surf.core.api.clan.permission.ClanPermission
+import dev.slne.surf.core.api.player.PlayerViewer
 import dev.slne.surf.core.core.client.clan.ClanClient
 import dev.slne.surf.core.core.client.clan.Messages
 import dev.slne.surf.core.core.client.config.ConfigStore
@@ -24,7 +25,6 @@ import dev.slne.surf.core.core.client.command.CommandOutcome
 import dev.slne.surf.core.core.client.command.failure
 import dev.slne.surf.core.core.client.command.reply
 import dev.slne.surf.core.core.client.util.usernameOrUuid
-import dev.slne.surf.core.core.client.vanish.CommandViewer
 import dev.slne.surf.core.core.common.clan.clan.ClanImpl
 import java.util.*
 import kotlin.system.measureTimeMillis
@@ -58,7 +58,7 @@ object ClanCommands {
         reply(whoisMessage(targetName, clanOf(targetUuid)))
 
     /** Lists the members of [clan], or of the clan of [player] when no clan is given. */
-    suspend fun members(viewer: CommandViewer, clan: Clan?): CommandOutcome {
+    suspend fun members(viewer: PlayerViewer, clan: Clan?): CommandOutcome {
         val shown = clan ?: viewer.uuid?.let { clanOf(it) } ?: return failure(Messages.NOT_IN_CLAN)
         val data = collectClanMemberData(shown, viewer)
 
@@ -99,9 +99,7 @@ object ClanCommands {
             ClanInviteResult.AlreadyInvited -> failure(INVITEE_ALREADY_INVITED)
             ClanInviteResult.InvitationsDisabled -> failure(INVITEE_DISABLED_INVITATIONS)
             is ClanInviteResult.Success -> {
-                SurfCoreApi.getPlayer(invitee)?.let { online ->
-                    SurfCoreApi.sendText(online, inviteReceivedMessage(playerName, clan.name, clan.tag))
-                }
+                SurfCoreApi.player(invitee).sendText(inviteReceivedMessage(playerName, clan.name, clan.tag))
 
                 reply(inviteSentMessage(inviteeName, clan as ClanImpl))
             }
@@ -131,9 +129,7 @@ object ClanCommands {
     suspend fun deny(playerName: String, invite: ClanInvite): CommandOutcome {
         if (!invite.revoke()) return failure(INVITE_ALREADY_DENIED)
 
-        SurfCoreApi.getPlayer(invite.invitedBy)?.let { inviter ->
-            SurfCoreApi.sendText(inviter, inviteDeniedNotification(playerName))
-        }
+        SurfCoreApi.player(invite.invitedBy).sendText(inviteDeniedNotification(playerName))
 
         return reply(inviteDeniedMessage())
     }

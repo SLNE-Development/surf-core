@@ -2,7 +2,7 @@ package dev.slne.surf.core.core.client.config
 
 import dev.slne.surf.api.core.config.manager.SpongeConfigManager
 import dev.slne.surf.api.core.util.logger
-import dev.slne.surf.core.core.client.SurfPlayerClient
+import dev.slne.surf.core.core.client.SurfCoreClient
 import dev.slne.surf.core.core.common.change.ChangeTypes
 import dev.slne.surf.core.core.common.change.Changes
 import dev.slne.surf.core.core.common.config.ConfigEntry
@@ -60,7 +60,7 @@ object ConfigStore {
     /** How long start-up waits for the microservice before falling back to the cache. */
     val STARTUP_TIMEOUT: Duration = 10.seconds
 
-    private val rpc by lazy { SurfPlayerClient.rabbitApi.createRpcService<ConfigRpcService>() }
+    private val rpc by lazy { SurfCoreClient.rabbitApi.createRpcService<ConfigRpcService>() }
     internal var rpcOverride: ConfigRpcService? = null
     private val service get() = rpcOverride ?: rpc
 

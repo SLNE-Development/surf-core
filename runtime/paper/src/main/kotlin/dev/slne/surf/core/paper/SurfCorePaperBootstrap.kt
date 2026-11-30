@@ -6,8 +6,8 @@ import io.papermc.paper.plugin.bootstrap.BootstrapContext
 import io.papermc.paper.plugin.bootstrap.PluginBootstrap
 
 /**
- * Paper's bootstrap phase of [SurfCorePaperPlugin]. Only the core feature has work here: it
- * connects surf-core's RabbitMQ and Redis and registers this server before any plugin loads.
+ * Paper's bootstrap phase of [SurfCorePaperPlugin]. Only the core feature has work here: it reads
+ * surf-core's `config.yml`. Connections are opened later, in the plugin's load phase.
  */
 @Suppress("UnstableApiUsage")
 class SurfCorePaperBootstrap : PluginBootstrap {

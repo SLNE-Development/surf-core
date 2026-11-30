@@ -6,7 +6,7 @@ import dev.jorel.commandapi.arguments.StringArgument
 import dev.slne.surf.api.core.messages.adventure.uuid
 import dev.slne.surf.api.core.messages.adventure.uuidOrNull
 import dev.slne.surf.api.paper.command.args.SuspendCustomArgument
-import dev.slne.surf.core.api.SurfCommunityPlayer
+import dev.slne.surf.core.api.player.SurfPlayer
 import dev.slne.surf.core.core.client.i18n.translate
 import dev.slne.surf.core.paper.plugin
 import java.util.*
@@ -23,10 +23,10 @@ import kotlinx.coroutines.future.future
  */
 class FriendsPlayerArgument(
     nodeName: String,
-    private val find: suspend (sender: UUID, input: String) -> SurfCommunityPlayer?,
+    private val find: suspend (sender: UUID, input: String) -> SurfPlayer?,
     suggestedNames: suspend (sender: UUID) -> List<String>,
     private val notFoundKey: String,
-) : SuspendCustomArgument<SurfCommunityPlayer, String>(StringArgument(nodeName)) {
+) : SuspendCustomArgument<SurfPlayer, String>(StringArgument(nodeName)) {
 
     init {
         replaceSuggestions(
@@ -40,7 +40,7 @@ class FriendsPlayerArgument(
         )
     }
 
-    override suspend fun CoroutineScope.parse(info: CustomArgumentInfo<String>): SurfCommunityPlayer {
+    override suspend fun CoroutineScope.parse(info: CustomArgumentInfo<String>): SurfPlayer {
         return find(info.sender.uuid(), info.currentInput)
             ?: throw CustomArgumentException.fromAdventureComponent(info.sender.translate(notFoundKey))
     }

@@ -1,7 +1,7 @@
 package dev.slne.surf.core.minestom.chat
 
 import dev.slne.surf.core.api.SurfCoreApi
-import dev.slne.surf.core.core.client.SurfPlayerClient.redisApi
+import dev.slne.surf.core.core.client.SurfCoreClient.redisApi
 import dev.slne.surf.core.core.client.chat.config.AiModerationConfig
 import dev.slne.surf.core.core.client.chat.config.initChatConfig
 import dev.slne.surf.core.core.client.chat.redis.ChatRedisListener

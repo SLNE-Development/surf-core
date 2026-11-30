@@ -9,9 +9,10 @@ import net.minestom.server.entity.Player
 /**
  * One feature (chat, friends, clan, tab, ...) bundled into [SurfCoreMinestomPlugin].
  *
- * The plugin forwards its own lifecycle and the players joining and leaving to every feature:
- * [onLoad], [onEnable], [onPlayerJoin] and [onPlayerQuit] in the order the features are
- * registered, [onDisable] in reverse order.
+ * The plugin forwards its own lifecycle to every feature: [onLoad] and [onEnable] in the order the
+ * features are registered, [onDisable] in reverse order. The core's
+ * [dev.slne.surf.core.minestom.player.MinestomPlayerConnectListener] forwards the players joining
+ * and leaving ([onPlayerJoin], [onPlayerQuit]) in registration order, after it handled them itself.
  */
 interface MinestomFeature {
     /**
@@ -53,7 +54,8 @@ interface MinestomFeature {
     suspend fun onDisable() = Unit
 
     /**
-     * Called when [player] has spawned on this server for the first time.
+     * Called when [player] has spawned on this server for the first time; their network session
+     * was verified while they were configured.
      */
     fun onPlayerJoin(player: Player) = Unit
 

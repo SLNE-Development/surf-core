@@ -2,7 +2,7 @@ package dev.slne.surf.core.core.client.i18n
 
 import dev.slne.surf.api.core.util.logger
 import dev.slne.surf.core.api.settings.setting.SettingKeys
-import dev.slne.surf.core.core.client.SurfPlayerClient
+import dev.slne.surf.core.core.client.SurfCoreClient
 import dev.slne.surf.core.core.client.settings.service.SettingsService
 import dev.slne.surf.core.core.common.change.ChangeSubscription
 import dev.slne.surf.core.core.common.change.ChangeTypes
@@ -58,7 +58,7 @@ object SurfTranslations {
     private val cacheJson = Json { prettyPrint = true }
     private val cacheSerializer = MapSerializer(String.serializer(), MapSerializer(String.serializer(), String.serializer()))
 
-    private val rpc by lazy { SurfPlayerClient.rabbitApi.createRpcService<TranslationsRpcService>() }
+    private val rpc by lazy { SurfCoreClient.rabbitApi.createRpcService<TranslationsRpcService>() }
 
     /** The microservice's translations service, for the admin actions. */
     internal val rpcService: TranslationsRpcService get() = rpc

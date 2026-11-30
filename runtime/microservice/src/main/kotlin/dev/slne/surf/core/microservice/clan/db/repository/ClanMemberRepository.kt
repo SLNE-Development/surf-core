@@ -4,7 +4,7 @@ import dev.slne.surf.core.api.clan.member.ClanMemberAddResult
 import dev.slne.surf.core.api.clan.member.ClanMemberRole
 import dev.slne.surf.core.core.common.clan.member.ClanMemberImpl
 import dev.slne.surf.core.microservice.clan.db.table.ClanMembersTable
-import dev.slne.surf.core.microservice.clan.db.table.SurfPlayersTable
+import dev.slne.surf.core.microservice.player.table.SurfPlayersTable
 import dev.slne.surf.database.libs.org.jetbrains.exposed.v1.core.ResultRow
 import dev.slne.surf.database.libs.org.jetbrains.exposed.v1.core.and
 import dev.slne.surf.database.libs.org.jetbrains.exposed.v1.core.eq

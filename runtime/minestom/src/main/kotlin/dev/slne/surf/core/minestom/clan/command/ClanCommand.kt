@@ -28,10 +28,12 @@ import dev.slne.surf.core.core.client.clan.command.handleLeaveClick
 import dev.slne.surf.core.core.client.command.CommandMessages
 import dev.slne.surf.core.core.client.util.prefixedName
 import dev.slne.surf.core.core.common.permission.CorePermissions
+import dev.slne.surf.core.core.common.player.lastKnownNameOrUuid
+import dev.slne.surf.core.api.minestom.command.argument.offlinePlayerArgument
+import dev.slne.surf.core.api.minestom.util.asPlayerViewer
 import dev.slne.surf.core.minestom.command.CONFIRMATION_LIFETIME
 import dev.slne.surf.core.minestom.command.MinestomAdminAction
 import dev.slne.surf.core.minestom.command.anyExecutorSuspend
-import dev.slne.surf.core.minestom.command.asViewer
 import dev.slne.surf.core.minestom.command.failCommand
 import dev.slne.surf.core.minestom.command.helpExecutor
 import dev.slne.surf.core.minestom.command.page
@@ -39,7 +41,6 @@ import dev.slne.surf.core.minestom.command.pageArgument
 import dev.slne.surf.core.minestom.command.playerClickEvent
 import dev.slne.surf.core.minestom.command.playerExecutorSuspend
 import dev.slne.surf.core.minestom.command.reply
-import dev.slne.surf.core.minestom.command.visibleOfflinePlayerArgument
 import java.time.OffsetDateTime
 import java.util.*
 import kotlinx.coroutines.Deferred
@@ -83,11 +84,11 @@ fun registerClanCommands() {
 
         withSubcommand(subcommand("whois") {
             withPermission(CorePermissions.Clan.COMMAND_WHOIS)
-            visibleOfflinePlayerArgument(PLAYER)
+            offlinePlayerArgument(PLAYER)
             anyExecutorSuspend { sender, args ->
                 val target = args.get<Deferred<SurfPlayer?>>(PLAYER).await()
                     ?: failCommand(CommandMessages.PLAYER_NOT_FOUND)
-                sender.reply(ClanCommands.whois(target.uuid, target.lastKnownName ?: target.uuid.toString()))
+                sender.reply(ClanCommands.whois(target.uuid, target.lastKnownNameOrUuid()))
             }
         })
 
@@ -101,7 +102,7 @@ fun registerClanCommands() {
             withPermission(CorePermissions.Clan.COMMAND_MEMBERS)
             withOptionalArguments(ClanByTagArgument(CLAN))
             anyExecutorSuspend { sender, args ->
-                sender.reply(ClanCommands.members(sender.asViewer(), args.optionalClan(CLAN)))
+                sender.reply(ClanCommands.members(sender.asPlayerViewer(), args.optionalClan(CLAN)))
             }
         })
 
@@ -109,11 +110,11 @@ fun registerClanCommands() {
 
         withSubcommand(subcommand("invite") {
             withPermission(CorePermissions.Clan.COMMAND_INVITE)
-            visibleOfflinePlayerArgument(PLAYER)
+            offlinePlayerArgument(PLAYER)
             playerExecutorSuspend { player, args ->
                 val invitee = args.get<Deferred<SurfPlayer?>>(PLAYER).await()
                     ?: failCommand(CommandMessages.PLAYER_NOT_FOUND)
-                val inviteeName = invitee.lastKnownName ?: invitee.uuid.toString()
+                val inviteeName = invitee.lastKnownNameOrUuid()
                 player.reply(ClanCommands.invite(player.uuid, player.username, invitee.uuid, inviteeName))
             }
         })

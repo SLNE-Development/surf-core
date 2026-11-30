@@ -1,7 +1,9 @@
 package dev.slne.surf.core.core.common.network
 
 import dev.slne.surf.api.core.messages.adventure.sendText
+import dev.slne.surf.core.api.player.PlayerViewer
 import dev.slne.surf.core.api.player.SurfPlayer
+import dev.slne.surf.core.api.SurfCoreApi
 import dev.slne.surf.core.core.common.util.appendCorePrefix
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
@@ -12,7 +14,11 @@ object LastSeenCommandHandler {
     private val dateFormatter = DateTimeFormatter.ofPattern("dd.MM.yyyy").withZone(berlinZone)
     private val timeFormatter = DateTimeFormatter.ofPattern("HH:mm:ss").withZone(berlinZone)
 
-    fun send(audience: Audience, player: SurfPlayer?) {
+    /**
+     * Tells [audience] when [player] was last seen. A player [viewer] may not see (vanished) is
+     * answered like an offline player.
+     */
+    suspend fun send(audience: Audience, viewer: PlayerViewer, player: SurfPlayer?) {
         if (player == null) {
             audience.sendText {
                 appendCorePrefix()
@@ -20,16 +26,17 @@ object LastSeenCommandHandler {
             }
             return
         }
-        if (player.isOnline()) {
+        val name = player.lastKnownName() ?: player.uuid.toString()
+        if (player.isOnline && SurfCoreApi.canSee(viewer, player)) {
             audience.sendText {
                 appendCorePrefix()
                 success("Der Spieler ")
-                variableValue(player.username)
+                variableValue(name)
                 success(" ist aktuell online.")
             }
             return
         }
-        val lastSeen = player.lastSeen
+        val lastSeen = player.lastSeen()
         if (lastSeen == null) {
             audience.sendText {
                 appendCorePrefix()
@@ -40,7 +47,7 @@ object LastSeenCommandHandler {
         audience.sendText {
             appendCorePrefix()
             info("Der Spieler ")
-            variableValue(player.username)
+            variableValue(name)
             info(" wurde zuletzt am ")
             variableValue(lastSeen.format(dateFormatter))
             info(" um ")

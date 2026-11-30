@@ -1,8 +1,8 @@
 package dev.slne.surf.core.minestom
 
-import dev.slne.surf.api.minestom.extension.addListener
+import dev.slne.surf.api.minestom.coroutine.minestomScope
 import dev.slne.surf.api.minestom.plugin.SurfMinestomPlugin
-import dev.slne.surf.core.core.client.SurfPlayerClient
+import dev.slne.surf.core.core.client.SurfCoreClient
 import dev.slne.surf.core.core.client.config.ConfigStore
 import dev.slne.surf.core.core.client.feature.FeatureSwitches
 import dev.slne.surf.core.core.common.config.ConfigIdentity
@@ -20,14 +20,13 @@ import dev.slne.surf.core.minestom.friends.FriendsMinestomFeature
 import dev.slne.surf.core.minestom.i18n.I18nMinestomFeature
 import dev.slne.surf.core.minestom.minimap.MinimapMinestomFeature
 import dev.slne.surf.core.minestom.nametag.NametagMinestomFeature
+import dev.slne.surf.core.minestom.player.MinestomPlayerConnectListener
 import dev.slne.surf.core.minestom.playtime.PlaytimeMinestomFeature
 import dev.slne.surf.core.minestom.profile.ProfileMinestomFeature
 import dev.slne.surf.core.minestom.queue.QueueMinestomFeature
 import dev.slne.surf.core.minestom.settings.SettingsMinestomFeature
 import dev.slne.surf.core.minestom.tab.TabMinestomFeature
 import kotlinx.coroutines.CancellationException
-import net.minestom.server.event.player.PlayerDisconnectEvent
-import net.minestom.server.event.player.PlayerSpawnEvent
 
 /**
  * The single Minestom plugin of surf-core. It hosts every feature and drives their lifecycle in
@@ -63,10 +62,9 @@ object SurfCoreMinestomPlugin : SurfMinestomPlugin() {
         // First, so everything from here on (including other plugins) is captured.
         MinestomErrorReporting.install(dataDirectory)
 
-        // One shared surf-player RabbitMQ/Redis connection for every social feature, see
-        // SurfPlayerClient. The core feature opens surf-core's own connections in its onLoad.
-        SurfPlayerClient.load(dataDirectory)
-        SurfPlayerClient.connectRabbit()
+        // The one RabbitMQ/Redis connection every feature shares, see SurfCoreClient.
+        SurfCoreClient.load(dataDirectory)
+        SurfCoreClient.connectRabbit()
 
         // The config store decides which features run here (from its cache file when the
         // microservice is not reachable yet), so it starts before any feature loads.
@@ -78,17 +76,24 @@ object SurfCoreMinestomPlugin : SurfMinestomPlugin() {
         for (feature in features) {
             feature.onLoad()
         }
+
+        SurfCoreClient.connectRedis()
+
+        // Registered right after connecting and still while loading: other plugins (e.g. the
+        // lobby) may rely on this server existing in the network once surf-core has loaded.
+        CoreMinestomFeature.registerServer()
+        SurfCoreClient.start(minestomScope)
+
+        // The core verifies each player's session first, then hands joins and quits to every feature.
+        MinestomPlayerConnectListener.dispatchTo(features)
     }
 
     override suspend fun onEnable() {
-        SurfPlayerClient.connectRedis()
-
         for (feature in features) {
             feature.onEnable()
         }
 
         MinestomAdminCommand.register(features)
-        registerPlayerConnectionListeners()
     }
 
     override suspend fun onDisable() {
@@ -102,32 +107,7 @@ object SurfCoreMinestomPlugin : SurfMinestomPlugin() {
             }
         }
 
-        SurfPlayerClient.disable()
+        SurfCoreClient.disable()
         MinestomErrorReporting.shutdown()
-    }
-
-    private fun registerPlayerConnectionListeners() {
-        eventNode.addListener<PlayerSpawnEvent> { event ->
-            if (!event.isFirstSpawn) return@addListener
-
-            forEachFeature("join") { it.onPlayerJoin(event.player) }
-        }
-
-        eventNode.addListener<PlayerDisconnectEvent> { event ->
-            forEachFeature("quit") { it.onPlayerQuit(event.player) }
-        }
-    }
-
-    /**
-     * Runs [action] for every feature; a failing feature does not keep the others from running.
-     */
-    private inline fun forEachFeature(event: String, action: (MinestomFeature) -> Unit) {
-        for (feature in features) {
-            try {
-                action(feature)
-            } catch (e: Exception) {
-                logger.error("Feature '${feature.id}' failed to handle a player $event", e)
-            }
-        }
     }
 }

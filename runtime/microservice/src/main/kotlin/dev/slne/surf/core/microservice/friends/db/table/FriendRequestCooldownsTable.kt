@@ -1,6 +1,6 @@
 package dev.slne.surf.core.microservice.friends.db.table
 
-import dev.slne.surf.core.microservice.PlayerSchemas
+import dev.slne.surf.core.microservice.CoreSchemas
 import dev.slne.surf.database.columns.nativeUuid
 import dev.slne.surf.database.columns.time.offsetDateTime
 import dev.slne.surf.database.libs.org.jetbrains.exposed.v1.core.dao.id.LongIdTable
@@ -9,7 +9,7 @@ import dev.slne.surf.database.libs.org.jetbrains.exposed.v1.core.dao.id.LongIdTa
  * One row per direction (sender → receiver) that was ever declined or withdrawn. Until
  * [expiresAt] the sender may not send the receiver another friend request.
  */
-object FriendRequestCooldownsTable : LongIdTable("${PlayerSchemas.friends}.friend_request_cooldowns") {
+object FriendRequestCooldownsTable : LongIdTable("${CoreSchemas.friends}.friend_request_cooldowns") {
     val senderUuid = nativeUuid("sender_uuid")
     val receiverUuid = nativeUuid("receiver_uuid")
     val declineCount = integer("decline_count").default(0)

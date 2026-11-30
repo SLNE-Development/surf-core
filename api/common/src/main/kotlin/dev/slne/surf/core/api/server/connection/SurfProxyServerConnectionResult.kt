@@ -11,6 +11,9 @@ data class SurfProxyServerConnectionResult(
         ALREADY_CONNECTED,
         ALREADY_TRANSFERRING,
         SERVER_NOT_FOUND,
+
+        /** The player is on a standalone server without a proxy, so there is nothing to transfer through. */
+        NO_PROXY,
         SUCCESS;
     }
 

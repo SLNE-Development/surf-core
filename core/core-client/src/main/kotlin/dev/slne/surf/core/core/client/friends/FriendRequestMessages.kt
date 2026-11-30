@@ -1,9 +1,8 @@
 package dev.slne.surf.core.core.client.friends
 
 import dev.slne.surf.core.api.friends.result.FriendRequestStateResult
-import dev.slne.surf.core.api.friends.utils.displayName
-import dev.slne.surf.core.api.player.SurfPlayer
 import dev.slne.surf.core.core.client.friends.command.NO_RECEIVED_FRIEND_REQUEST_KEY
+import dev.slne.surf.core.core.client.friends.util.displayName
 import dev.slne.surf.core.core.client.i18n.SurfTranslations
 import net.kyori.adventure.text.Component
 
@@ -19,8 +18,8 @@ fun friendRequestAnswerFailureMessage(result: FriendRequestStateResult, language
 
 /**
  * The message the sender sees in [language] for
- * [dev.slne.surf.core.api.friends.result.FriendRequestCreateResult.RequestsDisabled]: [target]
- * turned off the setting `friend:requests`.
+ * [dev.slne.surf.core.api.friends.result.FriendRequestCreateResult.RequestsDisabled]: the player
+ * called [targetName] turned off the setting `friend:requests`.
  */
-fun friendRequestsDisabledMessage(target: SurfPlayer?, language: String): Component =
-    SurfTranslations.translate(language, "friends.request.disabled", "player" to target.displayName())
+fun friendRequestsDisabledMessage(targetName: String?, language: String): Component =
+    SurfTranslations.translate(language, "friends.request.disabled", "player" to displayName(targetName))

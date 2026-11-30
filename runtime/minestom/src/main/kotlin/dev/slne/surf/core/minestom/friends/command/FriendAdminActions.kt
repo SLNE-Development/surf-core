@@ -1,16 +1,17 @@
 package dev.slne.surf.core.minestom.friends.command
 
 import dev.slne.surf.api.minestom.command.dsl.subcommand
+import dev.slne.surf.core.api.minestom.command.argument.offlinePlayerArgument
 import dev.slne.surf.core.api.player.SurfPlayer
 import dev.slne.surf.core.core.client.friends.command.FriendAdminCommands
 import dev.slne.surf.core.core.client.i18n.language
 import dev.slne.surf.core.core.client.i18n.translate
 import dev.slne.surf.core.core.common.permission.CorePermissions
+import dev.slne.surf.core.core.common.player.lastKnownNameOrUuid
 import dev.slne.surf.core.minestom.command.MinestomAdminAction
 import dev.slne.surf.core.minestom.command.anyExecutorSuspend
 import dev.slne.surf.core.minestom.command.failCommand
 import dev.slne.surf.core.minestom.command.reply
-import dev.slne.surf.core.minestom.command.visibleOfflinePlayerArgument
 import kotlinx.coroutines.Deferred
 
 /**
@@ -24,8 +25,8 @@ fun friendAdminActions() = listOf(
         FriendAdminCommands.COOLDOWN_CLEAR_ARGUMENTS
     ) {
         withSubcommand(subcommand("clear") {
-            visibleOfflinePlayerArgument("spieler")
-            visibleOfflinePlayerArgument("ziel", optional = true)
+            offlinePlayerArgument("spieler")
+            offlinePlayerArgument("ziel", optional = true)
 
             anyExecutorSuspend { sender, args ->
                 val notFound = sender.translate("common.command.player-not-found")
@@ -36,7 +37,11 @@ fun friendAdminActions() = listOf(
 
                 sender.reply(
                     FriendAdminCommands.clearCooldowns(
-                        player.uuid, player.username, target?.uuid, target?.username, sender.language()
+                        player.uuid,
+                        player.lastKnownNameOrUuid(),
+                        target?.uuid,
+                        target?.lastKnownNameOrUuid(),
+                        sender.language()
                     )
                 )
             }

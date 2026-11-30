@@ -5,7 +5,7 @@ import dev.slne.surf.api.core.util.mutableObject2ObjectMapOf
 import dev.slne.surf.api.core.util.mutableObjectSetOf
 import dev.slne.surf.core.api.settings.setting.PlayerSetting
 import dev.slne.surf.core.api.settings.setting.Setting
-import dev.slne.surf.core.core.client.SurfPlayerClient
+import dev.slne.surf.core.core.client.SurfCoreClient
 import dev.slne.surf.core.core.client.settings.command.SettingNames
 import dev.slne.surf.core.core.client.settings.redis.PlayerSettingChangedRedisEvent
 import dev.slne.surf.core.core.client.settings.rpc.settingsRpcService
@@ -131,7 +131,7 @@ object SettingsService {
         val value = playerSetting.settingValue
 
         settingsRpcService.savePlayerSetting(playerUuid, name, value)
-        SurfPlayerClient.redisApi.publishEvent(PlayerSettingChangedRedisEvent(playerUuid, name, value)).await()
+        SurfCoreClient.redisApi.publishEvent(PlayerSettingChangedRedisEvent(playerUuid, name, value)).await()
     }
 
     /** [cachePlayerSetting] followed by [savePlayerSetting]. */

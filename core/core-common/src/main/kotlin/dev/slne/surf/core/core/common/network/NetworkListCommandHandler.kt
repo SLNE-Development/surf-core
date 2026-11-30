@@ -1,13 +1,19 @@
 package dev.slne.surf.core.core.common.network
 
 import dev.slne.surf.api.core.messages.adventure.sendText
-import dev.slne.surf.core.core.common.player.SurfPlayerService
+import dev.slne.surf.core.api.SurfCoreApi
+import dev.slne.surf.core.api.player.PlayerViewer
+import dev.slne.surf.core.api.player.SurfPlayer
+import dev.slne.surf.core.core.common.player.PlayerSessionService
 import dev.slne.surf.core.core.common.util.appendCorePrefix
 import net.kyori.adventure.audience.Audience
 
 object NetworkListCommandHandler {
-    fun send(audience: Audience) {
-        val players = SurfPlayerService.players.sortedBy { it.lastKnownName }
+    /** Lists the players online in the network that [viewer] may see, grouped by server and proxy. */
+    fun send(audience: Audience, viewer: PlayerViewer) {
+        val players = PlayerSessionService.sessions
+            .filter { SurfCoreApi.canSee(viewer, SurfPlayer(it.uuid)) }
+            .sortedBy { it.name.lowercase() }
         if (players.isEmpty()) {
             audience.sendText {
                 appendCorePrefix()
@@ -35,7 +41,7 @@ object NetworkListCommandHandler {
                 info(" (")
                 variableValue(list.size)
                 info("): ")
-                variableValue(list.joinToString(", ") { it.lastKnownName ?: it.uuid.toString() })
+                variableValue(list.joinToString(", ") { it.name })
                 info("\n")
             }
         }

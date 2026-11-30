@@ -4,9 +4,9 @@ import com.google.auto.service.AutoService
 import dev.slne.surf.api.minestom.coroutine.MinestomDispatchers
 import dev.slne.surf.api.minestom.coroutine.minestomScope
 import dev.slne.surf.api.minestom.extension.ConnectionManager
+import dev.slne.surf.core.api.minestom.util.asPlayerViewer
+import dev.slne.surf.core.api.player.PlayerViewer
 import dev.slne.surf.core.core.client.friends.platform.FriendsPlatform
-import dev.slne.surf.core.core.client.vanish.CommandViewer
-import dev.slne.surf.core.minestom.command.asViewer
 import java.util.*
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
@@ -18,7 +18,7 @@ import net.kyori.adventure.text.Component
 class MinestomFriendsPlatform : FriendsPlatform {
     override fun isOnline(uuid: UUID) = ConnectionManager.getOnlinePlayerByUuid(uuid) != null
 
-    override fun viewer(uuid: UUID): CommandViewer? = ConnectionManager.getOnlinePlayerByUuid(uuid)?.asViewer()
+    override fun viewer(uuid: UUID): PlayerViewer? = ConnectionManager.getOnlinePlayerByUuid(uuid)?.asPlayerViewer()
 
     override fun sendMessage(uuid: UUID, message: Component) {
         ConnectionManager.getOnlinePlayerByUuid(uuid)?.sendMessage(message)

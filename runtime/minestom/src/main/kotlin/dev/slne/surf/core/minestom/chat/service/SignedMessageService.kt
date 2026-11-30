@@ -7,7 +7,7 @@ import dev.slne.surf.api.minestom.chat.captureSignedMessage
 import dev.slne.surf.api.minestom.chat.sendRemoteSignedMessage
 import dev.slne.surf.api.minestom.chat.signedChatSession
 import dev.slne.surf.api.minestom.extension.ConnectionManager
-import dev.slne.surf.core.core.client.SurfPlayerClient.redisApi
+import dev.slne.surf.core.core.client.SurfCoreClient.redisApi
 import dev.slne.surf.core.core.client.chat.platform.receivesSignedMessage
 import dev.slne.surf.core.core.client.chat.redis.rpc.SendSignedMessageHandledRedisResponse
 import dev.slne.surf.core.core.client.chat.redis.rpc.SendSignedMessageRedisRequest

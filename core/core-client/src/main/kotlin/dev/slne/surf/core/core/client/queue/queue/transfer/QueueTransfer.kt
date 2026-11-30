@@ -1,12 +1,13 @@
 package dev.slne.surf.core.core.client.queue.queue.transfer
 
 import dev.slne.surf.api.core.util.logger
-import dev.slne.surf.core.api.SurfCoreApi
 import dev.slne.surf.core.api.player.SurfPlayer
 import dev.slne.surf.core.api.server.SurfServer
 import dev.slne.surf.core.api.server.connection.SurfServerConnectResult
 import dev.slne.surf.core.core.client.queue.platform.QueuePlatform
 import dev.slne.surf.core.core.client.queue.platform.TransferKickReason
+import dev.slne.surf.core.core.common.transfer.PlayerTransferService
+import dev.slne.surf.core.core.common.transfer.TransferMessages
 import java.util.*
 import kotlin.coroutines.cancellation.CancellationException
 import kotlin.time.Duration.Companion.seconds
@@ -24,7 +25,7 @@ class QueueTransfer(private val serverName: String) {
 
     fun prepare(uuid: UUID): TransferPreparation {
         try {
-            val corePlayer = SurfCoreApi.getPlayer(uuid)
+            val corePlayer = SurfPlayer(uuid).takeIf { it.isOnline }
                 ?: return TransferPreparation.Rejected(TransferAction.PLAYER_NOT_FOUND)
             val currentPlayerServerName = corePlayer.currentServer?.name
                 ?: return TransferPreparation.Rejected(TransferAction.PLAYER_NOT_CONNECTED_TO_A_SERVER) // Probably transferring to another proxy
@@ -49,7 +50,7 @@ class QueueTransfer(private val serverName: String) {
         val start = TimeSource.Monotonic.markNow()
         val (status, message) = try {
             withTimeout(CONNECT_TIMEOUT) {
-                SurfCoreApi.sendPlayerAwaiting(player, targetServer)
+                PlayerTransferService.send(player.uuid, targetServer)
             }
         } catch (_: TimeoutCancellationException) {
             log.atWarning()
@@ -92,6 +93,8 @@ class QueueTransfer(private val serverName: String) {
 
             SurfServerConnectResult.Status.SUCCESS -> TransferAction.DONE
             SurfServerConnectResult.Status.UNKNOWN_ERROR -> TransferAction.ERROR
+            // A standalone server has no proxy to move the player with.
+            SurfServerConnectResult.Status.NO_PROXY -> return TransferAction.ERROR to TransferMessages.NO_PROXY
         } to message
     }
 }

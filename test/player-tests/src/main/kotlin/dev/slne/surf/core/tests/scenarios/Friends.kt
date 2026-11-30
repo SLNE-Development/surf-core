@@ -114,7 +114,7 @@ fun registerFriends() {
         val m = p1.run("friend add ${A}")
         val r = p1.expect("erst in", since = m, prefix = Prefix.Error)
         val row = net.sql("""SELECT round(extract(epoch from (expires_at - (now() at time zone 'utc')))) FROM "surf-friends".friend_request_cooldowns WHERE sender_uuid = '${p1.uuid}' AND receiver_uuid = '${admin.uuid}'""")
-        note("„${r.plain.trim()}“; DB-Cooldown läuft noch ${row.firstOrNull()?.firstOrNull()}s (Testnetz: SURF_PLAYER_FRIEND_REQUEST_DECLINE_COOLDOWN)")
+        note("„${r.plain.trim()}“; DB-Cooldown läuft noch ${row.firstOrNull()?.firstOrNull()}s (Testnetz: SURF_CORE_FRIEND_REQUEST_DECLINE_COOLDOWN)")
         resetFriends()
     }
 
@@ -125,7 +125,7 @@ fun registerFriends() {
         p1.cmd("friend revoke ${A}"); sleep(1500)
         val m = p1.run("friend add ${A}")
         val r = p1.expect("erst in", since = m, prefix = Prefix.Error)
-        note("„${r.plain.trim()}“ (Testnetz: SURF_PLAYER_FRIEND_REQUEST_WITHDRAW_COOLDOWN)")
+        note("„${r.plain.trim()}“ (Testnetz: SURF_CORE_FRIEND_REQUEST_WITHDRAW_COOLDOWN)")
         resetFriends()
     }
 

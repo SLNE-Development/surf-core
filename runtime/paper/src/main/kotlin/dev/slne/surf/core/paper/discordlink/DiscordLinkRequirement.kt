@@ -7,7 +7,7 @@ import dev.slne.surf.api.core.messages.adventure.buildText
 import dev.slne.surf.api.core.util.logger
 import dev.slne.surf.core.api.join.JoinAttempt
 import dev.slne.surf.core.api.join.JoinRequirement
-import dev.slne.surf.core.core.client.SurfPlayerClient
+import dev.slne.surf.core.core.client.SurfCoreClient
 import dev.slne.surf.core.core.client.connection.rpc.connectionRpcService
 import dev.slne.surf.core.core.common.discordlink.DiscordMemberShipRequest
 import dev.slne.surf.core.core.common.discordlink.DiscordMemberShipResponse
@@ -29,7 +29,7 @@ object DiscordLinkRequirement : JoinRequirement {
     private val membershipCache = Caffeine.newBuilder()
         .expireAfterWrite(5.minutes)
         .asLoadingCache<Long, Boolean> { discordId ->
-            SurfPlayerClient.redisApi.sendRequest<DiscordMemberShipResponse>(
+            SurfCoreClient.redisApi.sendRequest<DiscordMemberShipResponse>(
                 DiscordMemberShipRequest(discordId),
                 5.seconds.inWholeMilliseconds,
             ).isMember

@@ -2,7 +2,7 @@ package dev.slne.surf.core.core.common.network
 
 import dev.slne.surf.api.core.messages.adventure.sendText
 import dev.slne.surf.core.api.SurfCoreApi
-import dev.slne.surf.core.api.util.sendText
+import dev.slne.surf.core.api.player.sendText
 import dev.slne.surf.core.core.common.util.appendCorePrefix
 import dev.slne.surf.core.core.common.util.niceRed
 import net.kyori.adventure.audience.Audience
@@ -12,7 +12,7 @@ import net.kyori.adventure.text.format.TextDecoration
 object NetworkBroadcastCommandHandler {
 
     fun broadcast(audience: Audience, message: Component) {
-        val players = SurfCoreApi.getOnlinePlayers()
+        val players = SurfCoreApi.onlinePlayers()
         players.forEach { player ->
             player.sendText {
                 appendCorePrefix()

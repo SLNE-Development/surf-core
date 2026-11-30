@@ -9,11 +9,11 @@ import dev.jorel.commandapi.kotlindsl.*
 import dev.jorel.commandapi.wrappers.NativeProxyCommandSender
 import dev.jorel.commandapi.wrappers.Rotation
 import dev.slne.surf.api.core.messages.adventure.sendText
+import dev.slne.surf.core.api.paper.util.asPlayerViewer
 import dev.slne.surf.core.core.client.command.CommandMessages
 import dev.slne.surf.core.core.client.vanish.PlayerVisibility
 import dev.slne.surf.core.core.common.permission.CorePermissions
 import dev.slne.surf.core.paper.command.argumentError
-import dev.slne.surf.core.paper.command.asViewer
 import dev.slne.surf.core.paper.command.failCommand
 import dev.slne.surf.core.paper.plugin
 import dev.slne.surf.core.paper.transfer.TeleportManager
@@ -57,7 +57,7 @@ private class TeleportDestinationArgument(nodeName: String) :
     ) {
     init {
         includeSuggestions(ArgumentSuggestions.stringCollection { info ->
-            PlayerVisibility.network.onlinePlayerNames(info.sender.asViewer(), info.currentArg.orEmpty())
+            PlayerVisibility.network.onlinePlayerNames(info.sender.asPlayerViewer(), info.currentArg.orEmpty())
         })
     }
 }
@@ -123,7 +123,7 @@ fun teleportCommand() = commandTree("teleport") {
 
                 is TeleportDestination.Network -> {
                     val player = self as? Player ?: failCommand(CommandMessages.PLAYER_NOT_FOUND)
-                    val target = PlayerVisibility.network.findOnlinePlayer(sender.caller.asViewer(), destination.name)
+                    val target = PlayerVisibility.network.findOnlinePlayer(sender.caller.asPlayerViewer(), destination.name)
                         ?: failCommand(CommandMessages.PLAYER_NOT_FOUND)
 
                     plugin.launch { TeleportManager.teleport(player, target) }

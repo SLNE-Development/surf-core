@@ -1,7 +1,7 @@
-# surf-player local test network
+# surf-core local test network
 
-A Velocity proxy with one Paper and one Minestom (surf-minestom-lobby) backend, both microservices
-(surf-core, surf-player), PostgreSQL, Redis and RabbitMQ, all in Docker. For local testing only;
+A Velocity proxy with one Paper and one Minestom (surf-minestom-lobby) backend, the surf-core
+microservice, PostgreSQL, Redis and RabbitMQ, all in Docker. For local testing only;
 every credential is a generated test value in `.env`.
 
 | Service               | Image / version                                    | Host port                |
@@ -10,8 +10,7 @@ every credential is a generated test value in `.env`.
 | `velocity-bots`       | second Velocity 4.3.1, **offline mode**, for the test bots | `127.0.0.1:25566` |
 | `paper`               | itzg/minecraft-server, Paper 26.3 build 259        | none (behind the proxy)  |
 | `minestom`            | surf-minestom-lobby 2.1.0 (MC 26.3), temurin 25    | none (behind the proxy)  |
-| `player-microservice` | local `surf-core-microservice` jar               | none                     |
-| `core-microservice`   | surf-core-microservice 2.5.6                       | none                     |
+| `microservice`        | local `surf-core-microservice` jar                 | none                     |
 | `postgres`            | postgres:17-alpine, database `surf` + `luckperms`  | `127.0.0.1:5432`         |
 | `redis`               | redis:7.4-alpine (password)                        | `127.0.0.1:6379`         |
 | `rabbitmq`            | rabbitmq:4.1-management-alpine, user `surf`        | `127.0.0.1:5672`, UI `http://localhost:15672` |
@@ -27,12 +26,12 @@ cp .env.example .env          # then replace every change-me (openssl rand -hex 
     :surf-core-placeholder-expansion:shadowJar
 ./fetch-plugins.sh            # downloads pinned jars into plugins/, copies the local jars
 docker compose up -d
-docker compose logs -f paper minestom velocity player-microservice
+docker compose logs -f paper minestom velocity microservice
 ```
 
 `fetch-plugins.sh` checks every jar with `unzip -t` and stops on a corrupt one (a parallel
-Gradle build can leave truncated jars in `build/libs`). After changing surf-player code: rebuild,
-run `./fetch-plugins.sh` again, then `docker compose restart paper minestom velocity player-microservice`.
+Gradle build can leave truncated jars in `build/libs`). After changing surf-core code: rebuild,
+run `./fetch-plugins.sh` again, then `docker compose restart paper minestom velocity microservice`.
 
 ## Stop / reset
 
@@ -119,27 +118,27 @@ container access and reloaded in game or on the console with `/surfcore <feature
 | `data/paper/surf-core-paper/`                    | `paper:/data/plugins/surf-core-paper`          |
 | `data/minestom/surf-core-minestom/`              | `minestom:/server/plugins/surf-core-minestom`  |
 | `data/velocity/surf-core-velocity/`              | `velocity` and `velocity-bots`: `/server/plugins/surf-core-velocity` |
-| `data/player-microservice/config/`                 | `player-microservice:/app/config`                |
+| `data/microservice/config/`                        | `microservice:/app/config`                       |
 
 Missing folders are created by Docker and filled with the default configs on the next start
 (`rm -rf data/paper` and `docker compose restart paper` regenerates Paper's). On Velocity use
 `/surfcorevelocity <feature> reload`; the microservice reads its config only at start
-(`docker compose restart player-microservice`).
+(`docker compose restart microservice`).
 
 ## Friend request cooldowns
 
-The player microservice runs with short cooldowns so the escalation can be tested in minutes
-(`compose.yml`, service `player-microservice`; production defaults in parentheses):
+The microservice runs with short cooldowns so the escalation can be tested in minutes
+(`compose.yml`, service `microservice`; production defaults in parentheses):
 
-| Variable                                               | Test network | Default |
-|--------------------------------------------------------|--------------|---------|
-| `SURF_PLAYER_FRIEND_REQUEST_DECLINE_COOLDOWN`           | `2m`         | `24h`   |
-| `SURF_PLAYER_FRIEND_REQUEST_WITHDRAW_COOLDOWN`          | `1m`         | `30m`   |
-| `SURF_PLAYER_FRIEND_REQUEST_COOLDOWN_ESCALATION_WINDOW` | `10m`        | `30d`   |
-| `SURF_PLAYER_FRIEND_REQUEST_MAX_COOLDOWN`               | `8m`         | `7d`    |
+| Variable                                             | Test network | Default |
+|------------------------------------------------------|--------------|---------|
+| `SURF_CORE_FRIEND_REQUEST_DECLINE_COOLDOWN`           | `2m`         | `24h`   |
+| `SURF_CORE_FRIEND_REQUEST_WITHDRAW_COOLDOWN`          | `1m`         | `30m`   |
+| `SURF_CORE_FRIEND_REQUEST_COOLDOWN_ESCALATION_WINDOW` | `10m`        | `30d`   |
+| `SURF_CORE_FRIEND_REQUEST_MAX_COOLDOWN`               | `8m`         | `7d`    |
 
 Each repeated decline/withdrawal inside the window doubles the cooldown up to the maximum.
-Change a value and run `docker compose up -d player-microservice`.
+Change a value and run `docker compose up -d microservice`.
 
 ## Where the configuration lives
 
@@ -169,5 +168,5 @@ yml files keep `__default__`. Runtime data lives in Docker volumes (`surf-core-t
   reports it available. Their relocated Netty copies need their own `...shaded.io.netty...` flags.
 - surf-punish-paper is 1.2.5, the newest on the public reposilite; newer releases are only in
   the private surf-punish repository. No surf-punish microservice runs.
-- The player microservice logs `Discord bot token is not configured!` (social connections need a
-  real bot token in `config/social.properties` of the `player-microservice-data` volume).
+- The microservice logs `Discord bot token is not configured!` (social connections need a
+  real bot token in `config/social.properties`, `data/microservice/config/`).

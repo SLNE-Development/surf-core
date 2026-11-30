@@ -1,9 +1,15 @@
 package dev.slne.surf.core.api.velocity.util
 
 import com.velocitypowered.api.proxy.Player
-import dev.slne.surf.core.api.SurfCoreApi
+import dev.slne.surf.api.velocity.SurfApiVelocity
+import dev.slne.surf.core.api.player.SurfPlayer
 
-fun Player.toSurfPlayer() = SurfCoreApi.getPlayer(this.uniqueId)
-    ?: error("SurfPlayer for Velocity Player ${this.username} not found!")
+/** This player's [SurfPlayer]; never throws. */
+val Player.surfPlayer: SurfPlayer get() = SurfPlayer(uniqueId)
 
-val Player.surfPlayer get() = this.toSurfPlayer()
+/** Alias of [surfPlayer]. */
+fun Player.toSurfPlayer(): SurfPlayer = surfPlayer
+
+/** The Velocity player of this [SurfPlayer] on this proxy, `null` if they are not connected here. */
+val SurfPlayer.velocityPlayer: Player?
+    get() = SurfApiVelocity.INSTANCE.getPlayer(uuid) as? Player

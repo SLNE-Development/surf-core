@@ -5,7 +5,7 @@ import dev.slne.surf.api.core.minimessage.miniMessage
 import dev.slne.surf.api.core.util.logger
 import dev.slne.surf.core.api.tab.placeholder.TabPlaceholder
 import dev.slne.surf.core.api.tab.placeholder.UpdateCondition
-import dev.slne.surf.core.core.client.SurfPlayerClient.redisApi
+import dev.slne.surf.core.core.client.SurfCoreClient.redisApi
 import dev.slne.surf.core.core.client.tab.config.tablistConfig
 import dev.slne.surf.core.core.client.tab.entry.TabEntries
 import dev.slne.surf.core.core.client.tab.platform.TabPlatform

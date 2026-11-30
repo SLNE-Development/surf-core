@@ -1,14 +1,13 @@
 package dev.slne.surf.core.core.client.friends.redis.listener
 
 import dev.slne.surf.core.api.friends.SurfFriendsApi
-import dev.slne.surf.core.api.friends.utils.displayName
-import dev.slne.surf.core.api.friends.utils.toSurfPlayer
 import dev.slne.surf.core.api.player.SurfPlayer
-import dev.slne.surf.core.api.util.sendText
+import dev.slne.surf.core.api.player.sendText
 import dev.slne.surf.core.core.client.friends.connection.FriendConnectionNotifier
 import dev.slne.surf.core.core.client.friends.platform.FriendsPlatform
 import dev.slne.surf.core.core.client.friends.redis.event.FriendsAction
 import dev.slne.surf.core.core.client.friends.redis.event.FriendsRedisEvent
+import dev.slne.surf.core.core.client.friends.util.displayName
 import dev.slne.surf.core.core.client.friends.util.resolveUsername
 import dev.slne.surf.core.core.client.i18n.SurfTranslations
 import dev.slne.surf.redis.event.OnRedisEvent
@@ -23,8 +22,8 @@ import net.kyori.adventure.text.event.ClickEvent
 object FriendsRedisListener {
     @OnRedisEvent
     fun onFriendsEvent(event: FriendsRedisEvent) = FriendsPlatform.INSTANCE.launch {
-        val executor = event.executorUuid.toSurfPlayer()?.takeIf(::isOnThisServer)
-        val target = event.targetUuid.toSurfPlayer()?.takeIf(::isOnThisServer)
+        val executor = SurfPlayer(event.executorUuid).takeIf(::isOnThisServer)
+        val target = SurfPlayer(event.targetUuid).takeIf(::isOnThisServer)
 
         if (executor == null && target == null) return@launch
 
@@ -92,15 +91,15 @@ object FriendsRedisListener {
         }
 
         if (executor != null) {
-            val targetPlayer = targetUuid.toSurfPlayer()
+            val targetName = resolveUsername(targetUuid)
             val language = SurfTranslations.language(executor.uuid)
 
             executor.sendComponent(
                 SurfTranslations.translate(
                     language, "friends.request.sent",
-                    "player" to targetPlayer.displayName(),
+                    "player" to displayName(targetName),
                     "revoke" to SurfTranslations.translate(language, "friends.request.revoke-button")
-                        .clickEvent(ClickEvent.runCommand("/friend revoke ${targetPlayer?.username}")),
+                        .clickEvent(ClickEvent.runCommand("/friend revoke $targetName")),
                 )
             )
         }
@@ -122,7 +121,7 @@ object FriendsRedisListener {
 
     private suspend fun SurfPlayer.sendComponent(message: Component) = sendText { append(message) }
 
-    private suspend fun displayNameOf(uuid: UUID) = uuid.toSurfPlayer().displayName()
+    private suspend fun displayNameOf(uuid: UUID) = SurfPlayer(uuid).displayName()
 
     private fun isOnThisServer(surfPlayer: SurfPlayer) = FriendsPlatform.INSTANCE.isOnline(surfPlayer.uuid)
 }

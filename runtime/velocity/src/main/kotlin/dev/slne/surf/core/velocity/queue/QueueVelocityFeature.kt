@@ -1,6 +1,6 @@
 package dev.slne.surf.core.velocity.queue
 
-import dev.slne.surf.core.core.client.SurfPlayerClient
+import dev.slne.surf.core.core.client.SurfCoreClient
 import dev.slne.surf.core.core.common.queue.QueueSystem
 import dev.slne.surf.core.core.common.queue.queue.tick.QueueScheduler
 import dev.slne.surf.core.velocity.VelocityFeature
@@ -25,7 +25,7 @@ object QueueVelocityFeature : VelocityFeature {
         val queueScheduler =
             QueueScheduler(workerCount = 2) // More queues, but the work is primarily only displaying the position in the action bar
         QueueSystem.init(
-            redisApi = { SurfPlayerClient.redisApi },
+            redisApi = { SurfCoreClient.redisApi },
             queueScheduler = queueScheduler,
             queueFactory = { serverName -> VelocityQueueImpl(serverName, queueScheduler) },
         )

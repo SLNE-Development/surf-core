@@ -1,7 +1,9 @@
 package dev.slne.surf.core.paper.tab
 
 import dev.slne.surf.api.core.event.SurfEventBus
+import dev.slne.surf.api.core.luckperms.LuckPermsAccess
 import dev.slne.surf.api.paper.event.register
+import dev.slne.surf.api.paper.util.getPrefixedName
 import dev.slne.surf.core.core.client.tab.config.TablistConfigFile
 import dev.slne.surf.core.core.client.tab.hook.ClanHook
 import dev.slne.surf.core.core.client.tab.hook.ContentCreatorHook
@@ -11,10 +13,22 @@ import dev.slne.surf.core.core.client.tab.redis.TabRedisLoader
 import dev.slne.surf.core.core.client.tab.service.TablistService
 import dev.slne.surf.core.paper.PaperFeature
 import dev.slne.surf.core.paper.hook.subscribeToLuckPermsUserChanges
+import dev.slne.surf.core.paper.plugin
 import dev.slne.surf.core.paper.tab.command.tabAdminActions
 import dev.slne.surf.core.paper.tab.listener.PlayerListener
 import dev.slne.surf.core.paper.tab.listener.VanishListener
+import dev.slne.surf.core.paper.tab.platform.PaperTabPlayer
+import net.luckperms.api.event.user.UserDataRecalculateEvent
+import org.bukkit.Bukkit
+import org.bukkit.entity.Player
+import org.bukkit.event.player.PlayerJoinEvent
+import org.bukkit.event.player.PlayerQuitEvent
 
+/**
+ * The tab list. It also owns the players' display name (`displayName`, the LuckPerms-prefixed
+ * name): set on join and on every LuckPerms recalculation, and rendered as the tab entry's base
+ * name.
+ */
 object PaperTabFeature : PaperFeature {
     override val name = "tab"
 
@@ -26,6 +40,7 @@ object PaperTabFeature : PaperFeature {
     override suspend fun onEnable() {
         TablistService.start()
         subscribeToLuckPermsUserChanges(LuckPermsHook::updatePlayerInTablist)
+        subscribeToDisplayNameChanges()
         PlayerListener.register()
 
         SurfEventBus.registerListeners(AfkListener)
@@ -43,5 +58,33 @@ object PaperTabFeature : PaperFeature {
         TablistService.stop()
     }
 
+    override fun onPlayerJoin(event: PlayerJoinEvent) {
+        val player = event.player
+        updateDisplayName(player)
+        TablistService.viewerJoined(PaperTabPlayer(player))
+    }
+
+    override fun onPlayerQuit(event: PlayerQuitEvent) {
+        TablistService.viewerLeft(event.player.uniqueId)
+    }
+
     override fun adminActions() = tabAdminActions()
+
+    private fun updateDisplayName(player: Player) {
+        player.displayName(player.getPrefixedName())
+    }
+
+    /** Keeps the display name in step with the LuckPerms prefix, then refreshes the entry. */
+    private fun subscribeToDisplayNameChanges() {
+        LuckPermsAccess.luckperms.eventBus.subscribe(
+            plugin,
+            UserDataRecalculateEvent::class.java
+        ) { event ->
+            val player = Bukkit.getPlayer(event.user.uniqueId) ?: return@subscribe
+            player.scheduler.run(plugin, {
+                updateDisplayName(player)
+                TablistService.updateEntry(player.uniqueId)
+            }, null)
+        }
+    }
 }

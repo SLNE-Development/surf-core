@@ -10,10 +10,10 @@ import kotlin.time.Duration
  *
  * | Setting                       | Environment variable                                  | Default |
  * |-------------------------------|-------------------------------------------------------|---------|
- * | cooldown after a decline      | `SURF_PLAYER_FRIEND_REQUEST_DECLINE_COOLDOWN`         | `24h`   |
- * | cooldown after a withdrawal   | `SURF_PLAYER_FRIEND_REQUEST_WITHDRAW_COOLDOWN`        | `30m`   |
- * | escalation window             | `SURF_PLAYER_FRIEND_REQUEST_COOLDOWN_ESCALATION_WINDOW` | `30d` |
- * | maximum cooldown              | `SURF_PLAYER_FRIEND_REQUEST_MAX_COOLDOWN`             | `7d`    |
+ * | cooldown after a decline      | `SURF_CORE_FRIEND_REQUEST_DECLINE_COOLDOWN`         | `24h`   |
+ * | cooldown after a withdrawal   | `SURF_CORE_FRIEND_REQUEST_WITHDRAW_COOLDOWN`        | `30m`   |
+ * | escalation window             | `SURF_CORE_FRIEND_REQUEST_COOLDOWN_ESCALATION_WINDOW` | `30d` |
+ * | maximum cooldown              | `SURF_CORE_FRIEND_REQUEST_MAX_COOLDOWN`             | `7d`    |
  */
 object FriendsConfig {
     @Volatile
@@ -25,19 +25,19 @@ object FriendsConfig {
 
         cooldownSettings = FriendRequestCooldownSettings(
             declineCooldown = positiveDuration(
-                "SURF_PLAYER_FRIEND_REQUEST_DECLINE_COOLDOWN",
+                "SURF_CORE_FRIEND_REQUEST_DECLINE_COOLDOWN",
                 defaults.declineCooldown
             ),
             withdrawCooldown = positiveDuration(
-                "SURF_PLAYER_FRIEND_REQUEST_WITHDRAW_COOLDOWN",
+                "SURF_CORE_FRIEND_REQUEST_WITHDRAW_COOLDOWN",
                 defaults.withdrawCooldown
             ),
             escalationWindow = positiveDuration(
-                "SURF_PLAYER_FRIEND_REQUEST_COOLDOWN_ESCALATION_WINDOW",
+                "SURF_CORE_FRIEND_REQUEST_COOLDOWN_ESCALATION_WINDOW",
                 defaults.escalationWindow
             ),
             maxCooldown = positiveDuration(
-                "SURF_PLAYER_FRIEND_REQUEST_MAX_COOLDOWN",
+                "SURF_CORE_FRIEND_REQUEST_MAX_COOLDOWN",
                 defaults.maxCooldown
             )
         )

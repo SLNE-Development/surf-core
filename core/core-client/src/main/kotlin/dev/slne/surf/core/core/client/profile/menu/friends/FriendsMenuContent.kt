@@ -3,10 +3,9 @@ package dev.slne.surf.core.core.client.profile.menu.friends
 import dev.slne.surf.api.core.font.toSmallCaps
 import dev.slne.surf.api.core.messages.adventure.buildText
 import dev.slne.surf.api.core.util.dateTimeFormatter
-import dev.slne.surf.core.api.SurfCommunityPlayer
-import dev.slne.surf.core.api.SurfCoreApi
 import dev.slne.surf.core.api.friends.SurfFriendsApi
 import dev.slne.surf.core.api.friends.result.FriendRequestRemoveResult
+import dev.slne.surf.core.api.player.SurfPlayer
 import dev.slne.surf.core.core.client.command.runServiceAction
 import dev.slne.surf.core.core.client.friends.command.NO_SENT_FRIEND_REQUEST_KEY
 import dev.slne.surf.core.core.client.friends.command.handleFriendRemoveClick
@@ -79,8 +78,7 @@ object FriendsMenuContent {
 
         val entries = SurfFriendsApi.friendships(player).map { friendship ->
             val friendUuid = friendship.friendUuid
-            val visibleFriend = SurfCoreApi.getPlayer(friendUuid)
-                ?.takeIf { viewer != null && PlayerVisibility.network.canSee(viewer, friendUuid) }
+            val visibleFriend = viewer?.let { PlayerVisibility.network.findOnlinePlayer(it, friendUuid) }
 
             FriendMenuEntry(
                 uuid = friendUuid,
@@ -89,8 +87,7 @@ object FriendsMenuContent {
                 online = visibleFriend != null,
                 server = visibleFriend?.let { it.currentServer?.displayName ?: UNKNOWN_SERVER },
                 friendsSince = friendship.createdAt,
-                firstSeen = (visibleFriend ?: SurfCoreApi.getOfflinePlayer(friendUuid))
-                    ?.firstSeen?.format(dateTimeFormatter),
+                firstSeen = SurfPlayer(friendUuid).firstSeen()?.format(dateTimeFormatter),
             )
         }
 
@@ -127,7 +124,7 @@ object FriendsMenuContent {
      */
     suspend fun revokeRequest(player: UUID, target: UUID, audience: Audience) {
         runServiceAction(audience) {
-            val result = SurfCommunityPlayer(player).revokeFriendRequest(target)
+            val result = SurfPlayer(player).revokeFriendRequest(target)
             if (result !is FriendRequestRemoveResult.Success) audience.sendTranslated(NO_SENT_FRIEND_REQUEST_KEY)
         }
     }
@@ -139,7 +136,7 @@ object FriendsMenuContent {
      */
     suspend fun answerRequest(player: UUID, sender: UUID, accept: Boolean, audience: Audience) {
         runServiceAction(audience) {
-            val me = SurfCommunityPlayer(player)
+            val me = SurfPlayer(player)
             val result = if (accept) me.acceptFriendRequest(sender) else me.declineFriendRequest(sender)
             friendRequestAnswerFailureMessage(result, audience.language())?.let(audience::sendMessage)
         }

@@ -1,7 +1,7 @@
 package dev.slne.surf.core.core.client.friends.command
 
-import dev.slne.surf.core.api.SurfCommunityPlayer
 import dev.slne.surf.core.api.friends.result.FriendshipRemoveResult
+import dev.slne.surf.core.api.player.SurfPlayer
 import dev.slne.surf.core.core.client.friends.util.resolveUsername
 import dev.slne.surf.core.core.client.i18n.SurfTranslations
 import dev.slne.surf.core.core.client.i18n.sendTranslated
@@ -30,7 +30,7 @@ suspend fun friendRemoveConfirmation(player: UUID, friend: UUID, click: ClickEve
  * Ends the friendship of [clicker] with [friend] once [clicker] confirmed it.
  */
 suspend fun handleFriendRemoveClick(clicked: Audience, clicker: UUID, friend: UUID) {
-    val result = SurfCommunityPlayer(clicker).removeFriendship(friend)
+    val result = SurfPlayer(clicker).removeFriendship(friend)
 
     if (result is FriendshipRemoveResult.NotFriends) {
         clicked.sendTranslated("friends.remove.not-friends")

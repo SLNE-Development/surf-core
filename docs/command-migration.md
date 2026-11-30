@@ -621,3 +621,44 @@ vanished player (higher is listed first).
 | `SurfVanishApi.onlineVanishedPlayersUuid()` | `SurfVanishApi.onlineVanishedPlayers()` |
 | `PlayerVanishEvent` / `PlayerReappearEvent` (Bukkit `Event`, `player`, `handlerList`) | same names in `api.vanish.event`, now `SurfSyncEvent(playerUuid)`; listen with `@SurfEventHandler`; use `Bukkit.getPlayer(event.playerUuid)` instead of `event.player` |
 | `PlayerNickEvent`, `PlayerUnNickEvent` | removed — the nick feature was dropped |
+
+### surf-core 3.0: one player type (surf-core and surf-player)
+
+surf-core's player API and surf-player's community player are merged into one type,
+`dev.slne.surf.core.api.player.SurfPlayer`: a value class around the uuid, free to create, never
+cached, online and offline alike. It implements every capability: the feature capabilities above
+plus `PresenceCapability` (online state, non-suspending) and `HistoryCapability` (stored records,
+suspending). Its data now comes from the capabilities, never from fields.
+
+| Old API | Replacement |
+|---|---|
+| `SurfCommunityPlayer(uuid)`, `SurfPlayerApi.player(uuid)` | `SurfPlayer(uuid)` / `SurfCoreApi.player(uuid)` |
+| `SurfPlayerApi.<feature>` (`.chat`, `.clans`, `.friends`, …) | `SurfCoreApi.<feature>` (same names) |
+| `SurfCoreApi.getPlayer(uuid)` (online player or `null`) | `SurfCoreApi.player(uuid).takeIf { it.isOnline }` |
+| `SurfCoreApi.getPlayer(name)` | `SurfCoreApi.onlinePlayer(name)` |
+| `SurfCoreApi.getOfflinePlayer(uuid)` | `SurfCoreApi.player(uuid)` (every uuid is a player; `firstSeen()` is `null` for one that never joined) |
+| `SurfCoreApi.getOfflinePlayer(name)` | `suspend SurfCoreApi.player(name)` (online → player records → Mojang) |
+| `SurfCoreApi.getOnlinePlayers(): ObjectSet<SurfPlayer>` | `SurfCoreApi.onlinePlayers(): List<SurfPlayer>`; `onlinePlayers(viewer)` leaves out players the viewer may not see (vanish) |
+| `SurfCoreApi.sendText(player, text)`, `api.util.sendText {}` | `player.sendText(text)`, `player.sendText { … }` (`dev.slne.surf.core.api.player.sendText`) |
+| `SurfCoreApi.sendPlayerAwaiting(player, server\|proxy)`, `SurfPlayer.sendAwaiting(…)` | `player.send(server\|proxy)` (suspend) |
+| `SurfCoreApi.loadOfflinePlayerNameEntries()`, `OfflinePlayerNameCache.findByPrefix` | `SurfCoreApi.knownPlayerNames(prefix, limit)` (cached, non-suspending) |
+| `SurfPlayer.lastKnownName`, `.username` | `player.name` (online, `null` otherwise) or `suspend player.lastKnownName()` (any player) |
+| `SurfPlayer.isOnline()` | `player.isOnline` |
+| `SurfPlayer.currentServer`, `.currentProxy` | same names (`null` while offline); names via `currentServer?.name` |
+| `SurfPlayer.currentServerName`, `.currentProxyName` | `player.currentServer?.name`, `player.currentProxy?.name` |
+| `SurfPlayer.firstSeen`, `.lastSeen` | `suspend player.firstSeen()`, `suspend player.lastSeen()` |
+| — | `player.connectedSince` (when the current session started) |
+| `SurfPlayerIp/Name/TextureHistoryService.get…History(uuid)` | `suspend player.ipHistory()`, `nameHistory()`, `textureHistory()` |
+| `SurfPlayer.lastKnownIpAddress`, `.transferred`, `.connectionSessionId` | internal (session state of the core) |
+| `SurfPlayerConnectEvent(player)`, `SurfPlayerDisconnectEvent(player)` | also carry `name` (and `lastServer` on disconnect): the session may be gone while the event is handled |
+| `CommonSurfServer.getPlayers(): ObjectSet<SurfPlayer>` | `List<SurfPlayer>` |
+| `SurfServerConnectResult.Status`, `SurfProxyServerConnectionResult.Status` | new value `NO_PROXY`: the server runs standalone (no proxy) |
+| `api.friends.utils.toSurfPlayer()`, `SurfPlayer?.displayName()` | removed — `SurfCoreApi.player(uuid)`, `player.name` / `lastKnownName()` |
+| top-level `surfCoreApi` (deprecated) | `SurfCoreApi` |
+| `CorePlayerStatusAccess`, `PlayerAccessHandler` (Paper) | removed — visibility is part of the core: `SurfCoreApi.canSee(viewer, player)` with a `PlayerViewer` (`CommandSender.asPlayerViewer()` on Paper, `CommandSource.asPlayerViewer()` on Velocity, `CommandSender.asPlayerViewer()` on Minestom) |
+| `SurfPlayerArgument`, `SurfOfflinePlayerArgument`, `surfPlayerArgument(…)`, `surfOfflinePlayerArgument(…)` (all platforms) | `playerArgument(…)` (online in the network, vanish-aware) and `offlinePlayerArgument(…)` (any known player, `Deferred<SurfPlayer?>`; a vanished player only appears like an offline one), in `dev.slne.surf.core.api.<platform>.command.argument` |
+| `Player.toSurfPlayer()` (threw when the player had no session) | `Player.surfPlayer` (never throws; the value is the uuid) |
+| `SurfPlayer.toPlayer()` | `SurfPlayer.bukkitPlayer` / `velocityPlayer` / `minestomPlayer` (`null` when not on this server/proxy) |
+
+`SurfCoreApi.isStandalone` tells whether the server runs without a proxy (see
+[deployment-checklist.md](deployment-checklist.md)).

@@ -1,4 +1,4 @@
-# Local end-to-end test network for surf-player. See README.md in this directory.
+# Local end-to-end test network for surf-core. See README.md in this directory.
 #
 #   ./fetch-plugins.sh && docker compose up -d
 #
@@ -110,40 +110,26 @@ services:
   # ---------------------------------------------------------------------------------------------
   # Microservices
   # ---------------------------------------------------------------------------------------------
-  # Former surf-core microservice (local surf-core-legacy-microservice jar until it is merged into
-  # the main one): player registry ("surf-core".surf_players), read by the clan feature too.
-  core-microservice:
-    image: eclipse-temurin:25-jre
-    working_dir: /app
-    command: ["java", "-XX:MaxRAMPercentage=75.0", "-XX:+ExitOnOutOfMemoryError", "-jar", "/opt/app.jar"]
-    environment:
-      <<: [*surf-env, *database-env]
-      SURF_DATABASE_SCHEMA: surf-core
-    volumes:
-      - ./plugins/microservice/surf-core-legacy-microservice.jar:/opt/app.jar:ro
-      - core-microservice-data:/app
-    depends_on: *infra-ready
-    restart: unless-stopped
-
-  player-microservice:
+  # The one surf-core microservice: player registry and history (schema "surf-core"), chat, clan,
+  # friends, playtime, settings, shrieker and connections, each in its own schema.
+  microservice:
     image: eclipse-temurin:25-jre
     working_dir: /app
     command: ["java", "-XX:MaxRAMPercentage=75.0", "-XX:+ExitOnOutOfMemoryError", "-jar", "/opt/app.jar"]
     environment:
       <<: [*surf-env, *database-env]
       SURF_DATABASE_SCHEMA: public
-      # Defaults of surf-player; listed so they are easy to change for a test.
       # Shortened for the test network (defaults: 24h / 30m / 30d / 7d) so the cooldown
       # escalation can be tested within minutes.
-      SURF_PLAYER_FRIEND_REQUEST_DECLINE_COOLDOWN: 2m
-      SURF_PLAYER_FRIEND_REQUEST_WITHDRAW_COOLDOWN: 1m
-      SURF_PLAYER_FRIEND_REQUEST_COOLDOWN_ESCALATION_WINDOW: 10m
-      SURF_PLAYER_FRIEND_REQUEST_MAX_COOLDOWN: 8m
+      SURF_CORE_FRIEND_REQUEST_DECLINE_COOLDOWN: 2m
+      SURF_CORE_FRIEND_REQUEST_WITHDRAW_COOLDOWN: 1m
+      SURF_CORE_FRIEND_REQUEST_COOLDOWN_ESCALATION_WINDOW: 10m
+      SURF_CORE_FRIEND_REQUEST_MAX_COOLDOWN: 8m
     volumes:
       - ./plugins/microservice/surf-core-microservice.jar:/opt/app.jar:ro
-      - player-microservice-data:/app
+      - microservice-data:/app
       # Editable on the host (gitignored), see README "Editing plugin configs".
-      - ./data/player-microservice/config:/app/config
+      - ./data/microservice/config:/app/config
     depends_on: *infra-ready
     restart: unless-stopped
 
@@ -243,9 +229,7 @@ services:
       - ./data/paper/surf-core-paper:/data/plugins/surf-core-paper
     depends_on:
       <<: *infra-ready
-      core-microservice:
-        condition: service_started
-      player-microservice:
+      microservice:
         condition: service_started
     restart: unless-stopped
 
@@ -270,9 +254,7 @@ services:
       - ./data/minestom/surf-core-minestom:/server/plugins/surf-core-minestom
     depends_on:
       <<: *infra-ready
-      core-microservice:
-        condition: service_started
-      player-microservice:
+      microservice:
         condition: service_started
     restart: unless-stopped
 
@@ -296,8 +278,7 @@ volumes:
   postgres-data:
   redis-data:
   rabbitmq-data:
-  core-microservice-data:
-  player-microservice-data:
+  microservice-data:
   velocity-data:
   velocity-bots-data:
   paper-data:

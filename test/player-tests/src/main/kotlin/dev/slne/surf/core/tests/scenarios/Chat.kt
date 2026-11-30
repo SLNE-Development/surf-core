@@ -1000,13 +1000,13 @@ fun registerChat() {
     scenario("chat-92", "lookup Timeout") {
         requireDestructive()
         on(PAPER, admin)
-        net.compose("stop", "player-microservice")
+        net.compose("stop", "microservice")
         try {
             val m = admin.run("surfcore chat lookup")
             val r = admin.expect("zu lange gedauert", since = m, timeout = 20000)
             note("Bei gestopptem Microservice: „${r.plain.trim()}“")
         } finally {
-            net.compose("start", "player-microservice")
+            net.compose("start", "microservice")
             sleep(15000)
         }
     }

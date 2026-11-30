@@ -92,7 +92,7 @@ class MinestomChatPlatform : ChatPlatform {
             return
         }
 
-        if (SurfCoreApi.getPlayer(targetUuid) == null) {
+        if (!SurfCoreApi.player(targetUuid).isOnline) {
             log.atWarning()
                 .log("Tried to send signed message from $senderUuid to offline player $targetUuid!")
             return

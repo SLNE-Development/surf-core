@@ -9,6 +9,7 @@ import dev.slne.surf.core.api.player.SurfPlayer
 import dev.slne.surf.core.core.client.playtime.command.formatSeconds
 import dev.slne.surf.core.core.client.playtime.service.PlaytimeService
 import dev.slne.surf.core.core.client.util.luckPermsPrefix
+import dev.slne.surf.core.core.common.player.PlayerSessionService
 import net.kyori.adventure.text.Component
 import net.kyori.adventure.text.Component.empty
 import net.kyori.adventure.text.TextComponent
@@ -67,7 +68,10 @@ object OwnProfileMenuContent {
 
         empty(),
         firstLoginLabel,
-        buildText { note(surfPlayer.firstSeen?.format(dateTimeFormatter) ?: "Unbekannt") },
+        // The player is online (it is their own profile), so their session knows the first login.
+        buildText {
+            note(PlayerSessionService.find(surfPlayer.uuid)?.firstSeen?.format(dateTimeFormatter) ?: "Unbekannt")
+        },
     )
 
     val friendsDisplayName: Component = buildText {

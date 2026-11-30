@@ -11,25 +11,28 @@ import com.velocitypowered.api.proxy.Player
 import dev.slne.surf.api.core.messages.CommonComponents
 import dev.slne.surf.api.core.messages.builder.SurfComponentBuilder
 import dev.slne.surf.api.core.util.logger
-import dev.slne.surf.core.api.event.SurfPlayerConnectEvent
-import dev.slne.surf.core.api.event.SurfPlayerDisconnectEvent
 import dev.slne.surf.core.api.server.SurfProxyServer
-import dev.slne.surf.core.core.common.event.SurfEventBus
-import dev.slne.surf.core.core.common.player.SurfPlayerService
+import dev.slne.surf.core.core.client.player.PlayerSessionLifecycle
 import dev.slne.surf.core.core.common.error.SurfErrorReporter
-import dev.slne.surf.core.core.common.player.history.SurfPlayerIpAddressHistoryService
-import dev.slne.surf.core.core.common.player.history.SurfPlayerNameHistoryService
-import dev.slne.surf.core.core.common.player.history.SurfPlayerTextureHistoryService
 import dev.slne.surf.core.core.common.util.niceRed
+import dev.slne.surf.core.velocity.VelocityFeature
 import dev.slne.surf.core.velocity.player.auth.AuthenticationListener
-import java.time.OffsetDateTime
-import java.util.*
+import kotlin.coroutines.cancellation.CancellationException
 import kotlin.jvm.optionals.getOrNull
 import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.withTimeoutOrNull
 
+/**
+ * Opens, updates and closes the network session of every player connecting through this proxy
+ * (see [PlayerSessionLifecycle]) and dispatches [VelocityFeature.onNetworkJoin] and
+ * [VelocityFeature.onNetworkQuit] to the enabled features.
+ */
 object ConnectionListener {
     private val log = logger()
+
+    /** The enabled features, in registration order; set by the plugin before it enables them. */
+    @Volatile
+    var features: List<VelocityFeature> = emptyList()
 
     @Subscribe(priority = Short.MIN_VALUE)
     suspend fun onLogin(event: LoginEvent) {
@@ -45,7 +48,7 @@ object ConnectionListener {
 
             if (session != null) {
                 withTimeoutOrNull(1.seconds) {
-                    SurfPlayerService.invalidatePlayerIfEqualsAndAwait(session)
+                    PlayerSessionLifecycle.disconnect(session)
                 }
             }
 
@@ -107,15 +110,20 @@ object ConnectionListener {
 
     @Subscribe
     suspend fun onConnected(event: ServerConnectedEvent) {
+        val toServer = event.server.serverInfo.name
         val previousServer = event.previousServer.getOrNull()
             ?.serverInfo
             ?.name
-            ?: return
+
+        if (previousServer == null) {
+            dispatch("network join") { it.onNetworkJoin(event.player, toServer) }
+            return
+        }
 
         handleSwitch(
             player = event.player,
             fromServer = previousServer,
-            toServer = event.server.serverInfo.name,
+            toServer = toServer,
         )
     }
 
@@ -125,6 +133,21 @@ object ConnectionListener {
             event.player,
             event.loginStatus,
         )
+    }
+
+    /** Runs [hook] for every enabled feature in order; a failing feature does not stop the others. */
+    private suspend fun dispatch(hookName: String, hook: suspend (VelocityFeature) -> Unit) {
+        for (feature in features) {
+            try {
+                hook(feature)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                log.atWarning()
+                    .withCause(e)
+                    .log("Feature '%s' failed to handle %s", feature.id, hookName)
+            }
+        }
     }
 
     private suspend fun handleInitialServer(player: Player, serverName: String) {
@@ -142,11 +165,8 @@ object ConnectionListener {
             return
         }
 
-        val updated = current.copy(
-            currentServerName = serverName,
-        )
-
-        if (!SurfPlayerService.replacePlayerIfEqualsAndAwait(current, updated)) {
+        val updated = PlayerSessionLifecycle.switchServer(current, serverName)
+        if (updated == null) {
             disconnectMissingPlayerSession(player)
             return
         }
@@ -173,42 +193,20 @@ object ConnectionListener {
 
     private suspend fun handleConnect(player: Player) {
         val playerUuid = player.uniqueId
-        val cached = SurfPlayerService.getOrLoadOrCreatePlayerByUuid(playerUuid)
+        val textureProperty = player.gameProfile.properties.find { it.name == "textures" }
 
-        val surfPlayer = cached.copy(
-            lastKnownName = player.username,
-            firstSeen = cached.firstSeen ?: OffsetDateTime.now(),
-            lastSeen = OffsetDateTime.now(),
-            currentServerName = player.currentServer.getOrNull()?.serverInfo?.name
-                ?: cached.currentServerName,
-            currentProxyName = SurfProxyServer.current().name,
-            lastKnownIpAddress = player.remoteAddress.address,
+        val session = PlayerSessionLifecycle.connect(
+            uuid = playerUuid,
+            name = player.username,
+            ipAddress = player.remoteAddress.address.hostAddress,
+            textureValue = textureProperty?.value,
+            textureSignature = textureProperty?.signature,
+            server = player.currentServer.getOrNull()?.serverInfo?.name,
+            proxy = SurfProxyServer.current().name,
             transferred = AuthenticationListener.transfers.remove(playerUuid),
-            connectionSessionId = UUID.randomUUID(),
         )
 
-        SurfPlayerService.cachePlayerAndAwait(surfPlayer)
-        VelocityPlayerSessionRegistry.register(player, surfPlayer)
-
-        SurfEventBus.fire(SurfPlayerConnectEvent(surfPlayer))
-
-        val textureProperty = player.gameProfile.properties.find { it.name == "textures" }
-        val playerTexture = textureProperty?.value
-        val playerSignature = textureProperty?.signature
-
-        SurfPlayerService.savePlayer(surfPlayer)
-
-        SurfPlayerIpAddressHistoryService.handleNewIpAddress(surfPlayer)
-        SurfPlayerNameHistoryService.handleNewName(surfPlayer)
-
-
-        if (playerTexture != null && playerSignature != null) {
-            SurfPlayerTextureHistoryService.handleNewTexture(
-                surfPlayer,
-                playerTexture,
-                playerSignature
-            )
-        }
+        VelocityPlayerSessionRegistry.register(player, session)
     }
 
     private suspend fun handleSwitch(
@@ -226,11 +224,8 @@ object ConnectionListener {
 
         val current = VelocityPlayerSessionRegistry[player] ?: return
 
-        val updated = current.copy(
-            currentServerName = toServer,
-        )
-
-        if (!SurfPlayerService.replacePlayerIfEqualsAndAwait(current, updated)) {
+        val updated = PlayerSessionLifecycle.switchServer(current, toServer)
+        if (updated == null) {
             log.atWarning()
                 .log(
                     "Ignoring server switch for stale player session %s (%s)",
@@ -249,44 +244,37 @@ object ConnectionListener {
 
     private suspend fun handleDisconnect(
         velocityPlayer: Player,
-        successfullyLogin: DisconnectEvent.LoginStatus,
+        loginStatus: DisconnectEvent.LoginStatus,
     ) {
-        if (successfullyLogin == DisconnectEvent.LoginStatus.SUCCESSFUL_LOGIN) {
+        if (loginStatus == DisconnectEvent.LoginStatus.SUCCESSFUL_LOGIN) {
             log.atInfo()
                 .log(
                     "[Connection closed] %s (%s) disconnected",
                     velocityPlayer.username,
                     velocityPlayer.remoteAddress
                 )
+
+            // Only players that were announced as online are announced as offline.
+            dispatch("network quit") { it.onNetworkQuit(velocityPlayer) }
         } else {
             log.atInfo()
                 .log(
                     "[Connection closed] %s failed to connect: %s",
                     velocityPlayer.username,
-                    successfullyLogin.name
+                    loginStatus.name
                 )
         }
 
-        val player = VelocityPlayerSessionRegistry.remove(velocityPlayer) ?: return
+        val session = VelocityPlayerSessionRegistry.remove(velocityPlayer) ?: return
 
-        SurfEventBus.fire(SurfPlayerDisconnectEvent(player))
-
-        val removed = SurfPlayerService.invalidatePlayerIfEqualsAndAwait(player)
-
-        if (!removed) {
+        if (!PlayerSessionLifecycle.disconnect(session)) {
             log.atInfo()
                 .log(
                     "Did not invalidate stale player session %s for %s because Redis already contains a newer state",
-                    player.connectionSessionId,
-                    player.uuid,
+                    session.sessionId,
+                    session.uuid,
                 )
         }
-
-        SurfPlayerService.savePlayer(
-            player.copy(
-                lastSeen = OffsetDateTime.now(),
-            )
-        )
     }
 
 

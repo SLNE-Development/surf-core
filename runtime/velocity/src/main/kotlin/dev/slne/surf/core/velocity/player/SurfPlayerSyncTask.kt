@@ -2,12 +2,10 @@ package dev.slne.surf.core.velocity.player
 
 import com.github.shynixn.mccoroutine.velocity.launch
 import com.velocitypowered.api.scheduler.ScheduledTask
-import dev.slne.surf.core.api.player.SurfPlayer
 import dev.slne.surf.core.api.server.SurfProxyServer
-import dev.slne.surf.core.core.common.player.SurfPlayerService
+import dev.slne.surf.core.core.common.player.PlayerSessionService
 import dev.slne.surf.core.velocity.core.proxy
 import dev.slne.surf.core.velocity.plugin
-import it.unimi.dsi.fastutil.objects.ObjectArrayList
 import it.unimi.dsi.fastutil.objects.ObjectOpenHashSet
 import java.util.*
 import java.util.concurrent.TimeUnit
@@ -15,6 +13,10 @@ import kotlin.jvm.optionals.getOrNull
 
 val surfPlayerSyncTask = SurfPlayerSyncTask()
 
+/**
+ * Repairs the shared sessions of this proxy once a minute: updates the proxy and server of every
+ * connected player and removes sessions of players that claim to be on this proxy but are not.
+ */
 class SurfPlayerSyncTask {
     private var task: ScheduledTask? = null
 
@@ -33,8 +35,7 @@ class SurfPlayerSyncTask {
 
     fun syncPlayers() {
         plugin.container.launch {
-            val currentProxy = SurfProxyServer.current()
-            val currentProxyName = currentProxy.name
+            val currentProxyName = SurfProxyServer.current().name
             val velocityPlayers = proxy.allPlayers
 
             val onlineUuids = ObjectOpenHashSet<UUID>(velocityPlayers.size)
@@ -58,7 +59,7 @@ class SurfPlayerSyncTask {
                     continue
                 }
 
-                if (SurfPlayerService.replacePlayerIfEqualsAndAwait(current, updated)) {
+                if (PlayerSessionService.replace(current, updated)) {
                     VelocityPlayerSessionRegistry.replace(
                         velocityPlayer,
                         current,
@@ -67,17 +68,16 @@ class SurfPlayerSyncTask {
                 }
             }
 
-            for (cachedPlayer in currentProxy.getPlayers()) {
-                if (cachedPlayer.uuid in onlineUuids) {
-                    continue
-                }
+            val staleSessions = PlayerSessionService.sessions
+                .filter { it.currentProxyName == currentProxyName && it.uuid !in onlineUuids }
 
-                if (!SurfPlayerService.invalidatePlayerIfEqualsAndAwait(cachedPlayer)) {
+            for (session in staleSessions) {
+                if (!PlayerSessionService.remove(session)) {
                     continue
                 }
 
                 plugin.logger.info(
-                    "Found invalid player ${cachedPlayer.uuid} (${cachedPlayer.username}), invalidating cache"
+                    "Found invalid player ${session.uuid} (${session.name}), invalidating cache"
                 )
             }
         }

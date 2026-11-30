@@ -2,7 +2,7 @@ package dev.slne.surf.core.core.client.join
 
 import dev.slne.surf.api.core.util.logger
 import dev.slne.surf.core.api.join.JoinDenial
-import dev.slne.surf.core.core.client.SurfPlayerClient
+import dev.slne.surf.core.core.client.SurfCoreClient
 import dev.slne.surf.core.core.common.join.BackendJoinCheck
 import dev.slne.surf.redis.request.RequestTimeoutException
 import java.util.*
@@ -24,7 +24,7 @@ object ProxyJoinChecks {
      */
     suspend fun askBackend(uuid: UUID, name: String, server: String): JoinDenial? {
         val response = try {
-            SurfPlayerClient.redisApi.sendRequest<BackendJoinCheck.Response>(
+            SurfCoreClient.redisApi.sendRequest<BackendJoinCheck.Response>(
                 BackendJoinCheck.Request(uuid, name, server),
                 TIMEOUT.inWholeMilliseconds,
             )

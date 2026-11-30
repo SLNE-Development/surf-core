@@ -4,14 +4,14 @@ import com.github.benmanes.caffeine.cache.Cache
 import com.github.benmanes.caffeine.cache.Caffeine
 import dev.slne.surf.api.core.messages.adventure.sound
 import dev.slne.surf.core.api.friends.SurfFriendsApi
-import dev.slne.surf.core.api.friends.utils.displayName
-import dev.slne.surf.core.api.friends.utils.toSurfPlayer
+import dev.slne.surf.core.api.player.PlayerViewer
+import dev.slne.surf.core.api.player.SurfPlayer
 import dev.slne.surf.core.api.server.SurfServer
 import dev.slne.surf.core.core.client.friends.FriendsClient
 import dev.slne.surf.core.core.client.friends.platform.FriendsPlatform
 import dev.slne.surf.core.core.client.friends.redis.event.FriendConnectionRedisEvent
+import dev.slne.surf.core.core.client.friends.util.displayName
 import dev.slne.surf.core.core.client.i18n.SurfTranslations
-import dev.slne.surf.core.core.client.vanish.CommandViewer
 import dev.slne.surf.core.core.client.vanish.PlayerVisibility
 import dev.slne.surf.core.core.client.vanish.VanishedPlayers
 import dev.slne.surf.redis.event.OnRedisEvent
@@ -164,7 +164,7 @@ object FriendConnectionNotifier {
         val friendUuids = friendsOnThisServer(uuid)
         if (friendUuids.isEmpty()) return
 
-        val displayName = uuid.toSurfPlayer().displayName()
+        val displayName = SurfPlayer(uuid).displayName()
         val platform = FriendsPlatform.INSTANCE
 
         for (friendUuid in friendUuids) {
@@ -185,7 +185,7 @@ object FriendConnectionNotifier {
      * priority of each friend from [vanishPriority] (`null` when not vanished).
      */
     internal fun visibleFriendCount(
-        viewer: CommandViewer,
+        viewer: PlayerViewer,
         onlineFriends: Collection<UUID>,
         vanishPriority: (UUID) -> Int?,
     ): Int {

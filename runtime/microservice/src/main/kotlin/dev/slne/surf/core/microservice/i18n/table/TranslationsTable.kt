@@ -1,6 +1,6 @@
 package dev.slne.surf.core.microservice.i18n.table
 
-import dev.slne.surf.core.microservice.PlayerSchemas
+import dev.slne.surf.core.microservice.CoreSchemas
 import dev.slne.surf.database.columns.time.offsetDateTime
 import dev.slne.surf.database.libs.org.jetbrains.exposed.v1.core.Table
 
@@ -12,7 +12,7 @@ import dev.slne.surf.database.libs.org.jetbrains.exposed.v1.core.Table
  * but never touches an edited text. Whoever edits this table directly (a web interface) must set
  * [edited] to `true` and announce the change on `surf-core:changes` (`docs/change-events.md`).
  */
-object TranslationsTable : Table("${PlayerSchemas.core}.translations") {
+object TranslationsTable : Table("${CoreSchemas.core}.translations") {
     val language = varchar("language", 16)
     val key = varchar("key", 255)
     val text = text("text")

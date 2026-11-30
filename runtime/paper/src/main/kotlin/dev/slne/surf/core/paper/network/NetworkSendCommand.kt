@@ -6,7 +6,7 @@ import dev.jorel.commandapi.kotlindsl.commandTree
 import dev.jorel.commandapi.kotlindsl.getValue
 import dev.jorel.commandapi.kotlindsl.literalArgument
 import dev.slne.surf.core.api.SurfCoreApi
-import dev.slne.surf.core.api.paper.command.argument.surfPlayerArgument
+import dev.slne.surf.core.api.paper.command.argument.playerArgument
 import dev.slne.surf.core.api.paper.command.argument.surfServerArgument
 import dev.slne.surf.core.api.player.SurfPlayer
 import dev.slne.surf.core.api.server.CommonSurfServer
@@ -19,7 +19,7 @@ fun networkSendCommand() = commandTree("nsend") {
     withPermission(CorePermissions.Network.COMMAND_NETWORK_SEND)
 
     literalArgument("player") {
-        surfPlayerArgument("player") {
+        playerArgument("player") {
             surfServerArgument("server") {
                 anyExecutor { executor, args ->
                     val player: SurfPlayer by args
@@ -54,7 +54,7 @@ fun networkSendCommand() = commandTree("nsend") {
                 plugin.launch {
                     NetworkSendCommandHandler.sendPlayers(
                         executor,
-                        SurfCoreApi.getOnlinePlayers(),
+                        SurfCoreApi.onlinePlayers(),
                         targetServer,
                         "global"
                     )

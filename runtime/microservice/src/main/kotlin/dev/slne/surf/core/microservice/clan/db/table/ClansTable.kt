@@ -1,6 +1,6 @@
 package dev.slne.surf.core.microservice.clan.db.table
 
-import dev.slne.surf.core.microservice.PlayerSchemas
+import dev.slne.surf.core.microservice.CoreSchemas
 import dev.slne.surf.database.columns.nativeUuid
 import dev.slne.surf.database.libs.org.jetbrains.exposed.v1.core.Column
 import dev.slne.surf.database.libs.org.jetbrains.exposed.v1.core.Table
@@ -9,7 +9,7 @@ import java.util.*
 import net.kyori.adventure.text.format.ShadowColor
 import net.kyori.adventure.text.format.TextColor
 
-object ClansTable : AuditableLongIdTable("${PlayerSchemas.clan}.clan_clans") {
+object ClansTable : AuditableLongIdTable("${CoreSchemas.clan}.clan_clans") {
     const val UUID_UQ_INDEX_NAME = "clan_clans_uuid_uq_idx"
     const val NAME_UQ_INDEX_NAME = "clan_clans_name_uq_idx"
     const val TAG_UQ_INDEX_NAME = "clan_clans_tag_uq_idx"

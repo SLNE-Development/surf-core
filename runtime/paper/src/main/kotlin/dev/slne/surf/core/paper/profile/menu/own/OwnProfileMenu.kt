@@ -7,7 +7,7 @@ import dev.slne.surf.api.paper.inventory.framework.dsl.withItem
 import dev.slne.surf.api.paper.inventory.framework.view.onFirstRender
 import dev.slne.surf.api.paper.inventory.framework.view.settings
 import dev.slne.surf.api.paper.inventory.framework.view.surfView
-import dev.slne.surf.core.api.paper.util.toSurfPlayer
+import dev.slne.surf.core.api.paper.util.surfPlayer
 import dev.slne.surf.core.core.client.profile.menu.own.OwnProfileMenuContent
 import dev.slne.surf.core.core.common.permission.CorePermissions
 import dev.slne.surf.core.paper.profile.menu.friends.openFriendsMenu
@@ -26,7 +26,7 @@ val ownProfileMenu = surfView(OwnProfileMenuContent.TITLE) {
 
     onFirstRender {
         val player = this.player
-        val surfPlayer = player.toSurfPlayer()
+        val surfPlayer = player.surfPlayer
 
         slot(2, 5) {
             withItem(ItemType.PLAYER_HEAD) {

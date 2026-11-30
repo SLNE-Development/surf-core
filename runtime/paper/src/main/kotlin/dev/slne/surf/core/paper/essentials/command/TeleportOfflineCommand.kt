@@ -7,11 +7,12 @@ import dev.jorel.commandapi.kotlindsl.entitySelectorArgumentOnePlayer
 import dev.jorel.commandapi.kotlindsl.getValue
 import dev.jorel.commandapi.kotlindsl.subcommand
 import dev.slne.surf.api.core.messages.adventure.sendText
+import dev.slne.surf.core.api.paper.command.argument.OfflinePlayerArgument
 import dev.slne.surf.core.api.player.SurfPlayer
 import dev.slne.surf.core.core.client.command.CommandMessages
 import dev.slne.surf.core.core.common.permission.CorePermissions
+import dev.slne.surf.core.core.common.player.lastKnownNameOrUuid
 import dev.slne.surf.core.paper.command.PaperAdminAction
-import dev.slne.surf.core.paper.command.VisibleOfflinePlayerArgument
 import dev.slne.surf.core.paper.command.anyExecutorSuspend
 import dev.slne.surf.core.paper.command.failCommand
 import dev.slne.surf.core.paper.essentials.util.util.getLatestLocation
@@ -131,11 +132,11 @@ private fun CommandAPICommand.configureTeleportToOffline() {
     }
 }
 
-private fun CommandAPICommand.offlinePlayerArgument() = withArguments(VisibleOfflinePlayerArgument("player"))
+private fun CommandAPICommand.offlinePlayerArgument() = withArguments(OfflinePlayerArgument("player"))
 
 /** The offline player of the `player` argument with their last known name. */
 private suspend fun CommandArguments.awaitOfflinePlayer(): Pair<String, OfflinePlayer> {
     val player: Deferred<SurfPlayer?> by this
     val surfPlayer = player.await() ?: failCommand(CommandMessages.PLAYER_NOT_FOUND)
-    return surfPlayer.username to Bukkit.getOfflinePlayer(surfPlayer.uuid)
+    return surfPlayer.lastKnownNameOrUuid() to Bukkit.getOfflinePlayer(surfPlayer.uuid)
 }

@@ -19,7 +19,7 @@ import dev.slne.surf.core.core.client.vanish.PlayerVisibility
 import dev.slne.surf.core.core.common.permission.CorePermissions
 import dev.slne.surf.core.paper.chat.util.appendName
 import dev.slne.surf.core.paper.chat.util.playPingSound
-import dev.slne.surf.core.paper.command.asViewer
+import dev.slne.surf.core.api.paper.util.asPlayerViewer
 import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap
 import java.util.*
 import java.util.concurrent.atomic.AtomicLong
@@ -197,8 +197,8 @@ object MessageFormatter {
         val pattern = cache.pattern ?: return rawMessage
         val players = cache.playersByName
 
-        val viewerSight = viewer.asViewer()
-        val senderSight = sender.asViewer()
+        val viewerSight = viewer.asPlayerViewer()
+        val senderSight = sender.asPlayerViewer()
         var pingViewer = false
 
         val message = rawMessage.replaceText(

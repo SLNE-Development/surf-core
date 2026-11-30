@@ -54,13 +54,17 @@ JARS="runtime/paper/build/libs/surf-core-paper-$VERSION-all.jar
 runtime/velocity/build/libs/surf-core-velocity-$VERSION-all.jar
 runtime/minestom/build/libs/surf-core-minestom-$VERSION-all.jar
 runtime/placeholder-expansion/build/libs/surf-core-placeholder-expansion-$VERSION-all.jar
-runtime/microservice/build/libs/surf-core-microservice-$VERSION-all.jar
-runtime/legacy-microservice/build/libs/surf-core-legacy-microservice-$VERSION-all.jar"
+runtime/microservice/build/libs/surf-core-microservice-$VERSION-all.jar"
 
 build_jars() {
+    # KSP has left out generated META-INF/services after clean or parallel builds; regenerating
+    # it module by module (one Gradle run each) has been reliable.
+    for module in core-client paper minestom velocity microservice; do
+        (cd "$ROOT" && ./gradlew -q ":surf-core-$module:kspKotlin" --rerun)
+    done
     (cd "$ROOT" && ./gradlew :surf-core-paper:shadowJar :surf-core-minestom:shadowJar \
         :surf-core-velocity:shadowJar :surf-core-microservice:shadowJar \
-        :surf-core-legacy-microservice:shadowJar :surf-core-placeholder-expansion:shadowJar)
+        :surf-core-placeholder-expansion:shadowJar)
 }
 
 # @AutoService(X::class) names of the given source directories
@@ -112,7 +116,7 @@ if [ "$BUILD" = 1 ]; then
         (cd "$ROOT" && ./gradlew :surf-core-api-common:clean :surf-core-api-paper:clean \
             :surf-core-api-velocity:clean :surf-core-api-minestom:clean :surf-core-core-common:clean \
             :surf-core-core-client:clean :surf-core-paper:clean :surf-core-minestom:clean \
-            :surf-core-velocity:clean :surf-core-microservice:clean :surf-core-legacy-microservice:clean \
+            :surf-core-velocity:clean :surf-core-microservice:clean \
             :surf-core-launcher-api:clean :surf-core-placeholder-expansion:clean)
         build_jars
         check_services || { echo "Service registrations still missing after a clean build" >&2; exit 1; }
@@ -122,7 +126,7 @@ fi
 # --- 2. deploy ------------------------------------------------------------------------------
 sums() {
     for f in paper/surf-core-paper.jar velocity/surf-core-velocity.jar minestom/surf-core-minestom.jar \
-        microservice/surf-core-microservice.jar microservice/surf-core-legacy-microservice.jar \
+        microservice/surf-core-microservice.jar \
         velocity/miniplaceholders/expansions/surf-core-placeholder-expansion.jar; do
         if [ -f "$NET/plugins/$f" ]; then cksum < "$NET/plugins/$f"; else echo missing; fi
     done
@@ -134,8 +138,8 @@ if [ "$DEPLOY" = 1 ]; then
     after=$(sums)
     compose up -d >/dev/null
     if [ "$before" != "$after" ]; then
-        echo "== Jars changed: restarting the microservices, paper, minestom, velocity, velocity-bots"
-        compose restart core-microservice player-microservice paper minestom velocity velocity-bots
+        echo "== Jars changed: restarting the microservice, paper, minestom, velocity, velocity-bots"
+        compose restart microservice paper minestom velocity velocity-bots
     fi
 fi
 

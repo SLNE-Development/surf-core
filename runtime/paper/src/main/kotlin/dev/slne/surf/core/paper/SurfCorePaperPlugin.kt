@@ -1,7 +1,7 @@
 package dev.slne.surf.core.paper
 
 import com.github.shynixn.mccoroutine.folia.SuspendingJavaPlugin
-import dev.slne.surf.core.core.client.SurfPlayerClient
+import dev.slne.surf.core.core.client.SurfCoreClient
 import dev.slne.surf.core.core.client.config.ConfigStore
 import dev.slne.surf.core.core.client.feature.FeatureSwitches
 import dev.slne.surf.core.core.common.config.ConfigIdentity
@@ -13,7 +13,9 @@ import dev.slne.surf.core.paper.clan.PaperClanFeature
 import dev.slne.surf.core.paper.command.PaperAdminCommand
 import dev.slne.surf.core.paper.commandcontrol.PaperCommandControlFeature
 import dev.slne.surf.core.paper.contentcreator.PaperContentCreatorFeature
+import dev.slne.surf.core.paper.core.PaperCoreBootstrap
 import dev.slne.surf.core.paper.core.PaperCoreFeature
+import dev.slne.surf.core.paper.player.PlayerConnectListener
 import dev.slne.surf.core.paper.deathmessages.PaperDeathMessagesFeature
 import dev.slne.surf.core.paper.error.PaperErrorReporting
 import dev.slne.surf.core.paper.essentials.PaperEssentialsFeature
@@ -74,10 +76,9 @@ class SurfCorePaperPlugin : SuspendingJavaPlugin() {
     private lateinit var features: List<PaperFeature>
 
     override suspend fun onLoadAsync() {
-        // One shared surf-player RabbitMQ/Redis connection for every social feature, see
-        // SurfPlayerClient. The core's own surf-core connections were opened in the bootstrap.
-        SurfPlayerClient.load(dataPath)
-        SurfPlayerClient.connectRabbit()
+        // The one surf-core RabbitMQ/Redis connection every feature shares, see SurfCoreClient.
+        SurfCoreClient.load(dataPath)
+        SurfCoreClient.connectRabbit()
 
         // The config store decides which features run here (from its cache file when the
         // microservice is not reachable yet), so it starts before any feature loads.
@@ -89,11 +90,17 @@ class SurfCorePaperPlugin : SuspendingJavaPlugin() {
         for (feature in features) {
             feature.onLoad()
         }
+
+        SurfCoreClient.connectRedis()
+
+        // Right after connecting, so plugins loading after surf-core find this server.
+        PaperCoreBootstrap.registerServer()
+
+        PlayerConnectListener.features = features
     }
 
     override suspend fun onEnableAsync() {
         PaperErrorReporting.enable(this)
-        SurfPlayerClient.connectRedis()
 
         for (feature in features) {
             feature.onEnable()
@@ -111,7 +118,7 @@ class SurfCorePaperPlugin : SuspendingJavaPlugin() {
             }
         }
 
-        SurfPlayerClient.disable()
+        SurfCoreClient.disable()
         PaperErrorReporting.shutdown()
     }
 

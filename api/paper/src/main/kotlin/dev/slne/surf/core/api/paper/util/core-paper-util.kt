@@ -3,7 +3,6 @@ package dev.slne.surf.core.api.paper.util
 import com.github.benmanes.caffeine.cache.Caffeine
 import com.github.benmanes.caffeine.cache.LoadingCache
 import dev.slne.surf.api.paper.extensions.pluginManager
-import dev.slne.surf.core.api.SurfCoreApi
 import dev.slne.surf.core.api.player.SurfPlayer
 import dev.slne.surf.core.api.server.CommonSurfServer
 import org.bukkit.Bukkit
@@ -12,15 +11,13 @@ import org.bukkit.event.player.PlayerEvent
 import org.bukkit.permissions.Permission
 import org.bukkit.plugin.PluginManager
 
-fun Player.toSurfPlayer() = SurfCoreApi.getPlayer(this.uniqueId)
-    ?: error("SurfPlayer for Bukkit Player ${this.name} not found!")
+/** This player as a [SurfPlayer]. Never fails. */
+val Player.surfPlayer: SurfPlayer get() = SurfPlayer(uniqueId)
 
-fun SurfPlayer.toPlayer() = Bukkit.getPlayer(this.uuid)
+/** The Bukkit player of this [SurfPlayer], `null` if they are not on this server. */
+val SurfPlayer.bukkitPlayer: Player? get() = Bukkit.getPlayer(uuid)
 
-val Player.surfPlayer get() = this.toSurfPlayer()
-val SurfPlayer.bukkitPlayer get() = this.toPlayer()
-
-val PlayerEvent.surfPlayer get() = this.player.surfPlayer
+val PlayerEvent.surfPlayer: SurfPlayer get() = this.player.surfPlayer
 
 fun PluginManager.getOrCreatePermission(name: String): Permission {
     return this.getPermission(name) ?: Permission(name).also { this.addPermission(it) }

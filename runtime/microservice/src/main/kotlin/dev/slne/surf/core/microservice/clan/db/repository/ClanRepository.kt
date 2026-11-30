@@ -11,7 +11,7 @@ import dev.slne.surf.core.core.common.clan.clan.ClanTagRules
 import dev.slne.surf.core.core.common.clan.member.ClanMemberImpl
 import dev.slne.surf.core.microservice.clan.db.table.ClanMembersTable
 import dev.slne.surf.core.microservice.clan.db.table.ClansTable
-import dev.slne.surf.core.microservice.clan.db.table.SurfPlayersTable
+import dev.slne.surf.core.microservice.player.table.SurfPlayersTable
 import dev.slne.surf.database.libs.org.jetbrains.exposed.v1.core.*
 import dev.slne.surf.database.libs.org.jetbrains.exposed.v1.r2dbc.*
 import dev.slne.surf.database.libs.org.jetbrains.exposed.v1.r2dbc.transactions.suspendTransaction

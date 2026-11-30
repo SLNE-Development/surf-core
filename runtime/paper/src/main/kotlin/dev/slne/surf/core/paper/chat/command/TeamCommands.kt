@@ -10,8 +10,12 @@ import dev.slne.surf.api.core.command.args.awaitingOrNull
 import dev.slne.surf.core.api.SurfCoreApi
 import dev.slne.surf.core.api.chat.message.MessageData
 import dev.slne.surf.core.api.chat.message.MessageType
+import dev.slne.surf.core.api.paper.command.argument.offlinePlayerArgument
+import dev.slne.surf.core.api.paper.command.argument.playerArgument
 import dev.slne.surf.core.api.player.SurfPlayer
-import dev.slne.surf.core.core.client.SurfPlayerClient
+import dev.slne.surf.core.core.client.SurfCoreClient
+import dev.slne.surf.core.core.common.player.lastKnownNameOrUuid
+import dev.slne.surf.core.core.common.player.nameOrUuid
 import dev.slne.surf.core.core.client.chat.command.ChatCommands
 import dev.slne.surf.core.core.client.chat.command.slowChatCommandHelp
 import dev.slne.surf.core.core.client.chat.command.spyCommandHelp
@@ -26,8 +30,6 @@ import dev.slne.surf.core.paper.command.helpExecutor
 import dev.slne.surf.core.paper.command.playerExecutorSuspend
 import dev.slne.surf.core.paper.command.reply
 import dev.slne.surf.core.paper.command.toggleArgument
-import dev.slne.surf.core.paper.command.visibleOfflinePlayerArgument
-import dev.slne.surf.core.paper.command.visiblePlayerArgument
 import java.time.OffsetDateTime
 import java.util.*
 import net.kyori.adventure.text.Component
@@ -54,7 +56,7 @@ fun teamchatCommand() = commandAPICommand("teamchat") {
             MessageType.TEAM
         )
 
-        SurfPlayerClient.redisApi.publishEvent(
+        SurfCoreClient.redisApi.publishEvent(
             TeamBroadcastRedisEvent(formatTeamchat(messageData), CorePermissions.Chat.TEAM_TEAMCHAT)
         ).await()
 
@@ -70,21 +72,21 @@ fun spyCommand() = commandAPICommand("spy") {
     helpExecutor(spyCommandHelp)
 
     subcommand("add") {
-        visiblePlayerArgument("spieler")
+        playerArgument("spieler")
         playerExecutorSuspend { player, args ->
             val spieler: SurfPlayer by args
 
-            player.reply(ChatCommands.spyAdd(player.uniqueId, spieler.uuid, spieler.username))
+            player.reply(ChatCommands.spyAdd(player.uniqueId, spieler.uuid, spieler.nameOrUuid()))
         }
     }
 
     subcommand("remove") {
         // Also offline players: spying on a player who left the network continues when they return.
-        visibleOfflinePlayerArgument("spieler")
+        offlinePlayerArgument("spieler")
         playerExecutorSuspend { player, args ->
             val spieler = args.awaitingOrNull<SurfPlayer?>("spieler") ?: failCommand(CommandMessages.PLAYER_NOT_FOUND)
 
-            player.reply(ChatCommands.spyRemove(player.uniqueId, spieler.uuid, spieler.username))
+            player.reply(ChatCommands.spyRemove(player.uniqueId, spieler.uuid, spieler.lastKnownNameOrUuid()))
         }
     }
 

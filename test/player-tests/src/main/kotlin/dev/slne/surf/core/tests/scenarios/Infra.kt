@@ -45,14 +45,15 @@ fun registerInfra() {
         note(list)
         note("Keine Exception mit dev.slne.surf.core im Minestom-Log seit dem Start")
     }
-    scenario("infra-04", "Player-Microservice startet") {
-        val log = net.logsOfCurrentRun("player-microservice")
+    scenario("infra-04", "Microservice startet") {
+        val log = net.logsOfCurrentRun("microservice")
         val traces = log.lines().filter { it.trimStart().startsWith("at ") || it.contains("Exception") }
         val causes = log.lines().filter { it.contains("Caused by") }.map { it.trim().take(200) }.distinct()
         check(traces.isEmpty()) { "Stacktrace seit Start: ${causes.ifEmpty { traces.take(2) }}" }
         check(log.contains("Microservice started successfully")) { "Kein „Microservice started successfully“ im Log" }
         note("„Microservice started successfully“, kein Stacktrace seit dem Start")
     }
+    schema("infra-04b", "surf-core", "surf_players", "surf_player_name_history", "surf_player_ip_address_history", "surf_player_textures_history", "surf_player_errros")
     schema("infra-05", "surf-chat", "chat_functionalities", "chat_histories", "chat_ignorelist_entries", "chat_moderations")
     schema("infra-06", "surf-clan", "clan_clans", "clan_members", "clan_players", "clan_invites")
     schema("infra-07", "surf-friends", "friend_requests", "friendships", "friend_request_cooldowns")
@@ -72,19 +73,20 @@ fun registerInfra() {
     }
     scenario("infra-13", "Schema-Override per Umgebungsvariable validiert") { requireDestructive(); skip("Braucht Microservice-Neustart mit geänderter Umgebung") }
     scenario("infra-14", "Friends-Cooldown-Env ungültig") { requireDestructive(); skip("Braucht Microservice-Neustart mit geänderter Umgebung") }
-    scenario("infra-15", "RabbitMQ-Verbindungen surf-player") {
+    scenario("infra-15", "RabbitMQ-Verbindungen surf-core") {
         val conns = net.rabbit("connections")
         val names = Regex("\"connection_name\":\"([^\"]*)\"").findAll(conns).map { it.groupValues[1] }.toList()
-        val consumers = names.count { it == "surf-player/consumer" }
-        val publishers = names.count { it == "surf-player/publisher" }
-        val queues = Regex("\"name\":\"(surf-player[^\"]*)\"").findAll(net.rabbit("queues")).map { it.groupValues[1] }.toList()
-        check(consumers >= 5 && publishers >= 5) { "surf-player/consumer: $consumers, /publisher: $publishers (erwartet je 5: Paper, Minestom, Velocity, velocity-bots, Microservice)" }
-        check("surf-player" in queues) { "Queue surf-player fehlt: $queues" }
-        note("$consumers× surf-player/consumer, $publishers× surf-player/publisher; Queues: ${queues.map { it.replace(Regex("[0-9a-f-]{36}"), "<uuid>") }.distinct()}")
+        val consumers = names.count { it == "surf-core/consumer" }
+        val publishers = names.count { it == "surf-core/publisher" }
+        val queues = Regex("\"name\":\"(surf-core[^\"]*)\"").findAll(net.rabbit("queues")).map { it.groupValues[1] }.toList()
+        // One connection pair per process: Paper, Minestom, Velocity, velocity-bots, microservice.
+        check(consumers == 5 && publishers == 5) { "surf-core/consumer: $consumers, /publisher: $publishers (erwartet je genau 5: Paper, Minestom, Velocity, velocity-bots, Microservice)" }
+        check("surf-core" in queues) { "Queue surf-core fehlt: $queues" }
+        note("$consumers× surf-core/consumer, $publishers× surf-core/publisher; Queues: ${queues.map { it.replace(Regex("[0-9a-f-]{36}"), "<uuid>") }.distinct()}")
     }
     scenario("infra-16", "Keine Alt-Queues/-Verbindungen") {
         val all = net.rabbit("queues") + net.rabbit("connections")
-        val old = listOf("surf-chat", "surf-clan", "surf-friends", "surf-settings", "surf-playtime", "surf-shrieker").filter { all.contains("\"$it") }
+        val old = listOf("surf-chat", "surf-clan", "surf-friends", "surf-settings", "surf-playtime", "surf-shrieker", "surf-player").filter { all.contains("\"$it") }
         check(old.isEmpty()) { "Alte Namen gefunden: $old" }
         note("Keine Queues/Verbindungen alter Einzel-Plugins")
     }
@@ -93,14 +95,17 @@ fun registerInfra() {
         vanish(admin, true); admin.cmd("msg ${P1} hi"); sleep(1000)
         val keys = net.redis("--scan", "--count", "1000").lines().filter { it.isNotBlank() }
         vanish(admin, false)
-        val player = keys.filter { it.contains("surf-player:") }
-        note("${keys.size} Schlüssel, surf-player: ${player.map { it.replace(Regex("[0-9a-f-]{36}"), "<uuid>") }.distinct().take(15)}")
-        if (keys.any { it.startsWith("surf-vanish:") || it.startsWith("surf-chat:") || it.startsWith("surf-clan:") }) bad("Alte Schlüsselnamen vorhanden; ${notes.last()}")
+        val core = keys.filter { it.contains("surf-core:") || it.contains("surf-core_") }
+        note("${keys.size} Schlüssel, surf-core: ${core.map { it.replace(Regex("[0-9a-f-]{36}"), "<uuid>") }.distinct().take(15)}")
+        if (keys.any { it.startsWith("surf-vanish:") || it.startsWith("surf-chat:") || it.startsWith("surf-clan:") || it.contains("surf-player") }) bad("Alte Schlüsselnamen vorhanden; ${notes.last()}")
         // surf-redis keeps sync structures under its own prefix, with ':' of the id replaced by '_'
-        // (docs/protocol.md): the sync map surf-player:vanish:vanished-players is stored here.
-        val vanishKeys = keys.filter { it.startsWith("surf-redis:sync:map:surf-player_vanish_vanished-players:") }
-        if (vanishKeys.isEmpty()) bad("Kein Schlüssel surf-redis:sync:map:surf-player_vanish_vanished-players:*; ${notes.last()}")
+        // (docs/protocol.md): the sync map surf-core:vanish:vanished-players is stored here.
+        val vanishKeys = keys.filter { it.startsWith("surf-redis:sync:map:surf-core_vanish_vanished-players:") }
+        if (vanishKeys.isEmpty()) bad("Kein Schlüssel surf-redis:sync:map:surf-core_vanish_vanished-players:*; ${notes.last()}")
         note("Vanish-Sync-Map: ${vanishKeys.sorted()}")
+        // The online players of the network: surf-core:player:players.
+        val playerKeys = keys.filter { it.startsWith("surf-redis:sync:map:surf-core_player_players:") }
+        if (playerKeys.isEmpty()) bad("Kein Schlüssel surf-redis:sync:map:surf-core_player_players:*")
     }
     scenario("infra-18", "Paper: effektive Konfiguration pro Feature aus dem Config-Store") {
         // Since surf-core 3.0 the configs live in the config store; every registered config is
@@ -134,14 +139,14 @@ fun registerInfra() {
         note("Keine alten Einzel-Plugins in paper/velocity/minestom")
     }
     scenario("infra-22", "Microservice-Config social.properties") {
-        val props = net.cat("player-microservice", "/app/config/social.properties")
-        val log = net.logs("player-microservice")
+        val props = net.cat("microservice", "/app/config/social.properties")
+        val log = net.logs("microservice")
         note("social.properties: „${props.lines().firstOrNull { it.contains("token") }?.trim()}“; Log „Discord bot token is not configured!“: ${log.contains("Discord bot token is not configured")}")
     }
     scenario("infra-23", "Microservice-Neustart: Clients verbinden neu") {
         requireDestructive()
         on(PAPER, admin)
-        net.restart("player-microservice"); sleep(20000)
+        net.restart("microservice"); sleep(20000)
         on(PAPER, admin)
         note(answerContains(admin, "friend list", "Freund"))
         note(answerContains(admin, "settings info chat:pings", "Die Einstellung"))
@@ -165,12 +170,12 @@ fun registerInfra() {
     scenario("infra-26", "Microservice offline: Fehlerverhalten") {
         requireDestructive()
         on(PAPER, admin)
-        net.compose("stop", "player-microservice")
+        net.compose("stop", "microservice")
         try {
             val a = runCatching { answer(admin, "friend list", 8000) }.getOrElse { "keine Antwort" }
             note("Bei gestopptem Microservice: /friend list → „${a.take(150)}“")
         } finally {
-            net.compose("start", "player-microservice"); sleep(20000)
+            net.compose("start", "microservice"); sleep(20000)
         }
         note(answerContains(admin, "friend list", "Freund"))
     }
@@ -198,7 +203,7 @@ fun registerInfra() {
     scenario("infra-31", "Friend-Cooldowns: Aufräumen beim Start") {
         requireDestructive()
         net.sql("""INSERT INTO "surf-friends".friend_request_cooldowns (sender_uuid, receiver_uuid, decline_count, withdraw_count, expires_at) VALUES ('${offlineUuid("${P2}")}', '${offlineUuid("${A}")}', 1, 0, (now() at time zone 'utc') - interval '40 days')""")
-        net.restart("player-microservice"); sleep(20000)
+        net.restart("microservice"); sleep(20000)
         val rows = net.sql("""SELECT count(*) FROM "surf-friends".friend_request_cooldowns WHERE sender_uuid = '${offlineUuid("${P2}")}'""")
         check(rows[0][0] == "0") { "Abgelaufener Cooldown nicht gelöscht" }
         note("Abgelaufener Cooldown beim Start gelöscht")
@@ -230,17 +235,22 @@ fun registerInfra() {
             lp("user ${p1.uuid} meta removeprefix 100"); sleep(1000)
         }
     }
-    scenario("infra-35", "Redis: nur Schlüssel unter surf-player:*") {
+    scenario("infra-35", "Redis: nur Schlüssel unter surf-core:*") {
         val keys = net.redis("--scan", "--count", "1000").lines().filter { it.isNotBlank() }
-        val old = keys.filter { k -> listOf("surf-chat:", "surf-vanish:", "surf-clan:", "surf-friends:", "surf-queue:", "surf-settings:").any { k.startsWith(it) } || k.endsWith("_v2") || k.contains(":v3:") }
+        val old = keys.filter { k ->
+            listOf("surf-chat:", "surf-vanish:", "surf-clan:", "surf-friends:", "surf-queue:", "surf-settings:").any { k.startsWith(it) } ||
+                k.endsWith("_v2") || k.contains(":v3:") || k.contains("surf-player") ||
+                // surf-core 2.x names without a feature segment
+                listOf("surf-core:surf-players", "surf-core_surf-players", "surf-core:surf-servers", "surf-core_surf-servers", "surf-core:authentification", "surf-core_authentification").any { k.contains(it) }
+        }
         check(old.isEmpty()) { "Alte Schlüssel: ${old.take(5)}" }
-        note("${keys.size} Schlüssel, keine alten Präfixe; surf-player-Gruppen: ${keys.filter { it.contains("surf-player:") }.map { it.substringAfter("surf-player:").substringBefore(':') }.distinct()}")
+        note("${keys.size} Schlüssel, keine alten Präfixe; surf-core-Gruppen: ${keys.filter { it.contains("surf-core:") }.map { it.substringAfter("surf-core:").substringBefore(':') }.distinct()}")
     }
-    scenario("infra-36", "RabbitMQ: nur Queue surf-player") {
-        val queues = Regex("\"name\":\"([^\"]*)\"").findAll(net.rabbit("queues")).map { it.groupValues[1] }.filter { it.startsWith("surf-player") }.toList()
-        val other = queues.filter { it != "surf-player" && !it.startsWith("surf-player.callback.") }
-        check("surf-player" in queues && other.isEmpty()) { "Queues: $queues" }
-        note("surf-player + ${queues.count { it.startsWith("surf-player.callback.") }} Callback-Queues")
+    scenario("infra-36", "RabbitMQ: nur Queue surf-core") {
+        val queues = Regex("\"name\":\"([^\"]*)\"").findAll(net.rabbit("queues")).map { it.groupValues[1] }.filter { it.startsWith("surf-core") || it.startsWith("surf-player") }.toList()
+        val other = queues.filter { it != "surf-core" && !it.startsWith("surf-core.callback.") }
+        check("surf-core" in queues && other.isEmpty()) { "Queues: $queues" }
+        note("surf-core + ${queues.count { it.startsWith("surf-core.callback.") }} Callback-Queues")
     }
     scenario("infra-37", "LuckPerms: default hat Spielerbefehle") {
         val d = net.velocity("lpv group default permission info")

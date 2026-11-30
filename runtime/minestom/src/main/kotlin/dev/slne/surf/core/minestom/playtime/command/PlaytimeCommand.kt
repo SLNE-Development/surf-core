@@ -5,11 +5,11 @@ import dev.slne.surf.api.minestom.command.dsl.longArgument
 import dev.slne.surf.api.minestom.command.dsl.stringArgument
 import dev.slne.surf.api.minestom.command.dsl.subcommand
 import dev.slne.surf.api.minestom.command.executor.CommandArguments
+import dev.slne.surf.core.api.minestom.command.argument.OfflinePlayerArgument
 import dev.slne.surf.core.api.player.SurfPlayer
 import dev.slne.surf.core.core.client.playtime.command.PlaytimeCommands
 import dev.slne.surf.core.core.common.permission.CorePermissions
 import dev.slne.surf.core.minestom.command.MinestomAdminAction
-import dev.slne.surf.core.minestom.command.VisibleOfflinePlayerArgument
 import dev.slne.surf.core.minestom.command.anyExecutorSuspend
 import dev.slne.surf.core.minestom.command.playerExecutorSuspend
 import dev.slne.surf.core.minestom.command.reply
@@ -26,7 +26,7 @@ private suspend fun CommandArguments.optionalPlayer(): SurfPlayer? =
 fun playtimeCommand() = commandAPICommand("playtime") {
     withAliases("pt")
     withPermission(CorePermissions.Playtime.COMMAND_PLAYTIME)
-    withOptionalArguments(VisibleOfflinePlayerArgument(PLAYER).withPermission(CorePermissions.Playtime.OTHERS))
+    withOptionalArguments(OfflinePlayerArgument(PLAYER).withPermission(CorePermissions.Playtime.OTHERS))
 
     playerExecutorSuspend { player, args ->
         if (PLAYER !in args) {
@@ -51,7 +51,7 @@ fun playtimeAdminActions() = listOf(
         "Berechnet die Login-Streak eines Spielers (ohne Spieler: aller Spieler) neu",
         "[spieler]"
     ) {
-        withOptionalArguments(VisibleOfflinePlayerArgument(PLAYER))
+        withOptionalArguments(OfflinePlayerArgument(PLAYER))
         // Recalculating every streak legitimately takes longer than an interactive call may wait.
         anyExecutorSuspend(timeout = null) { sender, args ->
             sender.reply(PlaytimeCommands.recalculate(sender, args.optionalPlayer(), all = PLAYER !in args))

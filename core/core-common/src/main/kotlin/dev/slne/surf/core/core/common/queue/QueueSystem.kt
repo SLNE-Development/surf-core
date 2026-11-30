@@ -15,7 +15,7 @@ object QueueSystem {
     private lateinit var redisApiProvider: () -> RedisApi
     private lateinit var queueFactory: (serverName: String) -> AbstractQueue
 
-    /** The Redis connection shared by every surf-player feature of the platform. */
+    /** The Redis connection shared by every surf-core feature of the platform. */
     val redisApi: RedisApi get() = redisApiProvider()
 
     /** Runs the ticking of the queues; set by [init]. */

@@ -8,7 +8,7 @@ import dev.slne.surf.core.api.clan.clan.listener.*
 import dev.slne.surf.core.api.clan.invite.ClanInviteResult
 import dev.slne.surf.core.api.clan.member.ClanMemberAddResult
 import dev.slne.surf.core.api.clan.member.ClanMemberRole
-import dev.slne.surf.core.core.client.SurfPlayerClient
+import dev.slne.surf.core.core.client.SurfCoreClient
 import dev.slne.surf.core.core.client.clan.redis.ClanCaches
 import dev.slne.surf.core.core.client.clan.rpc.clanRpcService
 import dev.slne.surf.core.core.client.util.ListenerRegistry
@@ -25,7 +25,7 @@ import kotlin.time.Duration.Companion.minutes
  * Clans as seen by a client: cached in Redis and loaded from the microservice.
  */
 object ClientClanService {
-    private val cache = SurfPlayerClient.redisApi.createSimpleSetRedisCache(
+    private val cache = SurfCoreClient.redisApi.createSimpleSetRedisCache(
         ClanCaches.key("clans"),
         ClanImpl.serializer(),
         15.minutes,

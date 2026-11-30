@@ -2,7 +2,7 @@ package dev.slne.surf.core.paper.chat
 
 import dev.slne.surf.api.paper.event.register
 import dev.slne.surf.core.api.SurfCoreApi
-import dev.slne.surf.core.core.client.SurfPlayerClient
+import dev.slne.surf.core.core.client.SurfCoreClient
 import dev.slne.surf.core.core.client.chat.config.AiModerationConfig
 import dev.slne.surf.core.core.client.chat.config.initChatConfig
 import dev.slne.surf.core.core.client.chat.processor.ChatProcessorRegistry
@@ -33,6 +33,8 @@ import dev.slne.surf.core.paper.chat.listener.DisconnectListener
 import dev.slne.surf.core.paper.chat.processor.pre.CorrectViewersPreChatProcessor
 import dev.slne.surf.core.paper.chat.processor.pre.FormatPreChatProcessor
 import dev.slne.surf.core.paper.chat.redis.listener.RedisEventListener
+import org.bukkit.event.player.PlayerJoinEvent
+import org.bukkit.event.player.PlayerQuitEvent
 
 object PaperChatFeature : PaperFeature {
     override val name = "chat"
@@ -41,9 +43,9 @@ object PaperChatFeature : PaperFeature {
         initChatConfig(dataPath)
         AiModerationConfig.init(dataPath)
 
-        SpyService.register(SurfPlayerClient.redisApi)
-        SurfPlayerClient.redisApi.subscribeToEvents(ChatRedisListener)
-        SurfPlayerClient.redisApi.registerRequestHandler(RedisEventListener)
+        SpyService.register(SurfCoreClient.redisApi)
+        SurfCoreClient.redisApi.subscribeToEvents(ChatRedisListener)
+        SurfCoreClient.redisApi.registerRequestHandler(RedisEventListener)
 
         ChatProcessorRegistry.register(CharPreChatProcessor)
         ChatProcessorRegistry.register(LinkPreChatProcessor)
@@ -73,6 +75,14 @@ object PaperChatFeature : PaperFeature {
         AdvancementMessageListener.register()
 
         FunctionalityService.fetch(SurfCoreApi.getCurrentServerName())
+    }
+
+    override fun onPlayerJoin(event: PlayerJoinEvent) {
+        ConnectListener.handleJoin(event)
+    }
+
+    override fun onPlayerQuit(event: PlayerQuitEvent) {
+        DisconnectListener.handleQuit(event)
     }
 
     override fun adminActions() = chatAdminActions()

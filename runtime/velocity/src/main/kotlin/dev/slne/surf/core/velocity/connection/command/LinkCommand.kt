@@ -6,13 +6,14 @@ import dev.slne.surf.api.core.messages.adventure.buildText
 import dev.slne.surf.api.core.messages.adventure.sendText
 import dev.slne.surf.core.api.connection.SurfConnectionApi
 import dev.slne.surf.core.api.player.SurfPlayer
+import dev.slne.surf.core.api.velocity.command.argument.offlinePlayerArgument
+import dev.slne.surf.core.core.common.player.lastKnownNameOrUuid
 import dev.slne.surf.core.core.client.command.CommandMessages
 import dev.slne.surf.core.core.common.permission.CorePermissions
 import dev.slne.surf.core.velocity.command.VelocityAdminAction
 import dev.slne.surf.core.velocity.command.anyExecutorSuspend
 import dev.slne.surf.core.velocity.command.failCommand
 import dev.slne.surf.core.velocity.command.playerExecutorSuspend
-import dev.slne.surf.core.velocity.command.visibleOfflinePlayerArgument
 import dev.slne.surf.core.velocity.connection.ConnectionVelocityFeature
 import dev.slne.surf.core.velocity.connection.config
 import dev.slne.surf.core.velocity.connection.config.CONNECTION_FEATURE
@@ -84,10 +85,10 @@ fun connectionAdminActions() = listOf(
         "Zeigt die verknüpften Twitch- und Discord-Konten eines Spielers",
         "<spieler>"
     ) {
-        visibleOfflinePlayerArgument("spieler")
+        offlinePlayerArgument("spieler")
         anyExecutorSuspend { sender, arguments ->
             val target = arguments.awaitingOrNull<SurfPlayer?>("spieler") ?: failCommand(CommandMessages.PLAYER_NOT_FOUND)
-            val name = target.lastKnownName ?: target.uuid.toString()
+            val name = target.lastKnownNameOrUuid()
 
             val start = System.currentTimeMillis()
             val linkedAccounts = linkedAccountNames(target.uuid)

@@ -6,13 +6,13 @@ import dev.jorel.commandapi.arguments.GreedyStringArgument
 import dev.jorel.commandapi.kotlindsl.anyExecutor
 import dev.jorel.commandapi.kotlindsl.getValue
 import dev.jorel.commandapi.kotlindsl.optionalArgument
+import dev.slne.surf.core.api.paper.util.asPlayerViewer
 import dev.slne.surf.core.core.client.chat.command.ChatCommands
 import dev.slne.surf.core.core.client.vanish.PlayerVisibility
 import dev.slne.surf.core.core.common.permission.CorePermissions
 import dev.slne.surf.core.paper.chat.util.realName
 import dev.slne.surf.core.paper.command.PaperAdminAction
 import dev.slne.surf.core.paper.command.anyExecutorSuspend
-import dev.slne.surf.core.paper.command.asViewer
 import dev.slne.surf.core.paper.command.page
 import dev.slne.surf.core.paper.command.pageArgument
 import dev.slne.surf.core.paper.command.reply
@@ -38,7 +38,7 @@ fun chatAdminActions() = listOf(
     ) {
         optionalArgument(
             GreedyStringArgument("filter").replaceSuggestions(ArgumentSuggestions.stringCollectionAsync { info ->
-                val viewer = info.sender.asViewer()
+                val viewer = info.sender.asPlayerViewer()
                 val input = info.currentArg.orEmpty()
 
                 plugin.scope.future(Dispatchers.IO) {

@@ -32,7 +32,7 @@ private fun sqlLiteral(value: String) = "'" + value.replace("'", "''") + "'"
  * columns. Exposed's SchemaUtils creates missing tables and columns, but it does not change the type
  * of an existing column.
  *
- * The clan tables are schema-qualified (see [dev.slne.surf.core.microservice.PlayerSchemas]), so
+ * The clan tables are schema-qualified (see [dev.slne.surf.core.microservice.CoreSchemas]), so
  * the lookup and the `ALTER TABLE` use each table's own schema instead of `current_schema()`, which
  * is the connection's `SURF_DATABASE_SCHEMA` and no longer the clan schema.
  *

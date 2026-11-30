@@ -14,13 +14,8 @@ import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 
 class FriendRequestSendingTest {
-    private val target = SurfPlayer(
-        uuid = UUID.randomUUID(),
-        lastKnownName = "Keviro",
-        firstSeen = null,
-        lastSeen = null,
-        transferred = false,
-    )
+    private val target = SurfPlayer(UUID.randomUUID())
+    private val targetName = "Keviro"
 
     @BeforeEach
     fun loadTexts() = TestTranslations.load()
@@ -28,16 +23,22 @@ class FriendRequestSendingTest {
     @Test
     fun `a request blocked by an ignore reads like disabled requests`() {
         for (language in listOf("de", "en")) {
-            val blocked = failureMessage(FriendRequestCreateResult.Blocked(target.uuid), target, language)
+            val blocked = failureMessage(FriendRequestCreateResult.Blocked(target.uuid), targetName, language)
 
-            assertEquals(friendRequestsDisabledMessage(target, language), blocked)
-            assertEquals(failureMessage(FriendRequestCreateResult.RequestsDisabled(target.uuid), target, language), blocked)
+            assertEquals(friendRequestsDisabledMessage(targetName, language), blocked)
+            assertEquals(
+                failureMessage(FriendRequestCreateResult.RequestsDisabled(target.uuid), targetName, language),
+                blocked
+            )
         }
     }
 
     @Test
     fun `a blocked request does not use the undeliverable message of direct messages`() {
-        assertNotEquals(undeliverableMessage(), failureMessage(FriendRequestCreateResult.Blocked(target.uuid), target, "de"))
+        assertNotEquals(
+            undeliverableMessage(),
+            failureMessage(FriendRequestCreateResult.Blocked(target.uuid), targetName, "de")
+        )
     }
 
     @Test
@@ -46,11 +47,11 @@ class FriendRequestSendingTest {
 
         assertEquals(
             "» | Du kannst Keviro erst in 1 Stunde : 30 Minuten wieder eine Freundschaftsanfrage senden.",
-            failureMessage(result, target, "de")?.plain()
+            failureMessage(result, targetName, "de")?.plain()
         )
         assertEquals(
             "» | You can send Keviro another friend request in 1 hour : 30 minutes.",
-            failureMessage(result, target, "en")?.plain()
+            failureMessage(result, targetName, "en")?.plain()
         )
     }
 }

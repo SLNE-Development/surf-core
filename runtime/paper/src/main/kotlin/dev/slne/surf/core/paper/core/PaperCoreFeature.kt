@@ -1,15 +1,12 @@
 package dev.slne.surf.core.paper.core
 
 import com.github.shynixn.mccoroutine.folia.scope
-import dev.slne.surf.api.core.luckperms.LuckPermsAccess
 import dev.slne.surf.api.paper.event.register
-import dev.slne.surf.api.paper.util.getPrefixedName
 import dev.slne.surf.core.api.event.SurfServerOnlineEvent
 import dev.slne.surf.core.api.event.SurfServerStoppingEvent
-import dev.slne.surf.core.api.player.cache.OfflinePlayerNameCache
 import dev.slne.surf.core.api.server.SurfServer
 import dev.slne.surf.core.api.server.state.SurfServerState
-import dev.slne.surf.core.core.client.ClientCoreInstance
+import dev.slne.surf.core.core.client.SurfCoreClient
 import dev.slne.surf.core.core.common.event.SurfEventBus
 import dev.slne.surf.core.core.common.server.SurfServerService
 import dev.slne.surf.core.launcher.api.LauncherConstants
@@ -26,8 +23,9 @@ import dev.slne.surf.core.paper.network.networkServerCommand
 import dev.slne.surf.core.paper.network.networkTeleportCommand
 import dev.slne.surf.core.paper.player.PlayerConnectListener
 import dev.slne.surf.core.paper.plugin
+import dev.slne.surf.core.paper.server.PaperRedisListener
 import dev.slne.surf.core.paper.server.surfServerInformationSyncTask
-import net.luckperms.api.event.user.UserDataRecalculateEvent
+import dev.slne.surf.core.paper.transfer.TeleportRedisListener
 import org.bukkit.Bukkit
 
 /**
@@ -35,7 +33,8 @@ import org.bukkit.Bukkit
  * `/whereami`, `/lastseen`, `/n…`), transfers. Its bootstrap phase runs in [PaperCoreBootstrap];
  * it is the first feature, so every other feature finds surf-core initialised.
  *
- * Its `config.yml` (server name, display name, category) stays in the root of the plugin folder.
+ * Its `config.yml` (server name, display name, category, standalone) stays in the root of the
+ * plugin folder.
  */
 object PaperCoreFeature : PaperFeature {
     override val name = "core"
@@ -43,11 +42,14 @@ object PaperCoreFeature : PaperFeature {
 
     override suspend fun onLoad() {
         SurfEventBus.registerListener(SurfServerEventListener)
+
+        val redis = SurfCoreClient.redisApi
+        redis.subscribeToEvents(TeleportRedisListener)
+        redis.subscribeToEvents(PaperRedisListener)
     }
 
     override suspend fun onEnable() {
         PaperPermissionRegistrar.enable()
-        ClientCoreInstance.clientLoader.onEnable()
 
         SurfServerService.changeState(SurfServer.current(), SurfServerState.RUNNING)
 
@@ -71,10 +73,8 @@ object PaperCoreFeature : PaperFeature {
             SurfServer.current().copy(maxPlayers = Bukkit.getMaxPlayers())
         )
 
-        luckPerms()
-
         surfServerInformationSyncTask.start()
-        OfflinePlayerNameCache.startPulling(plugin.scope)
+        SurfCoreClient.start(plugin.scope)
     }
 
     override suspend fun onDisable() {
@@ -83,21 +83,8 @@ object PaperCoreFeature : PaperFeature {
         SurfServerService.changeState(SurfServer.current(), SurfServerState.STOPPING)
         SurfServerService.removeServer(SurfServer.current())
 
-        ClientCoreInstance.clientLoader.onDisable()
         PaperPermissionRegistrar.disable()
     }
 
     override fun adminActions() = coreAdminActions()
-
-    private fun luckPerms() {
-        LuckPermsAccess.luckperms.eventBus.subscribe(
-            plugin,
-            UserDataRecalculateEvent::class.java
-        ) { event ->
-            val player = Bukkit.getPlayer(event.user.uniqueId) ?: return@subscribe
-            player.scheduler.run(plugin, {
-                player.displayName(player.getPrefixedName())
-            }, null)
-        }
-    }
 }

@@ -1,5 +1,6 @@
 package dev.slne.surf.core.velocity
 
+import com.velocitypowered.api.proxy.Player
 import dev.slne.surf.core.core.client.feature.FeatureDescriptor
 import dev.slne.surf.core.velocity.command.VelocityAdminAction
 import java.nio.file.Path
@@ -49,6 +50,20 @@ interface VelocityFeature {
     suspend fun onEnable() = Unit
 
     suspend fun onDisable() = Unit
+
+    /**
+     * [player] joined the network: their first server connection after login, to [serverName].
+     * Dispatched by the core to every enabled feature in registration order; a failing feature
+     * is logged and does not stop the others. Server switches do not call this.
+     */
+    suspend fun onNetworkJoin(player: Player, serverName: String) {}
+
+    /**
+     * [player] left the network after a successful login. Dispatched by the core to every enabled
+     * feature in registration order, before the player's session is closed; a failing feature is
+     * logged and does not stop the others.
+     */
+    suspend fun onNetworkQuit(player: Player) {}
 
     /**
      * The actions this feature adds below `/surfcorevelocity <id>`. Read once, after every

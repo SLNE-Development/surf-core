@@ -5,7 +5,7 @@ import dev.slne.surf.redis.event.OnRedisEvent
 
 /**
  * Keeps the per-server settings caches of every platform in sync with changes made elsewhere.
- * Subscribed by [dev.slne.surf.core.core.client.SurfPlayerClient.load].
+ * Subscribed by [dev.slne.surf.core.core.client.SurfCoreClient.load].
  */
 object SettingsRedisListener {
     @OnRedisEvent

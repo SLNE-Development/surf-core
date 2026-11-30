@@ -1,6 +1,6 @@
 package dev.slne.surf.core.microservice.config.table
 
-import dev.slne.surf.core.microservice.PlayerSchemas
+import dev.slne.surf.core.microservice.CoreSchemas
 import dev.slne.surf.database.libs.org.jetbrains.exposed.v1.core.Table
 import dev.slne.surf.database.libs.org.jetbrains.exposed.v1.javatime.timestamp
 
@@ -9,7 +9,7 @@ import dev.slne.surf.database.libs.org.jetbrains.exposed.v1.javatime.timestamp
  * `global`, `category:<c>` or `server:<s>`, `key` a dot-separated path into the feature's config.
  * Documented for other writers (a web interface) in `docs/config-store.md`.
  */
-object ConfigEntriesTable : Table("${PlayerSchemas.core}.config_entries") {
+object ConfigEntriesTable : Table("${CoreSchemas.core}.config_entries") {
     val feature = varchar("feature", 64)
     val scope = varchar("scope", 160)
     val key = varchar("key", 255)

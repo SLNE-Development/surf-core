@@ -13,7 +13,7 @@ import dev.slne.surf.core.api.chat.message.MessageData
 import dev.slne.surf.core.api.chat.message.MessageType
 import dev.slne.surf.core.api.settings.SurfSettingsApi
 import dev.slne.surf.core.api.settings.setting.SettingKeys
-import dev.slne.surf.core.core.client.SurfPlayerClient.redisApi
+import dev.slne.surf.core.core.client.SurfCoreClient.redisApi
 import dev.slne.surf.core.core.client.chat.message.format.formatIncomingPm
 import dev.slne.surf.core.core.client.chat.message.format.formatOutgoingPm
 import dev.slne.surf.core.core.client.chat.platform.ChatPlatform
@@ -24,6 +24,7 @@ import dev.slne.surf.core.core.client.chat.redis.rpc.SendDirectMessageRedisReque
 import dev.slne.surf.core.core.client.chat.redis.rpc.SignedChatMessage
 import dev.slne.surf.core.core.client.chat.service.ReplyCache
 import dev.slne.surf.core.core.client.util.undeliverableMessage
+import dev.slne.surf.core.core.common.player.lastKnownNameOrUuid
 import dev.slne.surf.core.minestom.chat.player.boundDisplayName
 import dev.slne.surf.core.minestom.chat.redis.rpc.chatSession
 import dev.slne.surf.core.minestom.chat.redis.rpc.toRemote
@@ -140,12 +141,12 @@ object DirectMessageService {
 
         if (!SurfSettingsApi.getSettingValue(target.uuid, SettingKeys.DIRECT_MESSAGES)) return true
 
-        val senderUser = messageData.senderUser()
+        val senderName = messageData.senderUser().lastKnownNameOrUuid()
 
         target.sendRemoteSignedMessage(
-            RemoteChatSender(messageData.sender, senderUser.username, message.chatSession()),
+            RemoteChatSender(messageData.sender, senderName, message.chatSession()),
             message.toRemote(),
-            text(senderUser.username)
+            text(senderName)
         )
 
         if (SurfSettingsApi.getSettingValue(target.uuid, SettingKeys.CHAT_PINGS)) {

@@ -20,7 +20,8 @@ import dev.slne.surf.core.paper.command.failCommand
 import dev.slne.surf.core.paper.command.page
 import dev.slne.surf.core.paper.command.pageArgument
 import dev.slne.surf.core.paper.command.reply
-import dev.slne.surf.core.paper.command.visibleOfflinePlayerArgument
+import dev.slne.surf.core.api.paper.command.argument.offlinePlayerArgument
+import dev.slne.surf.core.core.common.player.lastKnownNameOrUuid
 
 private const val SERVER = "server"
 private const val PLAYER = "spieler"
@@ -61,11 +62,11 @@ fun queueAdminActions() = listOf(
     },
 
     PaperAdminAction("info", CorePermissions.Queue.ADMIN_INFO, "Zeigt den Eintrag eines Spielers", "<spieler> [server]") {
-        visibleOfflinePlayerArgument(PLAYER)
+        offlinePlayerArgument(PLAYER)
         serverArgument()
         anyExecutorSuspend { sender, args ->
             val player = args.player()
-            sender.reply(QueueCommands.info(player.uuid, player.lastKnownName ?: "${player.uuid}", args.serverName))
+            sender.reply(QueueCommands.info(player.uuid, player.lastKnownNameOrUuid(), args.serverName))
         }
     },
 
@@ -75,14 +76,14 @@ fun queueAdminActions() = listOf(
         "Reiht einen Spieler in eine Warteschlange ein",
         "<spieler> [server] [prioritaet]"
     ) {
-        visibleOfflinePlayerArgument(PLAYER)
+        offlinePlayerArgument(PLAYER)
         serverArgument()
         integerArgument(PRIORITY, min = 0, max = RedisQueueScore.MAX_PRIORITY, optional = true)
         anyExecutorSuspend { sender, args ->
             val player = args.player()
             val priority = args.getOptional(PRIORITY).orElse(null) as Int?
             sender.reply(
-                QueueCommands.enqueue(player.uuid, player.lastKnownName ?: "${player.uuid}", args.serverName, priority)
+                QueueCommands.enqueue(player.uuid, player.lastKnownNameOrUuid(), args.serverName, priority)
             )
         }
     },
@@ -93,11 +94,11 @@ fun queueAdminActions() = listOf(
         "Entfernt einen Spieler aus einer Warteschlange",
         "<spieler> [server]"
     ) {
-        visibleOfflinePlayerArgument(PLAYER)
+        offlinePlayerArgument(PLAYER)
         serverArgument()
         anyExecutorSuspend { sender, args ->
             val player = args.player()
-            sender.reply(QueueCommands.dequeue(player.uuid, player.lastKnownName ?: "${player.uuid}", args.serverName))
+            sender.reply(QueueCommands.dequeue(player.uuid, player.lastKnownNameOrUuid(), args.serverName))
         }
     },
 

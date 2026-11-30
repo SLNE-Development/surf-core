@@ -9,7 +9,7 @@ import dev.jorel.commandapi.CommandTree
 import dev.jorel.commandapi.arguments.Argument
 import dev.jorel.commandapi.arguments.CommandAPIArgumentType
 import dev.jorel.commandapi.executors.CommandArguments
-import dev.slne.surf.api.core.messages.adventure.buildText
+import net.kyori.adventure.audience.Audience
 import dev.slne.surf.core.api.SurfCoreApi
 import dev.slne.surf.core.api.server.CommonSurfServer
 
@@ -31,10 +31,7 @@ open class SurfBackendServerArgument(nodeName: String) :
         .takeIf { it?.isBackend() == true }
         ?: throw SimpleCommandExceptionType(
             VelocityBrigadierMessage.tooltip(
-                buildText {
-                    appendErrorPrefix()
-                    error("Der Backend Server wurde nicht gefunden.")
-                }
+                SurfCoreApi.translate(cmdCtx.source as? Audience ?: Audience.empty(), "common.command.backend-server-not-found")
             )
         ).create()
 }

@@ -168,32 +168,6 @@ object ModernCoreTwitchClient : ContentClient(PlatformType.TWITCH) {
         }
     }
 
-    override suspend fun disableStreamEventListener(contentCreators: ObjectSet<out ContentCreator>) {
-        val channelNames = contentCreators.mapNotNull {
-            it.getStreamingPlatform(
-                PlatformType.TWITCH
-            )?.name
-        }
-
-        withContext(ioDispatcher) {
-            val helper = twitchClient.clientHelper
-            val unresolved = ArrayList<String>()
-
-            for (channelName in channelNames) {
-                val userId = twitchUserIds.remove(channelName)
-                if (userId != null) {
-                    helper.disableStreamEventListenerForId(userId)
-                } else {
-                    unresolved += channelName
-                }
-            }
-
-            if (unresolved.isNotEmpty()) {
-                helper.disableStreamEventListener(unresolved)
-            }
-        }
-    }
-
     private fun disableChannel(channelName: String) {
         val userId = twitchUserIds.remove(channelName)
         if (userId != null) {

@@ -20,10 +20,8 @@ class PermissionSurfServerArgument(nodeName: String) :
                 )
             }
             ?: throw CustomArgumentException.fromAdventureComponent(
-                buildText {
-                    appendErrorPrefix()
-                    error("Der Server wurde nicht gefunden.")
-                })
+                SurfCoreApi.translate(info.sender, "common.command.server-not-found")
+            )
     }) {
     init {
         this.replaceSuggestions(

@@ -1,66 +1,47 @@
 package dev.slne.surf.core.minestom.core
 
 import dev.slne.surf.api.minestom.command.dsl.anyExecutor
-import dev.slne.surf.api.minestom.command.dsl.playerExecutorSuspend
 import dev.slne.surf.api.minestom.command.dsl.subcommand
 import dev.slne.surf.core.api.minestom.command.argument.surfBackendServerArgument
 import dev.slne.surf.core.api.minestom.command.argument.surfProxyServerArgument
 import dev.slne.surf.core.api.minestom.util.surfPlayer
 import dev.slne.surf.core.api.server.SurfProxyServer
 import dev.slne.surf.core.api.server.SurfServer
-import dev.slne.surf.core.core.common.admin.SurfCoreCommandHandler
-import dev.slne.surf.core.core.common.network.NetworkSendCommandHandler
+import dev.slne.surf.core.core.client.admin.CoreAdminCommands
+import dev.slne.surf.core.core.client.network.NetworkCommands
 import dev.slne.surf.core.core.common.permission.CorePermissions
 import dev.slne.surf.core.minestom.command.MinestomAdminAction
+import dev.slne.surf.core.minestom.command.playerExecutorSuspend
 
 /**
- * surf-core's former `/surfcore reload|clearinternalplayercache|testawaitingsend`, now
- * `/surfcore core …`. They keep surf-core's permission `surf.core.command.core` until the
- * permission registry moves them to `surf.core.admin.core.<action>`.
+ * The actions of `/surfcore core`, surf-core's former `/surfcore reload|clearinternalplayercache|testawaitingsend`.
  */
 fun coreAdminActions(): List<MinestomAdminAction> = listOf(
-    MinestomAdminAction(
-        name = "reload",
-        permission = CorePermissions.Core.COMMAND_CORE,
-        description = "Lädt die Server-Konfiguration (config.yml) neu",
-    ) {
-        anyExecutor { executor, _ ->
+    MinestomAdminAction("reload", CorePermissions.Core.ADMIN_RELOAD, "core.admin.help.reload") {
+        anyExecutor { sender, _ ->
             CoreMinestomFeature.surfServerConfiguration.reload()
-            SurfCoreCommandHandler.configReloaded(executor)
+            CoreAdminCommands.configReloaded(sender)
         }
     },
-    MinestomAdminAction(
-        name = "clearinternalplayercache",
-        permission = CorePermissions.Core.COMMAND_CORE,
-        description = "Leert die Spieler-Caches und synchronisiert alle Server neu",
-    ) {
-        anyExecutor { executor, _ ->
-            SurfCoreCommandHandler.clearInternalPlayerCache(executor)
-        }
-    },
-    MinestomAdminAction(
-        name = "testawaitingsend",
-        permission = CorePermissions.Core.COMMAND_CORE,
-        description = "Testet das Senden mit Rückmeldung auf einen Server oder Proxy",
-        arguments = "server|proxy <ziel>",
-    ) {
-        subcommand("server") {
-            surfBackendServerArgument("backend")
-            playerExecutorSuspend { player, args ->
-                val surfPlayer = player.surfPlayer
-                val backend: SurfServer by args
 
-                NetworkSendCommandHandler.sendSelf(player, surfPlayer, backend)
+    MinestomAdminAction("clearplayercache", CorePermissions.Core.ADMIN_CLEAR_PLAYER_CACHE, "core.admin.help.clearplayercache") {
+        anyExecutor { sender, _ -> CoreAdminCommands.clearPlayerCache(sender) }
+    },
+
+    MinestomAdminAction("testsend", CorePermissions.Core.ADMIN_TEST_SEND, "core.admin.help.testsend", "server|proxy <target>") {
+        subcommand("server") {
+            surfBackendServerArgument("target")
+            playerExecutorSuspend { player, args ->
+                val target: SurfServer by args
+                NetworkCommands.sendSelf(player, player.surfPlayer, target)
             }
         }
 
         subcommand("proxy") {
-            surfProxyServerArgument("proxy")
+            surfProxyServerArgument("target")
             playerExecutorSuspend { player, args ->
-                val surfPlayer = player.surfPlayer
-                val proxy: SurfProxyServer by args
-
-                NetworkSendCommandHandler.sendSelf(player, surfPlayer, proxy)
+                val target: SurfProxyServer by args
+                NetworkCommands.sendSelf(player, player.surfPlayer, target)
             }
         }
     },

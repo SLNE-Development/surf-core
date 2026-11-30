@@ -2,24 +2,20 @@ package dev.slne.surf.core.velocity.queue.queue
 
 import dev.slne.surf.api.core.messages.Colors
 import dev.slne.surf.api.core.messages.adventure.text
+import dev.slne.surf.core.core.client.i18n.SurfTranslations
 import net.kyori.adventure.text.Component
-import net.kyori.adventure.text.Component.textOfChildren
 import net.kyori.adventure.text.format.Style
 
-class QueueActionBarRenderer(serverName: String) {
+class QueueActionBarRenderer(private val serverName: String) {
 
     companion object {
         private val SPINNER = arrayOf("∙∙∙", "●∙∙", "∙ ●∙", "∙∙ ●", "∙∙∙")
         private val SPINNER_REVERSED = SPINNER.reversedArray()
-        private const val PAUSE_CHAR = '⏸'
 
         val FRAME_COUNT = SPINNER.size
 
-        /** Kept as a named constant for consistency with the other shared components below. */
         private val SPACE = Component.space()
         private val SEPARATOR = text("|", Colors.SPACER)
-        private val PAUSE_MARKER = text(PAUSE_CHAR.toString(), Colors.SPACER)
-        private val PAUSED_LABEL = text("Pausiert", Colors.VARIABLE_VALUE)
 
         private val POSITION_STYLE: Style = Style.style(Colors.VARIABLE_VALUE)
 
@@ -33,8 +29,6 @@ class QueueActionBarRenderer(serverName: String) {
     /** ` <spinnerTail>` */
     private val suffixes: Array<List<Component>>
 
-    val paused: Component
-
     init {
         val serverNameComponent = text(serverName, Colors.VARIABLE_VALUE)
 
@@ -44,9 +38,11 @@ class QueueActionBarRenderer(serverName: String) {
         suffixes = Array(FRAME_COUNT) { frame ->
             listOf(SPACE, SPINNER_TAIL[frame])
         }
-
-        paused = textOfChildren(PAUSE_MARKER, SPACE, serverNameComponent, SPACE, SEPARATOR, SPACE, PAUSED_LABEL)
     }
+
+    /** The action bar of a paused queue in [language] (`queue.action-bar.paused`). */
+    fun paused(language: String): Component =
+        SurfTranslations.translate(language, "queue.action-bar.paused", "server" to serverName)
 
     fun running(frame: Int, positionText: String): Component = Component.text()
         .append(prefixes[frame])

@@ -1,0 +1,70 @@
+# Texts of the queue feature (docs/translations.md). Keys: queue.<area>.<name>.
+
+# Admin action descriptions (/surfcore queue, /surfcorevelocity queue)
+queue.admin.help.reload: 'Reloads the queue configuration'
+queue.admin.help.reload-proxy: 'Reloads the queue configuration of the proxy'
+queue.admin.help.list: 'Shows the players in a queue'
+queue.admin.help.info: 'Shows the entry of a player'
+queue.admin.help.enqueue: 'Adds a player to a queue'
+queue.admin.help.dequeue: 'Removes a player from a queue'
+queue.admin.help.clear: 'Empties a queue'
+queue.admin.help.cleanup: 'Removes expired entries'
+queue.admin.help.fix: 'Repairs a stuck queue'
+queue.admin.help.pause: 'Pauses a queue'
+queue.admin.help.resume: 'Resumes a queue'
+queue.admin.help.status: 'Shows whether a queue is paused'
+queue.admin.help.metrics: 'Metrics: start, stop (logging), snapshot'
+
+# A player in a queue
+queue.player.not-queued: '<error-prefix/><error>{player} is not in the queue.</error>'
+queue.player.already-queued: '<error-prefix/><error>{player} is already in the queue.</error>'
+
+# /surfcore queue list
+queue.list.title: '<primary><bold><smallcaps>Queue {server}</smallcaps></bold></primary>'
+queue.list.empty: '<info-prefix/><info>The queue {server} is empty.</info>'
+
+# /surfcore queue enqueue, dequeue
+queue.enqueue.done: '<success-prefix/><var>{player}</var><success> was added to the queue </success><var>{server}</var><success>.</success>'
+queue.enqueue.done-priority: '<success-prefix/><var>{player}</var><success> was added to the queue </success><var>{server}</var><success> (priority </success><var>{priority}</var><success>).</success>'
+queue.dequeue.done: '<success-prefix/><var>{player}</var><success> was removed from the queue </success><var>{server}</var><success>.</success>'
+
+# /surfcore queue clear, cleanup, fix
+queue.clear.done: '<success-prefix/><success>The queue </success><var>{server}</var><success> was emptied: </success><var>{count}</var><success> entries removed.</success>'
+queue.cleanup.done: '<success-prefix/><success>The queue </success><var>{server}</var><success> was cleaned up: </success><var>{removed}</var><success> expired entries removed (</success><var>{before}</var><spacer> → </spacer><var>{after}</var><success>).</success>'
+queue.fix.done: "<success-prefix/><success>The queue </success><var>{server}</var><success> was repaired.</success>\n<success-prefix/><key>Entries: </key><var>{before}</var><spacer> → </spacer><var>{after}</var><spacer> (</spacer><var>{removed}</var><spacer> removed)</spacer>\n<success-prefix/><key>Was paused: </key><var>{was-paused}</var><spacer> (running again)</spacer>\n<success-prefix/><key>Transfer semaphore: </key><var>deleted={transfer-deleted}, recreated={transfer-initialized}</var>\n<success-prefix/><key>Cleanup semaphore: </key><var>deleted={cleanup-deleted}, recreated={cleanup-initialized}</var>"
+queue.fix.yes: 'yes'
+queue.fix.no: 'no'
+
+# /surfcore queue pause, resume, status
+queue.pause.done: '<success-prefix/><success>The queue </success><var>{server}</var><success> was paused.</success>'
+queue.resume.done: '<success-prefix/><success>The queue </success><var>{server}</var><success> is running again.</success>'
+queue.status.paused: '<info-prefix/><info>The queue </info><var>{server}</var><info> is paused.</info>'
+queue.status.running: '<info-prefix/><info>The queue </info><var>{server}</var><info> is running.</info>'
+
+# /surfcore queue info (one line each; optional lines are left out)
+queue.info.title: '<info-prefix/><primary><bold><smallcaps>Queue: </smallcaps></bold></primary><var>{player}</var>'
+queue.info.uuid: '<info-prefix/><key>UUID: </key><var>{uuid}</var>'
+queue.info.position: '<info-prefix/><key>Position: </key><var>{position}</var><spacer> / </spacer><var>{size}</var>'
+queue.info.priority: '<info-prefix/><key>Priority: </key><var>{priority}</var>'
+queue.info.queued-at: '<info-prefix/><key>Queued: </key><var>{time}</var><spacer> (</spacer><var>{ago}</var><spacer> ago)</spacer>'
+queue.info.score: '<info-prefix/><key>Score: </key><var>{packed}</var><spacer> (</spacer><key>priority</key><spacer>=</spacer><var>{priority}</var><spacer>, </spacer><key>deltaMs</key><spacer>=</spacer><var>{delta}</var><spacer>, </spacer><key>seq</key><spacer>=</spacer><var>{sequence}</var><spacer>)</spacer>'
+queue.info.last-seen: '<info-prefix/><key>Last seen: </key><var>{time}</var><spacer> (</spacer><var>{ago}</var><spacer> ago)</spacer>'
+queue.info.last-seen-none: '<info-prefix/><key>Last seen: </key><var>-</var><spacer> (online or no data)</spacer>'
+queue.info.retries: '<info-prefix/><key>Retries: </key><var>{count}</var>'
+
+# /surfcore queue metrics
+queue.metrics.started: '<success-prefix/><success>The metrics are now being logged.</success>'
+queue.metrics.stopped: '<success-prefix/><success>The metrics are no longer being logged.</success>'
+queue.metrics.title: '<info-prefix/><primary><bold><smallcaps>Queue metrics</smallcaps></bold></primary>'
+queue.metrics.transfers: '<info-prefix/><info>Transfers: </info><var>{succeeded}</var><info> succeeded, </info><var>{failed}</var><info> failed (</info><var>{rate}</var><info>)</info>'
+queue.metrics.enqueues: '<info-prefix/><info>Queued: </info><var>{enqueues}</var><info> | Removed: </info><var>{dequeues}</var>'
+queue.metrics.expiries: '<info-prefix/><info>Grace period expired: </info><var>{grace}</var><info> | Retries exhausted: </info><var>{retries}</var>'
+queue.metrics.lock: '<info-prefix/><info>Lock: </info><var>{acquired}/{attempts}</var><info> (</info><var>{rate}</var><info>)</info>'
+queue.metrics.cleanup: '<info-prefix/><info>Cleanup: </info><var>{cycles}</var><info> runs, </info><var>{removals}</var><info> removed</info>'
+queue.metrics.ticks: '<info-prefix/><info>Ticks: </info><var>{ticks}</var>'
+queue.metrics.per-queue-title: '<info-prefix/><info>Per queue:</info>'
+queue.metrics.per-queue: '<info-prefix/><var>{server}</var><info>: size=</info><var>{size}</var><info>, transfers=</info><var>{transfers}</var><info>, failed=</info><var>{failed}</var><info>, skipped=</info><var>{skips}</var>'
+
+# What queued players see on the proxy
+queue.action-bar.paused: '<spacer>⏸</spacer> <var>{server}</var> <spacer>|</spacer> <var>Paused</var>'
+queue.reconnect.auto-queued: '<info-prefix/><info>You will automatically be reconnected to </info><var>{server}</var><info>. You can turn this off at any time in the settings menu in the lobby.</info>'

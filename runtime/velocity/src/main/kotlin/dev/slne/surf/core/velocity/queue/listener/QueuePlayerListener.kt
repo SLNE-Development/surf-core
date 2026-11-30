@@ -4,11 +4,11 @@ import com.velocitypowered.api.event.Subscribe
 import com.velocitypowered.api.event.connection.DisconnectEvent
 import com.velocitypowered.api.event.connection.PostLoginEvent
 import com.velocitypowered.api.event.player.ServerPostConnectEvent
-import dev.slne.surf.api.core.messages.adventure.sendText
 import dev.slne.surf.api.core.util.logger
 import dev.slne.surf.core.api.queue.SurfQueueApi
 import dev.slne.surf.core.api.settings.SurfSettingsApi
 import dev.slne.surf.core.api.settings.setting.SettingKeys
+import dev.slne.surf.core.core.client.i18n.sendTranslated
 import dev.slne.surf.core.core.common.queue.queue.RedisQueueService
 import dev.slne.surf.core.velocity.plugin
 import dev.slne.surf.core.velocity.queue.config.VelocityQueueConfig
@@ -107,12 +107,7 @@ object QueuePlayerListener {
         }
 
         try {
-            event.player.sendText {
-                appendInfoPrefix()
-                info("Du wirst automatisch wieder mit ")
-                variableValue(targetServer)
-                info(" verbunden. Du kannst diese Funktion jederzeit in der Lobby im Settings-Menü deaktivieren.")
-            }
+            event.player.sendTranslated("queue.reconnect.auto-queued", "server" to targetServer)
 
             val enqueued = SurfQueueApi
                 .queue(targetServer)

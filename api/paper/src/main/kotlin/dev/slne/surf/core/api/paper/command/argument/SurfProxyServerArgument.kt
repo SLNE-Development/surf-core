@@ -14,10 +14,8 @@ class SurfProxyServerArgument(nodeName: String) :
     CustomArgument<SurfProxyServer, String>(StringArgument(nodeName), { info ->
         SurfCoreApi.getProxyServerByName(info.input)
             ?: throw CustomArgumentException.fromAdventureComponent(
-                buildText {
-                    appendErrorPrefix()
-                    error("Der Proxy Server wurde nicht gefunden.")
-                })
+                SurfCoreApi.translate(info.sender, "common.command.proxy-server-not-found")
+            )
     }) {
     init {
         this.replaceSuggestions(

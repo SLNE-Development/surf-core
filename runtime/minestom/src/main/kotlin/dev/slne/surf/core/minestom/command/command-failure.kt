@@ -24,6 +24,8 @@ import dev.slne.surf.core.core.client.command.runReportedCommand
 import dev.slne.surf.core.core.client.command.runServiceCall
 import dev.slne.surf.core.core.client.i18n.language
 import dev.slne.surf.core.core.client.i18n.translate
+import dev.slne.surf.core.core.client.command.serviceUnavailableMessage
+import dev.slne.surf.core.i18n.Languages
 import dev.slne.surf.core.core.common.error.ErrorPlayer
 import dev.slne.surf.api.minestom.command.exception.CommandSyntaxException
 import java.time.Duration
@@ -48,12 +50,14 @@ fun failCommand(message: Component): Nothing = CommandAPI.failWithMessage(messag
 
 /**
  * Runs [block], which calls the microservice, waiting at most [timeout] (no limit when `null`); if
- * the microservice cannot be reached the command fails with [CommandMessages.SERVICE_UNAVAILABLE].
+ * the microservice cannot be reached the command fails with [CommandMessages.SERVICE_UNAVAILABLE_KEY]
+ * in the sender's [language].
  */
 suspend fun <T> serviceCall(
     timeout: KotlinDuration? = INTERACTIVE_RPC_TIMEOUT,
+    language: () -> String = { Languages.FALLBACK },
     block: suspend CoroutineScope.() -> T,
-): T = runServiceCall(timeout, { failCommand(CommandMessages.SERVICE_UNAVAILABLE) }, block)
+): T = runServiceCall(timeout, { failCommand(serviceUnavailableMessage(language())) }, block)
 
 /**
  * surf-api's `anyExecutorSuspend` with the executor run as a [serviceCall]: every suspending
@@ -63,7 +67,7 @@ fun <SELF : CommandExecutable<SELF>> SELF.anyExecutorSuspend(
     timeout: KotlinDuration? = INTERACTIVE_RPC_TIMEOUT,
     executor: suspend CoroutineScope.(CommandSender, CommandArguments) -> Unit,
 ): SELF = surfAnyExecutorSuspend { sender, arguments ->
-    reportedCommand(sender) { serviceCall(timeout) { executor(sender, arguments) } }
+    reportedCommand(sender) { serviceCall(timeout, sender::language) { executor(sender, arguments) } }
 }
 
 /**
@@ -74,7 +78,7 @@ fun <SELF : CommandExecutable<SELF>> SELF.playerExecutorSuspend(
     timeout: KotlinDuration? = INTERACTIVE_RPC_TIMEOUT,
     executor: suspend CoroutineScope.(Player, CommandArguments) -> Unit,
 ): SELF = surfPlayerExecutorSuspend { player, arguments ->
-    reportedCommand(player) { serviceCall(timeout) { executor(player, arguments) } }
+    reportedCommand(player) { serviceCall(timeout, player::language) { executor(player, arguments) } }
 }
 
 /**

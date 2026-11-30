@@ -1,8 +1,10 @@
 package dev.slne.surf.core.velocity.queue.queue
 
+import dev.slne.surf.core.core.client.i18n.SurfTranslations
 import dev.slne.surf.core.velocity.queue.util.toVelocityPlayer
 import it.unimi.dsi.fastutil.objects.ObjectList
 import java.util.*
+import net.kyori.adventure.text.Component
 
 class QueueDisplay(private val queue: VelocityQueueImpl) {
 
@@ -24,9 +26,13 @@ class QueueDisplay(private val queue: VelocityQueueImpl) {
         if (total == 0) return
 
         if (queue.isPaused()) {
-            val message = renderer.paused
+            // Rendered once per language and tick, every receiver sees it in their own language.
+            val messages = HashMap<String, Component>(2)
             for (index in 0 until total) {
-                uuidsWithPosition[index].toVelocityPlayer()?.sendActionBar(message)
+                val uuid = uuidsWithPosition[index]
+                val player = uuid.toVelocityPlayer() ?: continue
+                val language = SurfTranslations.language(uuid)
+                player.sendActionBar(messages.getOrPut(language) { renderer.paused(language) })
             }
             return
         }

@@ -2,12 +2,12 @@ package dev.slne.surf.core.velocity.server
 
 import com.github.benmanes.caffeine.cache.Caffeine
 import com.sksamuel.aedile.core.expireAfterWrite
-import dev.slne.surf.api.core.messages.adventure.sendText
 import dev.slne.surf.api.core.util.random
 import dev.slne.surf.core.api.server.state.SurfServiceStatus
+import dev.slne.surf.core.core.client.i18n.sendTranslated
+import dev.slne.surf.core.core.common.permission.CorePermissions
 import dev.slne.surf.core.core.common.player.redis.SurfPlayerMessageRedisEvent
 import dev.slne.surf.core.core.common.player.redis.SurfPlayerResyncRedisEvent
-import dev.slne.surf.core.core.common.util.appendCorePrefix
 import dev.slne.surf.core.launcher.api.redis.ServiceStatusRedisEvent
 import dev.slne.surf.core.velocity.player.surfPlayerSyncTask
 import dev.slne.surf.core.velocity.plugin
@@ -40,37 +40,21 @@ object VelocityRedisListener {
         val cachedAmount = instableConnectionCache.asMap().values.count {
             it.status == status && it.serviceName == event.serviceName
         }
-        if (cachedAmount < 2) {
-            plugin.proxy.allPlayers.filter { it.hasPermission("surf.core.servernotify") }.forEach {
-                if (ignoringPlayers.contains(it.uniqueId)) {
-                    return@forEach
-                }
+        val receivers = plugin.proxy.allPlayers
+            .filter { it.hasPermission(CorePermissions.Server.NOTIFY) && it.uniqueId !in ignoringPlayers }
 
-                it.sendText {
-                    appendCorePrefix()
-                    error("Der Server ")
-                    variableValue(event.serviceName)
-
-                    when (status) {
-                        SurfServiceStatus.UNREACHABLE -> error(" hat derzeit Verbindungsprobleme!")
-                        SurfServiceStatus.CRASHED -> {
-                            error(" hat die Verbindung verloren! (CRASH?)")
-                        }
-                    }
+        for (receiver in receivers) {
+            if (cachedAmount < 2) {
+                val key = when (status) {
+                    SurfServiceStatus.UNREACHABLE -> "core.status.unreachable"
+                    SurfServiceStatus.CRASHED -> "core.status.crashed"
                 }
-            }
-        } else {
-            plugin.proxy.allPlayers.filter { it.hasPermission("surf.core.servernotify") }.forEach {
-                if (ignoringPlayers.contains(it.uniqueId)) {
-                    return@forEach
-                }
-
-                it.sendText {
-                    appendCorePrefix()
-                    error("Der Server ")
-                    variableValue(event.serviceName)
-                    error(" hat derzeit Verbindungsprobleme! Check server logs. (x${cachedAmount + 1} $status)")
-                }
+                receiver.sendTranslated(key, "server" to event.serviceName)
+            } else {
+                receiver.sendTranslated(
+                    "core.status.repeated",
+                    "server" to event.serviceName, "count" to (cachedAmount + 1).toString(), "status" to status.toString(),
+                )
             }
         }
 

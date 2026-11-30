@@ -54,7 +54,7 @@ class CommandHelp(
                 if (entries.isEmpty()) {
                     appendNewline()
                     appendInfoPrefix()
-                    info(helpText(NOTHING_AVAILABLE_KEY, language, CommandMessages.NOTHING_AVAILABLE))
+                    info(helpText(CommandMessages.NOTHING_AVAILABLE_KEY, language))
                     return@buildText
                 }
 
@@ -66,7 +66,7 @@ class CommandHelp(
                     append {
                         variableKey(entry.usage)
                         hoverEvent(buildText {
-                            info(helpText(CLICK_TO_INSERT_KEY, language, "Klicke, um den Befehl einzufügen."))
+                            info(helpText(CLICK_TO_INSERT_KEY, language))
                         })
                         clickSuggestsCommand(suggestionOf(entry.usage))
                     }
@@ -75,7 +75,6 @@ class CommandHelp(
                 }
             }
 
-        private const val NOTHING_AVAILABLE_KEY = "common.command.nothing-available"
         private const val CLICK_TO_INSERT_KEY = "common.help.click-to-insert"
 
         /**

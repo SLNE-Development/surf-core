@@ -23,6 +23,8 @@ import dev.slne.surf.core.api.vanish.SurfVanishApi
 import it.unimi.dsi.fastutil.objects.ObjectSet
 import java.util.*
 import kotlin.reflect.KClass
+import net.kyori.adventure.audience.Audience
+import net.kyori.adventure.text.Component
 
 private val api = requiredService<SurfCoreApi>()
 
@@ -88,6 +90,16 @@ interface SurfCoreApi {
      * refused on a standalone server.
      */
     val isStandalone: Boolean get() = false
+
+    // ---- Texts ------------------------------------------------------------------------------
+
+    /**
+     * The surf-core text [key] (e.g. `common.command.player-not-found`) rendered in the language of
+     * [audience] with [placeholders]; the key itself where no texts are loaded. Used by the command
+     * arguments of this API, whose errors read the same as surf-core's own.
+     */
+    fun translate(audience: Audience, key: String, vararg placeholders: Pair<String, Any?>): Component =
+        Component.text(key)
 
     // ---- Network events ---------------------------------------------------------------------
 

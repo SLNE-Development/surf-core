@@ -1,5 +1,6 @@
 package dev.slne.surf.core.core.client.minimap.command
 
+import dev.slne.surf.core.core.client.i18n.TestTranslations
 import dev.slne.surf.core.core.client.minimap.config.CompanionSettings
 import dev.slne.surf.core.core.client.minimap.config.GlobalSettingsConfig
 import dev.slne.surf.core.core.client.minimap.config.MinimapCompanionConfig
@@ -17,11 +18,17 @@ import kotlin.test.assertTrue
 import net.kyori.adventure.audience.Audience
 import net.kyori.adventure.text.Component
 import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer
+import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.spongepowered.configurate.BasicConfigurationNode
 
 class MapInfoTest {
     private val settings = CompanionSettings()
+
+    @BeforeEach
+    fun loadTranslations() {
+        TestTranslations.load()
+    }
 
     @Test
     fun `mods are read from the channels the client registered`() {
@@ -97,6 +104,21 @@ class MapInfoTest {
         assertTrue(info.worldName in text, text)
         assertTrue("Xaero's Minimap ✔" in text, text)
         assertTrue("JourneyMap ✘" in text, text)
-        assertTrue("Freunde/Clan" in text, text)
+        assertTrue("Karten-Info für Keviro" in text, text)
+        assertTrue("disable-maps: aus" in text, text)
+        assertTrue("Tracker: Freunde/Clan · 2 Spieler auf Xaeros Karte gesendet" in text, text)
+        assertEquals(8, text.lines().size, text)
+    }
+
+    @Test
+    fun `the message is shown in the language of the receiver`() {
+        val info = MapInfo.of(FakePlayer(), "Keviro", settings, MapTrackerInfo(MapTrackerMode.EVERYONE, xaeroPlayers = 1))
+
+        val text = PlainTextComponentSerializer.plainText().serialize(mapInfoMessage(info, "en"))
+
+        assertTrue("Map info for Keviro" in text, text)
+        assertTrue("(last sent to Xaero: none yet)" in text, text)
+        assertTrue("disable-maps: off" in text, text)
+        assertTrue("Tracker: everyone sees everyone · 1 player sent to Xaero's map" in text, text)
     }
 }

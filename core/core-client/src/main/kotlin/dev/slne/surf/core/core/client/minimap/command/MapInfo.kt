@@ -18,10 +18,13 @@ enum class MapMod(val displayName: String) {
     VOXELMAP("VoxelMap"),
 }
 
-enum class MapTrackerMode(val displayName: String) {
-    OFF("aus"),
-    RELATIONS("Freunde/Clan"),
-    EVERYONE("alle sehen alle"),
+/**
+ * The modes of the player tracker; [key] is the translation key of the mode's plain text name.
+ */
+enum class MapTrackerMode(val key: String) {
+    OFF("minimap.tracker.off"),
+    RELATIONS("minimap.tracker.relations"),
+    EVERYONE("minimap.tracker.everyone"),
 }
 
 /**

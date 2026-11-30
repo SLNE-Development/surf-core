@@ -35,7 +35,6 @@ abstract class ContentClient(private val platformType: PlatformType) : Closeable
     abstract suspend fun enableStreamEventListener(contentCreator: ContentCreator)
     abstract suspend fun enableStreamEventListener(contentCreators: ObjectSet<out ContentCreator>)
     abstract suspend fun disableStreamEventListener(contentCreator: ContentCreator)
-    abstract suspend fun disableStreamEventListener(contentCreators: ObjectSet<out ContentCreator>)
 
     fun channelGoLive(channelName: String) = changeChannelState(channelName, PlatformState.ONLINE)
 

@@ -1,7 +1,9 @@
 package dev.slne.surf.core.core.client.command
 
-import dev.slne.surf.api.core.messages.adventure.buildText
 import dev.slne.surf.api.core.util.logger
+import dev.slne.surf.core.core.client.i18n.SurfTranslations
+import dev.slne.surf.core.core.client.i18n.language
+import dev.slne.surf.core.i18n.Languages
 import dev.slne.surf.rabbitmq.api.exception.SurfRabbitConnectionException
 import dev.slne.surf.rabbitmq.api.exception.SurfRabbitRequestTimeoutException
 import kotlin.time.Duration
@@ -67,11 +69,12 @@ suspend fun <T> runServiceCall(
     onUnavailable(failure)
 }
 
-/** The error a player gets when an action failed because the microservice is not reachable. */
-fun serviceUnavailableMessage(): Component = buildText {
-    appendErrorPrefix()
-    error(CommandMessages.SERVICE_UNAVAILABLE)
-}
+/**
+ * The error a player gets in [language] when an action failed because the microservice is not
+ * reachable.
+ */
+fun serviceUnavailableMessage(language: String = Languages.FALLBACK): Component =
+    SurfTranslations.translate(language, CommandMessages.SERVICE_UNAVAILABLE_KEY)
 
 private class ActionUnavailable : RuntimeException(null, null, false, false)
 
@@ -90,6 +93,6 @@ suspend fun runServiceAction(
     runServiceCall(timeout, { throw ActionUnavailable() }, block)
     true
 } catch (_: ActionUnavailable) {
-    audience.sendMessage(serviceUnavailableMessage())
+    audience.sendMessage(serviceUnavailableMessage(audience.language()))
     false
 }

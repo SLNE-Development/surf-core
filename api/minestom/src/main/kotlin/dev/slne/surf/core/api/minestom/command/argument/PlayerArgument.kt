@@ -27,12 +27,7 @@ class PlayerArgument(
 ) : CustomArgument<SurfPlayer, String>(StringArgument(nodeName), { info ->
     SurfCoreApi.onlinePlayer(info.currentInput)
         ?.takeIf { SurfCoreApi.canSee(viewerOf(info.sender), it) }
-        ?: CommandAPI.failWithMessage(
-            buildText {
-                appendErrorPrefix()
-                error("Der Spieler wurde nicht gefunden.")
-            }
-        )
+        ?: CommandAPI.failWithMessage(SurfCoreApi.translate(info.sender, "common.command.player-not-found"))
 }) {
 
     init {

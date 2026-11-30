@@ -116,7 +116,7 @@ Paper and Minestom: `/surfplayer`; Velocity: `/surfplayervelocity`.
 | `/surfcontentcreator debug live\|offline` | `/surfplayer contentcreator debug live\|offline` |
 | – | `/surfplayer contentcreator reload` |
 | `/minimapcompanion reload` | `/surfplayer minimap reload` |
-| `/minimapcompanion info <player>` | `/surfplayer minimap info <spieler>` |
+| `/minimapcompanion info <player>` | `/surfcore minimap info <player>` |
 | `/vanish reload` | `/surfplayer vanish reload` |
 | `/surfsocial reload` (Velocity) | `/surfplayervelocity connection reload` |
 | `/link lookup <player>` (Velocity) | `/surfplayervelocity connection lookup <spieler>` |
@@ -188,7 +188,52 @@ unknown-command message, are translation keys `essentials.*` (`/surfcore i18n se
 Premium's shop link, group names and Tebex source name are in the config store (feature
 `premium`: `shop-url`, `premium-group`, `priority-group`, `tebex-source`).
 
+### Network and core commands (former surf-core)
+
+Team and admin commands of the former surf-core moved below the admin command
+(`/surfcore` on Paper and Minestom, `/surfcorevelocity` on Velocity). Senders need `surf.core.admin`
+to see the admin command at all. `/hub` (`/lobby`, `/l`) and `/whereami` stay player commands.
+
+| Old command | New command |
+|---|---|
+| `/nlist` | `/surfcore network list` |
+| `/ninfo`, `/ninfo player <target>`, `/ninfo server <server>` | `/surfcore network info [player <player>\|server <server>]` |
+| `/nsend player\|server\|all\|current …` | `/surfcore network send player <player> <server>\|server <server> <target>\|all <target>\|current <target>` |
+| `/nserver <server>` | `/surfcore network server <server>` |
+| `/nmaxplayers <backend> <maxPlayers>` (Minestom) | `/surfcore network maxplayers <server> <max>` (Paper and Minestom) |
+| `/lastseen <player>` | `/surfcore network lastseen <player>` |
+| `/nbroadcast <message>` | `/surfcore network broadcast <message>` |
+| `/ntp <target>` | `/surfcore network teleport <player>` (Paper's `/tp` is network-wide as well) |
+| `/surfcore core reload` | unchanged |
+| `/surfcore core clearinternalplayercache` | `/surfcore core clearplayercache` |
+| `/surfcore core testawaitingsend server\|proxy <ziel>` | `/surfcore core testsend server\|proxy <target>` |
+| `/core` (Velocity) | `/surfcorevelocity core version` |
+| `/core togglecoreservicestatusmessages` | `/surfcorevelocity core statusmessages` |
+| `/core player #list` | `/surfcorevelocity core players` |
+| `/core player <target> find\|info` | `/surfcorevelocity core player find\|info <player>` |
+| `/core player <target> notify <message> [--moderation\|--system\|--warn]` | `/surfcorevelocity core player notify <player> <message> [--moderation\|--system\|--warn]` |
+| `/core service #list` | `/surfcorevelocity core services` |
+| `/core service <service> info\|shutdown [reason]\|sudo <command>` | `/surfcorevelocity core service info\|shutdown\|sudo <service> [reason\|command]` |
+
+Command arguments are English everywhere (merge plan §5): every page argument is `[page]` (was
+`[seite]`), every on/off argument accepts and suggests only `on` and `off` (`an`/`aus` are no longer
+accepted), and the queue's `[prioritaet]` is `[priority]`.
+
 ## Permission nodes
+
+### Network and core (former surf-core)
+
+The network actions keep their nodes (`surf.core.command.networklist`, `…networksend`,
+`…networkserver`, `…nservermaxplayers`, `…networkbroadcast`, `…networkteleport`, `…lastseen`,
+`…info`, `…info.player`, `…info.server`). The core actions got admin nodes:
+
+| Old node | New node |
+|---|---|
+| `surf.core.command.core` (`/surfcore core …`) | `surf.core.admin.core.reload`, `surf.core.admin.core.clearplayercache`, `surf.core.admin.core.testsend` |
+| `surf.core.command` (Velocity `/core`) | `surf.core.admin.core.version` |
+| `surf.core.command.togglecoreservicestatusmessages` | `surf.core.admin.core.statusmessages` |
+| `surf.core.command.player` | `surf.core.admin.core.players`, `surf.core.admin.core.player` |
+| `surf.core.command.service` | `surf.core.admin.core.services`, `surf.core.admin.core.service` |
 
 ### Admin root
 

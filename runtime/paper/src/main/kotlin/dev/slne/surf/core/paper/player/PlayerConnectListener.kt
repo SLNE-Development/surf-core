@@ -7,10 +7,10 @@ import dev.slne.surf.core.api.server.SurfServer
 import dev.slne.surf.core.api.server.connection.SurfProxyServerConnectionResult
 import dev.slne.surf.core.core.client.player.PlayerSessionLifecycle
 import dev.slne.surf.core.core.common.CoreInstance
-import dev.slne.surf.core.core.common.hub.WhereAmICommandHandler
-import dev.slne.surf.core.core.common.permission.CorePermissions
 import dev.slne.surf.core.core.client.connection.ConnectionKickMessages
 import dev.slne.surf.core.core.client.i18n.language
+import dev.slne.surf.core.core.client.network.HubCommands
+import dev.slne.surf.core.core.common.permission.CorePermissions
 import dev.slne.surf.core.core.common.player.PlayerSessionService
 import dev.slne.surf.core.core.common.error.SurfErrorReporter
 import dev.slne.surf.core.core.common.transfer.PlayerProxyConnectionResultWatcher
@@ -83,7 +83,7 @@ object PlayerConnectListener : Listener {
             return
         }
 
-        WhereAmICommandHandler.send(player, player.uniqueId, player.name)
+        HubCommands.whereAmI(player, player.uniqueId, player.name)
     }
 
     @Suppress("UnstableApiUsage")

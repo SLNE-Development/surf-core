@@ -4,26 +4,23 @@ import com.github.shynixn.mccoroutine.velocity.launch
 import com.velocitypowered.api.event.Continuation
 import com.velocitypowered.api.event.Subscribe
 import com.velocitypowered.api.event.proxy.ProxyPreShutdownEvent
-import dev.slne.surf.api.core.messages.CommonComponents
-import dev.slne.surf.api.core.messages.builder.SurfComponentBuilder
 import dev.slne.surf.api.core.util.mutableObjectSetOf
 import dev.slne.surf.core.api.SurfCoreApi
 import dev.slne.surf.core.api.server.SurfProxyServer
 import dev.slne.surf.core.api.server.connection.SurfProxyServerConnectionResult
-import dev.slne.surf.core.api.player.sendText
 import dev.slne.surf.core.api.velocity.util.surfPlayer
+import dev.slne.surf.core.core.client.i18n.SurfTranslations
+import dev.slne.surf.core.core.client.player.ConnectionMessages
 import dev.slne.surf.core.core.common.player.PlayerSessionService
 import dev.slne.surf.core.core.common.server.SurfServerService
-import dev.slne.surf.core.core.common.util.appendCorePrefix
-import dev.slne.surf.core.core.common.util.niceRed
 import dev.slne.surf.core.velocity.plugin
 import it.unimi.dsi.fastutil.objects.ObjectSet
+import java.util.UUID
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.atomic.AtomicInteger
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.supervisorScope
-import net.kyori.adventure.text.format.TextDecoration
 
 @Suppress("UnstableApiUsage")
 object VelocityServerListener {
@@ -33,12 +30,7 @@ object VelocityServerListener {
         val currentProxy = SurfProxyServer.current()
 
         SurfCoreApi.onlinePlayers().forEach {
-            it.sendText {
-                appendCorePrefix()
-                niceRed("SYSTEM-NEUSTART", TextDecoration.BOLD)
-                spacer(": ")
-                spacer("Derzeit werden Hintergrundsysteme neugestartet. Bitte habt Verständnis, sollten in diesem Zeitraum Probleme auftreten!")
-            }
+            it.sendText(SurfTranslations.translate(it.uuid, "core.proxy.restart-notice"))
         }
 
         val initialProxyCounts = PlayerSessionService.countsByProxy()
@@ -71,7 +63,7 @@ object VelocityServerListener {
                                     mutableObjectSetOf()
                                 }.add(player.username)
 
-                                player.disconnect(buildDisconnectComponent())
+                                player.disconnect(buildDisconnectComponent(player.uniqueId))
                                 return@async
                             }
 
@@ -85,7 +77,7 @@ object VelocityServerListener {
                                         mutableObjectSetOf()
                                     }.add(player.username)
 
-                                    player.disconnect(buildDisconnectComponent())
+                                    player.disconnect(buildDisconnectComponent(player.uniqueId))
                                 }
                             } catch (e: Exception) {
                                 failureMap.computeIfAbsent(
@@ -136,13 +128,10 @@ object VelocityServerListener {
         }
     }
 
-    private fun buildDisconnectComponent() = CommonComponents.renderDisconnectMessage(
-        SurfComponentBuilder(),
-        "DER PROXY WIRD HERUNTERGEFAHREN.",
-        {
-            spacer("Es wurde kein anderer Proxy Server gefunden, zu dem du wechseln könntest.")
-        },
-        {
-            appendDiscordLink()
-        })
+    private fun buildDisconnectComponent(uuid: UUID) = ConnectionMessages.disconnect(
+        SurfTranslations.language(uuid),
+        "core.proxy.shutdown-title",
+        "core.proxy.no-other-proxy",
+        discordLink = true,
+    )
 }

@@ -3,8 +3,8 @@ package dev.slne.surf.core.paper.minimap.command
 import com.github.shynixn.mccoroutine.folia.asyncDispatcher
 import com.github.shynixn.mccoroutine.folia.launch
 import dev.jorel.commandapi.kotlindsl.anyExecutor
-import dev.jorel.commandapi.kotlindsl.getValue
 import dev.slne.surf.core.core.client.minimap.command.MapInfo
+import dev.slne.surf.core.core.client.minimap.command.MinimapAdminCommands
 import dev.slne.surf.core.core.client.minimap.command.sendMapInfo
 import dev.slne.surf.core.core.client.minimap.command.sendReloadResult
 import dev.slne.surf.core.core.client.minimap.config.CompanionConfigs
@@ -22,7 +22,7 @@ import org.bukkit.entity.Player
  * The actions of `/surfcore minimap`.
  */
 fun minimapAdminActions() = listOf(
-    PaperAdminAction("reload", CorePermissions.Minimap.ADMIN_RELOAD, "Lädt die Minimap-Konfiguration neu") {
+    PaperAdminAction("reload", CorePermissions.Minimap.ADMIN_RELOAD, MinimapAdminCommands.RELOAD_DESCRIPTION) {
         anyExecutor { sender, _ ->
             // Loading from the config store would stall the main or region thread the command runs on.
             plugin.launch(plugin.asyncDispatcher) {
@@ -40,19 +40,19 @@ fun minimapAdminActions() = listOf(
     PaperAdminAction(
         "info",
         CorePermissions.Minimap.ADMIN_INFO,
-        "Zeigt, was ein Spieler auf diesem Server von den Karten-Mods bekommt",
-        "<spieler>"
+        MinimapAdminCommands.INFO_DESCRIPTION,
+        MinimapAdminCommands.INFO_ARGUMENTS
     ) {
-        visibleLocalPlayerArgument("spieler")
+        visibleLocalPlayerArgument(MinimapAdminCommands.PLAYER_ARGUMENT)
         anyExecutor { sender, args ->
-            val spieler: Player by args
+            val target = args.get(MinimapAdminCommands.PLAYER_ARGUMENT) as Player
             // The player's channels, world and tracker state are read on their own thread.
-            spieler.scheduler.run(plugin, {
+            target.scheduler.run(plugin, {
                 val info = MapInfo.of(
-                    PaperMinimapPlayer(spieler),
-                    spieler.name,
+                    PaperMinimapPlayer(target),
+                    target.name,
                     CompanionConfigs.current,
-                    PaperTracker.info(spieler),
+                    PaperTracker.info(target),
                 )
                 sender.sendMapInfo(info)
             }, null)

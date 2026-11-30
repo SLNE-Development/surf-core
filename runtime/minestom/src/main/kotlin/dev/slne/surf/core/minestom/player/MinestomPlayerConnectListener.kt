@@ -11,10 +11,10 @@ import dev.slne.surf.core.api.feature.SurfFeatures
 import dev.slne.surf.core.api.join.JoinRequirements
 import dev.slne.surf.core.core.client.join.BackendJoinChecks
 import dev.slne.surf.core.core.common.CoreInstance
-import dev.slne.surf.core.core.common.hub.WhereAmICommandHandler
+import dev.slne.surf.core.core.client.i18n.language
+import dev.slne.surf.core.core.client.network.HubCommands
 import dev.slne.surf.core.core.common.permission.CorePermissions
 import dev.slne.surf.core.core.client.connection.ConnectionKickMessages
-import dev.slne.surf.core.core.client.i18n.language
 import dev.slne.surf.core.core.common.error.SurfErrorReporter
 import dev.slne.surf.core.core.common.player.PlayerSessionService
 import dev.slne.surf.core.core.common.transfer.PlayerProxyConnectionResultWatcher
@@ -130,7 +130,7 @@ object MinestomPlayerConnectListener : EventRegistrar {
         val session = PlayerSessionService.find(player.uuid) ?: return
 
         if (player.hasPermission(CorePermissions.Hub.JOIN_WHERE_AM_I)) {
-            WhereAmICommandHandler.send(player, player.uuid, player.username)
+            HubCommands.whereAmI(player, player.uuid, player.username)
         }
 
         if (!session.transferred) {

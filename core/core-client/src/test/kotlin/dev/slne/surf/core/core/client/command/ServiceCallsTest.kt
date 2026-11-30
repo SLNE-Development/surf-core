@@ -10,10 +10,15 @@ import kotlinx.coroutines.runBlocking
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
+import dev.slne.surf.core.core.client.i18n.TestTranslations
 import org.junit.jupiter.api.assertThrows
 
 class ServiceCallsTest {
+
+    @BeforeEach
+    fun loadTranslations() = TestTranslations.load()
 
     private class Unavailable(cause: Throwable) : RuntimeException(cause)
 

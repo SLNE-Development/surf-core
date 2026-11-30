@@ -59,4 +59,10 @@ interface PaperFeature {
      * enabled.
      */
     fun adminActions(): List<PaperAdminAction> = emptyList()
+
+    /**
+     * Every subtree this feature adds below `/surfcore`, by name: [adminActions] below [name]. The
+     * core overrides it to add `/surfcore network` as well.
+     */
+    fun adminSubtrees(): Map<String, List<PaperAdminAction>> = mapOf(name to adminActions())
 }

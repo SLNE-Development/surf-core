@@ -21,10 +21,8 @@ class PlayerArgument(nodeName: String) :
         SurfCoreApi.onlinePlayer(info.input)
             ?.takeIf { SurfCoreApi.canSee(info.sender.asPlayerViewer(), it) }
             ?: throw CustomArgumentException.fromAdventureComponent(
-                buildText {
-                    appendErrorPrefix()
-                    error("Der Spieler wurde nicht gefunden.")
-                })
+                SurfCoreApi.translate(info.sender, "common.command.player-not-found")
+            )
     }) {
     init {
         replaceSuggestions(

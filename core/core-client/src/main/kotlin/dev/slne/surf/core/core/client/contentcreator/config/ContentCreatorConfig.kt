@@ -44,8 +44,7 @@ suspend fun loadContentCreatorConfig(): ContentCreatorConfig {
 /**
  * Reloads the configuration from the config store (`/surfcore contentcreator reload`). The
  * Twitch client keeps the credentials it was started with until the next restart.
+ *
+ * @return `false` when the microservice could not be reached (the current values stay)
  */
-suspend fun reloadContentCreatorConfig(): ContentCreatorConfig {
-    ConfigStore.reloadFeature(FEATURE)
-    return config
-}
+suspend fun reloadContentCreatorConfig(): Boolean = ConfigStore.reloadFeature(FEATURE)

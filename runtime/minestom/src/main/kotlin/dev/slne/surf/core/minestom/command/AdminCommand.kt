@@ -35,7 +35,9 @@ object MinestomAdminCommand {
     const val NAME = "surfcore"
 
     fun register(features: List<MinestomFeature>) {
-        val subtrees = features.associate { it.id to it.adminActions() }.filterValues { it.isNotEmpty() }
+        val subtrees = features.flatMap { it.adminSubtrees().entries }
+            .associate { it.key to it.value }
+            .filterValues { it.isNotEmpty() }
         val help = subtrees.mapValues { (_, actions) -> actions.map { it.help } }
 
         commandAPICommand(NAME) {

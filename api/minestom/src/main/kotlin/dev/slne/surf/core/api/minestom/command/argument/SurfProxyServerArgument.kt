@@ -14,12 +14,7 @@ import dev.slne.surf.core.api.server.SurfProxyServer
 class SurfProxyServerArgument(nodeName: String) :
     CustomArgument<SurfProxyServer, String>(StringArgument(nodeName), { info ->
         SurfCoreApi.getProxyServerByName(info.currentInput)
-            ?: CommandAPI.failWithMessage(
-                buildText {
-                    appendErrorPrefix()
-                    error("Der Proxy Server wurde nicht gefunden.")
-                }
-            )
+            ?: CommandAPI.failWithMessage(SurfCoreApi.translate(info.sender, "common.command.proxy-server-not-found"))
     }) {
 
     init {

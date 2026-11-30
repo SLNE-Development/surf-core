@@ -1,0 +1,51 @@
+# The network commands (/surfcore network …) and transfers (docs/translations.md). Keys: network.<area>.<name>.
+network.admin.help.list: 'Shows every player in the network'
+network.admin.help.info: 'Shows information about the network, a player or a server'
+network.admin.help.send: 'Sends players to another server'
+network.admin.help.server: 'Connects you to a server'
+network.admin.help.maxplayers: 'Sets the maximum player count of a server'
+network.admin.help.lastseen: 'Shows when a player was last online'
+network.admin.help.broadcast: 'Sends a message to every player in the network'
+network.admin.help.teleport: 'Teleports you to a player in the network'
+
+network.send.player-success: '<success-prefix/><success>The player </success><var>{player}</var><success> was sent to </success><var>{server}</var><success>.</success>'
+network.send.player-failed: '<error-prefix/><error>The player </error><var>{player}</var><error> could not be sent: </error>{reason}'
+network.send.no-players: '<error-prefix/><error>There are no players.</error>'
+network.send.players-success: '<success-prefix/><var>{count}</var><success> {count, plural, one {player was} other {players were}} sent from </success><var>{source}</var><success> to </success><var>{server}</var><success>.</success>'
+network.send.players-failed: '<error-prefix/><var>{failed}</var><error> of </error><var>{total}</var><error> players could not be sent:</error>{reasons}'
+network.send.players-failed-entry: '{reason}<error>: </error>{players}'
+network.send.source-network: 'the whole network'
+network.send.self-connecting-server: '<info-prefix/><info>Sending you to the server </info><var>{server}</var><info>...</info>'
+network.send.self-connecting-proxy: '<info-prefix/><info>Sending you to the proxy </info><var>{server}</var><info>...</info>'
+network.send.self-success-server: '<success-prefix/><success>You were sent to the server </success><var>{server}</var><success>!</success>'
+network.send.self-success-proxy: '<success-prefix/><success>You were sent to the proxy </success><var>{server}</var><success>!</success>'
+network.send.self-failed-server: '<error-prefix/><error>You could not be connected to the server: </error>{reason}'
+network.send.self-failed-proxy: '<error-prefix/><error>You could not be connected to the proxy: </error>{reason}'
+
+network.transfer.no-proxy: '<error>This server runs without a proxy (standalone mode), so this is not possible here.</error>'
+network.transfer.no-proxy-message: '<error-prefix/><error>This server runs without a proxy (standalone mode), so this is not possible here.</error>'
+
+network.lastseen.online: '<success-prefix/><success>The player </success><var>{player}</var><success> is online right now.</success>'
+network.lastseen.never: '<error-prefix/><error>The player has never been seen on the network.</error>'
+network.lastseen.seen: '<info-prefix/><info>The player </info><var>{player}</var><info> was last seen on </info><var>{date}</var><info> at </info><var>{time}</var><info>.</info>'
+network.lastseen.date-pattern: 'yyyy-MM-dd'
+network.lastseen.time-pattern: 'HH:mm:ss'
+
+network.broadcast.message: "<info-prefix/>\n<info-prefix/><error><bold>INFO: </bold></error>{message}\n<info-prefix/>"
+network.broadcast.sent: '<success-prefix/><success>The message was sent to </success><var>{count}</var><success> {count, plural, one {player} other {players}}.</success>'
+
+network.info.summary: '<info-prefix/><var>{players}</var><info> {players, plural, one {player is} other {players are}} online on </info><var>{servers}</var><info> {servers, plural, one {server} other {servers}} right now.</info>'
+network.info.player: "\n<dark>» | </dark><var>{player}</var>\n\n<dark>» | </dark><key>First seen:</key>\n<dark>» | </dark><var>{first-seen}</var>\n\n<dark>» | </dark><key>Current server:</key>\n<dark>» | </dark><var>{server}</var>\n\n<dark>» | </dark><key>Current proxy:</key>\n<dark>» | </dark><var>{proxy}</var>\n\n<dark>» | </dark><key>Last IP address:</key>\n<dark>» | </dark><var>{ip}</var>"
+network.info.server: "\n<dark>» | </dark><var>{server}</var>\n\n<dark>» | </dark><key>Category: </key><var>{category}</var>\n<dark>» | </dark><key>State: </key><var>{state}</var>\n<dark>» | </dark><key>Players: </key><var>{players}/{max}</var>"
+
+network.list.empty: '<error-prefix/><error>No players are online in the network right now.</error>'
+network.list.header: '<info-prefix/><var>{count}</var><info> {count, plural, one {player is} other {players are}} online on the network right now:</info>{servers}'
+network.list.entry: '<var>{server}</var><info> (</info><var>{count}</var><info>): </info>{players}'
+
+network.maxplayers.changed: '<success-prefix/><success>The maximum player count of the server </success><var>''{server}''</var><success> was set to </success><var>{max}</var><success>.</success>'
+
+network.teleport.teleporting: '<info-prefix/><info>Teleporting you to </info><var>{player}</var><info>...</info>'
+network.teleport.target-no-server: '<error-prefix/><error>The target player is not on any server.</error>'
+network.teleport.transfer-failed: '<error-prefix/><error>You could not be teleported to the target server: </error>{reason}'
+network.teleport.target-not-here: '<error-prefix/><error>The target player could not be found on this server.</error>'
+network.teleport.success: '<success-prefix/><success>You were teleported to </success><var>{player}</var><success>.</success>'

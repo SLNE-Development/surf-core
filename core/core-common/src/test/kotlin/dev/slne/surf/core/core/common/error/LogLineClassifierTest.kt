@@ -20,6 +20,11 @@ class LogLineClassifierTest {
         assertEquals(Capture.TASK, classified.capture)
         assertEquals("dummy", classified.tags["plugin.reported"])
         assertEquals("42", classified.tags["task"])
+
+        val paper = LogLineClassifier.classify("Task #28 for ErrorDummy v1.0.0 generated an exception")
+        assertEquals(Capture.TASK, paper.capture)
+        assertEquals("ErrorDummy", paper.tags["plugin.reported"])
+        assertEquals("28", paper.tags["task"])
     }
 
     @Test

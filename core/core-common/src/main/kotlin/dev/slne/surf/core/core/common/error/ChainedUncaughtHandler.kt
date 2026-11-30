@@ -23,7 +23,16 @@ class ChainedUncaughtHandler(private val sink: (Thread, Throwable) -> Unit) {
             // getMessage()/getCause() throws must not become our crash.
             runCatching { sink(thread, throwable) }
             // Their failure is not ours to inherit.
-            runCatching { before?.uncaughtException(thread, throwable) }
+            runCatching {
+                if (before != null) {
+                    before.uncaughtException(thread, throwable)
+                } else {
+                    // What the JVM prints when there is no default handler. Not via the thread
+                    // group: it would call the default handler (us) again.
+                    System.err.print("Exception in thread \"${thread.name}\" ")
+                    throwable.printStackTrace(System.err)
+                }
+            }
         }
         ours = handler
         Thread.setDefaultUncaughtExceptionHandler(handler)

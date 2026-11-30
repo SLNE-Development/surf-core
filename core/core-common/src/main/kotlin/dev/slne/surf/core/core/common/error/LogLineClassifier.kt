@@ -20,9 +20,13 @@ object LogLineClassifier {
         Pattern(Capture.LISTENER, Regex("""Couldn't pass (\S+) to (\S+)""")) {
             mapOf("event" to it.groupValues[1], "plugin.reported" to it.groupValues[2])
         },
-        // Paper/Bukkit: "Plugin dummy v1.0 generated an exception while executing task 42"
+        // Bukkit: "Plugin dummy v1.0 generated an exception while executing task 42"
         Pattern(Capture.TASK, Regex("""Plugin (\S+) .*generated an exception while executing task (\S+)""")) {
             mapOf("plugin.reported" to it.groupValues[1], "task" to it.groupValues[2])
+        },
+        // Paper (WARN): "[dummy] Task #28 for dummy v1.0.0 generated an exception"
+        Pattern(Capture.TASK, Regex("""Task #(\S+) for (\S+) .*generated an exception""")) {
+            mapOf("task" to it.groupValues[1], "plugin.reported" to it.groupValues[2])
         },
         // Velocity: "Exception in task … by plugin dummy"
         Pattern(Capture.TASK, Regex("""Exception in task .* by plugin (\S+)""")) {

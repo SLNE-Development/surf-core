@@ -330,7 +330,11 @@ object SurfErrorReporter {
         event.setTag("capture", capture.id)
         event.setTag("platform", setup.platform)
         event.setTag("thread", thread)
-        event.setTag("plugin", details.plugin ?: attribution.plugin ?: details.tags["plugin.reported"] ?: "unknown")
+        // Before the server knows its plugins (Paper's bootstrap) no class can be attributed; a
+        // stack through surf-core's own packages is still surf-core's.
+        val plugin = details.plugin ?: attribution.plugin ?: details.tags["plugin.reported"]
+            ?: setup.ownPlugin.takeIf { attribution.feature != null } ?: "unknown"
+        event.setTag("plugin", plugin)
         attribution.entrypointPlugin?.let { event.setTag("plugin.entrypoint", it) }
         (details.feature ?: attribution.feature)?.let { event.setTag("feature", it) }
         setup.server()?.let { event.setTag("server", it) }

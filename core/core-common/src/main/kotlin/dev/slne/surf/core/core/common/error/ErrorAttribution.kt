@@ -107,11 +107,17 @@ object ErrorAttribution {
             .flatMap { it.stackTrace.asSequence() }
             .firstNotNullOfOrNull { featureOf(it.className) }
 
+        // The causing code: from the causing frame on, only frames of plugins (the server's event
+        // bus, scheduler and reflection between them say nothing about the cause). Without any
+        // plugin on the stack, the frames from the first non-JDK/server one on.
+        val pluginFrames = if (plugin != null) {
+            frames.drop(throwerIndex).filter { owner(it.className) != null }
+        } else {
+            frames.drop(throwerIndex)
+        }
         val fingerprint = buildList {
             add(chosen.javaClass.name)
-            frames.drop(throwerIndex)
-                .take(FINGERPRINT_FRAMES)
-                .forEach { add(normalise(it)) }
+            pluginFrames.take(FINGERPRINT_FRAMES).forEach { add(normalise(it)) }
         }
 
         return Attribution(plugin, entrypoint, feature, fingerprint)

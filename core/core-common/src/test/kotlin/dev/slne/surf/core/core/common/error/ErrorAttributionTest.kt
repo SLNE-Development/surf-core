@@ -102,10 +102,12 @@ class ErrorAttributionTest {
     }
 
     @Test
-    fun `the fingerprint starts at the causing frame`() {
+    fun `the fingerprint is the causing code without the server frames in between`() {
         val error = throwable(
             frame("java.util.Objects", "requireNonNull"),
             frame("com.example.dummy.A", "a"),
+            frame("org.bukkit.plugin.RegisteredListener", "callEvent"),
+            frame("io.papermc.paper.plugin.manager.PaperEventManager", "callEvent"),
             frame("com.example.dummy.B", "b"),
         )
 

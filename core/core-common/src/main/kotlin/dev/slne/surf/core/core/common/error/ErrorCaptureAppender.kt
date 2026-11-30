@@ -65,16 +65,20 @@ class ErrorCaptureAppender private constructor() :
     }
 
     private fun capture(event: LogEvent) {
-        if (!event.level.isMoreSpecificThan(Level.ERROR)) return
+        if (!event.level.isMoreSpecificThan(Level.WARN)) return
         val thrown = event.thrown ?: return
         val loggerName = event.loggerName.orEmpty()
         if (IGNORED_LOGGERS.any { loggerName.startsWith(it) }) return
 
-        val hooks = ErrorPlatformHooks.current
         val message = runCatching { event.message?.formattedMessage }.getOrNull()
+        val classified = LogLineClassifier.classify(message)
+        // ERROR and above in general; WARN only for the failures the server catches for plugins
+        // (Paper logs a failing scheduler task at WARN).
+        if (!event.level.isMoreSpecificThan(Level.ERROR) && classified.capture == Capture.LOG) return
+
+        val hooks = ErrorPlatformHooks.current
         val parameters = runCatching { event.message?.parameters }.getOrNull().orEmpty()
         val thread = event.threadName ?: Thread.currentThread().name
-        val classified = LogLineClassifier.classify(message)
 
         var player = parameters.firstNotNullOfOrNull { runCatching { hooks.playerOf(it) }.getOrNull() }
         val tags = HashMap(classified.tags)

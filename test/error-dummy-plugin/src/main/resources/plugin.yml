@@ -1,0 +1,12 @@
+name: ErrorDummy
+version: 1.0.0
+main: dev.slne.surf.errordummy.ErrorDummyPlugin
+api-version: '26.3'
+description: Throws on purpose so the error reporting test can check capture and attribution.
+commands:
+  errordummy:
+    description: "errordummy listener|task|thread"
+    permission: errordummy.use
+permissions:
+  errordummy.use:
+    default: op

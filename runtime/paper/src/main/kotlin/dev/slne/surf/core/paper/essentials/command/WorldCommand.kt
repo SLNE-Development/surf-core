@@ -1,390 +1,278 @@
 package dev.slne.surf.core.paper.essentials.command
 
-import dev.jorel.commandapi.kotlindsl.*
+import dev.jorel.commandapi.CommandAPICommand
+import dev.jorel.commandapi.arguments.BooleanArgument
+import dev.jorel.commandapi.arguments.LongArgument
+import dev.jorel.commandapi.arguments.StringArgument
+import dev.jorel.commandapi.kotlindsl.anyExecutor
+import dev.jorel.commandapi.kotlindsl.getValue
+import dev.jorel.commandapi.kotlindsl.subcommand
 import dev.slne.surf.api.core.font.toSmallCaps
 import dev.slne.surf.api.core.messages.adventure.buildText
 import dev.slne.surf.api.core.messages.adventure.sendText
 import dev.slne.surf.api.core.messages.pagination.Pagination
 import dev.slne.surf.api.paper.SurfApiPaper
-import dev.slne.surf.api.paper.command.executors.anyExecutorSuspend
-import dev.slne.surf.core.paper.essentials.command.argument.world.*
+import dev.slne.surf.core.core.common.permission.CorePermissions
+import dev.slne.surf.core.paper.command.PaperAdminAction
+import dev.slne.surf.core.paper.command.anyExecutorSuspend
+import dev.slne.surf.core.paper.command.failCommand
+import dev.slne.surf.core.paper.essentials.command.argument.world.WorldEnvironmentArgument
+import dev.slne.surf.core.paper.essentials.command.argument.world.WorldFoldersArgument
+import dev.slne.surf.core.paper.essentials.command.argument.world.WorldTypeArgument
+import dev.slne.surf.core.paper.essentials.command.argument.world.WorldsArgument
 import dev.slne.surf.core.paper.essentials.service.WorldService
-import dev.slne.surf.core.paper.essentials.util.permission.EssentialsPermissionRegistry
 import dev.slne.surf.core.paper.essentials.util.util.isFolia
+import dev.slne.surf.core.paper.essentials.util.world.INVALID_WORLD_FOLDER_NAME
+import dev.slne.surf.core.paper.essentials.util.world.isValidWorldFolderName
 import net.kyori.adventure.text.event.ClickEvent
 import net.kyori.adventure.text.format.TextDecoration
 import org.bukkit.Bukkit
 import org.bukkit.World
+import org.bukkit.command.CommandSender
 import org.bukkit.entity.Player
 
-fun worldCommand() = commandTree("world") {
-    withPermission(EssentialsPermissionRegistry.WORLD_COMMAND)
-
-    literalArgument("lock") {
-        withPermission(EssentialsPermissionRegistry.WORLD_COMMAND_LOCK)
-        worldsArgument("world") {
-            anyExecutor { executor, args ->
-                val world: World by args
-
-                if (Bukkit.getServer().isFolia() && !SurfApiPaper.isCanvasMc) {
-                    executor.sendText {
-                        appendErrorPrefix()
-                        error("Dieser Befehl wird auf Folia-Non-Canvas-Servern nicht unterstützt.")
-                    }
-                    return@anyExecutor
-                }
-
-                if (WorldService.isLocked(world)) {
-                    executor.sendText {
-                        appendErrorPrefix()
-                        error("Die Welt ist bereits gesperrt.")
-                    }
-                    return@anyExecutor
-                }
-
-                WorldService.lock(world)
-                executor.sendText {
-                    appendSuccessPrefix()
-                    success("Die Welt ")
-                    variableValue(world.name)
-                    success(" wurde gesperrt.")
-                }
-            }
-        }
+/**
+ * `/surfcore essentials world list|join|create|delete|load|unload|lock|unlock …`: manages the
+ * worlds of this server.
+ */
+fun worldAction() = PaperAdminAction(
+    "world",
+    CorePermissions.Essentials.WORLD_COMMAND,
+    "Verwaltet die Welten dieses Servers",
+    "list | join|delete|unload|lock|unlock <world> | create <name> [environment] [type] [structures] [hardcore] [seed] | load <folder>",
+) {
+    subcommand("list") {
+        withPermission(CorePermissions.Essentials.WORLD_COMMAND_LIST)
+        anyExecutor { sender, _ -> listWorlds(sender) }
     }
 
-    literalArgument("unlock") {
-        withPermission(EssentialsPermissionRegistry.WORLD_COMMAND_UNLOCK)
-        worldsArgument("world") {
-            anyExecutor { executor, args ->
-                val world: World by args
+    subcommand("join") {
+        withPermission(CorePermissions.Essentials.WORLD_COMMAND_JOIN)
+        worldArgument()
 
-                if (Bukkit.getServer().isFolia() && !SurfApiPaper.isCanvasMc) {
-                    executor.sendText {
-                        appendErrorPrefix()
-                        error("Dieser Befehl wird auf Folia-Non-Canvas-Servern nicht unterstützt.")
-                    }
-                    return@anyExecutor
-                }
+        anyExecutor { sender, args ->
+            val world: World by args
+            val player = sender.sourcePlayer()
 
-                if (!WorldService.isLocked(world)) {
-                    executor.sendText {
-                        appendErrorPrefix()
-                        error("Die Welt ist nicht gesperrt.")
-                    }
-                    return@anyExecutor
-                }
-
-                WorldService.unlock(world)
-                executor.sendText {
-                    appendSuccessPrefix()
-                    success("Die Welt ")
-                    variableValue(world.name)
-                    success(" wurde entsperrt.")
-                }
-            }
-        }
-    }
-
-    literalArgument("join") {
-        withPermission(EssentialsPermissionRegistry.WORLD_COMMAND_JOIN)
-        worldsArgument("world") {
-            playerExecutor { player, args ->
-                val world: World by args
-
-                player.sendText {
-                    appendInfoPrefix()
-                    info("Du wirst in die Welt ")
-                    variableValue(world.name)
-                    info(" teleportiert...")
-                }
-
-                player.teleportAsync(world.spawnLocation).thenRun {
-                    player.sendText {
-                        appendInfoPrefix()
-                        success("Du wurdest in die Welt ")
-                        variableValue(world.name)
-                        success(" teleportiert.")
-                    }
-                }
-            }
-        }
-    }
-
-    literalArgument("create") {
-        withPermission(EssentialsPermissionRegistry.WORLD_COMMAND_CREATE)
-        stringArgument("name") {
-            anyExecutor { executor, args ->
-                val name: String by args
-
-                if (Bukkit.getServer().isFolia()) {
-                    executor.sendText {
-                        appendErrorPrefix()
-                        error("Dieser Befehl wird auf Folia-Servern nicht unterstützt.")
-                    }
-                    return@anyExecutor
-                }
-
-                WorldService.create(executor, name, null, null, null, null, null)
-            }
-
-            worldEnvironmentArgument("environment") {
-                anyExecutor { executor, args ->
-                    val name: String by args
-                    val environment: World.Environment by args
-
-                    if (Bukkit.getServer().isFolia()) {
-                        executor.sendText {
-                            appendErrorPrefix()
-                            error("Dieser Befehl wird auf Folia-Servern nicht unterstützt.")
-                        }
-                        return@anyExecutor
-                    }
-
-                    WorldService.create(executor, name, environment, null, null, null, null)
-                }
-
-                worldTypeArgument("type") {
-                    anyExecutor { executor, args ->
-                        val name: String by args
-                        val environment: World.Environment by args
-                        val type: WorldTypeArgument.WorldType by args
-
-                        if (Bukkit.getServer().isFolia()) {
-                            executor.sendText {
-                                appendErrorPrefix()
-                                error("Dieser Befehl wird auf Folia-Servern nicht unterstützt.")
-                            }
-                            return@anyExecutor
-                        }
-
-                        WorldService.create(executor, name, environment, type, null, null, null)
-                    }
-
-                    booleanArgument("generateStructures") {
-                        anyExecutor { executor, args ->
-                            val name: String by args
-                            val environment: World.Environment by args
-                            val type: WorldTypeArgument.WorldType by args
-                            val generateStructures: Boolean by args
-
-                            if (Bukkit.getServer().isFolia()) {
-                                executor.sendText {
-                                    appendErrorPrefix()
-                                    error("Dieser Befehl wird auf Folia-Servern nicht unterstützt.")
-                                }
-                                return@anyExecutor
-                            }
-
-                            WorldService.create(
-                                executor,
-                                name,
-                                environment,
-                                type,
-                                generateStructures,
-                                null,
-                                null
-                            )
-                        }
-                        booleanArgument("hardcore") {
-                            anyExecutor { executor, args ->
-                                val name: String by args
-                                val environment: World.Environment by args
-                                val type: WorldTypeArgument.WorldType by args
-                                val generateStructures: Boolean by args
-                                val hardcore: Boolean by args
-
-                                if (Bukkit.getServer().isFolia()) {
-                                    executor.sendText {
-                                        appendErrorPrefix()
-                                        error("Dieser Befehl wird auf Folia-Servern nicht unterstützt.")
-                                    }
-                                    return@anyExecutor
-                                }
-
-                                WorldService.create(
-                                    executor,
-                                    name,
-                                    environment,
-                                    type,
-                                    generateStructures,
-                                    hardcore,
-                                    null
-                                )
-                            }
-
-                            longArgument("seed") {
-                                anyExecutor { executor, args ->
-                                    val name: String by args
-                                    val environment: World.Environment by args
-                                    val type: WorldTypeArgument.WorldType by args
-                                    val generateStructures: Boolean by args
-                                    val hardcore: Boolean by args
-                                    val seed: Long by args
-
-                                    if (Bukkit.getServer().isFolia()) {
-                                        executor.sendText {
-                                            appendErrorPrefix()
-                                            error("Dieser Befehl wird auf Folia-Servern nicht unterstützt.")
-                                        }
-                                        return@anyExecutor
-                                    }
-
-                                    WorldService.create(
-                                        executor,
-                                        name,
-                                        environment,
-                                        type,
-                                        generateStructures,
-                                        hardcore,
-                                        seed
-                                    )
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-        }
-    }
-
-    literalArgument("delete") {
-        withPermission(EssentialsPermissionRegistry.WORLD_COMMAND_DELETE)
-        worldsArgument("world") {
-            anyExecutorSuspend { executor, args ->
-                val world: World by args
-
-                if (Bukkit.getServer().isFolia()) {
-                    executor.sendText {
-                        appendErrorPrefix()
-                        error("Dieser Befehl wird auf Folia-Servern nicht unterstützt.")
-                    }
-                    return@anyExecutorSuspend
-                }
-
-                WorldService.delete(executor, world)
-            }
-        }
-    }
-
-    literalArgument("load") {
-        withPermission(EssentialsPermissionRegistry.WORLD_COMMAND_LOAD)
-        worldFoldersArgument("name") {
-            anyExecutor { executor, args ->
-                val name: String by args
-
-                if (Bukkit.getServer().isFolia()) {
-                    executor.sendText {
-                        appendErrorPrefix()
-                        error("Dieser Befehl wird auf Folia-Servern nicht unterstützt.")
-                    }
-                    return@anyExecutor
-                }
-
-
-                WorldService.load(executor, name)
-            }
-        }
-    }
-
-    literalArgument("unload") {
-        withPermission(EssentialsPermissionRegistry.WORLD_COMMAND_UNLOAD)
-        worldsArgument("world") {
-            anyExecutorSuspend { executor, args ->
-                val world: World by args
-                WorldService.unload(executor, world)
-            }
-        }
-    }
-
-    literalArgument("list") {
-        withPermission(EssentialsPermissionRegistry.WORLD_COMMAND_LIST)
-        anyExecutor { executor, _ ->
-            val worlds = Bukkit.getWorlds()
-
-            if (worlds.isEmpty()) {
-                executor.sendText {
-                    appendErrorPrefix()
-                    error("Es sind keine Welten geladen.")
-                }
-                return@anyExecutor
-            }
-
-            val worldData = worlds.map {
-                WorldData(it.name, WorldService.isLocked(it))
-            }
-
-            val pagination = Pagination<WorldData> {
-                title {
-                    primary("Geladene Welten".toSmallCaps(), TextDecoration.BOLD)
-                }
-
-                rowRenderer { row, _ ->
-                    listOf(
-                        buildText {
-                            darkSpacer(">")
-                            appendSpace()
-                            variableValue(row.worldName)
-                            appendSpace()
-                            spacer("(")
-                            if (row.isLocked) {
-                                error("Gesperrt".toSmallCaps())
-                            } else {
-                                success("Entsperrt".toSmallCaps())
-                            }
-                            spacer(")")
-                            hoverEvent(buildText {
-                                info("Klicke, um dich zu teleportieren.")
-                            })
-                            clickEvent(ClickEvent.callback {
-                                val world = Bukkit.getWorld(row.worldName)
-
-                                if (world == null) {
-                                    executor.sendText {
-                                        appendErrorPrefix()
-                                        error("Die Welt ${row.worldName} ist nicht mehr geladen.")
-                                    }
-                                    return@callback
-                                }
-
-                                val player = it as? Player ?: run {
-                                    executor.sendText {
-                                        appendErrorPrefix()
-                                        error("Du musst ein Spieler sein, um teleportiert zu werden.")
-                                    }
-                                    return@callback
-                                }
-
-                                player.sendText {
-                                    appendInfoPrefix()
-                                    info("Du wirst in die Welt ")
-                                    variableValue(world.name)
-                                    info(" teleportiert...")
-                                }
-
-                                player.teleportAsync(world.spawnLocation).thenRun {
-                                    player.sendText {
-                                        appendSuccessPrefix()
-                                        success("Du wurdest in die Welt ")
-                                        variableValue(world.name)
-                                        success(" teleportiert.")
-                                    }
-                                }
-                            })
-                        }
-                    )
-                }
-            }
-
-            executor.sendText {
+            player.sendText {
                 appendInfoPrefix()
-                info("Es sind insgesamt ")
-                variableValue(worlds.size.toString())
-                info(" Welt(en) geladen:")
-                appendNewline()
-                append(pagination.renderComponent(worldData))
+                info("Du wirst in die Welt ")
+                variableValue(world.name)
+                info(" teleportiert...")
+            }
+
+            player.teleportAsync(world.spawnLocation).thenRun {
+                player.sendText {
+                    appendSuccessPrefix()
+                    success("Du wurdest in die Welt ")
+                    variableValue(world.name)
+                    success(" teleportiert.")
+                }
             }
         }
+    }
+
+    subcommand("create") {
+        withPermission(CorePermissions.Essentials.WORLD_COMMAND_CREATE)
+        withArguments(StringArgument("name"))
+        withOptionalArguments(
+            WorldEnvironmentArgument("environment"),
+            WorldTypeArgument("type"),
+            BooleanArgument("generateStructures"),
+            BooleanArgument("hardcore"),
+            LongArgument("seed"),
+        )
+
+        anyExecutor { sender, args ->
+            val name: String by args
+            failOnFolia()
+
+            if (!isValidWorldFolderName(name)) {
+                failCommand(INVALID_WORLD_FOLDER_NAME)
+            }
+
+            WorldService.create(
+                sender,
+                name,
+                args.getOptional("environment").orElse(null) as World.Environment?,
+                args.getOptional("type").orElse(null) as WorldTypeArgument.WorldType?,
+                args.getOptional("generateStructures").orElse(null) as Boolean?,
+                args.getOptional("hardcore").orElse(null) as Boolean?,
+                args.getOptional("seed").orElse(null) as Long?,
+            )
+        }
+    }
+
+    subcommand("delete") {
+        withPermission(CorePermissions.Essentials.WORLD_COMMAND_DELETE)
+        worldArgument()
+
+        // Deleting a world may take longer than an interactive call.
+        anyExecutorSuspend(timeout = null) { sender, args ->
+            val world: World by args
+            failOnFolia()
+            WorldService.delete(sender, world)
+        }
+    }
+
+    subcommand("load") {
+        withPermission(CorePermissions.Essentials.WORLD_COMMAND_LOAD)
+        withArguments(WorldFoldersArgument("folder"))
+
+        anyExecutor { sender, args ->
+            val folder: String by args
+            failOnFolia()
+            WorldService.load(sender, folder)
+        }
+    }
+
+    subcommand("unload") {
+        withPermission(CorePermissions.Essentials.WORLD_COMMAND_UNLOAD)
+        worldArgument()
+
+        anyExecutorSuspend(timeout = null) { sender, args ->
+            val world: World by args
+            WorldService.unload(sender, world)
+        }
+    }
+
+    subcommand("lock") {
+        withPermission(CorePermissions.Essentials.WORLD_COMMAND_LOCK)
+        worldArgument()
+
+        anyExecutor { sender, args ->
+            val world: World by args
+            failOnFoliaWithoutCanvas()
+
+            if (WorldService.isLocked(world)) {
+                failCommand("Die Welt ist bereits gesperrt.")
+            }
+
+            WorldService.lock(world)
+            sender.sendText {
+                appendSuccessPrefix()
+                success("Die Welt ")
+                variableValue(world.name)
+                success(" wurde gesperrt.")
+            }
+        }
+    }
+
+    subcommand("unlock") {
+        withPermission(CorePermissions.Essentials.WORLD_COMMAND_UNLOCK)
+        worldArgument()
+
+        anyExecutor { sender, args ->
+            val world: World by args
+            failOnFoliaWithoutCanvas()
+
+            if (!WorldService.isLocked(world)) {
+                failCommand("Die Welt ist nicht gesperrt.")
+            }
+
+            WorldService.unlock(world)
+            sender.sendText {
+                appendSuccessPrefix()
+                success("Die Welt ")
+                variableValue(world.name)
+                success(" wurde entsperrt.")
+            }
+        }
+    }
+}
+
+private fun CommandAPICommand.worldArgument() = withArguments(WorldsArgument("world"))
+
+private fun failOnFolia() {
+    if (Bukkit.getServer().isFolia()) {
+        failCommand("Dieser Befehl wird auf Folia-Servern nicht unterstützt.")
+    }
+}
+
+private fun failOnFoliaWithoutCanvas() {
+    if (Bukkit.getServer().isFolia() && !SurfApiPaper.isCanvasMc) {
+        failCommand("Dieser Befehl wird auf Folia-Non-Canvas-Servern nicht unterstützt.")
+    }
+}
+
+private fun listWorlds(sender: CommandSender) {
+    val worlds = Bukkit.getWorlds()
+
+    if (worlds.isEmpty()) {
+        failCommand("Es sind keine Welten geladen.")
+    }
+
+    val worldData = worlds.map { WorldData(it.name, WorldService.isLocked(it)) }
+
+    val pagination = Pagination<WorldData> {
+        title {
+            primary("Geladene Welten".toSmallCaps(), TextDecoration.BOLD)
+        }
+
+        rowRenderer { row, _ ->
+            listOf(
+                buildText {
+                    darkSpacer(">")
+                    appendSpace()
+                    variableValue(row.worldName)
+                    appendSpace()
+                    spacer("(")
+                    if (row.isLocked) {
+                        error("Gesperrt".toSmallCaps())
+                    } else {
+                        success("Entsperrt".toSmallCaps())
+                    }
+                    spacer(")")
+                    hoverEvent(buildText {
+                        info("Klicke, um dich zu teleportieren.")
+                    })
+                    clickEvent(ClickEvent.callback {
+                        val world = Bukkit.getWorld(row.worldName)
+
+                        if (world == null) {
+                            sender.sendText {
+                                appendErrorPrefix()
+                                error("Die Welt ${row.worldName} ist nicht mehr geladen.")
+                            }
+                            return@callback
+                        }
+
+                        val player = it as? Player ?: run {
+                            sender.sendText {
+                                appendErrorPrefix()
+                                error("Du musst ein Spieler sein, um teleportiert zu werden.")
+                            }
+                            return@callback
+                        }
+
+                        player.sendText {
+                            appendInfoPrefix()
+                            info("Du wirst in die Welt ")
+                            variableValue(world.name)
+                            info(" teleportiert...")
+                        }
+
+                        player.teleportAsync(world.spawnLocation).thenRun {
+                            player.sendText {
+                                appendSuccessPrefix()
+                                success("Du wurdest in die Welt ")
+                                variableValue(world.name)
+                                success(" teleportiert.")
+                            }
+                        }
+                    })
+                }
+            )
+        }
+    }
+
+    sender.sendText {
+        appendInfoPrefix()
+        info("Es sind insgesamt ")
+        variableValue(worlds.size.toString())
+        info(" Welt(en) geladen:")
+        appendNewline()
+        append(pagination.renderComponent(worldData))
     }
 }
 

@@ -1,67 +1,53 @@
 package dev.slne.surf.core.paper.essentials.command
 
-import dev.jorel.commandapi.kotlindsl.*
+import dev.jorel.commandapi.CommandAPICommand
+import dev.jorel.commandapi.kotlindsl.anyExecutor
+import dev.jorel.commandapi.kotlindsl.commandAPICommand
+import dev.jorel.commandapi.kotlindsl.entitySelectorArgumentManyPlayers
 import dev.slne.surf.api.core.messages.adventure.sendText
-import dev.slne.surf.core.paper.essentials.util.permission.EssentialsPermissionRegistry
-import org.bukkit.entity.Player
+import dev.slne.surf.core.core.common.permission.CorePermissions
+import dev.slne.surf.core.paper.command.PaperAdminAction
+import dev.slne.surf.core.paper.essentials.service.flyService
 
-fun flyCommand() = commandTree("fly") {
-    withPermission(EssentialsPermissionRegistry.FLY_COMMAND)
-    playerExecutor { player, _ ->
-        if (player.allowFlight) {
-            player.allowFlight = false
-            player.isFlying = false
+/** `/surfcore essentials fly [players]` */
+fun flyAction() = PaperAdminAction(
+    "fly",
+    CorePermissions.Essentials.FLY_COMMAND,
+    "Schaltet das Fliegen um",
+    "[players]",
+) { configureFly() }
 
+/** The shortcut `/fly [players]`. */
+fun flyCommand() = commandAPICommand("fly") {
+    withPermission(CorePermissions.Essentials.FLY_COMMAND)
+    configureFly()
+}
+
+private fun CommandAPICommand.configureFly() {
+    entitySelectorArgumentManyPlayers("players", allowEmpty = false, optional = true) {
+        withPermission(CorePermissions.Essentials.FLY_COMMAND_OTHERS)
+    }
+
+    anyExecutor { sender, args ->
+        val players = args.playersOrSelf(sender)
+
+        // Every target follows the first one, so a group ends up in the same state.
+        val allowFlight = !players.first().allowFlight
+
+        for (player in players) {
+            player.runOwned { flyService.setFlying(it, allowFlight, save = true) }
 
             player.sendText {
                 appendSuccessPrefix()
-                success("Du kannst nun nicht mehr fliegen.")
-            }
-        } else {
-            player.allowFlight = true
-            player.isFlying = true
-
-            player.sendText {
-                appendSuccessPrefix()
-                success("Du kannst nun fliegen.")
+                success(if (allowFlight) "Du kannst nun fliegen." else "Du kannst nun nicht mehr fliegen.")
             }
         }
-    }
-    entitySelectorArgumentOnePlayer("player") {
-        withPermission(EssentialsPermissionRegistry.FLY_COMMAND_OTHERS)
-        anyExecutor { executor, args ->
-            val player: Player by args
 
-            if (player.allowFlight) {
-                player.allowFlight = false
-                player.isFlying = false
-
-
-                executor.sendText {
-                    appendSuccessPrefix()
-                    variableValue(player.name)
-                    success(" kann nun nicht mehr fliegen.")
-                }
-
-                player.sendText {
-                    appendSuccessPrefix()
-                    success("Du kannst nun nicht mehr fliegen.")
-                }
-            } else {
-                player.allowFlight = true
-                player.isFlying = true
-
-                executor.sendText {
-                    appendSuccessPrefix()
-                    variableValue(player.name)
-                    success(" kann nun fliegen.")
-                }
-
-                player.sendText {
-                    appendSuccessPrefix()
-                    success("Du kannst nun fliegen.")
-                }
-            }
+        sender.sendTargetSummary(players) {
+            appendSuccessPrefix()
+            targets(players)
+            success(" ${players.inflect("kann", "können")} nun ")
+            success(if (allowFlight) "fliegen." else "nicht mehr fliegen.")
         }
     }
 }

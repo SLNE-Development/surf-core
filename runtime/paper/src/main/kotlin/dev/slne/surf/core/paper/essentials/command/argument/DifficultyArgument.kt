@@ -2,46 +2,31 @@ package dev.slne.surf.core.paper.essentials.command.argument
 
 import dev.jorel.commandapi.CommandTree
 import dev.jorel.commandapi.arguments.Argument
-import dev.jorel.commandapi.arguments.ArgumentSuggestions
-import dev.jorel.commandapi.arguments.CustomArgument
-import dev.jorel.commandapi.arguments.StringArgument
-import dev.slne.surf.api.core.messages.adventure.buildText
+import dev.jorel.commandapi.arguments.MultiLiteralArgument
+import dev.jorel.commandapi.executors.CommandArguments
 import org.bukkit.Difficulty
-import org.bukkit.command.CommandSender
 
-class DifficultyArgument(nodeName: String) :
-    CustomArgument<Difficulty, String>(StringArgument(nodeName), { info ->
-        Difficulty.entries.firstOrNull { it.name == info.input.uppercase() }
-            ?: throw CustomArgumentException.fromAdventureComponent {
-                buildText {
-                    appendErrorPrefix()
-                    error("Der Schwierigkeitsgrad wurde nicht gefunden.")
-                }
-            }
-    }) {
-    init {
-        this.replaceSuggestions(
-            ArgumentSuggestions.stringCollection<CommandSender> {
-                Difficulty.entries.map {
-                    it.name.lowercase()
-                }
-            }
-        )
-    }
-}
+/** The literals of vanilla's `difficulty` command. */
+val DIFFICULTY_LITERALS = arrayOf("peaceful", "easy", "normal", "hard")
+
+/** The difficulty of a vanilla literal (`peaceful`, `easy`, `normal`, `hard`), or null. */
+fun difficultyOfLiteral(literal: String): Difficulty? =
+    Difficulty.entries.firstOrNull { it.name.equals(literal, ignoreCase = true) }
+
+/** The vanilla literal of [difficulty]. */
+fun Difficulty.literal(): String = name.lowercase()
+
+/** Reads the difficulty literal of the node [nodeName]. */
+fun CommandArguments.difficulty(nodeName: String): Difficulty =
+    difficultyOfLiteral(get(nodeName) as String)
+        ?: error("Unknown difficulty literal for $nodeName")
 
 inline fun Argument<*>.difficultyArgument(
     nodeName: String,
-    optional: Boolean = false,
     block: Argument<*>.() -> Unit = {}
-): Argument<*> = then(
-    DifficultyArgument(nodeName).setOptional(optional).apply(block)
-)
+): Argument<*> = then(MultiLiteralArgument(nodeName, *DIFFICULTY_LITERALS).apply(block))
 
 inline fun CommandTree.difficultyArgument(
     nodeName: String,
-    optional: Boolean = false,
     block: Argument<*>.() -> Unit = {}
-): CommandTree = then(
-    DifficultyArgument(nodeName).setOptional(optional).apply(block)
-)
+): CommandTree = then(MultiLiteralArgument(nodeName, *DIFFICULTY_LITERALS).apply(block))

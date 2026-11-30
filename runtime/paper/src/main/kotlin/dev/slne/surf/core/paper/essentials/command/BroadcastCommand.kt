@@ -6,10 +6,10 @@ import dev.slne.surf.api.core.messages.adventure.showTitle
 import dev.slne.surf.api.core.minimessage.miniMessage
 import dev.slne.surf.api.paper.extensions.server
 import dev.slne.surf.api.paper.util.forEachPlayer
-import dev.slne.surf.core.paper.essentials.util.permission.EssentialsPermissionRegistry
+import dev.slne.surf.core.core.common.permission.CorePermissions
 
 fun broadcastCommand() = commandTree("broadcast") {
-    withPermission(EssentialsPermissionRegistry.BROADCAST_COMAMND)
+    withPermission(CorePermissions.Essentials.BROADCAST_COMAMND)
     literalArgument("chat") {
         greedyStringArgument("message") {
             anyExecutor { executor, args ->

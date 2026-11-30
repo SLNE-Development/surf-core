@@ -1,28 +1,25 @@
 package dev.slne.surf.core.paper.essentials.command
 
-import dev.jorel.commandapi.kotlindsl.commandTree
-import dev.jorel.commandapi.kotlindsl.playerExecutor
+import dev.jorel.commandapi.kotlindsl.anyExecutor
 import dev.slne.surf.api.core.messages.adventure.sendText
-import dev.slne.surf.core.paper.essentials.util.permission.EssentialsPermissionRegistry
+import dev.slne.surf.core.core.common.permission.CorePermissions
+import dev.slne.surf.core.paper.command.PaperAdminAction
 
-fun fillStackCommand() = commandTree("fillstack") {
-    withPermission(EssentialsPermissionRegistry.FILLSTACK_COMMAND)
-    playerExecutor { player, _ ->
-        val itemInHand = player.inventory.itemInMainHand
-
-        if (itemInHand.isEmpty) {
-            player.sendText {
-                appendErrorPrefix()
-                error("Du musst ein Item in der Hand halten.")
-            }
-            return@playerExecutor
-        }
+/** `/surfcore essentials fillstack`: fills the stack in the main hand up to its maximum. */
+fun fillStackAction() = PaperAdminAction(
+    "fillstack",
+    CorePermissions.Essentials.FILLSTACK_COMMAND,
+    "Füllt den Stapel in der Hand auf",
+) {
+    anyExecutor { sender, _ ->
+        val player = sender.sourcePlayer()
+        val itemInHand = itemInHand(sender)
 
         itemInHand.amount = itemInHand.maxStackSize
 
         player.sendText {
             appendSuccessPrefix()
-            success("Der Item wurde aufgefüllt.")
+            success("Das Item wurde aufgefüllt.")
         }
     }
 }

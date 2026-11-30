@@ -4,46 +4,57 @@ import dev.slne.surf.core.paper.essentials.command.*
 import dev.slne.surf.core.paper.essentials.command.minecraft.*
 import dev.slne.surf.core.paper.essentials.command.table.*
 
+/**
+ * The top-level commands of essentials: player commands, the vanilla overrides and the shortcuts
+ * `/fly`, `/heal`, `/restart`. Team and admin tools are actions of `/surfcore essentials`, see
+ * [essentialsAdminActions].
+ */
 object PaperCommandManager {
     fun registerAll() {
+        // Vanilla overrides
         advancementCommand()
+        attributeCommand()
         opCommand()
         deopCommand()
-        flyCommand()
-        healCommand()
-        hatCommand()
         listCommand()
-        trashCommand()
-        backCommand()
-        spawnCommand()
         clearCommand()
         gameModeCommand()
-        gameModeOfflineCommand()
-        repairCommand()
-        changeSlotCommand()
-        strikeCommand()
         giveCommand()
-        infoCommand()
-        itemEditCommand()
         teleportCommand()
-        teleportOfflineCommand()
-        teleportRandomCommand()
-        teleportToTopCommand()
         enchantmentCommand()
         whitelistCommand()
-        hurtCommand()
+        damageCommand()
         summonCommand()
-        fillStackCommand()
         setWorldSpawnCommand()
         setPlayerIdleTimeoutCommand()
         seedCommand()
         rideCommand()
         reloadCommand()
-        godCommand()
         killCommand()
-        speedCommand()
-        suicideCommand()
         functionCommand()
+        difficultyCommand()
+        defaultGameModeCommand()
+        effectCommand()
+        spectateCommand()
+        weatherCommand()
+        soundCommand()
+        stopCommand()
+        experienceCommand()
+        gameRuleCommand()
+        executeCommandAdditions()
+        timeCommand()
+
+        // Shortcuts of /surfcore essentials
+        flyCommand()
+        healCommand()
+        restartCommand()
+
+        // Player commands
+        hatCommand()
+        trashCommand()
+        backCommand()
+        spawnCommand()
+        suicideCommand()
         anvilCommand()
         cartographyTableCommand()
         grindstoneCommand()
@@ -51,35 +62,14 @@ object PaperCommandManager {
         smithingTableCommand()
         stoneCutterCommand()
         workbenchCommand()
-        difficultyCommand()
-        defaultGameModeCommand()
-        spawnerCommand()
-        broadcastCommand()
-        effectCommand()
-        spectateCommand()
-        weatherCommand()
-        soundCommand()
-        stopCommand()
-        restartCommand()
         signCommand()
         renameCommand()
-
-        if (!PaperEssentialsFeature.isSurvivalServer()) {
-            makeSpecialCommand()
-        }
-
-        knightCommand()
-        toolCommand()
-        experienceCommand()
-        gameRuleCommand()
-        executeCommandAdditions()
-        timeCommand()
-        skinChangeCommand()
-        worldCommand()
         pingCommand()
         echestCommand()
-        testSoundCommand()
-        serializeItemCommand()
-        sendRanksCommand()
+
+        // Replaced by other sessions (network /broadcast, /info, /maxplayers)
+        changeSlotCommand()
+        broadcastCommand()
+        infoCommand()
     }
 }

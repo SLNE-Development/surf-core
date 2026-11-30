@@ -50,6 +50,7 @@ object SurfCoreMinestomPlugin : SurfMinestomPlugin() {
         MinimapMinestomFeature,
         QueueMinestomFeature,
         BitmapMinestomFeature,
+        dev.slne.surf.core.minestom.essentials.EssentialsMinestomFeature,
     )
 
     /** The features running on this server, see [FeatureSwitches]. */

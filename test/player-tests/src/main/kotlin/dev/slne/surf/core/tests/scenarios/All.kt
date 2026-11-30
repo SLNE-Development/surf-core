@@ -19,4 +19,5 @@ fun registerAll() {
     registerConnection()
     registerPlaceholders()
     registerI18n()
+    registerEssentials()
 }

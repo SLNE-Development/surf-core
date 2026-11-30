@@ -72,3 +72,27 @@ the vanilla tree. `/sendranks` is the only removal (product decision, not parity
   changeslot is the max-player count, not a hotbar slot → replaced by `/maxplayers` (plan §3).
 - `HashTagEntityTypeArgument`: entity type or tag from the registry instead of enum names.
 - `WorldCommand` create: validate the folder name (no separators, no `..`).
+
+## Implemented (B8)
+
+All bugs B1–B13 and every row above are done on Paper; unit tests cover the pure logic
+(`runtime/paper/src/test/.../essentials`), bot scenarios `essentials-01`…`09` cover tp, give, xp,
+effect, gamerule, time, list and function. Deviations and gaps:
+
+- `function` with macro arguments (`<arguments>`, `with …`): CommandAPI cannot pass macro
+  arguments, so these forms are dispatched to `minecraft:function` from the console wrapped in
+  `execute in … positioned … rotated … [as <uuid>]`; macro errors only show in the console.
+- `time`: time markers are hard-coded from the vanilla `minecraft:day` timeline (Paper exposes no
+  markers at runtime); set/add/pause/rate apply to every world as before, queries read the source
+  world. `time add` accepts negative values through its own parser.
+- `enchant … 0` removes the enchantment (vanilla: no-op). `weather … infinite` stays an essentials
+  addition. `summon` keeps the source rotation (essentials addition).
+- `damage` is its own vanilla-shaped command; `hurt` (many entities) moved to `/surfcore essentials hurt`.
+- `world load` only accepts folder names matching `[a-zA-Z0-9_-]{1,64}`.
+- CommandAPI's `CommandTree` ignores `optional = true`; every tree attaches an executor at each level
+  where the command may end.
+- Minestom (`runtime/minestom/.../essentials`): see docs/essentials-permissions.md §2; additionally
+  fly/god/heal/top/repair/hat/trash/suicide/skin take one visible player there (surf-api's Minestom
+  DSL), `/tp` is local only, give/clear/summon take bare item/entity types (no components, predicates
+  or NBT), and `speed`/`skin`/`restart` long forms have a slightly different shape because a
+  subcommand cannot follow an argument in surf-api's linear commands.

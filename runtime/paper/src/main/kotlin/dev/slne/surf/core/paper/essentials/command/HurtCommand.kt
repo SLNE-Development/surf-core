@@ -1,30 +1,49 @@
 package dev.slne.surf.core.paper.essentials.command
 
-import dev.jorel.commandapi.kotlindsl.*
+import dev.jorel.commandapi.kotlindsl.anyExecutor
+import dev.jorel.commandapi.kotlindsl.doubleArgument
+import dev.jorel.commandapi.kotlindsl.entitySelectorArgumentManyEntities
+import dev.jorel.commandapi.kotlindsl.getValue
 import dev.slne.surf.api.core.messages.adventure.sendText
-import dev.slne.surf.core.paper.essentials.util.permission.EssentialsPermissionRegistry
-import org.bukkit.entity.Player
+import dev.slne.surf.core.core.common.permission.CorePermissions
+import dev.slne.surf.core.paper.command.PaperAdminAction
+import dev.slne.surf.core.paper.command.failCommand
+import org.bukkit.entity.Damageable
+import org.bukkit.entity.Entity
 
-fun hurtCommand() = commandTree("hurt") {
-    withAliases("damage")
-    withPermission(EssentialsPermissionRegistry.HURT_COMMAND)
-    entitySelectorArgumentOnePlayer("player") {
-        doubleArgument("damage") {
-            anyExecutor { executor, args ->
-                val player: Player by args
-                val damage: Double by args
+/**
+ * `/surfcore essentials hurt <targets> <amount>`: plain damage to many entities. The vanilla-shaped
+ * `/damage` lives in [dev.slne.surf.core.paper.essentials.command.minecraft.damageCommand].
+ */
+fun hurtAction() = PaperAdminAction(
+    "hurt",
+    CorePermissions.Essentials.HURT_COMMAND,
+    "Fügt Entitäten Schaden zu",
+    "<targets> <amount>",
+) {
+    entitySelectorArgumentManyEntities("targets", allowEmpty = false)
+    doubleArgument("amount", min = 0.0)
 
-                player.damage(damage)
+    anyExecutor { sender, args ->
+        val targets: Collection<Entity> by args
+        val amount: Double by args
 
-                executor.sendText {
-                    appendSuccessPrefix()
-                    success("Du hast ")
-                    variableValue(player.name)
-                    success(" ")
-                    variableValue("${damage}x")
-                    success(" geschlagen.")
-                }
-            }
+        val damageable = targets.filterIsInstance<Damageable>()
+        if (damageable.isEmpty()) {
+            failCommand("Keines der Ziele kann Schaden nehmen.")
+        }
+
+        for (target in damageable) {
+            target.runOwned { it.damage(amount) }
+        }
+
+        sender.sendText {
+            appendSuccessPrefix()
+            success("Du hast ")
+            targets(damageable, "Entitäten")
+            success(" ")
+            variableValue("${amount}x")
+            success(" geschlagen.")
         }
     }
 }

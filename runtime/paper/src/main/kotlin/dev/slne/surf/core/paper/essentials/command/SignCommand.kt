@@ -8,7 +8,7 @@ import dev.jorel.commandapi.kotlindsl.greedyStringArgument
 import dev.jorel.commandapi.kotlindsl.playerExecutor
 import dev.slne.surf.api.core.messages.adventure.sendText
 import dev.slne.surf.core.paper.essentials.service.SignService
-import dev.slne.surf.core.paper.essentials.util.permission.EssentialsPermissionRegistry
+import dev.slne.surf.core.core.common.permission.CorePermissions
 import java.util.*
 import kotlin.time.Duration.Companion.minutes
 import net.luckperms.api.LuckPermsProvider
@@ -18,7 +18,7 @@ private const val MAX_TEXT_LENGTH = 50
 private val cooldown = Caffeine.newBuilder().expireAfterWrite(30.minutes).build<UUID, Unit>()
 
 fun signCommand() = commandTree("sign") {
-    withPermission(EssentialsPermissionRegistry.SIGN_COMMAND)
+    withPermission(CorePermissions.Essentials.SIGN_COMMAND)
     greedyStringArgument("text", optional = true) {
         playerExecutor { player, args ->
             val text: String? by args
@@ -34,7 +34,7 @@ fun signCommand() = commandTree("sign") {
 
             val textLength = text?.length ?: 0
             if (textLength > MAX_TEXT_LENGTH
-                && !player.hasPermission(EssentialsPermissionRegistry.SIGN_COMMAND_BYPASS_LENGTH)
+                && !player.hasPermission(CorePermissions.Essentials.SIGN_COMMAND_BYPASS_LENGTH)
             ) {
                 player.sendText {
                     appendErrorPrefix()
@@ -48,7 +48,7 @@ fun signCommand() = commandTree("sign") {
             }
 
             if (cooldown.getIfPresent(player.uniqueId) != null && !player.hasPermission(
-                    EssentialsPermissionRegistry.SIGN_COMMAND_BYPASS
+                    CorePermissions.Essentials.SIGN_COMMAND_BYPASS
                 )
             ) {
                 player.sendText {

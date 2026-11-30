@@ -116,6 +116,48 @@ Paper and Minestom: `/surfplayer`; Velocity: `/surfplayervelocity`.
 | `/surfsocial reload` (Velocity) | `/surfplayervelocity connection reload` |
 | `/link lookup <player>` (Velocity) | `/surfplayervelocity connection lookup <spieler>` |
 
+### Essentials commands (Paper)
+
+The team and admin tools of the former surf-essentials moved below `/surfcore essentials`. Their
+permission nodes do not depend on the path; the old → new node mapping is in
+[essentials-permissions.md](essentials-permissions.md). `/surfcore` itself needs
+`surf.core.admin`, so team groups that use these tools need that node as well. Player commands
+(`/spawn`, `/back`, `/ping`, `/hat`, `/trash`, `/echest`, `/rename`, `/sign`, `/suicide`,
+`/workbench` and the other tables) and the vanilla overrides stay top level.
+
+| Old command | New command |
+|---|---|
+| `/fly [player]` | `/fly [players]`, long form `/surfcore essentials fly [players]` |
+| `/heal [player]` | `/heal [players]`, long form `/surfcore essentials heal [players]` |
+| `/restart [delay [reason]]` | unchanged, long form `/surfcore essentials restart schedule [delay [reason]]` |
+| `/restart #cancel` | `/restart cancel` (`/surfcore essentials restart cancel`) |
+| `/god [player]` | `/surfcore essentials god [players]` |
+| `/speed [speed]`, `/speed walk\|fly [speed [player]]` | `/surfcore essentials speed both\|walk\|fly [speed [players]]` (0–10) |
+| `/teleportrandom`, `/tpr` | `/surfcore essentials tpr` |
+| `/teleporttop`, `/tptop [player]` | `/surfcore essentials top [players]` |
+| `/teleportoffline`, `/tpo`, `/tpoff <target>` | `/surfcore essentials tpoffline to <player>` |
+| `/tpo <target> <onlineTarget>` | `/surfcore essentials tpoffline toplayer <player> <target>` |
+| `/tpo <target> <location>` | `/surfcore essentials tpoffline tolocation <player> <location>` |
+| `/gamemodeoffline`, `/gmo <gameMode> <target>` | `/surfcore essentials gmoffline <gamemode> <player>` |
+| `/skin <targetName> [target]` | `/surfcore essentials skin set <player> [target]` |
+| `/skin reset [target]` | `/surfcore essentials skin reset [target]` |
+| `/hurt <player> <damage>` | `/surfcore essentials hurt <targets> <amount>` (entities, amount ≥ 0) |
+| `/damage <player> <damage>` (alias of `/hurt`) | `/damage` follows the vanilla tree: `<target> <amount> [<damageType> [at <location> \| by <entity> [from <cause>]]]` |
+| `/strike <players>` | `/surfcore essentials strike <players>` |
+| `/itemedit displayname\|lore\|enchant …` | `/surfcore essentials itemedit displayname <name>\|lore <line> <text>\|enchant <enchantment> <level>` (level 1–255) |
+| `/tool repair\|upgrade\|downgrade` | `/surfcore essentials tool repair\|upgrade\|downgrade` |
+| `/spawner info <block>` | `/surfcore essentials spawner info <pos>` (block position) |
+| `/spawner modify <block> delay\|count\|type\|range …` | `/surfcore essentials spawner modify delay\|count\|type\|range <pos> …` |
+| `/world list\|join\|create\|delete\|load\|unload\|lock\|unlock …` | `/surfcore essentials world …` (same verbs; world names only `[a-zA-Z0-9_-]`, at most 64 characters) |
+| `/serializeitem` | `/surfcore essentials serializeitem` |
+| `/testsound <sound> [pitch [volume]]` | `/surfcore essentials testsound <sound> [pitch] [volume]` (any sound key incl. custom sounds; pitch 0–2, volume ≥ 0) |
+| `/repair [player]` | `/surfcore essentials repair [players]` |
+| `/fillstack` | `/surfcore essentials fillstack` |
+| `/knight` | `/surfcore essentials knight` |
+| `/makespecial` (not on survival servers) | `/surfcore essentials makespecial` (not on survival servers) |
+| `/suicide [player]` | `/suicide [players]` |
+| `/sendranks` | removed |
+
 ## Permission nodes
 
 ### Admin root

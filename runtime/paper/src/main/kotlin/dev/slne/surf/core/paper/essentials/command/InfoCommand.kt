@@ -6,7 +6,7 @@ import dev.jorel.commandapi.kotlindsl.entitySelectorArgumentOnePlayer
 import dev.jorel.commandapi.kotlindsl.getValue
 import dev.slne.surf.api.core.font.toSmallCaps
 import dev.slne.surf.api.core.messages.adventure.sendText
-import dev.slne.surf.core.paper.essentials.util.permission.EssentialsPermissionRegistry
+import dev.slne.surf.core.core.common.permission.CorePermissions
 import dev.slne.surf.core.paper.essentials.util.util.appendCommandButton
 import dev.slne.surf.core.paper.essentials.util.util.appendLinkButton
 import dev.slne.surf.core.paper.essentials.util.util.appendPrefixedKeyArrowLine
@@ -14,7 +14,7 @@ import org.bukkit.attribute.Attribute
 import org.bukkit.entity.Player
 
 fun infoCommand() = commandTree("pinfo") {
-    withPermission(EssentialsPermissionRegistry.INFO_COMMAND)
+    withPermission(CorePermissions.Essentials.INFO_COMMAND)
     entitySelectorArgumentOnePlayer("player") {
         anyExecutor { executor, args ->
             val player: Player by args

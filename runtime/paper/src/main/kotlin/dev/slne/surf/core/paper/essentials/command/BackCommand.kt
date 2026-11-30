@@ -4,10 +4,10 @@ import dev.jorel.commandapi.kotlindsl.commandTree
 import dev.jorel.commandapi.kotlindsl.playerExecutor
 import dev.slne.surf.api.core.messages.adventure.sendText
 import dev.slne.surf.core.paper.essentials.service.lastLocationService
-import dev.slne.surf.core.paper.essentials.util.permission.EssentialsPermissionRegistry
+import dev.slne.surf.core.core.common.permission.CorePermissions
 
 fun backCommand() = commandTree("back") {
-    withPermission(EssentialsPermissionRegistry.BACK_COMMAND)
+    withPermission(CorePermissions.Essentials.BACK_COMMAND)
     playerExecutor { player, _ ->
         val lastLocation = lastLocationService.getLatestLocation(player.uniqueId) ?: run {
             player.sendText {

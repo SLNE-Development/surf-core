@@ -1,26 +1,25 @@
 package dev.slne.surf.core.paper.essentials.command
 
-import dev.jorel.commandapi.kotlindsl.commandTree
-import dev.jorel.commandapi.kotlindsl.playerExecutor
+import dev.jorel.commandapi.kotlindsl.anyExecutor
 import dev.slne.surf.api.core.messages.adventure.sendText
 import dev.slne.surf.api.core.util.random
-import dev.slne.surf.core.paper.essentials.util.permission.EssentialsPermissionRegistry
+import dev.slne.surf.core.core.common.permission.CorePermissions
+import dev.slne.surf.core.paper.command.PaperAdminAction
+import dev.slne.surf.core.paper.command.failCommand
 import org.bukkit.Bukkit
 
-fun teleportRandomCommand() = commandTree("teleportrandom") {
-    withAliases("tpr")
-    withPermission(EssentialsPermissionRegistry.TELEPORT_RANDOM_COMMAND)
-
-    playerExecutor { player, _ ->
+/** `/surfcore essentials tpr`: teleports to a random player on this server. */
+fun teleportRandomAction() = PaperAdminAction(
+    "tpr",
+    CorePermissions.Essentials.TELEPORT_RANDOM_COMMAND,
+    "Teleportiert zu einem zufälligen Spieler",
+) {
+    anyExecutor { sender, _ ->
+        val player = sender.sourcePlayer()
         val selected = Bukkit.getOnlinePlayers()
-            .filter { !it.hasPermission(EssentialsPermissionRegistry.TELEPORT_RANDOM_BYPASS) }
-            .secureRandomOrNull() ?: run {
-            player.sendText {
-                appendErrorPrefix()
-                error("Es wurde kein Spieler gefunden, zu dem du teleportiert werden kannst.")
-            }
-            return@playerExecutor
-        }
+            .filter { it != player && !it.hasPermission(CorePermissions.Essentials.TELEPORT_RANDOM_BYPASS) }
+            .secureRandomOrNull()
+            ?: failCommand("Es wurde kein Spieler gefunden, zu dem du teleportiert werden kannst.")
 
         player.teleportAsync(selected.location)
         player.sendText {
@@ -31,7 +30,6 @@ fun teleportRandomCommand() = commandTree("teleportrandom") {
         }
     }
 }
-
 
 private fun <T> List<T>.secureRandomOrNull(): T? =
     if (isEmpty()) null else this[random.nextInt(size)]

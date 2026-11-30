@@ -4,12 +4,12 @@ import dev.jorel.commandapi.kotlindsl.anyExecutor
 import dev.jorel.commandapi.kotlindsl.commandTree
 import dev.slne.surf.api.core.font.toSmallCaps
 import dev.slne.surf.api.core.messages.adventure.sendText
-import dev.slne.surf.core.paper.essentials.util.permission.EssentialsPermissionRegistry
+import dev.slne.surf.core.core.common.permission.CorePermissions
 import dev.slne.surf.core.paper.essentials.util.util.isFolia
 import org.bukkit.Bukkit
 
 fun reloadCommand() = commandTree("reload") {
-    withPermission(EssentialsPermissionRegistry.RELOAD_COMMAND)
+    withPermission(CorePermissions.Essentials.RELOAD_COMMAND)
     anyExecutor { executor, _ ->
         executor.sendText {
             appendInfoPrefix()

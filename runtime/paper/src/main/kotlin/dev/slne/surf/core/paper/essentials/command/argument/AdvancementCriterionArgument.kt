@@ -17,7 +17,7 @@ class AdvancementCriterionArgument(nodeName: String) :
                 throw CustomArgumentException.fromAdventureComponent {
                     buildText {
                         appendErrorPrefix()
-                        error("Die Bedingung '$info.input' existiert nicht im Fortschritt für das Advancement ${it.key}.")
+                        error("Die Bedingung '${info.input}' existiert nicht im Fortschritt ${it.key.asString()}.")
                     }
                 }
             }

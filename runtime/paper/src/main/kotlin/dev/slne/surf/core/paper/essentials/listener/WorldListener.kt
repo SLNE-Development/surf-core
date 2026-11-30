@@ -3,7 +3,7 @@ package dev.slne.surf.core.paper.essentials.listener
 import dev.slne.surf.api.core.messages.adventure.sendText
 import dev.slne.surf.api.paper.event.cancel
 import dev.slne.surf.core.paper.essentials.service.WorldService
-import dev.slne.surf.core.paper.essentials.util.permission.EssentialsPermissionRegistry
+import dev.slne.surf.core.core.common.permission.CorePermissions
 import org.bukkit.World
 import org.bukkit.entity.Player
 import org.bukkit.event.EventHandler
@@ -24,7 +24,7 @@ object WorldListener : Listener {
             return
         }
 
-        if (!player.hasPermission(EssentialsPermissionRegistry.WORLD_BYPASS)) {
+        if (!player.hasPermission(CorePermissions.Essentials.WORLD_BYPASS)) {
             event.cancel()
             player.sendText {
                 appendErrorPrefix()

@@ -1,18 +1,20 @@
 package dev.slne.surf.core.paper.essentials.command.minecraft
 
+import dev.jorel.commandapi.CommandAPICommand
 import dev.jorel.commandapi.kotlindsl.anyExecutor
-import dev.jorel.commandapi.kotlindsl.commandTree
-import dev.jorel.commandapi.kotlindsl.getValue
-import dev.jorel.commandapi.kotlindsl.literalArgument
+import dev.jorel.commandapi.kotlindsl.commandAPICommand
+import dev.jorel.commandapi.kotlindsl.subcommand
 import dev.slne.surf.api.core.font.toSmallCaps
 import dev.slne.surf.api.core.messages.adventure.buildText
 import dev.slne.surf.api.core.messages.adventure.sendText
 import dev.slne.surf.api.core.messages.adventure.sound
 import dev.slne.surf.api.paper.extensions.server
 import dev.slne.surf.api.paper.util.forEachPlayer
-import dev.slne.surf.core.paper.essentials.command.argument.durationArgument
-import dev.slne.surf.core.paper.essentials.command.argument.greedyRestartReasonArgument
-import dev.slne.surf.core.paper.essentials.util.permission.EssentialsPermissionRegistry
+import dev.slne.surf.core.core.common.permission.CorePermissions
+import dev.slne.surf.core.paper.command.PaperAdminAction
+import dev.slne.surf.core.paper.command.failCommand
+import dev.slne.surf.core.paper.essentials.command.argument.DurationArgument
+import dev.slne.surf.core.paper.essentials.command.argument.GreedyRestartReasonArgument
 import dev.slne.surf.core.paper.essentials.util.util.userContent
 import dev.slne.surf.core.paper.plugin
 import io.papermc.paper.threadedregions.scheduler.ScheduledTask
@@ -35,16 +37,33 @@ private val pendingShutdownKicks: MutableSet<UUID> = ConcurrentHashMap.newKeySet
 
 fun isRestartJoinBlocked() = blockRestartJoins
 
-fun restartCommand() = commandTree("restart") {
-    withPermission(EssentialsPermissionRegistry.RESTART_COMMAND)
+/**
+ * `/surfcore essentials restart schedule [delay [reason]]`, `… restart cancel`. Below `/surfcore`
+ * the schedule form needs its own literal: CommandAPI appends nested subcommand literals after the
+ * parent's arguments, so optional arguments next to `cancel` would break `/surfcore`.
+ */
+fun restartAction() = PaperAdminAction(
+    "restart",
+    CorePermissions.Essentials.RESTART_COMMAND,
+    "Startet den Server neu, sofort oder nach einer Verzögerung",
+    "schedule [delay [reason]] | cancel",
+) {
+    subcommand("schedule") { configureRestartSchedule() }
+    configureRestartCancel()
+}
 
-    literalArgument("#cancel") {
+/** The shortcut `/restart [delay [reason]]`, `/restart cancel`. */
+fun restartCommand() = commandAPICommand("restart") {
+    withPermission(CorePermissions.Essentials.RESTART_COMMAND)
+    configureRestartCancel()
+    configureRestartSchedule()
+}
+
+private fun CommandAPICommand.configureRestartCancel() {
+    subcommand("cancel") {
         anyExecutor { executor, _ ->
-            if (restartTask == null) {
-                executor.sendText {
-                    appendErrorPrefix()
-                    error("Es läuft kein geplanter Neustart.")
-                }
+            if (restartTask == null && shutdownTask == null) {
+                failCommand("Es läuft kein geplanter Neustart.")
             }
 
             restartTask?.cancel()
@@ -65,142 +84,90 @@ fun restartCommand() = commandTree("restart") {
             })
         }
     }
+}
 
-    anyExecutor { executor, _ ->
-        executor.sendText {
-            appendSuccessPrefix()
-            success("Du startest den Server neu...")
+private fun CommandAPICommand.configureRestartSchedule() {
+    withOptionalArguments(DurationArgument("delay"), GreedyRestartReasonArgument("reason"))
+
+    anyExecutor { executor, args ->
+        val delay = args.getOptional("delay").orElse(null) as Duration?
+        val reason = args.getOptional("reason").orElse(null) as String?
+
+        if (delay == null) {
+            executor.sendText {
+                appendSuccessPrefix()
+                success("Du startest den Server neu...")
+            }
+
+            Bukkit.broadcast(buildText {
+                appendSuccessPrefix()
+                variableValue(executor.name)
+                success(" startet den Server neu...")
+            }, CorePermissions.Essentials.RESTART_NOTIFY)
+
+            beginRestartShutdown()
+            return@anyExecutor
         }
 
-        Bukkit.broadcast(buildText {
-            appendSuccessPrefix()
-            variableValue(executor.name)
-            success(" startet den Server neu...")
-        }, EssentialsPermissionRegistry.RESTART_NOTIFY)
+        // `infinite` parses to a negative duration and is rejected here as well.
+        if (delay.seconds < 1) {
+            failCommand("Die Verzögerung muss mindestens 1 Sekunde betragen.")
+        }
 
-        beginRestartShutdown()
+        scheduleRestart(delay, reason)
     }
+}
 
-    durationArgument("delay") {
-        anyExecutor { executor, args ->
-            val delay: Duration by args
-            val seconds = delay.seconds
+private fun scheduleRestart(delay: Duration, reason: String?) {
+    var remaining = Duration.ofSeconds(delay.seconds)
 
-            if (seconds < 1) {
-                executor.sendText {
-                    appendErrorPrefix()
-                    error("Die Verzögerung muss mindestens 1 Sekunde betragen.")
-                }
-                return@anyExecutor
-            }
-            var remaining = Duration.ofSeconds(seconds)
-
+    restartTask?.cancel()
+    restartTask = Bukkit.getAsyncScheduler().runAtFixedRate(plugin, {
+        if (remaining.seconds <= 0) {
             restartTask?.cancel()
-            restartTask = Bukkit.getAsyncScheduler().runAtFixedRate(plugin, {
-                if (remaining.seconds <= 0) {
-                    restartTask?.cancel()
-                    restartTask = null
+            restartTask = null
 
-                    Bukkit.broadcast(buildText {
-                        appendSuccessPrefix()
-                        success("Der Server wird ")
-                        variableValue("jetzt")
-                        success(" neu gestartet...")
-                    })
+            Bukkit.broadcast(buildText {
+                appendSuccessPrefix()
+                success("Der Server wird ")
+                variableValue("jetzt")
+                success(" neu gestartet...")
+            })
 
-                    beginRestartShutdown()
-                    return@runAtFixedRate
-                }
-
-                if (shouldNotify(remaining, delay)) {
-                    forEachPlayer {
-                        it.sendText {
-                            appendSuccessPrefix()
-                            success("Der Server wird in ")
-                            variableValue(remaining.userContent())
-                            success(" neu gestartet...")
-                        }
-
-                        it.playSound(sound {
-                            type(Sound.BLOCK_NOTE_BLOCK_PLING)
-                        }, net.kyori.adventure.sound.Sound.Emitter.self())
-                    }
-                }
-
-                forEachPlayer {
-                    it.sendActionBar(buildText {
-                        success("Neustart in ")
-                        variableValue(remaining.userContent())
-                    })
-                }
-
-                remaining = remaining.minusSeconds(1)
-            }, 0L, 1L, TimeUnit.SECONDS)
+            beginRestartShutdown()
+            return@runAtFixedRate
         }
 
-        greedyRestartReasonArgument("reason") {
-            anyExecutor { executor, args ->
-                val delay: Duration by args
-                val reason: String by args
-                val seconds = delay.seconds
-
-                if (seconds < 1) {
-                    executor.sendText {
-                        appendErrorPrefix()
-                        error("Die Verzögerung muss mindestens 1 Sekunde betragen.")
-                    }
-                    return@anyExecutor
-                }
-
-                var remaining = Duration.ofSeconds(seconds)
-                restartTask?.cancel()
-                restartTask = Bukkit.getAsyncScheduler().runAtFixedRate(plugin, {
-                    if (remaining.seconds <= 0) {
-                        restartTask?.cancel()
-                        restartTask = null
-
-                        Bukkit.broadcast(buildText {
-                            appendSuccessPrefix()
-                            success("Der Server wird ")
-                            variableValue("jetzt")
-                            success(" neu gestartet...")
-                        })
-
-                        beginRestartShutdown()
-                        return@runAtFixedRate
-                    }
-
-                    if (shouldNotify(remaining, delay)) {
-                        forEachPlayer {
-                            it.sendText {
-                                appendSuccessPrefix()
-                                success("Der Server wird in ")
-                                variableValue(remaining.userContent())
-                                success(" neu gestartet...")
-                                appendNewInfoPrefixedLine {
-                                    spacer("Grund: ")
-                                    info(reason.toSmallCaps())
-                                }
-                            }
-
-                            it.playSound(sound {
-                                type(Sound.BLOCK_NOTE_BLOCK_PLING)
-                            }, net.kyori.adventure.sound.Sound.Emitter.self())
+        if (shouldNotify(remaining, delay)) {
+            forEachPlayer {
+                it.sendText {
+                    appendSuccessPrefix()
+                    success("Der Server wird in ")
+                    variableValue(remaining.userContent())
+                    success(" neu gestartet...")
+                    if (reason != null) {
+                        appendNewInfoPrefixedLine {
+                            spacer("Grund: ")
+                            info(reason.toSmallCaps())
                         }
                     }
+                }
 
-                    forEachPlayer {
-                        it.sendActionBar(buildText {
-                            success("Neustart in ")
-                            variableValue(remaining.userContent())
-                        })
-                    }
-
-                    remaining = remaining.minusSeconds(1)
-                }, 0L, 1L, TimeUnit.SECONDS)
+                it.playSound(sound {
+                    type(Sound.BLOCK_NOTE_BLOCK_PLING)
+                }, net.kyori.adventure.sound.Sound.Emitter.self())
             }
         }
-    }
+
+        forEachPlayer {
+            it.sendActionBar(buildText {
+                success("Neustart in ")
+                variableValue(remaining.userContent())
+            })
+        }
+
+        remaining = remaining.minusSeconds(1)
+    }, 0L, 1L, TimeUnit.SECONDS)
 }
 
 private fun beginRestartShutdown() {

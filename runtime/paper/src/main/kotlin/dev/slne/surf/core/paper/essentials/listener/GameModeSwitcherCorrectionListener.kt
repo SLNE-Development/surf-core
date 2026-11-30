@@ -2,7 +2,7 @@ package dev.slne.surf.core.paper.essentials.listener
 
 import com.destroystokyo.paper.event.player.PlayerPostRespawnEvent
 import dev.slne.surf.api.core.messages.adventure.sendText
-import dev.slne.surf.core.paper.essentials.util.permission.EssentialsPermissionRegistry
+import dev.slne.surf.core.core.common.permission.CorePermissions
 import org.bukkit.entity.Player
 import org.bukkit.event.EventHandler
 import org.bukkit.event.Listener
@@ -25,10 +25,7 @@ object GameModeSwitcherCorrectionListener : Listener {
             return
         }
 
-        if (
-            !event.player.hasPermission(EssentialsPermissionRegistry.GAME_MODE_COMMAND + "." + event.newGameMode.name.lowercase())
-            && !event.player.hasPermission(EssentialsPermissionRegistry.GAME_MODE_COMMAND + ".*")
-        ) {
+        if (!event.player.hasPermission(CorePermissions.Essentials.gameMode(event.newGameMode.name))) {
             event.player.sendText {
                 appendErrorPrefix()
                 error("Du hast keine Berechtigung, in den Spielmodus ")
@@ -49,21 +46,21 @@ object GameModeSwitcherCorrectionListener : Listener {
 
     @EventHandler
     fun onJoin(event: PlayerJoinEvent) {
-        if (event.player.hasPermission(EssentialsPermissionRegistry.GAME_MODE_SWITCHER)) {
+        if (event.player.hasPermission(CorePermissions.Essentials.GAME_MODE_SWITCHER)) {
             fixGameModeSwitcher(event.player)
         }
     }
 
     @EventHandler
     fun onWorldChange(event: PlayerChangedWorldEvent) {
-        if (event.player.hasPermission(EssentialsPermissionRegistry.GAME_MODE_SWITCHER)) {
+        if (event.player.hasPermission(CorePermissions.Essentials.GAME_MODE_SWITCHER)) {
             fixGameModeSwitcher(event.player)
         }
     }
 
     @EventHandler
     fun afterRespawn(event: PlayerPostRespawnEvent) {
-        if (event.player.hasPermission(EssentialsPermissionRegistry.GAME_MODE_SWITCHER)) {
+        if (event.player.hasPermission(CorePermissions.Essentials.GAME_MODE_SWITCHER)) {
             fixGameModeSwitcher(event.player)
         }
     }

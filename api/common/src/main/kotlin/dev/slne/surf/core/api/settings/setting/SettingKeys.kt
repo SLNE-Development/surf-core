@@ -51,4 +51,8 @@ object SettingKeys {
 
     // Queue
     val AUTO_QUEUE_AFTER_RECONNECT = SettingKey.ofBoolean(key("queue", "auto-queue-after-reconnect"), defaultValue = true)
+
+    // Language
+    /** The language of surf-core's texts; [LanguageOverride.AUTO] follows the client language. */
+    val LANGUAGE_OVERRIDE = SettingKey.ofEnum(key("language", "override"), defaultValue = LanguageOverride.AUTO)
 }

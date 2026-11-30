@@ -1,6 +1,5 @@
 package dev.slne.surf.core.minestom.command
 
-import dev.slne.surf.api.core.messages.adventure.buildText
 import dev.slne.surf.api.minestom.command.CommandAPI
 import dev.slne.surf.api.minestom.command.CommandAPICommand
 import dev.slne.surf.api.minestom.command.argument.CustomArgument
@@ -20,11 +19,14 @@ import dev.slne.surf.core.core.client.command.CommandOutcome
 import dev.slne.surf.core.core.client.command.INTERACTIVE_RPC_TIMEOUT
 import dev.slne.surf.core.core.client.command.Toggle
 import dev.slne.surf.core.core.client.command.runServiceAction
+import dev.slne.surf.core.core.client.command.errorMessage
 import dev.slne.surf.core.core.client.command.runServiceCall
+import dev.slne.surf.core.core.client.i18n.language
 import java.time.Duration
 import kotlin.time.Duration as KotlinDuration
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
+import net.kyori.adventure.text.Component
 import net.kyori.adventure.text.event.ClickCallback
 import net.kyori.adventure.text.event.ClickEvent
 import net.minestom.server.command.CommandSender
@@ -33,11 +35,12 @@ import net.minestom.server.entity.Player
 /**
  * Aborts the running command and shows [message] to its sender as an error.
  */
-fun failCommand(message: String): Nothing =
-    CommandAPI.failWithMessage(buildText {
-        appendErrorPrefix()
-        error(message)
-    })
+fun failCommand(message: String): Nothing = failCommand(errorMessage(message))
+
+/**
+ * Aborts the running command and shows [message], which carries its own prefix, to its sender.
+ */
+fun failCommand(message: Component): Nothing = CommandAPI.failWithMessage(message)
 
 /**
  * Runs [block], which calls the microservice, waiting at most [timeout] (no limit when `null`); if
@@ -86,7 +89,7 @@ fun CommandSender.reply(outcome: CommandOutcome) {
  * Shows [help] when the command is run without arguments.
  */
 fun CommandAPICommand.helpExecutor(help: CommandHelp): CommandAPICommand = apply {
-    anyExecutor { sender, _ -> sender.sendMessage(help.render { sender.hasPermission(it) }) }
+    anyExecutor { sender, _ -> sender.sendMessage(help.render(sender.language()) { sender.hasPermission(it) }) }
 }
 
 /**

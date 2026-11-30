@@ -1,0 +1,9 @@
+# /surfcore i18n (docs/translations.md).
+i18n.admin.help.reload: 'Reloads every text on every server'
+i18n.admin.help.set: 'Changes a text on every server'
+i18n.admin.reloaded: '<success-prefix/><success>{count, plural, one {<var>#</var> text was} other {<var>#</var> texts were}} reloaded, every other server reloads them as well.</success>'
+i18n.admin.set.stored: '<success-prefix/><success>The text <var>{key}</var> (<var>{language}</var>) was saved and now applies on every server.</success>'
+i18n.admin.set.placeholder-warning: '<warning-prefix/><warning>The placeholders differ from the other language: <var>{problems}</var></warning>'
+i18n.admin.set.unknown-language: '<error-prefix/><error>There is no language <var>{language}</var>. Available: <var>{languages}</var>.</error>'
+i18n.admin.set.unknown-key: '<error-prefix/><error>There is no key <var>{key}</var>.</error>'
+i18n.admin.set.invalid-text: '<error-prefix/><error>The text is malformed: <var>{problems}</var></error>'

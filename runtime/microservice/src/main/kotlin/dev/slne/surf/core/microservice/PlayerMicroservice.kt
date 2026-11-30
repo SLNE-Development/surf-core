@@ -9,6 +9,7 @@ import dev.slne.surf.core.microservice.clan.ClanMicroserviceModule
 import dev.slne.surf.core.microservice.config.ConfigMicroserviceModule
 import dev.slne.surf.core.microservice.connection.ConnectionMicroserviceModule
 import dev.slne.surf.core.microservice.friends.FriendsMicroserviceModule
+import dev.slne.surf.core.microservice.i18n.TranslationsMicroserviceModule
 import dev.slne.surf.core.microservice.playtime.PlaytimeMicroserviceModule
 import dev.slne.surf.core.microservice.settings.SettingsMicroserviceModule
 import dev.slne.surf.core.microservice.shrieker.ShriekerMicroserviceModule
@@ -39,6 +40,7 @@ class PlayerMicroservice : Microservice() {
 
     private val modules: List<PlayerMicroserviceModule> = listOf(
         ConfigMicroserviceModule,
+        TranslationsMicroserviceModule,
         SettingsMicroserviceModule,
         PlaytimeMicroserviceModule,
         ChatMicroserviceModule,
@@ -64,8 +66,10 @@ class PlayerMicroservice : Microservice() {
 
         withContext(Dispatchers.IO) { redisApi.freezeAndConnect() }
         Changes.connect(redisApi)
+        TranslationsMicroserviceModule.connectChangeBus(redisApi)
 
         modules.forEach { it.registerRpcServices(rabbitApi) }
+
         rabbitApi.freezeAndConnect()
     }
 

@@ -20,7 +20,10 @@ import dev.slne.surf.core.core.client.command.CommandOutcome
 import dev.slne.surf.core.core.client.command.INTERACTIVE_RPC_TIMEOUT
 import dev.slne.surf.core.core.client.command.Toggle
 import dev.slne.surf.core.core.client.command.runServiceAction
+import dev.slne.surf.core.core.client.command.errorMessage
 import dev.slne.surf.core.core.client.command.runServiceCall
+import dev.slne.surf.core.core.client.i18n.language
+import net.kyori.adventure.text.Component
 import dev.slne.surf.core.paper.plugin
 import java.time.Duration
 import kotlin.time.Duration as KotlinDuration
@@ -33,11 +36,13 @@ import org.bukkit.entity.Player
 /**
  * Aborts the running command and shows [message] to its sender as an error.
  */
-fun failCommand(message: String): Nothing =
-    throw CommandAPIPaper.failWithAdventureComponent(buildText {
-        appendErrorPrefix()
-        error(message)
-    })
+fun failCommand(message: String): Nothing = failCommand(errorMessage(message))
+
+/**
+ * Aborts the running command and shows [message], which carries its own prefix, to its sender.
+ */
+fun failCommand(message: Component): Nothing =
+    throw CommandAPIPaper.failWithAdventureComponent(message)
 
 /**
  * The exception a synchronous [CustomArgument] parser throws to reject its input with [message],
@@ -98,7 +103,7 @@ fun CommandSender.reply(outcome: CommandOutcome) {
  * Shows [help] when the command is run without arguments.
  */
 fun CommandAPICommand.helpExecutor(help: CommandHelp): CommandAPICommand = apply {
-    anyExecutor { sender, _ -> sender.sendMessage(help.render(sender::hasPermission)) }
+    anyExecutor { sender, _ -> sender.sendMessage(help.render(sender.language(), sender::hasPermission)) }
 }
 
 /**

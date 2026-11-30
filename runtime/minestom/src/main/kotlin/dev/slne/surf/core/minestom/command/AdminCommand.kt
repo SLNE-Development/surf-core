@@ -7,6 +7,7 @@ import dev.slne.surf.api.minestom.command.dsl.subcommand
 import dev.slne.surf.api.minestom.permission.hasPermission
 import dev.slne.surf.core.core.client.command.AdminActionHelp
 import dev.slne.surf.core.core.client.command.AdminCommandHelp
+import dev.slne.surf.core.core.client.i18n.language
 import dev.slne.surf.core.core.common.permission.CorePermissions
 import dev.slne.surf.core.minestom.MinestomFeature
 
@@ -41,7 +42,7 @@ object MinestomAdminCommand {
             withPermission(CorePermissions.Admin.ROOT)
 
             anyExecutor { sender, _ ->
-                sender.sendMessage(AdminCommandHelp.overview(NAME, help) { sender.hasPermission(it) })
+                sender.sendMessage(AdminCommandHelp.overview(NAME, help, sender.language()) { sender.hasPermission(it) })
             }
 
             for ((feature, actions) in subtrees) {
@@ -50,7 +51,9 @@ object MinestomAdminCommand {
 
                     anyExecutor { sender, _ ->
                         sender.sendMessage(
-                            AdminCommandHelp.feature(NAME, feature, help.getValue(feature)) { sender.hasPermission(it) }
+                            AdminCommandHelp.feature(NAME, feature, help.getValue(feature), sender.language()) {
+                                sender.hasPermission(it)
+                            }
                         )
                     }
 

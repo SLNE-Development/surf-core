@@ -26,6 +26,7 @@ import dev.slne.surf.database.libs.org.jetbrains.exposed.v1.r2dbc.SchemaUtils
  * | shrieker | `surf-shrieker` | `SURF_PLAYER_SCHEMA_SHRIEKER` |
  * | settings | `surf-settings` | `SURF_PLAYER_SCHEMA_SETTINGS` |
  * | playtime | `surf-playtime` | `SURF_PLAYER_SCHEMA_PLAYTIME` |
+ * | core (translations) | `surf-core` | `SURF_CORE_SCHEMA_CORE` |
  *
  * The variables are read once, when this object initializes, which happens before any table
  * object initializes because the table names reference it. Changing them requires a restart.
@@ -42,7 +43,7 @@ object PlayerSchemas {
     val settings: String = schema("SURF_PLAYER_SCHEMA_SETTINGS", "surf-settings")
     val playtime: String = schema("SURF_PLAYER_SCHEMA_PLAYTIME", "surf-playtime")
 
-    /** surf-core's own schema (config store, …), plan §6: `SURF_CORE_SCHEMA_CORE`. */
+    /** surf-core's own schema (config store, translations, …), plan §6: `SURF_CORE_SCHEMA_CORE`. */
     val core: String = schema("SURF_CORE_SCHEMA_CORE", "surf-core")
 
     private fun schema(envVar: String, default: String): String {

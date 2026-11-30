@@ -15,6 +15,7 @@ import dev.slne.surf.core.minestom.command.MinestomAdminCommand
 import dev.slne.surf.core.minestom.contentcreator.ContentCreatorMinestomFeature
 import dev.slne.surf.core.minestom.core.CoreMinestomFeature
 import dev.slne.surf.core.minestom.friends.FriendsMinestomFeature
+import dev.slne.surf.core.minestom.i18n.I18nMinestomFeature
 import dev.slne.surf.core.minestom.minimap.MinimapMinestomFeature
 import dev.slne.surf.core.minestom.nametag.NametagMinestomFeature
 import dev.slne.surf.core.minestom.playtime.PlaytimeMinestomFeature
@@ -36,6 +37,7 @@ object SurfCoreMinestomPlugin : SurfMinestomPlugin() {
     private val allFeatures: List<MinestomFeature> = listOf(
         CoreMinestomFeature,
         ConfigMinestomFeature,
+        I18nMinestomFeature,
         SettingsMinestomFeature,
         PlaytimeMinestomFeature,
         ChatMinestomFeature,

@@ -1,6 +1,7 @@
 package dev.slne.surf.core.core.client.settings.menu
 
 import dev.slne.surf.core.api.settings.setting.AdvancementMessageVisibility
+import dev.slne.surf.core.api.settings.setting.LanguageOverride
 import dev.slne.surf.core.api.settings.setting.SettingKeys
 import net.kyori.adventure.key.Key
 
@@ -90,6 +91,17 @@ val settingKeyMappings = mapOf(
         "Zeigt die Nametags anderer Spieler an",
         Key.key("name_tag"),
         SettingCategory.GENERAL,
+    ),
+    SettingKeys.LANGUAGE_OVERRIDE to SettingKeyDisplay(
+        "Sprache / Language",
+        "Sprache der Nachrichten: automatisch (Sprache deines Clients), Deutsch oder Englisch",
+        Key.key("book"),
+        SettingCategory.GENERAL,
+        options = listOf(
+            SettingOption(LanguageOverride.AUTO.name, "Automatisch / Automatic"),
+            SettingOption(LanguageOverride.DE.name, "Deutsch"),
+            SettingOption(LanguageOverride.EN.name, "English"),
+        ),
     ),
     SettingKeys.AUTO_QUEUE_AFTER_RECONNECT to SettingKeyDisplay(
         "Automatische Rückkehr",

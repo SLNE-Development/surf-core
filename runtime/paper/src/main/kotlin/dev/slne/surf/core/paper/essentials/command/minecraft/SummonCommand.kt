@@ -1,105 +1,106 @@
 package dev.slne.surf.core.paper.essentials.command.minecraft
 
+import dev.jorel.commandapi.executors.CommandArguments
 import dev.jorel.commandapi.kotlindsl.*
+import dev.jorel.commandapi.wrappers.NativeProxyCommandSender
 import dev.slne.surf.api.core.messages.Colors
 import dev.slne.surf.api.core.messages.adventure.sendText
 import dev.slne.surf.api.paper.command.args.adventureCompoundBinaryTagArgument
 import dev.slne.surf.api.paper.nms.NmsUseWithCaution
 import dev.slne.surf.api.paper.nms.bridges.SurfPaperNmsEntityBridge
-import dev.slne.surf.core.paper.essentials.util.permission.EssentialsPermissionRegistry
+import dev.slne.surf.core.core.common.permission.CorePermissions
+import dev.slne.surf.core.paper.command.failCommand
+import dev.slne.surf.core.paper.plugin
 import net.kyori.adventure.nbt.CompoundBinaryTag
+import org.bukkit.Bukkit
 import org.bukkit.Location
 import org.bukkit.entity.EntityType
 
+/** The most entities one `/summon` may create (essentials' `<amount>` addition). */
+private const val MAX_SUMMON_AMOUNT = 100
+
+/**
+ * `/summon <entity> [<pos> [<nbt>]]` after the vanilla 26.3 tree, for any source. Additions: an
+ * `<amount>` after `<pos>` or `<nbt>`, and the summoned entity looks the way the source looks
+ * (vanilla uses the entity's own rotation).
+ */
 @Suppress("UnstableApiUsage")
 @NmsUseWithCaution
 fun summonCommand() = commandTree("summon") {
-    withPermission(EssentialsPermissionRegistry.SUMMON_COMMAND)
-    entityTypeArgument("entityType") {
-        playerExecutor { player, args ->
-            val entityType: EntityType by args
-
-            player.location.world.spawnEntity(player.location, entityType)
-            player.sendText {
-                appendSuccessPrefix()
-                success("Du hast einen ")
-                translatable(entityType.translationKey()).color(Colors.VARIABLE_VALUE)
-                success(" beschworen.")
-            }
+    withPermission(CorePermissions.Essentials.SUMMON_COMMAND)
+    entityTypeArgument("entity") {
+        nativeExecutor { sender, args ->
+            summon(sender, args, sender.location, null, 1)
         }
 
-        locationArgument("location") {
-            playerExecutor { player, args ->
-                val entityType: EntityType by args
-                val location: Location by args
-
-                location.world.spawnEntity(location, entityType)
-
-                player.sendText {
-                    appendSuccessPrefix()
-                    success("Du hast ")
-                    translatable(entityType.translationKey()).color(Colors.VARIABLE_VALUE)
-                    success(" beschworen.")
-                }
+        locationArgument("pos") {
+            nativeExecutor { sender, args ->
+                summon(sender, args, args["pos"] as Location, null, 1)
             }
 
             adventureCompoundBinaryTagArgument("nbt") {
-                playerExecutor { player, args ->
-                    val entityType: EntityType by args
-                    val location: Location by args
-                    val nbt: CompoundBinaryTag by args
-
-                    SurfPaperNmsEntityBridge.createEntityByNbt(player.world, entityType, location, nbt)
-
-                    player.sendText {
-                        appendSuccessPrefix()
-                        success("Du hast ")
-                        translatable(entityType.translationKey()).color(Colors.VARIABLE_VALUE)
-                        success(" beschworen.")
-                    }
+                nativeExecutor { sender, args ->
+                    summon(sender, args, args["pos"] as Location, args["nbt"] as CompoundBinaryTag, 1)
                 }
 
-                integerArgument("amount") {
-                    playerExecutor { player, args ->
-                        val entityType: EntityType by args
-                        val location: Location by args
-                        val nbt: CompoundBinaryTag by args
-                        val amount: Int by args
-
-                        repeat(amount) {
-                            SurfPaperNmsEntityBridge.createEntityByNbt(player.world, entityType, location, nbt)
-                        }
-
-                        player.sendText {
-                            appendSuccessPrefix()
-                            success("Du hast ")
-                            success("$amount ")
-                            translatable(entityType.translationKey()).color(Colors.VARIABLE_VALUE)
-                            success(" beschworen.")
-                        }
+                integerArgument("amount", 1, MAX_SUMMON_AMOUNT) {
+                    nativeExecutor { sender, args ->
+                        summon(
+                            sender,
+                            args,
+                            args["pos"] as Location,
+                            args["nbt"] as CompoundBinaryTag,
+                            args["amount"] as Int
+                        )
                     }
                 }
             }
 
-            integerArgument("amount") {
-                playerExecutor { player, args ->
-                    val entityType: EntityType by args
-                    val location: Location by args
-                    val amount: Int by args
-
-                    repeat(amount) {
-                        location.world.spawnEntity(location, entityType)
-                    }
-
-                    player.sendText {
-                        appendSuccessPrefix()
-                        success("Du hast ")
-                        success("$amount ")
-                        translatable(entityType.translationKey()).color(Colors.VARIABLE_VALUE)
-                        success(" beschworen.")
-                    }
+            integerArgument("amount", 1, MAX_SUMMON_AMOUNT) {
+                nativeExecutor { sender, args ->
+                    summon(sender, args, args["pos"] as Location, null, args["amount"] as Int)
                 }
             }
         }
+    }
+}
+
+@Suppress("UnstableApiUsage")
+@NmsUseWithCaution
+private fun summon(
+    sender: NativeProxyCommandSender,
+    args: CommandArguments,
+    position: Location,
+    nbt: CompoundBinaryTag?,
+    amount: Int,
+) {
+    val entityType = args["entity"] as EntityType
+    if (!entityType.isSpawnable || entityType == EntityType.PLAYER) {
+        failCommand("Dieser Entitätstyp kann nicht beschworen werden.")
+    }
+    if (!isInVanillaSpawnableBounds(position.x, position.y, position.z)) {
+        failCommand("Ungültige Position zum Beschwören.")
+    }
+
+    val world = position.world ?: sender.world
+    val sourceLocation = sender.location
+    val location = Location(world, position.x, position.y, position.z, sourceLocation.yaw, sourceLocation.pitch)
+
+    Bukkit.getRegionScheduler().execute(plugin, location) {
+        repeat(amount) {
+            if (nbt != null) {
+                SurfPaperNmsEntityBridge.createEntityByNbt(world, entityType, location, nbt)
+            } else {
+                world.spawnEntity(location, entityType)
+            }
+        }
+    }
+
+    sender.sendText {
+        appendSuccessPrefix()
+        success("Du hast ")
+        if (amount > 1) success("$amount ")
+        translatable(entityType.translationKey()).color(Colors.VARIABLE_VALUE)
+        success(" beschworen.")
     }
 }

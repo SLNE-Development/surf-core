@@ -9,6 +9,10 @@ import dev.slne.surf.api.core.messages.adventure.buildText
 import java.time.Duration
 import org.bukkit.command.CommandSender
 
+/**
+ * A real-time duration such as `30s`, `5m`, `2h`, `1d`, `1w` or `infinite` (see [INFINITE_DURATION]).
+ * Vanilla commands use `minecraft:time` (ticks) instead; this one is for essentials' own commands.
+ */
 class DurationArgument(nodeName: String) :
     CustomArgument<Duration, String>(StringArgument(nodeName), { info ->
         parseDuration(info.input) ?: throw CustomArgumentException.fromAdventureComponent {
@@ -59,23 +63,39 @@ inline fun CommandTree.durationArgument(
     DurationArgument(nodeName).setOptional(optional).apply(block)
 )
 
+/**
+ * What `infinite` parses to. Negative, so it never passes a "at least n seconds" check, and small
+ * enough that converting it to millis or ticks cannot overflow (the old
+ * `Duration.ofMillis(Long.MAX_VALUE).negated()` turned into garbage tick values).
+ */
+val INFINITE_DURATION: Duration = Duration.ofSeconds(-1)
+
+val Duration.isInfinite: Boolean get() = this == INFINITE_DURATION
+
 private val regex = Regex("^(?:(\\d+)([smhdw])|infinite)$")
-private fun parseDuration(input: String): Duration? {
+
+/** Parses `<n>s|m|h|d|w` or `infinite`; `null` for anything else or values that overflow. */
+fun parseDuration(input: String): Duration? {
     val match = regex.matchEntire(input.trim()) ?: return null
 
     if (match.value == "infinite") {
-        return Duration.ofMillis(Long.MAX_VALUE).negated()
+        return INFINITE_DURATION
     }
 
     val (valueStr, unit) = match.destructured
     val value = valueStr.toLongOrNull() ?: return null
+    val secondsPerUnit = when (unit) {
+        "s" -> 1L
+        "m" -> 60L
+        "h" -> 3_600L
+        "d" -> 86_400L
+        "w" -> 604_800L
+        else -> return null
+    }
 
-    return when (unit) {
-        "s" -> Duration.ofSeconds(value)
-        "m" -> Duration.ofMinutes(value)
-        "h" -> Duration.ofHours(value)
-        "d" -> Duration.ofDays(value)
-        "w" -> Duration.ofDays(value * 7)
-        else -> null
+    return try {
+        Duration.ofSeconds(Math.multiplyExact(value, secondsPerUnit)).also { it.toMillis() }
+    } catch (_: ArithmeticException) {
+        null
     }
 }

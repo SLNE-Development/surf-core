@@ -11,7 +11,6 @@ import dev.slne.surf.core.core.common.server.SurfServerService
 import dev.slne.surf.core.core.common.server.config.SurfServerConfiguration
 import dev.slne.surf.core.launcher.api.LauncherConstants
 import dev.slne.surf.core.paper.player.DefaultCorePlayerInfoProvider
-import dev.slne.surf.core.paper.plugin
 import dev.slne.surf.core.paper.server.PaperRedisListener
 import dev.slne.surf.core.paper.transfer.TeleportRedisListener
 import io.papermc.paper.plugin.bootstrap.BootstrapContext

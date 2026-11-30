@@ -5,7 +5,7 @@ import dev.slne.surf.core.tests.dsl.scenario
 
 private fun Ctx.errorLines(service: String, filter: (String) -> Boolean = { true }): List<String> =
     net.logsOfCurrentRun(service).lines().filter { l ->
-        (l.contains("Exception") || l.contains("SEVERE") || l.contains(" ERROR") || l.contains("ERROR]")) && l.contains("surf.player") && filter(l)
+        (l.contains("Exception") || l.contains("SEVERE") || l.contains(" ERROR") || l.contains("ERROR]")) && l.contains("dev.slne.surf.core") && filter(l)
     }
 
 private fun Ctx.tables(schema: String) =
@@ -26,15 +26,15 @@ fun registerInfra() {
         check(errs.isEmpty()) { "Fehlerzeilen: ${errs.take(3)}" }
         on(PAPER, admin)
         note(helpContains(admin, "surfcore", "settings", "playtime", "vanish", "chat", "clan", "contentcreator", "nametag", "tab", "minimap", "queue"))
-        note("surf-core-paper geladen, keine Exception/SEVERE mit surf.player seit dem Start")
+        note("surf-core-paper geladen, keine Exception/SEVERE mit dev.slne.surf.core seit dem Start")
     }
     scenario("infra-02", "Velocity-Plugin startet") {
         val errs = errorLines("velocity")
-        check(net.logsOfCurrentRun("velocity").contains("surf-player", true)) { "Kein surf-player im Velocity-Log" }
+        check(net.logsOfCurrentRun("velocity").contains("surf-core-velocity", true)) { "Kein surf-core-velocity im Velocity-Log" }
         check(errs.isEmpty()) { "Fehlerzeilen: ${errs.take(3)}" }
         on(LOBBY, admin)
         note(helpContains(admin, "surfcorevelocity", "settings", "clan", "connection", "queue"))
-        note("surf-core-velocity geladen, keine Exception mit surf.player")
+        note("surf-core-velocity geladen, keine Exception mit dev.slne.surf.core")
     }
     scenario("infra-03", "Minestom-Plugin startet") {
         val errs = errorLines("minestom")
@@ -43,7 +43,7 @@ fun registerInfra() {
         val list = helpContains(admin, "surfcore", "settings", "playtime", "chat", "clan", "contentcreator", "nametag", "tab", "minimap", "queue")
         if (list.contains("vanish")) bad("Minestom listet vanish: $list")
         note(list)
-        note("Keine Exception mit surf.player im Minestom-Log seit dem Start")
+        note("Keine Exception mit dev.slne.surf.core im Minestom-Log seit dem Start")
     }
     scenario("infra-04", "Player-Microservice startet") {
         val log = net.logsOfCurrentRun("player-microservice")

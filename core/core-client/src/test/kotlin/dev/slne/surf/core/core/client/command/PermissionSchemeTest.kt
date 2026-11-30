@@ -35,8 +35,8 @@ class PermissionSchemeTest {
     private val allNodes get() = permissionObjects.flatMap { nodesOf(it).entries }
 
     @Test
-    fun `every node follows the surf player scheme`() {
-        val scheme = Regex("""surf\.player\.(command|team|admin|[a-z]+)\.[a-z0-9.-]+""")
+    fun `every node follows the surf-core scheme`() {
+        val scheme = Regex("""surf\.core\.(command|team|admin|[a-z]+)\.[a-z0-9.-]+""")
 
         for ((name, node) in allNodes) {
             assertTrue(scheme.matches(node), "$name = $node")

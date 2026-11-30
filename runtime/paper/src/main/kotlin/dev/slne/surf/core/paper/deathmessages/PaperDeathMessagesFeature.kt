@@ -8,7 +8,6 @@ import dev.slne.surf.core.paper.deathmessages.command.deathCommand
 import dev.slne.surf.core.paper.deathmessages.database.databaseLoader
 import dev.slne.surf.core.paper.deathmessages.gui.DeathHistoryView
 import dev.slne.surf.core.paper.deathmessages.listeners.PlayerDeathListener
-import dev.slne.surf.core.paper.plugin
 
 /**
  * The former surf-deathmessages Paper plugin. It still opens its own database connection from

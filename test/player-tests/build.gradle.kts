@@ -3,7 +3,7 @@ plugins {
     application
 }
 
-group = "dev.slne.surf.player"
+group = "dev.slne.surf.core"
 version = "1.0.0"
 
 kotlin {

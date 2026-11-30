@@ -1,6 +1,6 @@
 ---
 name: automated-player-tests
-description: Run, read and extend the automated in-game player tests of surf-player (three headless bots in test/player-tests) against the local Docker test network.
+description: Run, read and extend the automated in-game player tests of surf-core (three headless bots in test/player-tests) against the local Docker test network.
 ---
 
 # Automated player tests (surf-player)

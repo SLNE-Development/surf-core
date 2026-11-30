@@ -17,7 +17,6 @@ import dev.slne.surf.core.paper.command.PaperAdminAction
 import dev.slne.surf.core.paper.command.anyExecutorSuspend
 import dev.slne.surf.core.paper.command.helpExecutor
 import dev.slne.surf.core.paper.command.toggleArgument
-import dev.slne.surf.core.paper.plugin
 import dev.slne.surf.core.paper.settings.command.argument.settingArgument
 import dev.slne.surf.core.paper.settings.menu.settingsView
 import kotlin.system.measureTimeMillis

@@ -132,6 +132,9 @@ class Window(val id: Int, val type: String, val title: Component) {
  * One headless Minecraft 26.3 client (MCProtocolLib) connected to the offline-mode bot proxy.
  * Thread-safe collections hold everything the tests assert on.
  */
+/** The client language every bot reports unless a scenario changes it. */
+const val DEFAULT_LOCALE = "de_de"
+
 class Bot(val name: String, private val host: String, private val port: Int) {
     val uuid: UUID = UUID.nameUUIDFromBytes("OfflinePlayer:$name".toByteArray(StandardCharsets.UTF_8))
 
@@ -315,8 +318,19 @@ class Bot(val name: String, private val host: String, private val port: Int) {
 
     fun resendClientInformation() = send(clientInformation())
 
+    /** The client language the bot reports (Minecraft locale code). */
+    @Volatile
+    var locale: String = DEFAULT_LOCALE
+        private set
+
+    /** Switches the client language to [locale] (`en_us`, `de_de`, …) and tells the server at once. */
+    fun changeLocale(locale: String) {
+        this.locale = locale
+        resendClientInformation()
+    }
+
     private fun clientInformation() = ServerboundClientInformationPacket(
-        "de_de", 4, ChatVisibility.FULL, true, SkinPart.entries.toList(),
+        locale, 4, ChatVisibility.FULL, true, SkinPart.entries.toList(),
         HandPreference.RIGHT_HAND, false, true, ParticleStatus.ALL,
     )
 

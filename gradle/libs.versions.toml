@@ -6,6 +6,8 @@ openai = "4.42.0"
 twitch4j = "1.26.0"
 polar = "2.3.0"
 icu4j = "79.1"
+sentry = "8.66.0"
+log4j = "2.25.2"
 
 [libraries]
 placeholder-api = { module = "me.clip:placeholderapi", version.ref = "placeholder-api" }
@@ -17,4 +19,6 @@ twitch4j = { module = "com.github.twitch4j:twitch4j", version.ref = "twitch4j" }
 polar = { module = "top.polar:api", version.ref = "polar" }
 xanthic-cache-caffeine3 = { module = "io.github.xanthic.cache:cache-provider-caffeine3", version = "0.7.1" }
 icu4j = { module = "com.ibm.icu:icu4j", version.ref = "icu4j" }
+sentry = { module = "io.sentry:sentry", version.ref = "sentry" }
+log4j-core = { module = "org.apache.logging.log4j:log4j-core", version.ref = "log4j" }
 surf-transaction-api ={ module = "dev.slne.surf.transaction:surf-transaction-api", version = "+" }

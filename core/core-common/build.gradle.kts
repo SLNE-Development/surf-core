@@ -17,6 +17,14 @@ dependencies {
     api(projects.surfCoreApiCommon)
     // Plural rules and number formats of the translation texts (dev.slne.surf.core.i18n).
     api(libs.icu4j)
+
+    // Error reporting (docs/error-reporting.md). Shaded into every plugin jar and the
+    // microservice and relocated there to dev.slne.surf.core.libs.sentry (root build script), so
+    // it cannot clash with another plugin's Sentry.
+    api(libs.sentry)
+    // The capture appender hooks into the server's Log4j2; every platform ships log4j-core.
+    compileOnly(libs.log4j.core)
+    testImplementation(libs.log4j.core)
 }
 
 /**
@@ -39,6 +47,15 @@ val generateI18nIndex by tasks.registering {
 
 sourceSets.main {
     resources.srcDir(generateI18nIndex)
+}
+
+// The release tag of every error event (surf-core@<version>).
+tasks.processResources {
+    val version = project.version.toString()
+    inputs.property("version", version)
+    filesMatching("surf-core-build.properties") {
+        expand("version" to version)
+    }
 }
 
 sourceSets.test {

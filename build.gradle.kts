@@ -28,6 +28,12 @@ val publishedProjects = setOf(
 )
 
 subprojects {
+    // surf-core's own Sentry SDK (error reporting, core-common) must not meet another plugin's
+    // copy on the server.
+    tasks.withType<com.github.jengelman.gradle.plugins.shadow.tasks.ShadowJar>().configureEach {
+        relocate("io.sentry", "dev.slne.surf.core.libs.sentry")
+    }
+
     afterEvaluate {
         plugins.withType<PublishingPlugin> {
             configure<PublishingExtension> {

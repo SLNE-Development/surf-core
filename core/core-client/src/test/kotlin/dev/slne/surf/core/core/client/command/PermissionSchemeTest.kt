@@ -60,7 +60,7 @@ class PermissionSchemeTest {
 
     @Test
     fun `perks are not below the player command root`() {
-        // The default group gets surf.player.command.*; perks must not be granted with it.
+        // The default group gets surf.core.command.*; perks must not be granted with it.
         val perks = listOf(
             ClanPermissions.TAG_COLOR_FOREGROUND,
             ClanPermissions.TAG_COLOR_BACKGROUND,
@@ -68,6 +68,6 @@ class PermissionSchemeTest {
             PlaytimePermissions.OTHERS,
         )
 
-        for (perk in perks) assertTrue(!perk.startsWith("surf.player.command."), perk)
+        for (perk in perks) assertTrue(!perk.startsWith("surf.core.command."), perk)
     }
 }

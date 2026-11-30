@@ -225,7 +225,7 @@ private fun slowChatCommand() = commandAPICommand("slowchat") {
 }
 
 /**
- * The actions of `/surfplayer chat`.
+ * The actions of `/surfcore chat`.
  */
 fun chatAdminActions() = listOf(
     MinestomAdminAction("reload", ChatPermissions.ADMIN_RELOAD, "Lädt die Chat-Konfiguration neu") {
@@ -235,7 +235,7 @@ fun chatAdminActions() = listOf(
     MinestomAdminAction(
         "lookup",
         ChatPermissions.ADMIN_LOOKUP,
-        "Durchsucht den Chatverlauf (Filter: /surfplayer chat filters)",
+        "Durchsucht den Chatverlauf (Filter: /surfcore chat filters)",
         "[--filter wert ...]"
     ) {
         greedyStringArgument("filter", optional = true) {

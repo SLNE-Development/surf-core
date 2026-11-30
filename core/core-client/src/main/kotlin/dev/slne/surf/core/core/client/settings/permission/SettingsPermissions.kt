@@ -6,15 +6,15 @@ package dev.slne.surf.core.core.client.settings.permission
  * See docs/command-conventions.md for the scheme.
  */
 object SettingsPermissions {
-    private const val COMMAND = "surf.player.command.settings"
-    private const val ADMIN = "surf.player.admin.settings"
+    private const val COMMAND = "surf.core.command.settings"
+    private const val ADMIN = "surf.core.admin.settings"
 
     // Player commands (/settings ...)
     const val COMMAND_SETTINGS = COMMAND
     const val COMMAND_TOGGLE = "$COMMAND.toggle"
     const val COMMAND_INFO = "$COMMAND.info"
 
-    // Admin actions (/surfplayer settings ...)
+    // Admin actions (/surfcore settings ...)
     const val ADMIN_REFRESH = "$ADMIN.refresh"
     const val ADMIN_LIST = "$ADMIN.list"
 }

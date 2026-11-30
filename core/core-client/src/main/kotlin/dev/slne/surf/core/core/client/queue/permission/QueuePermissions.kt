@@ -7,9 +7,9 @@ package dev.slne.surf.core.core.client.queue.permission
  * See docs/command-conventions.md for the scheme.
  */
 object QueuePermissions {
-    private const val ADMIN = "surf.player.admin.queue"
+    private const val ADMIN = "surf.core.admin.queue"
 
-    // Admin actions (/surfplayer queue ..., /surfplayervelocity queue ...)
+    // Admin actions (/surfcore queue ..., /surfcorevelocity queue ...)
     const val ADMIN_RELOAD = "$ADMIN.reload"
     const val ADMIN_LIST = "$ADMIN.list"
     const val ADMIN_INFO = "$ADMIN.info"

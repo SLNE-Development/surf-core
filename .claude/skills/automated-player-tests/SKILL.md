@@ -67,7 +67,7 @@ Turn a `bad` into a fix:
 - Use the DSL: `on(PAPER, p1)`, `val m = p1.run("cmd")`, `p1.expect("text", since = m,
   prefix = Prefix.Error)`, `p1.expectNone(...)`, `p1.clickIn(message, "[✔]")`,
   `p1.suggestions("/friend accept ")`, `openMenu(p1, "settings", "Einstellungen")`,
-  `p1.expectCommandUnavailable("surfplayer")`, `note("…")` for the German result.
+  `p1.expectCommandUnavailable("surfcore")`, `note("…")` for the German result.
 - Set up and clean up in the scenario: `resetFriends()`, `resetClans()`, `resetIgnores(bot)`,
   `setSetting(bot, key, value)`, `withConfig(PAPER, "chat/config.yml", { Yaml.set(it, "a.b", "x") },
   { reloadOn(PAPER, "chat") }) { … }`, `withPermission(bot, node) { … }`. Touch only Dev* data
@@ -81,7 +81,7 @@ Turn a `bad` into a fix:
 
 ## Reset the network
 
-- Plugin configs: edit `docker/test-network/data/<service>/…`, then `/surfplayer <feature> reload`.
+- Plugin configs: edit `docker/test-network/data/<service>/…`, then `/surfcore <feature> reload`.
 - LuckPerms for the bots: `docker compose -p surf-player-test exec -T velocity rcon-cli lpv user
   32dda56d-a3bd-33be-9a61-fbbfbb352812 parent add admin` (DevAdmin), `parent set default` for
   DevPlayer1 `d27f8523-eccb-35a2-817a-fa0c37318758` / DevPlayer2 `edaa3910-4f11-3832-a30a-820752953bb9`;

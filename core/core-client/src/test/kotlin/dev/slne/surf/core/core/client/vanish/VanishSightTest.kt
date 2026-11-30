@@ -14,7 +14,7 @@ class VanishSightTest {
     fun `the explicit priority is the highest numeric priority node`() {
         assertEquals(10, VanishSight.explicitPriority(sequenceOf(priority(2), priority(10), priority(3))))
         assertEquals(1, VanishSight.explicitPriority(sequenceOf(priority(1), priority("abc"), "other.node")))
-        assertNull(VanishSight.explicitPriority(sequenceOf("surf.player.vanish.prioritylist", priority("x"))))
+        assertNull(VanishSight.explicitPriority(sequenceOf("surf.core.vanish.prioritylist", priority("x"))))
         assertNull(VanishSight.explicitPriority(emptySequence()))
     }
 

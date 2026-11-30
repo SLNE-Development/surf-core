@@ -96,7 +96,7 @@ gh_release velocity SLNE-Development/surf-rabbitmq "v$SURF_RABBITMQ_VERSION" "su
 gh_release velocity SLNE-Development/surf-redis "v$SURF_REDIS_VERSION" "surf-redis-velocity-$SURF_REDIS_VERSION-all.jar"
 fetch "$OUT/velocity/LuckPerms-Velocity-$LUCKPERMS_VERSION.jar" \
     "https://download.luckperms.net/$LUCKPERMS_BUILD/velocity/LuckPerms-Velocity-$LUCKPERMS_VERSION.jar"
-# Hosts the surf-player placeholder expansion (it requires the surf-player-velocity complement).
+# Hosts the surf-player placeholder expansion (it requires the surf-core-velocity complement).
 gh_release velocity MiniPlaceholders/MiniPlaceholders "$MINIPLACEHOLDERS_VERSION" "MiniPlaceholders-Velocity-$MINIPLACEHOLDERS_VERSION.jar"
 gh_release velocity CommandAPI/CommandAPI "$COMMANDAPI_VERSION" "CommandAPI-$COMMANDAPI_VERSION-Velocity.jar"
 gh_release velocity retrooper/packetevents "v$PACKETEVENTS_VERSION" "packetevents-velocity-$PACKETEVENTS_VERSION.jar"
@@ -126,10 +126,10 @@ copy_local() {
     cp -f "$source" "$target"
     echo "  copied  ${target#"$HERE/"}"
 }
-copy_local runtime/paper/build/libs/surf-player-paper-$PLAYER_VERSION-all.jar paper/surf-player-paper.jar
-copy_local runtime/velocity/build/libs/surf-player-velocity-$PLAYER_VERSION-all.jar velocity/surf-player-velocity.jar
-copy_local runtime/minestom/build/libs/surf-player-minestom-$PLAYER_VERSION-all.jar minestom/surf-player-minestom.jar
-copy_local runtime/placeholder-expansion/build/libs/surf-player-placeholder-expansion-$PLAYER_VERSION-all.jar velocity/miniplaceholders/expansions/surf-player-placeholder-expansion.jar
-copy_local runtime/microservice/build/libs/surf-player-microservice-$PLAYER_VERSION-all.jar microservice/surf-player-microservice.jar
+copy_local runtime/paper/build/libs/surf-core-paper-$PLAYER_VERSION-all.jar paper/surf-core-paper.jar
+copy_local runtime/velocity/build/libs/surf-core-velocity-$PLAYER_VERSION-all.jar velocity/surf-core-velocity.jar
+copy_local runtime/minestom/build/libs/surf-core-minestom-$PLAYER_VERSION-all.jar minestom/surf-core-minestom.jar
+copy_local runtime/placeholder-expansion/build/libs/surf-core-placeholder-expansion-$PLAYER_VERSION-all.jar velocity/miniplaceholders/expansions/surf-core-placeholder-expansion.jar
+copy_local runtime/microservice/build/libs/surf-core-microservice-$PLAYER_VERSION-all.jar microservice/surf-core-microservice.jar
 
 echo "Done."

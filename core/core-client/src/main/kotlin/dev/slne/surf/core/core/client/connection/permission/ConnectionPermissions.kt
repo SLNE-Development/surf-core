@@ -6,13 +6,13 @@ package dev.slne.surf.core.core.client.connection.permission
  * See docs/command-conventions.md for the scheme.
  */
 object ConnectionPermissions {
-    private const val ADMIN = "surf.player.admin.connection"
+    private const val ADMIN = "surf.core.admin.connection"
 
     // Player commands (/link, /unlink)
-    const val COMMAND_LINK = "surf.player.command.link"
-    const val COMMAND_UNLINK = "surf.player.command.unlink"
+    const val COMMAND_LINK = "surf.core.command.link"
+    const val COMMAND_UNLINK = "surf.core.command.unlink"
 
-    // Admin actions (/surfplayervelocity connection ...)
+    // Admin actions (/surfcorevelocity connection ...)
     const val ADMIN_RELOAD = "$ADMIN.reload"
     const val ADMIN_LOOKUP = "$ADMIN.lookup"
 }

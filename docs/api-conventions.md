@@ -6,7 +6,7 @@ change a feature, follow these rules; reviewers reject anything that deviates.
 ## 1. One entry point per feature: `Surf<Feature>Api`
 
 Network-wide operations (everything that is not about one specific player) live in a single
-interface in `dev.slne.surf.player.api.<feature>`:
+interface in `dev.slne.surf.core.api.<feature>`:
 
 ```kotlin
 private val instance = requiredService<SurfClanApi>()

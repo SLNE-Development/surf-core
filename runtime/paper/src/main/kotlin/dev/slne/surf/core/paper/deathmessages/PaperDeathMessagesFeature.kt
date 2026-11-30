@@ -30,7 +30,7 @@ class PaperMain : SuspendingJavaPlugin() {
         databaseLoader.disconnect()
     }
 
-    val hasSettingsHook get() = pluginManager.isPluginEnabled("surf-player-paper")
+    val hasSettingsHook get() = pluginManager.isPluginEnabled("surf-core-paper")
 }
 
 fun SurfComponentBuilder.appendBullet() {

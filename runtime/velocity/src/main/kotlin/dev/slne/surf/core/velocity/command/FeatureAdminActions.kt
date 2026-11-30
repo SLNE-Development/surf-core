@@ -18,14 +18,14 @@ import dev.slne.surf.core.velocity.queue.config.VelocityQueueConfig
 import kotlin.system.measureTimeMillis
 import net.kyori.adventure.text.Component
 
-/** The actions of `/surfplayervelocity clan`. */
+/** The actions of `/surfcorevelocity clan`. */
 fun clanAdminActions() = listOf(
     VelocityAdminAction("reload", ClanPermissions.ADMIN_RELOAD, "Lädt die Clan-Konfiguration des Proxys neu") {
         anyExecutor { sender, _ -> sender.reply(ClanCommands.reload()) }
     },
 )
 
-/** The actions of `/surfplayervelocity settings`. */
+/** The actions of `/surfcorevelocity settings`. */
 fun settingsAdminActions() = listOf(
     VelocityAdminAction("refresh", SettingsPermissions.ADMIN_REFRESH, "Lädt alle Einstellungen auf dem Proxy neu") {
         anyExecutorSuspend { sender, _ ->
@@ -60,7 +60,7 @@ private fun queueServerAction(
 
 private fun CommandAPICommand.serverArgument() = surfBackendServerArgument("server")
 
-/** The actions of `/surfplayervelocity queue`. */
+/** The actions of `/surfcorevelocity queue`. */
 fun queueAdminActions() = listOf(
     VelocityAdminAction("reload", QueuePermissions.ADMIN_RELOAD, "Lädt die Warteschlangen-Konfiguration des Proxys neu") {
         anyExecutor { sender, _ ->

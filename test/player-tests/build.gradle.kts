@@ -20,6 +20,6 @@ dependencies {
 }
 
 application {
-    mainClass = "dev.slne.surf.player.tests.MainKt"
+    mainClass = "dev.slne.surf.core.tests.MainKt"
     applicationName = "player-tests"
 }

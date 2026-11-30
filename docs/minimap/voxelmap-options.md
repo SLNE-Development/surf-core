@@ -1,9 +1,9 @@
 # Enforceable VoxelMap options
 
 Every option below can go under `options` in `minimap/voxelmap.yml` in the surf-player plugin folder (for example
-`plugins/surf-player-paper/minimap/voxelmap.yml`), keyed by VoxelMap's own name. Enforced options apply
+`plugins/surf-core-paper/minimap/voxelmap.yml`), keyed by VoxelMap's own name. Enforced options apply
 as on a server with VoxelMap's server part installed. Options left out keep VoxelMap's default, which allows
-everything. After editing the file, run `/surfplayer minimap reload`.
+everything. After editing the file, run `/surfcore minimap reload`.
 
 Ported from the surf-minimap-companion documentation. Taken from VoxelMap Updated 1.16.13 for Minecraft 26.3.
 

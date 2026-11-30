@@ -1,9 +1,9 @@
 # Enforceable JourneyMap options
 
 Every option below can go under `options` in `minimap/journeymap.yml` in the surf-player plugin folder (for example
-`plugins/surf-player-paper/minimap/journeymap.yml`), keyed by JourneyMap's own field name. Enforced
+`plugins/surf-core-paper/minimap/journeymap.yml`), keyed by JourneyMap's own field name. Enforced
 options override what the player may do, as on a server with JourneyMap's server addon installed. Options left out
-keep JourneyMap's default. After editing the file, run `/surfplayer minimap reload`.
+keep JourneyMap's default. After editing the file, run `/surfcore minimap reload`.
 
 Ported from the surf-minimap-companion documentation. Taken from JourneyMap 6.0.10 for Minecraft 26.3.
 

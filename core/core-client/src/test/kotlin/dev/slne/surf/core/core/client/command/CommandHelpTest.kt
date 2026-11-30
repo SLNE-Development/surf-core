@@ -16,11 +16,11 @@ class CommandHelpTest {
 
     @Test
     fun `admin usage joins root, feature, action and arguments`() {
-        val help = AdminActionHelp("enqueue", "<spieler> [server]", "", "surf.player.admin.queue.enqueue")
-        assertEquals("/surfplayer queue enqueue <spieler> [server]", help.usage("surfplayer", "queue"))
+        val help = AdminActionHelp("enqueue", "<spieler> [server]", "", "surf.core.admin.queue.enqueue")
+        assertEquals("/surfcore queue enqueue <spieler> [server]", help.usage("surfcore", "queue"))
 
-        val noArguments = AdminActionHelp("reload", "", "", "surf.player.admin.queue.reload")
-        assertEquals("/surfplayervelocity queue reload", noArguments.usage("surfplayervelocity", "queue"))
+        val noArguments = AdminActionHelp("reload", "", "", "surf.core.admin.queue.reload")
+        assertEquals("/surfcorevelocity queue reload", noArguments.usage("surfcorevelocity", "queue"))
     }
 
     @Test

@@ -62,7 +62,7 @@ fun settingsCommand() = commandAPICommand("settings") {
 }
 
 /**
- * The actions of `/surfplayer settings`.
+ * The actions of `/surfcore settings`.
  */
 fun settingsAdminActions() = listOf(
     MinestomAdminAction("refresh", SettingsPermissions.ADMIN_REFRESH, "Lädt alle Einstellungen neu") {

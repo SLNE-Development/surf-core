@@ -36,7 +36,7 @@ fun playtimeCommand() = commandAPICommand("playtime") {
 }
 
 /**
- * The actions of `/surfplayer playtime`.
+ * The actions of `/surfcore playtime`.
  */
 fun playtimeAdminActions() = listOf(
     PaperAdminAction("reload", PlaytimePermissions.ADMIN_RELOAD, "Lädt die Playtime-Konfiguration neu") {

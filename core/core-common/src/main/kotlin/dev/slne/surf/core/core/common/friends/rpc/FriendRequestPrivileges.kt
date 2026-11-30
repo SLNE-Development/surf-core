@@ -6,9 +6,9 @@ import kotlinx.serialization.Serializable
  * What the sender of a friend request may skip. The client sets these from the sender's
  * permissions; the microservice trusts them, since only the network's own servers call it.
  *
- * @property ignoreExempt the sender is a team member (`surf.player.chat.ignore.exempt`): the
+ * @property ignoreExempt the sender is a team member (`surf.core.chat.ignore.exempt`): the
  * target ignoring the sender does not block the request
- * @property cooldownBypass the sender has `surf.player.friends.cooldown.bypass`: cooldowns do not
+ * @property cooldownBypass the sender has `surf.core.friends.cooldown.bypass`: cooldowns do not
  * apply
  */
 @Serializable

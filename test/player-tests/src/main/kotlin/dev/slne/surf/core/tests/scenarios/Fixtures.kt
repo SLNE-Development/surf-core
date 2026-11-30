@@ -18,9 +18,9 @@ fun offlineUuid(name: String): UUID = UUID.nameUUIDFromBytes("OfflinePlayer:$nam
 val Ctx.DEV_UUIDS_SQL: String get() = DEV_NAMES.joinToString(",") { "'${offlineUuid(it)}'" }
 
 fun dataDir(server: String) = when (server) {
-    PAPER -> "/data/plugins/surf-player-paper"
-    LOBBY, "minestom" -> "/server/plugins/surf-player-minestom"
-    "velocity" -> "/server/plugins/surf-player-velocity"
+    PAPER -> "/data/plugins/surf-core-paper"
+    LOBBY, "minestom" -> "/server/plugins/surf-core-minestom"
+    "velocity" -> "/server/plugins/surf-core-velocity"
     else -> error(server)
 }
 
@@ -85,11 +85,11 @@ fun Ctx.resetClans() {
         """SELECT DISTINCT c.tag FROM "surf-clan".clan_clans c LEFT JOIN "surf-clan".clan_members m ON m.clan_id = c.id
            WHERE m.uuid IN ($DEV_UUIDS_SQL) OR c.created_by IN ($DEV_UUIDS_SQL)"""
     ).map { it[0] }
-    for (tag in tags) net.console(PAPER, "surfplayer clan delete $tag", waitMs = 1500)
+    for (tag in tags) net.console(PAPER, "surfcore clan delete $tag", waitMs = 1500)
     net.sql("""DELETE FROM "surf-clan".clan_invites WHERE invited IN ($DEV_UUIDS_SQL) OR invited_by IN ($DEV_UUIDS_SQL)""")
     net.sql("""UPDATE "surf-clan".clan_players SET accepts_clan_invites = true WHERE uuid IN ($DEV_UUIDS_SQL)""")
     if (tags.isNotEmpty()) {
-        net.console(PAPER, "surfplayer clan invalidatecaches", waitMs = 1500)
+        net.console(PAPER, "surfcore clan invalidatecaches", waitMs = 1500)
     }
 }
 
@@ -135,7 +135,7 @@ fun Ctx.resetSettings(bot: Bot) {
 
 /**
  * Runs [body] with a modified plugin config file and restores the original afterwards; [reload]
- * applies the file (e.g. `/surfplayer chat reload` on the console).
+ * applies the file (e.g. `/surfcore chat reload` on the console).
  */
 fun Ctx.withConfig(server: String, file: String, transform: (String) -> String, reload: () -> Unit, body: () -> Unit) {
     val path = "${dataDir(server)}/$file"
@@ -154,7 +154,7 @@ fun Ctx.withConfig(server: String, file: String, transform: (String) -> String, 
 }
 
 fun Ctx.reloadOn(server: String, feature: String) {
-    net.console(server, "surfplayer $feature reload", waitMs = 2000)
+    net.console(server, "surfcore $feature reload", waitMs = 2000)
 }
 
 fun Ctx.lp(command: String) = net.velocity("lpv $command")

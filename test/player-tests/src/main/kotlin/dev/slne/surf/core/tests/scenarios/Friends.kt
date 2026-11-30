@@ -506,13 +506,13 @@ fun registerFriends() {
 
     scenario("friends-41", "Permission-Gate /friend") {
         on(PAPER, p1)
-        withPermission(p1, "surf.player.command.friend", false) {
+        withPermission(p1, "surf.core.command.friend", false) {
             on(LOBBY, p1); on(PAPER, p1)
             // /fa and /fl were removed on purpose, so nothing friend-related is left.
             p1.expectCommandUnavailable("friend")
             p1.expectCommandUnavailable("fa")
             p1.expectCommandUnavailable("fl")
-            note("/friend fehlt bei surf.player.command.friend=false; /fa und /fl gibt es nicht mehr")
+            note("/friend fehlt bei surf.core.command.friend=false; /fa und /fl gibt es nicht mehr")
         }
     }
 
@@ -582,7 +582,7 @@ fun registerFriends() {
     }
     scenario("friends-50", "/friend list mit Vanish-Bypass") {
         on(PAPER, admin, p1); makeFriends(p1, admin)
-        withPermission(p1, "surf.player.vanish.bypass") {
+        withPermission(p1, "surf.core.vanish.bypass") {
             vanish(admin, true)
             try {
                 val m = p1.run("friend list")

@@ -17,7 +17,7 @@ import kotlin.system.measureTimeMillis
 import net.kyori.adventure.audience.Audience
 
 /**
- * The queue admin actions of Paper and Minestom (`/surfplayer queue ...`); the platforms only parse
+ * The queue admin actions of Paper and Minestom (`/surfcore queue ...`); the platforms only parse
  * the arguments. [serverName] is the queue of the backend server the action is about.
  */
 object QueueCommands {

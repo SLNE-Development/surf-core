@@ -269,7 +269,7 @@ private fun clanChatCommand(name: String): CommandAPICommand = subcommand(name) 
 }
 
 /**
- * The actions of `/surfplayer clan`.
+ * The actions of `/surfcore clan`.
  */
 fun clanAdminActions() = listOf(
     MinestomAdminAction("reload", ClanPermissions.ADMIN_RELOAD, "Lädt die Clan-Konfiguration neu") {

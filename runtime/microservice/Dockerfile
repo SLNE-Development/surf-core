@@ -6,7 +6,7 @@
 FROM eclipse-temurin:25-jdk AS build
 WORKDIR /workspace
 COPY . .
-RUN chmod +x gradlew && ./gradlew :surf-player-microservice:prepareMicroserviceDockerArtifact --no-daemon
+RUN chmod +x gradlew && ./gradlew :surf-core-microservice:prepareMicroserviceDockerArtifact --no-daemon
 
 # Stage 2: compile the native microservicectl command client.
 FROM golang:1.26-alpine AS command-client-build

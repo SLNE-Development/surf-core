@@ -140,7 +140,7 @@ services:
       SURF_PLAYER_FRIEND_REQUEST_COOLDOWN_ESCALATION_WINDOW: 10m
       SURF_PLAYER_FRIEND_REQUEST_MAX_COOLDOWN: 8m
     volumes:
-      - ./plugins/microservice/surf-player-microservice.jar:/opt/app.jar:ro
+      - ./plugins/microservice/surf-core-microservice.jar:/opt/app.jar:ro
       - player-microservice-data:/app
       # Editable on the host (gitignored), see README "Editing plugin configs".
       - ./data/player-microservice/config:/app/config
@@ -168,7 +168,7 @@ services:
       - ./plugins/velocity:/plugins:ro
       - ./config/velocity:/config:ro
       - velocity-data:/server
-      - ./data/velocity/surf-player-velocity:/server/plugins/surf-player-velocity
+      - ./data/velocity/surf-core-velocity:/server/plugins/surf-core-velocity
     ports:
       - "${PROXY_PORT:-25565}:25565"
     depends_on:
@@ -180,7 +180,7 @@ services:
 
   # Second proxy for the headless test bots (docker/test-network/bots): OFFLINE mode on host port
   # 25566, same backends, same forwarding secret and plugins as `velocity`. Only bound to
-  # 127.0.0.1 so no one else can join with an arbitrary name. Shares the surf-player-velocity
+  # 127.0.0.1 so no one else can join with an arbitrary name. Shares the surf-core-velocity
   # config folder with the main proxy; its surf-core identity is `velocity-bots`.
   velocity-bots:
     image: itzg/mc-proxy:2026.11.2-java25
@@ -198,7 +198,7 @@ services:
       - ./plugins/velocity:/plugins:ro
       - ./config/velocity-bots:/config:ro
       - velocity-bots-data:/server
-      - ./data/velocity/surf-player-velocity:/server/plugins/surf-player-velocity
+      - ./data/velocity/surf-core-velocity:/server/plugins/surf-core-velocity
     ports:
       - "127.0.0.1:${BOT_PROXY_PORT:-25566}:25565"
     depends_on:
@@ -240,7 +240,7 @@ services:
       - ./plugins/paper:/plugins:ro
       - ./config/paper:/config:ro
       - paper-data:/data
-      - ./data/paper/surf-player-paper:/data/plugins/surf-player-paper
+      - ./data/paper/surf-core-paper:/data/plugins/surf-core-paper
     depends_on:
       <<: *infra-ready
       core-microservice:
@@ -267,7 +267,7 @@ services:
       - ./plugins/minestom-server/lobby.jar:/opt/lobby/lobby.jar:ro
       - ./plugins/minestom:/opt/plugins:ro
       - minestom-data:/server
-      - ./data/minestom/surf-player-minestom:/server/plugins/surf-player-minestom
+      - ./data/minestom/surf-core-minestom:/server/plugins/surf-core-minestom
     depends_on:
       <<: *infra-ready
       core-microservice:

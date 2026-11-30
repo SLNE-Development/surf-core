@@ -11,7 +11,7 @@ object VanishSight {
     private const val PRIORITY_PREFIX = "${VanishPermissions.VANISH_PRIORITY}."
 
     /**
-     * The highest `surf.player.vanish.priority.<n>` among [grantedPermissions] (the permission
+     * The highest `surf.core.vanish.priority.<n>` among [grantedPermissions] (the permission
      * nodes a player holds with value `true`), `null` without any.
      */
     fun explicitPriority(grantedPermissions: Sequence<String>): Int? =
@@ -21,7 +21,7 @@ object VanishSight {
             .maxOrNull()
 
     /**
-     * The vanish priority of a viewer: the highest `surf.player.vanish.priority.<n>` they have;
+     * The vanish priority of a viewer: the highest `surf.core.vanish.priority.<n>` they have;
      * staff who may vanish themselves ([VanishPermissions.TEAM_VANISH]) without such a node have
      * priority 0; everyone else has none (`null`) and sees no vanished player.
      */
@@ -37,7 +37,7 @@ object VanishSight {
 
     /**
      * The priority a player is hidden with while vanished: their highest
-     * `surf.player.vanish.priority.<n>`, 0 without any. Stored network-wide in [VanishedPlayers].
+     * `surf.core.vanish.priority.<n>`, 0 without any. Stored network-wide in [VanishedPlayers].
      */
     fun targetPriority(grantedPermissions: Sequence<String>): Int = explicitPriority(grantedPermissions) ?: 0
 

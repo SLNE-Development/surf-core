@@ -72,16 +72,16 @@ fun registerTab() {
         val next = eventually(75_000, "Uhrzeitwechsel im Header") { time()?.takeIf { it != start } }
         note("Uhrzeit $start → $next")
     }
-    scenario("tab-05", "Header per Config + /surfplayer tab reload") {
+    scenario("tab-05", "Header per Config + /surfcore tab reload") {
         on(PAPER, admin, p1)
         withConfig(PAPER, "tab/config.yml", { it.replace("COMMUNITY SERVER", "COMMUNITY TESTSERVER") }, { reloadOn(PAPER, "tab") }) {
-            val m = admin.run("surfplayer tab reload")
+            val m = admin.run("surfcore tab reload")
             val r = admin.expect("Die Konfiguration von tab wurde neu geladen", since = m)
             eventually(5000, "neuer Header bei ${P1}") { header(p1).takeIf { it.contains("COMMUNITY TESTSERVER") } }
             note("„${r.plain.trim()}“; ${P1} sieht sofort den neuen Header")
         }
     }
-    scenario("tab-06", "/surfplayer tab ohne Permission") { on(PAPER, p1); p1.expectCommandUnavailable("surfplayer"); note("/surfplayer fehlt bei ${P1}") }
+    scenario("tab-06", "/surfcore tab ohne Permission") { on(PAPER, p1); p1.expectCommandUnavailable("surfcore"); note("/surfcore fehlt bei ${P1}") }
     scenario("tab-07", "Fremde MiniPlaceholders im Header") {
         on(PAPER, p1, p2)
         withConfig(PAPER, "tab/config.yml", { it.replace("COMMUNITY SERVER", "COMMUNITY SERVER <player_name>") }, { reloadOn(PAPER, "tab") }) {
@@ -155,13 +155,13 @@ fun registerTab() {
         on(PAPER, admin, p1)
         linkTwitch(admin)
         try {
-            val m = admin.run("surfplayer contentcreator debug live")
+            val m = admin.run("surfcore contentcreator debug live")
             val r = admin.firstMessage(m) ?: bad("Keine Antwort")
             if (!r.plain.contains("ONLINE")) bad("Debug live: „${r.plain.trim()}“")
             val d = eventually(8000, "● im Tab") { tabDisplay(p1, admin).takeIf { it.contains("●") } }
             note("„$d“")
         } finally {
-            admin.cmd("surfplayer contentcreator debug offline"); sleep(1000); unlinkAccounts(admin)
+            admin.cmd("surfcore contentcreator debug offline"); sleep(1000); unlinkAccounts(admin)
         }
     }
     scenario("tab-16", "AFK-Tag im Tab") {
@@ -176,7 +176,7 @@ fun registerTab() {
     }
     scenario("tab-17", "Vanish im Tab") {
         on(PAPER, admin, p1, p2)
-        withPermission(p2, "surf.player.vanish.bypass") {
+        withPermission(p2, "surf.core.vanish.bypass") {
             vanish(admin, true)
             try {
                 sleep(1500)
@@ -244,11 +244,11 @@ fun registerNametag() {
         on(PAPER, admin, p1)
         linkTwitch(admin)
         try {
-            admin.cmd("surfplayer contentcreator debug live"); sleep(1500)
+            admin.cmd("surfcore contentcreator debug live"); sleep(1500)
             val s = eventually(8000, "● im Suffix") { p1.teamOf("${A}")?.suffix?.let { Text.plain(it) }?.takeIf { it.contains("●") } }
             note("Suffix „$s“")
         } finally {
-            admin.cmd("surfplayer contentcreator debug offline"); sleep(1000); unlinkAccounts(admin)
+            admin.cmd("surfcore contentcreator debug offline"); sleep(1000); unlinkAccounts(admin)
         }
     }
     scenario("nametag-05", "LP-Prefix live") {
@@ -289,8 +289,8 @@ fun registerNametag() {
                 else -> "seeFriendlyInvisibles=${t.seeFriendlyInvisibles}"
             }
             val expected = if (key == "option-data") "seeFriendlyInvisibles=true" else value
-            check(actual.equals(expected, true)) { "$key=$value (per /surfplayer nametag reload): Team zeigt $actual" }
-            note("$key=$value → Team: $actual (ohne Neustart dank /surfplayer nametag reload)")
+            check(actual.equals(expected, true)) { "$key=$value (per /surfcore nametag reload): Team zeigt $actual" }
+            note("$key=$value → Team: $actual (ohne Neustart dank /surfcore nametag reload)")
         }
     }
     scenario("nametag-12", "Vanish versteckt Nametag") {
@@ -305,13 +305,13 @@ fun registerNametag() {
         val back = eventually(5000, "${A} wieder sichtbar") { if (p1.sees(admin)) true else null }
         note("Unsichtbar im Vanish, danach wieder sichtbar ($back), Team ${p1.teamOf("${A}")?.name}")
     }
-    scenario("nametag-15", "/surfplayer nametag reload") {
+    scenario("nametag-15", "/surfcore nametag reload") {
         on(PAPER, admin)
-        note(answerContains(admin, "surfplayer nametag reload", "Die Konfiguration von nametag wurde neu geladen"))
+        note(answerContains(admin, "surfcore nametag reload", "Die Konfiguration von nametag wurde neu geladen"))
         on(LOBBY, admin)
-        note(answerContains(admin, "surfplayer nametag reload", "Die Konfiguration von nametag wurde neu geladen"))
+        note(answerContains(admin, "surfcore nametag reload", "Die Konfiguration von nametag wurde neu geladen"))
     }
-    scenario("nametag-16", "/surfplayer nametag ohne Permission") { on(PAPER, p1); p1.expectCommandUnavailable("surfplayer"); note("/surfplayer fehlt bei DevPlayer1") }
+    scenario("nametag-16", "/surfcore nametag ohne Permission") { on(PAPER, p1); p1.expectCommandUnavailable("surfcore"); note("/surfcore fehlt bei DevPlayer1") }
     scenario("nametag-17", "Eigener Nametag bei show-nametags aus") {
         on(PAPER, admin, p1)
         setSetting(p1, "nametag:show-nametags", false)

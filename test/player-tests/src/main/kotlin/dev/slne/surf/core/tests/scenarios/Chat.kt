@@ -320,20 +320,20 @@ fun registerChat() {
 
     scenario("chat-27", "Chat deaktiviert (Functionality)") {
         on(PAPER, admin, p1)
-        admin.cmd("surfplayer chat toggle aus")
+        admin.cmd("surfcore chat toggle aus")
         sleep(1500)
         try {
             val m = p1.say(uniq())
             val r = p1.expect("deaktiviert", since = m)
             note("„${r.plain.trim()}“")
         } finally {
-            admin.cmd("surfplayer chat toggle an"); sleep(1500)
+            admin.cmd("surfcore chat toggle an"); sleep(1500)
         }
     }
 
     scenario("chat-28", "Functionality-Bypass") {
         on(PAPER, admin, p1)
-        admin.cmd("surfplayer chat toggle aus")
+        admin.cmd("surfcore chat toggle aus")
         sleep(1500)
         try {
             val t = uniq()
@@ -342,7 +342,7 @@ fun registerChat() {
             p1.expect(t, since = m)
             note("${A} schreibt trotz deaktiviertem Chat")
         } finally {
-            admin.cmd("surfplayer chat toggle an"); sleep(1500)
+            admin.cmd("surfcore chat toggle an"); sleep(1500)
         }
     }
 
@@ -615,7 +615,7 @@ fun registerChat() {
 
     scenario("chat-53", "Teamchat serverübergreifend") {
         on(PAPER, admin); on(LOBBY, p2)
-        withPermission(p2, "surf.player.team.teamchat") {
+        withPermission(p2, "surf.core.team.teamchat") {
             val t = uniq()
             val m = p2.mark()
             admin.cmd("tc $t")
@@ -756,7 +756,7 @@ fun registerChat() {
             val m = admin.mark()
             p1.cmd("msg ${P2} $t")
             val r = admin.expect("SPY", t, since = m)
-            check(r.plain.contains("[TP]")) { "Kein [TP] obwohl ${A} surf.player.chat.teleport hat: „${r.plain.trim()}“" }
+            check(r.plain.contains("[TP]")) { "Kein [TP] obwohl ${A} surf.core.chat.teleport hat: „${r.plain.trim()}“" }
             note("„${r.plain.trim()}“")
         } finally {
             admin.cmd("spy clear"); sleep(500)
@@ -788,7 +788,7 @@ fun registerChat() {
 
     scenario("chat-67", "/spy auf Teammitglied") {
         on(PAPER, admin, p2)
-        withPermission(p2, "surf.player.chat.bypass.spy") {
+        withPermission(p2, "surf.core.chat.bypass.spy") {
             val m = admin.run("spy add ${P2}")
             val r = admin.firstMessage(m) ?: bad("Keine Antwort")
             check(r.plain.contains("Du kannst keine Teammitglieder ausspionieren")) { "„${r.plain.trim()}“" }
@@ -926,11 +926,11 @@ fun registerChat() {
         }
     }
 
-    scenario("chat-80", "/surfplayer chat filters") {
+    scenario("chat-80", "/surfcore chat filters") {
         on(PAPER, admin)
-        val m = admin.run("surfplayer chat filters")
+        val m = admin.run("surfcore chat filters")
         sleep(1500)
-        admin.cmd("surfplayer chat filters 2")
+        admin.cmd("surfcore chat filters 2")
         sleep(1500)
         val all = admin.messagesSince(m).joinToString("\n") { it.plain }
         val missing = listOf("--type", "--range", "--message", "--deletedBy", "--deleted", "--limit", "--page", "--server", "--sender", "--receiver", "--messageUuid").filter { !all.contains(it) }
@@ -939,10 +939,10 @@ fun registerChat() {
         note("Filterhilfe nennt alle 11 Filter")
     }
 
-    scenario("chat-81", "/surfplayer chat lookup ohne Filter") {
+    scenario("chat-81", "/surfcore chat lookup ohne Filter") {
         on(PAPER, admin, p1)
         p1.chat(uniq("lookup")); sleep(1000)
-        val m = admin.run("surfplayer chat lookup")
+        val m = admin.run("surfcore chat lookup")
         admin.expect("Es wird nach Ergebnissen gesucht", since = m)
         val r = admin.expect("Suchergebnisse", since = m, timeout = 12000)
         note("„${r.plain.trim().lines().take(3).joinToString(" ⏎ ")}…“")
@@ -954,7 +954,7 @@ fun registerChat() {
             val args = rawArgs.replace("@P1", P1).replace("@A", A)
             on(PAPER, admin, p1)
             prepare()
-            val m = admin.run("surfplayer chat lookup $args")
+            val m = admin.run("surfcore chat lookup $args")
             val r = admin.await(12000, m) { Text.has(it.plain, "Suchergebnisse") || it.plain.contains("keine Ergebnisse") || it.plain.contains("abgebrochen") }
                 ?: bad("Keine Suchergebnisse für „$args“: ${observed(admin, m)}")
             val problem = verify(r.plain)
@@ -981,7 +981,7 @@ fun registerChat() {
         val rows = net.sql("""SELECT message_uuid FROM "surf-chat".chat_histories ORDER BY id DESC LIMIT 1""")
         val uuid = rows.firstOrNull()?.firstOrNull() ?: skip("Keine Chat-History vorhanden")
         on(PAPER, admin)
-        val m = admin.run("surfplayer chat lookup --messageUuid $uuid")
+        val m = admin.run("surfcore chat lookup --messageUuid $uuid")
         val r = admin.await(12000, m) { Text.has(it.plain, "Suchergebnisse") || it.plain.contains("keine Ergebnisse") } ?: bad("Keine Antwort: ${observed(admin, m)}")
         val lines = r.plain.lines().count { it.contains("schrieb") }
         check(Text.has(r.plain, "Suchergebnisse") && lines == 1) { "Erwartet genau 1 Treffer, erhalten: „${r.plain.trim().take(300)}“" }
@@ -1002,7 +1002,7 @@ fun registerChat() {
         on(PAPER, admin)
         net.compose("stop", "player-microservice")
         try {
-            val m = admin.run("surfplayer chat lookup")
+            val m = admin.run("surfcore chat lookup")
             val r = admin.expect("zu lange gedauert", since = m, timeout = 20000)
             note("Bei gestopptem Microservice: „${r.plain.trim()}“")
         } finally {
@@ -1011,26 +1011,26 @@ fun registerChat() {
         }
     }
 
-    scenario("chat-93", "/surfplayer chat reload") {
+    scenario("chat-93", "/surfcore chat reload") {
         on(PAPER, admin)
-        val m = admin.run("surfplayer chat reload")
+        val m = admin.run("surfcore chat reload")
         val r = admin.expect("Die Konfiguration von chat wurde neu geladen", since = m)
         on(LOBBY, admin)
-        val m2 = admin.run("surfplayer chat reload")
+        val m2 = admin.run("surfcore chat reload")
         val r2 = admin.expect("Die Konfiguration von chat wurde neu geladen", since = m2)
         note("Paper: „${r.plain.trim()}“; Minestom: „${r2.plain.trim()}“")
     }
 
-    scenario("chat-94", "/surfplayer chat status") {
+    scenario("chat-94", "/surfcore chat status") {
         on(PAPER, admin)
-        val m = admin.run("surfplayer chat status")
+        val m = admin.run("surfcore chat status")
         val r = admin.expect("Der Chat ist auf diesem Server", since = m)
         note("„${r.plain.trim()}“")
     }
 
-    scenario("chat-95", "/surfplayer chat toggle aus") {
+    scenario("chat-95", "/surfcore chat toggle aus") {
         on(PAPER, admin)
-        val m = admin.run("surfplayer chat toggle aus")
+        val m = admin.run("surfcore chat toggle aus")
         try {
             val r = admin.expect("Der Chat wurde auf diesem Server deaktiviert", since = m)
             val notify = admin.messagesSince(m).firstOrNull { it.plain.contains("hat den Chat auf dem Server") }
@@ -1040,21 +1040,21 @@ fun registerChat() {
             note("„${r.plain.trim()}“; Team-Info: „${notify?.plain?.trim() ?: "keine"}“; DB: $db")
             if (notify == null) odd("Keine Team-Benachrichtigung „${A} hat den Chat … deaktiviert“; ${notes.last()}")
         } finally {
-            admin.cmd("surfplayer chat toggle an"); sleep(1000)
+            admin.cmd("surfcore chat toggle an"); sleep(1000)
         }
     }
 
-    scenario("chat-96", "/surfplayer chat toggle an") {
+    scenario("chat-96", "/surfcore chat toggle an") {
         on(PAPER, admin)
-        admin.cmd("surfplayer chat toggle aus"); sleep(1000)
-        val m = admin.run("surfplayer chat toggle an")
+        admin.cmd("surfcore chat toggle aus"); sleep(1000)
+        val m = admin.run("surfcore chat toggle an")
         val r = admin.expect("Der Chat wurde auf diesem Server aktiviert", since = m)
         note("„${r.plain.trim()}“")
     }
 
-    scenario("chat-97", "/surfplayer chat servers") {
+    scenario("chat-97", "/surfcore chat servers") {
         on(PAPER, admin)
-        val m = admin.run("surfplayer chat servers")
+        val m = admin.run("surfcore chat servers")
         val r = admin.await(8000, m) { it.plain.contains("✔") || it.plain.contains("✘") } ?: bad("Keine Serverliste: ${observed(admin, m)}")
         if (!r.plain.contains("Chat auf den Servern", true) && !r.plain.contains("ᴄʜᴀᴛ ᴀᴜғ ᴅᴇɴ sᴇʀᴠᴇʀɴ")) odd("Überschrift „Chat auf den Servern“ fehlt: „${r.plain.trim().take(200)}“")
         note("„${r.plain.trim().replace("\n", " ⏎ ").take(250)}“")
@@ -1063,7 +1063,7 @@ fun registerChat() {
     scenario("chat-98", "Functionality persistent") {
         requireDestructive()
         on(PAPER, admin)
-        admin.cmd("surfplayer chat toggle aus"); sleep(1500)
+        admin.cmd("surfcore chat toggle aus"); sleep(1500)
         try {
             restartPaper()
             on(PAPER, p1)
@@ -1072,7 +1072,7 @@ fun registerChat() {
             note("Nach Paper-Neustart weiterhin: „${r.plain.trim()}“")
         } finally {
             on(PAPER, admin)
-            admin.cmd("surfplayer chat toggle an"); sleep(1000)
+            admin.cmd("surfcore chat toggle an"); sleep(1000)
         }
     }
 
@@ -1101,8 +1101,8 @@ fun registerChat() {
         on(PAPER, p1)
         p1.expectCommandUnavailable("spy")
         p1.expectCommandUnavailable("slowchat")
-        p1.expectCommandUnavailable("surfplayer")
-        note("/spy, /slowchat, /surfplayer fehlen im Befehlsbaum von ${P1}")
+        p1.expectCommandUnavailable("surfcore")
+        note("/spy, /slowchat, /surfcore fehlen im Befehlsbaum von ${P1}")
     }
 }
 

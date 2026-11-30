@@ -50,7 +50,7 @@ MSYS_NO_PATHCONV=1 build/install/player-tests/bin/player-tests --probe DevAdmin 
 | Bot          | Plays the role of | Permissions                         |
 |--------------|-------------------|-------------------------------------|
 | `DevAdmin`   | NotAmmo (admin)   | group `admin` (`*`)                 |
-| `DevPlayer1` | FPNS              | group `default` (`surf.player.command.*`) |
+| `DevPlayer1` | FPNS              | group `default` (`surf.core.command.*`) |
 | `DevPlayer2` | third account     | group `default`                     |
 
 They join through the offline proxy `velocity-bots` on `127.0.0.1:25566`; LuckPerms knows them by

@@ -13,7 +13,7 @@ import dev.slne.surf.core.paper.command.reply
 import dev.slne.surf.core.paper.command.visibleOfflinePlayerArgument
 
 /**
- * The actions of `/surfplayer friends`.
+ * The actions of `/surfcore friends`.
  */
 fun friendAdminActions() = listOf(
     PaperAdminAction(

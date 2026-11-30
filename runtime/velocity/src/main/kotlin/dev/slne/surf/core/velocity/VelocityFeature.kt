@@ -35,7 +35,7 @@ interface VelocityPlayerFeature {
     suspend fun onDisable() = Unit
 
     /**
-     * The actions this feature adds below `/surfplayervelocity <id>`. Read once, after every
+     * The actions this feature adds below `/surfcorevelocity <id>`. Read once, after every
      * feature was enabled.
      */
     fun adminActions(): List<VelocityAdminAction> = emptyList()

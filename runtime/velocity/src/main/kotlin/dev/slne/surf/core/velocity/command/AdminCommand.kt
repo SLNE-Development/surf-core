@@ -77,7 +77,7 @@ fun CommandSource.reply(outcome: CommandOutcome) {
 }
 
 /**
- * One action of a feature below `/surfplayervelocity <feature>`.
+ * One action of a feature below `/surfcorevelocity <feature>`.
  *
  * [configure] adds the arguments and executors to the action's subcommand; the subcommand already
  * requires [permission].
@@ -93,11 +93,11 @@ class VelocityAdminAction(
 }
 
 /**
- * The single admin command of the Velocity plugin, `/surfplayervelocity`. It never shares its name
+ * The single admin command of the Velocity plugin, `/surfcorevelocity`. It never shares its name
  * with a backend command, since a backend command of the same name would take precedence in game.
  */
 object VelocityAdminCommand {
-    const val NAME = "surfplayervelocity"
+    const val NAME = "surfcorevelocity"
 
     fun register(features: List<VelocityPlayerFeature>) {
         val subtrees = features.associate { it.id to it.adminActions() }.filterValues { it.isNotEmpty() }

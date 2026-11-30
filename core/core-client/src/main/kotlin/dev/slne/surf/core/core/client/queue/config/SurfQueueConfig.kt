@@ -24,7 +24,7 @@ data class SurfQueueConfig(
 
         fun getConfig(): SurfQueueConfig = configManager.config
 
-        /** Reads the `config.yml` again; used by `/surfplayer queue reload`. */
+        /** Reads the `config.yml` again; used by `/surfcore queue reload`. */
         fun reload() {
             configManager.reloadFromFile()
         }

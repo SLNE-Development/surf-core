@@ -3,6 +3,6 @@ plugins {
 }
 
 dependencies {
-    compileOnly(projects.surfPlayerApi)
+    compileOnly(projects.surfCoreApiCommon)
     compileOnly(libs.mini.placeholders)
 }

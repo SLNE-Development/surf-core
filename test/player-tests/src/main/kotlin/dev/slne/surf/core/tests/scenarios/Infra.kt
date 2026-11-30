@@ -21,26 +21,26 @@ private fun schema(id: String, schema: String, vararg expected: String) = scenar
 fun registerInfra() {
     scenario("infra-01", "Paper-Plugin startet") {
         val log = net.logsOfCurrentRun("paper")
-        check(log.contains("surf-player-paper", true) || log.contains("SurfPlayer", true)) { "Kein surf-player-paper im Log" }
+        check(log.contains("surf-core-paper", true) || log.contains("SurfPlayer", true)) { "Kein surf-core-paper im Log" }
         val errs = errorLines("paper")
         check(errs.isEmpty()) { "Fehlerzeilen: ${errs.take(3)}" }
         on(PAPER, admin)
-        note(helpContains(admin, "surfplayer", "settings", "playtime", "vanish", "chat", "clan", "contentcreator", "nametag", "tab", "minimap", "queue"))
-        note("surf-player-paper geladen, keine Exception/SEVERE mit surf.player seit dem Start")
+        note(helpContains(admin, "surfcore", "settings", "playtime", "vanish", "chat", "clan", "contentcreator", "nametag", "tab", "minimap", "queue"))
+        note("surf-core-paper geladen, keine Exception/SEVERE mit surf.player seit dem Start")
     }
     scenario("infra-02", "Velocity-Plugin startet") {
         val errs = errorLines("velocity")
         check(net.logsOfCurrentRun("velocity").contains("surf-player", true)) { "Kein surf-player im Velocity-Log" }
         check(errs.isEmpty()) { "Fehlerzeilen: ${errs.take(3)}" }
         on(LOBBY, admin)
-        note(helpContains(admin, "surfplayervelocity", "settings", "clan", "connection", "queue"))
-        note("surf-player-velocity geladen, keine Exception mit surf.player")
+        note(helpContains(admin, "surfcorevelocity", "settings", "clan", "connection", "queue"))
+        note("surf-core-velocity geladen, keine Exception mit surf.player")
     }
     scenario("infra-03", "Minestom-Plugin startet") {
         val errs = errorLines("minestom")
         check(errs.isEmpty()) { "Fehlerzeilen: ${errs.take(3)}" }
         on(LOBBY, admin)
-        val list = helpContains(admin, "surfplayer", "settings", "playtime", "chat", "clan", "contentcreator", "nametag", "tab", "minimap", "queue")
+        val list = helpContains(admin, "surfcore", "settings", "playtime", "chat", "clan", "contentcreator", "nametag", "tab", "minimap", "queue")
         if (list.contains("vanish")) bad("Minestom listet vanish: $list")
         note(list)
         note("Keine Exception mit surf.player im Minestom-Log seit dem Start")
@@ -245,14 +245,14 @@ fun registerInfra() {
     scenario("infra-37", "LuckPerms: default hat Spielerbefehle") {
         val d = net.velocity("lpv group default permission info")
         val a = net.velocity("lpv group admin permission info")
-        check(d.contains("surf.player.command.*")) { "default: ${d.take(200)}" }
+        check(d.contains("surf.core.command.*")) { "default: ${d.take(200)}" }
         check(a.contains("*")) { "admin: ${a.take(200)}" }
-        note("default: surf.player.command.*; admin: *")
+        note("default: surf.core.command.*; admin: *")
     }
     scenario("infra-38", "LuckPerms: DevPlayer1 ohne Team-, Admin- und Perk-Rechte") {
-        val checks = listOf("surf.player.command.clan.revoke" to "true", "surf.player.command.friend.add" to "true",
-            "surf.player.admin" to "undefined", "surf.player.team.spy" to "undefined", "surf.player.team.vanish" to "undefined",
-            "surf.player.clan.color.foreground" to "undefined", "surf.player.playtime.others" to "undefined", "surf.player.vanish.bypass" to "undefined")
+        val checks = listOf("surf.core.command.clan.revoke" to "true", "surf.core.command.friend.add" to "true",
+            "surf.core.admin" to "undefined", "surf.core.team.spy" to "undefined", "surf.core.team.vanish" to "undefined",
+            "surf.core.clan.color.foreground" to "undefined", "surf.core.playtime.others" to "undefined", "surf.core.vanish.bypass" to "undefined")
         val wrong = checks.mapNotNull { (node, want) ->
             val out = net.velocity("lpv user ${offlineUuid(P1)} permission check $node")
             if (out.contains(want, true)) null else "$node: ${out.lines().firstOrNull { it.contains(node) || it.contains("result", true) }?.trim() ?: out.take(80)}"
@@ -260,20 +260,20 @@ fun registerInfra() {
         check(wrong.isEmpty()) { wrong.joinToString("; ") }
         note("Spielerbefehle true, Team/Admin/Perks undefined")
     }
-    scenario("infra-39", "/surfplayer-Übersicht") {
+    scenario("infra-39", "/surfcore-Übersicht") {
         on(PAPER, admin)
-        val m = admin.run("surfplayer")
+        val m = admin.run("surfcore")
         val r = admin.expect("Administration", since = m)
         sleep(800)
         val all = admin.messagesSince(m)
         val hover = all.flatMap { it.hovers }.firstOrNull { it.second.contains("Klicke, um die Aktionen anzuzeigen") }
-        val click = all.flatMap { it.clicks }.firstOrNull { it.value.startsWith("/surfplayer ") }
+        val click = all.flatMap { it.clicks }.firstOrNull { it.value.startsWith("/surfcore ") }
         check(hover != null && click != null) { "Hover/Klick fehlt: „${r.plain.take(200)}“" }
         note("„${r.plain.trim().replace("\n", " ⏎ ").take(250)}“; Klick ${click!!.value}")
     }
-    scenario("infra-40", "/surfplayervelocity-Übersicht") {
+    scenario("infra-40", "/surfcorevelocity-Übersicht") {
         on(LOBBY, admin)
-        note(helpContains(admin, "surfplayervelocity", "Administration", "settings", "clan", "connection", "queue"))
+        note(helpContains(admin, "surfcorevelocity", "Administration", "settings", "clan", "connection", "queue"))
     }
     scenario("infra-41", "Alte Admin-Wurzeln entfernt") {
         on(PAPER, admin)

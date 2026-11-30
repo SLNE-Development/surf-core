@@ -60,7 +60,7 @@ fun vanishCommand() = commandAPICommand("vanish") {
 }
 
 /**
- * The actions of `/surfplayer vanish`.
+ * The actions of `/surfcore vanish`.
  */
 fun vanishAdminActions() = listOf(
     PaperAdminAction("reload", VanishPermissions.ADMIN_RELOAD, "Lädt die Vanish-Konfiguration neu") {

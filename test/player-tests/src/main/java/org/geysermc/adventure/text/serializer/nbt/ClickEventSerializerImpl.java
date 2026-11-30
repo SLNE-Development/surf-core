@@ -1,6 +1,6 @@
 package org.geysermc.adventure.text.serializer.nbt;
 
-import dev.slne.surf.player.tests.bot.CustomClickPayloads;
+import dev.slne.surf.core.tests.bot.CustomClickPayloads;
 import net.kyori.adventure.key.Key;
 import net.kyori.adventure.nbt.api.BinaryTagHolder;
 import net.kyori.adventure.text.event.ClickEvent;

@@ -6,10 +6,10 @@ package dev.slne.surf.core.core.client.chat.permission
  * See docs/command-conventions.md for the scheme.
  */
 object ChatPermissions {
-    private const val COMMAND = "surf.player.command"
-    private const val TEAM = "surf.player.team"
-    private const val ADMIN = "surf.player.admin.chat"
-    private const val PREFIX = "surf.player.chat"
+    private const val COMMAND = "surf.core.command"
+    private const val TEAM = "surf.core.team"
+    private const val ADMIN = "surf.core.admin.chat"
+    private const val PREFIX = "surf.core.chat"
 
     // Player commands
     const val COMMAND_MSG = "$COMMAND.msg"
@@ -24,7 +24,7 @@ object ChatPermissions {
     const val TEAM_SPY = "$TEAM.spy"
     const val TEAM_SLOWCHAT = "$TEAM.slowchat"
 
-    // Admin actions (/surfplayer chat ...)
+    // Admin actions (/surfcore chat ...)
     const val ADMIN_RELOAD = "$ADMIN.reload"
     const val ADMIN_LOOKUP = "$ADMIN.lookup"
     const val ADMIN_STATUS = "$ADMIN.status"

@@ -344,7 +344,7 @@ object ChatCommands {
         .filter { it.startsWith("--") }
         .associate { pair -> pair.substringBefore(' ') to pair.substringAfter(' ', "").trim() }
 
-    /** The filters `/surfplayer chat lookup` understands. */
+    /** The filters `/surfcore chat lookup` understands. */
     val lookupFilterKeys = LookupQuerySuggestions.filterKeys
 
     /**

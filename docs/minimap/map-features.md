@@ -5,8 +5,8 @@ Which option turns a map feature off in each supported mod, for the versions the
 [voxelmap-options.md](voxelmap-options.md). A dash means the mod has no option for it that surf-player can enforce.
 
 All files named here live in the `minimap` folder of the surf-player plugin (for example
-`plugins/surf-player-paper/minimap/`); `config.yml` is `minimap/config.yml`. After editing them, run
-`/surfplayer minimap reload`. Ported from the surf-minimap-companion documentation.
+`plugins/surf-core-paper/minimap/`); `config.yml` is `minimap/config.yml`. After editing them, run
+`/surfcore minimap reload`. Ported from the surf-minimap-companion documentation.
 
 The `global-settings` column names the entry in `config.yml` that switches the feature in every mod at once. An entry
 set to `true` or `false` overrides the mod files; `per-mod`, the default, leaves the feature to them.

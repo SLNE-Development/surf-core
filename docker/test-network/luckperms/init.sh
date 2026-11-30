@@ -43,7 +43,7 @@ mojang_uuid() {
 
 # Player commands need explicit permissions (Bukkit's default for unknown nodes is op-only), so the
 # default group gets every player command of surf-player; see docs/command-migration.md.
-rcon "lp group default permission set surf.player.command.* true"
+rcon "lp group default permission set surf.core.command.* true"
 
 rcon "lp creategroup admin"
 rcon "lp group admin setweight 100"

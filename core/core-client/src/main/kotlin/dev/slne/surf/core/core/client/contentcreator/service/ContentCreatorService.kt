@@ -50,7 +50,7 @@ object ContentCreatorService {
      *
      * Links are read when a player joins a server and are then kept for their session: a link made on
      * the website while the player is online is picked up on their next server join, or at once by
-     * `/surfplayer contentcreator debug`, which reads it again for a player not cached yet.
+     * `/surfcore contentcreator debug`, which reads it again for a player not cached yet.
      */
     suspend fun cacheCreator(playerUuid: UUID) {
         cacheCreator(playerUuid, SurfConnectionApi.findTwitchConnection(playerUuid))

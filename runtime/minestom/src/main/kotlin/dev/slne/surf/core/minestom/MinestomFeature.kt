@@ -47,7 +47,7 @@ interface MinestomPlayerFeature {
     fun onPlayerQuit(player: Player) = Unit
 
     /**
-     * The actions this feature adds below `/surfplayer <id>`. Read once, after every feature was
+     * The actions this feature adds below `/surfcore <id>`. Read once, after every feature was
      * enabled.
      */
     fun adminActions(): List<MinestomAdminAction> = emptyList()

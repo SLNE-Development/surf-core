@@ -6,9 +6,9 @@ package dev.slne.surf.core.core.client.clan.permission
  * See docs/command-conventions.md for the scheme.
  */
 object ClanPermissions {
-    private const val COMMAND = "surf.player.command.clan"
-    private const val ADMIN = "surf.player.admin.clan"
-    private const val PREFIX = "surf.player.clan"
+    private const val COMMAND = "surf.core.command.clan"
+    private const val ADMIN = "surf.core.admin.clan"
+    private const val PREFIX = "surf.core.clan"
 
     // Player commands (/clan ..., /cc)
     const val COMMAND_CLAN = COMMAND
@@ -35,7 +35,7 @@ object ClanPermissions {
     const val TAG_COLOR_BACKGROUND = "$PREFIX.color.background"
     const val TAG_COLOR_SHADOW = "$PREFIX.color.shadow"
 
-    // Admin actions (/surfplayer clan ...)
+    // Admin actions (/surfcore clan ...)
     const val ADMIN_RELOAD = "$ADMIN.reload"
     const val ADMIN_INVALIDATE_CACHES = "$ADMIN.invalidatecaches"
     const val ADMIN_DELETE = "$ADMIN.delete"

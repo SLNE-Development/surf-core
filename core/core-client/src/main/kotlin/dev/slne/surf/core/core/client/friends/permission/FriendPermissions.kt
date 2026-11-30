@@ -6,7 +6,7 @@ package dev.slne.surf.core.core.client.friends.permission
  * See docs/command-conventions.md for the scheme.
  */
 object FriendPermissions {
-    private const val COMMAND = "surf.player.command.friend"
+    private const val COMMAND = "surf.core.command.friend"
 
     // Player commands (/friend ...)
     const val COMMAND_FRIEND = COMMAND
@@ -19,10 +19,10 @@ object FriendPermissions {
     const val COMMAND_DENY = "$COMMAND.deny"
     const val COMMAND_REVOKE = "$COMMAND.revoke"
 
-    // Admin actions (/surfplayer friends ...)
-    const val ADMIN_COOLDOWN = "surf.player.admin.friends.cooldown"
+    // Admin actions (/surfcore friends ...)
+    const val ADMIN_COOLDOWN = "surf.core.admin.friends.cooldown"
 
     // Bypasses
     /** Staff: friend requests of the holder are never on cooldown. */
-    const val COOLDOWN_BYPASS = "surf.player.friends.cooldown.bypass"
+    const val COOLDOWN_BYPASS = "surf.core.friends.cooldown.bypass"
 }

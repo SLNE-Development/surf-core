@@ -5,5 +5,5 @@ package dev.slne.surf.core.core.client.profile.permission
  */
 object ProfilePermissions {
     // Player commands (/profile)
-    const val COMMAND_PROFILE = "surf.player.command.profile"
+    const val COMMAND_PROFILE = "surf.core.command.profile"
 }

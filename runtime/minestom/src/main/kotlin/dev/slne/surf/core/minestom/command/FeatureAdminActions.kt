@@ -25,7 +25,7 @@ import kotlinx.coroutines.launch
 import net.minestom.server.MinecraftServer
 import net.minestom.server.entity.Player
 
-/** The actions of `/surfplayer tab`. */
+/** The actions of `/surfcore tab`. */
 fun tabAdminActions() = listOf(
     MinestomAdminAction("reload", TabPermissions.ADMIN_RELOAD, "Lädt die Tablist-Konfiguration neu") {
         anyExecutor { sender, _ ->
@@ -35,14 +35,14 @@ fun tabAdminActions() = listOf(
     },
 )
 
-/** The actions of `/surfplayer nametag`. */
+/** The actions of `/surfcore nametag`. */
 fun nametagAdminActions() = listOf(
     MinestomAdminAction("reload", NametagPermissions.ADMIN_RELOAD, "Lädt die Nametag-Konfiguration neu") {
         anyExecutor { sender, _ -> sender.sendMessage(NametagCommands.reload()) }
     },
 )
 
-/** The actions of `/surfplayer contentcreator`. */
+/** The actions of `/surfcore contentcreator`. */
 fun contentCreatorAdminActions() = listOf(
     MinestomAdminAction("reload", ContentCreatorPermissions.ADMIN_RELOAD, "Lädt die Content-Creator-Konfiguration neu") {
         anyExecutor { sender, _ ->
@@ -65,7 +65,7 @@ fun contentCreatorAdminActions() = listOf(
     },
 )
 
-/** The actions of `/surfplayer minimap`. */
+/** The actions of `/surfcore minimap`. */
 fun minimapAdminActions() = listOf(
     MinestomAdminAction("reload", MinimapPermissions.ADMIN_RELOAD, "Lädt die Minimap-Konfiguration neu") {
         anyExecutor { sender, _ ->

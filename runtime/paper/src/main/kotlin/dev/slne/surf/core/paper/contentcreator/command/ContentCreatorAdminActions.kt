@@ -12,7 +12,7 @@ import dev.slne.surf.core.paper.command.playerExecutorSuspend
 import kotlin.system.measureTimeMillis
 
 /**
- * The actions of `/surfplayer contentcreator`.
+ * The actions of `/surfcore contentcreator`.
  */
 fun contentCreatorAdminActions() = listOf(
     PaperAdminAction("reload", ContentCreatorPermissions.ADMIN_RELOAD, "Lädt die Content-Creator-Konfiguration neu") {

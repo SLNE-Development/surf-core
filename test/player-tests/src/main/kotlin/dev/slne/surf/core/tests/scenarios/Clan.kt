@@ -346,7 +346,7 @@ fun registerClan() {
     }
     scenario("clan-92", "Tagfarbe ohne Clanrecht") {
         on(PAPER, admin, p1); clanWithMember("LEADER")
-        withPermission(p1, "surf.player.clan.color.foreground") {
+        withPermission(p1, "surf.core.clan.color.foreground") {
             on(LOBBY, p1); on(PAPER, p1)
             note(reply(p1, "clan color foreground FF0000", "Du hast keine Berechtigung, die Farbe des Clan-Tags zu ändern"))
         }
@@ -355,7 +355,7 @@ fun registerClan() {
     scenario("clan-93", "Tagfarbe wird zurückgesetzt ohne Permission") {
         on(PAPER, admin); on(LOBBY, p1); clanWithMember()
         admin.cmd("clan color foreground FF6B6B"); sleep(1500)
-        withPermission(admin, "surf.player.clan.color.foreground", false) {
+        withPermission(admin, "surf.core.clan.color.foreground", false) {
             val since = java.time.Instant.now()
             on(PAPER, p1)
             sleep(4000)
@@ -429,7 +429,7 @@ fun registerClan() {
     scenario("clan-105", "delete >50 Mitglieder") {
         on(PAPER, admin); createClan(admin)
         net.sql("""INSERT INTO "surf-clan".clan_members (uuid, role, clan_id) SELECT gen_random_uuid(), 'MEMBER', id FROM "surf-clan".clan_clans, generate_series(1, 51) WHERE tag = '${CT}'""")
-        net.console(PAPER, "surfplayer clan invalidatecaches", 2000)
+        net.console(PAPER, "surfcore clan invalidatecaches", 2000)
         try {
             val m = admin.run("clan delete")
             val r = admin.firstMessage(m) ?: bad("Keine Antwort")
@@ -490,17 +490,17 @@ fun registerClan() {
         if (discord == null && r.clicks.none { it.value.contains("discord") }) odd("Kein Discord-Hinweis/-Klick am Clannamen; ${notes.last()}")
         resetClans()
     }
-    scenario("clan-113", "/surfplayer clan reload") { on(PAPER, admin); note(reply(admin, "surfplayer clan reload", "Die Konfiguration von clan wurde neu geladen")) }
-    scenario("clan-114", "/surfplayer clan invalidatecaches") {
+    scenario("clan-113", "/surfcore clan reload") { on(PAPER, admin); note(reply(admin, "surfcore clan reload", "Die Konfiguration von clan wurde neu geladen")) }
+    scenario("clan-114", "/surfcore clan invalidatecaches") {
         on(PAPER, admin)
-        val m = admin.run("surfplayer clan invalidatecaches")
+        val m = admin.run("surfcore clan invalidatecaches")
         val r = admin.expect("Die Clan-Caches wurden geleert", since = m)
         note("„${r.plain.trim()}“")
     }
-    scenario("clan-115", "/surfplayer clan delete <Tag>") {
+    scenario("clan-115", "/surfcore clan delete <Tag>") {
         on(PAPER, admin, p1); resetClans()
         val m = p1.run("clan create ${CN} ${CT}"); p1.expect("erfolgreich erstellt", since = m)
-        note(reply(admin, "surfplayer clan delete ${CT}", "erfolgreich gelöscht")); resetClans()
+        note(reply(admin, "surfcore clan delete ${CT}", "erfolgreich gelöscht")); resetClans()
     }
     scenario("clan-116", "Clan-Sync über Server") {
         on(PAPER, admin); createClan(admin); on(LOBBY, admin)
@@ -508,17 +508,17 @@ fun registerClan() {
     }
     scenario("clan-117", "Permission-Gates Clan (DevPlayer1)") {
         on(PAPER, p1)
-        p1.expectCommandUnavailable("surfplayer")
+        p1.expectCommandUnavailable("surfcore")
         val sugg = p1.suggestions("/clan color ")
         check(sugg.none { it in listOf("foreground", "background", "shadow") }) { "/clan color bietet DevPlayer1 Unterbefehle an: $sugg" }
-        note("/surfplayer fehlt; /clan color ohne Unterbefehle (Vorschläge: $sugg)")
+        note("/surfcore fehlt; /clan color ohne Unterbefehle (Vorschläge: $sugg)")
     }
     scenario("clan-118", "Permission-Gate /clan Grundbefehl") {
         on(PAPER, p1)
-        withPermission(p1, "surf.player.command.clan", false) {
+        withPermission(p1, "surf.core.command.clan", false) {
             on(LOBBY, p1); on(PAPER, p1)
             p1.expectCommandUnavailable("clan")
-            note("/clan fehlt bei surf.player.command.clan=false")
+            note("/clan fehlt bei surf.core.command.clan=false")
         }
     }
     scenario("clan-119", "/clan Hilfe") {
@@ -590,7 +590,7 @@ fun registerClan() {
         on(PAPER, admin); createClan(admin)
         val m = admin.run("clan delete")
         val r = admin.expect("auflösen möchtest", since = m)
-        net.console(PAPER, "surfplayer clan delete ${CT}", 1500)
+        net.console(PAPER, "surfcore clan delete ${CT}", 1500)
         val m1 = admin.run("clan create ${CN2} ${CT2}"); admin.expect("erfolgreich erstellt", since = m1)
         val m2 = admin.mark(); admin.clickIn(r, "HIER")
         val e = admin.expect("Du bist nicht mehr in dem Clan, den du auflösen wolltest", since = m2)
@@ -619,9 +619,9 @@ fun registerClan() {
         check(c.contains("ist in keinem Clan")) { "Nach Kick: „$c“" }
         note("Beitritt und Kick sofort in der Lobby sichtbar")
     }
-    scenario("clan-135", "/surfplayer clan Aktionsliste") { on(PAPER, admin); note(helpContains(admin, "surfplayer clan", "reload", "invalidatecaches", "delete")) }
-    scenario("clan-136", "/surfplayer clan delete unbekannter Tag") { on(LOBBY, admin); note(reply(admin, "surfplayer clan delete XXXX", "Es gibt keinen Clan mit dem Tag 'XXXX'.")) }
-    scenario("clan-137", "/surfplayervelocity clan reload") { on(LOBBY, admin); note(reply(admin, "surfplayervelocity clan reload", "Die Konfiguration von clan wurde neu geladen")) }
+    scenario("clan-135", "/surfcore clan Aktionsliste") { on(PAPER, admin); note(helpContains(admin, "surfcore clan", "reload", "invalidatecaches", "delete")) }
+    scenario("clan-136", "/surfcore clan delete unbekannter Tag") { on(LOBBY, admin); note(reply(admin, "surfcore clan delete XXXX", "Es gibt keinen Clan mit dem Tag 'XXXX'.")) }
+    scenario("clan-137", "/surfcorevelocity clan reload") { on(LOBBY, admin); note(reply(admin, "surfcorevelocity clan reload", "Die Konfiguration von clan wurde neu geladen")) }
     scenario("clan-138", "Präfixe der Clan-Meldungen") {
         on(PAPER, admin, p1); resetClans()
         val m = admin.run("clan create ${CN} ${CT}"); val ok = admin.expect("erfolgreich erstellt", since = m)

@@ -1,9 +1,9 @@
 # Enforceable Xaero options
 
 Every option below can go into `minimap/xaero.yml` in the surf-player plugin folder (for example
-`plugins/surf-player-paper/minimap/xaero.yml`), keyed by its ID. Enforced options override the
+`plugins/surf-core-paper/minimap/xaero.yml`), keyed by its ID. Enforced options override the
 player's own setting, as on a server with Xaero's mods installed. Integers are the positions of Xaero's sliders and
-buttons, as Xaero writes them to its own config files. After editing the file, run `/surfplayer minimap reload`.
+buttons, as Xaero writes them to its own config files. After editing the file, run `/surfcore minimap reload`.
 
 Ported from the surf-minimap-companion documentation. Taken from Xaero's Minimap 26.6.2, Xaero's World Map 1.47.2
 and Xaero's Lib 1.8.5 for Minecraft 26.3.

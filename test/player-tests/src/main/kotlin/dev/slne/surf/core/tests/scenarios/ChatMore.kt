@@ -98,28 +98,28 @@ fun registerChatMore() {
         note("„${admin.expect("Der Slowchat ist bereits deaktiviert", since = m).plain.trim()}“")
     }
     scenario("chat-120", "/slowchat ohne Permission") { on(PAPER, p1); p1.expectCommandUnavailable("slowchat"); note("/slowchat fehlt bei ${P1}") }
-    scenario("chat-121", "/surfplayer chat Aktionsliste") {
+    scenario("chat-121", "/surfcore chat Aktionsliste") {
         on(PAPER, admin)
-        note(helpContains(admin, "surfplayer chat", "reload", "lookup", "filters", "status", "toggle", "servers"))
+        note(helpContains(admin, "surfcore chat", "reload", "lookup", "filters", "status", "toggle", "servers"))
     }
-    scenario("chat-122", "/surfplayer chat toggle ungültig") {
+    scenario("chat-122", "/surfcore chat toggle ungültig") {
         on(PAPER, admin)
-        val m = admin.run("surfplayer chat toggle vielleicht")
+        val m = admin.run("surfcore chat toggle vielleicht")
         val r = admin.firstMessage(m) ?: bad("Keine Antwort")
         check(r.plain.contains("Bitte gib 'an' oder 'aus' an.")) { "„${r.plain.trim()}“" }
         note("„${r.plain.trim()}“")
     }
-    scenario("chat-123", "/surfplayer chat toggle aus bereits aus") {
+    scenario("chat-123", "/surfcore chat toggle aus bereits aus") {
         on(PAPER, admin)
-        admin.cmd("surfplayer chat toggle aus"); sleep(1500)
+        admin.cmd("surfcore chat toggle aus"); sleep(1500)
         try {
-            val m = admin.run("surfplayer chat toggle aus")
+            val m = admin.run("surfcore chat toggle aus")
             note("„${admin.expect("Der Chat ist auf diesem Server bereits deaktiviert", since = m).plain.trim()}“")
-        } finally { admin.cmd("surfplayer chat toggle an"); sleep(1000) }
+        } finally { admin.cmd("surfcore chat toggle an"); sleep(1000) }
     }
     scenario("chat-124", "lookup unbekannter Absender") {
         on(LOBBY, admin)
-        val m = admin.run("surfplayer chat lookup --sender NichtExistent123")
+        val m = admin.run("surfcore chat lookup --sender NichtExistent123")
         val r = admin.await(12000, m) { dev.slne.surf.core.tests.bot.Text.has(it.plain, "Suchergebnisse") || it.plain.contains("keine Ergebnisse") || it.plain.contains("nicht gefunden") }
             ?: bad("Keine Antwort: ${observed(admin, m)}")
         check(!dev.slne.surf.core.tests.bot.Text.has(r.plain, "Suchergebnisse")) { "Ungefilterte Treffer für unbekannten Absender: „${r.plain.trim().take(250)}“" }
@@ -128,7 +128,7 @@ fun registerChatMore() {
     scenario("chat-125", "lookup --message mit Leerzeichen") {
         on(PAPER, admin)
         admin.chat("Hallo Welt ${uniq()}"); sleep(1200)
-        val m = admin.run("surfplayer chat lookup --message \"Hallo Welt\"")
+        val m = admin.run("surfcore chat lookup --message \"Hallo Welt\"")
         val r = admin.await(12000, m) { dev.slne.surf.core.tests.bot.Text.has(it.plain, "Suchergebnisse") || it.plain.contains("keine Ergebnisse") } ?: bad("Keine Antwort: ${observed(admin, m)}")
         val rows = r.plain.lines().filter { it.contains("schrieb") }
         check(rows.isNotEmpty() && rows.all { it.contains("Hallo Welt", true) || it.contains("Hallo", true) }) { "„${r.plain.trim().take(300)}“" }

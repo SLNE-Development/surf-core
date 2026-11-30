@@ -215,27 +215,27 @@ fun registerSettings() {
         on(PAPER, admin)
         net.sql("""INSERT INTO "surf-settings".settings_settings (name, default_value) SELECT 'test:number', '5' WHERE NOT EXISTS (SELECT 1 FROM "surf-settings".settings_settings WHERE name = 'test:number')""")
         try {
-            admin.cmd("surfplayer settings refresh"); sleep(2000)
+            admin.cmd("surfcore settings refresh"); sleep(2000)
             val m = admin.run("settings toggle test:number")
             val r = admin.firstMessage(m) ?: bad("Keine Antwort")
             check(r.plain.contains("Nur Boolean")) { "„${r.plain.trim()}“" }
             note("„${r.plain.trim()}“")
         } finally {
             net.sql("""DELETE FROM "surf-settings".settings_settings WHERE name = 'test:number'""")
-            admin.cmd("surfplayer settings refresh"); sleep(1000)
+            admin.cmd("surfcore settings refresh"); sleep(1000)
         }
     }
 
-    scenario("settings-20", "/surfplayer settings refresh") {
+    scenario("settings-20", "/surfcore settings refresh") {
         on(PAPER, admin)
-        val m = admin.run("surfplayer settings refresh")
+        val m = admin.run("surfcore settings refresh")
         val r = admin.expect("Es wurden alle Einstellungen neu geladen", since = m, prefix = Prefix.Success)
         note("„${r.plain.trim()}“")
     }
 
-    scenario("settings-21", "/surfplayer settings list") {
+    scenario("settings-21", "/surfcore settings list") {
         on(PAPER, admin)
-        val m = admin.run("surfplayer settings list")
+        val m = admin.run("surfcore settings list")
         // Two groups: settings this server declares, and stored ones from other servers (the old
         // scoreboard row stays there until it is deleted at cut-over, see the deployment checklist).
         val r = admin.expect("Von diesem Server deklariert", since = m)
@@ -244,10 +244,10 @@ fun registerSettings() {
         note("„${r.plain.trim().take(300)}“")
     }
 
-    scenario("settings-22", "/surfplayer settings ohne Permission") {
+    scenario("settings-22", "/surfcore settings ohne Permission") {
         on(PAPER, p1)
-        p1.expectCommandUnavailable("surfplayer")
-        note("/surfplayer fehlt im Befehlsbaum von ${P1}")
+        p1.expectCommandUnavailable("surfcore")
+        note("/surfcore fehlt im Befehlsbaum von ${P1}")
     }
 
     scenario("settings-23", "Setting persistiert & übergreifend") {
@@ -565,19 +565,19 @@ fun registerSettings() {
         val r = p1.firstMessage(m, 4000) ?: bad("Keine Antwort")
         note("„${r.plain.trim()}“ (Zeile in settings_settings wird beim Umstieg manuell gelöscht)")
     }
-    scenario("settings-57", "/surfplayervelocity settings refresh/list") {
+    scenario("settings-57", "/surfcorevelocity settings refresh/list") {
         on(LOBBY, admin)
-        note(answerContains(admin, "surfplayervelocity settings refresh", "Es wurden alle Einstellungen neu geladen"))
-        note(answerContains(admin, "surfplayervelocity settings list", "Von diesem Server deklariert"))
+        note(answerContains(admin, "surfcorevelocity settings refresh", "Es wurden alle Einstellungen neu geladen"))
+        note(answerContains(admin, "surfcorevelocity settings list", "Von diesem Server deklariert"))
     }
-    scenario("settings-58", "/surfplayer settings Aktionsliste") {
+    scenario("settings-58", "/surfcore settings Aktionsliste") {
         on(PAPER, admin)
-        note(helpContains(admin, "surfplayer settings", "refresh", "list"))
+        note(helpContains(admin, "surfcore settings", "refresh", "list"))
     }
     notAutomatable("settings-59", "Reconnect-Setting wirkt nur für Server der Reconnect-Liste (z. B. survival); das Testnetz hat nur lobby/paper.")
     scenario("settings-60", "/settings toggle ohne Permission") {
         on(PAPER, p1)
-        withPermission(p1, "surf.player.command.settings.toggle", false) {
+        withPermission(p1, "surf.core.command.settings.toggle", false) {
             on(LOBBY, p1); on(PAPER, p1)
             val s = p1.suggestions("/settings ")
             check("toggle" !in s) { "toggle wird noch vorgeschlagen: $s" }

@@ -27,7 +27,7 @@ interface PaperPlayerFeature {
     suspend fun onDisable() {}
 
     /**
-     * The actions this feature adds below `/surfplayer <name>`. Read once, after every feature was
+     * The actions this feature adds below `/surfcore <name>`. Read once, after every feature was
      * enabled.
      */
     fun adminActions(): List<PaperAdminAction> = emptyList()

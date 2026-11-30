@@ -20,7 +20,7 @@ import org.bukkit.Bukkit
 import org.bukkit.entity.Player
 
 /**
- * The actions of `/surfplayer minimap`.
+ * The actions of `/surfcore minimap`.
  */
 fun minimapAdminActions() = listOf(
     PaperAdminAction("reload", MinimapPermissions.ADMIN_RELOAD, "Lädt die Minimap-Konfiguration neu") {

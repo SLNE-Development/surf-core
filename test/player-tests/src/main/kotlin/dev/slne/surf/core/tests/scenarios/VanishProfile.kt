@@ -29,7 +29,7 @@ fun registerVanish() {
     }
     scenario("vanish-03", "Info an Sehberechtigte") {
         on(PAPER, admin, p2); vanish(admin, false)
-        withPermission(p2, "surf.player.vanish.bypass") {
+        withPermission(p2, "surf.core.vanish.bypass") {
             val m = p2.mark(); admin.cmd("vanish")
             try { note("${P2} (Bypass): „${p2.expect("${A}", "unsichtbar", since = m).plain.trim()}“") } finally { vanish(admin, false) }
         }
@@ -64,15 +64,15 @@ fun registerVanish() {
             note("Keine [+]/[-]-Nachrichten bei spoof-connection-messages: false")
         }
     }
-    scenario("vanish-07", "/surfplayer vanish reload") {
+    scenario("vanish-07", "/surfcore vanish reload") {
         on(PAPER, admin)
-        val m = admin.run("surfplayer vanish reload")
+        val m = admin.run("surfcore vanish reload")
         note("„${admin.expect("Die Konfiguration von vanish wurde neu geladen", since = m).plain.trim()}“")
     }
     scenario("vanish-08", "/vanish ohne Permission") { on(PAPER, p1); p1.expectCommandUnavailable("vanish"); note("/vanish fehlt bei ${P1}") }
     scenario("vanish-09", "Join im Vanish") {
         on(PAPER, p1, p2); vanish(admin, true)
-        withPermission(p2, "surf.player.vanish.bypass") {
+        withPermission(p2, "surf.core.vanish.bypass") {
             try {
                 on(LOBBY, admin)
                 val m1 = p1.mark(); val m2 = p2.mark(); val ma = admin.mark()
@@ -86,7 +86,7 @@ fun registerVanish() {
     }
     scenario("vanish-10", "Quit im Vanish") {
         on(PAPER, admin, p1, p2); vanish(admin, true)
-        withPermission(p2, "surf.player.vanish.bypass") {
+        withPermission(p2, "surf.core.vanish.bypass") {
             try {
                 val m1 = p1.mark(); val m2 = p2.mark()
                 on(LOBBY, admin)
@@ -109,19 +109,19 @@ fun registerVanish() {
     }
     scenario("vanish-12", "Vanish-Priorität") {
         on(PAPER, admin, p1)
-        withPermission(p1, "surf.player.vanish.priority.5") {
+        withPermission(p1, "surf.core.vanish.priority.5") {
             vanish(admin, true)
             try { sleep(1500); note("${P1} (Priorität 5) sieht ${A} (*): ${p1.sees(admin)}") } finally { vanish(admin, false) }
         }
     }
     scenario("vanish-13", "Vanish-Bypass") {
         on(PAPER, admin, p1)
-        withPermission(p1, "surf.player.vanish.bypass") {
+        withPermission(p1, "surf.core.vanish.bypass") {
             vanish(admin, true)
             try {
                 sleep(1500)
                 check(p1.sees(admin)) { "${P1} mit Bypass sieht ${A} nicht" }
-                note("${P1} mit surf.player.vanish.bypass sieht ${A}")
+                note("${P1} mit surf.core.vanish.bypass sieht ${A}")
             } finally { vanish(admin, false) }
         }
     }
@@ -232,7 +232,7 @@ fun registerVanish() {
     }
     notAutomatable("vanish-38", "Minimap-Tracker: Bot müsste Xaero/JourneyMap-Pakete auswerten; Tracker-Kanäle siehe minimap-21..23.")
     scenario("vanish-47", "/vanish spectate ohne Permission") { on(PAPER, p1); p1.expectCommandUnavailable("vanish"); note("/vanish fehlt bei DevPlayer1") }
-    scenario("vanish-48", "/surfplayer vanish ohne Permission") { on(PAPER, p1); p1.expectCommandUnavailable("surfplayer"); note("/surfplayer fehlt bei DevPlayer1") }
+    scenario("vanish-48", "/surfcore vanish ohne Permission") { on(PAPER, p1); p1.expectCommandUnavailable("surfcore"); note("/surfcore fehlt bei DevPlayer1") }
     scenario("vanish-49", "Nick-Feature entfernt") { on(PAPER, admin); admin.expectCommandUnavailable("nick"); note("/nick unbekannt") }
     scenario("vanish-50", "Vanish und Freundesliste") {
         on(PAPER, admin, p1); makeFriends(p1, admin); vanish(admin, true)
@@ -293,10 +293,10 @@ fun registerProfile() {
     }
     scenario("profile-06", "Permission-Gate /profile") {
         on(PAPER, p1)
-        withPermission(p1, "surf.player.command.profile", false) {
+        withPermission(p1, "surf.core.command.profile", false) {
             on(LOBBY, p1); on(PAPER, p1)
             p1.expectCommandUnavailable("profile")
-            note("/profile fehlt bei surf.player.command.profile=false")
+            note("/profile fehlt bei surf.core.command.profile=false")
         }
     }
     scenario("profile-05", "Rang ohne Prefix") {

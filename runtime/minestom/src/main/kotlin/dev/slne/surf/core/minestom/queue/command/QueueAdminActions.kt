@@ -49,7 +49,7 @@ private fun serverAction(
 }
 
 /**
- * The actions of `/surfplayer queue`.
+ * The actions of `/surfcore queue`.
  */
 fun queueAdminActions() = listOf(
     MinestomAdminAction("reload", QueuePermissions.ADMIN_RELOAD, "Lädt die Warteschlangen-Konfiguration neu") {

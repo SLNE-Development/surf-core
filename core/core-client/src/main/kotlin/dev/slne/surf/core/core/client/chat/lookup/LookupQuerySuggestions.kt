@@ -3,7 +3,7 @@ package dev.slne.surf.core.core.client.chat.lookup
 import dev.slne.surf.core.api.chat.message.MessageType
 
 /**
- * The tab completion of `/surfplayer chat lookup [--filter wert ...]`, whose filters are typed as
+ * The tab completion of `/surfcore chat lookup [--filter wert ...]`, whose filters are typed as
  * one greedy string. Completes the filter names and, after a filter name, its values.
  *
  * Every suggestion is the whole typed query with its last word completed, since the greedy string

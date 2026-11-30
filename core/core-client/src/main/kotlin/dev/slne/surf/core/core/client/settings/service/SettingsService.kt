@@ -185,7 +185,7 @@ object SettingsService {
     /**
      * The names of the settings this server declares (the built-in ones and those created through
      * the API on this server since startup). Only used to tell them apart in
-     * `/surfplayer settings list`: every setting stored in the database is known on every server,
+     * `/surfcore settings list`: every setting stored in the database is known on every server,
      * because plugins may create settings on other servers.
      */
     private val declaredNames: MutableSet<String> = ConcurrentHashMap.newKeySet()

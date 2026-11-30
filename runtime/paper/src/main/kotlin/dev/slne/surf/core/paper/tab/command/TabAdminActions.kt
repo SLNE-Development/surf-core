@@ -8,7 +8,7 @@ import dev.slne.surf.core.paper.command.PaperAdminAction
 import kotlin.system.measureTimeMillis
 
 /**
- * The actions of `/surfplayer tab`.
+ * The actions of `/surfcore tab`.
  */
 fun tabAdminActions() = listOf(
     PaperAdminAction("reload", TabPermissions.ADMIN_RELOAD, "Lädt die Tablist-Konfiguration neu") {

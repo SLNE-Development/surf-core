@@ -6,13 +6,13 @@ package dev.slne.surf.core.core.client.vanish.permission
  * See docs/command-conventions.md for the scheme.
  */
 object VanishPermissions {
-    private const val PREFIX = "surf.player.vanish"
+    private const val PREFIX = "surf.core.vanish"
 
     // Team commands (/vanish, /vanish spectate)
-    const val TEAM_VANISH = "surf.player.team.vanish"
+    const val TEAM_VANISH = "surf.core.team.vanish"
 
-    // Admin actions (/surfplayer vanish ...)
-    const val ADMIN_RELOAD = "surf.player.admin.vanish.reload"
+    // Admin actions (/surfcore vanish ...)
+    const val ADMIN_RELOAD = "surf.core.admin.vanish.reload"
 
     /** Sees every vanished player regardless of their priority. */
     const val VANISH_BYPASS = "$PREFIX.bypass"
@@ -20,6 +20,6 @@ object VanishPermissions {
     /** Keeps the fly state when vanishing and reappearing. */
     const val VANISH_SAVE_FLY_STATE = "$PREFIX.save-fly-state"
 
-    /** Prefix of `surf.player.vanish.priority.<n>`: players see vanished players up to their own priority. */
+    /** Prefix of `surf.core.vanish.priority.<n>`: players see vanished players up to their own priority. */
     const val VANISH_PRIORITY = "$PREFIX.priority"
 }

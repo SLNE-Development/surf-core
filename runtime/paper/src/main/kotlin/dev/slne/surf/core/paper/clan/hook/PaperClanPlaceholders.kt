@@ -14,7 +14,7 @@ import org.bukkit.event.Listener
 /**
  * The MiniPlaceholders clan expansion (`<clan_name>`, `<clan_tag>`, `<clan_tag_raw>`) on Paper, the
  * same one Velocity loads from its expansion folder. MiniPlaceholders is a required dependency of
- * surf-player-paper, so the plugin registers the expansion itself instead of needing a jar in
+ * surf-core-paper, so the plugin registers the expansion itself instead of needing a jar in
  * `plugins/MiniPlaceholders/expansions`.
  */
 object PaperClanPlaceholders : Listener {

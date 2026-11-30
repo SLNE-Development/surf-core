@@ -13,7 +13,7 @@ import dev.slne.surf.core.minestom.command.visibleOfflinePlayerArgument
 import kotlinx.coroutines.Deferred
 
 /**
- * The actions of `/surfplayer friends`.
+ * The actions of `/surfcore friends`.
  */
 fun friendAdminActions() = listOf(
     MinestomAdminAction(

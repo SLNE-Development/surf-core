@@ -51,10 +51,10 @@ fun registerPlaytime() {
         if (!hasPrefix(r, dev.slne.surf.core.tests.dsl.Prefix.Error)) odd("„${r.plain.trim()}“ ohne Fehler-Präfix")
         note("„${r.plain.trim()}“")
     }
-    scenario("playtime-36", "/surfplayer playtime Aktionsliste") { on(PAPER, admin); note(helpContains(admin, "surfplayer playtime", "reload", "recalculate", "pause")) }
+    scenario("playtime-36", "/surfcore playtime Aktionsliste") { on(PAPER, admin); note(helpContains(admin, "surfcore playtime", "reload", "recalculate", "pause")) }
     scenario("playtime-37", "/playtime <Spieler> mit Perk") {
         on(PAPER, p1)
-        withPermission(p1, "surf.player.playtime.others") {
+        withPermission(p1, "surf.core.playtime.others") {
             on(LOBBY, p1); on(PAPER, p1)
             note(playtimeText(p1, "playtime ${A}").let { t -> if (!t.contains("Spielzeit von ${A}")) bad("„${t.take(200)}“"); "„Spielzeit von DevAdmin“ mit Perk" })
         }
@@ -168,70 +168,70 @@ fun registerPlaytime() {
     notAutomatable("playtime-23", "Event-Coin-Payout braucht surf-transaction.")
     notAutomatable("playtime-24", "Event-Coin-Payout braucht surf-transaction.")
     notAutomatable("playtime-25", "Event-Coin-Währung wird über surf-transaction aufgelöst, das im Testnetz fehlt.")
-    scenario("playtime-26", "/surfplayer playtime reload") {
+    scenario("playtime-26", "/surfcore playtime reload") {
         on(PAPER, admin)
-        val m = admin.run("surfplayer playtime reload")
+        val m = admin.run("surfcore playtime reload")
         note("„${admin.expect("Die Konfiguration von playtime wurde neu geladen", since = m).plain.trim()}“")
     }
-    scenario("playtime-27", "/surfplayer playtime recalculate") {
+    scenario("playtime-27", "/surfcore playtime recalculate") {
         on(PAPER, admin)
-        val m = admin.run("surfplayer playtime recalculate")
+        val m = admin.run("surfcore playtime recalculate")
         admin.expect("werden neu berechnet", since = m)
         val r = admin.expect("wurden neu berechnet", since = m, timeout = 20000)
         note("„${r.plain.trim()}“")
     }
-    scenario("playtime-28", "/surfplayer playtime recalculate <Spieler>") {
+    scenario("playtime-28", "/surfcore playtime recalculate <Spieler>") {
         on(PAPER, admin, p1)
-        val m = admin.run("surfplayer playtime recalculate ${P1}")
+        val m = admin.run("surfcore playtime recalculate ${P1}")
         val r = admin.expect("Die Login-Streak von ${P1}", since = m, timeout = 10000)
         note("„${r.plain.trim()}“")
     }
     scenario("playtime-29", "recalculate unbekannt / ohne Sessions") {
         on(PAPER, admin)
-        val m = admin.run("surfplayer playtime recalculate NichtExistent123")
+        val m = admin.run("surfcore playtime recalculate NichtExistent123")
         val r = admin.firstMessage(m) ?: bad("Keine Antwort")
         check(r.plain.contains("nicht gefunden")) { "„${r.plain.trim()}“" }
         note("„${r.plain.trim()}“")
     }
     scenario("playtime-30", "pause create") {
         on(PAPER, admin)
-        val m = admin.run("surfplayer playtime pause create 24.12.2030 2030-12-26")
+        val m = admin.run("surfcore playtime pause create 24.12.2030 2030-12-26")
         val r = admin.expect("Die Streak-Pause", "24.12.2030", "26.12.2030", since = m)
         val id = Regex("#(\\d+)").find(r.plain)?.groupValues?.get(1)
         val db = net.sql("""SELECT count(*) FROM "surf-playtime".playtime_streak_pauses""")
-        if (id != null) admin.cmd("surfplayer playtime pause delete $id")
+        if (id != null) admin.cmd("surfcore playtime pause delete $id")
         note("„${r.plain.trim()}“; DB-Pausen: ${db[0][0]}")
     }
     scenario("playtime-31", "pause ungültiges Datum") {
         on(PAPER, admin)
-        val m = admin.run("surfplayer playtime pause create 32.13.2030 01.01.2031")
+        val m = admin.run("surfcore playtime pause create 32.13.2030 01.01.2031")
         note("„${admin.expect("Ungültiges Datum", since = m).plain.trim()}“")
     }
     scenario("playtime-32", "pause Ende vor Start") {
         on(PAPER, admin)
-        val m = admin.run("surfplayer playtime pause create 10.01.2031 01.01.2031")
+        val m = admin.run("surfcore playtime pause create 10.01.2031 01.01.2031")
         note("„${admin.expect("Enddatum darf nicht vor dem Startdatum", since = m).plain.trim()}“")
     }
     scenario("playtime-33", "pause list") {
         on(PAPER, admin)
-        val m = admin.run("surfplayer playtime pause list")
+        val m = admin.run("surfcore playtime pause list")
         val r = admin.await(6000, m) { it.plain.contains("Streak-Pausen") } ?: bad("Keine Liste: ${observed(admin, m)}")
         note("„${r.plain.trim().replace("\n", " ⏎ ").take(200)}“")
     }
     scenario("playtime-34", "pause delete") {
         on(PAPER, admin)
-        val m = admin.run("surfplayer playtime pause create 01.02.2031 02.02.2031")
+        val m = admin.run("surfcore playtime pause create 01.02.2031 02.02.2031")
         val r = admin.expect("Die Streak-Pause", since = m)
         val id = Regex("#(\\d+)").find(r.plain)?.groupValues?.get(1) ?: bad("Keine ID in „${r.plain}“")
-        val m2 = admin.run("surfplayer playtime pause delete $id")
+        val m2 = admin.run("surfcore playtime pause delete $id")
         val d = admin.expect("#$id", "gelöscht", since = m2)
-        val m3 = admin.run("surfplayer playtime pause delete 999999")
+        val m3 = admin.run("surfcore playtime pause delete 999999")
         val n = admin.expect("999999", since = m3)
         note("„${d.plain.trim()}“; „${n.plain.trim()}“")
     }
-    scenario("playtime-35", "/surfplayer playtime ohne Permission") {
+    scenario("playtime-35", "/surfcore playtime ohne Permission") {
         on(PAPER, p1)
-        p1.expectCommandUnavailable("surfplayer")
-        note("/surfplayer fehlt bei ${P1}")
+        p1.expectCommandUnavailable("surfcore")
+        note("/surfcore fehlt bei ${P1}")
     }
 }

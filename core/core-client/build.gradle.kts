@@ -6,7 +6,6 @@ plugins {
 }
 
 surfCoreApi {
-    withCoreCommon()
     withSurfRedis()
 }
 
@@ -15,7 +14,7 @@ surfMicroservice {
 }
 
 dependencies {
-    api(projects.surfPlayerCore.surfPlayerCoreCommon)
+    api(projects.surfCoreCoreCommon)
 
     compileOnly(libs.luckperms.api)
     compileOnly(libs.mini.placeholders)

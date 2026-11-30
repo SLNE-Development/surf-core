@@ -6,7 +6,7 @@ import dev.slne.surf.core.core.client.minimap.config.ReloadResult
 import net.kyori.adventure.audience.Audience
 import net.kyori.adventure.text.Component
 
-/** The feature name the minimap's reload messages report, the same as in `/surfplayer minimap`. */
+/** The feature name the minimap's reload messages report, the same as in `/surfcore minimap`. */
 private const val FEATURE = "minimap"
 
 /**

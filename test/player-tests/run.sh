@@ -48,16 +48,16 @@ if command -v cygpath >/dev/null 2>&1; then NET_NATIVE=$(cygpath -m "$NET"); els
 
 # jar names carry the project version (gradle.properties), like fetch-plugins.sh expects them
 VERSION=$(sed -n 's/^version=//p' "$ROOT/gradle.properties" | tr -d '\r')
-JARS="runtime/paper/build/libs/surf-player-paper-$VERSION-all.jar
-runtime/velocity/build/libs/surf-player-velocity-$VERSION-all.jar
-runtime/minestom/build/libs/surf-player-minestom-$VERSION-all.jar
-runtime/placeholder-expansion/build/libs/surf-player-placeholder-expansion-$VERSION-all.jar
-runtime/microservice/build/libs/surf-player-microservice-$VERSION-all.jar"
+JARS="runtime/paper/build/libs/surf-core-paper-$VERSION-all.jar
+runtime/velocity/build/libs/surf-core-velocity-$VERSION-all.jar
+runtime/minestom/build/libs/surf-core-minestom-$VERSION-all.jar
+runtime/placeholder-expansion/build/libs/surf-core-placeholder-expansion-$VERSION-all.jar
+runtime/microservice/build/libs/surf-core-microservice-$VERSION-all.jar"
 
 build_jars() {
-    (cd "$ROOT" && ./gradlew :surf-player-paper:shadowJar :surf-player-minestom:shadowJar \
-        :surf-player-velocity:shadowJar :surf-player-microservice:shadowJar \
-        :surf-player-placeholder-expansion:shadowJar)
+    (cd "$ROOT" && ./gradlew :surf-core-paper:shadowJar :surf-core-minestom:shadowJar \
+        :surf-core-velocity:shadowJar :surf-core-microservice:shadowJar \
+        :surf-core-placeholder-expansion:shadowJar)
 }
 
 # @AutoService(X::class) names of the given source directories
@@ -106,9 +106,9 @@ if [ "$BUILD" = 1 ]; then
     if ! check_services; then
         echo "== Service registrations missing: clean rebuild"
         (cd "$ROOT" && ./gradlew --stop >/dev/null 2>&1 || true)
-        (cd "$ROOT" && ./gradlew :surf-player-api:clean :surf-player-core:surf-player-core-common:clean \
-            :surf-player-core:surf-player-core-client:clean :surf-player-paper:clean :surf-player-minestom:clean \
-            :surf-player-velocity:clean :surf-player-microservice:clean :surf-player-placeholder-expansion:clean)
+        (cd "$ROOT" && ./gradlew :surf-core-api:clean :surf-core-core:surf-core-core-common:clean \
+            :surf-core-core:surf-core-core-client:clean :surf-core-paper:clean :surf-core-minestom:clean \
+            :surf-core-velocity:clean :surf-core-microservice:clean :surf-core-placeholder-expansion:clean)
         build_jars
         check_services || { echo "Service registrations still missing after a clean build" >&2; exit 1; }
     fi
@@ -116,8 +116,8 @@ fi
 
 # --- 2. deploy ------------------------------------------------------------------------------
 sums() {
-    for f in paper/surf-player-paper.jar velocity/surf-player-velocity.jar minestom/surf-player-minestom.jar \
-        microservice/surf-player-microservice.jar velocity/miniplaceholders/expansions/surf-player-placeholder-expansion.jar; do
+    for f in paper/surf-core-paper.jar velocity/surf-core-velocity.jar minestom/surf-core-minestom.jar \
+        microservice/surf-core-microservice.jar velocity/miniplaceholders/expansions/surf-core-placeholder-expansion.jar; do
         if [ -f "$NET/plugins/$f" ]; then cksum < "$NET/plugins/$f"; else echo missing; fi
     done
 }

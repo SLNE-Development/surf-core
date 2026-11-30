@@ -67,7 +67,7 @@ fun linkCommand() = commandTree("link") {
 }
 
 /**
- * The actions of `/surfplayervelocity connection`.
+ * The actions of `/surfcorevelocity connection`.
  */
 fun connectionAdminActions() = listOf(
     VelocityAdminAction("reload", ConnectionPermissions.ADMIN_RELOAD, "Lädt die Connection-Konfiguration neu") {
@@ -132,7 +132,7 @@ private suspend fun respondMinecraftAuth(playerUuid: UUID, code: String): Boolea
                 url(MINECRAFT_LINK_ENDPOINT)
                 contentType(ContentType.Application.Json)
                 bearerAuth(config.minecraftAuthToken)
-                userAgent("surf-player-velocity/LinkCommand")
+                userAgent("surf-core-velocity/LinkCommand")
 
                 setBody(MinecraftLinkRequest(playerUuid.toString(), code))
             }.status.isSuccess()

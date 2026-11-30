@@ -7,12 +7,12 @@ import net.kyori.adventure.text.Component
 import net.kyori.adventure.text.format.TextDecoration
 
 /**
- * The root permission of the admin command (`/surfplayer`, `/surfplayervelocity`) and the scheme
+ * The root permission of the admin command (`/surfcore`, `/surfcorevelocity`) and the scheme
  * of the permissions of its actions.
  */
 object AdminPermissions {
     /** Needed to see the admin command at all. */
-    const val ADMIN = "surf.player.admin"
+    const val ADMIN = "surf.core.admin"
 
     /** The permission of the admin action [action] of [feature]. */
     fun action(feature: String, action: String) = "$ADMIN.$feature.$action"

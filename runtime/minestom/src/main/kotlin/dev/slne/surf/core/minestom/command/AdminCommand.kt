@@ -11,7 +11,7 @@ import dev.slne.surf.core.core.client.command.AdminPermissions
 import dev.slne.surf.core.minestom.MinestomPlayerFeature
 
 /**
- * One action of a feature below `/surfplayer <feature>`: `/surfplayer <feature> <name> <arguments>`.
+ * One action of a feature below `/surfcore <feature>`: `/surfcore <feature> <name> <arguments>`.
  *
  * [configure] adds the arguments and executors to the action's subcommand; the subcommand already
  * requires [permission].
@@ -27,11 +27,11 @@ class MinestomAdminAction(
 }
 
 /**
- * The single admin command of the Minestom plugin, `/surfplayer`. Each feature contributes its
+ * The single admin command of the Minestom plugin, `/surfcore`. Each feature contributes its
  * actions through [MinestomPlayerFeature.adminActions].
  */
 object MinestomAdminCommand {
-    const val NAME = "surfplayer"
+    const val NAME = "surfcore"
 
     fun register(features: List<MinestomPlayerFeature>) {
         val subtrees = features.associate { it.id to it.adminActions() }.filterValues { it.isNotEmpty() }

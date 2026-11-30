@@ -3,10 +3,14 @@ plugins {
 }
 
 surfCoreApi {
-    withCoreCommon()
     withSurfRedis()
 }
 
 dependencies {
-    api("dev.slne.surf.bitmap:surf-bitmap-provider-common:+")
+    compileOnly(libs.mini.placeholders)
+}
+
+sourceSets.test {
+    compileClasspath += sourceSets.main.get().compileClasspath
+    runtimeClasspath += sourceSets.main.get().compileClasspath
 }

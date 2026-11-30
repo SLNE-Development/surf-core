@@ -1,6 +1,6 @@
 -- Runs once, when the postgres volume is created (docker compose down -v resets it).
 --
--- surf-player-microservice creates its own schemas (surf-chat, surf-clan, surf-friends,
+-- surf-core-microservice creates its own schemas (surf-chat, surf-clan, surf-friends,
 -- surf-shrieker, surf-settings, surf-playtime) and public.account itself. In production
 -- public.account belongs to the website; here the microservice's SchemaUtils.create makes it.
 --

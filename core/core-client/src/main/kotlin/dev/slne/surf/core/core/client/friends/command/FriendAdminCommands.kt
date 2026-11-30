@@ -9,10 +9,10 @@ import dev.slne.surf.core.core.client.friends.rpc.friendsRpcService
 import java.util.*
 
 /**
- * The admin actions of `/surfplayer friends` every platform runs.
+ * The admin actions of `/surfcore friends` every platform runs.
  */
 object FriendAdminCommands {
-    /** The description of `/surfplayer friends cooldown clear <spieler> [ziel]`. */
+    /** The description of `/surfcore friends cooldown clear <spieler> [ziel]`. */
     const val COOLDOWN_CLEAR_DESCRIPTION =
         "Löscht die Freundschaftsanfrage-Cooldowns eines Spielers (nur gegenüber ziel, falls angegeben)"
     const val COOLDOWN_CLEAR_ARGUMENTS = "clear <spieler> [ziel]"

@@ -30,7 +30,7 @@ val config: ContentCreatorConfig get() = manager.config
 fun loadContentCreatorConfig(): ContentCreatorConfig = config
 
 /**
- * Reads the configuration from disk again (`/surfplayer contentcreator reload`). The Twitch client
+ * Reads the configuration from disk again (`/surfcore contentcreator reload`). The Twitch client
  * keeps the credentials it was started with until the next restart.
  */
 fun reloadContentCreatorConfig(): ContentCreatorConfig = manager.reloadFromFile()

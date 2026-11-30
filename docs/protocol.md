@@ -152,7 +152,7 @@ lookup reads the table.
 
 The content creator feature reads a player's Twitch link when they join a server and keeps it for
 that session; a link made while the player is online is picked up on their next server join, or at
-once by `/surfplayer contentcreator debug live|offline`, which reads it again for a player that has
+once by `/surfcore contentcreator debug live|offline`, which reads it again for a player that has
 none cached.
 
 Redis:
@@ -174,10 +174,10 @@ settings tables) and cooldowns.
 - `createFriendRequest(senderUuid, targetUuid, privileges): FriendRequestCreateResult` - checked in
   the order `Blocked` (ignore), `RequestsDisabled` (`friend:requests` off), `OnCooldown`.
   `FriendRequestPrivileges(ignoreExempt, cooldownBypass)` is set by the client from the sender's
-  permissions (`surf.player.chat.ignore.exempt`: the target ignoring the sender does not block;
-  `surf.player.friends.cooldown.bypass`: no cooldown); the microservice trusts it
+  permissions (`surf.core.chat.ignore.exempt`: the target ignoring the sender does not block;
+  `surf.core.friends.cooldown.bypass`: no cooldown); the microservice trusts it
 - `deleteFriendRequestCooldowns(senderUuid, targetUuid?): Int` - the sender's cooldowns, only the
-  one towards `targetUuid` if given (`/surfplayer friends cooldown clear`)
+  one towards `targetUuid` if given (`/surfcore friends cooldown clear`)
 - `revokeFriendRequest(senderUuid, targetUuid): FriendRequestRemoveResult`
 - `answerFriendRequest(senderUuid, targetUuid, state): FriendRequestAnswer` - `Accepted(friendships)`
   with both stored directions (clients add exactly these to the sync list, timestamps included) /
@@ -271,13 +271,13 @@ No RPC.
 The map is created on every platform by `SurfPlayerClient.load` (`VanishedPlayers` in
 core-client) and only changed by the Paper vanish feature: it stores a player when they vanish
 and removes them when they reappear. The value is the player's highest
-`surf.player.vanish.priority.<n>` (0 without any), refreshed when a vanished player joins a Paper
+`surf.core.vanish.priority.<n>` (0 without any), refreshed when a vanished player joins a Paper
 server. It replaces the former sync set of the same name, so every server of the network must run
 the same version.
 
 Who sees a vanished player is decided by one rule, `VanishSight.canSee` in core-client: the
-player themself, holders of `surf.player.vanish.bypass`, the console, and viewers whose own
-priority (highest `surf.player.vanish.priority.<n>`, 0 with `surf.player.team.vanish`, none
+player themself, holders of `surf.core.vanish.bypass`, the console, and viewers whose own
+priority (highest `surf.core.vanish.priority.<n>`, 0 with `surf.core.team.vanish`, none
 otherwise) is at least the stored priority. It applies on every platform to in-game visibility,
 tab list, maps, command suggestions and name lookups (`PlayerVisibility`), the friend list,
 friend online/offline notices and the friend count in the join greeting. Minestom and Velocity read

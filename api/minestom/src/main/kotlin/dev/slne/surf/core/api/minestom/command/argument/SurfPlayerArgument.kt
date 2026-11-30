@@ -1,0 +1,57 @@
+package dev.slne.surf.core.api.minestom.command.argument
+
+import dev.slne.surf.api.core.messages.adventure.buildText
+import dev.slne.surf.api.minestom.command.CommandAPI
+import dev.slne.surf.api.minestom.command.CommandAPICommand
+import dev.slne.surf.api.minestom.command.CommandTree
+import dev.slne.surf.api.minestom.command.argument.Argument
+import dev.slne.surf.api.minestom.command.argument.CustomArgument
+import dev.slne.surf.api.minestom.command.argument.StringArgument
+import dev.slne.surf.api.minestom.command.suggestion.ArgumentSuggestions
+import dev.slne.surf.core.api.SurfCoreApi
+import dev.slne.surf.core.api.player.SurfPlayer
+
+class SurfPlayerArgument(nodeName: String) :
+    CustomArgument<SurfPlayer, String>(StringArgument(nodeName), { info ->
+        SurfCoreApi.getPlayer(info.currentInput)
+            ?: CommandAPI.failWithMessage(
+                buildText {
+                    appendErrorPrefix()
+                    error("Der Spieler wurde nicht gefunden.")
+                }
+            )
+    }) {
+
+    init {
+        this.replaceSuggestions(
+            ArgumentSuggestions.stringCollection { _ ->
+                SurfCoreApi
+                    .getOnlinePlayers()
+                    .mapNotNull { it.lastKnownName }
+            }
+        )
+    }
+}
+
+inline fun CommandTree.surfPlayerArgument(
+    nodeName: String,
+    optional: Boolean = false,
+    block: Argument<*>.() -> Unit = {}
+): CommandTree = then(
+    SurfPlayerArgument(nodeName).setOptional(optional).apply(block)
+)
+
+inline fun Argument<*>.surfPlayerArgument(
+    nodeName: String,
+    optional: Boolean = false,
+    block: Argument<*>.() -> Unit = {}
+): Argument<*> = then(
+    SurfPlayerArgument(nodeName).setOptional(optional).apply(block)
+)
+
+inline fun CommandAPICommand.surfPlayerArgument(
+    nodeName: String,
+    optional: Boolean = false,
+    block: Argument<*>.() -> Unit = {}
+): CommandAPICommand =
+    withArguments(SurfPlayerArgument(nodeName).setOptional(optional).apply(block))

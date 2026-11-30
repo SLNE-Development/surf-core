@@ -6,7 +6,6 @@ plugins {
 }
 
 surfCoreApi {
-    withCoreCommon()
     withSurfRedis()
 }
 
@@ -15,7 +14,7 @@ surfMicroservice {
 }
 
 dependencies {
-    api(projects.surfPlayerApi)
+    api(projects.surfCoreApiCommon)
 }
 
 sourceSets.test {

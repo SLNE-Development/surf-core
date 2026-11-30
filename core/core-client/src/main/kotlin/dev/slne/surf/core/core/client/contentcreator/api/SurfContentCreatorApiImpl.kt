@@ -1,0 +1,25 @@
+package dev.slne.surf.core.core.client.contentcreator.api
+
+import com.google.auto.service.AutoService
+import dev.slne.surf.core.api.contentcreator.ContentCreator
+import dev.slne.surf.core.api.contentcreator.SurfContentCreatorApi
+import dev.slne.surf.core.api.contentcreator.listener.StateChangeListener
+import dev.slne.surf.core.core.client.contentcreator.LiveTagRenderer
+import dev.slne.surf.core.core.client.contentcreator.service.ContentCreatorService
+import java.util.*
+import net.kyori.adventure.text.Component
+
+@AutoService(SurfContentCreatorApi::class)
+class SurfContentCreatorApiImpl : SurfContentCreatorApi {
+
+    override fun registerStateChangeListener(listener: StateChangeListener) =
+        ContentCreatorService.registerStateChangeListener(listener)
+
+    override fun contentCreator(playerUuid: UUID): ContentCreator? =
+        ContentCreatorService.getContentCreator(playerUuid)
+
+    override fun isLive(playerUuid: UUID): Boolean = LiveTagRenderer.isLive(playerUuid)
+
+    override fun liveTag(playerUuid: UUID, space: Boolean): Component =
+        LiveTagRenderer.render(playerUuid, space)
+}

@@ -4,7 +4,7 @@ The player layer of the SLNE network: chat, friends, clans, tab list, nametags, 
 settings, vanish, playtime, queue, minimap integration, content creators and account linking,
 shipped as one plugin per platform and one microservice.
 
-Other plugins integrate through a single, platform-independent API: `surf-player-api`.
+Other plugins integrate through a single, platform-independent API: `surf-core-api`.
 
 ## Installation
 
@@ -14,7 +14,7 @@ repositories {
 }
 
 dependencies {
-    compileOnly("dev.slne.surf.player:surf-player-api:<version>")
+    compileOnly("dev.slne.surf.player:surf-core-api:<version>")
 }
 ```
 
@@ -24,21 +24,21 @@ Declare a dependency on the plugin of your platform so it is loaded before yours
 // Paper
 surfPaperPluginApi {
     serverDependencies {
-        registerRequired("surf-player-paper")
+        registerRequired("surf-core-paper")
     }
 }
 
 // Minestom
 minestomPluginFile {
     pluginDependencies {
-        register("surf-player-minestom")
+        register("surf-core-minestom")
     }
 }
 
 // Velocity
 velocityPluginFile {
     pluginDependencies {
-        register("surf-player-velocity")
+        register("surf-core-velocity")
     }
 }
 ```
@@ -276,14 +276,14 @@ player.twitchConnection()
 
 | Directory | Artifact | Content |
 |-----------|----------|---------|
-| `api` | `surf-player-api` | Public API |
-| `core/core-common` | `surf-player-core-common` | Code shared by the plugins and the microservice |
-| `core/core-client` | `surf-player-core-client` | Platform-independent plugin logic |
-| `runtime/paper` | `surf-player-paper` | Paper plugin |
-| `runtime/minestom` | `surf-player-minestom` | Minestom plugin |
-| `runtime/velocity` | `surf-player-velocity` | Velocity plugin |
-| `runtime/microservice` | `surf-player-microservice` | Microservice |
-| `runtime/placeholder-expansion` | `surf-player-placeholder-expansion` | MiniPlaceholders expansion |
+| `api` | `surf-core-api` | Public API |
+| `core/core-common` | `surf-core-core-common` | Code shared by the plugins and the microservice |
+| `core/core-client` | `surf-core-core-client` | Platform-independent plugin logic |
+| `runtime/paper` | `surf-core-paper` | Paper plugin |
+| `runtime/minestom` | `surf-core-minestom` | Minestom plugin |
+| `runtime/velocity` | `surf-core-velocity` | Velocity plugin |
+| `runtime/microservice` | `surf-core-microservice` | Microservice |
+| `runtime/placeholder-expansion` | `surf-core-placeholder-expansion` | MiniPlaceholders expansion |
 
 ## Building
 

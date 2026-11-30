@@ -1,0 +1,144 @@
+package dev.slne.surf.core.paper.command
+
+import com.github.shynixn.mccoroutine.folia.launch
+import com.github.shynixn.mccoroutine.folia.scope
+import dev.jorel.commandapi.BukkitExecutable
+import dev.jorel.commandapi.CommandAPICommand
+import dev.jorel.commandapi.CommandAPIPaper
+import dev.jorel.commandapi.arguments.ArgumentSuggestions
+import dev.jorel.commandapi.arguments.CustomArgument
+import dev.jorel.commandapi.arguments.IntegerArgument
+import dev.jorel.commandapi.arguments.StringArgument
+import dev.jorel.commandapi.executors.CommandArguments
+import dev.jorel.commandapi.kotlindsl.anyExecutor
+import dev.slne.surf.api.core.messages.adventure.buildText
+import dev.slne.surf.api.paper.command.executors.anyExecutorSuspend as surfAnyExecutorSuspend
+import dev.slne.surf.api.paper.command.executors.playerExecutorSuspend as surfPlayerExecutorSuspend
+import dev.slne.surf.core.core.client.command.CommandHelp
+import dev.slne.surf.core.core.client.command.CommandMessages
+import dev.slne.surf.core.core.client.command.CommandOutcome
+import dev.slne.surf.core.core.client.command.INTERACTIVE_RPC_TIMEOUT
+import dev.slne.surf.core.core.client.command.Toggle
+import dev.slne.surf.core.core.client.command.runServiceAction
+import dev.slne.surf.core.core.client.command.runServiceCall
+import dev.slne.surf.core.paper.plugin
+import java.time.Duration
+import kotlin.time.Duration as KotlinDuration
+import kotlinx.coroutines.CoroutineScope
+import net.kyori.adventure.text.event.ClickCallback
+import net.kyori.adventure.text.event.ClickEvent
+import org.bukkit.command.CommandSender
+import org.bukkit.entity.Player
+
+/**
+ * Aborts the running command and shows [message] to its sender as an error.
+ */
+fun failCommand(message: String): Nothing =
+    throw CommandAPIPaper.failWithAdventureComponent(buildText {
+        appendErrorPrefix()
+        error(message)
+    })
+
+/**
+ * The exception a synchronous [CustomArgument] parser throws to reject its input with [message],
+ * shown to the sender as an error. [failCommand] must not be used there: CommandAPI only turns a
+ * [CustomArgument.CustomArgumentException] into a proper message, anything else ends up as the raw
+ * "Error in executing command …".
+ */
+fun argumentError(message: String): CustomArgument.CustomArgumentException =
+    CustomArgument.CustomArgumentException.fromAdventureComponent(buildText {
+        appendErrorPrefix()
+        error(message)
+    })
+
+/**
+ * Runs [block], which calls the microservice, waiting at most [timeout] (no limit when `null`); if
+ * the microservice cannot be reached the command fails with [CommandMessages.SERVICE_UNAVAILABLE].
+ */
+suspend fun <T> serviceCall(
+    timeout: KotlinDuration? = INTERACTIVE_RPC_TIMEOUT,
+    block: suspend CoroutineScope.() -> T,
+): T = runServiceCall(timeout, { failCommand(CommandMessages.SERVICE_UNAVAILABLE) }, block)
+
+/**
+ * surf-api's `anyExecutorSuspend` with the executor run as a [serviceCall]: every suspending
+ * command of surf-player reports an unreachable microservice the same way, after [timeout].
+ */
+fun BukkitExecutable<*>.anyExecutorSuspend(
+    timeout: KotlinDuration? = INTERACTIVE_RPC_TIMEOUT,
+    executor: suspend CoroutineScope.(CommandSender, CommandArguments) -> Unit,
+) = surfAnyExecutorSuspend({ plugin.scope }) { sender, arguments ->
+    serviceCall(timeout) { executor(sender, arguments) }
+}
+
+/**
+ * surf-api's `playerExecutorSuspend` with the executor run as a [serviceCall], see
+ * [anyExecutorSuspend].
+ */
+fun BukkitExecutable<*>.playerExecutorSuspend(
+    timeout: KotlinDuration? = INTERACTIVE_RPC_TIMEOUT,
+    executor: suspend CoroutineScope.(Player, CommandArguments) -> Unit,
+) = surfPlayerExecutorSuspend({ plugin.scope }) { player, arguments ->
+    serviceCall(timeout) { executor(player, arguments) }
+}
+
+/**
+ * Hands the [outcome] of a shared command to this sender: a reply is sent, a failure aborts the
+ * command.
+ */
+fun CommandSender.reply(outcome: CommandOutcome) {
+    when (outcome) {
+        is CommandOutcome.Reply -> sendMessage(outcome.message)
+        is CommandOutcome.Failure -> failCommand(outcome.message)
+        CommandOutcome.Silent -> Unit
+    }
+}
+
+/**
+ * Shows [help] when the command is run without arguments.
+ */
+fun CommandAPICommand.helpExecutor(help: CommandHelp): CommandAPICommand = apply {
+    anyExecutor { sender, _ -> sender.sendMessage(help.render(sender::hasPermission)) }
+}
+
+/**
+ * A click event that launches [onClick] when a player clicks it within [lifetime].
+ */
+fun playerClickEvent(
+    lifetime: Duration = ClickCallback.DEFAULT_LIFETIME,
+    onClick: suspend CoroutineScope.(Player) -> Unit
+): ClickEvent<*> = ClickEvent.callback(
+    ClickCallback.widen({ clicked ->
+        plugin.launch { runServiceAction(clicked) { onClick(clicked) } }
+    }, Player::class.java)
+) { it.lifetime(lifetime) }
+
+/** How long the confirmation buttons of destructive commands stay valid. */
+val CONFIRMATION_LIFETIME: Duration = Duration.ofMinutes(1)
+
+/**
+ * The `[an|aus]` argument, see [Toggle].
+ */
+class ToggleArgument(nodeName: String) : CustomArgument<Boolean, String>(StringArgument(nodeName), { info ->
+    Toggle.parse(info.input()) ?: throw CustomArgumentException.fromAdventureComponent(buildText {
+        appendErrorPrefix()
+        error(Toggle.INVALID)
+    })
+}) {
+    init {
+        replaceSuggestions(ArgumentSuggestions.strings(Toggle.suggestions))
+    }
+}
+
+fun CommandAPICommand.toggleArgument(nodeName: String, optional: Boolean = false): CommandAPICommand =
+    withArguments(ToggleArgument(nodeName).setOptional(optional))
+
+/** The node name of every page argument. */
+const val PAGE_ARGUMENT = "seite"
+
+/** The optional `[seite]` argument of every list. */
+fun CommandAPICommand.pageArgument(): CommandAPICommand =
+    withArguments(IntegerArgument(PAGE_ARGUMENT, 1).setOptional(true))
+
+/** The page the sender asked for, the first one by default. */
+val CommandArguments.page: Int get() = getOrDefaultUnchecked(PAGE_ARGUMENT, 1)

@@ -1,0 +1,32 @@
+package dev.slne.surf.core.core.client.queue.config
+
+import dev.slne.surf.api.core.config.manager.SpongeConfigManager
+import dev.slne.surf.api.core.config.surfConfigApi
+import java.nio.file.Path
+import org.spongepowered.configurate.objectmapping.ConfigSerializable
+
+@ConfigSerializable
+data class SurfQueueConfig(
+    val maxTransfersPerSecond: Int = 20,
+) {
+    /**
+     * Owns the `config.yml` of the queue feature. [init] must be called once, by the platform
+     * feature, before the config is read.
+     */
+    companion object {
+        private lateinit var configManager: SpongeConfigManager<SurfQueueConfig>
+
+        fun init(dataPath: Path) {
+            surfConfigApi.createSpongeYmlConfig(SurfQueueConfig::class.java, dataPath, "config.yml")
+            configManager = surfConfigApi.getSpongeConfigManagerForConfig(SurfQueueConfig::class.java)
+            configManager.reloadFromFile()
+        }
+
+        fun getConfig(): SurfQueueConfig = configManager.config
+
+        /** Reads the `config.yml` again; used by `/surfcore queue reload`. */
+        fun reload() {
+            configManager.reloadFromFile()
+        }
+    }
+}

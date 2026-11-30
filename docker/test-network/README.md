@@ -10,7 +10,7 @@ every credential is a generated test value in `.env`.
 | `velocity-bots`       | second Velocity 4.3.1, **offline mode**, for the test bots | `127.0.0.1:25566` |
 | `paper`               | itzg/minecraft-server, Paper 26.3 build 259        | none (behind the proxy)  |
 | `minestom`            | surf-minestom-lobby 2.1.0 (MC 26.3), temurin 25    | none (behind the proxy)  |
-| `player-microservice` | local `surf-player-microservice` jar               | none                     |
+| `player-microservice` | local `surf-core-microservice` jar               | none                     |
 | `core-microservice`   | surf-core-microservice 2.5.6                       | none                     |
 | `postgres`            | postgres:17-alpine, database `surf` + `luckperms`  | `127.0.0.1:5432`         |
 | `redis`               | redis:7.4-alpine (password)                        | `127.0.0.1:6379`         |
@@ -22,9 +22,9 @@ every credential is a generated test value in `.env`.
 ```sh
 cd docker/test-network
 cp .env.example .env          # then replace every change-me (openssl rand -hex 16)
-../../gradlew -p ../.. :surf-player-paper:shadowJar :surf-player-minestom:shadowJar \
-    :surf-player-velocity:shadowJar :surf-player-microservice:shadowJar \
-    :surf-player-placeholder-expansion:shadowJar
+../../gradlew -p ../.. :surf-core-paper:shadowJar :surf-core-minestom:shadowJar \
+    :surf-core-velocity:shadowJar :surf-core-microservice:shadowJar \
+    :surf-core-placeholder-expansion:shadowJar
 ./fetch-plugins.sh            # downloads pinned jars into plugins/, copies the local jars
 docker compose up -d
 docker compose logs -f paper minestom velocity player-microservice
@@ -53,7 +53,7 @@ through the proxy. Players land on `lobby` (Minestom); `/server paper` switches 
 Paper (LuckPerms-Bukkit), Velocity (LuckPerms-Velocity) and Minestom (the surf-api LuckPerms
 feature) share one storage, the PostgreSQL database `luckperms`, and propagate changes through
 Redis messaging. On the first start `luckperms-init` (`luckperms/init.sh`) creates group `admin`
-(weight 100, `*`), grants `default` every player command (`surf.player.command.*`), adds
+(weight 100, `*`), grants `default` every player command (`surf.core.command.*`), adds
 **NotAmmo** to `admin` and leaves **FPNS** in `default` only, addressing both by their Mojang UUID. It runs once per volume; rerun with
 `docker compose run --rm -e FORCE=1 luckperms-init`.
 
@@ -78,10 +78,10 @@ docker compose exec minestom console <command>     # Minestom: output appears in
 docker compose logs --tail 30 minestom
 
 # examples (FPNS = 5cdf1a4c-54c2-457b-8ee5-61fdb209c453, NotAmmo = 5c63e51b-82b1-4222-af0f-66a4c31e36ad)
-docker compose exec velocity rcon-cli lpv user FPNS permission set surf.player.example true
-docker compose exec velocity rcon-cli lpv user FPNS permission unset surf.player.example
+docker compose exec velocity rcon-cli lpv user FPNS permission set surf.core.example true
+docker compose exec velocity rcon-cli lpv user FPNS permission unset surf.core.example
 docker compose exec velocity rcon-cli lpv user FPNS info
-docker compose exec paper rcon-cli lp user FPNS permission set surf.player.example true
+docker compose exec paper rcon-cli lp user FPNS permission set surf.core.example true
 docker compose exec minestom console lp user NotAmmo info
 ```
 
@@ -112,18 +112,18 @@ backends, forwarding secret and plugins as `velocity` (its surf-core identity is
 ## Editing plugin configs
 
 The surf-player data folders are bind-mounted to the host, so configs can be edited without
-container access and reloaded in game or on the console with `/surfplayer <feature> reload`:
+container access and reloaded in game or on the console with `/surfcore <feature> reload`:
 
 | Host folder (gitignored)                           | Container path                                   |
 |----------------------------------------------------|--------------------------------------------------|
-| `data/paper/surf-player-paper/`                    | `paper:/data/plugins/surf-player-paper`          |
-| `data/minestom/surf-player-minestom/`              | `minestom:/server/plugins/surf-player-minestom`  |
-| `data/velocity/surf-player-velocity/`              | `velocity` and `velocity-bots`: `/server/plugins/surf-player-velocity` |
+| `data/paper/surf-core-paper/`                    | `paper:/data/plugins/surf-core-paper`          |
+| `data/minestom/surf-core-minestom/`              | `minestom:/server/plugins/surf-core-minestom`  |
+| `data/velocity/surf-core-velocity/`              | `velocity` and `velocity-bots`: `/server/plugins/surf-core-velocity` |
 | `data/player-microservice/config/`                 | `player-microservice:/app/config`                |
 
 Missing folders are created by Docker and filled with the default configs on the next start
 (`rm -rf data/paper` and `docker compose restart paper` regenerates Paper's). On Velocity use
-`/surfplayervelocity <feature> reload`; the microservice reads its config only at start
+`/surfcorevelocity <feature> reload`; the microservice reads its config only at start
 (`docker compose restart player-microservice`).
 
 ## Friend request cooldowns
@@ -160,7 +160,7 @@ Change a value and run `docker compose up -d player-microservice`.
 
 surf-rabbitmq, surf-redis and surf-database (microservices) are configured only through
 environment variables (`SURF_RABBITMQ_*`, `SURF_REDIS_*`, `SURF_DATABASE_*`); their generated
-yml files keep `__default__`. Runtime data lives in Docker volumes (`surf-player-test_*`).
+yml files keep `__default__`. Runtime data lives in Docker volumes (`surf-core-test_*`).
 
 ## Notes
 

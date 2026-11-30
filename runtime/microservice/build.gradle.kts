@@ -6,8 +6,7 @@ plugins {
 }
 
 surfStandaloneApi {
-    withSurfDatabaseR2dbc("2.3.5", "dev.slne.surf.player.libs.database")
-    withCoreCommon()
+    withSurfDatabaseR2dbc("2.3.5", "dev.slne.surf.core.libs.database")
     withSurfRedis()
 }
 
@@ -17,7 +16,7 @@ surfMicroservice {
 }
 
 dependencies {
-    api(projects.surfPlayerCore.surfPlayerCoreCommon)
+    api(projects.surfCoreCoreCommon)
 }
 
 sourceSets.test {

@@ -5,7 +5,7 @@
 # ../plugins (see fetch-plugins.sh), mounted read-only.
 #
 #   /opt/lobby/lobby.jar           surf-minestom-lobby-server release jar
-#   /opt/plugins/*.jar             surf-player-minestom + surf-core/-rabbitmq/-redis-minestom
+#   /opt/plugins/*.jar             surf-core-minestom + surf-core/-rabbitmq/-redis-minestom
 #   /opt/lobby/config.yml          config template, ${VAR} placeholders are filled from the env
 #   /opt/lobby/plugin-config/      copied over /server/plugins/ on every start
 #   /opt/lobby/worlds/*.polar      copied into upload/worlds/ once (the lobby imports and deletes them)

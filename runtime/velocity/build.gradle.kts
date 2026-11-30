@@ -3,23 +3,25 @@ plugins {
 }
 
 surfVelocityApi {
-    withCoreVelocity()
     withSurfRedis()
 }
 
 velocityPluginFile {
-    main = "dev.slne.surf.player.velocity.PlayerVelocityPlugin"
+    main = "dev.slne.surf.core.velocity.SurfCoreVelocityPlugin"
     authors = listOf("Ammo", "red", "twisti")
 
     pluginDependencies {
         register("luckperms") {
             optional = false
         }
+        register("surf-rabbitmq-velocity")
     }
 }
 
 dependencies {
-    api(projects.surfPlayerCore.surfPlayerCoreClient)
+    api(projects.surfCoreCoreClient)
+    api(projects.surfCoreApiVelocity)
+    implementation(projects.surfCoreLauncherApi)
 
     compileOnly(libs.luckperms.api)
 }

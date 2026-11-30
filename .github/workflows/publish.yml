@@ -10,5 +10,5 @@ jobs:
   build:
     uses: SLNE-Development/surf-workflows/.github/workflows/build-publish-release-gradle.yml@master
     with:
-      modules: "surf-player-paper-*-all.jar;surf-player-minestom-*-all.jar;surf-player-velocity-*-all.jar;surf-player-placeholder-expansion-*-all.jar;surf-player-microservice-*-all.jar"
+      modules: "surf-core-paper-*-all.jar;surf-core-minestom-*-all.jar;surf-core-velocity-*-all.jar;surf-core-placeholder-expansion-*-all.jar;surf-core-microservice-*-all.jar;surf-core-legacy-microservice-*-all.jar;surf-core-launcher-server-*-all.jar"
     secrets: inherit

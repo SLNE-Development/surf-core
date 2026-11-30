@@ -1,0 +1,36 @@
+package dev.slne.surf.core.paper.essentials
+
+import dev.slne.surf.api.paper.SurfApiPaper
+import dev.slne.surf.api.paper.event.register
+import dev.slne.surf.api.paper.extensions.pluginManager
+import dev.slne.surf.api.paper.packet.SurfPaperPacketApi
+import dev.slne.surf.core.paper.PaperFeature
+import dev.slne.surf.core.paper.essentials.handler.SignVisualHandler
+import dev.slne.surf.core.paper.essentials.listener.CanvasListener
+import dev.slne.surf.core.paper.essentials.service.SignService
+import dev.slne.surf.core.paper.plugin
+
+/**
+ * The former surf-essentials Paper plugin. Its void world generator is now the default world
+ * generator of [dev.slne.surf.core.paper.SurfCorePaperPlugin].
+ */
+object PaperEssentialsFeature : PaperFeature {
+    override val name = "essentials"
+    override val switchable = true
+
+    override suspend fun onEnable() {
+        PaperCommandManager.registerAll()
+        PaperListenerManager.registerAll()
+        SurfPaperPacketApi.registerPacketLoreListener(
+            plugin,
+            SignService.keySignedBy,
+            SignVisualHandler
+        )
+
+        if (SurfApiPaper.isCanvasMc) {
+            CanvasListener.register()
+        }
+    }
+
+    fun isSurvivalServer() = pluginManager.isPluginEnabled("surf-freebuild-paper")
+}

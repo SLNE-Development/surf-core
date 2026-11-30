@@ -6,7 +6,7 @@ change a feature, follow these rules; reviewers reject anything that deviates.
 ## 1. One entry point per feature: `Surf<Feature>Api`
 
 Network-wide operations (everything that is not about one specific player) live in a single
-interface in `dev.slne.surf.player.api.<feature>`:
+interface in `dev.slne.surf.core.api.<feature>`:
 
 ```kotlin
 private val instance = requiredService<SurfClanApi>()
@@ -102,7 +102,7 @@ player.isVanished
   `<Feature>Platform` in `core.client.<feature>.platform`, implemented once per runtime module
   with `@AutoService`. That is the only other place AutoService is used.
 - Lifecycle (load, enable, disable) is driven by the runtime feature objects
-  (`PaperPlayerFeature`, `MinestomPlayerFeature`, `VelocityPlayerFeature`). There are no
+  (`PaperFeature`, `MinestomFeature`, `VelocityFeature`). There are no
   `<Feature>Instance` / `Client<Feature>Instance` / `<Feature>Loader` singletons looked up through
   `requiredService`.
 - Implementations are `object`s or classes referenced directly; `requiredService` is used only

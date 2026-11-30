@@ -12,12 +12,20 @@ buildscript {
 }
 
 allprojects {
-    group = "dev.slne.surf.player"
+    group = "dev.slne.surf.core"
     version = findProperty("version") as String
 }
 
-/** Only the public API is published to reposilite; plugins and the microservice ship as jars/images. */
-val publishedProjects = setOf(":surf-player-api")
+/**
+ * Only the public API is published to reposilite; plugins, the launcher and the microservices ship
+ * as jars/images. The artifact names are the ones surf-api's `withCore…()` adds to other plugins.
+ */
+val publishedProjects = setOf(
+    ":surf-core-api-common",
+    ":surf-core-api-paper",
+    ":surf-core-api-velocity",
+    ":surf-core-api-minestom",
+)
 
 subprojects {
     afterEvaluate {

@@ -1,0 +1,13 @@
+package dev.slne.surf.core.minestom.network
+
+import dev.slne.surf.api.minestom.command.dsl.anyExecutor
+import dev.slne.surf.api.minestom.command.dsl.commandTree
+import dev.slne.surf.core.core.common.network.NetworkListCommandHandler
+import dev.slne.surf.core.core.common.permission.CorePermissions
+
+fun networkListCommand() = commandTree("nlist") {
+    withPermission(CorePermissions.COMMAND_NETWORK_LIST)
+    anyExecutor { executor, _ ->
+        NetworkListCommandHandler.send(executor)
+    }
+}

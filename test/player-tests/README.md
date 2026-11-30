@@ -28,7 +28,7 @@ at once (default 6); everything else is `global` (server-wide toggles, config ed
 vanish, tab counts, queue, infra) and runs afterwards with only group 1 online. Unknown ids are
 global. The summary prints the wall clock and the serial sum of all scenario durations.
 
-`run.sh` (POSIX sh, works in Git Bash) builds the surf-player jars when sources are newer than
+`run.sh` (POSIX sh, works in Git Bash) builds the surf-core jars when sources are newer than
 the deployed jars, deploys them with `docker/test-network/fetch-plugins.sh` (which rejects corrupt
 jars), restarts the servers whose jars changed, waits until all servers are up, runs the scenarios
 and prints a summary. Exit code 1 when any scenario is `bad`.
@@ -50,7 +50,7 @@ MSYS_NO_PATHCONV=1 build/install/player-tests/bin/player-tests --probe DevAdmin 
 | Bot          | Plays the role of | Permissions                         |
 |--------------|-------------------|-------------------------------------|
 | `DevAdmin`   | NotAmmo (admin)   | group `admin` (`*`)                 |
-| `DevPlayer1` | FPNS              | group `default` (`surf.player.command.*`) |
+| `DevPlayer1` | FPNS              | group `default` (`surf.core.command.*`) |
 | `DevPlayer2` | third account     | group `default`                     |
 
 They join through the offline proxy `velocity-bots` on `127.0.0.1:25566`; LuckPerms knows them by

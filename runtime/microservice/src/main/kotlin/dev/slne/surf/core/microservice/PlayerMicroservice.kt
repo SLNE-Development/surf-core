@@ -1,0 +1,59 @@
+package dev.slne.surf.core.microservice
+
+import com.google.auto.service.AutoService
+import dev.slne.surf.core.core.common.PLAYER_CONNECTION_NAME
+import dev.slne.surf.core.core.common.PlayerSerializerModule
+import dev.slne.surf.core.microservice.chat.ChatMicroserviceModule
+import dev.slne.surf.core.microservice.clan.ClanMicroserviceModule
+import dev.slne.surf.core.microservice.connection.ConnectionMicroserviceModule
+import dev.slne.surf.core.microservice.friends.FriendsMicroserviceModule
+import dev.slne.surf.core.microservice.playtime.PlaytimeMicroserviceModule
+import dev.slne.surf.core.microservice.settings.SettingsMicroserviceModule
+import dev.slne.surf.core.microservice.shrieker.ShriekerMicroserviceModule
+import dev.slne.surf.database.DatabaseApi
+import dev.slne.surf.database.libs.org.jetbrains.exposed.v1.r2dbc.transactions.suspendTransaction
+import dev.slne.surf.microservice.api.microservice.Microservice
+import dev.slne.surf.rabbitmq.api.ServerRabbitMQApi
+import java.nio.file.Path
+import kotlin.io.path.Path
+
+/**
+ * The single surf-player microservice. Hosts chat, clan, friends, shrieker and social connections
+ * on one database connection and one RabbitMQ connection named [PLAYER_CONNECTION_NAME].
+ */
+@AutoService(Microservice::class)
+class PlayerMicroservice : Microservice() {
+    override val dataPath: Path = Path("config")
+    private val databaseApi = DatabaseApi.create(dataPath)
+    private val rabbitApi = ServerRabbitMQApi.create(
+        PLAYER_CONNECTION_NAME,
+        dataPath,
+        PlayerSerializerModule.module
+    )
+
+    private val modules: List<PlayerMicroserviceModule> = listOf(
+        SettingsMicroserviceModule,
+        PlaytimeMicroserviceModule,
+        ChatMicroserviceModule,
+        ClanMicroserviceModule,
+        FriendsMicroserviceModule,
+        ShriekerMicroserviceModule,
+        ConnectionMicroserviceModule
+    )
+
+    override suspend fun onBootstrap(args: List<String>) {
+        modules.forEach { it.loadConfig(dataPath) }
+
+        suspendTransaction {
+            modules.forEach { it.createTables() }
+        }
+
+        modules.forEach { it.registerRpcServices(rabbitApi) }
+        rabbitApi.freezeAndConnect()
+    }
+
+    override suspend fun onDisable() {
+        rabbitApi.disconnect()
+        databaseApi.shutdown()
+    }
+}

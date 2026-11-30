@@ -1,0 +1,66 @@
+package dev.slne.surf.core.minestom
+
+import dev.slne.surf.core.minestom.command.MinestomAdminAction
+import java.nio.file.Path
+import kotlin.io.path.createDirectories
+import net.minestom.server.entity.Player
+
+/**
+ * One feature (chat, friends, clan, tab, ...) bundled into [SurfCoreMinestomPlugin].
+ *
+ * The plugin forwards its own lifecycle and the players joining and leaving to every feature:
+ * [onLoad], [onEnable], [onPlayerJoin] and [onPlayerQuit] in the order the features are
+ * registered, [onDisable] in reverse order.
+ */
+interface MinestomFeature {
+    /**
+     * Short identifier of the feature; also the name of its subfolder in the plugin's data
+     * directory.
+     */
+    val id: String
+
+    /**
+     * The data directory of this feature: `plugins/<plugin id>/<feature id>`. Each feature gets its
+     * own subfolder since several of them use the same file names (e.g. `config.yml`).
+     */
+    val dataDirectory: Path
+        get() = SurfCoreMinestomPlugin.dataDirectory.resolve(id).createDirectories()
+
+    /**
+     * Whether this feature can be switched on or off per server in `features.yml` (only the
+     * features that were separate plugins), see
+     * [dev.slne.surf.core.core.client.feature.FeatureSwitches].
+     */
+    val switchable: Boolean
+        get() = false
+
+    /** Whether a [switchable] feature is on when `features.yml` does not list it yet. */
+    val enabledByDefault: Boolean
+        get() = true
+
+    /**
+     * Creates and loads every config file of the feature first (so they exist right after
+     * startup, not only after a reload), then sets up whatever must exist before enabling.
+     */
+    suspend fun onLoad() = Unit
+
+    suspend fun onEnable() = Unit
+
+    suspend fun onDisable() = Unit
+
+    /**
+     * Called when [player] has spawned on this server for the first time.
+     */
+    fun onPlayerJoin(player: Player) = Unit
+
+    /**
+     * Called when [player] disconnects from this server.
+     */
+    fun onPlayerQuit(player: Player) = Unit
+
+    /**
+     * The actions this feature adds below `/surfcore <id>`. Read once, after every feature was
+     * enabled.
+     */
+    fun adminActions(): List<MinestomAdminAction> = emptyList()
+}

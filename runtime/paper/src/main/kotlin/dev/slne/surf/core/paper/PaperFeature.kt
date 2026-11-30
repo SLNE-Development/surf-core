@@ -4,6 +4,8 @@ import dev.slne.surf.core.core.client.feature.FeatureDescriptor
 import dev.slne.surf.core.paper.command.PaperAdminAction
 import java.nio.file.Path
 import kotlin.io.path.createDirectories
+import org.bukkit.event.player.PlayerJoinEvent
+import org.bukkit.event.player.PlayerQuitEvent
 
 /**
  * A feature (former standalone plugin) bundled into [SurfCorePaperPlugin].
@@ -41,6 +43,16 @@ interface PaperFeature {
     suspend fun onLoad() {}
     suspend fun onEnable() {}
     suspend fun onDisable() {}
+
+    /**
+     * A player joined this server. Dispatched by the core's
+     * [dev.slne.surf.core.paper.player.PlayerConnectListener] at `HIGH` priority to every enabled
+     * feature in feature order; a failing feature does not stop the others.
+     */
+    fun onPlayerJoin(event: PlayerJoinEvent) {}
+
+    /** A player left this server; dispatched like [onPlayerJoin]. */
+    fun onPlayerQuit(event: PlayerQuitEvent) {}
 
     /**
      * The actions this feature adds below `/surfcore <name>`. Read once, after every feature was

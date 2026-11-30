@@ -8,8 +8,8 @@ import dev.slne.surf.api.core.messages.adventure.sendText
 import dev.slne.surf.api.core.messages.adventure.uuidOrNull
 import dev.slne.surf.api.core.messages.builder.SurfComponentBuilder
 import dev.slne.surf.api.core.minimessage.miniMessage
-import dev.slne.surf.core.api.SurfCoreApi
 import dev.slne.surf.core.api.chat.message.MessageData
+import dev.slne.surf.core.api.player.SurfPlayer
 import dev.slne.surf.core.core.client.chat.platform.ChatPlatform
 import dev.slne.surf.core.core.client.chat.service.DeletionService
 import dev.slne.surf.core.core.client.chat.util.formatTime
@@ -18,6 +18,7 @@ import dev.slne.surf.core.core.client.chat.util.updateLinks
 import dev.slne.surf.core.core.client.command.runServiceAction
 import dev.slne.surf.core.core.client.util.luckPermsPrefix
 import dev.slne.surf.core.core.common.permission.CorePermissions
+import dev.slne.surf.core.core.common.player.lastKnownNameOrUuid
 import java.util.*
 import net.kyori.adventure.audience.Audience
 import net.kyori.adventure.text.Component
@@ -157,7 +158,7 @@ fun SurfComponentBuilder.appendMessageData(senderName: String, messageData: Mess
 
 suspend fun formatIncomingPm(messageData: MessageData) = buildText {
     val senderUser = messageData.senderUser()
-    val senderName = senderUser.lastKnownName ?: senderUser.uuid.toString()
+    val senderName = senderUser.lastKnownNameOrUuid()
 
     darkSpacer(">> ")
     text("PM", Colors.RED)
@@ -168,11 +169,11 @@ suspend fun formatIncomingPm(messageData: MessageData) = buildText {
     darkSpacer(" >> ")
     append(updateLinks(messageData.message))
     hoverEvent(buildText { appendMessageData(senderName, messageData) })
-    clickSuggestsCommand("/msg ${senderUser.lastKnownName} ")
+    clickSuggestsCommand("/msg $senderName ")
 }
 
 suspend fun formatOutgoingPm(messageData: MessageData) = buildText {
-    val receiverName = messageData.receiverUser()?.lastKnownName ?: "Error"
+    val receiverName = messageData.receiverUser()?.lastKnownName() ?: "Error"
 
     darkSpacer(">> ")
     text("PM", Colors.RED)
@@ -189,7 +190,7 @@ suspend fun formatOutgoingPm(messageData: MessageData) = buildText {
 
 suspend fun formatTeamchat(messageData: MessageData) = buildText {
     val sender = messageData.sender
-    val senderName = SurfCoreApi.getOfflinePlayer(sender)?.lastKnownName ?: return Component.empty()
+    val senderName = SurfPlayer(sender).lastKnownName() ?: return Component.empty()
 
     darkSpacer(">> ")
     text("TEAM", Colors.RED, TextDecoration.BOLD)
@@ -209,8 +210,8 @@ suspend fun formatTeamchat(messageData: MessageData) = buildText {
 suspend fun formatPmSpy(messageData: MessageData, spy: UUID) = buildText {
     val receiver = messageData.receiver ?: return Component.empty()
     val receiverUser = messageData.receiverUser()
-    val receiverName = receiverUser?.lastKnownName ?: return Component.empty()
-    val senderName = messageData.senderUser().lastKnownName ?: return Component.empty()
+    val receiverName = receiverUser?.lastKnownName() ?: return Component.empty()
+    val senderName = messageData.senderUser().lastKnownName() ?: return Component.empty()
 
     appendSpyIcon()
     appendSpace()
@@ -232,8 +233,7 @@ suspend fun formatPmSpy(messageData: MessageData, spy: UUID) = buildText {
 }
 
 suspend fun createMessageDeletedTeamNotification(deleter: Audience?, data: MessageData) = buildText {
-    val sender = data.senderUser()
-    val senderName = sender.lastKnownName ?: sender.uuid.toString()
+    val senderName = data.senderUser().lastKnownNameOrUuid()
 
     appendInfoPrefix()
     if (deleter != null) {

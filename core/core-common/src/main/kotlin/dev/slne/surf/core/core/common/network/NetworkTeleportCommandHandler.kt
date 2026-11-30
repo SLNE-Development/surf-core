@@ -3,6 +3,8 @@ package dev.slne.surf.core.core.common.network
 import dev.slne.surf.api.core.messages.adventure.sendText
 import dev.slne.surf.core.api.player.SurfPlayer
 import dev.slne.surf.core.core.common.CoreInstance
+import dev.slne.surf.core.core.common.player.nameOrUuid
+import dev.slne.surf.core.core.common.transfer.TransferMessages
 import dev.slne.surf.core.core.common.transfer.redis.SurfPlayerTeleportRequestRedisEvent
 import dev.slne.surf.core.core.common.util.appendCorePrefix
 import net.kyori.adventure.audience.Audience
@@ -17,7 +19,7 @@ object NetworkTeleportCommandHandler {
         audience.sendText {
             appendCorePrefix()
             info("Du wirst zu ")
-            variableValue(target.username)
+            variableValue(target.nameOrUuid())
             info(" teleportiert...")
         }
         val targetServer = target.currentServer
@@ -30,14 +32,16 @@ object NetworkTeleportCommandHandler {
         }
 
         if (player.currentServer != targetServer) {
-            if (player.sendAwaiting(targetServer).isSuccessful()) {
+            val failure = TransferMessages.failure(player.send(targetServer))
+            if (failure == null) {
                 CoreInstance.redisApi.publishEvent(
                     SurfPlayerTeleportRequestRedisEvent(player, target)
                 )
             } else {
                 audience.sendText {
                     appendCorePrefix()
-                    error("Du konntest nicht zum Zielserver teleportiert werden.")
+                    error("Du konntest nicht zum Zielserver teleportiert werden: ")
+                    append(failure)
                 }
             }
             return

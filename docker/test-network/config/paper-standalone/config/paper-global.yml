@@ -1,0 +1,5 @@
+# Standalone Paper (compose.standalone.yml): no proxy in front, players connect directly.
+_version: 31
+proxies:
+  velocity:
+    enabled: false

@@ -4,7 +4,7 @@ import dev.slne.surf.api.minestom.command.dsl.anyExecutorSuspend
 import dev.slne.surf.api.minestom.command.dsl.commandTree
 import dev.slne.surf.api.minestom.command.dsl.literalArgument
 import dev.slne.surf.core.api.SurfCoreApi
-import dev.slne.surf.core.api.minestom.command.argument.surfPlayerArgument
+import dev.slne.surf.core.api.minestom.command.argument.playerArgument
 import dev.slne.surf.core.api.minestom.command.argument.surfServerArgument
 import dev.slne.surf.core.api.player.SurfPlayer
 import dev.slne.surf.core.api.server.CommonSurfServer
@@ -16,7 +16,7 @@ fun networkSendCommand() = commandTree("nsend") {
     withPermission(CorePermissions.Network.COMMAND_NETWORK_SEND)
 
     literalArgument("player") {
-        surfPlayerArgument("player") {
+        playerArgument("player") {
             surfServerArgument("server") {
                 anyExecutorSuspend { executor, args ->
                     val player: SurfPlayer by args
@@ -50,7 +50,7 @@ fun networkSendCommand() = commandTree("nsend") {
                 val targetServer: CommonSurfServer by args
                 NetworkSendCommandHandler.sendPlayers(
                     executor,
-                    SurfCoreApi.getOnlinePlayers(),
+                    SurfCoreApi.onlinePlayers(),
                     targetServer,
                     "global"
                 )

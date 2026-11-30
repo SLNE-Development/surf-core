@@ -8,13 +8,15 @@ import dev.slne.surf.core.core.client.chat.service.IgnoreService
 import dev.slne.surf.core.paper.chat.message.MessageFormatter
 import dev.slne.surf.core.paper.plugin
 import org.bukkit.event.EventHandler
-import org.bukkit.event.EventPriority
 import org.bukkit.event.Listener
 import org.bukkit.event.player.PlayerQuitEvent
 
 object DisconnectListener : Listener {
-    @EventHandler(priority = EventPriority.HIGH)
-    fun onDisconnect(event: PlayerQuitEvent) {
+    /**
+     * Quit messages: called by [dev.slne.surf.core.paper.chat.PaperChatFeature.onPlayerQuit], i.e.
+     * at `HIGH` priority by the core's dispatch.
+     */
+    fun handleQuit(event: PlayerQuitEvent) {
         MessageFormatter.invalidateMentionCache()
 
         val player = event.player

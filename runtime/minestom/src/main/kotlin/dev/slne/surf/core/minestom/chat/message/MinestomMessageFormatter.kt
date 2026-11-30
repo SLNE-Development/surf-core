@@ -13,13 +13,13 @@ import dev.slne.surf.core.api.settings.setting.SettingKeys
 import dev.slne.surf.core.core.client.chat.message.format.MentionRules
 import dev.slne.surf.core.core.client.chat.message.format.appendDelete
 import dev.slne.surf.core.core.client.chat.message.format.appendName
+import dev.slne.surf.core.api.minestom.util.asPlayerViewer
 import dev.slne.surf.core.core.client.chat.platform.ChatPlatform
 import dev.slne.surf.core.core.client.chat.util.formatTime
 import dev.slne.surf.core.core.client.chat.util.updateLinks
 import dev.slne.surf.core.core.client.util.luckPermsPrefix
 import dev.slne.surf.core.core.client.vanish.PlayerVisibility
 import dev.slne.surf.core.core.common.permission.CorePermissions
-import dev.slne.surf.core.minestom.command.asViewer
 import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap
 import java.util.*
 import java.util.concurrent.atomic.AtomicLong
@@ -141,8 +141,8 @@ object MinestomMessageFormatter {
         val pattern = cache.pattern ?: return rawMessage
         val players = cache.playersByName
 
-        val viewerSight = viewer.asViewer()
-        val senderSight = sender.asViewer()
+        val viewerSight = viewer.asPlayerViewer()
+        val senderSight = sender.asPlayerViewer()
         var pingViewer = false
 
         val message = rawMessage.replaceText(

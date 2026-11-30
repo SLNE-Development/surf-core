@@ -1,7 +1,7 @@
 package dev.slne.surf.core.api.chat.message
 
 import dev.slne.surf.api.core.messages.adventure.plain
-import dev.slne.surf.core.api.SurfCoreApi
+import dev.slne.surf.core.api.player.SurfPlayer
 import dev.slne.surf.core.api.chat.serializer.SerializableSignature
 import java.time.OffsetDateTime
 import java.util.*
@@ -96,8 +96,8 @@ data class MessageData(
         message.plain()
     }
 
-    suspend fun senderUser() = SurfCoreApi.getOfflinePlayer(sender) ?: error("Sender user $sender not found")
-    suspend fun receiverUser() = receiver?.let { SurfCoreApi.getOfflinePlayer(it) }
+    fun senderUser() = SurfPlayer(sender)
+    fun receiverUser() = receiver?.let(::SurfPlayer)
 
     fun withReceiver(receiver: UUID?) = copy(receiver = receiver)
 }

@@ -12,7 +12,7 @@ import dev.slne.surf.core.api.friends.result.FriendRequestStateResult
 import dev.slne.surf.core.api.friends.result.FriendshipRemoveResult
 import dev.slne.surf.core.api.settings.SurfSettingsApi
 import dev.slne.surf.core.api.settings.setting.SettingKeys
-import dev.slne.surf.core.core.client.SurfPlayerClient.redisApi
+import dev.slne.surf.core.core.client.SurfCoreClient.redisApi
 import dev.slne.surf.core.core.client.friends.FriendsClient
 import dev.slne.surf.core.core.client.friends.redis.event.FriendsAction
 import dev.slne.surf.core.core.client.friends.redis.event.FriendsRedisEvent
@@ -75,8 +75,7 @@ class SurfFriendsApiImpl : SurfFriendsApi {
             val friendship = snapshot[index]
             if (friendship.playerUuid != uuid) continue
 
-            val friend = SurfCoreApi.getPlayer(friendship.friendUuid) ?: continue
-            online.add(friend.uuid)
+            if (SurfCoreApi.player(friendship.friendUuid).isOnline) online.add(friendship.friendUuid)
         }
 
         return online.freeze()

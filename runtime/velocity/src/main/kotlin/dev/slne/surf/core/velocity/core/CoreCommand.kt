@@ -12,12 +12,13 @@ import dev.slne.surf.api.core.util.dateTimeFormatter
 import dev.slne.surf.api.velocity.command.executors.anyExecutorSuspend
 import dev.slne.surf.api.velocity.command.executors.playerExecutorSuspend
 import dev.slne.surf.core.api.player.SurfPlayer
+import dev.slne.surf.core.api.player.sendText
 import dev.slne.surf.core.api.server.CommonSurfServer
-import dev.slne.surf.core.api.util.sendText
-import dev.slne.surf.core.api.velocity.command.argument.surfPlayerArgument
+import dev.slne.surf.core.api.velocity.command.argument.playerArgument
 import dev.slne.surf.core.api.velocity.command.argument.surfServerArgument
 import dev.slne.surf.core.core.common.permission.CorePermissions
-import dev.slne.surf.core.core.common.player.SurfPlayerService
+import dev.slne.surf.core.core.common.player.PlayerSessionService
+import dev.slne.surf.core.core.common.player.nameOrUuid
 import dev.slne.surf.core.core.common.server.SurfServerService
 import dev.slne.surf.core.core.common.util.appendCorePrefix
 import dev.slne.surf.core.core.common.util.niceRed
@@ -89,7 +90,9 @@ fun coreCommand() = commandTree("core") {
 
         literalArgument("#list") {
             anyExecutor { source, _ ->
-                if (SurfPlayerService.players.isEmpty()) {
+                val sessions = PlayerSessionService.sessions.toList()
+
+                if (sessions.isEmpty()) {
                     source.sendText {
                         appendCorePrefix()
                         error("Derzeit sind keine Spieler auf dem Netzwerk online.")
@@ -100,15 +103,15 @@ fun coreCommand() = commandTree("core") {
                 source.sendText {
                     appendCorePrefix()
                     info("Derzeit sind ")
-                    variableValue(SurfPlayerService.players.size)
+                    variableValue(sessions.size)
                     info(" Spieler auf dem Netzwerk online: ")
-                    appendCollection(SurfPlayerService.players) { player ->
+                    appendCollection(sessions) { session ->
                         buildText {
-                            variableValue(player.username)
-                            clickRunsCommand("/core player ${player.username} info")
+                            variableValue(session.name)
+                            clickRunsCommand("/core player ${session.name} info")
                             hoverEvent(buildText {
                                 info("Online auf ")
-                                variableValue("${player.currentServer?.name ?: "Unbekannt"} (${player.currentProxy?.name ?: "Unbekannt"})")
+                                variableValue("${session.currentServerName ?: "Unbekannt"} (${session.currentProxyName ?: "Unbekannt"})")
                             })
                         }
                     }
@@ -116,24 +119,25 @@ fun coreCommand() = commandTree("core") {
             }
         }
 
-        surfPlayerArgument("target") {
+        playerArgument("target") {
             literalArgument("find") {
                 anyExecutor { source, arguments ->
                     val target: SurfPlayer by arguments
+                    val targetName = target.nameOrUuid()
 
                     source.sendText {
                         appendCorePrefix()
                         info("Der Spieler ")
-                        variableValue(target.username)
+                        variableValue(targetName)
                         info(" ist derzeit online auf ")
                         variableValue("${target.currentServer?.name ?: "Unbekannt"} (${target.currentProxy?.name ?: "Unbekannt"})")
                         info(". ")
 
                         append {
                             spacer("[TP]")
-                            clickRunsCommand("/ntp ${target.username}")
+                            clickRunsCommand("/ntp $targetName")
                             hoverEvent(buildText {
-                                info("Teleportiere dich zu ${target.username}")
+                                info("Teleportiere dich zu $targetName")
                             })
                         }
                     }
@@ -143,13 +147,15 @@ fun coreCommand() = commandTree("core") {
             literalArgument("info") {
                 anyExecutor { source, arguments ->
                     val target: SurfPlayer by arguments
+                    val session = PlayerSessionService.find(target.uuid)
+                    val targetName = session?.name ?: target.nameOrUuid()
 
                     source.sendText {
                         appendCorePrefix()
                         spacer("*")
-                        spacer("-".repeat((30 - target.username.length) / 2))
-                        variableValue(target.username)
-                        spacer("-".repeat((30 - target.username.length) / 2))
+                        spacer("-".repeat((30 - targetName.length).coerceAtLeast(0) / 2))
+                        variableValue(targetName)
+                        spacer("-".repeat((30 - targetName.length).coerceAtLeast(0) / 2))
                         spacer("*")
 
                         appendNewline()
@@ -163,34 +169,34 @@ fun coreCommand() = commandTree("core") {
                         appendNewline()
                         appendCorePrefix()
                         info("Letzter Name: ")
-                        variableValue(target.lastKnownName ?: "Unbekannt")
+                        variableValue(session?.name ?: "Unbekannt")
 
                         appendNewline()
                         appendCorePrefix()
                         info("Aktueller Server: ")
-                        variableValue(target.currentServer?.name ?: "Unbekannt")
+                        variableValue(session?.currentServerName ?: "Unbekannt")
 
                         appendNewline()
                         appendCorePrefix()
                         info("Aktueller Proxy: ")
-                        variableValue(target.currentProxy?.name ?: "Unbekannt")
+                        variableValue(session?.currentProxyName ?: "Unbekannt")
 
                         appendNewline()
                         appendCorePrefix()
                         info("Erstmals gesehen: ")
-                        variableValue(target.firstSeen?.let {
+                        variableValue(session?.firstSeen?.let {
                             dateTimeFormatter.format(it).toString()
                         } ?: "Unbekannt")
 
                         appendNewline()
                         appendCorePrefix()
                         info("Verbindung transferiert: ")
-                        variableValue(target.transferred)
+                        variableValue(session?.transferred ?: false)
 
                         appendNewline()
                         appendCorePrefix()
                         info("Ip Adresse: ")
-                        variableValue(target.lastKnownIpAddress?.toString() ?: "Unbekannt")
+                        variableValue(session?.ipAddress ?: "Unbekannt")
 
                         appendNewline()
                         appendCorePrefix()
@@ -241,7 +247,7 @@ fun coreCommand() = commandTree("core") {
         literalArgument("#list") {
             anyExecutor { source, _ ->
                 val services = SurfServerService.servers
-                val playerCounts = SurfPlayerService.playerCountsByServer()
+                val playerCounts = PlayerSessionService.countsByServer()
 
                 if (services.isEmpty()) {
                     source.sendText {

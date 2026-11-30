@@ -4,8 +4,8 @@ import dev.slne.surf.core.core.common.chat.rpc.ChatFunctionalityRpcService
 import dev.slne.surf.core.core.common.chat.rpc.ChatHistoryRpcService
 import dev.slne.surf.core.core.common.chat.rpc.ChatIgnoreRpcService
 import dev.slne.surf.core.core.common.chat.rpc.ChatModerationRpcService
-import dev.slne.surf.core.microservice.PlayerMicroserviceModule
-import dev.slne.surf.core.microservice.PlayerSchemas
+import dev.slne.surf.core.microservice.MicroserviceModule
+import dev.slne.surf.core.microservice.CoreSchemas
 import dev.slne.surf.core.microservice.chat.rpc.ChatFunctionalityRpcServiceImpl
 import dev.slne.surf.core.microservice.chat.rpc.ChatHistoryRpcServiceImpl
 import dev.slne.surf.core.microservice.chat.rpc.ChatIgnoreRpcServiceImpl
@@ -18,10 +18,10 @@ import dev.slne.surf.core.microservice.createSchemaWithTables
 import dev.slne.surf.core.microservice.error.registerReportedRpcService
 import dev.slne.surf.rabbitmq.api.ServerRabbitMQApi
 
-object ChatMicroserviceModule : PlayerMicroserviceModule {
+object ChatMicroserviceModule : MicroserviceModule {
     override suspend fun createTables() {
         createSchemaWithTables(
-            PlayerSchemas.chat,
+            CoreSchemas.chat,
             FunctionalityTable,
             HistoryTable,
             IgnoreListTable,

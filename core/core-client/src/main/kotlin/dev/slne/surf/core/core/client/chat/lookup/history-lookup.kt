@@ -11,6 +11,7 @@ import dev.slne.surf.core.api.chat.message.MessageType
 import dev.slne.surf.core.core.client.chat.message.format.appendLinePrefix
 import dev.slne.surf.core.core.client.chat.util.formatAgo
 import dev.slne.surf.core.core.client.chat.util.formatTime
+import dev.slne.surf.core.core.common.player.lastKnownNameOrUuid
 import it.unimi.dsi.fastutil.objects.ObjectOpenHashSet
 import java.time.OffsetDateTime
 import java.time.temporal.ChronoUnit
@@ -118,8 +119,7 @@ suspend fun resolveSenderNames(history: List<HistoryEntry>): Map<UUID, String> {
             if (!pending.add(senderUuid)) continue
 
             launch {
-                val sender = entry.sender()
-                senderNames[senderUuid] = sender.lastKnownName ?: senderUuid.toString()
+                senderNames[senderUuid] = entry.sender().lastKnownNameOrUuid()
             }
         }
     }

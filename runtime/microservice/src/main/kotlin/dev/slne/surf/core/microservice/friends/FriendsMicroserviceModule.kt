@@ -1,8 +1,8 @@
 package dev.slne.surf.core.microservice.friends
 
 import dev.slne.surf.core.core.common.friends.rpc.FriendsRpcService
-import dev.slne.surf.core.microservice.PlayerMicroserviceModule
-import dev.slne.surf.core.microservice.PlayerSchemas
+import dev.slne.surf.core.microservice.MicroserviceModule
+import dev.slne.surf.core.microservice.CoreSchemas
 import dev.slne.surf.core.microservice.createSchemaWithTables
 import dev.slne.surf.core.microservice.error.registerReportedRpcService
 import dev.slne.surf.core.microservice.friends.config.FriendsConfig
@@ -14,7 +14,7 @@ import dev.slne.surf.core.microservice.friends.rpc.FriendsRpcServiceImpl
 import dev.slne.surf.rabbitmq.api.ServerRabbitMQApi
 import java.nio.file.Path
 
-object FriendsMicroserviceModule : PlayerMicroserviceModule {
+object FriendsMicroserviceModule : MicroserviceModule {
     override fun loadConfig(dataPath: Path) {
         FriendsConfig.load()
     }
@@ -22,7 +22,7 @@ object FriendsMicroserviceModule : PlayerMicroserviceModule {
     /** Also drops stale cooldowns, so their table does not grow forever. */
     override suspend fun createTables() {
         createSchemaWithTables(
-            PlayerSchemas.friends,
+            CoreSchemas.friends,
             FriendRequestsTable,
             FriendshipsTable,
             FriendRequestCooldownsTable

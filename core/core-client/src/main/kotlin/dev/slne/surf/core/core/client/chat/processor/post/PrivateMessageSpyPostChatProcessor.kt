@@ -4,7 +4,7 @@ import dev.slne.surf.core.api.chat.message.MessageContext
 import dev.slne.surf.core.api.chat.message.MessageData
 import dev.slne.surf.core.api.chat.message.MessageType
 import dev.slne.surf.core.api.chat.processor.PostChatProcessor
-import dev.slne.surf.core.core.client.SurfPlayerClient.redisApi
+import dev.slne.surf.core.core.client.SurfCoreClient.redisApi
 import dev.slne.surf.core.core.client.chat.message.format.formatPmSpy
 import dev.slne.surf.core.core.client.chat.platform.ChatPlatform
 import dev.slne.surf.core.core.client.chat.redis.event.PrivateMessageSpyRedisEvent

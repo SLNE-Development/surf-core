@@ -4,7 +4,8 @@ import com.google.common.hash.Hashing
 import com.velocitypowered.api.event.Continuation
 import dev.slne.surf.api.core.messages.adventure.key
 import dev.slne.surf.api.core.util.logger
-import dev.slne.surf.core.core.common.CoreInstance
+import dev.slne.surf.core.core.client.SurfCoreClient
+import dev.slne.surf.core.core.common.coreRedisKey
 import java.util.*
 import java.util.concurrent.ConcurrentHashMap
 import kotlin.time.Duration.Companion.seconds
@@ -12,13 +13,13 @@ import kotlin.time.Duration.Companion.seconds
 object AuthenticationService {
     private val log = logger()
 
-    val authMap = CoreInstance.redisApi.createSyncMap<UUID, ByteArray>(
-        "surf-core:authentification",
+    val authMap = SurfCoreClient.redisApi.createSyncMap<UUID, ByteArray>(
+        coreRedisKey("player", "authentication"),
         5.seconds
     )
 
-    val lastServerMap = CoreInstance.redisApi.createSyncMap<UUID, String>(
-        "surf-core:last-server",
+    val lastServerMap = SurfCoreClient.redisApi.createSyncMap<UUID, String>(
+        coreRedisKey("player", "last-server"),
         5.seconds
     )
 

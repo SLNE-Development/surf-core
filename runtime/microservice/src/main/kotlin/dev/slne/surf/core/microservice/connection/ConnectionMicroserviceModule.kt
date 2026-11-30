@@ -1,7 +1,7 @@
 package dev.slne.surf.core.microservice.connection
 
 import dev.slne.surf.core.core.common.connection.rpc.ConnectionRpcService
-import dev.slne.surf.core.microservice.PlayerMicroserviceModule
+import dev.slne.surf.core.microservice.MicroserviceModule
 import dev.slne.surf.core.microservice.connection.config.SocialConfig
 import dev.slne.surf.core.microservice.connection.rpc.ConnectionRpcServiceImpl
 import dev.slne.surf.core.microservice.connection.table.AccountsTable
@@ -14,7 +14,7 @@ import java.nio.file.Path
  * Social connections (Discord/Twitch account linking), formerly the standalone surf-player
  * microservice.
  */
-object ConnectionMicroserviceModule : PlayerMicroserviceModule {
+object ConnectionMicroserviceModule : MicroserviceModule {
     override fun loadConfig(dataPath: Path) {
         SocialConfig.load(dataPath)
     }

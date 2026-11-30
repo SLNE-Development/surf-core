@@ -16,10 +16,10 @@ import dev.slne.surf.api.minestom.command.dsl.playerExecutor
 import dev.slne.surf.api.minestom.command.dsl.playersArgument
 import dev.slne.surf.api.minestom.command.dsl.subcommand
 import dev.slne.surf.api.minestom.permission.hasPermission
+import dev.slne.surf.core.api.minestom.util.asPlayerViewer
 import dev.slne.surf.core.core.client.vanish.PlayerVisibility
 import dev.slne.surf.core.core.common.permission.CorePermissions
 import dev.slne.surf.core.minestom.command.VisibleLocalPlayerArgument
-import dev.slne.surf.core.minestom.command.asViewer
 import dev.slne.surf.core.minestom.command.failCommand
 import dev.slne.surf.core.minestom.essentials.service.GodService
 import dev.slne.surf.core.minestom.essentials.service.SpectateService
@@ -297,7 +297,7 @@ private fun speedSubcommand(
 internal fun CommandAPICommand.configureTeleportRandom() {
     anyExecutor { sender, _ ->
         val player = sender.requirePlayer()
-        val viewer = player.asViewer()
+        val viewer = player.asPlayerViewer()
         val selected = MinecraftServer.getConnectionManager().onlinePlayers
             .filter { it != player && !it.hasPermission(CorePermissions.Essentials.TELEPORT_RANDOM_BYPASS) }
             .filter { PlayerVisibility.network.canSee(viewer, it.uuid) }

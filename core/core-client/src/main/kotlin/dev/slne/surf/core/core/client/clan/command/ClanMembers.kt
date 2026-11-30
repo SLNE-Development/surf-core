@@ -8,9 +8,9 @@ import dev.slne.surf.api.core.messages.pagination.Pagination
 import dev.slne.surf.api.core.util.dateTimeFormatter
 import dev.slne.surf.core.api.clan.clan.Clan
 import dev.slne.surf.core.api.clan.member.ClanMemberRole
+import dev.slne.surf.core.api.player.PlayerViewer
 import dev.slne.surf.core.core.client.clan.components.ClanComponents
 import dev.slne.surf.core.core.client.util.usernameOrUuid
-import dev.slne.surf.core.core.client.vanish.CommandViewer
 import dev.slne.surf.core.core.client.vanish.PlayerVisibility
 import dev.slne.surf.core.core.common.clan.clan.ClanImpl
 import java.time.Duration
@@ -72,7 +72,7 @@ private val MEMBER_ORDER = compareBy<ClanMemberData> { it.activityRank }
  * Looks up every member of [clan], ordered by activity status, then clan rank, then name. A
  * member [viewer] may not see (vanished) is listed as offline.
  */
-suspend fun collectClanMemberData(clan: Clan, viewer: CommandViewer): List<ClanMemberData> {
+suspend fun collectClanMemberData(clan: Clan, viewer: PlayerViewer): List<ClanMemberData> {
     val members = clan.members
     val data = arrayOfNulls<ClanMemberData>(members.size)
     val now = OffsetDateTime.now()

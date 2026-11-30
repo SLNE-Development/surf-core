@@ -1,7 +1,7 @@
 package dev.slne.surf.core.core.client.friends.platform
 
 import dev.slne.surf.api.core.util.requiredService
-import dev.slne.surf.core.core.client.vanish.CommandViewer
+import dev.slne.surf.core.api.player.PlayerViewer
 import java.util.*
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
@@ -24,7 +24,7 @@ interface FriendsPlatform {
      * The player identified by [uuid] as a viewer of vanished players (see `PlayerVisibility`),
      * `null` if they are not connected to this server.
      */
-    fun viewer(uuid: UUID): CommandViewer?
+    fun viewer(uuid: UUID): PlayerViewer?
 
     /**
      * Sends [message] to the player identified by [uuid], if they are connected to this server.

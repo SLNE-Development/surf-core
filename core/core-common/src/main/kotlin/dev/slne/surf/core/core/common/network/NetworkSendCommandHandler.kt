@@ -1,11 +1,12 @@
 package dev.slne.surf.core.core.common.network
 
 import dev.slne.surf.api.core.messages.adventure.sendText
-import dev.slne.surf.core.api.SurfCoreApi
 import dev.slne.surf.core.api.player.SurfPlayer
 import dev.slne.surf.core.api.server.CommonSurfServer
 import dev.slne.surf.core.api.server.SurfProxyServer
 import dev.slne.surf.core.api.server.SurfServer
+import dev.slne.surf.core.core.common.player.nameOrUuid
+import dev.slne.surf.core.core.common.transfer.TransferMessages
 import dev.slne.surf.core.core.common.util.appendCorePrefix
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
@@ -21,13 +22,13 @@ object NetworkSendCommandHandler {
             appendCorePrefix()
             if (failure == null) {
                 success("Der Spieler ")
-                variableValue(player.username)
+                variableValue(player.nameOrUuid())
                 success(" wurde erfolgreich zu ")
                 variableValue(target.name)
                 success(" gesendet.")
             } else {
                 error("Der Spieler ")
-                variableValue(player.username)
+                variableValue(player.nameOrUuid())
                 error(" konnte nicht gesendet werden: ")
                 append(failure)
             }
@@ -80,7 +81,7 @@ object NetworkSendCommandHandler {
                 reason?.let(::append)
                 error(": ")
                 entries.forEachIndexed { index, entry ->
-                    variableValue(entry.first.username)
+                    variableValue(entry.first.nameOrUuid())
                     if (index < entries.lastIndex) error(", ")
                 }
             }
@@ -113,13 +114,7 @@ object NetworkSendCommandHandler {
         player: SurfPlayer,
         target: CommonSurfServer,
     ): Component? = when (target) {
-        is SurfProxyServer -> SurfCoreApi.sendPlayerAwaiting(player, target).let { result ->
-            if (result.isSuccessful()) null else Component.text(result.status.toString())
-        }
-
-        is SurfServer -> SurfCoreApi.sendPlayerAwaiting(player, target).let { result ->
-            if (result.isSuccessful()) null
-            else result.velocityMessage ?: Component.text(result.status.toString())
-        }
+        is SurfProxyServer -> TransferMessages.failure(player.send(target))
+        is SurfServer -> TransferMessages.failure(player.send(target))
     }
 }

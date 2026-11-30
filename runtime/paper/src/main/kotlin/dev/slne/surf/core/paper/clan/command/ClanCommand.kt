@@ -20,7 +20,10 @@ import dev.slne.surf.core.api.clan.clan.ClanTagColor
 import dev.slne.surf.core.api.clan.clan.ClanTagColorUpdate
 import dev.slne.surf.core.api.clan.invite.ClanInvite
 import dev.slne.surf.core.api.clan.member.ClanMember
+import dev.slne.surf.core.api.paper.command.argument.offlinePlayerArgument
+import dev.slne.surf.core.api.paper.util.asPlayerViewer
 import dev.slne.surf.core.api.player.SurfPlayer
+import dev.slne.surf.core.core.common.player.lastKnownNameOrUuid
 import dev.slne.surf.core.api.server.SurfServer
 import dev.slne.surf.core.core.client.clan.Messages
 import dev.slne.surf.core.core.client.clan.chat.formatClanChatMessage
@@ -37,7 +40,6 @@ import dev.slne.surf.core.core.common.permission.CorePermissions
 import dev.slne.surf.core.paper.command.CONFIRMATION_LIFETIME
 import dev.slne.surf.core.paper.command.PaperAdminAction
 import dev.slne.surf.core.paper.command.anyExecutorSuspend
-import dev.slne.surf.core.paper.command.asViewer
 import dev.slne.surf.core.paper.command.failCommand
 import dev.slne.surf.core.paper.command.helpExecutor
 import dev.slne.surf.core.paper.command.page
@@ -46,7 +48,6 @@ import dev.slne.surf.core.paper.command.playerClickEvent
 import dev.slne.surf.core.paper.command.playerExecutorSuspend
 import dev.slne.surf.core.paper.command.reply
 import dev.slne.surf.core.paper.command.toggleArgument
-import dev.slne.surf.core.paper.command.visibleOfflinePlayerArgument
 import java.time.OffsetDateTime
 import java.util.*
 import net.kyori.adventure.chat.SignedMessage
@@ -91,10 +92,10 @@ fun registerClanCommands() {
 
         subcommand("whois") {
             withPermission(CorePermissions.Clan.COMMAND_WHOIS)
-            visibleOfflinePlayerArgument(PLAYER)
+            offlinePlayerArgument(PLAYER)
             anyExecutorSuspend { sender, args ->
                 val target = args.awaitingOrNull<SurfPlayer?>(PLAYER) ?: failCommand(CommandMessages.PLAYER_NOT_FOUND)
-                sender.reply(ClanCommands.whois(target.uuid, target.lastKnownName ?: target.uuid.toString()))
+                sender.reply(ClanCommands.whois(target.uuid, target.lastKnownNameOrUuid()))
             }
         }
 
@@ -109,7 +110,7 @@ fun registerClanCommands() {
             withOptionalArguments(ClanByTagArgument(CLAN))
             anyExecutorSuspend { sender, args ->
                 val clan = args.awaitingOrNull<Clan>(CLAN)
-                sender.reply(ClanCommands.members(sender.asViewer(), clan))
+                sender.reply(ClanCommands.members(sender.asPlayerViewer(), clan))
             }
         }
 
@@ -117,10 +118,10 @@ fun registerClanCommands() {
 
         subcommand("invite") {
             withPermission(CorePermissions.Clan.COMMAND_INVITE)
-            visibleOfflinePlayerArgument(PLAYER)
+            offlinePlayerArgument(PLAYER)
             playerExecutorSuspend { player, args ->
                 val invitee = args.awaitingOrNull<SurfPlayer?>(PLAYER) ?: failCommand(CommandMessages.PLAYER_NOT_FOUND)
-                val inviteeName = invitee.lastKnownName ?: invitee.uuid.toString()
+                val inviteeName = invitee.lastKnownNameOrUuid()
                 player.reply(ClanCommands.invite(player.uniqueId, player.name, invitee.uuid, inviteeName))
             }
         }

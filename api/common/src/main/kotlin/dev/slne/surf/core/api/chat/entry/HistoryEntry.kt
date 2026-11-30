@@ -2,8 +2,8 @@ package dev.slne.surf.core.api.chat.entry
 
 import dev.slne.surf.api.core.serializer.java.datetime.datetime.offset.SerializableOffsetDateTime
 import dev.slne.surf.api.core.serializer.java.uuid.SerializableUUID
-import dev.slne.surf.core.api.SurfCoreApi
 import dev.slne.surf.core.api.chat.message.MessageType
+import dev.slne.surf.core.api.player.SurfPlayer
 import kotlinx.serialization.Serializable
 
 @Serializable
@@ -20,6 +20,6 @@ data class HistoryEntry(
     val deletedBy: SerializableUUID? = null,
     val deletionReason: String? = null
 ) {
-    suspend fun sender() = SurfCoreApi.getOfflinePlayer(senderUuid) ?: error("Sender user $senderUuid not found")
-    suspend fun receiver() = receiverUuid?.let { SurfCoreApi.getOfflinePlayer(it) }
+    fun sender() = SurfPlayer(senderUuid)
+    fun receiver() = receiverUuid?.let(::SurfPlayer)
 }

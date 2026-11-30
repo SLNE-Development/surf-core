@@ -4,4 +4,6 @@ plugins {
 
 dependencies {
     api(projects.surfCoreApiCommon)
+
+    compileOnly(libs.luckperms.api)
 }

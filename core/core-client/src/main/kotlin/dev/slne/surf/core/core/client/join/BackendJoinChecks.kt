@@ -6,7 +6,7 @@ import dev.slne.surf.core.api.join.JoinAttempt
 import dev.slne.surf.core.api.join.JoinDenial
 import dev.slne.surf.core.api.join.JoinRequirements
 import dev.slne.surf.core.api.server.SurfServer
-import dev.slne.surf.core.core.client.SurfPlayerClient
+import dev.slne.surf.core.core.client.SurfCoreClient
 import dev.slne.surf.core.core.common.join.BackendJoinCheck
 import dev.slne.surf.redis.request.HandleRedisRequest
 import dev.slne.surf.redis.request.RequestContext
@@ -45,7 +45,7 @@ object BackendJoinChecks {
 
     /** Registers the request handler; call once from the backend's load phase, before Redis connects. */
     fun register() {
-        SurfPlayerClient.redisApi.registerRequestHandler(Handler)
+        SurfCoreClient.redisApi.registerRequestHandler(Handler)
     }
 
     /**

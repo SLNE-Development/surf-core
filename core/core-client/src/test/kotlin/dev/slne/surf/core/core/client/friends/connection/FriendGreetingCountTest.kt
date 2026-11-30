@@ -1,6 +1,6 @@
 package dev.slne.surf.core.core.client.friends.connection
 
-import dev.slne.surf.core.core.client.vanish.CommandViewer
+import dev.slne.surf.core.api.player.PlayerViewer
 import dev.slne.surf.core.core.common.permission.CorePermissions
 import java.util.*
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -13,7 +13,7 @@ class FriendGreetingCountTest {
     private val priorities = mapOf(vanishedFriend to 0)
 
     private fun viewer(vararg permissions: String) =
-        CommandViewer(UUID.randomUUID(), { it in permissions }, { permissions.asSequence() })
+        PlayerViewer(UUID.randomUUID(), { it in permissions }, { permissions.asSequence() })
 
     @Test
     fun `a vanished friend is not counted for a normal player`() {

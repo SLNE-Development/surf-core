@@ -5,20 +5,20 @@ import dev.slne.surf.api.minestom.command.CommandAPICommand
 import dev.slne.surf.api.minestom.command.dsl.commandAPICommand
 import dev.slne.surf.api.minestom.command.dsl.subcommand
 import dev.slne.surf.api.minestom.command.executor.CommandArguments
-import dev.slne.surf.core.api.SurfCommunityPlayer
+import dev.slne.surf.core.api.minestom.command.argument.offlinePlayerArgument
+import dev.slne.surf.core.api.minestom.util.asPlayerViewer
+import dev.slne.surf.core.api.minestom.util.surfPlayer
 import dev.slne.surf.core.api.player.SurfPlayer
 import dev.slne.surf.core.core.client.friends.command.*
 import dev.slne.surf.core.core.client.friends.friendRequestAnswerFailureMessage
 import dev.slne.surf.core.core.common.permission.CorePermissions
 import dev.slne.surf.core.minestom.command.CONFIRMATION_LIFETIME
 import dev.slne.surf.core.minestom.command.PlayerLookupArgument
-import dev.slne.surf.core.minestom.command.asViewer
 import dev.slne.surf.core.minestom.command.helpExecutor
 import dev.slne.surf.core.minestom.command.page
 import dev.slne.surf.core.minestom.command.pageArgument
 import dev.slne.surf.core.minestom.command.playerClickEvent
 import dev.slne.surf.core.minestom.command.playerExecutorSuspend
-import dev.slne.surf.core.minestom.command.visibleOfflinePlayerArgument
 import dev.slne.surf.core.core.client.i18n.language
 import dev.slne.surf.core.core.client.i18n.translate
 import kotlinx.coroutines.Deferred
@@ -28,8 +28,8 @@ private const val PLAYER = "spieler"
 private const val FRIEND = "freund"
 
 /** The player of [node], or the command fails with the text of [notFoundKey] in [sender]'s language. */
-private suspend fun CommandArguments.resolve(sender: Player, node: String, notFoundKey: String): SurfCommunityPlayer =
-    get<Deferred<SurfCommunityPlayer?>>(node).await() ?: CommandAPI.failWithMessage(sender.translate(notFoundKey))
+private suspend fun CommandArguments.resolve(sender: Player, node: String, notFoundKey: String): SurfPlayer =
+    get<Deferred<SurfPlayer?>>(node).await() ?: CommandAPI.failWithMessage(sender.translate(notFoundKey))
 
 /**
  * `/friend` with every subcommand; there are no short forms.
@@ -78,7 +78,7 @@ fun registerFriendCommands() {
             playerExecutorSuspend { player, args ->
                 val sender = args.resolve(player, PLAYER, NO_RECEIVED_FRIEND_REQUEST_KEY)
                 friendRequestAnswerFailureMessage(
-                    SurfCommunityPlayer(player.uuid).acceptFriendRequest(sender.uuid), player.language()
+                    player.surfPlayer.acceptFriendRequest(sender.uuid), player.language()
                 )?.let(player::sendMessage)
             }
         })
@@ -89,7 +89,7 @@ fun registerFriendCommands() {
             playerExecutorSuspend { player, args ->
                 val sender = args.resolve(player, PLAYER, NO_RECEIVED_FRIEND_REQUEST_KEY)
                 friendRequestAnswerFailureMessage(
-                    SurfCommunityPlayer(player.uuid).declineFriendRequest(sender.uuid), player.language()
+                    player.surfPlayer.declineFriendRequest(sender.uuid), player.language()
                 )?.let(player::sendMessage)
             }
         })
@@ -99,7 +99,7 @@ fun registerFriendCommands() {
             withArguments(PlayerLookupArgument(PLAYER, ::findSentFriendRequestTarget, ::sentFriendRequestNames))
             playerExecutorSuspend { player, args ->
                 val target = args.resolve(player, PLAYER, NO_SENT_FRIEND_REQUEST_KEY)
-                SurfCommunityPlayer(player.uuid).revokeFriendRequest(target.uuid)
+                player.surfPlayer.revokeFriendRequest(target.uuid)
             }
         })
     }
@@ -108,7 +108,7 @@ fun registerFriendCommands() {
 /** `/friend add <spieler>`. */
 private fun friendAddCommand(name: String): CommandAPICommand = subcommand(name) {
     withPermission(CorePermissions.Friends.COMMAND_ADD)
-    visibleOfflinePlayerArgument(PLAYER)
+    offlinePlayerArgument(PLAYER)
     playerExecutorSuspend { player, args ->
         val target = args.get<Deferred<SurfPlayer?>>(PLAYER).await()
         sendFriendRequest(player.uuid, target)?.let(player::sendMessage)
@@ -120,6 +120,6 @@ private fun friendListCommand(name: String): CommandAPICommand = subcommand(name
     withPermission(CorePermissions.Friends.COMMAND_LIST)
     pageArgument()
     playerExecutorSuspend { player, args ->
-        player.sendMessage(friendListComponent(player.uuid, args.page, player.asViewer()))
+        player.sendMessage(friendListComponent(player.uuid, args.page, player.asPlayerViewer()))
     }
 }

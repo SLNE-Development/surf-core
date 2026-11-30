@@ -2,7 +2,7 @@ package dev.slne.surf.core.core.client.chat.service
 
 import dev.slne.surf.api.core.messages.adventure.uuidOrNull
 import dev.slne.surf.core.api.chat.message.MessageData
-import dev.slne.surf.core.core.client.SurfPlayerClient
+import dev.slne.surf.core.core.client.SurfCoreClient
 import dev.slne.surf.core.core.client.chat.message.format.createMessageDeletedTeamNotification
 import dev.slne.surf.core.core.client.chat.redis.event.DeleteRemoteMessageRedisEvent
 import dev.slne.surf.core.core.client.chat.redis.event.TeamBroadcastRedisEvent
@@ -29,7 +29,7 @@ object DeletionService {
         notifyTeam: Boolean = true
     ): Boolean {
         val signature = message.signature ?: return false
-        val redisApi = SurfPlayerClient.redisApi
+        val redisApi = SurfCoreClient.redisApi
 
         coroutineScope {
             // Handled by every server including this one, see ChatRedisListener.

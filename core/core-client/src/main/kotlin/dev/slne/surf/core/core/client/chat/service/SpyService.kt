@@ -1,7 +1,7 @@
 package dev.slne.surf.core.core.client.chat.service
 
 import dev.slne.surf.api.core.serializer.java.uuid.SerializableUUID
-import dev.slne.surf.core.core.common.playerRedisKey
+import dev.slne.surf.core.core.common.coreRedisKey
 import dev.slne.surf.redis.RedisApi
 import dev.slne.surf.redis.sync.set.SyncSet
 import java.util.*
@@ -71,7 +71,7 @@ object SpyService {
 
     /** Creates the synchronized set; must run before the Redis connection is established. */
     fun register(redisApi: RedisApi) {
-        val set = redisApi.createSyncSet<SpyEntry>(playerRedisKey("chat", "spies"))
+        val set = redisApi.createSyncSet<SpyEntry>(coreRedisKey("chat", "spies"))
         registry = SpyRegistry(SyncSetSpyStore(set))
     }
 

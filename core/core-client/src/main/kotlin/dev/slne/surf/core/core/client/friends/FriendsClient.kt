@@ -2,11 +2,11 @@ package dev.slne.surf.core.core.client.friends
 
 import dev.slne.surf.core.api.friends.model.FriendRequest
 import dev.slne.surf.core.api.friends.model.Friendship
-import dev.slne.surf.core.core.client.SurfPlayerClient
+import dev.slne.surf.core.core.client.SurfCoreClient
 import dev.slne.surf.core.core.client.friends.connection.FriendConnectionNotifier
 import dev.slne.surf.core.core.client.friends.redis.listener.FriendsRedisListener
 import dev.slne.surf.core.core.client.friends.rpc.friendsRpcService
-import dev.slne.surf.core.core.common.playerRedisKey
+import dev.slne.surf.core.core.common.coreRedisKey
 import dev.slne.surf.redis.sync.list.SyncList
 import java.util.*
 import java.util.concurrent.ThreadLocalRandom
@@ -18,7 +18,7 @@ import kotlinx.coroutines.future.await
 
 /**
  * The friends state shared by every client platform: all friendships and pending friend requests,
- * synchronized through the shared surf-player Redis connection owned by [SurfPlayerClient].
+ * synchronized through the shared surf-core Redis connection owned by [SurfCoreClient].
  *
  * The lifecycle is driven by the platform's friends feature.
  */
@@ -36,16 +36,16 @@ object FriendsClient {
     private const val RELOAD_LOCK_LEASE_SECONDS = 60L
 
     /**
-     * Registers the friends Redis components. Must run before [SurfPlayerClient.connectRedis].
+     * Registers the friends Redis components. Must run before [SurfCoreClient.connectRedis].
      */
     suspend fun load() {
-        val redisApi = SurfPlayerClient.redisApi
+        val redisApi = SurfCoreClient.redisApi
 
         redisApi.subscribeToEvents(FriendsRedisListener)
         redisApi.subscribeToEvents(FriendConnectionNotifier)
 
-        friendRequests = redisApi.createSyncList<FriendRequest>(playerRedisKey("friends", "requests"))
-        friendships = redisApi.createSyncList<Friendship>(playerRedisKey("friends", "friendships"))
+        friendRequests = redisApi.createSyncList<FriendRequest>(coreRedisKey("friends", "requests"))
+        friendships = redisApi.createSyncList<Friendship>(coreRedisKey("friends", "friendships"))
     }
 
     /**
@@ -77,7 +77,7 @@ object FriendsClient {
     }
 
     private suspend fun withReloadLock(block: suspend () -> Unit) {
-        val lock = SurfPlayerClient.redisApi.redisson.getLock(playerRedisKey("friends", "reload-lock"))
+        val lock = SurfCoreClient.redisApi.redisson.getLock(coreRedisKey("friends", "reload-lock"))
         // Coroutines may resume on another thread, so the lock is owned by a random id instead.
         val owner = ThreadLocalRandom.current().nextLong()
 

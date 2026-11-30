@@ -2,7 +2,7 @@ package dev.slne.surf.core.core.common.hub
 
 import dev.slne.surf.api.core.messages.adventure.buildText
 import dev.slne.surf.api.core.messages.adventure.sendText
-import dev.slne.surf.core.core.common.player.SurfPlayerService
+import dev.slne.surf.core.core.common.player.PlayerSessionService
 import dev.slne.surf.core.core.common.util.appendCorePrefix
 import dev.slne.surf.core.core.common.util.formatMillis
 import java.util.UUID
@@ -10,7 +10,7 @@ import net.kyori.adventure.audience.Audience
 
 object WhereAmICommandHandler {
     fun send(audience: Audience, uuid: UUID, username: String) {
-        val player = SurfPlayerService.findPlayerByUuid(uuid)
+        val player = PlayerSessionService.find(uuid)
         if (player == null) {
             audience.sendText {
                 appendCorePrefix()

@@ -3,11 +3,12 @@ package dev.slne.surf.core.paper.essentials.command
 import dev.jorel.commandapi.kotlindsl.getValue
 import dev.slne.surf.api.core.messages.Colors
 import dev.slne.surf.api.core.messages.adventure.sendText
+import dev.slne.surf.core.api.paper.command.argument.OfflinePlayerArgument
 import dev.slne.surf.core.api.player.SurfPlayer
 import dev.slne.surf.core.core.client.command.CommandMessages
 import dev.slne.surf.core.core.common.permission.CorePermissions
+import dev.slne.surf.core.core.common.player.lastKnownNameOrUuid
 import dev.slne.surf.core.paper.command.PaperAdminAction
-import dev.slne.surf.core.paper.command.VisibleOfflinePlayerArgument
 import dev.slne.surf.core.paper.command.anyExecutorSuspend
 import dev.slne.surf.core.paper.command.failCommand
 import dev.slne.surf.core.paper.essentials.command.argument.GameModeArgument
@@ -26,7 +27,7 @@ fun gameModeOfflineAction() = PaperAdminAction(
     "Ändert den Spielmodus eines Offline-Spielers",
     "<gamemode> <player>",
 ) {
-    withArguments(GameModeArgument("gamemode"), VisibleOfflinePlayerArgument("player"))
+    withArguments(GameModeArgument("gamemode"), OfflinePlayerArgument("player"))
 
     anyExecutorSuspend { sender, args ->
         val gamemode: GameMode by args
@@ -41,10 +42,11 @@ fun gameModeOfflineAction() = PaperAdminAction(
             Bukkit.getOfflinePlayer(surfPlayer.uuid).setOfflineGameMode(gamemode)
         }
 
+        val name = surfPlayer.lastKnownNameOrUuid()
         sender.sendText {
             appendSuccessPrefix()
             success("Der Spielmodus von ")
-            variableValue(surfPlayer.username)
+            variableValue(name)
             success(" wurde zu ")
             translatable(gamemode.translationKey()).color(Colors.VARIABLE_VALUE)
             success(" geändert.")

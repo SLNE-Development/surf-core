@@ -3,14 +3,13 @@ package dev.slne.surf.core.core.client.friends.command
 import dev.slne.surf.api.core.messages.CommonComponents
 import dev.slne.surf.api.core.messages.adventure.buildText
 import dev.slne.surf.api.core.messages.pagination.Pagination
-import dev.slne.surf.core.api.SurfCoreApi
 import dev.slne.surf.core.api.friends.SurfFriendsApi
-import dev.slne.surf.core.api.friends.utils.displayName
+import dev.slne.surf.core.api.player.PlayerViewer
+import dev.slne.surf.core.core.client.friends.util.displayName
 import dev.slne.surf.core.core.client.friends.util.resolveUsername
 import dev.slne.surf.core.core.client.i18n.SurfTranslations
 import dev.slne.surf.core.core.client.i18n.translatedPagination
 import dev.slne.surf.core.core.client.i18n.unknownPageMessage
-import dev.slne.surf.core.core.client.vanish.CommandViewer
 import dev.slne.surf.core.core.client.vanish.PlayerVisibility
 import it.unimi.dsi.fastutil.objects.ObjectArrayList
 import java.util.*
@@ -54,7 +53,7 @@ private data class LocalFriendEntry(
  * The friend list of [player] as it is shown to [viewer] (the player themself). Vanished friends
  * the viewer may not see (see [PlayerVisibility.canSee]) are listed as offline.
  */
-suspend fun friendListComponent(player: UUID, page: Int = 1, viewer: CommandViewer): Component {
+suspend fun friendListComponent(player: UUID, page: Int = 1, viewer: PlayerViewer): Component {
     val language = SurfTranslations.language(player)
     val friendList = SurfFriendsApi.friendships(player)
 
@@ -69,17 +68,16 @@ suspend fun friendListComponent(player: UUID, page: Int = 1, viewer: CommandView
     val offline = ObjectArrayList<LocalFriendEntry>()
 
     for ((_, friendUuid) in friendList) {
-        val onlinePlayer = SurfCoreApi.getPlayer(friendUuid)
-            ?.takeIf { PlayerVisibility.network.canSee(viewer, friendUuid) }
-        val surfPlayer = onlinePlayer ?: SurfCoreApi.getOfflinePlayer(friendUuid)
+        val onlinePlayer = PlayerVisibility.network.findOnlinePlayer(viewer, friendUuid)
+        val knownName = resolveUsername(friendUuid)
         // Never leave a friend out because their name is unknown to the lookup service.
-        val friendName = resolveUsername(friendUuid) ?: friendUuid.toString()
+        val friendName = knownName ?: friendUuid.toString()
 
         if (onlinePlayer != null) {
             online.add(
                 LocalFriendEntry(
                     friendName = friendName,
-                    friendDisplayName = surfPlayer.displayName(),
+                    friendDisplayName = displayName(knownName),
                     onlineServer = onlinePlayer.currentServer?.displayName ?: unknownServer
                 )
             )
@@ -87,7 +85,7 @@ suspend fun friendListComponent(player: UUID, page: Int = 1, viewer: CommandView
             offline.add(
                 LocalFriendEntry(
                     friendName = friendName,
-                    friendDisplayName = surfPlayer.displayName(),
+                    friendDisplayName = displayName(knownName),
                     onlineServer = null
                 )
             )

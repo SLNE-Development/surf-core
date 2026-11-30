@@ -54,7 +54,8 @@ abstract class AbstractClanView : ClanView {
         members.asSequence()
             .map { it.uuid }
             .distinct()
-            .mapNotNull { SurfCoreApi.getPlayer(it) }
-            .forEach { SurfCoreApi.sendText(it, message) }
+            .map { SurfCoreApi.player(it) }
+            .filter { it.isOnline }
+            .forEach { it.sendText(message) }
     }
 }

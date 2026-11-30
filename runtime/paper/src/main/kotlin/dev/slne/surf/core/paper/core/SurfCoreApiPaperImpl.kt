@@ -10,4 +10,7 @@ class SurfCoreApiPaperImpl : SurfCoreApiClientImpl(), Services.Fallback {
     override fun getCurrentServerName() = surfServerConfig.serverName
     override fun getCurrentServerCategory() = surfServerConfig.serverCategory
     override fun getCurrentServerDisplayName() = surfServerConfig.serverDisplayName
+
+    /** `standalone` in `config.yml`, see [isStandaloneServer]. */
+    override val isStandalone: Boolean get() = isStandaloneServer
 }

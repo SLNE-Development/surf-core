@@ -10,7 +10,7 @@ import dev.slne.surf.core.api.chat.message.MessageData
 import dev.slne.surf.core.api.chat.message.MessageType
 import dev.slne.surf.core.api.settings.SurfSettingsApi
 import dev.slne.surf.core.api.settings.setting.SettingKeys
-import dev.slne.surf.core.core.client.SurfPlayerClient
+import dev.slne.surf.core.core.client.SurfCoreClient
 import dev.slne.surf.core.core.client.chat.message.format.formatIncomingPm
 import dev.slne.surf.core.core.client.chat.message.format.formatOutgoingPm
 import dev.slne.surf.core.core.client.chat.processor.runPostProcessors
@@ -20,6 +20,7 @@ import dev.slne.surf.core.core.client.chat.redis.rpc.SendDirectMessageRedisReque
 import dev.slne.surf.core.core.client.chat.redis.rpc.SignedChatMessage
 import dev.slne.surf.core.core.client.chat.service.ReplyCache
 import dev.slne.surf.core.core.client.util.undeliverableMessage
+import dev.slne.surf.core.core.common.player.nameOrUuid
 import dev.slne.surf.core.paper.chat.util.schedulePingSound
 import java.time.OffsetDateTime
 import java.util.*
@@ -66,7 +67,7 @@ object DirectMessageSender {
         }
 
         pingIfEnabled(target)
-        SignedMessageSender.showRemoteSignedMessage(target, data.sender, data.senderUser().username, signed)
+        SignedMessageSender.showRemoteSignedMessage(target, data.sender, data.senderUser().nameOrUuid(), signed)
 
         return true
     }
@@ -123,7 +124,7 @@ object DirectMessageSender {
         signedMessage: SignedMessage,
     ) {
         SignedMessageSender.forwardToRemoteServer(sender, signedMessage, formatIncomingPm(messageData)) { wireMessage ->
-            SurfPlayerClient.redisApi.sendRequest<SendDirectMessageHandledRedisResponse>(
+            SurfCoreClient.redisApi.sendRequest<SendDirectMessageHandledRedisResponse>(
                 SendDirectMessageRedisRequest(messageData, wireMessage),
             )
         }

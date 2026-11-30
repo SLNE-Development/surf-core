@@ -7,7 +7,7 @@ import dev.slne.surf.api.paper.nms.NmsUseWithCaution
 import dev.slne.surf.api.paper.nms.bridges.SurfPaperNmsPlayerBridge
 import dev.slne.surf.api.paper.nms.bridges.packets.player.SurfPaperNmsPlayerPackets
 import dev.slne.surf.core.api.SurfCoreApi
-import dev.slne.surf.core.core.client.SurfPlayerClient
+import dev.slne.surf.core.core.client.SurfCoreClient
 import dev.slne.surf.core.core.client.chat.platform.receivesSignedMessage
 import dev.slne.surf.core.core.client.chat.redis.rpc.SendSignedMessageHandledRedisResponse
 import dev.slne.surf.core.core.client.chat.redis.rpc.SendSignedMessageRedisRequest
@@ -51,12 +51,12 @@ object SignedMessageSender {
         signedMessage: SignedMessage,
         requiredSetting: String? = null,
     ) {
-        if (SurfCoreApi.getPlayer(targetUuid) == null) {
+        if (!SurfCoreApi.player(targetUuid).isOnline) {
             return
         }
 
         forwardToRemoteServer(sender, signedMessage, component) { wireMessage ->
-            SurfPlayerClient.redisApi.sendRequest<SendSignedMessageHandledRedisResponse>(
+            SurfCoreClient.redisApi.sendRequest<SendSignedMessageHandledRedisResponse>(
                 SendSignedMessageRedisRequest(
                     sender.uniqueId,
                     sender.name,

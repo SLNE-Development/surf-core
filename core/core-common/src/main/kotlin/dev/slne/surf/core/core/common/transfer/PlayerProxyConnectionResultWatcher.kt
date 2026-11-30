@@ -5,6 +5,7 @@ import com.github.benmanes.caffeine.cache.Scheduler
 import com.sksamuel.aedile.core.expireAfterWrite
 import dev.slne.surf.core.api.server.connection.SurfProxyServerConnectionResult
 import dev.slne.surf.core.core.common.CoreInstance
+import dev.slne.surf.core.core.common.coreRedisKey
 import dev.slne.surf.redis.codec.UUIDCodec
 import dev.slne.surf.redis.libs.redisson.api.RSetCacheReactive
 import java.util.*
@@ -31,7 +32,7 @@ object PlayerProxyConnectionResultWatcher {
 
     val transferringUuids: RSetCacheReactive<UUID> by lazy {
         CoreInstance.redisApi.redissonReactive.getSetCache(
-            "surf-core:transferring-uuids",
+            coreRedisKey("transfer", "transferring-uuids"),
             UUIDCodec.INSTANCE
         )
     }

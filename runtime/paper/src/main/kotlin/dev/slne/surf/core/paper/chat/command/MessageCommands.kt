@@ -11,10 +11,10 @@ import dev.slne.surf.core.core.client.command.CommandMessages
 import dev.slne.surf.core.core.client.vanish.PlayerVisibility
 import dev.slne.surf.core.core.common.permission.CorePermissions
 import dev.slne.surf.core.paper.chat.service.DirectMessageSender
-import dev.slne.surf.core.paper.command.asViewer
+import dev.slne.surf.core.api.paper.command.argument.playerArgument
+import dev.slne.surf.core.api.paper.util.asPlayerViewer
 import dev.slne.surf.core.paper.command.failCommand
 import dev.slne.surf.core.paper.command.playerExecutorSuspend
-import dev.slne.surf.core.paper.command.visiblePlayerArgument
 import net.kyori.adventure.chat.SignedMessage
 
 /**
@@ -23,7 +23,7 @@ import net.kyori.adventure.chat.SignedMessage
 fun directMessageCommand() = commandAPICommand("msg") {
     withPermission(CorePermissions.Chat.COMMAND_MSG)
     withAliases("dm", "w", "whisper", "tell", "pm")
-    visiblePlayerArgument("spieler")
+    playerArgument("spieler")
     asyncSignedMessageArgument("nachricht")
 
     playerExecutorSuspend { player, args ->
@@ -50,7 +50,7 @@ fun replyCommand() = commandAPICommand("reply") {
 
         if (target == player.uniqueId) failCommand(ChatCommands.CANNOT_MESSAGE_YOURSELF)
         // A vanished target is treated like an offline one.
-        PlayerVisibility.network.findOnlinePlayer(player.asViewer(), target)
+        PlayerVisibility.network.findOnlinePlayer(player.asPlayerViewer(), target)
             ?: failCommand(CommandMessages.PLAYER_NOT_ONLINE)
 
         DirectMessageSender.sendMessage(player, message, target)

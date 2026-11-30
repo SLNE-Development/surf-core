@@ -1,17 +1,15 @@
 package dev.slne.surf.core.velocity.core
 
 import com.github.shynixn.mccoroutine.velocity.registerSuspend
-import com.github.shynixn.mccoroutine.velocity.scope
 import dev.slne.surf.api.core.messages.adventure.buildText
 import dev.slne.surf.core.api.SurfCoreApi
 import dev.slne.surf.core.api.event.SurfServerOnlineEvent
 import dev.slne.surf.core.api.event.SurfServerStartEvent
 import dev.slne.surf.core.api.event.SurfServerStoppingEvent
-import dev.slne.surf.core.api.player.cache.OfflinePlayerNameCache
+import dev.slne.surf.core.api.player.sendText
 import dev.slne.surf.core.api.server.SurfProxyServer
 import dev.slne.surf.core.api.server.state.SurfServerState
-import dev.slne.surf.core.api.util.sendText
-import dev.slne.surf.core.core.client.ClientCoreInstance
+import dev.slne.surf.core.core.client.SurfCoreClient
 import dev.slne.surf.core.core.client.permission.LuckPermsPermissionRegistrar
 import dev.slne.surf.core.core.common.event.SurfEventBus
 import dev.slne.surf.core.core.common.server.SurfServerService
@@ -32,14 +30,14 @@ import dev.slne.surf.core.velocity.transfer.SendPlayerToProxyHandler
 import dev.slne.surf.core.velocity.transfer.SendPlayerToServerHandler
 import java.net.InetSocketAddress
 import java.time.OffsetDateTime
-import kotlinx.coroutines.runBlocking
 import net.kyori.adventure.text.format.TextDecoration
 
 /**
  * The former surf-core Velocity plugin: proxy registration, player sessions and authentication,
  * transfers and the `/core` command. It is the first feature of
- * [dev.slne.surf.core.velocity.SurfCoreVelocityPlugin]: [bootstrap] runs in the plugin's
- * constructor, as surf-core did, so the proxy is registered before any other plugin initialises.
+ * [dev.slne.surf.core.velocity.SurfCoreVelocityPlugin], so it is loaded and enabled before every
+ * other feature: [onLoad] registers its Redis listeners on the shared [SurfCoreClient] connection,
+ * [onEnable] registers this proxy (once Redis is connected) before any other feature enables.
  *
  * Its `config.yml` and `velocity-config.yml` stay in the root of the plugin folder.
  */
@@ -53,24 +51,36 @@ object CoreVelocityFeature : VelocityFeature {
     private var permissionRegistration: AutoCloseable? = null
 
     /**
-     * Connects surf-core's RabbitMQ and Redis (listeners and request handlers are registered
-     * before Redis connects) and registers this proxy as starting.
+     * Reads `config.yml` (this proxy's identity). Called from the plugin constructor: the config
+     * store needs the name before any feature loads. Opens no connection.
      */
-    fun bootstrap() {
+    fun loadServerConfiguration() {
         surfServerConfiguration = SurfServerConfiguration(plugin.dataPath)
+    }
 
-        runBlocking {
-            ClientCoreInstance.clientLoader.onBootstrap()
-            ClientCoreInstance.clientLoader.onLoad()
-        }
+    override suspend fun onLoad() {
+        // Login domains in the config store; nothing reads them before the AuthenticationListener
+        // is registered in onEnable.
+        velocityCoreConfigManager.registerSettings()
 
         AuthenticationService.init()
 
-        ClientCoreInstance.clientLoader.withListener(VelocityRedisListener)
-        ClientCoreInstance.clientLoader.withRequestResponseHandler(SendPlayerToProxyHandler)
-        ClientCoreInstance.clientLoader.withRequestResponseHandler(SendPlayerToServerHandler)
-        ClientCoreInstance.clientLoader.connectRedis()
+        val redisApi = SurfCoreClient.redisApi
+        redisApi.subscribeToEvents(VelocityRedisListener)
+        redisApi.registerRequestHandler(SendPlayerToProxyHandler)
+        redisApi.registerRequestHandler(SendPlayerToServerHandler)
+    }
 
+    /**
+     * Hands the enabled features (in registration order) to the core, which dispatches
+     * [VelocityFeature.onNetworkJoin] and [VelocityFeature.onNetworkQuit] to them.
+     */
+    fun useFeatures(features: List<VelocityFeature>) {
+        ConnectionListener.features = features.toList()
+    }
+
+    /** Registers this proxy as starting; needs a connected Redis. */
+    private fun registerProxy() {
         val server = SurfProxyServer(
             name = surfServerConfig.serverName,
             displayName = surfServerConfig.serverDisplayName,
@@ -92,18 +102,10 @@ object CoreVelocityFeature : VelocityFeature {
         SurfServerService.addServer(server)
     }
 
-    /**
-     * Registers the login domains in the config store (started after [bootstrap]); nothing reads
-     * them before the [AuthenticationListener] is registered in [onEnable].
-     */
-    override suspend fun onLoad() {
-        velocityCoreConfigManager.registerSettings()
-    }
-
     override suspend fun onEnable() {
         // Velocity has no permission registration API: LuckPerms learns the nodes by checking them.
         permissionRegistration = LuckPermsPermissionRegistrar.attach()
-        ClientCoreInstance.clientLoader.onEnable()
+        registerProxy()
 
         SurfEventBus.fire(SurfServerOnlineEvent(surfServerConfig.serverName))
         plugin.eventManager.register(plugin, AuthenticationListener)
@@ -115,7 +117,6 @@ object CoreVelocityFeature : VelocityFeature {
         coreCommand()
 
         surfPlayerSyncTask.start()
-        OfflinePlayerNameCache.startPulling(plugin.container.scope)
     }
 
     override suspend fun onDisable() {
@@ -123,7 +124,7 @@ object CoreVelocityFeature : VelocityFeature {
 
         SurfEventBus.fire(SurfServerStoppingEvent(surfServerConfig.serverName))
 
-        SurfCoreApi.getOnlinePlayers().forEach {
+        SurfCoreApi.onlinePlayers().forEach {
             it.sendText {
                 appendCorePrefix()
                 niceRed("SYSTEM-NEUSTART", TextDecoration.BOLD)
@@ -147,7 +148,6 @@ object CoreVelocityFeature : VelocityFeature {
             })
         }
 
-        ClientCoreInstance.clientLoader.onDisable()
         permissionRegistration?.close()
         permissionRegistration = null
     }

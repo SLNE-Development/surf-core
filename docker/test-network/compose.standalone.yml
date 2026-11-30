@@ -1,0 +1,66 @@
+# Optional extra server: a Paper server WITHOUT a proxy in front, with surf-core's
+# `standalone: true` (see docs/deployment-checklist.md, "Standalone servers"). Players (and the
+# test bots) connect to it directly in offline mode on 127.0.0.1:${STANDALONE_PORT:-25567}.
+#
+#   docker compose -f compose.yml -f compose.standalone.yml up -d paper-standalone
+#
+# It shares the network's microservice, Redis, RabbitMQ and PostgreSQL, so its players show up in
+# the network-wide player list; server switches and transfers answer that the server has no proxy.
+services:
+  paper-standalone:
+    image: itzg/minecraft-server:2026.11.1-java25
+    # Anchors of compose.yml are not visible here, so the connection settings are repeated.
+    environment:
+      JAVA_TOOL_OPTIONS: >-
+        -Dio.netty.transport.noNative=true
+        -Ddev.slne.surf.rabbitmq.shaded.io.netty.transport.noNative=true
+        -Ddev.slne.surf.redis.shaded.io.netty.transport.noNative=true
+      SURF_RABBITMQ_HOST: rabbitmq
+      SURF_RABBITMQ_PORT: "5672"
+      SURF_RABBITMQ_USERNAME: surf
+      SURF_RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD:?set in .env}
+      SURF_RABBITMQ_VHOST: /
+      SURF_REDIS_HOST: redis
+      SURF_REDIS_PORT: "6379"
+      SURF_REDIS_PASSWORD: ${REDIS_PASSWORD:?set in .env}
+      LUCKPERMS_STORAGE_METHOD: postgresql
+      LUCKPERMS_DATA_ADDRESS: postgres:5432
+      LUCKPERMS_DATA_DATABASE: luckperms
+      LUCKPERMS_DATA_USERNAME: surf
+      LUCKPERMS_DATA_PASSWORD: ${POSTGRES_PASSWORD:?set in .env}
+      LUCKPERMS_MESSAGING_SERVICE: redis
+      LUCKPERMS_REDIS_ENABLED: "true"
+      LUCKPERMS_REDIS_ADDRESS: redis:6379
+      LUCKPERMS_REDIS_PASSWORD: ${REDIS_PASSWORD:?set in .env}
+      LUCKPERMS_SERVER: paper
+      RCON_PASSWORD: ${RCON_PASSWORD:?set in .env}
+      EULA: "TRUE"
+      TYPE: PAPER
+      VERSION: ${PAPER_VERSION:-26.3}
+      PAPER_BUILD: ${PAPER_BUILD:-259}
+      MEMORY: 2G
+      ONLINE_MODE: "FALSE"
+      ENFORCE_SECURE_PROFILE: "FALSE"
+      ALLOW_FLIGHT: "TRUE"
+      MOTD: surf-core test (standalone paper)
+      VIEW_DISTANCE: "4"
+      COPY_CONFIG_DEST: /data
+    volumes:
+      - ./plugins/paper:/plugins:ro
+      - ./config/paper-standalone:/config:ro
+      - paper-standalone-data:/data
+    ports:
+      - "127.0.0.1:${STANDALONE_PORT:-25567}:25565"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+      microservice:
+        condition: service_started
+    restart: unless-stopped
+
+volumes:
+  paper-standalone-data:

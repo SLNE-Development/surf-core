@@ -7,7 +7,7 @@ import dev.slne.surf.api.minestom.inventory.framework.view.onFirstRender
 import dev.slne.surf.api.minestom.inventory.framework.view.settings
 import dev.slne.surf.api.minestom.inventory.framework.view.surfView
 import dev.slne.surf.api.minestom.permission.hasPermission
-import dev.slne.surf.core.api.minestom.util.toSurfPlayer
+import dev.slne.surf.core.api.minestom.util.surfPlayer
 import dev.slne.surf.core.core.client.profile.menu.own.OwnProfileMenuContent
 import dev.slne.surf.core.core.common.permission.CorePermissions
 import dev.slne.surf.core.minestom.profile.menu.friends.openFriendsMenu
@@ -27,7 +27,7 @@ val ownProfileMenu = surfView(OwnProfileMenuContent.TITLE) {
 
     onFirstRender {
         val player = this.player
-        val surfPlayer = player.toSurfPlayer()
+        val surfPlayer = player.surfPlayer
 
         slot(2, 5) {
             withItem(Material.PLAYER_HEAD) {

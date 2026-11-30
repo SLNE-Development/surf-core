@@ -1,10 +1,12 @@
 package dev.slne.surf.core.minestom.network
 
 import dev.slne.surf.api.minestom.command.dsl.anyExecutor
+import dev.slne.surf.api.minestom.command.dsl.anyExecutorSuspend
 import dev.slne.surf.api.minestom.command.dsl.commandTree
 import dev.slne.surf.api.minestom.command.dsl.literalArgument
-import dev.slne.surf.core.api.minestom.command.argument.surfPlayerArgument
+import dev.slne.surf.core.api.minestom.command.argument.playerArgument
 import dev.slne.surf.core.api.minestom.command.argument.surfServerArgument
+import dev.slne.surf.core.api.minestom.util.asPlayerViewer
 import dev.slne.surf.core.api.player.SurfPlayer
 import dev.slne.surf.core.api.server.CommonSurfServer
 import dev.slne.surf.core.core.common.network.NetworkInformationCommandHandler
@@ -19,10 +21,10 @@ fun networkInformationCommand() = commandTree("ninfo") {
 
     literalArgument("player") {
         withPermission(CorePermissions.Network.COMMAND_INFO_PLAYER)
-        surfPlayerArgument("target") {
-            anyExecutor { executor, args ->
+        playerArgument("target") {
+            anyExecutorSuspend { executor, args ->
                 val target: SurfPlayer by args
-                NetworkInformationCommandHandler.sendPlayerInformation(executor, target)
+                NetworkInformationCommandHandler.sendPlayerInformation(executor, executor.asPlayerViewer(), target)
             }
         }
     }

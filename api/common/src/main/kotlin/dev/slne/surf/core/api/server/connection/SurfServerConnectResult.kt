@@ -15,6 +15,9 @@ data class SurfServerConnectResult(
         CONNECTION_IN_PROGRESS,
         SERVER_DISCONNECTED,
         UNKNOWN_ERROR,
+
+        /** The player is on a standalone server without a proxy, which cannot switch servers. */
+        NO_PROXY,
         SUCCESS;
     }
 

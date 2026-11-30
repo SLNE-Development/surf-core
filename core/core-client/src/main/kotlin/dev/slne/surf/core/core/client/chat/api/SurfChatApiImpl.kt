@@ -9,7 +9,7 @@ import dev.slne.surf.core.api.chat.message.MessageData
 import dev.slne.surf.core.api.chat.message.redirector.MessageRedirector
 import dev.slne.surf.core.api.chat.processor.PostChatProcessor
 import dev.slne.surf.core.api.chat.processor.PreChatProcessor
-import dev.slne.surf.core.core.client.SurfPlayerClient
+import dev.slne.surf.core.core.client.SurfCoreClient
 import dev.slne.surf.core.core.client.chat.message.MessageRedirectorRegistry
 import dev.slne.surf.core.core.client.chat.platform.ChatPlatform
 import dev.slne.surf.core.core.client.chat.processor.ChatProcessorRegistry
@@ -52,7 +52,7 @@ class SurfChatApiImpl : SurfChatApi, Services.Fallback {
 
     override suspend fun deleteRemoteMessage(deleter: UUID?, messageData: MessageData) {
         messageData.signature?.let {
-            SurfPlayerClient.redisApi.publishEvent(DeleteRemoteMessageRedisEvent(it))
+            SurfCoreClient.redisApi.publishEvent(DeleteRemoteMessageRedisEvent(it))
         }
 
         HistoryService.markDeleted(messageData.messageUuid, deleter, null)

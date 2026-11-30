@@ -1,7 +1,7 @@
 package dev.slne.surf.core.core.client.chat.service
 
-import dev.slne.surf.core.core.client.SurfPlayerClient.redisApi
-import dev.slne.surf.core.core.common.playerRedisKey
+import dev.slne.surf.core.core.client.SurfCoreClient.redisApi
+import dev.slne.surf.core.core.common.coreRedisKey
 import dev.slne.surf.redis.codec.UUIDCodec
 import dev.slne.surf.redis.libs.redisson.api.RMapCacheReactive
 import java.util.UUID
@@ -10,7 +10,7 @@ import kotlinx.coroutines.reactor.awaitSingleOrNull
 
 object ReplyCache {
     private val lastMessages: RMapCacheReactive<UUID, UUID> by lazy {
-        redisApi.redissonReactive.getMapCache(playerRedisKey("chat", "reply-targets"), UUIDCodec.INSTANCE)
+        redisApi.redissonReactive.getMapCache(coreRedisKey("chat", "reply-targets"), UUIDCodec.INSTANCE)
     }
 
     suspend fun getLastTarget(uuid: UUID) = lastMessages

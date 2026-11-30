@@ -4,13 +4,14 @@ import dev.slne.surf.core.core.common.CoreInstance
 import dev.slne.surf.rabbitmq.api.ClientRabbitMQApi
 import dev.slne.surf.redis.RedisApi
 
+/**
+ * The [CoreInstance] of every client platform: the connections of [SurfCoreClient].
+ *
+ * No companion delegating to [CoreInstance.INSTANCE]: the platform implementation is created
+ * while [CoreInstance] initializes, and initializing this interface (it has default methods) must
+ * not read [CoreInstance.INSTANCE] back. Use [SurfCoreClient] directly.
+ */
 interface ClientCoreInstance : CoreInstance {
-    val clientLoader: ClientLoader
-
-    override val rabbitApi: ClientRabbitMQApi get() = clientLoader.rabbitApi
-    override val redisApi: RedisApi get() = clientLoader.redisApi
-
-    companion object : ClientCoreInstance by CoreInstance.INSTANCE as ClientCoreInstance {
-        val INSTANCE get() = CoreInstance.INSTANCE as ClientCoreInstance
-    }
+    override val rabbitApi: ClientRabbitMQApi get() = SurfCoreClient.rabbitApi
+    override val redisApi: RedisApi get() = SurfCoreClient.redisApi
 }

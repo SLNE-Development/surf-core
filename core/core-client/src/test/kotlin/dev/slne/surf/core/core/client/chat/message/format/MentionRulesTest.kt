@@ -1,6 +1,6 @@
 package dev.slne.surf.core.core.client.chat.message.format
 
-import dev.slne.surf.core.core.client.vanish.CommandViewer
+import dev.slne.surf.core.api.player.PlayerViewer
 import dev.slne.surf.core.core.client.vanish.PlayerVisibility
 import dev.slne.surf.core.core.common.permission.CorePermissions
 import java.util.*
@@ -17,13 +17,13 @@ class MentionRulesTest {
     private var vanished = mapOf(admin to 2)
     private val visibility = PlayerVisibility { vanished[it] }
 
-    private fun normal(uuid: UUID) = CommandViewer(uuid, { false })
+    private fun normal(uuid: UUID) = PlayerViewer(uuid, { false })
     private fun staff(uuid: UUID, priority: Int) =
-        CommandViewer(uuid, { it == CorePermissions.Vanish.TEAM_VANISH }) {
+        PlayerViewer(uuid, { it == CorePermissions.Vanish.TEAM_VANISH }) {
             sequenceOf("${CorePermissions.Vanish.VANISH_PRIORITY}.$priority")
         }
 
-    private fun decide(sender: CommandViewer, viewer: CommandViewer, mentioned: UUID) =
+    private fun decide(sender: PlayerViewer, viewer: PlayerViewer, mentioned: UUID) =
         MentionRules.decide(visibility, sender, viewer, mentioned)
 
     @Test

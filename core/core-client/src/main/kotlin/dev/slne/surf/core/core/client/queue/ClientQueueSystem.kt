@@ -1,7 +1,7 @@
 package dev.slne.surf.core.core.client.queue
 
 import dev.slne.surf.core.api.server.SurfServer
-import dev.slne.surf.core.core.client.SurfPlayerClient
+import dev.slne.surf.core.core.client.SurfCoreClient
 import dev.slne.surf.core.core.client.queue.config.SurfQueueConfig
 import dev.slne.surf.core.core.client.queue.metrics.QueueMetricsLogger
 import dev.slne.surf.core.core.client.queue.queue.ClientQueueImpl
@@ -29,7 +29,7 @@ object ClientQueueSystem {
     suspend fun load(dataPath: Path) {
         SurfQueueConfig.init(dataPath)
         QueueSystem.init(
-            redisApi = { SurfPlayerClient.redisApi },
+            redisApi = { SurfCoreClient.redisApi },
             // Only one tickable queue max, so 1 worker is enough
             queueScheduler = QueueScheduler(workerCount = 1),
             queueFactory = ::createQueue,

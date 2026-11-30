@@ -3,8 +3,8 @@ package dev.slne.surf.core.microservice.i18n
 import dev.slne.surf.api.core.util.logger
 import dev.slne.surf.core.core.common.i18n.rpc.TranslationsRpcService
 import dev.slne.surf.core.i18n.DefaultTranslations
-import dev.slne.surf.core.microservice.PlayerMicroserviceModule
-import dev.slne.surf.core.microservice.PlayerSchemas
+import dev.slne.surf.core.microservice.CoreSchemas
+import dev.slne.surf.core.microservice.MicroserviceModule
 import dev.slne.surf.core.microservice.createSchemaWithTables
 import dev.slne.surf.core.microservice.i18n.repository.TranslationRepository
 import dev.slne.surf.core.microservice.i18n.rpc.TranslationsRpcServiceImpl
@@ -17,7 +17,7 @@ import java.nio.file.Path
  * jar on start, serves them to the clients and announces edits as `translation` changes on the
  * change bus. See `docs/translations.md`.
  */
-object TranslationsMicroserviceModule : PlayerMicroserviceModule {
+object TranslationsMicroserviceModule : MicroserviceModule {
     private val log = logger()
 
     /** The texts of the jar, language to key to text. */
@@ -29,7 +29,7 @@ object TranslationsMicroserviceModule : PlayerMicroserviceModule {
 
     /** Creates the table and inserts missing texts; never overwrites an edited text. */
     override suspend fun createTables() {
-        createSchemaWithTables(PlayerSchemas.core, TranslationsTable)
+        createSchemaWithTables(CoreSchemas.core, TranslationsTable)
         val result = TranslationRepository.seed(defaults)
         log.atInfo().log(
             "Translations: %d texts in the jar, %d inserted, %d unedited texts refreshed",

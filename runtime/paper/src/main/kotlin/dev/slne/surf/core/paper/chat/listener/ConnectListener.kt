@@ -11,7 +11,6 @@ import io.papermc.paper.event.connection.configuration.AsyncPlayerConnectionConf
 import kotlinx.coroutines.runBlocking
 import org.bukkit.entity.Player
 import org.bukkit.event.EventHandler
-import org.bukkit.event.EventPriority
 import org.bukkit.event.Listener
 import org.bukkit.event.player.PlayerJoinEvent
 
@@ -24,8 +23,11 @@ object ConnectListener : Listener {
         }
     }
 
-    @EventHandler(priority = EventPriority.HIGH)
-    fun onPlayerJoin(event: PlayerJoinEvent) {
+    /**
+     * Join messages: called by [dev.slne.surf.core.paper.chat.PaperChatFeature.onPlayerJoin], i.e.
+     * at `HIGH` priority by the core's dispatch, after vanish decided about the player.
+     */
+    fun handleJoin(event: PlayerJoinEvent) {
         MessageFormatter.invalidateMentionCache()
 
         val player = event.player

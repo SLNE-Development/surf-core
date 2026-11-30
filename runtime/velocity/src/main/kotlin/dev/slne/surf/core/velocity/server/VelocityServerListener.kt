@@ -10,9 +10,9 @@ import dev.slne.surf.api.core.util.mutableObjectSetOf
 import dev.slne.surf.core.api.SurfCoreApi
 import dev.slne.surf.core.api.server.SurfProxyServer
 import dev.slne.surf.core.api.server.connection.SurfProxyServerConnectionResult
-import dev.slne.surf.core.api.util.sendText
+import dev.slne.surf.core.api.player.sendText
 import dev.slne.surf.core.api.velocity.util.surfPlayer
-import dev.slne.surf.core.core.common.player.SurfPlayerService
+import dev.slne.surf.core.core.common.player.PlayerSessionService
 import dev.slne.surf.core.core.common.server.SurfServerService
 import dev.slne.surf.core.core.common.util.appendCorePrefix
 import dev.slne.surf.core.core.common.util.niceRed
@@ -32,7 +32,7 @@ object VelocityServerListener {
     fun onPreShutdown(event: ProxyPreShutdownEvent, continuation: Continuation) {
         val currentProxy = SurfProxyServer.current()
 
-        SurfCoreApi.getOnlinePlayers().forEach {
+        SurfCoreApi.onlinePlayers().forEach {
             it.sendText {
                 appendCorePrefix()
                 niceRed("SYSTEM-NEUSTART", TextDecoration.BOLD)
@@ -41,7 +41,7 @@ object VelocityServerListener {
             }
         }
 
-        val initialProxyCounts = SurfPlayerService.playerCountsByProxy()
+        val initialProxyCounts = PlayerSessionService.countsByProxy()
         val targetProxies = SurfServerService.proxyServers
             .filter { it.name != currentProxy.name }
             .sortedBy { initialProxyCounts.getInt(it.name) }
@@ -59,7 +59,7 @@ object VelocityServerListener {
 
                     val jobs = players.map { player ->
                         async {
-                            val proxyCounts = SurfPlayerService.playerCountsByProxy()
+                            val proxyCounts = PlayerSessionService.countsByProxy()
                             val target = targetProxies.firstOrNull {
                                 proxyCounts.getInt(it.name) < it.maxPlayers
                             }
@@ -76,8 +76,7 @@ object VelocityServerListener {
                             }
 
                             try {
-                                val result =
-                                    SurfCoreApi.sendPlayerAwaiting(player.surfPlayer, target)
+                                val result = player.surfPlayer.send(target)
 
                                 if (result.status == SurfProxyServerConnectionResult.Status.SUCCESS) {
                                     successCount.incrementAndGet()

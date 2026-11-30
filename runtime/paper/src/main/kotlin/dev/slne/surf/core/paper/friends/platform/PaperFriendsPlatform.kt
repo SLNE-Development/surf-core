@@ -4,8 +4,8 @@ import com.github.shynixn.mccoroutine.folia.globalRegionDispatcher
 import com.github.shynixn.mccoroutine.folia.launch
 import com.google.auto.service.AutoService
 import dev.slne.surf.core.core.client.friends.platform.FriendsPlatform
-import dev.slne.surf.core.core.client.vanish.CommandViewer
-import dev.slne.surf.core.paper.command.asViewer
+import dev.slne.surf.core.api.paper.util.asPlayerViewer
+import dev.slne.surf.core.api.player.PlayerViewer
 import dev.slne.surf.core.paper.plugin
 import java.util.*
 import kotlinx.coroutines.CoroutineScope
@@ -18,7 +18,7 @@ import org.bukkit.Bukkit
 class PaperFriendsPlatform : FriendsPlatform {
     override fun isOnline(uuid: UUID) = Bukkit.getPlayer(uuid) != null
 
-    override fun viewer(uuid: UUID): CommandViewer? = Bukkit.getPlayer(uuid)?.asViewer()
+    override fun viewer(uuid: UUID): PlayerViewer? = Bukkit.getPlayer(uuid)?.asPlayerViewer()
 
     override fun sendMessage(uuid: UUID, message: Component) {
         Bukkit.getPlayer(uuid)?.sendMessage(message)

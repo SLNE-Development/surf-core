@@ -2,9 +2,9 @@ package dev.slne.surf.core.core.client.friends.command
 
 import dev.slne.surf.core.api.friends.SurfFriendsApi
 import dev.slne.surf.core.api.friends.result.FriendRequestCreateResult
-import dev.slne.surf.core.api.friends.utils.displayName
 import dev.slne.surf.core.api.player.SurfPlayer
 import dev.slne.surf.core.core.client.friends.friendRequestsDisabledMessage
+import dev.slne.surf.core.core.client.friends.util.displayName
 import dev.slne.surf.core.core.client.friends.util.roundUpToMinutes
 import dev.slne.surf.core.core.client.i18n.SurfTranslations
 import dev.slne.surf.core.core.client.i18n.formatDuration
@@ -26,39 +26,41 @@ suspend fun sendFriendRequest(sender: UUID, target: SurfPlayer?): Component? {
 
     val result = SurfFriendsApi.sendFriendRequest(sender, target.uuid)
 
-    return failureMessage(result, target, language)
+    if (result is FriendRequestCreateResult.Success) return null
+
+    return failureMessage(result, target.lastKnownName(), language)
 }
 
 /**
- * The message in [language] explaining why [result] sent no request to [target], or `null` on
- * success.
+ * The message in [language] explaining why [result] sent no request to the player called
+ * [targetName], or `null` on success.
  *
  * A request blocked by an ignore gets the same message as one the target does not accept at all,
  * so the sender cannot tell that one of both ignores the other.
  */
-internal fun failureMessage(result: FriendRequestCreateResult, target: SurfPlayer, language: String): Component? =
+internal fun failureMessage(result: FriendRequestCreateResult, targetName: String?, language: String): Component? =
     when (result) {
         is FriendRequestCreateResult.Success -> null
-        is FriendRequestCreateResult.AlreadyFriends -> playerMessage("friends.request.already-friends", target, language)
-        is FriendRequestCreateResult.AlreadySentFriendRequest -> playerMessage("friends.request.already-sent", target, language)
-        is FriendRequestCreateResult.AlreadyReceivedFriendRequest -> alreadyReceivedMessage(target, language)
-        is FriendRequestCreateResult.OnCooldown -> onCooldownMessage(target, result.remaining, language)
+        is FriendRequestCreateResult.AlreadyFriends -> playerMessage("friends.request.already-friends", targetName, language)
+        is FriendRequestCreateResult.AlreadySentFriendRequest -> playerMessage("friends.request.already-sent", targetName, language)
+        is FriendRequestCreateResult.AlreadyReceivedFriendRequest -> alreadyReceivedMessage(targetName, language)
+        is FriendRequestCreateResult.OnCooldown -> onCooldownMessage(targetName, result.remaining, language)
         is FriendRequestCreateResult.Blocked,
-        is FriendRequestCreateResult.RequestsDisabled -> friendRequestsDisabledMessage(target, language)
+        is FriendRequestCreateResult.RequestsDisabled -> friendRequestsDisabledMessage(targetName, language)
     }
 
-private fun playerMessage(key: String, target: SurfPlayer, language: String) =
-    SurfTranslations.translate(language, key, "player" to target.displayName())
+private fun playerMessage(key: String, targetName: String?, language: String) =
+    SurfTranslations.translate(language, key, "player" to displayName(targetName))
 
-private fun alreadyReceivedMessage(target: SurfPlayer, language: String) = SurfTranslations.translate(
+private fun alreadyReceivedMessage(targetName: String?, language: String) = SurfTranslations.translate(
     language, "friends.request.already-received",
-    "player" to target.displayName(),
+    "player" to displayName(targetName),
     "accept" to SurfTranslations.translate(language, "friends.request.accept-button")
-        .clickEvent(ClickEvent.runCommand("/friend accept ${target.username}")),
+        .clickEvent(ClickEvent.runCommand("/friend accept $targetName")),
 )
 
-private fun onCooldownMessage(target: SurfPlayer, remaining: Duration, language: String) = SurfTranslations.translate(
+private fun onCooldownMessage(targetName: String?, remaining: Duration, language: String) = SurfTranslations.translate(
     language, "friends.request.cooldown",
-    "player" to target.displayName(),
+    "player" to displayName(targetName),
     "remaining" to remaining.roundUpToMinutes().formatDuration(language),
 )

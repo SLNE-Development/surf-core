@@ -2,14 +2,14 @@ package dev.slne.surf.core.core.common.admin
 
 import dev.slne.surf.api.core.messages.adventure.sendText
 import dev.slne.surf.core.core.common.CoreInstance
-import dev.slne.surf.core.core.common.player.SurfPlayerService
+import dev.slne.surf.core.core.common.player.PlayerSessionService
 import dev.slne.surf.core.core.common.player.redis.SurfPlayerResyncRedisEvent
 import dev.slne.surf.core.core.common.util.appendCorePrefix
 import net.kyori.adventure.audience.Audience
 
 object SurfCoreCommandHandler {
     fun clearInternalPlayerCache(audience: Audience) {
-        SurfPlayerService.clearPlayers()
+        PlayerSessionService.clear()
         audience.sendText {
             appendCorePrefix()
             success("Die Spieler-Caches wurden geleert.")

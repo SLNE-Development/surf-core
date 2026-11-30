@@ -1,16 +1,13 @@
 package dev.slne.surf.core.minestom.core
 
-import dev.slne.surf.api.minestom.coroutine.minestomScope
 import dev.slne.surf.api.minestom.player.PlayerLimit
 import dev.slne.surf.core.api.event.SurfServerOnlineEvent
 import dev.slne.surf.core.api.event.SurfServerStartEvent
 import dev.slne.surf.core.api.event.SurfServerStoppingEvent
-import dev.slne.surf.core.api.player.cache.OfflinePlayerNameCache
 import dev.slne.surf.core.api.server.SurfServer
 import dev.slne.surf.core.api.server.state.SurfServerState
-import dev.slne.surf.core.core.client.ClientCoreInstance
+import dev.slne.surf.core.core.client.SurfCoreClient
 import dev.slne.surf.core.core.client.permission.LuckPermsPermissionRegistrar
-import dev.slne.surf.core.core.common.CoreInstance
 import dev.slne.surf.core.core.common.event.SurfEventBus
 import dev.slne.surf.core.core.common.server.SurfServerService
 import dev.slne.surf.core.core.common.server.config.SurfServerConfiguration
@@ -28,7 +25,6 @@ import dev.slne.surf.core.minestom.network.networkServerCommand
 import dev.slne.surf.core.minestom.network.networkServerMaxPlayersCommand
 import dev.slne.surf.core.minestom.network.networkTeleportCommand
 import dev.slne.surf.core.minestom.player.MinestomPlayerConnectListener
-import dev.slne.surf.core.minestom.player.MinestomPlayerDisplayNameService
 import dev.slne.surf.core.minestom.server.MinestomRedisListener
 import dev.slne.surf.core.minestom.transfer.MinestomTeleportRedisListener
 import java.time.OffsetDateTime
@@ -36,8 +32,8 @@ import java.time.OffsetDateTime
 /**
  * The former surf-core Minestom plugin: server registry, player sessions, network commands and
  * transfers. It is the first feature of [SurfCoreMinestomPlugin], so every other feature finds
- * surf-core initialised: its whole start (surf-core's RabbitMQ and Redis connections, registering
- * this server as running) happens in [onLoad].
+ * surf-core initialised: [onLoad] registers its Redis listeners on the shared connection, and the
+ * plugin calls [registerServer] right after connecting Redis, still while loading.
  *
  * Its `config.yml` (server name, display name, category) stays in the root of the plugin folder.
  */
@@ -52,14 +48,16 @@ object CoreMinestomFeature : MinestomFeature {
     override suspend fun onLoad() {
         validateConfig()
 
-        ClientCoreInstance.clientLoader.onBootstrap()
-        ClientCoreInstance.clientLoader.onLoad()
-
         SurfEventBus.registerListener(MinestomSurfServerEventListener)
-        CoreInstance.redisApi.subscribeToEvents(MinestomTeleportRedisListener)
-        ClientCoreInstance.clientLoader.withListener(MinestomRedisListener)
-        ClientCoreInstance.clientLoader.connectRedis()
+        SurfCoreClient.redisApi.subscribeToEvents(MinestomTeleportRedisListener)
+        SurfCoreClient.redisApi.subscribeToEvents(MinestomRedisListener)
+    }
 
+    /**
+     * Registers this server in the network (starting, then running). Called by the plugin right
+     * after Redis is connected, before any feature is enabled.
+     */
+    suspend fun registerServer() {
         val server = SurfServer(
             name = surfServerConfig.serverName,
             displayName = surfServerConfig.serverDisplayName,
@@ -73,12 +71,8 @@ object CoreMinestomFeature : MinestomFeature {
         SurfEventBus.fire(SurfServerStartEvent(server.name))
         SurfServerService.addServer(server)
 
-        ClientCoreInstance.clientLoader.onEnable()
-        MinestomPlayerDisplayNameService.start()
-
         SurfEventBus.fire(SurfServerOnlineEvent(server.name))
         SurfServerService.changeState(server, SurfServerState.RUNNING)
-        OfflinePlayerNameCache.startPulling(minestomScope)
     }
 
     override suspend fun onEnable() {
@@ -101,7 +95,6 @@ object CoreMinestomFeature : MinestomFeature {
     }
 
     override suspend fun onDisable() {
-        MinestomPlayerDisplayNameService.stop()
         val server = SurfServerService.getServerByName(surfServerConfig.serverName)
 
         if (server != null) {
@@ -110,7 +103,6 @@ object CoreMinestomFeature : MinestomFeature {
             SurfServerService.removeServer(server)
         }
 
-        ClientCoreInstance.clientLoader.onDisable()
         permissionRegistration?.close()
         permissionRegistration = null
     }

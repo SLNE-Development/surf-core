@@ -54,7 +54,13 @@ rm -f "$OUT"/paper/surf-core-paper-2.*-all.jar "$OUT"/velocity/surf-core-velocit
     "$OUT"/minestom/surf-core-minestom-2.*.jar \
     "$OUT"/paper/surf-player-paper.jar "$OUT"/velocity/surf-player-velocity.jar \
     "$OUT"/minestom/surf-player-minestom.jar "$OUT"/microservice/surf-player-microservice.jar \
-    "$OUT"/velocity/miniplaceholders/expansions/surf-player-placeholder-expansion.jar
+    "$OUT"/velocity/miniplaceholders/expansions/surf-player-placeholder-expansion.jar \
+    "$OUT"/microservice/surf-core-legacy-microservice.jar
+
+# surf-api server jars of other versions (both would load as plugins).
+for jar in "$OUT"/paper/surf-api-paper-server-*.jar "$OUT"/velocity/surf-api-velocity-server-*.jar; do
+    [[ -e "$jar" && "$jar" != *"-$SURF_API_VERSION.jar" ]] && rm -f "$jar"
+done
 
 mkdir -p "$OUT/paper" "$OUT/velocity/miniplaceholders/expansions" "$OUT/minestom" "$OUT/minestom-server" "$OUT/microservice"
 
@@ -136,6 +142,5 @@ copy_local runtime/velocity/build/libs/surf-core-velocity-$CORE_VERSION-all.jar 
 copy_local runtime/minestom/build/libs/surf-core-minestom-$CORE_VERSION-all.jar minestom/surf-core-minestom.jar
 copy_local runtime/placeholder-expansion/build/libs/surf-core-placeholder-expansion-$CORE_VERSION-all.jar velocity/miniplaceholders/expansions/surf-core-placeholder-expansion.jar
 copy_local runtime/microservice/build/libs/surf-core-microservice-$CORE_VERSION-all.jar microservice/surf-core-microservice.jar
-copy_local runtime/legacy-microservice/build/libs/surf-core-legacy-microservice-$CORE_VERSION-all.jar microservice/surf-core-legacy-microservice.jar
 
 echo "Done."

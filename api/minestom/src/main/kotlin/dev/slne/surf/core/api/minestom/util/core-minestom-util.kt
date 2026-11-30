@@ -1,19 +1,15 @@
 package dev.slne.surf.core.api.minestom.util
 
-import dev.slne.surf.core.api.SurfCoreApi
 import dev.slne.surf.core.api.player.SurfPlayer
 import dev.slne.surf.core.api.server.CommonSurfServer
 import net.minestom.server.MinecraftServer
 import net.minestom.server.entity.Player
 
-fun Player.toSurfPlayer() = SurfCoreApi.getPlayer(uuid)
-    ?: error("SurfPlayer for Minestom Player $username not found!")
+/** This player as a [SurfPlayer]; never fails, the player may not be registered in the network yet. */
+val Player.surfPlayer: SurfPlayer get() = SurfPlayer(uuid)
 
-val Player.surfPlayer get() = toSurfPlayer()
-
-fun SurfPlayer.toPlayer(): Player? =
-    MinecraftServer.getConnectionManager().getOnlinePlayerByUuid(uuid)
-
-val SurfPlayer.minestomPlayer get() = toPlayer()
+/** The Minestom player of this [SurfPlayer] if they are online on this server, `null` otherwise. */
+val SurfPlayer.minestomPlayer: Player?
+    get() = MinecraftServer.getConnectionManager().getOnlinePlayerByUuid(uuid)
 
 val CommonSurfServer.permission: String get() = "surf.core.server.${name}"

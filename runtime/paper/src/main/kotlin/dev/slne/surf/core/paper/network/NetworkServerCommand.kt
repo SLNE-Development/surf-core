@@ -5,7 +5,7 @@ import dev.jorel.commandapi.kotlindsl.commandTree
 import dev.jorel.commandapi.kotlindsl.getValue
 import dev.jorel.commandapi.kotlindsl.playerExecutor
 import dev.slne.surf.core.api.paper.command.argument.permissionSurfServerArgument
-import dev.slne.surf.core.api.paper.util.toSurfPlayer
+import dev.slne.surf.core.api.paper.util.surfPlayer
 import dev.slne.surf.core.api.server.CommonSurfServer
 import dev.slne.surf.core.core.common.network.NetworkSendCommandHandler
 import dev.slne.surf.core.core.common.permission.CorePermissions
@@ -17,7 +17,7 @@ fun networkServerCommand() = commandTree("nserver") {
     permissionSurfServerArgument("server") {
         playerExecutor { player, args ->
             val server: CommonSurfServer by args
-            val surfPlayer = player.toSurfPlayer()
+            val surfPlayer = player.surfPlayer
 
             plugin.launch {
                 NetworkSendCommandHandler.sendSelf(player, surfPlayer, server)

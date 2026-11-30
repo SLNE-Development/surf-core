@@ -2,12 +2,10 @@ package dev.slne.surf.core.api.server
 
 import dev.slne.surf.api.core.serializer.java.datetime.datetime.offset.SerializableOffsetDateTime
 import dev.slne.surf.api.core.serializer.java.uuid.SerializableUUID
-import dev.slne.surf.api.core.util.freeze
-import dev.slne.surf.api.core.util.mutableObjectSetOf
 import dev.slne.surf.core.api.SurfCoreApi
 import dev.slne.surf.core.api.player.SurfPlayer
+import dev.slne.surf.core.api.player.SurfPresenceApi
 import dev.slne.surf.core.api.server.state.SurfServerState
-import it.unimi.dsi.fastutil.objects.ObjectSet
 import kotlinx.serialization.Serializable
 
 @Serializable
@@ -20,20 +18,11 @@ data class SurfServer(
     override val maxPlayers: Int,
     override val startedAt: SerializableOffsetDateTime
 ) : CommonSurfServer {
-    override fun getPlayers(): ObjectSet<SurfPlayer> {
-        val players = mutableObjectSetOf<SurfPlayer>()
-
-        for (player in SurfCoreApi.getOnlinePlayers()) {
-            if (player.currentServerName == name) {
-                players.add(player)
-            }
-        }
-
-        return players.freeze()
-    }
+    override fun getPlayers(): List<SurfPlayer> =
+        SurfCoreApi.onlinePlayers().filter { SurfPresenceApi.currentServerName(it.uuid) == name }
 
     override fun getPlayerCount() =
-        SurfCoreApi.getOnlinePlayers().count { it.currentServerName == name }
+        SurfCoreApi.onlinePlayers().count { SurfPresenceApi.currentServerName(it.uuid) == name }
 
     companion object {
         fun current() = SurfCoreApi.getCurrentServer()

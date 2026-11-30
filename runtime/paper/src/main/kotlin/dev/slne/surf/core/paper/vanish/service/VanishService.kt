@@ -13,7 +13,7 @@ import dev.slne.surf.api.paper.scoreboard.SurfScoreboardApi
 import dev.slne.surf.api.paper.util.forEachPlayerInRegion
 import dev.slne.surf.core.api.vanish.event.PlayerReappearEvent
 import dev.slne.surf.core.api.vanish.event.PlayerVanishEvent
-import dev.slne.surf.core.core.client.SurfPlayerClient
+import dev.slne.surf.core.core.client.SurfCoreClient
 import dev.slne.surf.core.core.client.util.luckPermsPrefix
 import dev.slne.surf.core.core.client.vanish.VanishedPlayers
 import dev.slne.surf.core.paper.plugin
@@ -48,10 +48,10 @@ object VanishService {
 
     /**
      * Binds the network wide map of vanished players. Must run before
-     * [SurfPlayerClient.connectRedis].
+     * [SurfCoreClient.connectRedis].
      */
     fun registerRedis() {
-        // Created by SurfPlayerClient.load on every platform; this feature is the only writer.
+        // Created by SurfCoreClient.load on every platform; this feature is the only writer.
         vanishedPlayers = VanishedPlayers.syncMap
     }
 

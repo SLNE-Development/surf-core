@@ -31,7 +31,7 @@ object PlaytimeCommands {
         audience.sendPlaytimeOverview(
             sessions = PlaytimeService.getAndLoadSessions(target.uuid),
             streak = PlaytimeStreakService.loadOrCalculateStreak(target.uuid),
-            targetName = target.lastKnownName ?: UNKNOWN_NAME
+            targetName = target.lastKnownName() ?: UNKNOWN_NAME
         )
         return CommandOutcome.Silent
     }
@@ -50,7 +50,7 @@ object PlaytimeCommands {
         }
 
         target ?: return failure(CommandMessages.PLAYER_NOT_FOUND)
-        val name = target.lastKnownName ?: UNKNOWN_NAME
+        val name = target.lastKnownName() ?: UNKNOWN_NAME
 
         val streak = PlaytimeStreakService.recalculatePlaytimeStreak(target.uuid)
             ?: return notice("Für $name wurden keine Sessions gefunden.")

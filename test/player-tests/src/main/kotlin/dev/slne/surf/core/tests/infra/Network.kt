@@ -130,7 +130,7 @@ class Network(val dir: File) {
         while (System.currentTimeMillis() < end) {
             val paper = logsOfCurrentRun("paper").contains("Done (")
             val lobby = logsOfCurrentRun("minestom").contains("is ready in")
-            val micro = logsOfCurrentRun("player-microservice").isNotBlank()
+            val micro = logsOfCurrentRun("microservice").isNotBlank()
             if (paper && lobby && micro && ping("127.0.0.1", botProxyPort) && ping("127.0.0.1", proxyPort)) return
             Thread.sleep(3000)
         }

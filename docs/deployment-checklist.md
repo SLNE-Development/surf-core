@@ -15,8 +15,10 @@ offline for it; old and new versions cannot talk to each other.
       `surf-shrieker-*`, `surf-tab-*`, `surf-nametag-*`, `surf-content-creator-*`,
       `surf-settings-*`, `surf-profile-*`, `surf-vanish-*`, `surf-playtime-*`, `surf-queue-*`,
       `surf-minimap-companion-*` and the old `surf-social-*`.
-- [ ] Install `surf-player-paper` (Paper), `surf-player-minestom` (Minestom),
-      `surf-player-velocity` (Velocity).
+- [ ] Remove surf-core 2.x (`surf-core-paper-2.*`, `surf-core-velocity-2.*`,
+      `surf-core-minestom-2.*`) and any `surf-player-*` jar: surf-core 3.0 contains both.
+- [ ] Install `surf-core-paper` (Paper), `surf-core-minestom` (Minestom),
+      `surf-core-velocity` (Velocity), each 3.0.0.
 - [ ] Install **MiniPlaceholders** on every Paper server. `surf-player-paper` requires it (surf-chat
       only used it if present); without it the plugin does not load.
 - [ ] Install `surf-player-placeholder-expansion` on **Velocity** (MiniPlaceholders expansions
@@ -30,14 +32,19 @@ offline for it; old and new versions cannot talk to each other.
 ## Microservice
 
 - [ ] Stop and remove the old microservices (chat, clan, friends, shrieker, settings, playtime,
-      social).
-- [ ] Deploy one `surf-player-microservice` with one set of `SURF_DATABASE_*` and
-      `SURF_RABBITMQ_*` variables (same database as before).
-- [ ] Set `SURF_PLAYER_SCHEMA_CHAT`, `_CLAN`, `_FRIENDS`, `_SHRIEKER`, `_SETTINGS`, `_PLAYTIME` to the
-      old `SURF_DATABASE_SCHEMA` values if they differ from the defaults (`surf-chat`, `surf-clan`,
-      …). Otherwise the features start on empty schemas.
-- [ ] Optional: friend request cooldowns via `SURF_PLAYER_FRIEND_REQUEST_DECLINE_COOLDOWN` (24h),
-      `_WITHDRAW_COOLDOWN` (30m), `_COOLDOWN_ESCALATION_WINDOW` (30d), `_MAX_COOLDOWN` (7d).
+      social, **surf-core's own microservice** and `surf-player-microservice`).
+- [ ] Deploy one `surf-core-microservice` (image `ghcr.io/slne-development/surf-core-microservice`)
+      with one set of `SURF_DATABASE_*` and `SURF_RABBITMQ_*` variables (same database as before).
+      It also hosts surf-core's player registry and histories, so surf-core's microservice is not
+      deployed any more.
+- [ ] Set `SURF_CORE_SCHEMA_CORE`, `_CHAT`, `_CLAN`, `_FRIENDS`, `_SHRIEKER`, `_SETTINGS`,
+      `_PLAYTIME` to the old `SURF_DATABASE_SCHEMA` values if they differ from the defaults
+      (`surf-core` for surf-core's tables `surf_players` and `surf_player_*_history`;
+      `surf-chat`, `surf-clan`, …). Otherwise the features start on empty
+      schemas. These were `SURF_PLAYER_SCHEMA_*` before; the old names are not read any more.
+- [ ] Optional: friend request cooldowns via `SURF_CORE_FRIEND_REQUEST_DECLINE_COOLDOWN` (24h),
+      `_WITHDRAW_COOLDOWN` (30m), `_COOLDOWN_ESCALATION_WINDOW` (30d), `_MAX_COOLDOWN` (7d)
+      (formerly `SURF_PLAYER_FRIEND_REQUEST_*`).
 - [ ] Configure the Discord bot token in `config/social.properties` of the microservice.
 
 ## Configuration in the database (surf-core 3.0, config store)
@@ -90,11 +97,25 @@ the launcher config stay files.
 
 ## Redis and RabbitMQ
 
-- [ ] Flush Redis (`FLUSHALL`). Every key was renamed to `surf-player:<feature>:<name>`; old keys
-      are never read again.
+- [ ] Flush Redis (`FLUSHALL`). Every key was renamed to `surf-core:<feature>:<name>`, including
+      surf-core's own (`surf-core:surf-players` → `surf-core:player:players`,
+      `surf-core:surf-servers` → `surf-core:server:servers`, `surf-core:surf-server-proxies` →
+      `surf-core:server:proxies`, `surf-core:authentification` → `surf-core:player:authentication`,
+      `surf-core:last-server` → `surf-core:player:last-server`, `surf-core:transferring-uuids` →
+      `surf-core:transfer:transferring-uuids`); old keys are never read again. Every server opens
+      one Redis connection named `surf-core` (before: `surf-core` and `surf-player`).
 - [ ] Delete the old RabbitMQ queues of the separate microservices (`surf-chat`, `surf-clan`,
-      `surf-friends`, `surf-shrieker`, `surf-settings`, `surf-playtime`, old `surf-social`). The
-      only queue is now `surf-player`.
+      `surf-friends`, `surf-shrieker`, `surf-settings`, `surf-playtime`, old `surf-social`,
+      `surf-player`) and **purge** the `surf-core` queue (it keeps its name, but now carries RPC
+      calls of every feature instead of surf-core's old packets). The only queue is `surf-core`.
+
+## Standalone servers (no proxy)
+
+- [ ] A Paper server without a Velocity proxy in front (e.g. a build server) sets
+      `standalone: true` in `plugins/surf-core-paper/config.yml`. It then registers joining
+      players itself; server switches, transfers, `/send`, `/hub` and queue transfers answer
+      with a message instead. Every other server keeps `standalone: false` (the default): a
+      standalone server behind a proxy would register players a second time.
 
 ## Permissions (LuckPerms)
 

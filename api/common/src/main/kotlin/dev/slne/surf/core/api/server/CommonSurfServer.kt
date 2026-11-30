@@ -5,7 +5,6 @@ import dev.slne.surf.api.core.serializer.java.uuid.SerializableUUID
 import dev.slne.surf.core.api.SurfCoreApi
 import dev.slne.surf.core.api.player.SurfPlayer
 import dev.slne.surf.core.api.server.state.SurfServerState
-import it.unimi.dsi.fastutil.objects.ObjectSet
 import kotlinx.serialization.Serializable
 import org.jetbrains.annotations.ApiStatus
 
@@ -21,7 +20,8 @@ sealed interface CommonSurfServer {
 
     val startedAt: SerializableOffsetDateTime
 
-    fun getPlayers(): ObjectSet<SurfPlayer>
+    /** The players online on this server (backend) or connected through it (proxy). */
+    fun getPlayers(): List<SurfPlayer>
     fun getPlayerCount() = getPlayers().size
 
     fun isProxy() = this is SurfProxyServer

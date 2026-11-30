@@ -13,10 +13,10 @@ import dev.slne.surf.api.minestom.command.dsl.instanceArgument
 import dev.slne.surf.api.minestom.command.dsl.literalArgument
 import dev.slne.surf.api.minestom.command.dsl.playerExecutor
 import dev.slne.surf.api.minestom.permission.hasPermission
+import dev.slne.surf.core.api.minestom.util.asPlayerViewer
 import dev.slne.surf.core.core.client.vanish.PlayerVisibility
 import dev.slne.surf.core.core.common.permission.CorePermissions
 import dev.slne.surf.core.minestom.command.VisibleLocalPlayerArgument
-import dev.slne.surf.core.minestom.command.asViewer
 import dev.slne.surf.core.minestom.command.failCommand
 import dev.slne.surf.core.minestom.essentials.config.essentialsConfig
 import dev.slne.surf.core.minestom.essentials.service.LastLocationService
@@ -378,7 +378,7 @@ fun listCommand() = commandTree("list") {
 }
 
 private fun sendList(executor: net.minestom.server.command.CommandSender, uuids: Boolean) {
-    val viewer = executor.asViewer()
+    val viewer = executor.asPlayerViewer()
     val players = MinecraftServer.getConnectionManager().onlinePlayers
         .filter { PlayerVisibility.network.canSee(viewer, it.uuid) }
         .sortedBy { it.username.lowercase() }

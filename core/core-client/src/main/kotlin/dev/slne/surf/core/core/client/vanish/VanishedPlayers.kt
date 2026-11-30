@@ -1,7 +1,7 @@
 package dev.slne.surf.core.core.client.vanish
 
-import dev.slne.surf.core.core.client.SurfPlayerClient
-import dev.slne.surf.core.core.common.playerRedisKey
+import dev.slne.surf.core.core.client.SurfCoreClient
+import dev.slne.surf.core.core.common.coreRedisKey
 import dev.slne.surf.redis.RedisApi
 import dev.slne.surf.redis.sync.map.SyncMap
 import java.util.*
@@ -12,7 +12,7 @@ import java.util.*
  * Paper changes it (its vanish feature); other features read it, e.g. so friends are only told
  * that a vanished player came online if they may see them.
  *
- * Created once by [SurfPlayerClient.load], before the Redis connection is established.
+ * Created once by [SurfCoreClient.load], before the Redis connection is established.
  */
 object VanishedPlayers {
     @Volatile
@@ -23,7 +23,7 @@ object VanishedPlayers {
         get() = players ?: error("VanishedPlayers.register has not been called yet")
 
     internal fun register(redisApi: RedisApi) {
-        players = redisApi.createSyncMap<UUID, Int>(playerRedisKey("vanish", "vanished-players"))
+        players = redisApi.createSyncMap<UUID, Int>(coreRedisKey("vanish", "vanished-players"))
     }
 
     /** Whether the player identified by [uuid] is vanished anywhere in the network. */

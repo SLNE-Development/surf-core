@@ -5,6 +5,7 @@ import dev.slne.surf.api.minestom.command.dsl.anyExecutor
 import dev.slne.surf.api.minestom.command.dsl.integerArgument
 import dev.slne.surf.api.minestom.command.dsl.subcommand
 import dev.slne.surf.api.minestom.command.executor.CommandArguments
+import dev.slne.surf.core.api.minestom.command.argument.offlinePlayerArgument
 import dev.slne.surf.core.api.minestom.command.argument.surfBackendServerArgument
 import dev.slne.surf.core.api.player.SurfPlayer
 import dev.slne.surf.core.api.server.SurfServer
@@ -12,6 +13,7 @@ import dev.slne.surf.core.core.client.command.CommandMessages
 import dev.slne.surf.core.core.client.command.CommandOutcome
 import dev.slne.surf.core.core.client.queue.command.QueueCommands
 import dev.slne.surf.core.core.common.permission.CorePermissions
+import dev.slne.surf.core.core.common.player.lastKnownNameOrUuid
 import dev.slne.surf.core.core.common.queue.queue.RedisQueueScore
 import dev.slne.surf.core.minestom.command.MinestomAdminAction
 import dev.slne.surf.core.minestom.command.anyExecutorSuspend
@@ -19,7 +21,6 @@ import dev.slne.surf.core.minestom.command.failCommand
 import dev.slne.surf.core.minestom.command.page
 import dev.slne.surf.core.minestom.command.pageArgument
 import dev.slne.surf.core.minestom.command.reply
-import dev.slne.surf.core.minestom.command.visibleOfflinePlayerArgument
 import kotlinx.coroutines.Deferred
 
 private const val SERVER = "server"
@@ -32,8 +33,6 @@ private val CommandArguments.serverName: String
 
 private suspend fun CommandArguments.player(): SurfPlayer =
     get<Deferred<SurfPlayer?>>(PLAYER).await() ?: failCommand(CommandMessages.PLAYER_NOT_FOUND)
-
-private val SurfPlayer.displayedName get() = lastKnownName ?: uuid.toString()
 
 private fun CommandAPICommand.serverArgument() = surfBackendServerArgument(SERVER, optional = true)
 
@@ -63,11 +62,11 @@ fun queueAdminActions() = listOf(
     },
 
     MinestomAdminAction("info", CorePermissions.Queue.ADMIN_INFO, "Zeigt den Eintrag eines Spielers", "<spieler> [server]") {
-        visibleOfflinePlayerArgument(PLAYER)
+        offlinePlayerArgument(PLAYER)
         serverArgument()
         anyExecutorSuspend { sender, args ->
             val player = args.player()
-            sender.reply(QueueCommands.info(player.uuid, player.displayedName, args.serverName))
+            sender.reply(QueueCommands.info(player.uuid, player.lastKnownNameOrUuid(), args.serverName))
         }
     },
 
@@ -77,13 +76,13 @@ fun queueAdminActions() = listOf(
         "Reiht einen Spieler in eine Warteschlange ein",
         "<spieler> [server] [prioritaet]"
     ) {
-        visibleOfflinePlayerArgument(PLAYER)
+        offlinePlayerArgument(PLAYER)
         serverArgument()
         integerArgument(PRIORITY, min = 0, max = RedisQueueScore.MAX_PRIORITY, optional = true)
         anyExecutorSuspend { sender, args ->
             val player = args.player()
             val priority = args.getOptional<Int>(PRIORITY)
-            sender.reply(QueueCommands.enqueue(player.uuid, player.displayedName, args.serverName, priority))
+            sender.reply(QueueCommands.enqueue(player.uuid, player.lastKnownNameOrUuid(), args.serverName, priority))
         }
     },
 
@@ -93,11 +92,11 @@ fun queueAdminActions() = listOf(
         "Entfernt einen Spieler aus einer Warteschlange",
         "<spieler> [server]"
     ) {
-        visibleOfflinePlayerArgument(PLAYER)
+        offlinePlayerArgument(PLAYER)
         serverArgument()
         anyExecutorSuspend { sender, args ->
             val player = args.player()
-            sender.reply(QueueCommands.dequeue(player.uuid, player.displayedName, args.serverName))
+            sender.reply(QueueCommands.dequeue(player.uuid, player.lastKnownNameOrUuid(), args.serverName))
         }
     },
 

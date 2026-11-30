@@ -1,6 +1,7 @@
 package dev.slne.surf.core.velocity
 
 import com.github.shynixn.mccoroutine.velocity.SuspendingPluginContainer
+import com.github.shynixn.mccoroutine.velocity.scope
 import com.google.inject.Inject
 import com.velocitypowered.api.event.EventManager
 import com.velocitypowered.api.event.Subscribe
@@ -9,7 +10,7 @@ import com.velocitypowered.api.event.proxy.ProxyShutdownEvent
 import com.velocitypowered.api.plugin.PluginContainer
 import com.velocitypowered.api.plugin.annotation.DataDirectory
 import com.velocitypowered.api.proxy.ProxyServer
-import dev.slne.surf.core.core.client.SurfPlayerClient
+import dev.slne.surf.core.core.client.SurfCoreClient
 import dev.slne.surf.core.core.client.config.ConfigStore
 import dev.slne.surf.core.core.client.feature.FeatureSwitches
 import dev.slne.surf.core.core.common.config.ConfigIdentity
@@ -72,18 +73,18 @@ class SurfCoreVelocityPlugin @Inject constructor(
         VelocityErrorReporting.install(proxy, dataPath)
         suspendingPluginContainer.initialize(this)
 
-        // surf-core registered the proxy while being constructed, before any plugin initialises.
-        CoreVelocityFeature.bootstrap()
+        // Only reads config.yml (the proxy's identity); connections open on proxy initialization.
+        CoreVelocityFeature.loadServerConfiguration()
     }
 
     @Subscribe
     suspend fun onProxyInitialization(event: ProxyInitializeEvent) {
         eventManager.register(this, VelocityErrorReporting.Listener)
 
-        // One shared surf-player RabbitMQ/Redis connection for every social feature, see
-        // SurfPlayerClient. The core's own surf-core connections were opened in the constructor.
-        SurfPlayerClient.load(dataPath)
-        SurfPlayerClient.connectRabbit()
+        // The one RabbitMQ/Redis connection of surf-core, shared by every feature, see
+        // SurfCoreClient.
+        SurfCoreClient.load(dataPath)
+        SurfCoreClient.connectRabbit()
 
         // The config store decides which features run here (from its cache file when the
         // microservice is not reachable yet), so it starts before any feature loads.
@@ -96,11 +97,16 @@ class SurfCoreVelocityPlugin @Inject constructor(
             feature.onLoad()
         }
 
-        SurfPlayerClient.connectRedis()
+        SurfCoreClient.connectRedis()
 
+        // The core (first feature) registers this proxy in its onEnable, before any other
+        // feature enables, and dispatches network joins and quits to the enabled features.
+        CoreVelocityFeature.useFeatures(features)
         for (feature in features) {
             feature.onEnable()
         }
+
+        SurfCoreClient.start(container.scope)
 
         VelocityAdminCommand.register(features)
     }
@@ -117,7 +123,7 @@ class SurfCoreVelocityPlugin @Inject constructor(
             }
         }
 
-        SurfPlayerClient.disable()
+        SurfCoreClient.disable()
         VelocityErrorReporting.shutdown()
     }
 

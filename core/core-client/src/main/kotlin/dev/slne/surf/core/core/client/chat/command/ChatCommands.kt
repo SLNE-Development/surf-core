@@ -9,6 +9,7 @@ import dev.slne.surf.api.core.util.mapAsync
 import dev.slne.surf.core.api.SurfCoreApi
 import dev.slne.surf.core.api.chat.entry.HistoryEntry
 import dev.slne.surf.core.api.chat.entry.HistoryFilter
+import dev.slne.surf.core.api.player.SurfPlayer
 import dev.slne.surf.core.core.client.chat.config.CHAT_CONFIG_FEATURE
 import dev.slne.surf.core.core.client.config.ConfigStore
 import dev.slne.surf.core.core.client.chat.lookup.LookupQuerySuggestions
@@ -30,8 +31,11 @@ import dev.slne.surf.core.core.client.command.CommandOutcome
 import dev.slne.surf.core.core.client.command.failure
 import dev.slne.surf.core.core.client.command.notice
 import dev.slne.surf.core.core.client.command.reply
+import dev.slne.surf.core.core.client.player.rpc.playerRpcService
 import dev.slne.surf.core.core.client.util.hasNetworkPermission
 import dev.slne.surf.core.core.common.permission.CorePermissions
+import dev.slne.surf.core.core.common.player.PlayerSessionService
+import dev.slne.surf.core.core.common.player.lastKnownNameOrUuid
 import java.time.OffsetDateTime
 import java.util.*
 import kotlin.system.measureTimeMillis
@@ -114,8 +118,7 @@ object ChatCommands {
         }
     }
 
-    private suspend fun nameOf(uuid: UUID): String =
-        SurfCoreApi.getOfflinePlayer(uuid)?.lastKnownName ?: uuid.toString()
+    private suspend fun nameOf(uuid: UUID): String = SurfPlayer(uuid).lastKnownNameOrUuid()
 
     // endregion
 
@@ -299,7 +302,9 @@ object ChatCommands {
      */
     internal suspend fun resolveLookupPlayer(
         name: String,
-        network: suspend (String) -> UUID? = { SurfCoreApi.getPlayer(it)?.uuid ?: SurfCoreApi.getOfflinePlayer(it)?.uuid },
+        network: suspend (String) -> UUID? = {
+            PlayerSessionService.findByName(it)?.uuid ?: playerRpcService.findByName(it)?.uuid
+        },
         mojang: suspend (String) -> UUID? = { PlayerLookupService.getUuid(it) },
     ): UUID? = network(name) ?: mojang(name)
 

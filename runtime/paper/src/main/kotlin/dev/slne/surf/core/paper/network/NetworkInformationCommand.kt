@@ -1,11 +1,14 @@
 package dev.slne.surf.core.paper.network
 
+import com.github.shynixn.mccoroutine.folia.launch
 import dev.jorel.commandapi.kotlindsl.anyExecutor
 import dev.jorel.commandapi.kotlindsl.commandTree
 import dev.jorel.commandapi.kotlindsl.getValue
 import dev.jorel.commandapi.kotlindsl.literalArgument
-import dev.slne.surf.core.api.paper.command.argument.surfPlayerArgument
+import dev.slne.surf.core.api.paper.command.argument.playerArgument
 import dev.slne.surf.core.api.paper.command.argument.surfServerArgument
+import dev.slne.surf.core.api.paper.util.asPlayerViewer
+import dev.slne.surf.core.paper.plugin
 import dev.slne.surf.core.api.player.SurfPlayer
 import dev.slne.surf.core.api.server.CommonSurfServer
 import dev.slne.surf.core.core.common.network.NetworkInformationCommandHandler
@@ -20,11 +23,14 @@ fun networkInformationCommand() = commandTree("ninfo") {
 
     literalArgument("player") {
         withPermission(CorePermissions.Network.COMMAND_INFO_PLAYER)
-        surfPlayerArgument("target") {
+        playerArgument("target") {
             anyExecutor { executor, args ->
                 val target: SurfPlayer by args
+                val viewer = executor.asPlayerViewer()
 
-                NetworkInformationCommandHandler.sendPlayerInformation(executor, target)
+                plugin.launch {
+                    NetworkInformationCommandHandler.sendPlayerInformation(executor, viewer, target)
+                }
             }
         }
     }

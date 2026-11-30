@@ -12,8 +12,11 @@ import dev.slne.surf.api.minestom.permission.hasPermission
 import dev.slne.surf.core.api.SurfCoreApi
 import dev.slne.surf.core.api.chat.message.MessageData
 import dev.slne.surf.core.api.chat.message.MessageType
+import dev.slne.surf.core.api.minestom.command.argument.offlinePlayerArgument
+import dev.slne.surf.core.api.minestom.command.argument.playerArgument
+import dev.slne.surf.core.api.minestom.util.asPlayerViewer
 import dev.slne.surf.core.api.player.SurfPlayer
-import dev.slne.surf.core.core.client.SurfPlayerClient.redisApi
+import dev.slne.surf.core.core.client.SurfCoreClient.redisApi
 import dev.slne.surf.core.core.client.chat.command.ChatCommands
 import dev.slne.surf.core.core.client.chat.command.ignoreCommandHelp
 import dev.slne.surf.core.core.client.chat.command.slowChatCommandHelp
@@ -26,10 +29,11 @@ import dev.slne.surf.core.core.client.chat.service.ReplyCache
 import dev.slne.surf.core.core.client.command.CommandMessages
 import dev.slne.surf.core.core.client.vanish.PlayerVisibility
 import dev.slne.surf.core.core.common.permission.CorePermissions
+import dev.slne.surf.core.core.common.player.lastKnownNameOrUuid
+import dev.slne.surf.core.core.common.player.nameOrUuid
 import dev.slne.surf.core.minestom.chat.service.DirectMessageService
 import dev.slne.surf.core.minestom.command.MinestomAdminAction
 import dev.slne.surf.core.minestom.command.anyExecutorSuspend
-import dev.slne.surf.core.minestom.command.asViewer
 import dev.slne.surf.core.minestom.command.failCommand
 import dev.slne.surf.core.minestom.command.helpExecutor
 import dev.slne.surf.core.minestom.command.page
@@ -37,9 +41,6 @@ import dev.slne.surf.core.minestom.command.pageArgument
 import dev.slne.surf.core.minestom.command.playerExecutorSuspend
 import dev.slne.surf.core.minestom.command.reply
 import dev.slne.surf.core.minestom.command.toggleArgument
-import dev.slne.surf.core.minestom.command.visibleLocalPlayerArgument
-import dev.slne.surf.core.minestom.command.visibleOfflinePlayerArgument
-import dev.slne.surf.core.minestom.command.visiblePlayerArgument
 import java.time.OffsetDateTime
 import java.util.*
 import kotlinx.coroutines.Deferred
@@ -71,7 +72,7 @@ fun registerChatCommands() {
 private fun directMessageCommand() = commandAPICommand("msg") {
     withPermission(CorePermissions.Chat.COMMAND_MSG)
     withAliases("dm", "w", "whisper", "tell", "pm")
-    visiblePlayerArgument(PLAYER)
+    playerArgument(PLAYER)
     signedMessageArgument("nachricht")
 
     playerExecutorSuspend { player, args ->
@@ -96,7 +97,7 @@ private fun replyCommand() = commandAPICommand("reply") {
 
         if (target == player.uuid) failCommand(ChatCommands.CANNOT_MESSAGE_YOURSELF)
         // A vanished target is treated like an offline one.
-        PlayerVisibility.network.findOnlinePlayer(player.asViewer(), target)
+        PlayerVisibility.network.findOnlinePlayer(player.asPlayerViewer(), target)
             ?: failCommand(CommandMessages.PLAYER_NOT_ONLINE)
 
         DirectMessageService.sendMessage(player, nachricht, target)
@@ -110,13 +111,13 @@ private fun ignoreCommand() = commandAPICommand("ignore") {
 
     withSubcommand(subcommand("add") {
         withPermission(CorePermissions.Chat.COMMAND_IGNORE_ADD)
-        visibleOfflinePlayerArgument(PLAYER)
+        offlinePlayerArgument(PLAYER)
 
         playerExecutorSuspend { player, args ->
             val target = args.get<Deferred<SurfPlayer?>>(PLAYER).await()
                 ?: failCommand(CommandMessages.PLAYER_NOT_FOUND)
 
-            player.reply(ChatCommands.ignoreAdd(player.uuid, target.uuid, target.lastKnownName ?: "${target.uuid}"))
+            player.reply(ChatCommands.ignoreAdd(player.uuid, target.uuid, target.lastKnownNameOrUuid()))
         }
     })
 
@@ -178,22 +179,22 @@ private fun spyCommand() = commandAPICommand("spy") {
     helpExecutor(spyCommandHelp)
 
     withSubcommand(subcommand("add") {
-        visiblePlayerArgument(PLAYER)
+        playerArgument(PLAYER)
         playerExecutorSuspend { player, args ->
             val spieler: SurfPlayer by args
 
-            player.reply(ChatCommands.spyAdd(player.uuid, spieler.uuid, spieler.username))
+            player.reply(ChatCommands.spyAdd(player.uuid, spieler.uuid, spieler.nameOrUuid()))
         }
     })
 
     withSubcommand(subcommand("remove") {
         // Also offline players: spying on a player who left the network continues when they return.
-        visibleOfflinePlayerArgument(PLAYER)
+        offlinePlayerArgument(PLAYER)
         playerExecutorSuspend { player, args ->
             val spieler = args.get<Deferred<SurfPlayer?>>(PLAYER).await()
                 ?: failCommand(CommandMessages.PLAYER_NOT_FOUND)
 
-            player.reply(ChatCommands.spyRemove(player.uuid, spieler.uuid, spieler.username))
+            player.reply(ChatCommands.spyRemove(player.uuid, spieler.uuid, spieler.lastKnownNameOrUuid()))
         }
     })
 
@@ -240,7 +241,7 @@ fun chatAdminActions() = listOf(
     ) {
         greedyStringArgument("filter", optional = true) {
             replaceSuggestions(ArgumentSuggestions.stringsAsync { info ->
-                val viewer = info.sender.asViewer()
+                val viewer = info.sender.asPlayerViewer()
 
                 withContext(Dispatchers.IO) {
                     ChatCommands.lookupSuggestions(info.currentArg) { prefix ->

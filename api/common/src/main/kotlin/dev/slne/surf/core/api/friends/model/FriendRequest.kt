@@ -2,7 +2,7 @@ package dev.slne.surf.core.api.friends.model
 
 import dev.slne.surf.api.core.serializer.java.datetime.datetime.offset.SerializableOffsetDateTime
 import dev.slne.surf.api.core.serializer.java.uuid.SerializableUUID
-import dev.slne.surf.core.api.SurfCommunityPlayer
+import dev.slne.surf.core.api.player.SurfPlayer
 import kotlinx.serialization.Serializable
 
 @Serializable
@@ -11,6 +11,6 @@ data class FriendRequest(
     val targetUuid: SerializableUUID,
     val createdAt: SerializableOffsetDateTime
 ) {
-    val sender get() = SurfCommunityPlayer(senderUuid)
-    val target get() = SurfCommunityPlayer(targetUuid)
+    val sender get() = SurfPlayer(senderUuid)
+    val target get() = SurfPlayer(targetUuid)
 }

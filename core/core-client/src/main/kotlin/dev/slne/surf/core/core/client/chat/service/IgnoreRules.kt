@@ -1,10 +1,10 @@
 package dev.slne.surf.core.core.client.chat.service
 
-import dev.slne.surf.core.core.client.chat.permission.ChatPermissions
+import dev.slne.surf.core.core.common.permission.CorePermissions
 import java.util.*
 
 /**
- * What an ignore entry does, with team members ([ChatPermissions.IGNORE_EXEMPT]) exempt from it.
+ * What an ignore entry does, with team members ([CorePermissions.Chat.IGNORE_EXEMPT]) exempt from it.
  */
 object IgnoreRules {
     /**

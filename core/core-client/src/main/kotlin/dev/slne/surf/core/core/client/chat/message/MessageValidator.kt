@@ -5,10 +5,10 @@ import dev.slne.surf.core.api.chat.message.MessageType
 import dev.slne.surf.core.api.chat.message.MessageValidationError
 import dev.slne.surf.core.api.chat.message.MessageValidationResult
 import dev.slne.surf.core.core.client.chat.config.chatConfig
-import dev.slne.surf.core.core.client.chat.permission.ChatPermissions
 import dev.slne.surf.core.core.client.chat.platform.ChatPlatform
 import dev.slne.surf.core.core.client.chat.service.FunctionalityService
 import dev.slne.surf.core.core.client.chat.util.hasPermission
+import dev.slne.surf.core.core.common.permission.CorePermissions
 import java.util.UUID
 
 /** Whether [message] has more than [maxInRow] upper case characters in a row; exactly [maxInRow] is allowed. */
@@ -42,7 +42,7 @@ object MessageValidator {
         val sender = messageData.sender
         val message = messageData.plainMessage
 
-        if (sender.hasPermission(ChatPermissions.BYPASS_FILTER)) {
+        if (sender.hasPermission(CorePermissions.Chat.BYPASS_FILTER)) {
             return MessageValidationResult.Success()
         }
 
@@ -53,7 +53,7 @@ object MessageValidator {
         if (isBlockedByDisabledChat(
                 messageData.type,
                 FunctionalityService.getFunctionalities().localChatEnabled
-            ) { sender.hasPermission(ChatPermissions.BYPASS_FUNCTIONALITY) }
+            ) { sender.hasPermission(CorePermissions.Chat.BYPASS_FUNCTIONALITY) }
         ) {
             return MessageValidationResult.Failure(MessageValidationError.ChatDisabled())
         }
@@ -74,6 +74,6 @@ object MessageValidator {
 
         return config.enabled
                 && ChatPlatform.onlinePlayerCount() > config.maximumPlayersBeforeDisable
-                && !player.hasPermission(ChatPermissions.BYPASS_DISABLING)
+                && !player.hasPermission(CorePermissions.Chat.BYPASS_DISABLING)
     }
 }

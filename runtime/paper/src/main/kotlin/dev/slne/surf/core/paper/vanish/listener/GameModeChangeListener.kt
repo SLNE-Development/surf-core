@@ -1,6 +1,6 @@
 package dev.slne.surf.core.paper.vanish.listener
 
-import dev.slne.surf.core.core.client.vanish.permission.VanishPermissions
+import dev.slne.surf.core.core.common.permission.CorePermissions
 import dev.slne.surf.core.paper.vanish.service.VanishService
 import org.bukkit.GameMode
 import org.bukkit.event.EventHandler
@@ -11,7 +11,7 @@ object GameModeChangeListener : Listener {
     @EventHandler
     fun onGameModeChange(event: PlayerGameModeChangeEvent) {
         if (event.newGameMode == GameMode.SURVIVAL || event.newGameMode == GameMode.ADVENTURE) {
-            if (!event.player.hasPermission(VanishPermissions.VANISH_SAVE_FLY_STATE)) {
+            if (!event.player.hasPermission(CorePermissions.Vanish.VANISH_SAVE_FLY_STATE)) {
                 return
             }
 
@@ -20,7 +20,7 @@ object GameModeChangeListener : Listener {
                 event.player.isFlying = true
             }
         } else {
-            if (!event.player.hasPermission(VanishPermissions.VANISH_SAVE_FLY_STATE)) {
+            if (!event.player.hasPermission(CorePermissions.Vanish.VANISH_SAVE_FLY_STATE)) {
                 return
             }
 

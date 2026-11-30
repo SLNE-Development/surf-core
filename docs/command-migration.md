@@ -363,7 +363,11 @@ line each; everything not listed behaves as before.
 ### Other
 
 - Permission nodes are no longer registered with Bukkit through surf-api `PermissionRegistry`;
-  grant them explicitly (see "What to do on the live network").
+  grant them explicitly (see "What to do on the live network"). Since surf-core 3.0 every node
+  is declared in one registry (`CorePermissions`) and made known to LuckPerms on every platform
+  again (Paper: Bukkit permissions, Velocity/Minestom: one check on the `default` group), so
+  LuckPerms suggests them. Grants are unchanged (on Paper the Bukkit default is op, as with
+  surf-api's registry).
 - surf-social's unused `encryptUuid` helper was removed; `encryptionSecret` in the Velocity
   `SocialConfig` is no longer read.
 

@@ -2,7 +2,7 @@ package dev.slne.surf.core.core.client.chat.message.format
 
 import dev.slne.surf.core.core.client.vanish.CommandViewer
 import dev.slne.surf.core.core.client.vanish.PlayerVisibility
-import dev.slne.surf.core.core.client.vanish.permission.VanishPermissions
+import dev.slne.surf.core.core.common.permission.CorePermissions
 import java.util.*
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
@@ -19,8 +19,8 @@ class MentionRulesTest {
 
     private fun normal(uuid: UUID) = CommandViewer(uuid, { false })
     private fun staff(uuid: UUID, priority: Int) =
-        CommandViewer(uuid, { it == VanishPermissions.TEAM_VANISH }) {
-            sequenceOf("${VanishPermissions.VANISH_PRIORITY}.$priority")
+        CommandViewer(uuid, { it == CorePermissions.Vanish.TEAM_VANISH }) {
+            sequenceOf("${CorePermissions.Vanish.VANISH_PRIORITY}.$priority")
         }
 
     private fun decide(sender: CommandViewer, viewer: CommandViewer, mentioned: UUID) =

@@ -9,11 +9,11 @@ import dev.slne.surf.core.api.settings.setting.SettingKeys
 import dev.slne.surf.core.core.client.chat.config.chatConfig
 import dev.slne.surf.core.core.client.chat.message.ConnectionMessageRecipients
 import dev.slne.surf.core.core.client.chat.message.format.buildConnectionMessage
-import dev.slne.surf.core.core.client.chat.permission.ChatPermissions
 import dev.slne.surf.core.core.client.chat.platform.ChatPlatform
 import dev.slne.surf.core.core.client.chat.service.IgnoreService
 import dev.slne.surf.core.core.client.util.luckPermsPrefix
 import dev.slne.surf.core.core.client.vanish.VanishedPlayers
+import dev.slne.surf.core.core.common.permission.CorePermissions
 import dev.slne.surf.core.minestom.chat.message.MinestomMessageFormatter
 import net.kyori.adventure.text.Component
 import net.minestom.server.adventure.audience.Audiences
@@ -64,7 +64,7 @@ object ChatConnectionHandler {
             return
         }
 
-        val alwaysShow = player.hasPermission(ChatPermissions.CONNECTION_MESSAGE_ALWAYS_SHOW)
+        val alwaysShow = player.hasPermission(CorePermissions.Chat.CONNECTION_MESSAGE_ALWAYS_SHOW)
 
         for (viewer in ConnectionManager.onlinePlayers) {
             val receives = ConnectionMessageRecipients.receives(alwaysShow) {

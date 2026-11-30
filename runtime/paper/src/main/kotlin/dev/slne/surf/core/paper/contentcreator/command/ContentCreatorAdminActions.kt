@@ -6,7 +6,7 @@ import dev.slne.surf.core.api.contentcreator.platform.PlatformState
 import dev.slne.surf.core.core.client.command.CommandMessages
 import dev.slne.surf.core.core.client.contentcreator.command.LiveStateDebugCommand
 import dev.slne.surf.core.core.client.contentcreator.config.reloadContentCreatorConfig
-import dev.slne.surf.core.core.client.contentcreator.permission.ContentCreatorPermissions
+import dev.slne.surf.core.core.common.permission.CorePermissions
 import dev.slne.surf.core.paper.command.PaperAdminAction
 import dev.slne.surf.core.paper.command.playerExecutorSuspend
 import kotlin.system.measureTimeMillis
@@ -15,7 +15,7 @@ import kotlin.system.measureTimeMillis
  * The actions of `/surfcore contentcreator`.
  */
 fun contentCreatorAdminActions() = listOf(
-    PaperAdminAction("reload", ContentCreatorPermissions.ADMIN_RELOAD, "Lädt die Content-Creator-Konfiguration neu") {
+    PaperAdminAction("reload", CorePermissions.ContentCreator.ADMIN_RELOAD, "Lädt die Content-Creator-Konfiguration neu") {
         anyExecutor { sender, _ ->
             val millis = measureTimeMillis { reloadContentCreatorConfig() }
             sender.sendMessage(CommandMessages.configReloaded("contentcreator", millis))
@@ -24,7 +24,7 @@ fun contentCreatorAdminActions() = listOf(
 
     PaperAdminAction(
         "debug",
-        ContentCreatorPermissions.ADMIN_DEBUG,
+        CorePermissions.ContentCreator.ADMIN_DEBUG,
         "Setzt deinen eigenen Twitch-Live-Status zum Testen",
         "<live|offline>"
     ) {

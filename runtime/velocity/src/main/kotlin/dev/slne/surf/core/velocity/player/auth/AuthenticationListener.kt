@@ -14,7 +14,7 @@ import dev.slne.surf.api.core.messages.CommonComponents
 import dev.slne.surf.api.core.messages.adventure.buildText
 import dev.slne.surf.api.core.messages.adventure.sendText
 import dev.slne.surf.api.core.util.random
-import dev.slne.surf.core.velocity.core.PermissionList
+import dev.slne.surf.core.core.common.permission.CorePermissions
 import dev.slne.surf.core.velocity.core.velocityCoreConfigManager
 import dev.slne.surf.core.velocity.plugin
 import java.util.*
@@ -33,13 +33,13 @@ object AuthenticationListener {
                 isTeamDomain || (domain != null && velocityCoreConfigManager.config.blockedDomains
                     .any { it.equals(domain, true) })
 
-            if (isTeamDomain && event.player.hasPermission(PermissionList.TEAM_PERMISSION)) {
+            if (isTeamDomain && event.player.hasPermission(CorePermissions.Player.TEAM_DOMAIN)) {
                 continuation.resume()
                 return
             }
 
             if (isBlockedDomain) {
-                if (event.player.hasPermission(PermissionList.BYPASS_PERMISSION)) {
+                if (event.player.hasPermission(CorePermissions.Player.BYPASS_BLOCKED_DOMAIN)) {
                     continuation.resume()
                     event.player.sendText {
                         appendWarningPrefix()

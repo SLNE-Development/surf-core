@@ -13,12 +13,12 @@ import dev.slne.surf.core.api.settings.setting.SettingKeys
 import dev.slne.surf.core.core.client.chat.message.format.MentionRules
 import dev.slne.surf.core.core.client.chat.message.format.appendDelete
 import dev.slne.surf.core.core.client.chat.message.format.appendName
-import dev.slne.surf.core.core.client.chat.permission.ChatPermissions
 import dev.slne.surf.core.core.client.chat.platform.ChatPlatform
 import dev.slne.surf.core.core.client.chat.util.formatTime
 import dev.slne.surf.core.core.client.chat.util.updateLinks
 import dev.slne.surf.core.core.client.util.luckPermsPrefix
 import dev.slne.surf.core.core.client.vanish.PlayerVisibility
+import dev.slne.surf.core.core.common.permission.CorePermissions
 import dev.slne.surf.core.minestom.command.asViewer
 import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap
 import java.util.*
@@ -57,7 +57,7 @@ object MinestomMessageFormatter {
 
         val viewerPlayer = ConnectionManager.getOnlinePlayerByUuid(viewer)
 
-        if (viewerPlayer != null && viewerPlayer.hasPermission(ChatPermissions.DELETE_MESSAGE)) {
+        if (viewerPlayer != null && viewerPlayer.hasPermission(CorePermissions.Chat.DELETE_MESSAGE)) {
             appendDelete(messageData)
         }
 
@@ -65,7 +65,7 @@ object MinestomMessageFormatter {
             senderPlayer.username,
             senderPlayer.uuid,
             luckPermsPrefix(senderPlayer.uuid),
-            showTeleportButton = viewerPlayer != null && viewerPlayer.hasPermission(ChatPermissions.TELEPORT)
+            showTeleportButton = viewerPlayer != null && viewerPlayer.hasPermission(CorePermissions.Chat.TELEPORT)
         )
         darkSpacer(":")
         appendSpace()

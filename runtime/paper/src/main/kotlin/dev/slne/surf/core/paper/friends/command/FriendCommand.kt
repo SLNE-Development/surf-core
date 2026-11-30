@@ -9,7 +9,7 @@ import dev.slne.surf.core.api.SurfCommunityPlayer
 import dev.slne.surf.core.api.player.SurfPlayer
 import dev.slne.surf.core.core.client.friends.command.*
 import dev.slne.surf.core.core.client.friends.friendRequestAnswerFailureMessage
-import dev.slne.surf.core.core.client.friends.permission.FriendPermissions
+import dev.slne.surf.core.core.common.permission.CorePermissions
 import dev.slne.surf.core.paper.command.CONFIRMATION_LIFETIME
 import dev.slne.surf.core.paper.command.asViewer
 import dev.slne.surf.core.paper.command.helpExecutor
@@ -28,14 +28,14 @@ private const val FRIEND = "freund"
  */
 fun registerFriendCommands() {
     commandAPICommand("friend") {
-        withPermission(FriendPermissions.COMMAND_FRIEND)
+        withPermission(CorePermissions.Friends.COMMAND_FRIEND)
         helpExecutor(friendCommandHelp)
 
         subcommand(friendAddCommand("add"))
         subcommand(friendListCommand("list"))
 
         subcommand("info") {
-            withPermission(FriendPermissions.COMMAND_INFO)
+            withPermission(CorePermissions.Friends.COMMAND_INFO)
             withArguments(friendArgument())
             playerExecutorSuspend { player, args ->
                 val friend = args.awaiting<SurfCommunityPlayer>(FRIEND)
@@ -44,7 +44,7 @@ fun registerFriendCommands() {
         }
 
         subcommand("remove") {
-            withPermission(FriendPermissions.COMMAND_REMOVE)
+            withPermission(CorePermissions.Friends.COMMAND_REMOVE)
             withArguments(friendArgument())
             playerExecutorSuspend { player, args ->
                 val friend = args.awaiting<SurfCommunityPlayer>(FRIEND).uuid
@@ -57,7 +57,7 @@ fun registerFriendCommands() {
         }
 
         subcommand("requests") {
-            withPermission(FriendPermissions.COMMAND_REQUESTS)
+            withPermission(CorePermissions.Friends.COMMAND_REQUESTS)
             pageArgument()
             playerExecutorSuspend { player, args ->
                 player.sendMessage(friendRequestListComponent(player.uniqueId, args.page))
@@ -65,7 +65,7 @@ fun registerFriendCommands() {
         }
 
         subcommand("accept") {
-            withPermission(FriendPermissions.COMMAND_ACCEPT)
+            withPermission(CorePermissions.Friends.COMMAND_ACCEPT)
             withArguments(receivedRequestArgument())
             playerExecutorSuspend { player, args ->
                 val sender = args.awaiting<SurfCommunityPlayer>(PLAYER)
@@ -75,7 +75,7 @@ fun registerFriendCommands() {
         }
 
         subcommand("deny") {
-            withPermission(FriendPermissions.COMMAND_DENY)
+            withPermission(CorePermissions.Friends.COMMAND_DENY)
             withArguments(receivedRequestArgument())
             playerExecutorSuspend { player, args ->
                 val sender = args.awaiting<SurfCommunityPlayer>(PLAYER)
@@ -85,7 +85,7 @@ fun registerFriendCommands() {
         }
 
         subcommand("revoke") {
-            withPermission(FriendPermissions.COMMAND_REVOKE)
+            withPermission(CorePermissions.Friends.COMMAND_REVOKE)
             withArguments(
                 FriendsPlayerArgument(
                     PLAYER,
@@ -104,7 +104,7 @@ fun registerFriendCommands() {
 
 /** `/friend add <spieler>`. */
 private fun friendAddCommand(name: String) = CommandAPICommand(name).apply {
-    withPermission(FriendPermissions.COMMAND_ADD)
+    withPermission(CorePermissions.Friends.COMMAND_ADD)
     visibleOfflinePlayerArgument(PLAYER)
     playerExecutorSuspend { player, args ->
         val target = args.awaitingOrNull<SurfPlayer?>(PLAYER)
@@ -114,7 +114,7 @@ private fun friendAddCommand(name: String) = CommandAPICommand(name).apply {
 
 /** `/friend list [seite]`. */
 private fun friendListCommand(name: String) = CommandAPICommand(name).apply {
-    withPermission(FriendPermissions.COMMAND_LIST)
+    withPermission(CorePermissions.Friends.COMMAND_LIST)
     pageArgument()
     playerExecutorSuspend { player, args ->
         player.sendMessage(friendListComponent(player.uniqueId, args.page, player.asViewer()))

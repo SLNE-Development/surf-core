@@ -9,7 +9,7 @@ import dev.slne.surf.core.core.common.network.NetworkSendCommandHandler
 import dev.slne.surf.core.core.common.permission.CorePermissions
 
 fun networkServerCommand() = commandTree("nserver") {
-    withPermission(CorePermissions.COMMAND_NETWORK_SERVER)
+    withPermission(CorePermissions.Network.COMMAND_NETWORK_SERVER)
 
     permissionSurfServerArgument("server") {
         playerExecutorSuspend { player, args ->

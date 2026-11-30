@@ -9,7 +9,7 @@ import dev.slne.surf.core.core.common.permission.CorePermissions
 import kotlinx.coroutines.Deferred
 
 fun lastSeenCommand() = commandTree("lastseen") {
-    withPermission(CorePermissions.COMMAND_LAST_SEEN)
+    withPermission(CorePermissions.Network.COMMAND_LAST_SEEN)
     surfOfflinePlayerArgument("player") {
         anyExecutorSuspend { executor, args ->
             val player: Deferred<SurfPlayer?> by args

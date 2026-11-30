@@ -9,7 +9,7 @@ import dev.slne.surf.core.core.common.network.NetworkServerCommandHandler
 import dev.slne.surf.core.core.common.permission.CorePermissions
 
 fun networkServerMaxPlayersCommand() = commandTree("nmaxplayers") {
-    withPermission(CorePermissions.COMMAND_NETWORK_SERVER_MAX_PLAYERS)
+    withPermission(CorePermissions.Network.COMMAND_NETWORK_SERVER_MAX_PLAYERS)
 
     surfBackendServerArgument("backend") {
         integerArgument("maxPlayers", min = 1) {

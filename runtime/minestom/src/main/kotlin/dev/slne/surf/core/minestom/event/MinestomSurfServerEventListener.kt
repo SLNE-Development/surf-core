@@ -26,5 +26,5 @@ object MinestomSurfServerEventListener {
     }
 
     private fun notifyPlayers() = ConnectionManager.onlinePlayers
-        .filter { it.hasPermission(CorePermissions.SERVER_NOTIFY) }
+        .filter { it.hasPermission(CorePermissions.Server.NOTIFY) }
 }

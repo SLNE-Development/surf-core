@@ -9,17 +9,17 @@ import dev.slne.surf.core.api.paper.command.argument.surfServerArgument
 import dev.slne.surf.core.api.player.SurfPlayer
 import dev.slne.surf.core.api.server.CommonSurfServer
 import dev.slne.surf.core.core.common.network.NetworkInformationCommandHandler
-import dev.slne.surf.core.paper.core.PermissionRegistry
+import dev.slne.surf.core.core.common.permission.CorePermissions
 
 fun networkInformationCommand() = commandTree("ninfo") {
-    withPermission(PermissionRegistry.COMMAND_INFO)
+    withPermission(CorePermissions.Network.COMMAND_INFO)
 
     anyExecutor { sender, _ ->
         NetworkInformationCommandHandler.sendNetworkInformation(sender)
     }
 
     literalArgument("player") {
-        withPermission(PermissionRegistry.COMMAND_INFO_PLAYER)
+        withPermission(CorePermissions.Network.COMMAND_INFO_PLAYER)
         surfPlayerArgument("target") {
             anyExecutor { executor, args ->
                 val target: SurfPlayer by args
@@ -30,7 +30,7 @@ fun networkInformationCommand() = commandTree("ninfo") {
     }
 
     literalArgument("server") {
-        withPermission(PermissionRegistry.COMMAND_INFO_SERVER)
+        withPermission(CorePermissions.Network.COMMAND_INFO_SERVER)
         surfServerArgument("commonSurfServer") {
             anyExecutor { executor, args ->
                 val commonSurfServer: CommonSurfServer by args

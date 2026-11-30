@@ -20,12 +20,12 @@ import dev.slne.surf.api.minestom.inventory.framework.view.state.get
 import dev.slne.surf.api.minestom.inventory.framework.view.state.initialState
 import dev.slne.surf.api.minestom.inventory.framework.view.surfView
 import dev.slne.surf.api.minestom.permission.hasPermission
-import dev.slne.surf.core.core.client.friends.permission.FriendPermissions
 import dev.slne.surf.core.core.client.friends.platform.FriendsPlatform
 import dev.slne.surf.core.core.client.profile.menu.friends.FriendMenuEntry
 import dev.slne.surf.core.core.client.profile.menu.friends.FriendRequestMenuEntry
 import dev.slne.surf.core.core.client.profile.menu.friends.FriendsMenuContent
 import dev.slne.surf.core.core.client.profile.menu.friends.SentFriendRequestMenuEntry
+import dev.slne.surf.core.core.common.permission.CorePermissions
 import dev.slne.surf.core.minestom.profile.menu.own.ownProfileMenu
 import dev.slne.surf.core.minestom.profile.menu.playClickSound
 import java.util.*
@@ -66,7 +66,7 @@ val friendsView: AbstractPaginatedSurfView = paginatedSurfView(FriendsMenuConten
             }
         }
 
-        if (player.hasPermission(FriendPermissions.COMMAND_REVOKE)) {
+        if (player.hasPermission(CorePermissions.Friends.COMMAND_REVOKE)) {
             slot(3, 8) {
                 withItem(Material.PAPER) {
                     displayName(FriendsMenuContent.sentRequestsButtonDisplayName(sentCountState[this@onFirstRender]))
@@ -79,7 +79,7 @@ val friendsView: AbstractPaginatedSurfView = paginatedSurfView(FriendsMenuConten
             }
         }
 
-        if (player.hasPermission(FriendPermissions.COMMAND_REQUESTS)) {
+        if (player.hasPermission(CorePermissions.Friends.COMMAND_REQUESTS)) {
             slot(3, 9) {
                 withItem(Material.WRITABLE_BOOK) {
                     displayName(FriendsMenuContent.requestsButtonDisplayName(requestCountState[this@onFirstRender]))
@@ -146,7 +146,7 @@ val friendRequestsView: AbstractPaginatedSurfView = paginatedSurfView(FriendsMen
 
             onClick { click ->
                 val accept = click.isLeftClick
-                val permission = if (accept) FriendPermissions.COMMAND_ACCEPT else FriendPermissions.COMMAND_DENY
+                val permission = if (accept) CorePermissions.Friends.COMMAND_ACCEPT else CorePermissions.Friends.COMMAND_DENY
                 if (!click.player.hasPermission(permission)) return@onClick
 
                 click.playClickSound()
@@ -246,7 +246,7 @@ val sentFriendRequestsView: AbstractPaginatedSurfView = paginatedSurfView(Friend
             }
 
             onClick { click ->
-                if (!click.player.hasPermission(FriendPermissions.COMMAND_REVOKE)) return@onClick
+                if (!click.player.hasPermission(CorePermissions.Friends.COMMAND_REVOKE)) return@onClick
 
                 click.playClickSound()
                 click.player.revokeFriendRequest(entry)
@@ -293,7 +293,7 @@ val friendDetailView = surfView(FriendsMenuContent.FRIEND_TITLE) {
             }
         }
 
-        if (player.hasPermission(FriendPermissions.COMMAND_REMOVE)) {
+        if (player.hasPermission(CorePermissions.Friends.COMMAND_REMOVE)) {
             slot(2, 7) {
                 withItem(Material.BARRIER) {
                     displayName(FriendsMenuContent.removeButtonDisplayName)
@@ -343,7 +343,7 @@ val friendRemoveView = surfView(FriendsMenuContent.REMOVE_TITLE) {
                 displayName(FriendsMenuContent.removeConfirmDisplayName)
             }
             onItemClick {
-                if (!player.hasPermission(FriendPermissions.COMMAND_REMOVE)) return@onItemClick
+                if (!player.hasPermission(CorePermissions.Friends.COMMAND_REMOVE)) return@onItemClick
 
                 playClickSound()
                 player.removeFriend(entry)

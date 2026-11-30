@@ -7,8 +7,8 @@ import dev.jorel.commandapi.kotlindsl.anyExecutor
 import dev.jorel.commandapi.kotlindsl.getValue
 import dev.jorel.commandapi.kotlindsl.optionalArgument
 import dev.slne.surf.core.core.client.chat.command.ChatCommands
-import dev.slne.surf.core.core.client.chat.permission.ChatPermissions
 import dev.slne.surf.core.core.client.vanish.PlayerVisibility
+import dev.slne.surf.core.core.common.permission.CorePermissions
 import dev.slne.surf.core.paper.chat.util.realName
 import dev.slne.surf.core.paper.command.PaperAdminAction
 import dev.slne.surf.core.paper.command.anyExecutorSuspend
@@ -26,13 +26,13 @@ import org.bukkit.Bukkit
  * The actions of `/surfcore chat`.
  */
 fun chatAdminActions() = listOf(
-    PaperAdminAction("reload", ChatPermissions.ADMIN_RELOAD, "Lädt die Chat-Konfiguration neu") {
+    PaperAdminAction("reload", CorePermissions.Chat.ADMIN_RELOAD, "Lädt die Chat-Konfiguration neu") {
         anyExecutor { sender, _ -> sender.sendMessage(ChatCommands.reload()) }
     },
 
     PaperAdminAction(
         "lookup",
-        ChatPermissions.ADMIN_LOOKUP,
+        CorePermissions.Chat.ADMIN_LOOKUP,
         "Durchsucht den Chatverlauf (Filter: /surfcore chat filters)",
         "[--filter wert ...]"
     ) {
@@ -58,28 +58,28 @@ fun chatAdminActions() = listOf(
         }
     },
 
-    PaperAdminAction("filters", ChatPermissions.ADMIN_LOOKUP, "Erklärt die Filter von lookup", "[seite]") {
+    PaperAdminAction("filters", CorePermissions.Chat.ADMIN_LOOKUP, "Erklärt die Filter von lookup", "[seite]") {
         pageArgument()
         anyExecutor { sender, args -> sender.sendMessage(ChatCommands.lookupFilters(args.page)) }
     },
 
-    PaperAdminAction("status", ChatPermissions.ADMIN_STATUS, "Zeigt, ob der Chat auf diesem Server aktiv ist") {
+    PaperAdminAction("status", CorePermissions.Chat.ADMIN_STATUS, "Zeigt, ob der Chat auf diesem Server aktiv ist") {
         anyExecutor { sender, _ -> sender.sendMessage(ChatCommands.chatStatus()) }
     },
 
-    PaperAdminAction("toggle", ChatPermissions.ADMIN_TOGGLE, "Schaltet den Chat auf diesem Server an oder aus", "<an|aus>") {
+    PaperAdminAction("toggle", CorePermissions.Chat.ADMIN_TOGGLE, "Schaltet den Chat auf diesem Server an oder aus", "<an|aus>") {
         toggleArgument("zustand")
 
         anyExecutorSuspend { sender, args ->
             val zustand: Boolean by args
 
             sender.reply(ChatCommands.chatToggle(zustand, sender.realName()) { notification ->
-                Bukkit.broadcast(notification, ChatPermissions.TEAM_NOTIFY_FUNCTIONALITY)
+                Bukkit.broadcast(notification, CorePermissions.Chat.TEAM_NOTIFY_FUNCTIONALITY)
             })
         }
     },
 
-    PaperAdminAction("servers", ChatPermissions.ADMIN_SERVERS, "Zeigt den Chat-Status aller Server", "[seite]") {
+    PaperAdminAction("servers", CorePermissions.Chat.ADMIN_SERVERS, "Zeigt den Chat-Status aller Server", "[seite]") {
         pageArgument()
         anyExecutorSuspend { sender, args -> sender.sendMessage(ChatCommands.chatServers(args.page)) }
     },

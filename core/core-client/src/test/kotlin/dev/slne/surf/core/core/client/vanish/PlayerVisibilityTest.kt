@@ -1,7 +1,7 @@
 package dev.slne.surf.core.core.client.vanish
 
 import dev.slne.surf.core.api.player.SurfPlayer
-import dev.slne.surf.core.core.client.vanish.permission.VanishPermissions
+import dev.slne.surf.core.core.common.permission.CorePermissions
 import java.util.*
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
@@ -19,13 +19,13 @@ class PlayerVisibilityTest {
     private val visibility = PlayerVisibility { if (it == vanished.uuid) 5 else null }
 
     private val normalSender = CommandViewer(UUID.randomUUID(), { false })
-    private val bypassSender = CommandViewer(UUID.randomUUID(), { it == VanishPermissions.VANISH_BYPASS })
+    private val bypassSender = CommandViewer(UUID.randomUUID(), { it == CorePermissions.Vanish.VANISH_BYPASS })
     private val vanishedSelf = CommandViewer(vanished.uuid, { false })
 
     private fun staff(priority: Int?) = CommandViewer(
         UUID.randomUUID(),
-        { it == VanishPermissions.TEAM_VANISH },
-        { listOfNotNull(priority?.let { "${VanishPermissions.VANISH_PRIORITY}.$it" }).asSequence() },
+        { it == CorePermissions.Vanish.TEAM_VANISH },
+        { listOfNotNull(priority?.let { "${CorePermissions.Vanish.VANISH_PRIORITY}.$it" }).asSequence() },
     )
 
     @Test
@@ -48,7 +48,7 @@ class PlayerVisibilityTest {
 
     @Test
     fun `a priority node without the team permission still counts`() {
-        val viewer = CommandViewer(UUID.randomUUID(), { false }, { sequenceOf("${VanishPermissions.VANISH_PRIORITY}.9") })
+        val viewer = CommandViewer(UUID.randomUUID(), { false }, { sequenceOf("${CorePermissions.Vanish.VANISH_PRIORITY}.9") })
         assertTrue(visibility.canSee(viewer, vanished.uuid))
     }
 

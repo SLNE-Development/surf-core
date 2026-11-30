@@ -7,20 +7,10 @@ import net.kyori.adventure.text.Component
 import net.kyori.adventure.text.format.TextDecoration
 
 /**
- * The root permission of the admin command (`/surfcore`, `/surfcorevelocity`) and the scheme
- * of the permissions of its actions.
- */
-object AdminPermissions {
-    /** Needed to see the admin command at all. */
-    const val ADMIN = "surf.core.admin"
-
-    /** The permission of the admin action [action] of [feature]. */
-    fun action(feature: String, action: String) = "$ADMIN.$feature.$action"
-}
-
-/**
  * What the help of the admin command shows about one action of a feature: `/<root> <feature>
- * <name> <arguments>` and its [description]. Only senders holding [permission] see it.
+ * <name> <arguments>` and its [description]. Only senders holding [permission] see it. The root
+ * permission of the admin command is
+ * [dev.slne.surf.core.core.common.permission.CorePermissions.Admin.ROOT].
  */
 data class AdminActionHelp(
     val name: String,

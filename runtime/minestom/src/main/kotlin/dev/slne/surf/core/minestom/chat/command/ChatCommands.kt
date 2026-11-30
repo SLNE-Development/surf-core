@@ -19,13 +19,13 @@ import dev.slne.surf.core.core.client.chat.command.ignoreCommandHelp
 import dev.slne.surf.core.core.client.chat.command.slowChatCommandHelp
 import dev.slne.surf.core.core.client.chat.command.spyCommandHelp
 import dev.slne.surf.core.core.client.chat.message.format.formatTeamchat
-import dev.slne.surf.core.core.client.chat.permission.ChatPermissions
 import dev.slne.surf.core.core.client.chat.platform.ChatPlatform
 import dev.slne.surf.core.core.client.chat.redis.event.TeamBroadcastRedisEvent
 import dev.slne.surf.core.core.client.chat.service.HistoryService
 import dev.slne.surf.core.core.client.chat.service.ReplyCache
 import dev.slne.surf.core.core.client.command.CommandMessages
 import dev.slne.surf.core.core.client.vanish.PlayerVisibility
+import dev.slne.surf.core.core.common.permission.CorePermissions
 import dev.slne.surf.core.minestom.chat.service.DirectMessageService
 import dev.slne.surf.core.minestom.command.MinestomAdminAction
 import dev.slne.surf.core.minestom.command.anyExecutorSuspend
@@ -69,7 +69,7 @@ fun registerChatCommands() {
 
 /** `/msg <spieler> <nachricht>` with the aliases `/dm`, `/w`, `/whisper`, `/tell` and `/pm`. */
 private fun directMessageCommand() = commandAPICommand("msg") {
-    withPermission(ChatPermissions.COMMAND_MSG)
+    withPermission(CorePermissions.Chat.COMMAND_MSG)
     withAliases("dm", "w", "whisper", "tell", "pm")
     visiblePlayerArgument(PLAYER)
     signedMessageArgument("nachricht")
@@ -86,7 +86,7 @@ private fun directMessageCommand() = commandAPICommand("msg") {
 
 /** `/reply <nachricht>` (`/r`): answers the last private message. */
 private fun replyCommand() = commandAPICommand("reply") {
-    withPermission(ChatPermissions.COMMAND_REPLY)
+    withPermission(CorePermissions.Chat.COMMAND_REPLY)
     withAliases("r")
     signedMessageArgument("nachricht")
 
@@ -105,11 +105,11 @@ private fun replyCommand() = commandAPICommand("reply") {
 
 /** `/ignore add|remove|list`. */
 private fun ignoreCommand() = commandAPICommand("ignore") {
-    withPermission(ChatPermissions.COMMAND_IGNORE)
+    withPermission(CorePermissions.Chat.COMMAND_IGNORE)
     helpExecutor(ignoreCommandHelp)
 
     withSubcommand(subcommand("add") {
-        withPermission(ChatPermissions.COMMAND_IGNORE_ADD)
+        withPermission(CorePermissions.Chat.COMMAND_IGNORE_ADD)
         visibleOfflinePlayerArgument(PLAYER)
 
         playerExecutorSuspend { player, args ->
@@ -121,7 +121,7 @@ private fun ignoreCommand() = commandAPICommand("ignore") {
     })
 
     withSubcommand(subcommand("remove") {
-        withPermission(ChatPermissions.COMMAND_IGNORE_REMOVE)
+        withPermission(CorePermissions.Chat.COMMAND_IGNORE_REMOVE)
         withArguments(StringArgument(PLAYER).replaceSuggestions(ArgumentSuggestions.stringCollectionAsync { info ->
             val player = info.sender as? Player ?: return@stringCollectionAsync emptyList()
             ChatCommands.ignoredNames(player.uuid)
@@ -136,7 +136,7 @@ private fun ignoreCommand() = commandAPICommand("ignore") {
     })
 
     withSubcommand(subcommand("list") {
-        withPermission(ChatPermissions.COMMAND_IGNORE_LIST)
+        withPermission(CorePermissions.Chat.COMMAND_IGNORE_LIST)
         pageArgument()
 
         playerExecutorSuspend { player, args ->
@@ -148,7 +148,7 @@ private fun ignoreCommand() = commandAPICommand("ignore") {
 /** `/teamchat <nachricht>` (`/tc`): a message to every team member in the network. */
 private fun teamchatCommand() = commandAPICommand("teamchat") {
     withAliases("tc")
-    withPermission(ChatPermissions.TEAM_TEAMCHAT)
+    withPermission(CorePermissions.Chat.TEAM_TEAMCHAT)
     greedyStringArgument("nachricht")
 
     playerExecutorSuspend { player, args ->
@@ -165,7 +165,7 @@ private fun teamchatCommand() = commandAPICommand("teamchat") {
         )
 
         redisApi.publishEvent(
-            TeamBroadcastRedisEvent(formatTeamchat(messageData), ChatPermissions.TEAM_TEAMCHAT)
+            TeamBroadcastRedisEvent(formatTeamchat(messageData), CorePermissions.Chat.TEAM_TEAMCHAT)
         ).await()
 
         HistoryService.logMessage(messageData)
@@ -174,7 +174,7 @@ private fun teamchatCommand() = commandAPICommand("teamchat") {
 
 /** `/spy add|remove|clear`: reading the private messages of players anywhere in the network. */
 private fun spyCommand() = commandAPICommand("spy") {
-    withPermission(ChatPermissions.TEAM_SPY)
+    withPermission(CorePermissions.Chat.TEAM_SPY)
     helpExecutor(spyCommandHelp)
 
     withSubcommand(subcommand("add") {
@@ -204,7 +204,7 @@ private fun spyCommand() = commandAPICommand("spy") {
 
 /** `/slowchat info|toggle [an|aus]`. */
 private fun slowChatCommand() = commandAPICommand("slowchat") {
-    withPermission(ChatPermissions.TEAM_SLOWCHAT)
+    withPermission(CorePermissions.Chat.TEAM_SLOWCHAT)
     helpExecutor(slowChatCommandHelp)
 
     withSubcommand(subcommand("info") {
@@ -218,7 +218,7 @@ private fun slowChatCommand() = commandAPICommand("slowchat") {
             val zustand = args.getOptional<Boolean>("zustand")
 
             sender.reply(ChatCommands.slowChatToggle(zustand, sender.displayedName) { notification ->
-                ChatPlatform.broadcast(notification, ChatPermissions.SLOW_CHAT_NOTIFY)
+                ChatPlatform.broadcast(notification, CorePermissions.Chat.SLOW_CHAT_NOTIFY)
             })
         }
     })
@@ -228,13 +228,13 @@ private fun slowChatCommand() = commandAPICommand("slowchat") {
  * The actions of `/surfcore chat`.
  */
 fun chatAdminActions() = listOf(
-    MinestomAdminAction("reload", ChatPermissions.ADMIN_RELOAD, "Lädt die Chat-Konfiguration neu") {
+    MinestomAdminAction("reload", CorePermissions.Chat.ADMIN_RELOAD, "Lädt die Chat-Konfiguration neu") {
         anyExecutor { sender, _ -> sender.sendMessage(ChatCommands.reload()) }
     },
 
     MinestomAdminAction(
         "lookup",
-        ChatPermissions.ADMIN_LOOKUP,
+        CorePermissions.Chat.ADMIN_LOOKUP,
         "Durchsucht den Chatverlauf (Filter: /surfcore chat filters)",
         "[--filter wert ...]"
     ) {
@@ -259,28 +259,28 @@ fun chatAdminActions() = listOf(
         }
     },
 
-    MinestomAdminAction("filters", ChatPermissions.ADMIN_LOOKUP, "Erklärt die Filter von lookup", "[seite]") {
+    MinestomAdminAction("filters", CorePermissions.Chat.ADMIN_LOOKUP, "Erklärt die Filter von lookup", "[seite]") {
         pageArgument()
         anyExecutor { sender, args -> sender.sendMessage(ChatCommands.lookupFilters(args.page)) }
     },
 
-    MinestomAdminAction("status", ChatPermissions.ADMIN_STATUS, "Zeigt, ob der Chat auf diesem Server aktiv ist") {
+    MinestomAdminAction("status", CorePermissions.Chat.ADMIN_STATUS, "Zeigt, ob der Chat auf diesem Server aktiv ist") {
         anyExecutor { sender, _ -> sender.sendMessage(ChatCommands.chatStatus()) }
     },
 
-    MinestomAdminAction("toggle", ChatPermissions.ADMIN_TOGGLE, "Schaltet den Chat auf diesem Server an oder aus", "<an|aus>") {
+    MinestomAdminAction("toggle", CorePermissions.Chat.ADMIN_TOGGLE, "Schaltet den Chat auf diesem Server an oder aus", "<an|aus>") {
         toggleArgument("zustand")
 
         anyExecutorSuspend { sender, args ->
             val zustand: Boolean by args
 
             sender.reply(ChatCommands.chatToggle(zustand, sender.displayedName) { notification ->
-                ChatPlatform.broadcast(notification, ChatPermissions.TEAM_NOTIFY_FUNCTIONALITY)
+                ChatPlatform.broadcast(notification, CorePermissions.Chat.TEAM_NOTIFY_FUNCTIONALITY)
             })
         }
     },
 
-    MinestomAdminAction("servers", ChatPermissions.ADMIN_SERVERS, "Zeigt den Chat-Status aller Server", "[seite]") {
+    MinestomAdminAction("servers", CorePermissions.Chat.ADMIN_SERVERS, "Zeigt den Chat-Status aller Server", "[seite]") {
         pageArgument()
         anyExecutorSuspend { sender, args -> sender.sendMessage(ChatCommands.chatServers(args.page)) }
     },

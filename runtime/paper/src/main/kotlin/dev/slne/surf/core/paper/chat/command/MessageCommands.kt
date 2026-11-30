@@ -6,10 +6,10 @@ import dev.slne.surf.api.core.command.args.awaiting
 import dev.slne.surf.api.paper.command.args.asyncSignedMessageArgument
 import dev.slne.surf.core.api.player.SurfPlayer
 import dev.slne.surf.core.core.client.chat.command.ChatCommands
-import dev.slne.surf.core.core.client.chat.permission.ChatPermissions
 import dev.slne.surf.core.core.client.chat.service.ReplyCache
 import dev.slne.surf.core.core.client.command.CommandMessages
 import dev.slne.surf.core.core.client.vanish.PlayerVisibility
+import dev.slne.surf.core.core.common.permission.CorePermissions
 import dev.slne.surf.core.paper.chat.service.DirectMessageSender
 import dev.slne.surf.core.paper.command.asViewer
 import dev.slne.surf.core.paper.command.failCommand
@@ -21,7 +21,7 @@ import net.kyori.adventure.chat.SignedMessage
  * `/msg <spieler> <nachricht>` with the aliases `/dm`, `/w`, `/whisper`, `/tell` and `/pm`.
  */
 fun directMessageCommand() = commandAPICommand("msg") {
-    withPermission(ChatPermissions.COMMAND_MSG)
+    withPermission(CorePermissions.Chat.COMMAND_MSG)
     withAliases("dm", "w", "whisper", "tell", "pm")
     visiblePlayerArgument("spieler")
     asyncSignedMessageArgument("nachricht")
@@ -40,7 +40,7 @@ fun directMessageCommand() = commandAPICommand("msg") {
  * `/reply <nachricht>` (`/r`): answers the last private message.
  */
 fun replyCommand() = commandAPICommand("reply") {
-    withPermission(ChatPermissions.COMMAND_REPLY)
+    withPermission(CorePermissions.Chat.COMMAND_REPLY)
     withAliases("r")
     asyncSignedMessageArgument("nachricht")
 

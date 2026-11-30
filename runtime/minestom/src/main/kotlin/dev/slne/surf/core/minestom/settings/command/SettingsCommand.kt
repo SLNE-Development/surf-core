@@ -8,8 +8,8 @@ import dev.slne.surf.core.api.settings.setting.Setting
 import dev.slne.surf.core.core.client.settings.command.SettingsCommandActions
 import dev.slne.surf.core.core.client.settings.command.SettingsCommandMessages
 import dev.slne.surf.core.core.client.settings.command.settingsCommandHelp
-import dev.slne.surf.core.core.client.settings.permission.SettingsPermissions
 import dev.slne.surf.core.core.client.settings.service.SettingsService
+import dev.slne.surf.core.core.common.permission.CorePermissions
 import dev.slne.surf.core.minestom.command.MinestomAdminAction
 import dev.slne.surf.core.minestom.command.anyExecutorSuspend
 import dev.slne.surf.core.minestom.command.helpExecutor
@@ -24,14 +24,14 @@ private const val SETTING = "einstellung"
  * `/settings` opens the menu; `/settings help|toggle|info` work without it.
  */
 fun settingsCommand() = commandAPICommand("settings") {
-    withPermission(SettingsPermissions.COMMAND_SETTINGS)
+    withPermission(CorePermissions.Settings.COMMAND_SETTINGS)
 
     playerExecutor { player, _ -> player.openSettingsMenu() }
 
     withSubcommand(subcommand("help") { helpExecutor(settingsCommandHelp) })
 
     withSubcommand(subcommand("toggle") {
-        withPermission(SettingsPermissions.COMMAND_TOGGLE)
+        withPermission(CorePermissions.Settings.COMMAND_TOGGLE)
         withArguments(SettingArgument(SETTING))
         toggleArgument("zustand", optional = true)
 
@@ -51,7 +51,7 @@ fun settingsCommand() = commandAPICommand("settings") {
     })
 
     withSubcommand(subcommand("info") {
-        withPermission(SettingsPermissions.COMMAND_INFO)
+        withPermission(CorePermissions.Settings.COMMAND_INFO)
         withArguments(SettingArgument(SETTING))
 
         playerExecutor { player, args ->
@@ -65,13 +65,13 @@ fun settingsCommand() = commandAPICommand("settings") {
  * The actions of `/surfcore settings`.
  */
 fun settingsAdminActions() = listOf(
-    MinestomAdminAction("refresh", SettingsPermissions.ADMIN_REFRESH, "Lädt alle Einstellungen neu") {
+    MinestomAdminAction("refresh", CorePermissions.Settings.ADMIN_REFRESH, "Lädt alle Einstellungen neu") {
         anyExecutorSuspend { sender, _ ->
             val millis = measureTimeMillis { SettingsService.refreshSettings() }
             sender.sendMessage(SettingsCommandMessages.refreshed(SettingsService.settings.size, millis))
         }
     },
-    MinestomAdminAction("list", SettingsPermissions.ADMIN_LIST, "Zeigt alle verfügbaren Einstellungen") {
+    MinestomAdminAction("list", CorePermissions.Settings.ADMIN_LIST, "Zeigt alle verfügbaren Einstellungen") {
         anyExecutor { sender, _ ->
             if (SettingsService.settings.isEmpty()) {
                 sender.sendMessage(SettingsCommandMessages.noSettings)

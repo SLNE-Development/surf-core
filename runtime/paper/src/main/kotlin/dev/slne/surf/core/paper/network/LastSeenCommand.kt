@@ -7,12 +7,12 @@ import dev.jorel.commandapi.kotlindsl.getValue
 import dev.slne.surf.core.api.paper.command.argument.surfOfflinePlayerArgument
 import dev.slne.surf.core.api.player.SurfPlayer
 import dev.slne.surf.core.core.common.network.LastSeenCommandHandler
-import dev.slne.surf.core.paper.core.PermissionRegistry
+import dev.slne.surf.core.core.common.permission.CorePermissions
 import dev.slne.surf.core.paper.plugin
 import kotlinx.coroutines.Deferred
 
 fun lastSeenCommand() = commandTree("lastseen") {
-    withPermission(PermissionRegistry.COMMAND_LAST_SEEN)
+    withPermission(CorePermissions.Network.COMMAND_LAST_SEEN)
     surfOfflinePlayerArgument("player") {
         anyExecutor { executor, args ->
             val player: Deferred<SurfPlayer?> by args

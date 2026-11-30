@@ -7,7 +7,7 @@ import dev.slne.surf.api.core.messages.adventure.sendText
 import dev.slne.surf.core.api.connection.SurfConnectionApi
 import dev.slne.surf.core.api.player.SurfPlayer
 import dev.slne.surf.core.core.client.command.CommandMessages
-import dev.slne.surf.core.core.client.connection.permission.ConnectionPermissions
+import dev.slne.surf.core.core.common.permission.CorePermissions
 import dev.slne.surf.core.velocity.command.VelocityAdminAction
 import dev.slne.surf.core.velocity.command.anyExecutorSuspend
 import dev.slne.surf.core.velocity.command.failCommand
@@ -34,7 +34,7 @@ private const val MINECRAFT_LINK_ENDPOINT = "https://auth.castcrafter.de/api/min
  * `/link` explains where accounts are linked, `/link <code>` confirms a link.
  */
 fun linkCommand() = commandTree("link") {
-    withPermission(ConnectionPermissions.COMMAND_LINK)
+    withPermission(CorePermissions.Connection.COMMAND_LINK)
 
     playerExecutor { player, _ ->
         player.sendText {
@@ -70,7 +70,7 @@ fun linkCommand() = commandTree("link") {
  * The actions of `/surfcorevelocity connection`.
  */
 fun connectionAdminActions() = listOf(
-    VelocityAdminAction("reload", ConnectionPermissions.ADMIN_RELOAD, "Lädt die Connection-Konfiguration neu") {
+    VelocityAdminAction("reload", CorePermissions.Connection.ADMIN_RELOAD, "Lädt die Connection-Konfiguration neu") {
         anyExecutor { sender, _ ->
             val millis = measureTimeMillis { ConnectionVelocityFeature.socialConfigManager.reload() }
             sender.sendMessage(CommandMessages.configReloaded("connection", millis))
@@ -79,7 +79,7 @@ fun connectionAdminActions() = listOf(
 
     VelocityAdminAction(
         "lookup",
-        ConnectionPermissions.ADMIN_LOOKUP,
+        CorePermissions.Connection.ADMIN_LOOKUP,
         "Zeigt die verknüpften Twitch- und Discord-Konten eines Spielers",
         "<spieler>"
     ) {

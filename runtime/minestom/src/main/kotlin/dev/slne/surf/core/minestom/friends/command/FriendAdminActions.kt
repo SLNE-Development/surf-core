@@ -4,7 +4,7 @@ import dev.slne.surf.api.minestom.command.dsl.subcommand
 import dev.slne.surf.core.api.player.SurfPlayer
 import dev.slne.surf.core.core.client.command.CommandMessages
 import dev.slne.surf.core.core.client.friends.command.FriendAdminCommands
-import dev.slne.surf.core.core.client.friends.permission.FriendPermissions
+import dev.slne.surf.core.core.common.permission.CorePermissions
 import dev.slne.surf.core.minestom.command.MinestomAdminAction
 import dev.slne.surf.core.minestom.command.anyExecutorSuspend
 import dev.slne.surf.core.minestom.command.failCommand
@@ -18,7 +18,7 @@ import kotlinx.coroutines.Deferred
 fun friendAdminActions() = listOf(
     MinestomAdminAction(
         "cooldown",
-        FriendPermissions.ADMIN_COOLDOWN,
+        CorePermissions.Friends.ADMIN_COOLDOWN,
         FriendAdminCommands.COOLDOWN_CLEAR_DESCRIPTION,
         FriendAdminCommands.COOLDOWN_CLEAR_ARGUMENTS
     ) {

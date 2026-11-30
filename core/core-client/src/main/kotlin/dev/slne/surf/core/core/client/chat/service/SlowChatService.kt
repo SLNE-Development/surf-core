@@ -4,8 +4,8 @@ import com.github.benmanes.caffeine.cache.Caffeine
 import com.sksamuel.aedile.core.expireAfterWrite
 import dev.slne.surf.api.core.font.toSmallCaps
 import dev.slne.surf.api.core.messages.adventure.buildText
-import dev.slne.surf.core.core.client.chat.permission.ChatPermissions
 import dev.slne.surf.core.core.client.chat.platform.ChatPlatform
+import dev.slne.surf.core.core.common.permission.CorePermissions
 import java.util.*
 import java.util.concurrent.atomic.AtomicBoolean
 import kotlin.time.Duration.Companion.seconds
@@ -38,7 +38,7 @@ object SlowChatService {
             return true
         }
 
-        if (ChatPlatform.hasPermission(uuid, ChatPermissions.SLOW_CHAT_BYPASS)) {
+        if (ChatPlatform.hasPermission(uuid, CorePermissions.Chat.SLOW_CHAT_BYPASS)) {
             return true
         }
 

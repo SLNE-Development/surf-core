@@ -1,18 +1,6 @@
 package dev.slne.surf.core.core.client.command
 
-import dev.slne.surf.core.core.client.chat.permission.ChatPermissions
-import dev.slne.surf.core.core.client.clan.permission.ClanPermissions
-import dev.slne.surf.core.core.client.connection.permission.ConnectionPermissions
-import dev.slne.surf.core.core.client.contentcreator.permission.ContentCreatorPermissions
-import dev.slne.surf.core.core.client.friends.permission.FriendPermissions
-import dev.slne.surf.core.core.client.minimap.permission.MinimapPermissions
-import dev.slne.surf.core.core.client.nametag.permission.NametagPermissions
-import dev.slne.surf.core.core.client.playtime.permission.PlaytimePermissions
-import dev.slne.surf.core.core.client.profile.permission.ProfilePermissions
-import dev.slne.surf.core.core.client.queue.permission.QueuePermissions
-import dev.slne.surf.core.core.client.settings.permission.SettingsPermissions
-import dev.slne.surf.core.core.client.tab.permission.TabPermissions
-import dev.slne.surf.core.core.client.vanish.permission.VanishPermissions
+import dev.slne.surf.core.core.common.permission.CorePermissions
 import java.lang.reflect.Modifier
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
@@ -20,19 +8,29 @@ import org.junit.jupiter.api.Test
 
 class PermissionSchemeTest {
 
-    private val permissionObjects = listOf(
-        ChatPermissions, ClanPermissions, ConnectionPermissions, ContentCreatorPermissions,
-        FriendPermissions, MinimapPermissions, NametagPermissions, PlaytimePermissions,
-        ProfilePermissions, QueuePermissions, SettingsPermissions, TabPermissions, VanishPermissions,
+    /** The groups of the former surf-player features, which follow the surf-core scheme. */
+    private val permissionGroups = listOf(
+        CorePermissions.Chat, CorePermissions.Clan, CorePermissions.Connection,
+        CorePermissions.ContentCreator, CorePermissions.Friends, CorePermissions.Minimap,
+        CorePermissions.Nametag, CorePermissions.Playtime, CorePermissions.Profile,
+        CorePermissions.Queue, CorePermissions.Settings, CorePermissions.Tab, CorePermissions.Vanish,
     )
 
-    /** Every public node of [permissions], by constant name. */
-    private fun nodesOf(permissions: Any): Map<String, String> =
-        permissions.javaClass.declaredFields
-            .filter { Modifier.isStatic(it.modifiers) && Modifier.isPublic(it.modifiers) && it.type == String::class.java }
-            .associate { it.name to it.get(null) as String }
+    /** Every public node of [group], by property name. */
+    private fun nodesOf(group: Any): Map<String, String> =
+        group.javaClass.declaredMethods
+            .filter {
+                Modifier.isPublic(it.modifiers) && it.name.startsWith("get") &&
+                    it.parameterCount == 0 && it.returnType == String::class.java
+            }
+            .associate { it.name.removePrefix("get") to it.invoke(group) as String }
 
-    private val allNodes get() = permissionObjects.flatMap { nodesOf(it).entries }
+    private val allNodes get() = permissionGroups.flatMap { nodesOf(it).entries }
+
+    @Test
+    fun `every group has nodes`() {
+        for (group in permissionGroups) assertTrue(nodesOf(group).isNotEmpty(), group.javaClass.simpleName)
+    }
 
     @Test
     fun `every node follows the surf-core scheme`() {
@@ -54,7 +52,7 @@ class PermissionSchemeTest {
     @Test
     fun `admin action nodes are below the admin root`() {
         for ((name, node) in allNodes.filter { it.key.startsWith("ADMIN_") }) {
-            assertTrue(node.startsWith("${AdminPermissions.ADMIN}."), "$name = $node")
+            assertTrue(node.startsWith("${CorePermissions.Admin.ROOT}."), "$name = $node")
         }
     }
 
@@ -62,10 +60,10 @@ class PermissionSchemeTest {
     fun `perks are not below the player command root`() {
         // The default group gets surf.core.command.*; perks must not be granted with it.
         val perks = listOf(
-            ClanPermissions.TAG_COLOR_FOREGROUND,
-            ClanPermissions.TAG_COLOR_BACKGROUND,
-            ClanPermissions.TAG_COLOR_SHADOW,
-            PlaytimePermissions.OTHERS,
+            CorePermissions.Clan.TAG_COLOR_FOREGROUND,
+            CorePermissions.Clan.TAG_COLOR_BACKGROUND,
+            CorePermissions.Clan.TAG_COLOR_SHADOW,
+            CorePermissions.Playtime.OTHERS,
         )
 
         for (perk in perks) assertTrue(!perk.startsWith("surf.core.command."), perk)

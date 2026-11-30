@@ -16,6 +16,7 @@ import dev.slne.surf.core.api.server.CommonSurfServer
 import dev.slne.surf.core.api.util.sendText
 import dev.slne.surf.core.api.velocity.command.argument.surfPlayerArgument
 import dev.slne.surf.core.api.velocity.command.argument.surfServerArgument
+import dev.slne.surf.core.core.common.permission.CorePermissions
 import dev.slne.surf.core.core.common.player.SurfPlayerService
 import dev.slne.surf.core.core.common.server.SurfServerService
 import dev.slne.surf.core.core.common.util.appendCorePrefix
@@ -32,7 +33,7 @@ import net.kyori.adventure.text.event.ClickEvent
 import net.kyori.adventure.text.format.TextDecoration
 
 fun coreCommand() = commandTree("core") {
-    withPermission(PermissionList.CORE_COMMAND)
+    withPermission(CorePermissions.Core.VELOCITY_COMMAND)
 
     anyExecutor { source, _ ->
         val coreVersion = plugin.container.description.version.getOrElse { "#Unknown" }
@@ -61,7 +62,7 @@ fun coreCommand() = commandTree("core") {
     }
 
     literalArgument("togglecoreservicestatusmessages") {
-        withPermission(PermissionList.CORE_COMMAND_TOGGLE_SERVICE_STATUS_MESSAGES)
+        withPermission(CorePermissions.Core.VELOCITY_COMMAND_TOGGLE_SERVICE_STATUS_MESSAGES)
 
         playerExecutor { player, _ ->
             val current = VelocityRedisListener.ignoringPlayers.contains(player.uniqueId)
@@ -84,7 +85,7 @@ fun coreCommand() = commandTree("core") {
     }
 
     literalArgument("player") {
-        withPermission(PermissionList.CORE_COMMAND_PLAYER)
+        withPermission(CorePermissions.Core.VELOCITY_COMMAND_PLAYER)
 
         literalArgument("#list") {
             anyExecutor { source, _ ->
@@ -235,7 +236,7 @@ fun coreCommand() = commandTree("core") {
     }
 
     literalArgument("service") {
-        withPermission(PermissionList.CORE_COMMAND_SERVICE)
+        withPermission(CorePermissions.Core.VELOCITY_COMMAND_SERVICE)
 
         literalArgument("#list") {
             anyExecutor { source, _ ->

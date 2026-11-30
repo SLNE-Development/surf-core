@@ -6,7 +6,7 @@ import dev.slne.surf.core.core.common.network.NetworkListCommandHandler
 import dev.slne.surf.core.core.common.permission.CorePermissions
 
 fun networkListCommand() = commandTree("nlist") {
-    withPermission(CorePermissions.COMMAND_NETWORK_LIST)
+    withPermission(CorePermissions.Network.COMMAND_NETWORK_LIST)
     anyExecutor { executor, _ ->
         NetworkListCommandHandler.send(executor)
     }

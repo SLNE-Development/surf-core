@@ -3,10 +3,10 @@ package dev.slne.surf.core.core.client.chat.processor.pre.validate
 import dev.slne.surf.core.api.chat.message.MessageContext
 import dev.slne.surf.core.api.chat.processor.PreChatProcessor
 import dev.slne.surf.core.core.client.chat.config.chatConfig
-import dev.slne.surf.core.core.client.chat.permission.ChatPermissions
 import dev.slne.surf.core.core.client.chat.processor.ProcessorOrder
 import dev.slne.surf.core.core.client.chat.util.hasPermission
 import dev.slne.surf.core.core.client.chat.util.sendText
+import dev.slne.surf.core.core.common.permission.CorePermissions
 import java.net.URI
 
 private val urlRegex = Regex(
@@ -45,7 +45,7 @@ object LinkPreChatProcessor : PreChatProcessor {
     override fun process(context: MessageContext): MessageContext {
         val messageData = context.messageData
 
-        if (context.messageData.sender.hasPermission(ChatPermissions.BYPASS_FILTER)) {
+        if (context.messageData.sender.hasPermission(CorePermissions.Chat.BYPASS_FILTER)) {
             return context
         }
 

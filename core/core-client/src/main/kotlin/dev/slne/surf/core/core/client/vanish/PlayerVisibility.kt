@@ -3,7 +3,7 @@ package dev.slne.surf.core.core.client.vanish
 import dev.slne.surf.core.api.SurfCoreApi
 import dev.slne.surf.core.api.player.SurfPlayer
 import dev.slne.surf.core.api.player.cache.OfflinePlayerNameCache
-import dev.slne.surf.core.core.client.vanish.permission.VanishPermissions
+import dev.slne.surf.core.core.common.permission.CorePermissions
 import java.util.*
 
 /**
@@ -35,7 +35,7 @@ class CommandViewer(
  *
  * A vanished player is hidden from every sender except (see [VanishSight.canSee])
  * - the vanished player themself,
- * - senders with [VanishPermissions.VANISH_BYPASS],
+ * - senders with [CorePermissions.Vanish.VANISH_BYPASS],
  * - senders whose vanish priority is at least the vanished player's,
  * - the console.
  *
@@ -55,7 +55,7 @@ class PlayerVisibility(private val vanishPriority: (UUID) -> Int?) {
 
         return VanishSight.canSee(
             viewerIsTarget = viewerUuid == target,
-            viewerHasBypass = viewer.hasPermission(VanishPermissions.VANISH_BYPASS),
+            viewerHasBypass = viewer.hasPermission(CorePermissions.Vanish.VANISH_BYPASS),
             viewerPriority = viewer.vanishPriority,
             targetPriority = targetPriority,
         )

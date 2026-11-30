@@ -46,6 +46,7 @@ object PaperCoreFeature : PaperFeature {
     }
 
     override suspend fun onEnable() {
+        PaperPermissionRegistrar.enable()
         ClientCoreInstance.clientLoader.onEnable()
 
         SurfServerService.changeState(SurfServer.current(), SurfServerState.RUNNING)
@@ -84,6 +85,7 @@ object PaperCoreFeature : PaperFeature {
         SurfServerService.removeServer(SurfServer.current())
 
         ClientCoreInstance.clientLoader.onDisable()
+        PaperPermissionRegistrar.disable()
     }
 
     override fun adminActions() = coreAdminActions()

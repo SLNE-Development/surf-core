@@ -10,12 +10,12 @@ import dev.slne.surf.core.api.paper.util.surfPlayer
 import dev.slne.surf.core.api.server.connection.SurfProxyServerConnectionResult
 import dev.slne.surf.core.core.common.CoreInstance
 import dev.slne.surf.core.core.common.hub.WhereAmICommandHandler
+import dev.slne.surf.core.core.common.permission.CorePermissions
 import dev.slne.surf.core.core.common.player.PlayerConnectionMessages
 import dev.slne.surf.core.core.common.player.SurfPlayerService
 import dev.slne.surf.core.core.common.player.error.SurfPlayerErrorService
 import dev.slne.surf.core.core.common.transfer.PlayerProxyConnectionResultWatcher
 import dev.slne.surf.core.core.common.transfer.SendPlayerToProxyRequest
-import dev.slne.surf.core.paper.core.PermissionRegistry
 import dev.slne.surf.core.paper.plugin
 import io.papermc.paper.event.connection.configuration.AsyncPlayerConnectionConfigureEvent
 import io.papermc.paper.event.player.PlayerClientLoadedWorldEvent
@@ -56,7 +56,7 @@ object PlayerConnectListener : Listener {
             return
         }
 
-        if (!event.player.hasPermission(PermissionRegistry.JOIN_WHERE_AM_I)) {
+        if (!event.player.hasPermission(CorePermissions.Hub.JOIN_WHERE_AM_I)) {
             return
         }
 
@@ -93,7 +93,7 @@ object PlayerConnectListener : Listener {
         val uuid = event.playerProfile.idOrThrow()
         val user = luckperms.userManager.getUser(uuid) ?: return
         val hasBypass = user.cachedData.permissionData.checkPermission(
-            PermissionRegistry.BYPASS_MAX_PLAYERS
+            CorePermissions.Player.BYPASS_MAX_PLAYERS
         ).asBoolean()
 
         if (hasBypass) {

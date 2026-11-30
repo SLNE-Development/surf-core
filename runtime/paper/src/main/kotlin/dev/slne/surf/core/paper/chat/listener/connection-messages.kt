@@ -8,9 +8,9 @@ import dev.slne.surf.core.core.client.chat.message.ConnectionMessageHandling
 import dev.slne.surf.core.core.client.chat.message.ConnectionMessageMode
 import dev.slne.surf.core.core.client.chat.message.ConnectionMessageRecipients
 import dev.slne.surf.core.core.client.chat.message.format.buildConnectionMessage
-import dev.slne.surf.core.core.client.chat.permission.ChatPermissions
 import dev.slne.surf.core.core.client.util.luckPermsPrefix
 import dev.slne.surf.core.core.client.vanish.VanishedPlayers
+import dev.slne.surf.core.core.common.permission.CorePermissions
 import net.kyori.adventure.text.Component
 import org.bukkit.Bukkit
 import org.bukkit.entity.Player
@@ -37,7 +37,7 @@ fun connectionMessageMode(player: Player, vanillaMessage: Component?): Connectio
  * server who sees it, see [ConnectionMessageRecipients.receives].
  */
 fun broadcastConnectionMessage(player: Player, message: Component) {
-    val alwaysShow = player.hasPermission(ChatPermissions.CONNECTION_MESSAGE_ALWAYS_SHOW)
+    val alwaysShow = player.hasPermission(CorePermissions.Chat.CONNECTION_MESSAGE_ALWAYS_SHOW)
 
     forEachPlayer { viewer ->
         val receives = ConnectionMessageRecipients.receives(alwaysShow) {

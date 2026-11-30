@@ -14,7 +14,7 @@ object SurfServerEventListener {
     @SurfEventHandler
     fun onServerStart(event: SurfServerStartEvent) {
         SurfServerNotificationService.starting(
-            Bukkit.getOnlinePlayers().filter { it.hasPermission(CorePermissions.SERVER_NOTIFY) },
+            Bukkit.getOnlinePlayers().filter { it.hasPermission(CorePermissions.Server.NOTIFY) },
             event.serverName,
         )
 
@@ -24,7 +24,7 @@ object SurfServerEventListener {
     @SurfEventHandler
     fun onServerOnline(event: SurfServerOnlineEvent) {
         SurfServerNotificationService.online(
-            Bukkit.getOnlinePlayers().filter { it.hasPermission(CorePermissions.SERVER_NOTIFY) },
+            Bukkit.getOnlinePlayers().filter { it.hasPermission(CorePermissions.Server.NOTIFY) },
             event.serverName,
         )
     }
@@ -32,7 +32,7 @@ object SurfServerEventListener {
     @SurfEventHandler
     fun onServerStop(event: SurfServerStoppingEvent) {
         SurfServerNotificationService.stopping(
-            Bukkit.getOnlinePlayers().filter { it.hasPermission(CorePermissions.SERVER_NOTIFY) },
+            Bukkit.getOnlinePlayers().filter { it.hasPermission(CorePermissions.Server.NOTIFY) },
             event.serverName,
         )
     }

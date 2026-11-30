@@ -8,7 +8,7 @@ import dev.slne.surf.core.core.common.permission.CorePermissions
 
 fun hubCommand() = commandTree("hub") {
     withAliases("lobby", "l")
-    withPermission(CorePermissions.COMMAND_HUB)
+    withPermission(CorePermissions.Hub.COMMAND_HUB)
 
     playerExecutorSuspend { player, _ ->
         HubCommandHandler.sendToHub(player, player.surfPlayer)

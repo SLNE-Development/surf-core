@@ -1,7 +1,7 @@
 package dev.slne.surf.core.core.client.friends.connection
 
 import dev.slne.surf.core.core.client.vanish.CommandViewer
-import dev.slne.surf.core.core.client.vanish.permission.VanishPermissions
+import dev.slne.surf.core.core.common.permission.CorePermissions
 import java.util.*
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
@@ -22,13 +22,13 @@ class FriendGreetingCountTest {
 
     @Test
     fun `a vanished friend is counted for viewers who may see them`() {
-        assertEquals(2, FriendConnectionNotifier.visibleFriendCount(viewer(VanishPermissions.VANISH_BYPASS), friends) { priorities[it] })
-        assertEquals(2, FriendConnectionNotifier.visibleFriendCount(viewer(VanishPermissions.TEAM_VANISH), friends) { priorities[it] })
+        assertEquals(2, FriendConnectionNotifier.visibleFriendCount(viewer(CorePermissions.Vanish.VANISH_BYPASS), friends) { priorities[it] })
+        assertEquals(2, FriendConnectionNotifier.visibleFriendCount(viewer(CorePermissions.Vanish.TEAM_VANISH), friends) { priorities[it] })
     }
 
     @Test
     fun `a friend vanished with a higher priority than the viewer's is not counted`() {
-        val viewer = viewer("${VanishPermissions.VANISH_PRIORITY}.1")
+        val viewer = viewer("${CorePermissions.Vanish.VANISH_PRIORITY}.1")
         assertEquals(1, FriendConnectionNotifier.visibleFriendCount(viewer, friends) { if (it == vanishedFriend) 5 else null })
     }
 }

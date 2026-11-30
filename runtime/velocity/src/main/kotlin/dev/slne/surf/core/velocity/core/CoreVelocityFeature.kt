@@ -12,6 +12,7 @@ import dev.slne.surf.core.api.server.SurfProxyServer
 import dev.slne.surf.core.api.server.state.SurfServerState
 import dev.slne.surf.core.api.util.sendText
 import dev.slne.surf.core.core.client.ClientCoreInstance
+import dev.slne.surf.core.core.client.permission.LuckPermsPermissionRegistrar
 import dev.slne.surf.core.core.common.event.SurfEventBus
 import dev.slne.surf.core.core.common.server.SurfServerService
 import dev.slne.surf.core.core.common.server.config.SurfServerConfiguration
@@ -47,6 +48,8 @@ object CoreVelocityFeature : VelocityFeature {
 
     lateinit var surfServerConfiguration: SurfServerConfiguration
         private set
+
+    private var permissionRegistration: AutoCloseable? = null
 
     /**
      * Connects surf-core's RabbitMQ and Redis (listeners and request handlers are registered
@@ -89,6 +92,8 @@ object CoreVelocityFeature : VelocityFeature {
     }
 
     override suspend fun onEnable() {
+        // Velocity has no permission registration API: LuckPerms learns the nodes by checking them.
+        permissionRegistration = LuckPermsPermissionRegistrar.attach()
         ClientCoreInstance.clientLoader.onEnable()
 
         SurfEventBus.fire(SurfServerOnlineEvent(surfServerConfig.serverName))
@@ -134,6 +139,8 @@ object CoreVelocityFeature : VelocityFeature {
         }
 
         ClientCoreInstance.clientLoader.onDisable()
+        permissionRegistration?.close()
+        permissionRegistration = null
     }
 }
 

@@ -10,7 +10,6 @@ import dev.slne.surf.api.core.messages.builder.SurfComponentBuilder
 import dev.slne.surf.api.core.minimessage.miniMessage
 import dev.slne.surf.core.api.SurfCoreApi
 import dev.slne.surf.core.api.chat.message.MessageData
-import dev.slne.surf.core.core.client.chat.permission.ChatPermissions
 import dev.slne.surf.core.core.client.chat.platform.ChatPlatform
 import dev.slne.surf.core.core.client.chat.service.DeletionService
 import dev.slne.surf.core.core.client.chat.util.formatTime
@@ -18,6 +17,7 @@ import dev.slne.surf.core.core.client.chat.util.nameOrUnknown
 import dev.slne.surf.core.core.client.chat.util.updateLinks
 import dev.slne.surf.core.core.client.command.runServiceAction
 import dev.slne.surf.core.core.client.util.luckPermsPrefix
+import dev.slne.surf.core.core.common.permission.CorePermissions
 import java.util.*
 import net.kyori.adventure.audience.Audience
 import net.kyori.adventure.text.Component
@@ -54,7 +54,7 @@ fun SurfComponentBuilder.appendDelete(messageData: MessageData) = append(buildTe
 
 /**
  * The name of a chat message's sender: clicking it suggests `/msg <name> ` to everyone. Viewers
- * with [ChatPermissions.TELEPORT] ([showTeleportButton]) additionally get a `[TP]` button in front
+ * with [CorePermissions.Chat.TELEPORT] ([showTeleportButton]) additionally get a `[TP]` button in front
  * of the name that teleports them to the sender.
  */
 fun SurfComponentBuilder.appendName(name: String, senderUuid: UUID, prefix: String, showTeleportButton: Boolean) =
@@ -215,7 +215,7 @@ suspend fun formatPmSpy(messageData: MessageData, spy: UUID) = buildText {
     appendSpyIcon()
     appendSpace()
 
-    if (ChatPlatform.hasPermission(spy, ChatPermissions.TELEPORT) && ChatPlatform.isOnline(receiver)) {
+    if (ChatPlatform.hasPermission(spy, CorePermissions.Chat.TELEPORT) && ChatPlatform.isOnline(receiver)) {
         appendTeleport(receiverName, receiver)
     }
 

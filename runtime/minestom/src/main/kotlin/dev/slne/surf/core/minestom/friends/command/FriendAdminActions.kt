@@ -2,8 +2,9 @@ package dev.slne.surf.core.minestom.friends.command
 
 import dev.slne.surf.api.minestom.command.dsl.subcommand
 import dev.slne.surf.core.api.player.SurfPlayer
-import dev.slne.surf.core.core.client.command.CommandMessages
 import dev.slne.surf.core.core.client.friends.command.FriendAdminCommands
+import dev.slne.surf.core.core.client.i18n.language
+import dev.slne.surf.core.core.client.i18n.translate
 import dev.slne.surf.core.core.common.permission.CorePermissions
 import dev.slne.surf.core.minestom.command.MinestomAdminAction
 import dev.slne.surf.core.minestom.command.anyExecutorSuspend
@@ -27,13 +28,17 @@ fun friendAdminActions() = listOf(
             visibleOfflinePlayerArgument("ziel", optional = true)
 
             anyExecutorSuspend { sender, args ->
-                val player = args.get<Deferred<SurfPlayer?>>("spieler").await()
-                    ?: failCommand(CommandMessages.PLAYER_NOT_FOUND)
+                val notFound = sender.translate("common.command.player-not-found")
+                val player = args.get<Deferred<SurfPlayer?>>("spieler").await() ?: failCommand(notFound)
                 val target = args.getOptional<Deferred<SurfPlayer?>>("ziel")?.let { deferred ->
-                    deferred.await() ?: failCommand(CommandMessages.PLAYER_NOT_FOUND)
+                    deferred.await() ?: failCommand(notFound)
                 }
 
-                sender.reply(FriendAdminCommands.clearCooldowns(player.uuid, player.username, target?.uuid, target?.username))
+                sender.reply(
+                    FriendAdminCommands.clearCooldowns(
+                        player.uuid, player.username, target?.uuid, target?.username, sender.language()
+                    )
+                )
             }
         })
     },

@@ -9,6 +9,7 @@ import dev.slne.surf.core.api.SurfCommunityPlayer
 import dev.slne.surf.core.api.player.SurfPlayer
 import dev.slne.surf.core.core.client.friends.command.*
 import dev.slne.surf.core.core.client.friends.friendRequestAnswerFailureMessage
+import dev.slne.surf.core.core.client.i18n.language
 import dev.slne.surf.core.core.common.permission.CorePermissions
 import dev.slne.surf.core.paper.command.CONFIRMATION_LIFETIME
 import dev.slne.surf.core.paper.command.asViewer
@@ -52,7 +53,7 @@ fun registerFriendCommands() {
                     handleFriendRemoveClick(clicked, clicked.uniqueId, friend)
                 }
 
-                player.sendMessage(friendRemoveConfirmation(friend, click))
+                player.sendMessage(friendRemoveConfirmation(player.uniqueId, friend, click))
             }
         }
 
@@ -69,8 +70,9 @@ fun registerFriendCommands() {
             withArguments(receivedRequestArgument())
             playerExecutorSuspend { player, args ->
                 val sender = args.awaiting<SurfCommunityPlayer>(PLAYER)
-                friendRequestAnswerFailureMessage(SurfCommunityPlayer(player.uniqueId).acceptFriendRequest(sender.uuid))
-                    ?.let(player::sendMessage)
+                friendRequestAnswerFailureMessage(
+                    SurfCommunityPlayer(player.uniqueId).acceptFriendRequest(sender.uuid), player.language()
+                )?.let(player::sendMessage)
             }
         }
 
@@ -79,8 +81,9 @@ fun registerFriendCommands() {
             withArguments(receivedRequestArgument())
             playerExecutorSuspend { player, args ->
                 val sender = args.awaiting<SurfCommunityPlayer>(PLAYER)
-                friendRequestAnswerFailureMessage(SurfCommunityPlayer(player.uniqueId).declineFriendRequest(sender.uuid))
-                    ?.let(player::sendMessage)
+                friendRequestAnswerFailureMessage(
+                    SurfCommunityPlayer(player.uniqueId).declineFriendRequest(sender.uuid), player.language()
+                )?.let(player::sendMessage)
             }
         }
 
@@ -91,7 +94,7 @@ fun registerFriendCommands() {
                     PLAYER,
                     ::findSentFriendRequestTarget,
                     ::sentFriendRequestNames,
-                    NO_SENT_FRIEND_REQUEST_MESSAGE
+                    NO_SENT_FRIEND_REQUEST_KEY
                 )
             )
             playerExecutorSuspend { player, args ->
@@ -122,11 +125,11 @@ private fun friendListCommand(name: String) = CommandAPICommand(name).apply {
 }
 
 private fun friendArgument() =
-    FriendsPlayerArgument(FRIEND, ::findFriend, ::friendNames, NOT_FRIENDS_MESSAGE)
+    FriendsPlayerArgument(FRIEND, ::findFriend, ::friendNames, NOT_FRIENDS_KEY)
 
 private fun receivedRequestArgument() = FriendsPlayerArgument(
     PLAYER,
     ::findReceivedFriendRequestSender,
     ::receivedFriendRequestNames,
-    NO_RECEIVED_FRIEND_REQUEST_MESSAGE
+    NO_RECEIVED_FRIEND_REQUEST_KEY
 )

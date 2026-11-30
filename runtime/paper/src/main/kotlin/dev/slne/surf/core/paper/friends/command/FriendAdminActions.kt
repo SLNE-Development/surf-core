@@ -3,8 +3,9 @@ package dev.slne.surf.core.paper.friends.command
 import dev.jorel.commandapi.kotlindsl.subcommand
 import dev.slne.surf.api.core.command.args.awaitingOrNull
 import dev.slne.surf.core.api.player.SurfPlayer
-import dev.slne.surf.core.core.client.command.CommandMessages
 import dev.slne.surf.core.core.client.friends.command.FriendAdminCommands
+import dev.slne.surf.core.core.client.i18n.language
+import dev.slne.surf.core.core.client.i18n.translate
 import dev.slne.surf.core.core.common.permission.CorePermissions
 import dev.slne.surf.core.paper.command.PaperAdminAction
 import dev.slne.surf.core.paper.command.anyExecutorSuspend
@@ -27,15 +28,20 @@ fun friendAdminActions() = listOf(
             visibleOfflinePlayerArgument("ziel", optional = true)
 
             anyExecutorSuspend { sender, args ->
-                val player = args.awaitingOrNull<SurfPlayer?>("spieler") ?: failCommand(CommandMessages.PLAYER_NOT_FOUND)
+                val notFound = sender.translate("common.command.player-not-found")
+                val player = args.awaitingOrNull<SurfPlayer?>("spieler") ?: failCommand(notFound)
                 val hasTarget = args.getOptional("ziel").isPresent
                 val target = if (hasTarget) {
-                    args.awaitingOrNull<SurfPlayer?>("ziel") ?: failCommand(CommandMessages.PLAYER_NOT_FOUND)
+                    args.awaitingOrNull<SurfPlayer?>("ziel") ?: failCommand(notFound)
                 } else {
                     null
                 }
 
-                sender.reply(FriendAdminCommands.clearCooldowns(player.uuid, player.username, target?.uuid, target?.username))
+                sender.reply(
+                    FriendAdminCommands.clearCooldowns(
+                        player.uuid, player.username, target?.uuid, target?.username, sender.language()
+                    )
+                )
             }
         }
     },

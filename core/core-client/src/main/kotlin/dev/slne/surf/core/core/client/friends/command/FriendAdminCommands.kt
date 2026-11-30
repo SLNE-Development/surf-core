@@ -1,50 +1,46 @@
 package dev.slne.surf.core.core.client.friends.command
 
-import dev.slne.surf.api.core.messages.adventure.buildText
 import dev.slne.surf.core.core.client.command.CommandOutcome
 import dev.slne.surf.core.core.client.command.failure
-import dev.slne.surf.core.core.client.command.notice
 import dev.slne.surf.core.core.client.command.reply
 import dev.slne.surf.core.core.client.friends.rpc.friendsRpcService
+import dev.slne.surf.core.core.client.i18n.SurfTranslations
 import java.util.*
 
 /**
- * The admin actions of `/surfcore friends` every platform runs.
+ * The admin actions of `/surfcore friends` every platform runs. Every answer is rendered in the
+ * sender's language.
  */
 object FriendAdminCommands {
-    /** The description of `/surfcore friends cooldown clear <spieler> [ziel]`. */
-    const val COOLDOWN_CLEAR_DESCRIPTION =
-        "Löscht die Freundschaftsanfrage-Cooldowns eines Spielers (nur gegenüber ziel, falls angegeben)"
+    /** The description of `/surfcore friends cooldown clear <spieler> [ziel]` (a translation key). */
+    const val COOLDOWN_CLEAR_DESCRIPTION = "friends.admin.help.cooldown-clear"
     const val COOLDOWN_CLEAR_ARGUMENTS = "clear <spieler> [ziel]"
 
     /**
      * Deletes the friend request cooldowns of [player] (named [playerName]), only the one towards
-     * [target] (named [targetName]) if given.
+     * [target] (named [targetName]) if given; answers in [language].
      */
-    suspend fun clearCooldowns(player: UUID, playerName: String, target: UUID?, targetName: String?): CommandOutcome {
-        if (player == target) return failure("Ein Spieler hat keinen Cooldown gegenüber sich selbst.")
+    suspend fun clearCooldowns(
+        player: UUID,
+        playerName: String,
+        target: UUID?,
+        targetName: String?,
+        language: String,
+    ): CommandOutcome {
+        if (player == target) return failure(SurfTranslations.translate(language, "friends.admin.cooldown.self"))
 
         val deleted = friendsRpcService.deleteFriendRequestCooldowns(player, target)
 
-        return cooldownsCleared(deleted, playerName, targetName)
+        return cooldownsCleared(deleted, playerName, targetName, language)
     }
 
-    /** The answer to deleting [deleted] cooldowns of [playerName] (towards [targetName]). */
-    fun cooldownsCleared(deleted: Int, playerName: String, targetName: String?): CommandOutcome {
-        val towards = targetName?.let { " gegenüber $it" } ?: ""
+    /** The answer in [language] to deleting [deleted] cooldowns of [playerName] (towards [targetName]). */
+    fun cooldownsCleared(deleted: Int, playerName: String, targetName: String?, language: String): CommandOutcome {
+        val towards = if (targetName != null) "-towards" else ""
+        val key = if (deleted == 0) "friends.admin.cooldown.none$towards" else "friends.admin.cooldown.cleared$towards"
 
-        if (deleted == 0) return notice("$playerName hat keine Freundschaftsanfrage-Cooldowns$towards.")
-
-        return reply(buildText {
-            appendSuccessPrefix()
-            success(if (deleted == 1) "Ein Freundschaftsanfrage-Cooldown" else "$deleted Freundschaftsanfrage-Cooldowns")
-            success(" von ")
-            variableValue(playerName)
-            if (targetName != null) {
-                success(" gegenüber ")
-                variableValue(targetName)
-            }
-            success(if (deleted == 1) " wurde gelöscht." else " wurden gelöscht.")
-        })
+        return reply(
+            SurfTranslations.translate(language, key, "count" to deleted, "player" to playerName, "target" to targetName)
+        )
     }
 }

@@ -19,14 +19,17 @@ import dev.slne.surf.core.minestom.command.pageArgument
 import dev.slne.surf.core.minestom.command.playerClickEvent
 import dev.slne.surf.core.minestom.command.playerExecutorSuspend
 import dev.slne.surf.core.minestom.command.visibleOfflinePlayerArgument
+import dev.slne.surf.core.core.client.i18n.language
+import dev.slne.surf.core.core.client.i18n.translate
 import kotlinx.coroutines.Deferred
-import net.kyori.adventure.text.Component
+import net.minestom.server.entity.Player
 
 private const val PLAYER = "spieler"
 private const val FRIEND = "freund"
 
-private suspend fun CommandArguments.resolve(node: String, notFound: Component): SurfCommunityPlayer =
-    get<Deferred<SurfCommunityPlayer?>>(node).await() ?: CommandAPI.failWithMessage(notFound)
+/** The player of [node], or the command fails with the text of [notFoundKey] in [sender]'s language. */
+private suspend fun CommandArguments.resolve(sender: Player, node: String, notFoundKey: String): SurfCommunityPlayer =
+    get<Deferred<SurfCommunityPlayer?>>(node).await() ?: CommandAPI.failWithMessage(sender.translate(notFoundKey))
 
 /**
  * `/friend` with every subcommand; there are no short forms.
@@ -43,7 +46,7 @@ fun registerFriendCommands() {
             withPermission(CorePermissions.Friends.COMMAND_INFO)
             withArguments(PlayerLookupArgument(FRIEND, ::findFriend, ::friendNames))
             playerExecutorSuspend { player, args ->
-                val friend = args.resolve(FRIEND, NOT_FRIENDS_MESSAGE)
+                val friend = args.resolve(player, FRIEND, NOT_FRIENDS_KEY)
                 player.sendMessage(friendInfoComponent(player.uuid, friend.uuid))
             }
         })
@@ -52,12 +55,12 @@ fun registerFriendCommands() {
             withPermission(CorePermissions.Friends.COMMAND_REMOVE)
             withArguments(PlayerLookupArgument(FRIEND, ::findFriend, ::friendNames))
             playerExecutorSuspend { player, args ->
-                val friend = args.resolve(FRIEND, NOT_FRIENDS_MESSAGE).uuid
+                val friend = args.resolve(player, FRIEND, NOT_FRIENDS_KEY).uuid
                 val click = playerClickEvent(CONFIRMATION_LIFETIME) { clicked ->
                     handleFriendRemoveClick(clicked, clicked.uuid, friend)
                 }
 
-                player.sendMessage(friendRemoveConfirmation(friend, click))
+                player.sendMessage(friendRemoveConfirmation(player.uuid, friend, click))
             }
         })
 
@@ -73,9 +76,10 @@ fun registerFriendCommands() {
             withPermission(CorePermissions.Friends.COMMAND_ACCEPT)
             withArguments(PlayerLookupArgument(PLAYER, ::findReceivedFriendRequestSender, ::receivedFriendRequestNames))
             playerExecutorSuspend { player, args ->
-                val sender = args.resolve(PLAYER, NO_RECEIVED_FRIEND_REQUEST_MESSAGE)
-                friendRequestAnswerFailureMessage(SurfCommunityPlayer(player.uuid).acceptFriendRequest(sender.uuid))
-                    ?.let(player::sendMessage)
+                val sender = args.resolve(player, PLAYER, NO_RECEIVED_FRIEND_REQUEST_KEY)
+                friendRequestAnswerFailureMessage(
+                    SurfCommunityPlayer(player.uuid).acceptFriendRequest(sender.uuid), player.language()
+                )?.let(player::sendMessage)
             }
         })
 
@@ -83,9 +87,10 @@ fun registerFriendCommands() {
             withPermission(CorePermissions.Friends.COMMAND_DENY)
             withArguments(PlayerLookupArgument(PLAYER, ::findReceivedFriendRequestSender, ::receivedFriendRequestNames))
             playerExecutorSuspend { player, args ->
-                val sender = args.resolve(PLAYER, NO_RECEIVED_FRIEND_REQUEST_MESSAGE)
-                friendRequestAnswerFailureMessage(SurfCommunityPlayer(player.uuid).declineFriendRequest(sender.uuid))
-                    ?.let(player::sendMessage)
+                val sender = args.resolve(player, PLAYER, NO_RECEIVED_FRIEND_REQUEST_KEY)
+                friendRequestAnswerFailureMessage(
+                    SurfCommunityPlayer(player.uuid).declineFriendRequest(sender.uuid), player.language()
+                )?.let(player::sendMessage)
             }
         })
 
@@ -93,7 +98,7 @@ fun registerFriendCommands() {
             withPermission(CorePermissions.Friends.COMMAND_REVOKE)
             withArguments(PlayerLookupArgument(PLAYER, ::findSentFriendRequestTarget, ::sentFriendRequestNames))
             playerExecutorSuspend { player, args ->
-                val target = args.resolve(PLAYER, NO_SENT_FRIEND_REQUEST_MESSAGE)
+                val target = args.resolve(player, PLAYER, NO_SENT_FRIEND_REQUEST_KEY)
                 SurfCommunityPlayer(player.uuid).revokeFriendRequest(target.uuid)
             }
         })

@@ -1,33 +1,25 @@
 package dev.slne.surf.core.core.client.friends.command
 
-import dev.slne.surf.api.core.messages.adventure.buildText
 import dev.slne.surf.core.api.SurfCommunityPlayer
 import dev.slne.surf.core.core.client.friends.util.resolveUsername
 import java.util.*
 
 /**
- * The message shown when the named player is not a friend of the executor.
+ * The key of the message shown when the named player is not a friend of the executor.
  */
-val NOT_FRIENDS_MESSAGE = buildText {
-    appendErrorPrefix()
-    error("Du bist nicht mit diesem Spieler befreundet.")
-}
+const val NOT_FRIENDS_KEY = "friends.argument.not-friends"
 
 /**
- * The message shown when the named player has not sent a friend request to the executor.
+ * The key of the message shown when the named player has not sent a friend request to the
+ * executor.
  */
-val NO_RECEIVED_FRIEND_REQUEST_MESSAGE = buildText {
-    appendErrorPrefix()
-    error("Du hast keine Freundschaftsanfrage von diesem Spieler erhalten.")
-}
+const val NO_RECEIVED_FRIEND_REQUEST_KEY = "friends.argument.no-received-request"
 
 /**
- * The message shown when the executor has not sent a friend request to the named player.
+ * The key of the message shown when the executor has not sent a friend request to the named
+ * player.
  */
-val NO_SENT_FRIEND_REQUEST_MESSAGE = buildText {
-    appendErrorPrefix()
-    error("Du hast keine Freundschaftsanfrage an diesen Spieler gesendet.")
-}
+const val NO_SENT_FRIEND_REQUEST_KEY = "friends.argument.no-sent-request"
 
 /**
  * The friend of [player] named [input], matched regardless of case.

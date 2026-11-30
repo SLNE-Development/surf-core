@@ -213,6 +213,31 @@ goes under `surf.core.command.*`. Because of that the default group **no longer 
 commands. Staff tools go to `surf.core.team.*`, server and world administration to
 `surf.core.admin.*`.
 
+### Where team and admin commands live
+
+Top level keeps only (1) player commands, (2) commands with vanilla names, because they replace the
+vanilla command (`/gamemode`/`/gm`, `/tp`, `/give`, `/kill`, `/effect`, `/time`, `/weather`,
+`/gamerule`, `/summon`, `/clear`, `/enchant`, `/xp`, `/spectate`, `/whitelist`, `/list`, `/stop`,
+`/reload`, …; moving them would expose the vanilla original to datapacks and command blocks), and
+(3) these shortcuts for staff tools used constantly in game:
+
+| Shortcut | Long form |
+|---|---|
+| `/tc`, `/teamchat` | `/surfcore chat teamchat` |
+| `/vanish`, `/v` | `/surfcore vanish toggle` |
+| `/fly` | `/surfcore essentials fly` |
+| `/heal` | `/surfcore essentials heal` |
+| `/restart` | `/surfcore essentials restart` |
+
+Everything else that is team or admin goes below `/surfcore <feature> …` (`/surfcorevelocity` on
+the proxy): `/surfcore chat spy|slowchat|broadcast`, `/surfcore network
+list|info|send|server|maxplayers|lastseen` (the former `n*` commands and their essentials
+counterparts; `/tp` stays top level and is network-wide), `/surfcore essentials
+god|speed|tpr|top|tpoffline|gmoffline|skin|hurt|strike|itemedit|tool|spawner|world|serializeitem|testsound`,
+`/surfcorevelocity maintenance …`, `/surfcorevelocity core player|service …`. Permission nodes do
+not change with the path. `docs/command-conventions.md` is updated accordingly (team commands no
+longer have their own roots apart from the shortcuts).
+
 ## 4. Build server without proxy (standalone mode)
 
 `config.yml` of `surf-core-paper` gets `standalone: false`. With `true` the Paper server creates the

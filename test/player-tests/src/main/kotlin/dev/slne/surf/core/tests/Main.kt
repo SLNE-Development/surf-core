@@ -32,7 +32,7 @@ fun main(args: Array<String>) {
     var plan: File? = null
     var networkDir = File("../../docker/test-network")
     var host = "127.0.0.1"
-    var port = 25566
+    var portArgument: Int? = null
     var list = false
     var probe: List<String>? = null
     var waitReady = false
@@ -46,7 +46,7 @@ fun main(args: Array<String>) {
             "--plan" -> plan = File(args[++i])
             "--network-dir" -> networkDir = File(args[++i])
             "--host" -> host = args[++i]
-            "--port" -> port = args[++i].toInt()
+            "--port" -> portArgument = args[++i].toInt()
             "--list" -> list = true
             "--destructive" -> System.setProperty("playertests.destructive", "true")
             "--wait-ready" -> waitReady = true
@@ -60,6 +60,7 @@ fun main(args: Array<String>) {
 
     registerAll()
     val net = Network(networkDir.canonicalFile)
+    val port = portArgument ?: net.botProxyPort
     val bots = Bots(host, port)
     val reportFile = File("build/report.json")
 

@@ -2,6 +2,7 @@ package dev.slne.surf.core.core.client
 
 import dev.slne.surf.core.core.client.settings.redis.SettingsRedisListener
 import dev.slne.surf.core.core.client.vanish.VanishedPlayers
+import dev.slne.surf.core.core.common.change.Changes
 import dev.slne.surf.core.core.common.PLAYER_CONNECTION_NAME
 import dev.slne.surf.core.core.common.PlayerSerializerModule
 import dev.slne.surf.rabbitmq.api.ClientRabbitMQApi
@@ -73,6 +74,8 @@ object SurfPlayerClient {
         withContext(Dispatchers.IO) {
             redisApi.freezeAndConnect()
         }
+        // The change bus is a raw pub/sub channel, independent of the frozen surf-redis registry.
+        Changes.connect(redisApi)
     }
 
     /** Convenience for [connectRabbit] followed by [connectRedis]. */
@@ -86,6 +89,7 @@ object SurfPlayerClient {
         disabled = true
 
         if (redisConnected) {
+            Changes.disconnect()
             withContext(Dispatchers.IO) {
                 redisApi.disconnect()
             }

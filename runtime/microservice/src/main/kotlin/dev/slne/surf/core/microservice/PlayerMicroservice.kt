@@ -3,6 +3,7 @@ package dev.slne.surf.core.microservice
 import com.google.auto.service.AutoService
 import dev.slne.surf.core.core.common.PLAYER_CONNECTION_NAME
 import dev.slne.surf.core.core.common.PlayerSerializerModule
+import dev.slne.surf.core.core.common.change.Changes
 import dev.slne.surf.core.microservice.chat.ChatMicroserviceModule
 import dev.slne.surf.core.microservice.clan.ClanMicroserviceModule
 import dev.slne.surf.core.microservice.connection.ConnectionMicroserviceModule
@@ -14,8 +15,11 @@ import dev.slne.surf.database.DatabaseApi
 import dev.slne.surf.database.libs.org.jetbrains.exposed.v1.r2dbc.transactions.suspendTransaction
 import dev.slne.surf.microservice.api.microservice.Microservice
 import dev.slne.surf.rabbitmq.api.ServerRabbitMQApi
+import dev.slne.surf.redis.RedisApi
 import java.nio.file.Path
 import kotlin.io.path.Path
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 /**
  * The single surf-player microservice. Hosts chat, clan, friends, shrieker and social connections
@@ -41,6 +45,12 @@ class PlayerMicroservice : Microservice() {
         ConnectionMicroserviceModule
     )
 
+    /**
+     * Only used for the change bus ([Changes]): the microservice announces edits made through RPC
+     * there, the same way a web interface would.
+     */
+    private val redisApi = RedisApi.create(PLAYER_CONNECTION_NAME)
+
     override suspend fun onBootstrap(args: List<String>) {
         modules.forEach { it.loadConfig(dataPath) }
 
@@ -48,12 +58,17 @@ class PlayerMicroservice : Microservice() {
             modules.forEach { it.createTables() }
         }
 
+        withContext(Dispatchers.IO) { redisApi.freezeAndConnect() }
+        Changes.connect(redisApi)
+
         modules.forEach { it.registerRpcServices(rabbitApi) }
         rabbitApi.freezeAndConnect()
     }
 
     override suspend fun onDisable() {
         rabbitApi.disconnect()
+        Changes.disconnect()
+        withContext(Dispatchers.IO) { redisApi.disconnect() }
         databaseApi.shutdown()
     }
 }

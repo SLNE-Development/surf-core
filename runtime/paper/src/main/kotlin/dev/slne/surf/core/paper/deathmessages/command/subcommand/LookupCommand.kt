@@ -4,19 +4,23 @@ import dev.jorel.commandapi.arguments.MapArgumentBuilder
 import dev.jorel.commandapi.kotlindsl.getValue
 import dev.jorel.commandapi.kotlindsl.optionalArgument
 import dev.jorel.commandapi.kotlindsl.subcommand
-import dev.slne.surf.api.core.font.toSmallCaps
-import dev.slne.surf.api.core.messages.adventure.buildText
-import dev.slne.surf.api.core.messages.adventure.sendText
-import dev.slne.surf.api.core.messages.builder.SurfComponentBuilder
-import dev.slne.surf.api.core.messages.pagination.Pagination
+import dev.slne.surf.api.core.messages.Colors
+import dev.slne.surf.api.core.messages.joinToComponent
 import dev.slne.surf.api.core.service.PlayerLookupService
-import dev.slne.surf.api.core.util.dateTimeFormatter
-import dev.slne.surf.api.paper.command.executors.playerExecutorSuspend
 import dev.slne.surf.api.paper.extensions.server
+import dev.slne.surf.core.core.client.i18n.SurfTranslations
+import dev.slne.surf.core.core.client.i18n.formatDateTime
+import dev.slne.surf.core.core.client.i18n.translate
+import dev.slne.surf.core.core.client.i18n.translatedPagination
+import dev.slne.surf.core.core.client.i18n.unknownPageMessage
+import dev.slne.surf.core.core.common.permission.CorePermissions
+import dev.slne.surf.core.paper.command.failCommand
+import dev.slne.surf.core.paper.command.playerExecutorSuspend
 import dev.slne.surf.core.paper.deathmessages.command.sendDeathInfoMessage
+import dev.slne.surf.core.paper.deathmessages.command.unknownText
 import dev.slne.surf.core.paper.deathmessages.database.Death
 import dev.slne.surf.core.paper.deathmessages.database.service.DeathLookupService
-import dev.slne.surf.core.paper.deathmessages.permissions.PermissionList
+import dev.slne.surf.core.core.client.i18n.language
 import java.time.Instant
 import java.time.OffsetDateTime
 import java.time.temporal.ChronoUnit
@@ -24,85 +28,60 @@ import java.util.*
 import java.util.concurrent.ConcurrentHashMap
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
+import net.kyori.adventure.text.Component
 import net.kyori.adventure.text.event.ClickEvent
-import net.kyori.adventure.text.format.TextDecoration
 import org.bukkit.World
 import org.bukkit.entity.Player
 
+private const val RESULTS_PER_PAGE = 10
+private const val DEFAULT_LIMIT = 50
+
+/** One row of the results: the death and the names of the players found (`null`: unknown). */
 private data class DeathRenderData(
-    val names: Map<UUID, String>,
+    val names: Map<UUID, String?>,
     val record: Death
 )
 
-private val deathPagination = Pagination<DeathRenderData> {
-    title {
-        info("Suchergebnisse".toSmallCaps(), TextDecoration.BOLD)
-    }
-    resultsPerPage = 10
+private fun deathPagination(language: String) = translatedPagination<DeathRenderData>(language) {
+    title { append(SurfTranslations.translate(language, "deathmessages.lookup.title")) }
+    resultsPerPage = RESULTS_PER_PAGE
 
     rowRenderer { (names, record), _ ->
+        val name = names[record.playerUuid]
+        val location = record.location
+
+        val ago = record.diedAt.formatAgo(language).hoverEvent(
+            SurfTranslations.translate(language, "deathmessages.lookup.row-time-hover", "date" to record.diedAt.formatDateTime(language))
+        )
+
+        var player = Component.text(name ?: unknownText(language), Colors.VARIABLE_VALUE).hoverEvent(
+            SurfTranslations.translate(language, "deathmessages.lookup.row-player-hover", "uuid" to record.playerUuid.toString())
+        )
+        if (name != null) player = player.clickEvent(ClickEvent.openUrl("https://laby.net/$name"))
+
+        val locationText = SurfTranslations.translate(
+            language, "deathmessages.lookup.row-location",
+            "coordinates" to "${location.blockX} ${location.blockY} ${location.blockZ}",
+            "world" to location.world.name,
+        )
+            .hoverEvent(SurfTranslations.translate(language, "deathmessages.lookup.row-location-hover"))
+            .clickEvent(ClickEvent.callback { audience ->
+                val viewer = audience as? Player ?: return@callback
+                viewer.sendDeathInfoMessage(record)
+            })
+
         listOf(
-            buildText {
-                appendLinePrefix()
-
-                append {
-                    spacer(record.diedAt.formatAgo())
-                        .hoverEvent(buildText {
-                            info("Datum: ")
-                            spacer(dateTimeFormatter.format(record.diedAt))
-                        })
-                }
-
-                appendSpace()
-                spacer("-")
-                appendSpace()
-
-                append {
-                    val name = names[record.playerUuid] ?: "#Unbekannt"
-                    variableValue(name)
-
-                    hoverEvent(buildText {
-                        info("UUID: ")
-                        variableValue(record.playerUuid.toString())
-                        appendNewline()
-                        spacer("Klicke, um das Profil zu öffnen.")
-                    })
-                    if (name != "#Unbekannt") {
-                        clickOpensUrl("https://laby.net/$name")
-                    }
-                }
-
-
-                append {
-                    appendSpace()
-                    info("starb bei")
-                    appendSpace()
-
-                    val loc = record.location
-                    variableValue("${loc.blockX} ${loc.blockY} ${loc.blockZ}")
-                    appendSpace()
-                    spacer("(${record.location.world.name})")
-
-                    hoverEvent(buildText {
-                        spacer(
-                            "Klicke, um den Eintrag im Detail zu sehen!",
-                            TextDecoration.UNDERLINED
-                        )
-                    })
-                    clickEvent(
-                        ClickEvent.callback { audience ->
-                            val player = audience as? Player ?: return@callback
-                            player.sendDeathInfoMessage(record)
-                        }
-                    )
-                }
-            }
+            SurfTranslations.translate(
+                language, "deathmessages.lookup.row",
+                "ago" to ago, "player" to player, "location" to locationText,
+            )
         )
     }
 }
 
+/** `/death lookup [--player name] [--time 2h] [--radius 30] [--world name] [--limit 50] [--page 1]`. */
 fun lookupCommand() = subcommand("lookup") {
-    withPermission(PermissionList.PLAYER_DEATH_LOOKUP_COMMAND)
+    withPermission(CorePermissions.DeathMessages.TEAM_DEATH_LOOKUP)
 
     optionalArgument(
         MapArgumentBuilder<String, String>("query", ' ')
@@ -115,45 +94,26 @@ fun lookupCommand() = subcommand("lookup") {
 
     playerExecutorSuspend { player, args ->
         val query: Map<String, String>? by args
+        val language = player.language()
 
-        val queryMap = query
-        val filter = if (queryMap == null) {
-            DeathLookupFilter.empty(player)
-        } else {
-            queryMap.parseDeathFilters(player) ?: return@playerExecutorSuspend
-        }
-        val page = queryMap?.get("--page")?.toIntOrNull() ?: 1
+        val filter = query?.parseDeathFilters(player) ?: DeathLookupFilter.empty(player)
+        val page = query?.get("--page")?.toIntOrNull() ?: 1
 
-        player.sendText {
-            info("Es wird nach Todes-Einträgen gesucht…")
-        }
+        player.sendMessage(SurfTranslations.translate(language, "deathmessages.lookup.searching"))
 
         val deaths = DeathLookupService.lookup(filter)
+        if (deaths.isEmpty()) failCommand(SurfTranslations.translate(language, "deathmessages.lookup.empty"))
+        unknownPageMessage(language, page, deaths.size, RESULTS_PER_PAGE)?.let { failCommand(it) }
 
-        if (deaths.isEmpty()) {
-            player.sendText {
-                appendErrorPrefix()
-                error("Es wurden keine Tode gefunden.")
-            }
-            return@playerExecutorSuspend
-        }
-
-        val names = ConcurrentHashMap<UUID, String>()
-
+        val names = ConcurrentHashMap<UUID, Optional<String>>()
         coroutineScope {
             deaths.map { it.playerUuid }.distinct().forEach { uuid ->
-                launch {
-                    val name = PlayerLookupService.getUsername(uuid)
-                    names[uuid] = name ?: uuid.toString()
-                }
+                launch { names[uuid] = Optional.ofNullable(PlayerLookupService.getUsername(uuid)) }
             }
         }
+        val resolvedNames = names.mapValues { (_, name) -> name.orElse(null) }
 
-        val renderData = deaths.map { DeathRenderData(names, it) }
-
-        player.sendText {
-            append(deathPagination.renderComponent(renderData, page))
-        }
+        player.sendMessage(deathPagination(language).renderComponent(deaths.map { DeathRenderData(resolvedNames, it) }, page))
     }
 }
 
@@ -162,10 +122,13 @@ private val rangeRegex by lazy { Regex("""(\d+)([smhdw])""", RegexOption.IGNORE_
 private fun resolveWorld(name: String): World? =
     server.getWorld(name) ?: server.worlds.firstOrNull { it.name.equals(name, ignoreCase = true) }
 
-private suspend fun Map<String, String>.parseDeathFilters(player: Player): DeathLookupFilter? {
-    val playerUuid = this["--player"]?.let { PlayerLookupService.getUuid(it) }
+/** The filter of this query; the command fails on an unknown player or world. */
+private suspend fun Map<String, String>.parseDeathFilters(player: Player): DeathLookupFilter {
+    val playerUuid = this["--player"]?.let { name ->
+        PlayerLookupService.getUuid(name) ?: failCommand(player.translate("common.command.player-not-found"))
+    }
 
-    val radius = (this["--radius"] ?: this["--range"])?.toDoubleOrNull()
+    val radius = this["--radius"]?.toDoubleOrNull()
 
     val after = this["--time"]?.let { rangeStr ->
         val match = rangeRegex.find(rangeStr.trim()) ?: return@let null
@@ -185,18 +148,13 @@ private suspend fun Map<String, String>.parseDeathFilters(player: Player): Death
 
     val requestedWorld = this["--world"]
     val world = when {
-        requestedWorld != null -> resolveWorld(requestedWorld) ?: run {
-            player.sendText {
-                appendErrorPrefix()
-                error("Die Welt ")
-                variableValue(requestedWorld)
-                error(" existiert nicht.")
-                appendNewline()
-                info("Verfügbare Welten: ")
-                variableValue(server.worlds.joinToString(", ") { it.name })
-            }
-            return null
-        }
+        requestedWorld != null -> resolveWorld(requestedWorld) ?: failCommand(
+            player.translate(
+                "deathmessages.lookup.unknown-world",
+                "world" to requestedWorld,
+                "worlds" to server.worlds.joinToComponent { Component.text(it.name, Colors.VARIABLE_VALUE) },
+            )
+        )
 
         radius != null -> player.world
         else -> null
@@ -210,7 +168,7 @@ private suspend fun Map<String, String>.parseDeathFilters(player: Player): Death
         centerY = player.location.y,
         centerZ = player.location.z,
         world = world,
-        limit = this["--limit"]?.toIntOrNull() ?: 50
+        limit = this["--limit"]?.toIntOrNull() ?: DEFAULT_LIMIT
     )
 }
 
@@ -228,38 +186,30 @@ data class DeathLookupFilter(
         fun empty(player: Player) = DeathLookupFilter(
             null, null, null,
             player.location.x, player.location.y, player.location.z,
-            null, 50
+            null, DEFAULT_LIMIT
         )
     }
 }
 
+/** How long ago this was, compact: `vor 1.05h` / `1.05h ago` (one hour, five minutes). */
+private fun OffsetDateTime.formatAgo(language: String): Component {
+    val totalSeconds = ChronoUnit.SECONDS.between(toInstant(), Instant.now())
+    if (totalSeconds < 1) return SurfTranslations.translate(language, "deathmessages.lookup.ago-now")
 
-private fun OffsetDateTime.formatAgo(): String {
-    val then = toInstant()
-    val now = Instant.now()
-
-    val totalSeconds = ChronoUnit.SECONDS.between(then, now)
-    if (totalSeconds < 1) return "now"
-
-    val seconds = totalSeconds % 60
     val totalMinutes = totalSeconds / 60
-    val minutes = totalMinutes % 60
     val totalHours = totalMinutes / 60
-    val hours = totalHours % 24
     val totalDays = totalHours / 24
-    val days = totalDays % 30
     val totalMonths = totalDays / 30
-    val months = totalMonths % 12
     val years = totalMonths / 12
 
-    return when {
-        years > 0 -> "%d.%02dy ago".format(years, months)
-        totalMonths > 0 -> "%d.%02dmo ago".format(totalMonths, days)
-        totalDays > 0 -> "%d.%02dd ago".format(totalDays, hours)
-        totalHours > 0 -> "%d.%02dh ago".format(totalHours, minutes)
-        totalMinutes > 0 -> "%d.%02dm ago".format(totalMinutes, seconds)
-        else -> "%d.%02ds ago".format(seconds, 0)
+    val (unit, major, minor) = when {
+        years > 0 -> Triple("years", years, totalMonths % 12)
+        totalMonths > 0 -> Triple("months", totalMonths, totalDays % 30)
+        totalDays > 0 -> Triple("days", totalDays, totalHours % 24)
+        totalHours > 0 -> Triple("hours", totalHours, totalMinutes % 60)
+        totalMinutes > 0 -> Triple("minutes", totalMinutes, totalSeconds % 60)
+        else -> Triple("seconds", totalSeconds, 0L)
     }
-}
 
-private fun SurfComponentBuilder.appendLinePrefix() = darkSpacer("»").appendSpace()
+    return SurfTranslations.translate(language, "deathmessages.lookup.ago-$unit", "value" to "%d.%02d".format(major, minor))
+}

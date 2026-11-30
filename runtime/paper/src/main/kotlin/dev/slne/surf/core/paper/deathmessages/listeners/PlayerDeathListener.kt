@@ -4,10 +4,10 @@ import com.github.benmanes.caffeine.cache.Caffeine
 import com.github.shynixn.mccoroutine.folia.launch
 import com.sksamuel.aedile.core.expireAfterWrite
 import dev.slne.surf.api.core.messages.Colors
-import dev.slne.surf.api.core.messages.adventure.buildText
-import dev.slne.surf.api.core.util.logger
 import dev.slne.surf.api.paper.event.common.death.PlayerDeathMessageEvent
 import dev.slne.surf.api.paper.util.forEachPlayer
+import dev.slne.surf.core.core.client.i18n.SurfTranslations
+import dev.slne.surf.core.i18n.Languages
 import dev.slne.surf.core.paper.deathmessages.database.Death
 import dev.slne.surf.core.paper.deathmessages.database.repository.DeathRepository
 import dev.slne.surf.core.paper.deathmessages.deathmessages.DeathMessageProvider
@@ -17,9 +17,11 @@ import java.time.OffsetDateTime
 import java.util.*
 import kotlin.time.Duration.Companion.minutes
 import net.kyori.adventure.text.Component
+import org.bukkit.entity.Entity
 import org.bukkit.entity.LivingEntity
 import org.bukkit.entity.Player
 import org.bukkit.entity.Projectile
+import org.bukkit.entity.TNTPrimed
 import org.bukkit.event.EventHandler
 import org.bukkit.event.EventPriority
 import org.bukkit.event.Listener
@@ -28,8 +30,6 @@ import org.bukkit.event.entity.PlayerDeathEvent
 import org.bukkit.inventory.ItemStack
 
 object PlayerDeathListener : Listener {
-
-    private val log = logger()
 
     private val inventorySnapshots = Caffeine.newBuilder()
         .expireAfterWrite(3.minutes)
@@ -55,41 +55,39 @@ object PlayerDeathListener : Listener {
         broadcastDeathMessage(event)
     }
 
+    /**
+     * Sends the death message to every player who has death messages enabled, each in their own
+     * language (the variant is chosen once). The vanilla message is the hover.
+     */
     private fun broadcastDeathMessage(event: PlayerDeathEvent) {
         if (!event.showDeathMessages) return
 
         val player = event.player
         val damageCause = player.lastDamageCause?.cause
 
-        val killerEntity: LivingEntity? =
+        val killerEntity: Entity? =
             when (val damageEntity = event.damageSource.directEntity) {
                 is Projectile -> (damageEntity.shooter as? LivingEntity)
-                is LivingEntity -> damageEntity
+                is LivingEntity, is TNTPrimed -> damageEntity
                 else -> null
             }
 
-        var message = DeathMessageProvider.getDeathMessageComponent(player, damageCause, killerEntity)
-            .hoverEvent(
-                buildText {
-                    append(event.deathMessage() ?: buildText { text("") }).color(Colors.GRAY)
-                }
-            )
+        val deathMessage = DeathMessageProvider.choose(player, damageCause, killerEntity)
+        val vanillaMessage = event.deathMessage()?.colorIfAbsent(Colors.GRAY)
+        fun render(language: String) = deathMessage.render(language).hoverEvent(vanillaMessage)
 
-        val messageEvent = PlayerDeathMessageEvent(player, message, damageCause ?: EntityDamageEvent.DamageCause.CUSTOM)
-        if (!messageEvent.call()) {
-            event.showDeathMessages = false
-            return
-        }
-
-        message = messageEvent.message
-
+        // Listeners of the event see (and may replace) the message in the fallback language.
+        val original = render(Languages.FALLBACK)
+        val messageEvent = PlayerDeathMessageEvent(player, original, damageCause ?: EntityDamageEvent.DamageCause.CUSTOM)
         event.showDeathMessages = false
-        event.deathMessage(message)
+        if (!messageEvent.call()) return
 
-        // The settings feature lives in the same plugin now, so the setting is always available.
-        forEachPlayer { player ->
-            if (SettingsHook.hasDeathMessagesEnabled(player.uniqueId)) {
-                player.sendMessage(message)
+        val replaced = messageEvent.message.takeIf { it !== original }
+        event.deathMessage(replaced ?: original)
+
+        forEachPlayer { receiver ->
+            if (SettingsHook.hasDeathMessagesEnabled(receiver.uniqueId)) {
+                receiver.sendMessage(replaced ?: render(SurfTranslations.language(receiver.uniqueId)))
             }
         }
     }

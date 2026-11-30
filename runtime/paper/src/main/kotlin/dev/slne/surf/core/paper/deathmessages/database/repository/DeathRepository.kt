@@ -31,9 +31,6 @@ object DeathRepository {
     suspend fun findDeathByUuid(deathUuid: UUID): Death? =
         deathRpcService.findDeath(deathUuid)?.toDeath()
 
-    suspend fun deleteDeath(deathUuid: UUID): Boolean =
-        deathRpcService.deleteDeath(deathUuid)
-
     suspend fun findAll(worldId: UUID? = null, amount: Int = DEFAULT_RECENT_AMOUNT): List<Death> =
         deathRpcService.findRecent(worldId, amount).map { it.toDeath() }
 

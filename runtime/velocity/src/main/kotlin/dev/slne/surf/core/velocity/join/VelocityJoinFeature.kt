@@ -7,14 +7,17 @@ import com.velocitypowered.api.event.connection.LoginEvent
 import com.velocitypowered.api.event.player.ServerPreConnectEvent
 import com.velocitypowered.api.proxy.Player
 import dev.jorel.commandapi.kotlindsl.anyExecutor
-import dev.slne.surf.api.core.messages.adventure.sendText
 import dev.slne.surf.api.core.util.logger
 import dev.slne.surf.core.api.SurfCoreApi
-import dev.slne.surf.core.api.join.JoinAttempt
 import dev.slne.surf.core.api.join.JoinDenial
 import dev.slne.surf.core.api.join.JoinRequirements
+import dev.slne.surf.core.core.client.i18n.SurfTranslations
+import dev.slne.surf.core.core.client.i18n.language
+import dev.slne.surf.core.core.client.join.LocalizedJoinAttempt
 import dev.slne.surf.core.core.client.join.ProxyJoinChecks
+import dev.slne.surf.core.core.client.join.joinRequirementsMessage
 import dev.slne.surf.core.core.common.permission.CorePermissions
+import dev.slne.surf.core.i18n.Languages
 import dev.slne.surf.core.velocity.VelocityFeature
 import dev.slne.surf.core.velocity.command.VelocityAdminAction
 import dev.slne.surf.core.velocity.plugin
@@ -27,6 +30,9 @@ import dev.slne.surf.core.velocity.plugin
  *   (e.g. server maintenance), then the target backend's requirements (whitelist, discord-link,
  *   restart, max-players, …), asked over Redis. A refused switch keeps the player where they are and
  *   shows them the reason; a refused initial server disconnects them with it.
+ *
+ * Refusals are written in the player's language; the backend gets it with the check, since it does
+ * not know the player yet.
  */
 object VelocityJoinFeature : VelocityFeature {
     override val id = "join"
@@ -67,41 +73,43 @@ object VelocityJoinFeature : VelocityFeature {
 
     /** The proxy's requirements for [server], then those of the backend itself. */
     private suspend fun checkServer(player: Player, server: String): JoinDenial? {
-        JoinRequirements.check(VelocityJoinAttempt(player, server))?.let { return it }
+        val attempt = VelocityJoinAttempt(player, server)
+        JoinRequirements.check(attempt)?.let { return it }
 
         // Only surf-core backends answer the check; asking any other server would only time out.
         if (SurfCoreApi.getServerByName(server)?.isBackend() != true) {
             return null
         }
 
-        return ProxyJoinChecks.askBackend(player.uniqueId, player.username, server)
+        return ProxyJoinChecks.askBackend(player.uniqueId, player.username, server, attempt.language)
     }
 
     override fun adminActions() = listOf(
         VelocityAdminAction(
             "requirements",
             CorePermissions.Join.ADMIN_REQUIREMENTS,
-            "Zeigt die Beitrittsbedingungen des Proxys",
+            "join.admin.help.requirements-proxy",
         ) {
             anyExecutor { sender, _ ->
-                val ids = JoinRequirements.ids
-                sender.sendText {
-                    appendInfoPrefix()
-                    if (ids.isEmpty()) {
-                        info("Der Proxy hat keine eigenen Beitrittsbedingungen.")
-                    } else {
-                        info("Beitrittsbedingungen des Proxys (in Prüfreihenfolge): ")
-                        variableValue(ids.joinToString(", "))
-                    }
-                    info(" Backends prüfen zusätzlich ihre eigenen.")
-                }
+                sender.sendMessage(joinRequirementsMessage(sender.language(), JoinRequirements.ids, proxy = true))
             }
         },
     )
 }
 
-private class VelocityJoinAttempt(private val player: Player, override val server: String?) : JoinAttempt {
+private class VelocityJoinAttempt(private val player: Player, override val server: String?) : LocalizedJoinAttempt {
     override val uuid get() = player.uniqueId
     override val name: String get() = player.username
     override suspend fun hasPermission(permission: String) = player.hasPermission(permission)
+
+    /**
+     * Once the player is registered on the proxy (server connections) the full lookup (setting, then
+     * client); during the login only the client's locale, if it reported one yet.
+     */
+    override val language: String
+        get() = if (plugin.proxy.getPlayer(player.uniqueId).isPresent) {
+            SurfTranslations.language(player.uniqueId)
+        } else {
+            Languages.ofLocale(player.effectiveLocale)
+        }
 }

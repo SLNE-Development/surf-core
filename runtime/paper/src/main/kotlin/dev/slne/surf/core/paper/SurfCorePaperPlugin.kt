@@ -28,7 +28,6 @@ import dev.slne.surf.core.paper.playtime.PaperPlaytimeFeature
 import dev.slne.surf.core.paper.profile.PaperProfileFeature
 import dev.slne.surf.core.paper.queue.PaperQueueFeature
 import dev.slne.surf.core.paper.settings.PaperSettingsFeature
-import dev.slne.surf.core.paper.shrieker.PaperShriekerFeature
 import dev.slne.surf.core.paper.tab.PaperTabFeature
 import dev.slne.surf.core.paper.vanish.PaperVanishFeature
 import dev.slne.surf.core.paper.discordlink.PaperDiscordLinkFeature
@@ -58,7 +57,6 @@ class SurfCorePaperPlugin : SuspendingJavaPlugin() {
         PaperChatFeature,
         PaperFriendsFeature,
         PaperClanFeature,
-        PaperShriekerFeature,
         PaperContentCreatorFeature,
         PaperNametagFeature,
         PaperTabFeature,

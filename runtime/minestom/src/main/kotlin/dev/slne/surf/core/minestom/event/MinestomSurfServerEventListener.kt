@@ -6,7 +6,7 @@ import dev.slne.surf.core.api.event.SurfEventHandler
 import dev.slne.surf.core.api.event.SurfServerOnlineEvent
 import dev.slne.surf.core.api.event.SurfServerStartEvent
 import dev.slne.surf.core.api.event.SurfServerStoppingEvent
-import dev.slne.surf.core.core.common.event.SurfServerNotificationService
+import dev.slne.surf.core.core.client.event.SurfServerNotificationService
 import dev.slne.surf.core.core.common.permission.CorePermissions
 
 object MinestomSurfServerEventListener {

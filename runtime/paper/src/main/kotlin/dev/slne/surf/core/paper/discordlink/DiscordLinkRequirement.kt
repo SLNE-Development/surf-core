@@ -9,6 +9,8 @@ import dev.slne.surf.core.api.join.JoinAttempt
 import dev.slne.surf.core.api.join.JoinRequirement
 import dev.slne.surf.core.core.client.SurfCoreClient
 import dev.slne.surf.core.core.client.connection.rpc.connectionRpcService
+import dev.slne.surf.core.core.client.i18n.SurfTranslations
+import dev.slne.surf.core.core.client.join.language
 import dev.slne.surf.core.core.common.discordlink.DiscordMemberShipRequest
 import dev.slne.surf.core.core.common.discordlink.DiscordMemberShipResponse
 import dev.slne.surf.core.core.common.permission.CorePermissions
@@ -42,11 +44,11 @@ object DiscordLinkRequirement : JoinRequirement {
         }
 
         val discordId = connectionRpcService.findDiscordAccountId(attempt.uuid)
-            ?: return notLinked
+            ?: return kickMessage(attempt.language(), "not-linked")
 
         if (config.membershipRequired && !isDiscordMember(discordId)) {
             // checked last: it is the only check that leaves the network (the bot)
-            return notMember
+            return kickMessage(attempt.language(), "not-member")
         }
 
         return null
@@ -59,29 +61,18 @@ object DiscordLinkRequirement : JoinRequirement {
         log.atWarning().log("Failed to request the Discord membership of %s: %s", discordId, it.message)
     }.getOrDefault(false)
 
-    private val notLinked = kickMessage(
-        "DU HAST DEINEN DISCORD ACCOUNT NICHT VERKNÜPFT",
-        "Um auf diesem Server spielen zu können, musst du deinen Discord Account mit Minecraft " +
-            "verlinken. Weitere Informationen findest du unter https://auth.castcrafter.de/account?tabs=accounts"
-    )
-
-    private val notMember = kickMessage(
-        "DU BEFINDEST DICH NICHT AUF UNSEREM DISCORD SERVER",
-        "Um auf diesem Server spielen zu können, musst du unserem Discord Server beitreten. " +
-            "https://discord.gg/castcrafter"
-    )
-
-    private fun kickMessage(header: String, reason: String) = buildText {
+    /** The former plugin's own layout (not surf-api's disconnect layout), texts in [language]. */
+    private fun kickMessage(language: String, kind: String) = buildText {
         appendNewline(2)
         primary("CASTCRAFTER")
         appendNewline()
         primary("COMMUNITY SERVER")
         appendNewline(2)
-        error(header)
+        append(SurfTranslations.translate(language, "discord-link.kick.$kind-title"))
         appendNewline(3)
-        spacer(reason)
+        append(SurfTranslations.translate(language, "discord-link.kick.$kind"))
         appendNewline()
-        spacer("Sollte dies ein Fehler sein, kontaktiere bitte den Support.")
+        append(SurfTranslations.translate(language, "discord-link.kick.support"))
         appendNewline(2)
         primary("discord.gg/castcrafter")
     }

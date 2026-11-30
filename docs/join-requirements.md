@@ -50,6 +50,23 @@ they run on.
 - A refused **switch** keeps the player on their server and shows them the reason in chat; a
   refused **initial server** disconnects them with the reason.
 
+## Language of the refusal
+
+Reasons are translation keys (`join.*`, `maintenance.*`, `discord-link.*`, see translations.md),
+rendered with `JoinAttempt.language()` (core-client): the language the attempt carries
+(`LocalizedJoinAttempt`), otherwise `SurfTranslations.language(uuid)`.
+
+- Server connections through the proxy: the player is connected to the proxy, so their language is
+  known (setting, then client); the proxy sends it with `BackendJoinCheck.Request.language`, and the
+  backend refuses in it.
+- Network login on the proxy: only the client's locale if it reported one already, otherwise German.
+- A backend checking a player itself (Paper pre-login, Minestom first configuration): the player is
+  not on that server yet, so German (`Languages.FALLBACK`).
+- Disconnect layouts are built with `translatedDisconnectMessage(language, titleKey, reasonKey,
+  footerKey)` (surf-api's layout; the title is a plain text written in capitals).
+- `JoinRequirements`' own "could not be checked" message lives in api-common, which has no
+  translations, and is still German only.
+
 ## Built-in requirements
 
 | Id | Platform | Refuses | Bypass |
@@ -104,8 +121,12 @@ Minestom keeps its `/nmaxplayers` until the network commands are swept (phase C)
   `FeatureDisabledException`; `maintenance` and `discord-link` depend on `join`
   (`FeatureDependencies`), essentials registers `restart` only when `join` runs.
 - Config: maintenance's MOTD and version text are feature `maintenance` in the config store
-  (`MaintenanceTexts`); the maintenance **state** stays in Redis, with `maintenance/config.yml` as
-  the proxy's local fallback. discord-link's `enabled`/`membershipRequired` are feature
+  (`MaintenanceTexts`, server-list texts without a player, so they stay config values and are not
+  translated); the maintenance **state** stays in Redis (`maintenance:global`,
+  `maintenance:servers`) on surf-core's shared Redis connection (no connection of its own since
+  phase C), with `maintenance/config.yml` as the proxy's local copy: written on shutdown, it seeds
+  Redis when Redis lost the state (flush, no persistence), so a network in maintenance does not open
+  by accident. discord-link's `enabled`/`membershipRequired` are feature
   `discord-link`. The join gates have no config of their own (the player limit is the server's).
 
 ## Deployment notes

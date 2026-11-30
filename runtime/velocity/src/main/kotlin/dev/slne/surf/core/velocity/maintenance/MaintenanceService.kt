@@ -1,15 +1,21 @@
 package dev.slne.surf.core.velocity.maintenance
 
-import dev.slne.surf.api.core.messages.adventure.buildText
-import dev.slne.surf.api.core.messages.builder.SurfComponentBuilder
+import dev.slne.surf.core.core.client.SurfCoreClient
 import dev.slne.surf.core.core.common.error.SurfErrorReporter
 import dev.slne.surf.core.velocity.maintenance.redis.event.MaintenanceMessageRedisEvent
+import dev.slne.surf.core.velocity.maintenance.redis.listener.event.MaintenanceRedisListener
+import dev.slne.surf.redis.RedisApi
+import dev.slne.surf.redis.event.RedisEvent
 import dev.slne.surf.redis.sync.set.SyncSet
 import dev.slne.surf.redis.sync.value.SyncValue
+import kotlin.time.Duration.Companion.days
 import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.*
-import net.kyori.adventure.text.format.TextDecoration
 
+/**
+ * The maintenance state of the network, shared by every proxy through Redis (`maintenance:global`,
+ * `maintenance:servers`, the same keys as the former plugin) on surf-core's one Redis connection.
+ */
 object MaintenanceService {
     private lateinit var _globalState: SyncValue<Boolean>
     private lateinit var _serverMaintenanceSet: SyncSet<String>
@@ -19,13 +25,20 @@ object MaintenanceService {
     )
     private val countdownJobs = mutableMapOf<String?, Job>()
 
+    private val redisApi: RedisApi get() = SurfCoreClient.redisApi
+
     val globalEnabled: Boolean get() = _globalState.get()
 
     fun isServerEnabled(serverName: String): Boolean = serverName in _serverMaintenanceSet
 
-    fun initialize(globalState: SyncValue<Boolean>, serverMaintenanceSet: SyncSet<String>) {
-        _globalState = globalState
-        _serverMaintenanceSet = serverMaintenanceSet
+    /**
+     * Registers the state and the event listener on the shared Redis connection; call from the
+     * load phase, before it connects. [globalDefault] is what an empty `maintenance:global` reads as.
+     */
+    fun register(globalDefault: Boolean) {
+        redisApi.subscribeToEvents(MaintenanceRedisListener)
+        _globalState = redisApi.createSyncValue(id = "maintenance:global", defaultValue = globalDefault, ttl = 365.days)
+        _serverMaintenanceSet = redisApi.createSyncSet(id = "maintenance:servers", ttl = 365.days)
     }
 
     fun enableGlobal() {
@@ -48,8 +61,12 @@ object MaintenanceService {
         _serverMaintenanceSet.remove(serverName)
     }
 
-    fun cancelGlobalCountdown() = cancelCountdown(null)
-    fun cancelServerCountdown(serverName: String) = cancelCountdown(serverName)
+    /** Seeds the server set from the local state file when Redis lost it (e.g. after a flush). */
+    fun seedServers(serverNames: Collection<String>) {
+        if (_serverMaintenanceSet.size() == 0) {
+            serverNames.forEach { _serverMaintenanceSet.add(it) }
+        }
+    }
 
     fun startGlobalCountdown(seconds: Long, onEnable: suspend () -> Unit) {
         cancelCountdown(null)
@@ -110,43 +127,15 @@ object MaintenanceService {
         return remainingSeconds in thresholds
     }
 
-    fun broadcastCountdownMessage(seconds: Long, key: String?) {
-        broadcastMaintenanceMessage {
-            error("⚠ WARTUNGSARBEITEN", TextDecoration.BOLD)
-            appendSpace()
-            darkSpacer("|")
-            appendSpace()
-            white("Die Wartungsarbeiten ")
-            if (key != null) {
-                white("für den Server ")
-                variableValue(key)
-                appendSpace()
-            }
-            white("starten in ")
-            variableValue(formatTime(seconds))
-            white(".")
-        }
-    }
+    private fun broadcastCountdownMessage(seconds: Long, server: String?) =
+        publish(MaintenanceMessageRedisEvent(MaintenanceMessageRedisEvent.Type.COUNTDOWN, server, seconds))
 
-    private fun formatTime(seconds: Long): String {
-        val hours = seconds / 3600
-        val minutes = (seconds % 3600) / 60
-        val secs = seconds % 60
+    /** Tells every player of the network that the countdown for [server] (`null`: global) was cancelled. */
+    fun broadcastCancelled(server: String?) =
+        publish(MaintenanceMessageRedisEvent(MaintenanceMessageRedisEvent.Type.CANCELLED, server))
 
-        fun unit(value: Long, singular: String, plural: String) =
-            if (value == 1L) "$value $singular" else "$value $plural"
-
-        return buildString {
-            if (hours > 0) append("${unit(hours, "Stunde", "Stunden")} ")
-            if (minutes > 0) append("${unit(minutes, "Minute", "Minuten")} ")
-            if (secs > 0 || (hours == 0L && minutes == 0L)) {
-                append(unit(secs, "Sekunde", "Sekunden"))
-            }
-        }.trim()
-    }
-
-
-    fun broadcastMaintenanceMessage(builder: SurfComponentBuilder.() -> Unit) {
-        redisApi.publishEvent(MaintenanceMessageRedisEvent(buildText(builder)))
+    @Suppress("DeferredResultUnused")
+    fun publish(event: RedisEvent) {
+        redisApi.publishEvent(event)
     }
 }

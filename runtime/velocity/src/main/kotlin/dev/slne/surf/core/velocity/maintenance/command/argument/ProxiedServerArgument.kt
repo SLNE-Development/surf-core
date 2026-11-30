@@ -2,15 +2,12 @@ package dev.slne.surf.core.velocity.maintenance.command.argument
 
 import com.mojang.brigadier.arguments.StringArgumentType
 import com.mojang.brigadier.context.CommandContext
-import com.mojang.brigadier.exceptions.SimpleCommandExceptionType
-import com.velocitypowered.api.command.VelocityBrigadierMessage
 import dev.jorel.commandapi.CommandAPICommand
 import dev.jorel.commandapi.CommandTree
 import dev.jorel.commandapi.arguments.Argument
 import dev.jorel.commandapi.arguments.ArgumentSuggestions
 import dev.jorel.commandapi.arguments.CommandAPIArgumentType
 import dev.jorel.commandapi.executors.CommandArguments
-import dev.slne.surf.api.core.messages.adventure.buildText
 import dev.slne.surf.core.velocity.plugin
 import kotlin.jvm.optionals.getOrNull
 
@@ -30,14 +27,7 @@ open class ProxiedServerArgument(nodeName: String) :
         previousArgs: CommandArguments,
     ): String = plugin.proxy.getServer(StringArgumentType.getString(cmdCtx, key))
         .getOrNull()?.serverInfo?.name
-        ?: throw SimpleCommandExceptionType(
-            VelocityBrigadierMessage.tooltip(
-                buildText {
-                    appendErrorPrefix()
-                    error("Der Server wurde nicht gefunden.")
-                }
-            )
-        ).create()
+        ?: throw argumentError(cmdCtx.source, "maintenance.argument.server-not-found")
 
     init {
         replaceSuggestions(ArgumentSuggestions.strings {

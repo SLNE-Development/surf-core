@@ -17,13 +17,15 @@ import kotlinx.coroutines.CancellationException
 
 /**
  * A join attempt whose permissions come from LuckPerms, so it works before the player is online
- * (on a backend, the join check runs before the player exists there).
+ * (on a backend, the join check runs before the player exists there). [language] is the player's
+ * language when the proxy sent it, otherwise refusals use [JoinAttempt.language]'s fallback.
  */
 class LuckPermsJoinAttempt(
     override val uuid: UUID,
     override val name: String,
     override val server: String?,
-) : JoinAttempt {
+    override val language: String? = null,
+) : LocalizedJoinAttempt {
     override suspend fun hasPermission(permission: String): Boolean {
         val user = LuckPermsAccess.getUser(uuid) ?: LuckPermsAccess.loadUser(uuid)
         return user.cachedData.getPermissionData(user.queryOptions).checkPermission(permission).asBoolean()
@@ -85,7 +87,9 @@ object BackendJoinChecks {
             }
 
             val denial = try {
-                JoinRequirements.check(LuckPermsJoinAttempt(request.uuid, request.name, request.server))
+                JoinRequirements.check(
+                    LuckPermsJoinAttempt(request.uuid, request.name, request.server, request.language)
+                )
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {

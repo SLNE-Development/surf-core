@@ -9,7 +9,9 @@ import kotlinx.serialization.Serializable
 /**
  * The proxy asks the backend [Request.server] whether the player may join it, before connecting
  * them there. Only that backend answers: [Response.reason] is `null` when the backend's
- * [dev.slne.surf.core.api.join.JoinRequirements] allow the player, otherwise the reason it refuses.
+ * [dev.slne.surf.core.api.join.JoinRequirements] allow the player, otherwise the reason it refuses,
+ * written in [Request.language] (the player's language as the proxy knows it; the backend does not
+ * know the player yet).
  */
 object BackendJoinCheck {
     @Serializable
@@ -17,6 +19,7 @@ object BackendJoinCheck {
         val uuid: SerializableStringUUID,
         val name: String,
         val server: String,
+        val language: String? = null,
     ) : RedisRequest()
 
     @Serializable

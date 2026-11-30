@@ -1,7 +1,9 @@
 package dev.slne.surf.core.paper.discordlink
 
 import dev.jorel.commandapi.kotlindsl.anyExecutor
-import dev.slne.surf.api.core.messages.adventure.sendText
+import dev.slne.surf.core.core.client.i18n.SurfTranslations
+import dev.slne.surf.core.core.client.i18n.language
+import dev.slne.surf.core.core.client.i18n.sendTranslated
 import dev.slne.surf.core.core.client.config.ConfigCommands
 import dev.slne.surf.core.core.client.config.ConfigStore
 import dev.slne.surf.core.core.common.permission.CorePermissions
@@ -19,21 +21,21 @@ fun discordLinkAdminActions() = listOf(
     PaperAdminAction(
         "enable",
         CorePermissions.DiscordLink.ADMIN_ENABLE,
-        "Verlangt auf diesem Server einen verknüpften Discord Account",
+        "discord-link.admin.help.enable",
     ) {
         anyExecutorSuspend { sender, _ -> sender.setOnThisServer("enabled", true) }
     },
     PaperAdminAction(
         "disable",
         CorePermissions.DiscordLink.ADMIN_DISABLE,
-        "Hebt die Discord-Verknüpfungspflicht auf diesem Server auf",
+        "discord-link.admin.help.disable",
     ) {
         anyExecutorSuspend { sender, _ -> sender.setOnThisServer("enabled", false) }
     },
     PaperAdminAction(
         "membership",
         CorePermissions.DiscordLink.ADMIN_MEMBERSHIP,
-        "Verlangt zusätzlich die Mitgliedschaft auf unserem Discord Server",
+        "discord-link.admin.help.membership",
         "<on|off>",
     ) {
         toggleArgument("state")
@@ -44,7 +46,7 @@ fun discordLinkAdminActions() = listOf(
     PaperAdminAction(
         "status",
         CorePermissions.DiscordLink.ADMIN_STATUS,
-        "Zeigt, ob die Discord-Verknüpfung hier verlangt wird",
+        "discord-link.admin.help.status",
     ) {
         anyExecutor { sender, _ -> sender.sendStatus() }
     },
@@ -57,12 +59,15 @@ private suspend fun CommandSender.setOnThisServer(path: String, value: Boolean) 
 
 private fun CommandSender.sendStatus() {
     val config = discordLinkConfig
-    sendText {
-        appendInfoPrefix()
-        info("Discord-Verknüpfung auf diesem Server: ")
-        if (config.enabled) success("verlangt") else error("nicht verlangt")
-        info(", Discord-Mitgliedschaft: ")
-        if (config.membershipRequired) success("verlangt") else error("nicht verlangt")
-        info(".")
-    }
+    val language = language()
+    fun required(required: Boolean) = SurfTranslations.translate(
+        language,
+        if (required) "discord-link.status.required" else "discord-link.status.not-required",
+    )
+
+    sendTranslated(
+        "discord-link.status.message",
+        "link" to required(config.enabled),
+        "membership" to required(config.membershipRequired),
+    )
 }

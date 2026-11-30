@@ -1,22 +1,33 @@
 package dev.slne.surf.core.core.client.join
 
-import dev.slne.surf.core.api.join.JoinAttempt
+import dev.slne.surf.core.core.client.i18n.TestTranslations
 import dev.slne.surf.core.core.common.permission.CorePermissions
 import java.util.*
 import kotlinx.coroutines.runBlocking
+import net.kyori.adventure.text.Component
+import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNull
+import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 
 class MaxPlayersRequirementTest {
-    private fun attempt(vararg permissions: String) = object : JoinAttempt {
+    @BeforeEach
+    fun loadTranslations() = TestTranslations.load()
+
+    private fun attempt(vararg permissions: String, language: String = "de") = object : LocalizedJoinAttempt {
         override val uuid: UUID = UUID.randomUUID()
         override val name = "Tester"
         override val server = "survival01"
+        override val language = language
         override suspend fun hasPermission(permission: String) = permission in permissions
     }
 
     private fun requirement(online: Int, max: Int) = MaxPlayersRequirement({ online }, { max })
+
+    private fun plain(component: Component?) =
+        PlainTextComponentSerializer.plainText().serialize(component!!)
 
     @Test
     fun `allows while there is room`() = runBlocking {
@@ -25,7 +36,20 @@ class MaxPlayersRequirementTest {
 
     @Test
     fun `refuses when the server is full`() = runBlocking {
-        assertEquals(MaxPlayersRequirement.serverFull, requirement(online = 10, max = 10).check(attempt()))
+        val reason = requirement(online = 10, max = 10).check(attempt())
+
+        assertEquals(MaxPlayersRequirement.serverFull("de"), reason)
+        assertTrue("DER SERVER IST VOLL" in plain(reason))
+        assertTrue("Alle Plätze auf diesem Server sind belegt." in plain(reason))
+        assertTrue("Bitte versuche es später erneut." in plain(reason))
+    }
+
+    @Test
+    fun `refuses in the language of the player`() = runBlocking {
+        val reason = requirement(online = 10, max = 10).check(attempt(language = "en"))
+
+        assertTrue("THE SERVER IS FULL" in plain(reason))
+        assertTrue("All slots on this server are taken." in plain(reason))
     }
 
     @Test

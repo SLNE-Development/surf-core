@@ -15,6 +15,7 @@ import dev.slne.surf.core.minestom.command.MinestomAdminCommand
 import dev.slne.surf.core.minestom.contentcreator.ContentCreatorMinestomFeature
 import dev.slne.surf.core.minestom.core.CoreMinestomFeature
 import dev.slne.surf.core.minestom.error.MinestomErrorReporting
+import dev.slne.surf.core.minestom.join.JoinMinestomFeature
 import dev.slne.surf.core.minestom.friends.FriendsMinestomFeature
 import dev.slne.surf.core.minestom.i18n.I18nMinestomFeature
 import dev.slne.surf.core.minestom.minimap.MinimapMinestomFeature
@@ -39,6 +40,7 @@ object SurfCoreMinestomPlugin : SurfMinestomPlugin() {
         CoreMinestomFeature,
         ConfigMinestomFeature,
         I18nMinestomFeature,
+        JoinMinestomFeature,
         SettingsMinestomFeature,
         PlaytimeMinestomFeature,
         ChatMinestomFeature,

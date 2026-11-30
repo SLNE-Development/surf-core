@@ -33,6 +33,11 @@ object ConnectionListener {
 
     @Subscribe(priority = Short.MIN_VALUE)
     suspend fun onLogin(event: LoginEvent) {
+        // Refused by a join gate (or another plugin): no session for a player who does not join.
+        if (!event.result.isAllowed) {
+            return
+        }
+
         withTimeoutOrNull(5.seconds) {
             handleConnect(event.player)
         } ?: run {

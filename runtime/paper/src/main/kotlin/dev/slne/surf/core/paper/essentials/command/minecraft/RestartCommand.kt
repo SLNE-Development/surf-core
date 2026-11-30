@@ -35,7 +35,8 @@ private var blockRestartJoins = false
 
 private val pendingShutdownKicks: MutableSet<UUID> = ConcurrentHashMap.newKeySet()
 
-fun isRestartJoinBlocked() = blockRestartJoins
+/** Whether a `/restart` countdown runs or the restart shutdown has begun (the `restart` join gate). */
+fun isRestartJoinBlocked() = blockRestartJoins || restartTask != null
 
 /**
  * `/surfcore essentials restart schedule [delay [reason]]`, `… restart cancel`. Below `/surfcore`

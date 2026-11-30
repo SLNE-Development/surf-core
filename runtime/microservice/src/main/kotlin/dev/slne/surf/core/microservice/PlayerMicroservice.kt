@@ -8,6 +8,7 @@ import dev.slne.surf.core.microservice.chat.ChatMicroserviceModule
 import dev.slne.surf.core.microservice.clan.ClanMicroserviceModule
 import dev.slne.surf.core.microservice.config.ConfigMicroserviceModule
 import dev.slne.surf.core.microservice.connection.ConnectionMicroserviceModule
+import dev.slne.surf.core.microservice.deathmessages.DeathMessagesMicroserviceModule
 import dev.slne.surf.core.microservice.error.MicroserviceErrorReporting
 import dev.slne.surf.core.microservice.friends.FriendsMicroserviceModule
 import dev.slne.surf.core.microservice.i18n.TranslationsMicroserviceModule
@@ -54,7 +55,8 @@ class PlayerMicroservice : Microservice() {
         ClanMicroserviceModule,
         FriendsMicroserviceModule,
         ShriekerMicroserviceModule,
-        ConnectionMicroserviceModule
+        ConnectionMicroserviceModule,
+        DeathMessagesMicroserviceModule,
     )
 
     /**

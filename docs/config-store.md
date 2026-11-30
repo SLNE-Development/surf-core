@@ -89,7 +89,8 @@ category: `/surfcore config set features tab false --server lobby01`.
   plugins check first.
 - A feature whose dependency is off refuses to start, with a log line naming the dependency
   (`FeatureDependencies` in core-client).
-- `core` and `config` cannot be switched off. whitelist and deathmessages default to off.
+- `core` and `config` cannot be switched off. Every other feature defaults to on (discord-link's
+  gate itself is off until enabled per server, see join-requirements.md).
 - `/surfcore` lists only the features running on the server.
 - Phase A's `features.yml` is imported once as `server:<name>` entries and renamed to
   `features.yml.imported`.

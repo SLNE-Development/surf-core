@@ -58,6 +58,9 @@ object AccountsRepository {
         return DiscordConnection(discordId = discordId, discordName = discordNameCache.get(discordId))
     }
 
+    suspend fun findDiscordAccountId(minecraftUuid: UUID): Long? =
+        findLinkedProviderAccountId(PROVIDER_DISCORD, minecraftUuid)
+
     suspend fun findTwitchConnection(minecraftUuid: UUID): TwitchConnection? {
         val twitchId = findLinkedProviderAccountId(PROVIDER_TWITCH, minecraftUuid) ?: return null
         return TwitchConnection(twitchId = twitchId, twitchName = twitchNameCache.get(twitchId))

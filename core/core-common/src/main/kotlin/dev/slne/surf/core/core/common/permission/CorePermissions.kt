@@ -396,7 +396,6 @@ object CorePermissions : SurfPermissionRegistry by permissionRegistry() {
 
         // Administration, vanilla overrides, cheat and debug tools
         val BROADCAST_COMAMND = create("$ADMIN.broadcast")
-        val CHANGESLOT_COMMAND = create("$ADMIN.maxplayers")
         val STOP_COMMAND = create("$ADMIN.stop")
         val STOP_NOTIFY = create("$CHECK.stop.notify")
         val RESTART_COMMAND = create("$ADMIN.restart")
@@ -464,5 +463,42 @@ object CorePermissions : SurfPermissionRegistry by permissionRegistry() {
             "spectator" -> GAME_MODE_SPECTATOR
             else -> throw IllegalArgumentException("Unknown game mode $name")
         }
+    }
+
+    /** The join gates ([dev.slne.surf.core.api.join.JoinRequirements]) and `/surfcore join …`. */
+    object Join {
+        // Admin actions (/surfcore join ..., /surfcorevelocity join ...)
+        /**
+         * `/surfcore join maxplayers <amount> [server]`, replaces `/changeslot` and Paper's
+         * `/nmaxplayers`; node as decided in docs/essentials-permissions.md.
+         */
+        val ADMIN_MAX_PLAYERS = create("$ADMIN.maxplayers")
+        val ADMIN_REQUIREMENTS = create("$ADMIN.join.requirements")
+    }
+
+    /** The former surf-maintenance: the `maintenance` join gate and `/surfcorevelocity maintenance …`. */
+    object Maintenance {
+        /** Joins the network and servers in maintenance and is not kicked by it. */
+        val BYPASS = create("surf.core.maintenance.bypass")
+
+        // Admin actions (/surfcorevelocity maintenance ...)
+        val ADMIN_ENABLE = create("$ADMIN.maintenance.enable")
+        val ADMIN_DISABLE = create("$ADMIN.maintenance.disable")
+        val ADMIN_STATUS = create("$ADMIN.maintenance.status")
+        val ADMIN_KICK = create("$ADMIN.maintenance.kick")
+        val ADMIN_CANCEL = create("$ADMIN.maintenance.cancel")
+        val ADMIN_SERVER = create("$ADMIN.maintenance.server")
+    }
+
+    /** The former surf-whitelist: the `discord-link` join gate and `/surfcore discord-link …`. */
+    object DiscordLink {
+        /** Joins without a linked Discord account or Discord membership. */
+        val BYPASS = create("surf.core.discordlink.bypass")
+
+        // Admin actions (/surfcore discord-link ...)
+        val ADMIN_ENABLE = create("$ADMIN.discordlink.enable")
+        val ADMIN_DISABLE = create("$ADMIN.discordlink.disable")
+        val ADMIN_STATUS = create("$ADMIN.discordlink.status")
+        val ADMIN_MEMBERSHIP = create("$ADMIN.discordlink.membership")
     }
 }

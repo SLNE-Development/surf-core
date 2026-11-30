@@ -21,9 +21,6 @@ surfPaperPluginApi {
     useCanvasMc()
 
     withSurfRedis()
-    // whitelist and deathmessages still use their own tables from the plugin (phase C moves them
-    // behind RPC).
-    withSurfDatabaseR2dbc("2.3.5", "dev.slne.surf.core.libs.database")
 
     bootstrapDependencies {
         registerRequired("surf-rabbitmq-paper")

@@ -11,6 +11,9 @@ object ConnectionRpcServiceImpl : ConnectionRpcService {
     override suspend fun findDiscordConnection(minecraftUuid: UUID): DiscordConnection? =
         AccountsRepository.findDiscordConnection(minecraftUuid)
 
+    override suspend fun findDiscordAccountId(minecraftUuid: UUID): Long? =
+        AccountsRepository.findDiscordAccountId(minecraftUuid)
+
     override suspend fun findTwitchConnection(minecraftUuid: UUID): TwitchConnection? =
         AccountsRepository.findTwitchConnection(minecraftUuid)
 

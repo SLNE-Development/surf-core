@@ -5,7 +5,7 @@ import dev.slne.surf.api.core.messages.adventure.buildText
 import dev.slne.surf.core.velocity.maintenance.redis.event.MaintenanceKickRedisEvent
 import dev.slne.surf.core.velocity.maintenance.redis.event.MaintenanceMessageRedisEvent
 import dev.slne.surf.core.velocity.maintenance.redis.event.MaintenanceServerKickRedisEvent
-import dev.slne.surf.core.velocity.maintenance.util.MaintenancePermissions
+import dev.slne.surf.core.core.common.permission.CorePermissions
 import dev.slne.surf.core.velocity.plugin
 import dev.slne.surf.redis.event.OnRedisEvent
 
@@ -13,7 +13,7 @@ object MaintenanceRedisListener {
     @OnRedisEvent
     fun onMaintenanceKick(event: MaintenanceKickRedisEvent) {
         plugin.proxy.allPlayers.forEach {
-            if (!it.hasPermission(MaintenancePermissions.MAINTENANCE_BYPASS)) {
+            if (!it.hasPermission(CorePermissions.Maintenance.BYPASS)) {
                 it.disconnect(buildText {
                     appendDisconnectMessage("DER SERVER BEFINDET SICH IM WARTUNGSMODUS", {
                         variableValue("Es werden nun Wartungen am Server durchgeführt.")
@@ -37,7 +37,7 @@ object MaintenanceRedisListener {
                     .orElse(false)
             }
             .forEach { player ->
-                if (!player.hasPermission(MaintenancePermissions.MAINTENANCE_BYPASS)) {
+                if (!player.hasPermission(CorePermissions.Maintenance.BYPASS)) {
                     player.disconnect(buildText {
                         appendDisconnectMessage("SERVER IN WARTUNGSMODUS", {
                             variableValue("Der Server <yellow>$serverName</yellow> befindet sich im Wartungsmodus.")

@@ -53,6 +53,9 @@ object FeatureDependencies {
         "tab" to setOf("clan", "contentcreator", "playtime"),
         "profile" to setOf("settings", "friends", "playtime"),
         "minimap" to setOf("clan", "friends"),
+        // their gates are join requirements
+        "maintenance" to setOf("join"),
+        "discord-link" to setOf("join"),
     )
 
     fun of(feature: String): Set<String> = dependencies[feature].orEmpty()

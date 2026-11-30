@@ -29,7 +29,8 @@ import dev.slne.surf.core.paper.settings.PaperSettingsFeature
 import dev.slne.surf.core.paper.shrieker.PaperShriekerFeature
 import dev.slne.surf.core.paper.tab.PaperTabFeature
 import dev.slne.surf.core.paper.vanish.PaperVanishFeature
-import dev.slne.surf.core.paper.whitelist.PaperWhitelistFeature
+import dev.slne.surf.core.paper.discordlink.PaperDiscordLinkFeature
+import dev.slne.surf.core.paper.join.PaperJoinFeature
 import java.util.logging.Level
 import org.bukkit.generator.ChunkGenerator
 import org.bukkit.plugin.java.JavaPlugin
@@ -48,6 +49,7 @@ class SurfCorePaperPlugin : SuspendingJavaPlugin() {
         PaperCoreFeature,
         PaperConfigFeature,
         PaperI18nFeature,
+        PaperJoinFeature,
         PaperSettingsFeature,
         PaperPlaytimeFeature,
         PaperVanishFeature,
@@ -64,7 +66,7 @@ class SurfCorePaperPlugin : SuspendingJavaPlugin() {
         PaperEssentialsFeature,
         PaperCommandControlFeature,
         PaperBitmapFeature,
-        PaperWhitelistFeature,
+        PaperDiscordLinkFeature,
         PaperDeathMessagesFeature,
     )
 

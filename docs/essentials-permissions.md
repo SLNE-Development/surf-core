@@ -105,7 +105,7 @@ gets the stop/restart notifications). See [surf-core-merge-plan.md](surf-core-me
 | Command | Old node (`surf.essentials.` …) | New node | Groups |
 |---|---|---|---|
 | /broadcast | `broadcast.command` | `surf.core.admin.broadcast` (merged with `/nbroadcast`) | — |
-| /changeslot → /maxplayers | `changeslot.command` | `surf.core.admin.maxplayers` | — |
+| /changeslot → `/surfcore join maxplayers` | `changeslot.command` | `surf.core.admin.maxplayers` | — |
 | /stop | `stop.command` | `surf.core.admin.stop` | — |
 | | `stop.notify` | `surf.core.essentials.stop.notify` | — (propose all team groups) |
 | /restart | `restart.command` | `surf.core.admin.restart` | — |

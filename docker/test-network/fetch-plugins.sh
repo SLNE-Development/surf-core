@@ -21,7 +21,7 @@
 # commandcontrol, whitelist, bitmap-provider and deathmessages) is built from this repository.
 set -euo pipefail
 
-SURF_API_VERSION="${SURF_API_VERSION:-3.52.1}"
+SURF_API_VERSION="${SURF_API_VERSION:-3.52.3}"
 SURF_RABBITMQ_VERSION="${SURF_RABBITMQ_VERSION:-1.6.10}"
 SURF_REDIS_VERSION="${SURF_REDIS_VERSION:-1.12.1}"
 # 1.2.5 is the newest surf-punish on the public reposilite; newer builds are only in the

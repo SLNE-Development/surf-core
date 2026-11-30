@@ -22,16 +22,22 @@ private enum class SpeedKind(val label: String, val walk: Boolean, val fly: Bool
 }
 
 /**
- * `/surfcore essentials speed [speed] [players]` (walk and fly speed),
- * `… speed walk [speed] [players]`, `… speed fly [speed] [players]`. Without a speed the default is
+ * `/surfcore essentials speed both|walk|fly [speed] [players]`. Without a speed the default is
  * restored. Speeds go from 0 to 10.
+ *
+ * The action itself takes no arguments: CommandAPI appends a subcommand's literal after the
+ * arguments of its parent, so optional arguments next to subcommands would break `/surfcore`.
  */
 fun speedAction() = PaperAdminAction(
     "speed",
     CorePermissions.Essentials.SPEED_COMMAND,
-    "Setzt die Geh- und Fluggeschwindigkeit (0-10, leer = Standard)",
-    "[walk|fly] [speed] [players]",
+    "Setzt die Geh- und/oder Fluggeschwindigkeit (0-10, leer = Standard)",
+    "both|walk|fly [speed] [players]",
 ) {
+    subcommand("both") {
+        configureSpeed(SpeedKind.BOTH)
+    }
+
     subcommand("walk") {
         withPermission(CorePermissions.Essentials.SPEED_COMMAND_WALK)
         configureSpeed(SpeedKind.WALK)
@@ -41,8 +47,6 @@ fun speedAction() = PaperAdminAction(
         withPermission(CorePermissions.Essentials.SPEED_COMMAND_FLY)
         configureSpeed(SpeedKind.FLY)
     }
-
-    configureSpeed(SpeedKind.BOTH)
 }
 
 private fun CommandAPICommand.configureSpeed(kind: SpeedKind) {

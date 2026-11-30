@@ -37,21 +37,29 @@ private val pendingShutdownKicks: MutableSet<UUID> = ConcurrentHashMap.newKeySet
 
 fun isRestartJoinBlocked() = blockRestartJoins
 
-/** `/surfcore essentials restart [delay [reason]]`, `… restart cancel`. */
+/**
+ * `/surfcore essentials restart schedule [delay [reason]]`, `… restart cancel`. Below `/surfcore`
+ * the schedule form needs its own literal: CommandAPI appends nested subcommand literals after the
+ * parent's arguments, so optional arguments next to `cancel` would break `/surfcore`.
+ */
 fun restartAction() = PaperAdminAction(
     "restart",
     CorePermissions.Essentials.RESTART_COMMAND,
     "Startet den Server neu, sofort oder nach einer Verzögerung",
-    "[delay [reason]] | cancel",
-) { configureRestart() }
+    "schedule [delay [reason]] | cancel",
+) {
+    subcommand("schedule") { configureRestartSchedule() }
+    configureRestartCancel()
+}
 
 /** The shortcut `/restart [delay [reason]]`, `/restart cancel`. */
 fun restartCommand() = commandAPICommand("restart") {
     withPermission(CorePermissions.Essentials.RESTART_COMMAND)
-    configureRestart()
+    configureRestartCancel()
+    configureRestartSchedule()
 }
 
-private fun CommandAPICommand.configureRestart() {
+private fun CommandAPICommand.configureRestartCancel() {
     subcommand("cancel") {
         anyExecutor { executor, _ ->
             if (restartTask == null && shutdownTask == null) {
@@ -76,7 +84,9 @@ private fun CommandAPICommand.configureRestart() {
             })
         }
     }
+}
 
+private fun CommandAPICommand.configureRestartSchedule() {
     withOptionalArguments(DurationArgument("delay"), GreedyRestartReasonArgument("reason"))
 
     anyExecutor { executor, args ->

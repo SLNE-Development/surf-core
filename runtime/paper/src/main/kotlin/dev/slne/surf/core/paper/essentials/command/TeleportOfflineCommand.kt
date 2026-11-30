@@ -23,16 +23,19 @@ import org.bukkit.OfflinePlayer
 import org.bukkit.entity.Player
 
 /**
- * `/surfcore essentials tpoffline <player>` teleports to the last location of an offline player,
+ * `/surfcore essentials tpoffline to <player>` teleports to the last location of an offline player,
  * `… tpoffline toplayer <player> <target>` and `… tpoffline tolocation <player> <location>` move
- * the stored location of an offline player.
+ * the stored location of an offline player. The action itself takes no arguments: CommandAPI
+ * appends nested subcommand literals after the parent's arguments.
  */
 fun teleportOfflineAction() = PaperAdminAction(
     "tpoffline",
     CorePermissions.Essentials.TELEPORT_COMMAND_OFFLINE,
     "Teleportiert zu Offline-Spielern oder versetzt sie",
-    "<player> | toplayer <player> <target> | tolocation <player> <location>",
+    "to <player> | toplayer <player> <target> | tolocation <player> <location>",
 ) {
+    subcommand("to") { configureTeleportToOffline() }
+
     subcommand("toplayer") {
         withPermission(CorePermissions.Essentials.TELEPORT_COMMAND_OFFLINE_OTHERS)
         offlinePlayerArgument()
@@ -98,7 +101,9 @@ fun teleportOfflineAction() = PaperAdminAction(
             }
         }
     }
+}
 
+private fun CommandAPICommand.configureTeleportToOffline() {
     offlinePlayerArgument()
 
     anyExecutorSuspend { sender, args ->

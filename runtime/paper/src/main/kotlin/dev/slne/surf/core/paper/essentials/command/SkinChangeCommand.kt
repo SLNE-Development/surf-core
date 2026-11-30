@@ -2,6 +2,7 @@ package dev.slne.surf.core.paper.essentials.command
 
 import com.destroystokyo.paper.profile.ProfileProperty
 import com.github.shynixn.mccoroutine.folia.entityDispatcher
+import dev.jorel.commandapi.CommandAPICommand
 import dev.jorel.commandapi.arguments.StringArgument
 import dev.jorel.commandapi.kotlindsl.getValue
 import dev.jorel.commandapi.kotlindsl.subcommand
@@ -18,14 +19,14 @@ import kotlinx.coroutines.withContext
 import org.bukkit.entity.Player
 
 /**
- * `/surfcore essentials skin <player> [target]` gives the target (yourself by default) the skin of
- * any Mojang account, `… skin reset [target]` restores the own skin.
+ * `/surfcore essentials skin set <player> [target]` gives the target (yourself by default) the skin
+ * of any Mojang account, `… skin reset [target]` restores the own skin.
  */
 fun skinAction() = PaperAdminAction(
     "skin",
     CorePermissions.Essentials.SKIN_CHANGE_COMMAND,
     "Ändert den Skin oder setzt ihn zurück",
-    "<player> [target] | reset [target]",
+    "set <player> [target] | reset [target]",
 ) {
     subcommand("reset") {
         withOptionalArguments(targetArgument())
@@ -83,6 +84,12 @@ fun skinAction() = PaperAdminAction(
         }
     }
 
+    // `set` instead of arguments on the action itself: CommandAPI appends the `reset` literal after
+    // the parent's arguments, which breaks `/surfcore` when the parent has optional ones.
+    subcommand("set") { configureSkinSet() }
+}
+
+private fun CommandAPICommand.configureSkinSet() {
     withArguments(StringArgument("player"))
     withOptionalArguments(targetArgument())
 

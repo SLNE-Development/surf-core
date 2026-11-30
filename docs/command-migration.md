@@ -129,17 +129,17 @@ permission nodes do not depend on the path; the old → new node mapping is in
 |---|---|
 | `/fly [player]` | `/fly [players]`, long form `/surfcore essentials fly [players]` |
 | `/heal [player]` | `/heal [players]`, long form `/surfcore essentials heal [players]` |
-| `/restart [delay [reason]]` | unchanged, long form `/surfcore essentials restart [delay [reason]]` |
+| `/restart [delay [reason]]` | unchanged, long form `/surfcore essentials restart schedule [delay [reason]]` |
 | `/restart #cancel` | `/restart cancel` (`/surfcore essentials restart cancel`) |
 | `/god [player]` | `/surfcore essentials god [players]` |
-| `/speed [speed]`, `/speed walk\|fly [speed [player]]` | `/surfcore essentials speed [speed [players]]`, `… speed walk\|fly [speed [players]]` (0–10) |
+| `/speed [speed]`, `/speed walk\|fly [speed [player]]` | `/surfcore essentials speed both\|walk\|fly [speed [players]]` (0–10) |
 | `/teleportrandom`, `/tpr` | `/surfcore essentials tpr` |
 | `/teleporttop`, `/tptop [player]` | `/surfcore essentials top [players]` |
-| `/teleportoffline`, `/tpo`, `/tpoff <target>` | `/surfcore essentials tpoffline <player>` |
+| `/teleportoffline`, `/tpo`, `/tpoff <target>` | `/surfcore essentials tpoffline to <player>` |
 | `/tpo <target> <onlineTarget>` | `/surfcore essentials tpoffline toplayer <player> <target>` |
 | `/tpo <target> <location>` | `/surfcore essentials tpoffline tolocation <player> <location>` |
 | `/gamemodeoffline`, `/gmo <gameMode> <target>` | `/surfcore essentials gmoffline <gamemode> <player>` |
-| `/skin <targetName> [target]` | `/surfcore essentials skin <player> [target]` |
+| `/skin <targetName> [target]` | `/surfcore essentials skin set <player> [target]` |
 | `/skin reset [target]` | `/surfcore essentials skin reset [target]` |
 | `/hurt <player> <damage>` | `/surfcore essentials hurt <targets> <amount>` (entities, amount ≥ 0) |
 | `/damage <player> <damage>` (alias of `/hurt`) | `/damage` follows the vanilla tree: `<target> <amount> [<damageType> [at <location> \| by <entity> [from <cause>]]]` |

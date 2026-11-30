@@ -25,15 +25,15 @@ fun friendAdminActions() = listOf(
         FriendAdminCommands.COOLDOWN_CLEAR_ARGUMENTS
     ) {
         subcommand("clear") {
-            offlinePlayerArgument("spieler")
-            offlinePlayerArgument("ziel", optional = true)
+            offlinePlayerArgument("player")
+            offlinePlayerArgument("target", optional = true)
 
             anyExecutorSuspend { sender, args ->
                 val notFound = sender.translate("common.command.player-not-found")
-                val player = args.awaitingOrNull<SurfPlayer?>("spieler") ?: failCommand(notFound)
-                val hasTarget = args.getOptional("ziel").isPresent
+                val player = args.awaitingOrNull<SurfPlayer?>("player") ?: failCommand(notFound)
+                val hasTarget = args.getOptional("target").isPresent
                 val target = if (hasTarget) {
-                    args.awaitingOrNull<SurfPlayer?>("ziel") ?: failCommand(notFound)
+                    args.awaitingOrNull<SurfPlayer?>("target") ?: failCommand(notFound)
                 } else {
                     null
                 }

@@ -73,7 +73,7 @@ friends.greeting.view-friends-hover: '<info>Klicke hier, um deine Freunde anzuse
 friends.greeting.view-requests-hover: '<info>Klicke hier, um deine Freundschaftsanfragen anzusehen.</info>'
 
 # /surfcore friends
-friends.admin.help.cooldown-clear: 'Löscht die Freundschaftsanfrage-Cooldowns eines Spielers (nur gegenüber ziel, falls angegeben)'
+friends.admin.help.cooldown-clear: 'Löscht die Freundschaftsanfrage-Cooldowns eines Spielers (nur gegenüber target, falls angegeben)'
 friends.admin.cooldown.self: '<error-prefix/><error>Ein Spieler hat keinen Cooldown gegenüber sich selbst.</error>'
 friends.admin.cooldown.none: '<info-prefix/><info>{player} hat keine Freundschaftsanfrage-Cooldowns.</info>'
 friends.admin.cooldown.none-towards: '<info-prefix/><info>{player} hat keine Freundschaftsanfrage-Cooldowns gegenüber {target}.</info>'

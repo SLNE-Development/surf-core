@@ -2,6 +2,7 @@
 common.command.nothing-available: 'There is nothing for you to do here.'
 common.command.player-not-found: '<error-prefix/><error>The player was not found.</error>'
 common.command.not-yourself: '<error-prefix/><error>You cannot do that with yourself.</error>'
+common.command.players-only: '<error-prefix/><error>Only players can run this command.</error>'
 common.help.click-to-insert: 'Click to insert the command.'
 common.admin.title: 'Administration'
 common.admin.click-to-show: 'Click to show the actions.'

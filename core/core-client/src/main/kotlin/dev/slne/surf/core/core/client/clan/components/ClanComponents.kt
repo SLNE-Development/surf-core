@@ -1,39 +1,39 @@
 package dev.slne.surf.core.core.client.clan.components
 
-import dev.slne.surf.api.core.font.toSmallCaps
 import dev.slne.surf.api.core.messages.Colors
 import dev.slne.surf.api.core.messages.CommonComponents
 import dev.slne.surf.api.core.messages.adventure.buildText
-import dev.slne.surf.api.core.messages.builder.SurfComponentBuilder
 import dev.slne.surf.core.api.clan.clan.Clan.Companion.DISCORD_LINK_REQUIRED_MEMBERS
 import dev.slne.surf.core.api.clan.member.ClanMemberRole
+import dev.slne.surf.core.core.client.i18n.SurfTranslations
+import dev.slne.surf.core.core.client.i18n.formatDateTime
 import dev.slne.surf.core.core.client.util.usernameOrUuid
 import dev.slne.surf.core.core.common.clan.clan.ClanImpl
-import java.time.format.DateTimeFormatter
-import net.kyori.adventure.text.ComponentLike
+import net.kyori.adventure.text.Component
 import net.kyori.adventure.text.event.ClickEvent
-import net.kyori.adventure.text.format.TextDecoration
 
 /**
- * The components that describe a clan, shared by every platform.
+ * The components that describe a clan, shared by every platform, rendered in the receiver's
+ * language.
  */
 object ClanComponents {
-    private val DATE_TIME_FORMATTER = DateTimeFormatter.ofPattern("dd.MM.yyyy HH:mm:ss")
 
+    /**
+     * The clan's name; hovering shows its information, clicking (with [withInvite]) opens its
+     * Discord.
+     */
     suspend fun renderClanInformationHover(
         clan: ClanImpl,
+        language: String,
         withInvite: Boolean = true,
     ) = buildText {
         val hoverComponent = buildText {
-            append(renderClanInformation(clan))
+            append(renderClanInformation(clan, language))
 
             if (withInvite) {
                 appendNewline()
                 appendNewline()
-
-                text("Klicke, um eine Einladung zum Clan-Discord", Colors.GRAY)
-                appendNewline()
-                text("zu erhalten.", Colors.GRAY)
+                append(SurfTranslations.translate(language, "clan.info.discord-hover"))
             }
         }
 
@@ -45,70 +45,40 @@ object ClanComponents {
         }
     }
 
-    suspend fun renderClanInformation(clan: ClanImpl) = buildText {
-        val createdBy = usernameOrUuid(clan.createdByUuid)
+    suspend fun renderClanInformation(clan: ClanImpl, language: String): Component = buildText {
         val activeMemberCount = clan.activeMemberCount
-        info("Informationen".toSmallCaps(), TextDecoration.BOLD)
 
-        appendNewline {
-            appendLine("Name".toSmallCaps(), clan.name)
-        }
-
-        appendNewline {
-            appendLine("Tag".toSmallCaps(), clan.tag)
-        }
-
-        appendNewline {
-            appendLine(
-                "Anführer".toSmallCaps(),
-                clan.members.count { it.role == ClanMemberRole.LEADER || it.role == ClanMemberRole.OWNER }
+        append(
+            SurfTranslations.translate(
+                language, "clan.info.details",
+                "name" to clan.name,
+                "tag" to clan.tag,
+                "leaders" to clan.members.count { it.role == ClanMemberRole.LEADER || it.role == ClanMemberRole.OWNER },
+                "officers" to clan.members.count { it.role == ClanMemberRole.OFFICER },
+                "active" to activeMemberCount,
+                "total" to clan.members.size,
+                "creator" to usernameOrUuid(clan.createdByUuid),
+                "created" to clan.createdAt.formatDateTime(language),
             )
-        }
-
-        appendNewline {
-            appendLine(
-                "Offiziere".toSmallCaps(),
-                clan.members.count { it.role == ClanMemberRole.OFFICER }
-            )
-        }
-
-        appendNewline {
-            appendLine(
-                "Mitglieder".toSmallCaps(),
-                "$activeMemberCount aktiv / ${clan.members.size} gesamt"
-            )
-        }
-
-        appendNewline {
-            appendLine("Erstellt von".toSmallCaps(), createdBy)
-        }
-
-        appendNewline {
-            appendLine("Erstellt am".toSmallCaps(), DATE_TIME_FORMATTER.format(clan.createdAt))
-        }
+        )
 
         if (activeMemberCount >= DISCORD_LINK_REQUIRED_MEMBERS) {
-            appendNewline {
-                appendLine(
-                    "Discord",
-                    clan.discordInvite ?: CommonComponents.DISCORD_LINK.color(Colors.WHITE)
-                )
-                clickEvent(discordClickEvent(clan))
-            }
+            appendNewline()
+            append(
+                SurfTranslations.translate(
+                    language, "clan.info.discord-line",
+                    "discord" to (clan.discordInvite?.let { Component.text(it, Colors.WHITE) }
+                        ?: CommonComponents.DISCORD_LINK.color(Colors.WHITE)),
+                ).clickEvent(discordClickEvent(clan))
+            )
         }
     }
 
     /** Opens the clan's own Discord invite, or the network's Discord where it has none. */
     private fun discordClickEvent(clan: ClanImpl) =
         clan.discordInvite?.let { ClickEvent.openUrl(it) } ?: CommonComponents.DISCORD_LINK.clickEvent()
-
-    private fun SurfComponentBuilder.appendLine(key: String, value: Any) = append {
-        info("| ", TextDecoration.BOLD)
-        text("$key: ", Colors.GRAY)
-        if (value is ComponentLike) {
-            append(value)
-        } else {
-            text(value.toString(), Colors.WHITE)
-        }
-    }
 }
+
+/** The name of this role in [language], in the role's colour. */
+fun ClanMemberRole.render(language: String): Component =
+    SurfTranslations.translate(language, "clan.role.${name.lowercase()}").colorIfAbsent(displayName.color())

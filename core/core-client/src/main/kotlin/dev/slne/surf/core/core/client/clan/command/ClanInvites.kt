@@ -1,101 +1,24 @@
 package dev.slne.surf.core.core.client.clan.command
 
-import dev.slne.surf.api.core.messages.adventure.buildText
 import dev.slne.surf.core.core.client.clan.components.ClanComponents
+import dev.slne.surf.core.core.client.i18n.SurfTranslations
 import dev.slne.surf.core.core.common.clan.clan.ClanImpl
-import net.kyori.adventure.text.event.ClickEvent
-
-const val NO_INVITE_PERMISSION = "Du hast keine Berechtigung, Spieler in den Clan einzuladen."
-const val INVITEE_ALREADY_IN_CLAN = "Der Spieler ist bereits in einem Clan."
-const val INVITEE_ALREADY_INVITED = "Der Spieler wurde bereits eingeladen."
-const val INVITEE_DISABLED_INVITATIONS = "Der Spieler nimmt keine Einladungen an."
-const val INVITE_ALREADY_DENIED = "Diese Einladung wurde bereits abgelehnt."
-const val INVITE_REVOKE_FAILED = "Die Einladung konnte nicht zurückgezogen werden."
+import net.kyori.adventure.text.Component
 
 /**
- * Confirms to the clan member that the invitation of [inviteeName] was taken back.
+ * Confirms to the inviter in [language] that [inviteeName] was invited into [clan].
  */
-fun inviteRevokedMessage(inviteeName: String) = buildText {
-    appendSuccessPrefix()
-    success("Die Einladung an ")
-    variableValue(inviteeName)
-    success(" wurde zurückgezogen.")
-}
+suspend fun inviteSentMessage(inviteeName: String, clan: ClanImpl, language: String): Component =
+    SurfTranslations.translate(
+        language, "clan.invite.sent",
+        "player" to inviteeName,
+        "clan" to ClanComponents.renderClanInformationHover(clan, language),
+    )
 
 /**
- * Confirms to the inviter that [inviteeName] was invited into [clan].
+ * Confirms to the invitee in [language] that they joined [clan].
  */
-suspend fun inviteSentMessage(inviteeName: String, clan: ClanImpl) = buildText {
-    appendSuccessPrefix()
-    success("Du hast ")
-    variableValue(inviteeName)
-    success(" in den Clan ")
-    append(ClanComponents.renderClanInformationHover(clan))
-    success(" eingeladen.")
-}
-
-/**
- * Offers the invitee the invitation into [clanName], with buttons to accept or deny it.
- */
-fun inviteReceivedMessage(inviterName: String, clanName: String, clanTag: String) = buildText {
-    appendInfoPrefix()
-    info("Du wurdest von ")
-    variableValue(inviterName)
-    info(" in den Clan ")
-    variableValue(clanName)
-    info(" eingeladen. ")
-
-    append {
-        success("[Annehmen]")
-        hoverEvent(buildText {
-            info("Klicke hier, um die Einladung anzunehmen.")
-        })
-        clickEvent(ClickEvent.runCommand("/clan accept $clanTag"))
-    }
-
-    appendSpace()
-
-    append {
-        error("[Ablehnen]")
-        hoverEvent(buildText {
-            info("Klicke hier, um die Einladung abzulehnen.")
-        })
-        clickEvent(ClickEvent.runCommand("/clan deny $clanTag"))
-    }
-}
-
-/**
- * Confirms to the invitee that they joined [clan].
- */
-suspend fun inviteAcceptedMessage(clan: ClanImpl) = buildText {
-    appendSuccessPrefix()
-    success("Du bist dem Clan ")
-    append(ClanComponents.renderClanInformationHover(clan))
-    success(" beigetreten.")
-}
-
-/**
- * Announces to the clan that [memberName] joined it.
- */
-fun memberJoinedMessage(memberName: String) = buildText {
-    appendInfoPrefix()
-    variableValue(memberName)
-    info(" ist dem Clan beigetreten.")
-}
-
-/**
- * Confirms to the invitee that they turned the invitation down.
- */
-fun inviteDeniedMessage() = buildText {
-    appendSuccessPrefix()
-    success("Du hast die Einladung abgelehnt.")
-}
-
-/**
- * Notifies the inviter that [inviteeName] turned their invitation down.
- */
-fun inviteDeniedNotification(inviteeName: String) = buildText {
-    appendInfoPrefix()
-    variableValue(inviteeName)
-    info(" hat deine Clan-Einladung abgelehnt.")
-}
+suspend fun inviteAcceptedMessage(clan: ClanImpl, language: String): Component =
+    SurfTranslations.translate(
+        language, "clan.invite.accepted", "clan" to ClanComponents.renderClanInformationHover(clan, language)
+    )

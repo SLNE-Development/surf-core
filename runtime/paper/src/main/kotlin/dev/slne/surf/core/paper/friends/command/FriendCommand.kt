@@ -20,8 +20,8 @@ import dev.slne.surf.core.paper.command.playerClickEvent
 import dev.slne.surf.core.paper.command.playerExecutorSuspend
 import dev.slne.surf.core.paper.friends.command.argument.FriendsPlayerArgument
 
-private const val PLAYER = "spieler"
-private const val FRIEND = "freund"
+private const val PLAYER = "player"
+private const val FRIEND = "friend"
 
 /**
  * `/friend` with every subcommand; there are no short forms.
@@ -104,7 +104,7 @@ fun registerFriendCommands() {
     }
 }
 
-/** `/friend add <spieler>`. */
+/** `/friend add <player>`. */
 private fun friendAddCommand(name: String) = CommandAPICommand(name).apply {
     withPermission(CorePermissions.Friends.COMMAND_ADD)
     offlinePlayerArgument(PLAYER)
@@ -114,7 +114,7 @@ private fun friendAddCommand(name: String) = CommandAPICommand(name).apply {
     }
 }
 
-/** `/friend list [seite]`. */
+/** `/friend list [page]`. */
 private fun friendListCommand(name: String) = CommandAPICommand(name).apply {
     withPermission(CorePermissions.Friends.COMMAND_LIST)
     pageArgument()

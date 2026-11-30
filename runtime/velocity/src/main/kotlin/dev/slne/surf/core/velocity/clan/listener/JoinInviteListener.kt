@@ -3,11 +3,11 @@ package dev.slne.surf.core.velocity.clan.listener
 import com.github.shynixn.mccoroutine.velocity.launch
 import com.velocitypowered.api.event.Subscribe
 import com.velocitypowered.api.event.player.ServerConnectedEvent
-import dev.slne.surf.api.core.font.toSmallCaps
 import dev.slne.surf.api.core.messages.adventure.sendText
 import dev.slne.surf.core.api.clan.SurfClanApi
 import dev.slne.surf.core.api.clan.invite.ClanInvite
 import dev.slne.surf.core.core.client.clan.components.ClanComponents
+import dev.slne.surf.core.core.client.i18n.SurfTranslations
 import dev.slne.surf.core.core.common.clan.clan.ClanImpl
 import dev.slne.surf.core.velocity.plugin
 import kotlin.time.Duration.Companion.seconds
@@ -41,13 +41,11 @@ object JoinInviteListener {
                 return@launch
             }
 
-            val renderedInvites = renderInvites(invites)
+            val language = SurfTranslations.language(player.uniqueId)
+            val renderedInvites = renderInvites(invites, language)
 
             player.sendText {
-                appendInfoPrefix()
-                info("Du hast noch ".toSmallCaps())
-                variableValue(invites.size)
-                info(" offene Clan-Einladung${if (invites.size == 1) "" else "en"}.".toSmallCaps())
+                append(SurfTranslations.translate(language, "clan.invite.pending", "count" to invites.size))
                 appendCollectionNewLine(renderedInvites) { it.asComponent() }
             }
         }
@@ -56,7 +54,7 @@ object JoinInviteListener {
     /**
      * Renders [invites] in their order, leaving out invitations whose clan no longer exists.
      */
-    private suspend fun renderInvites(invites: List<ClanInvite>): List<ClanInviteRenderData> {
+    private suspend fun renderInvites(invites: List<ClanInvite>, language: String): List<ClanInviteRenderData> {
         val rendered = arrayOfNulls<ClanInviteRenderData>(invites.size)
         val semaphore = Semaphore(MAX_CONCURRENT_CLAN_LOOKUPS)
 
@@ -67,9 +65,10 @@ object JoinInviteListener {
                         val clan = invite.getClan() ?: return@launch
                         rendered[slot] = ClanInviteRenderData(
                             clanInformationHover = ClanComponents.renderClanInformationHover(
-                                clan as ClanImpl
+                                clan as ClanImpl, language
                             ),
-                            clanTag = clan.tag
+                            clanTag = clan.tag,
+                            language = language,
                         )
                     }
                 }

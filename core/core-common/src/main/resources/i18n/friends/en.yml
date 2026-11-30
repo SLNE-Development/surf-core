@@ -73,7 +73,7 @@ friends.greeting.view-friends-hover: '<info>Click here to see your friends.</inf
 friends.greeting.view-requests-hover: '<info>Click here to see your friend requests.</info>'
 
 # /surfcore friends
-friends.admin.help.cooldown-clear: 'Deletes the friend request cooldowns of a player (only towards ziel if given)'
+friends.admin.help.cooldown-clear: 'Deletes the friend request cooldowns of a player (only towards target if given)'
 friends.admin.cooldown.self: '<error-prefix/><error>A player has no cooldown towards themselves.</error>'
 friends.admin.cooldown.none: '<info-prefix/><info>{player} has no friend request cooldowns.</info>'
 friends.admin.cooldown.none-towards: '<info-prefix/><info>{player} has no friend request cooldowns towards {target}.</info>'

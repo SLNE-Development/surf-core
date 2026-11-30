@@ -10,11 +10,10 @@ import dev.slne.surf.core.api.clan.SurfClanApi
 import dev.slne.surf.core.api.clan.clan.Clan
 import dev.slne.surf.core.api.clan.invite.ClanInvite
 import dev.slne.surf.core.api.clan.member.ClanMember
-import dev.slne.surf.core.core.client.clan.Messages
 import dev.slne.surf.core.core.client.clan.command.*
 import dev.slne.surf.core.core.client.clan.services.ClientClanService
-import dev.slne.surf.core.core.client.command.CommandMessages
-import dev.slne.surf.core.paper.command.argumentError
+import dev.slne.surf.core.core.client.i18n.language
+import dev.slne.surf.core.core.client.i18n.translate
 import dev.slne.surf.core.paper.command.failCommand
 import dev.slne.surf.core.paper.plugin
 import java.util.*
@@ -37,7 +36,12 @@ private fun playerSuggestions(names: suspend (UUID) -> Collection<String>) =
     }
 
 private fun CustomArgument.CustomArgumentInfo<String>.playerUuid(): UUID =
-    (sender as? Player)?.uniqueId ?: failCommand(CommandMessages.PLAYERS_ONLY)
+    (sender as? Player)?.uniqueId ?: failCommand(sender.translate("common.command.players-only"))
+
+/** Fails the command when the sender is in no clan. */
+private suspend fun CustomArgument.CustomArgumentInfo<String>.requireClan(player: UUID) {
+    SurfClanApi.findClanByPlayer(player) ?: failCommand(sender.translate("clan.common.not-in-clan"))
+}
 
 /** Any clan, given by its tag. */
 class ClanByTagArgument(nodeName: String) : SuspendCustomArgument<Clan, String>(StringArgument(nodeName)) {
@@ -48,7 +52,8 @@ class ClanByTagArgument(nodeName: String) : SuspendCustomArgument<Clan, String>(
     }
 
     override suspend fun CoroutineScope.parse(info: CustomArgumentInfo<String>): Clan =
-        SurfClanApi.findClanByTag(info.currentInput) ?: failCommand(Messages.unknownClanWithTag(info.currentInput))
+        SurfClanApi.findClanByTag(info.currentInput)
+            ?: failCommand(info.sender.translate("clan.argument.unknown-clan", "tag" to info.currentInput))
 }
 
 /**
@@ -66,10 +71,12 @@ class ClanInviteArgument(
 
     override suspend fun CoroutineScope.parse(info: CustomArgumentInfo<String>): ClanInvite {
         val player = info.playerUuid()
-        if (rejectClanMembers && SurfClanApi.findClanByPlayer(player) != null) failCommand(Messages.ALREADY_IN_CLAN)
+        if (rejectClanMembers && SurfClanApi.findClanByPlayer(player) != null) {
+            failCommand(info.sender.translate("clan.common.already-in-clan"))
+        }
 
         return findClanInviteByTagOrName(player, info.currentInput)
-            ?: failCommand(Messages.noPendingInviteForClan(info.currentInput))
+            ?: failCommand(info.sender.translate("clan.argument.no-invite-from-clan", "clan" to info.currentInput))
     }
 }
 
@@ -81,9 +88,10 @@ class ClanMemberArgument(nodeName: String) : SuspendCustomArgument<ClanMember, S
 
     override suspend fun CoroutineScope.parse(info: CustomArgumentInfo<String>): ClanMember {
         val player = info.playerUuid()
-        SurfClanApi.findClanByPlayer(player) ?: failCommand(Messages.NOT_IN_CLAN)
+        info.requireClan(player)
 
-        return findClanMember(player, info.currentInput) ?: failCommand(Messages.unknownClanMember(info.currentInput))
+        return findClanMember(player, info.currentInput)
+            ?: failCommand(info.sender.translate("clan.argument.unknown-member", "name" to info.currentInput))
     }
 }
 
@@ -95,10 +103,10 @@ class PendingClanInviteArgument(nodeName: String) : SuspendCustomArgument<ClanIn
 
     override suspend fun CoroutineScope.parse(info: CustomArgumentInfo<String>): ClanInvite {
         val player = info.playerUuid()
-        SurfClanApi.findClanByPlayer(player) ?: failCommand(Messages.NOT_IN_CLAN)
+        info.requireClan(player)
 
         return findPendingInvite(player, info.currentInput)
-            ?: failCommand(Messages.noPendingInviteForPlayer(info.currentInput))
+            ?: failCommand(info.sender.translate("clan.argument.no-invite-for-player", "player" to info.currentInput))
     }
 }
 
@@ -113,7 +121,10 @@ abstract class HexColorArgument<T>(
     factory: (String) -> T?,
 ) : CustomArgument<T, String>(GreedyStringArgument(nodeName), { info ->
     val input = info.currentInput().trim()
-    normalizeHexColor(input, length)?.let(factory) ?: throw argumentError(invalidHexColorMessage(input, length))
+    normalizeHexColor(input, length)?.let(factory)
+        ?: throw CustomArgument.CustomArgumentException.fromAdventureComponent(
+            invalidHexColorMessage(info.sender().language(), input, length)
+        )
 }) {
     init {
         replaceSuggestions(ArgumentSuggestions.strings(suggestions))

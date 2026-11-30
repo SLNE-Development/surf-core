@@ -57,6 +57,11 @@ rm -f "$OUT"/paper/surf-core-paper-2.*-all.jar "$OUT"/velocity/surf-core-velocit
     "$OUT"/velocity/miniplaceholders/expansions/surf-player-placeholder-expansion.jar \
     "$OUT"/microservice/surf-core-legacy-microservice.jar
 
+# surf-api server jars of other versions (both would load as plugins).
+for jar in "$OUT"/paper/surf-api-paper-server-*.jar "$OUT"/velocity/surf-api-velocity-server-*.jar; do
+    [[ -e "$jar" && "$jar" != *"-$SURF_API_VERSION.jar" ]] && rm -f "$jar"
+done
+
 mkdir -p "$OUT/paper" "$OUT/velocity/miniplaceholders/expansions" "$OUT/minestom" "$OUT/minestom-server" "$OUT/microservice"
 
 # fetch <target file> <url>

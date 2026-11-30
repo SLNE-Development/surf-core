@@ -1,50 +1,64 @@
 package dev.slne.surf.core.minestom.essentials.command
 
 import dev.slne.surf.api.core.font.toSmallCaps
-import dev.slne.surf.api.core.messages.adventure.buildText
-import dev.slne.surf.api.core.messages.adventure.sendText
+import dev.slne.surf.api.core.messages.Colors
+import dev.slne.surf.api.core.messages.joinToComponent
 import dev.slne.surf.api.minestom.command.CommandAPICommand
 import dev.slne.surf.api.minestom.command.dsl.anyExecutor
 import dev.slne.surf.api.minestom.command.dsl.commandTree
 import dev.slne.surf.api.minestom.command.dsl.literalArgument
-import dev.slne.surf.api.minestom.command.executor.CommandArguments
-import net.minestom.server.command.CommandSender
 import dev.slne.surf.api.minestom.command.dsl.subcommand
+import dev.slne.surf.api.minestom.command.executor.CommandArguments
+import dev.slne.surf.core.core.client.i18n.SurfTranslations
+import dev.slne.surf.core.core.client.i18n.language
+import dev.slne.surf.core.core.client.i18n.sendTranslated
+import dev.slne.surf.core.core.client.i18n.translate
 import dev.slne.surf.core.core.common.permission.CorePermissions
-import dev.slne.surf.core.minestom.command.failCommand
 import dev.slne.surf.core.minestom.essentials.util.INFINITE_DURATION
-import dev.slne.surf.core.minestom.essentials.util.broadcast
+import dev.slne.surf.core.minestom.essentials.util.broadcastTranslated
+import dev.slne.surf.core.minestom.essentials.util.countdownParts
+import dev.slne.surf.core.minestom.essentials.util.failTranslated
 import dev.slne.surf.core.minestom.essentials.util.senderName
 import dev.slne.surf.core.minestom.essentials.util.shouldAnnounceRestart
-import dev.slne.surf.core.minestom.essentials.util.userContent
 import java.time.Duration
 import net.kyori.adventure.sound.Sound
 import net.kyori.adventure.text.Component
 import net.minestom.server.MinecraftServer
+import net.minestom.server.command.CommandSender
 import net.minestom.server.sound.SoundEvent
 import net.minestom.server.timer.Task
 import net.minestom.server.timer.TaskSchedule
+
+/**
+ * This duration in [language] with every non-zero part down to seconds ("1 Minute, 5 Sekunden"),
+ * in the variable value colour; [INFINITE_DURATION] reads as unlimited.
+ */
+internal fun Duration.countdown(language: String): Component {
+    val parts = countdownParts()
+        ?: return SurfTranslations.translate(language, "essentials.duration.unlimited").color(Colors.VARIABLE_VALUE)
+    return parts.joinToComponent { (key, value) ->
+        SurfTranslations.translate(language, key, "count" to value).color(Colors.VARIABLE_VALUE)
+    }
+}
 
 /** `/stop`: notifies the holders of the stop notification, kicks everybody and stops Minestom. */
 fun stopCommand() = commandTree("stop") {
     withPermission(CorePermissions.Essentials.STOP_COMMAND)
     anyExecutor { sender, _ ->
-        sender.sendText {
-            appendSuccessPrefix()
-            success("Der Server wird heruntergefahren...")
-        }
-        broadcast(buildText {
-            appendSuccessPrefix()
-            variableValue(sender.senderName)
-            success(" fährt den Server herunter...")
-        }, CorePermissions.Essentials.STOP_NOTIFY)
+        sender.sendTranslated("essentials.stop.stopping")
+        broadcastTranslated(
+            "essentials.stop.notify",
+            "player" to sender.senderName,
+            permission = CorePermissions.Essentials.STOP_NOTIFY,
+        )
 
-        shutdown(buildText { error("Der Server wird heruntergefahren...") })
+        shutdown("essentials.stop.kick")
     }
 }
 
-private fun shutdown(kickMessage: Component) {
-    MinecraftServer.getConnectionManager().onlinePlayers.forEach { it.kick(kickMessage) }
+/** Kicks every player with [kickKey] in their language and stops the server. */
+private fun shutdown(kickKey: String) {
+    MinecraftServer.getConnectionManager().onlinePlayers.forEach { it.kick(it.translate(kickKey)) }
     // Let the kicks go out before the server stops.
     MinecraftServer.getSchedulerManager().scheduleNextTick { MinecraftServer.stopCleanly() }
 }
@@ -78,40 +92,30 @@ object RestartService {
         countdown = MinecraftServer.getSchedulerManager().buildTask {
             if (remaining <= 0) {
                 cancel()
-                broadcast(buildText {
-                    appendSuccessPrefix()
-                    success("Der Server wird ")
-                    variableValue("jetzt")
-                    success(" neu gestartet...")
-                })
+                broadcastTranslated("essentials.restart.now")
                 restartNow()
                 return@buildTask
             }
 
-            val remainingText = Duration.ofSeconds(remaining).userContent()
+            val remainingDuration = Duration.ofSeconds(remaining)
             val players = MinecraftServer.getConnectionManager().onlinePlayers
             if (shouldAnnounceRestart(remaining, total)) {
                 players.forEach {
-                    it.sendText {
-                        appendSuccessPrefix()
-                        success("Der Server wird in ")
-                        variableValue(remainingText)
-                        success(" neu gestartet...")
-                        if (reason != null) {
-                            appendNewInfoPrefixedLine {
-                                spacer("Grund: ")
-                                info(reason.toSmallCaps())
-                            }
-                        }
+                    val time = remainingDuration.countdown(it.language())
+                    if (reason != null) {
+                        it.sendTranslated(
+                            "essentials.restart.countdown-reason",
+                            "time" to time,
+                            "reason" to reason.toSmallCaps(),
+                        )
+                    } else {
+                        it.sendTranslated("essentials.restart.countdown", "time" to time)
                     }
                     it.playSound(Sound.sound(SoundEvent.BLOCK_NOTE_BLOCK_PLING, Sound.Source.MASTER, 1f, 1f), Sound.Emitter.self())
                 }
             }
             players.forEach {
-                it.sendActionBar(buildText {
-                    success("Neustart in ")
-                    variableValue(remainingText)
-                })
+                it.sendActionBar(it.translate("essentials.restart.actionbar", "time" to remainingDuration.countdown(it.language())))
             }
             remaining--
         }.repeat(TaskSchedule.seconds(1)).schedule()
@@ -119,49 +123,35 @@ object RestartService {
 
     fun restartNow() {
         shuttingDown = true
-        shutdown(buildText { error("Der Server wird neugestartet...") })
+        shutdown("essentials.restart.kick")
     }
 }
 
 private fun restartImmediately(sender: CommandSender) {
-    sender.sendText {
-        appendSuccessPrefix()
-        success("Du startest den Server neu...")
-    }
-    broadcast(buildText {
-        appendSuccessPrefix()
-        variableValue(sender.senderName)
-        success(" startet den Server neu...")
-    }, CorePermissions.Essentials.RESTART_NOTIFY)
+    sender.sendTranslated("essentials.restart.restarting")
+    broadcastTranslated(
+        "essentials.restart.notify",
+        "player" to sender.senderName,
+        permission = CorePermissions.Essentials.RESTART_NOTIFY,
+    )
 
     RestartService.restartNow()
 }
 
 private fun cancelRestart(sender: CommandSender) {
-    if (!RestartService.cancel()) failCommand("Es läuft kein geplanter Neustart.")
+    if (!RestartService.cancel()) sender.failTranslated("essentials.restart.none-scheduled")
 
-    sender.sendText {
-        appendSuccessPrefix()
-        success("Der geplante Neustart wurde abgebrochen.")
-    }
-    broadcast(buildText {
-        appendErrorPrefix()
-        error("Der geplante Neustart wurde abgebrochen.")
-    })
+    sender.sendTranslated("essentials.restart.cancelled")
+    broadcastTranslated("essentials.restart.cancelled-broadcast")
 }
 
 private fun scheduleRestart(sender: CommandSender, args: CommandArguments) {
     val delay: Duration = args.get("delay")
     if (delay == INFINITE_DURATION || delay.seconds < 1) {
-        failCommand("Die Verzögerung muss mindestens 1 Sekunde betragen.")
+        sender.failTranslated("essentials.restart.delay-too-short")
     }
     RestartService.schedule(delay, args.getOptional<String>("reason"))
-    sender.sendText {
-        appendSuccessPrefix()
-        success("Der Server wird in ")
-        variableValue(delay.userContent())
-        success(" neu gestartet.")
-    }
+    sender.sendTranslated("essentials.restart.countdown", "time" to delay.countdown(sender.language()))
 }
 
 /** `/restart [#cancel | <delay> [reason]]`, the shortcut of `/surfcore essentials restart`. */

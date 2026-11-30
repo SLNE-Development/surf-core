@@ -4,7 +4,7 @@ import dev.jorel.commandapi.CommandAPICommand
 import dev.jorel.commandapi.kotlindsl.anyExecutor
 import dev.jorel.commandapi.kotlindsl.commandAPICommand
 import dev.jorel.commandapi.kotlindsl.entitySelectorArgumentManyPlayers
-import dev.slne.surf.api.core.messages.adventure.sendText
+import dev.slne.surf.core.core.client.i18n.sendTranslated
 import dev.slne.surf.core.core.common.permission.CorePermissions
 import dev.slne.surf.core.paper.command.PaperAdminAction
 import org.bukkit.attribute.Attribute
@@ -14,7 +14,7 @@ import org.bukkit.entity.Player
 fun healAction() = PaperAdminAction(
     "heal",
     CorePermissions.Essentials.HEAL_COMMAND,
-    "Heilt Spieler und stillt ihren Hunger",
+    "essentials.admin.help.heal",
     "[players]",
 ) { configureHeal() }
 
@@ -36,17 +36,10 @@ private fun CommandAPICommand.configureHeal() {
         for (player in players) {
             player.runOwned(::heal)
 
-            player.sendText {
-                appendSuccessPrefix()
-                success(if (self) "Du hast dich geheilt." else "Du wurdest geheilt.")
-            }
+            player.sendTranslated(if (self) "essentials.heal.self" else "essentials.heal.target")
         }
 
-        sender.sendTargetSummary(players) {
-            appendSuccessPrefix()
-            targets(players)
-            success(" ${players.inflect("wurde", "wurden")} geheilt.")
-        }
+        sender.sendTargetSummary(players, "essentials.heal.summary")
     }
 }
 

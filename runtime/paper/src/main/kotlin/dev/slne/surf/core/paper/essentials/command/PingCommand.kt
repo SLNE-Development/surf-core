@@ -1,7 +1,8 @@
 package dev.slne.surf.core.paper.essentials.command
 
 import dev.jorel.commandapi.kotlindsl.*
-import dev.slne.surf.api.core.messages.adventure.sendText
+import dev.slne.surf.api.core.messages.adventure.buildText
+import dev.slne.surf.core.core.client.i18n.sendTranslated
 import dev.slne.surf.core.core.common.permission.CorePermissions
 import dev.slne.surf.core.paper.essentials.util.util.coloredPing
 import org.bukkit.entity.Player
@@ -9,14 +10,7 @@ import org.bukkit.entity.Player
 fun pingCommand() = commandTree("ping") {
     withPermission(CorePermissions.Essentials.PING_COMMAND)
     playerExecutor { player, _ ->
-        val ping = player.ping.toLong()
-
-        player.sendText {
-            appendInfoPrefix()
-            info("Du hast einen Ping von ")
-            coloredPing(ping)
-            info(".")
-        }
+        player.sendTranslated("essentials.ping.self", "ping" to pingComponent(player))
     }
 
     entitySelectorArgumentOnePlayer("target") {
@@ -24,15 +18,9 @@ fun pingCommand() = commandTree("ping") {
         anyExecutor { executor, args ->
             val target: Player by args
 
-            val ping = target.ping.toLong()
-
-            executor.sendText {
-                appendInfoPrefix()
-                variableValue(target.name)
-                info(" hat einen Ping von ")
-                coloredPing(ping)
-                info(".")
-            }
+            executor.sendTranslated("essentials.ping.other", "player" to target.name, "ping" to pingComponent(target))
         }
     }
 }
+
+private fun pingComponent(player: Player) = buildText { coloredPing(player.ping.toLong()) }

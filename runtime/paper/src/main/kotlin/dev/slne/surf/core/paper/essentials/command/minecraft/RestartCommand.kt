@@ -5,17 +5,20 @@ import dev.jorel.commandapi.kotlindsl.anyExecutor
 import dev.jorel.commandapi.kotlindsl.commandAPICommand
 import dev.jorel.commandapi.kotlindsl.subcommand
 import dev.slne.surf.api.core.font.toSmallCaps
-import dev.slne.surf.api.core.messages.adventure.buildText
-import dev.slne.surf.api.core.messages.adventure.sendText
 import dev.slne.surf.api.core.messages.adventure.sound
 import dev.slne.surf.api.paper.extensions.server
 import dev.slne.surf.api.paper.util.forEachPlayer
+import dev.slne.surf.core.core.client.i18n.language
+import dev.slne.surf.core.core.client.i18n.sendTranslated
+import dev.slne.surf.core.core.client.i18n.translate
 import dev.slne.surf.core.core.common.permission.CorePermissions
 import dev.slne.surf.core.paper.command.PaperAdminAction
-import dev.slne.surf.core.paper.command.failCommand
 import dev.slne.surf.core.paper.essentials.command.argument.DurationArgument
 import dev.slne.surf.core.paper.essentials.command.argument.GreedyRestartReasonArgument
-import dev.slne.surf.core.paper.essentials.util.util.userContent
+import dev.slne.surf.core.paper.essentials.command.failTranslated
+import dev.slne.surf.core.paper.essentials.config.restartConfig
+import dev.slne.surf.core.paper.essentials.util.util.broadcastTranslated
+import dev.slne.surf.core.paper.essentials.util.util.countdown
 import dev.slne.surf.core.paper.plugin
 import io.papermc.paper.threadedregions.scheduler.ScheduledTask
 import java.time.Duration
@@ -46,7 +49,7 @@ fun isRestartJoinBlocked() = blockRestartJoins || restartTask != null
 fun restartAction() = PaperAdminAction(
     "restart",
     CorePermissions.Essentials.RESTART_COMMAND,
-    "Startet den Server neu, sofort oder nach einer Verzögerung",
+    "essentials.admin.help.restart",
     "schedule [delay [reason]] | cancel",
 ) {
     subcommand("schedule") { configureRestartSchedule() }
@@ -64,7 +67,7 @@ private fun CommandAPICommand.configureRestartCancel() {
     subcommand("cancel") {
         anyExecutor { executor, _ ->
             if (restartTask == null && shutdownTask == null) {
-                failCommand("Es läuft kein geplanter Neustart.")
+                executor.failTranslated("essentials.restart.none-scheduled")
             }
 
             restartTask?.cancel()
@@ -74,15 +77,8 @@ private fun CommandAPICommand.configureRestartCancel() {
             blockRestartJoins = false
             pendingShutdownKicks.clear()
 
-            executor.sendText {
-                appendSuccessPrefix()
-                success("Der geplante Neustart wurde abgebrochen.")
-            }
-
-            Bukkit.broadcast(buildText {
-                appendErrorPrefix()
-                error("Der geplante Neustart wurde abgebrochen.")
-            })
+            executor.sendTranslated("essentials.restart.cancelled")
+            broadcastTranslated("essentials.restart.cancelled-broadcast")
         }
     }
 }
@@ -95,16 +91,13 @@ private fun CommandAPICommand.configureRestartSchedule() {
         val reason = args.getOptional("reason").orElse(null) as String?
 
         if (delay == null) {
-            executor.sendText {
-                appendSuccessPrefix()
-                success("Du startest den Server neu...")
-            }
+            executor.sendTranslated("essentials.restart.restarting")
 
-            Bukkit.broadcast(buildText {
-                appendSuccessPrefix()
-                variableValue(executor.name)
-                success(" startet den Server neu...")
-            }, CorePermissions.Essentials.RESTART_NOTIFY)
+            broadcastTranslated(
+                "essentials.restart.notify",
+                "player" to executor.name,
+                permission = CorePermissions.Essentials.RESTART_NOTIFY,
+            )
 
             beginRestartShutdown()
             return@anyExecutor
@@ -112,7 +105,7 @@ private fun CommandAPICommand.configureRestartSchedule() {
 
         // `infinite` parses to a negative duration and is rejected here as well.
         if (delay.seconds < 1) {
-            failCommand("Die Verzögerung muss mindestens 1 Sekunde betragen.")
+            executor.failTranslated("essentials.restart.delay-too-short")
         }
 
         scheduleRestart(delay, reason)
@@ -128,12 +121,7 @@ private fun scheduleRestart(delay: Duration, reason: String?) {
             restartTask?.cancel()
             restartTask = null
 
-            Bukkit.broadcast(buildText {
-                appendSuccessPrefix()
-                success("Der Server wird ")
-                variableValue("jetzt")
-                success(" neu gestartet...")
-            })
+            broadcastTranslated("essentials.restart.now")
 
             beginRestartShutdown()
             return@runAtFixedRate
@@ -141,17 +129,15 @@ private fun scheduleRestart(delay: Duration, reason: String?) {
 
         if (shouldNotify(remaining, delay)) {
             forEachPlayer {
-                it.sendText {
-                    appendSuccessPrefix()
-                    success("Der Server wird in ")
-                    variableValue(remaining.userContent())
-                    success(" neu gestartet...")
-                    if (reason != null) {
-                        appendNewInfoPrefixedLine {
-                            spacer("Grund: ")
-                            info(reason.toSmallCaps())
-                        }
-                    }
+                val time = remaining.countdown(it.language())
+                if (reason != null) {
+                    it.sendTranslated(
+                        "essentials.restart.countdown-reason",
+                        "time" to time,
+                        "reason" to reason.toSmallCaps(),
+                    )
+                } else {
+                    it.sendTranslated("essentials.restart.countdown", "time" to time)
                 }
 
                 it.playSound(sound {
@@ -161,10 +147,7 @@ private fun scheduleRestart(delay: Duration, reason: String?) {
         }
 
         forEachPlayer {
-            it.sendActionBar(buildText {
-                success("Neustart in ")
-                variableValue(remaining.userContent())
-            })
+            it.sendActionBar(it.translate("essentials.restart.actionbar", "time" to remaining.countdown(it.language())))
         }
 
         remaining = remaining.minusSeconds(1)
@@ -214,9 +197,7 @@ private fun saveAndKickOnlinePlayers() {
                 )
             }
 
-            player.kick(buildText {
-                error("Der Server wird neugestartet...")
-            }, PlayerKickEvent.Cause.RESTART_COMMAND)
+            player.kick(player.translate("essentials.restart.kick"), PlayerKickEvent.Cause.RESTART_COMMAND)
         }, { pendingShutdownKicks.remove(uniqueId) })
 
         if (scheduler == null) {
@@ -255,16 +236,16 @@ private fun shouldNotify(remaining: Duration, total: Duration): Boolean {
     val remainingSeconds = remaining.seconds
     val totalSeconds = total.seconds
 
+    val config = restartConfig
     val thresholds = mutableSetOf<Long>()
 
     var current = totalSeconds
-    while (current > 600) {
+    while (current > config.halvingAboveSeconds) {
         current /= 2
         thresholds.add(current)
     }
 
-    val finerSteps = listOf(300L, 180L, 120L, 60L, 30L, 15L, 10L, 5L, 3L, 2L, 1L)
-    thresholds.addAll(finerSteps.filter { it < totalSeconds })
+    thresholds.addAll(config.countdownSteps.filter { it < totalSeconds })
 
     return remainingSeconds in thresholds
 }

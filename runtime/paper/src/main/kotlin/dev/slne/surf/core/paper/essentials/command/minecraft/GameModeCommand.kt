@@ -2,10 +2,13 @@ package dev.slne.surf.core.paper.essentials.command.minecraft
 
 import dev.jorel.commandapi.kotlindsl.*
 import dev.slne.surf.api.core.messages.Colors
-import dev.slne.surf.api.core.messages.adventure.sendText
+import dev.slne.surf.core.core.client.i18n.SurfTranslations
+import dev.slne.surf.core.core.client.i18n.language
+import dev.slne.surf.core.core.client.i18n.sendTranslated
 import dev.slne.surf.core.core.common.permission.CorePermissions
-import dev.slne.surf.core.paper.command.failCommand
 import dev.slne.surf.core.paper.essentials.command.argument.gameModeArgument
+import dev.slne.surf.core.paper.essentials.command.failTranslated
+import net.kyori.adventure.text.Component
 import org.bukkit.GameMode
 import org.bukkit.command.CommandSender
 import org.bukkit.entity.Player
@@ -22,15 +25,10 @@ fun gameModeCommand() = commandTree("gamemode") {
         nativeExecutor { sender, args ->
             val gameMode = args["gamemode"] as GameMode
             val player = sender.callee as? Player
-                ?: failCommand("Dieser Befehl kann nur von einem Spieler ausgeführt werden.")
+                ?: sender.failTranslated("essentials.common.players-only")
 
             player.gameMode = gameMode
-            sender.sendText {
-                appendSuccessPrefix()
-                success("Dein Spielmodus wurde zu ")
-                translatable(gameMode.translationKey()).color(Colors.VARIABLE_VALUE)
-                success(" geändert.")
-            }
+            sender.sendTranslated("essentials.gamemode.self", "gamemode" to gameModeComponent(gameMode))
         }
 
         entitySelectorArgumentManyPlayers("target", allowEmpty = false) {
@@ -49,27 +47,15 @@ fun gameModeCommand() = commandTree("gamemode") {
 private fun setGameModes(executor: CommandSender, players: Collection<Player>, gameMode: GameMode) {
     players.forEach { it.gameMode = gameMode }
 
-    executor.sendText {
-        appendSuccessPrefix()
-        success("Der Spielmodus von ")
-
-        if (players.size == 1) {
-            variableValue(players.first().name)
-        } else {
-            variableValue("${players.size} Spielern")
-        }
-
-        success(" wurde zu ")
-        translatable(gameMode.translationKey()).color(Colors.VARIABLE_VALUE)
-        success(" geändert.")
+    // "von 3 Spielern": the dative of the common target names.
+    val targets = if (players.size == 1) {
+        Component.text(players.first().name, Colors.VARIABLE_VALUE)
+    } else {
+        SurfTranslations.translate(executor.language(), "essentials.common.targets.players-dative", "count" to players.size)
     }
+    executor.sendTranslated("essentials.gamemode.summary", "targets" to targets, "gamemode" to gameModeComponent(gameMode))
 
     for (player in players) {
-        player.sendText {
-            appendInfoPrefix()
-            info("Dein Spielmodus wurde zu ")
-            translatable(gameMode.translationKey()).color(Colors.VARIABLE_VALUE)
-            info(" geändert.")
-        }
+        player.sendTranslated("essentials.gamemode.target", "gamemode" to gameModeComponent(gameMode))
     }
 }

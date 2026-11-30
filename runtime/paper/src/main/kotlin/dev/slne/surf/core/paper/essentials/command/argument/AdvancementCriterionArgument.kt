@@ -4,7 +4,6 @@ import dev.jorel.commandapi.arguments.Argument
 import dev.jorel.commandapi.arguments.ArgumentSuggestions
 import dev.jorel.commandapi.arguments.CustomArgument
 import dev.jorel.commandapi.arguments.GreedyStringArgument
-import dev.slne.surf.api.core.messages.adventure.buildText
 import org.bukkit.advancement.Advancement
 import org.bukkit.command.CommandSender
 
@@ -14,12 +13,12 @@ class AdvancementCriterionArgument(nodeName: String) :
             if (it.criteria.contains(info.input)) {
                 info.input
             } else {
-                throw CustomArgumentException.fromAdventureComponent {
-                    buildText {
-                        appendErrorPrefix()
-                        error("Die Bedingung '${info.input}' existiert nicht im Fortschritt ${it.key.asString()}.")
-                    }
-                }
+                throw translatedArgumentError(
+                    info.sender,
+                    "essentials.argument.criterion-not-found",
+                    "criterion" to info.input,
+                    "advancement" to it.key.asString(),
+                )
             }
         } ?: info.input
     }) {

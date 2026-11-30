@@ -2,7 +2,7 @@ package dev.slne.surf.core.paper.essentials.command
 
 import dev.jorel.commandapi.kotlindsl.anyExecutor
 import dev.jorel.commandapi.kotlindsl.entitySelectorArgumentManyPlayers
-import dev.slne.surf.api.core.messages.adventure.sendText
+import dev.slne.surf.core.core.client.i18n.sendTranslated
 import dev.slne.surf.core.core.common.permission.CorePermissions
 import dev.slne.surf.core.paper.command.PaperAdminAction
 
@@ -10,7 +10,7 @@ import dev.slne.surf.core.paper.command.PaperAdminAction
 fun godAction() = PaperAdminAction(
     "god",
     CorePermissions.Essentials.GOD_COMMAND,
-    "Macht Spieler unverwundbar oder wieder verwundbar",
+    "essentials.admin.help.god",
     "[players]",
 ) {
     entitySelectorArgumentManyPlayers("players", allowEmpty = false, optional = true) {
@@ -22,23 +22,16 @@ fun godAction() = PaperAdminAction(
 
         // Every target follows the first one, so a group ends up in the same state.
         val invulnerable = !players.first().isInvulnerable
-        val state = if (invulnerable) "unverwundbar." else "verwundbar."
 
         for (player in players) {
             player.runOwned { it.isInvulnerable = invulnerable }
 
-            player.sendText {
-                appendSuccessPrefix()
-                success("Du bist nun ")
-                variableValue(state)
-            }
+            player.sendTranslated(if (invulnerable) "essentials.god.enabled" else "essentials.god.disabled")
         }
 
-        sender.sendTargetSummary(players) {
-            appendSuccessPrefix()
-            targets(players)
-            success(" ${players.inflect("ist", "sind")} nun ")
-            variableValue(state)
-        }
+        sender.sendTargetSummary(
+            players,
+            if (invulnerable) "essentials.god.summary-enabled" else "essentials.god.summary-disabled",
+        )
     }
 }

@@ -6,9 +6,9 @@ import dev.jorel.commandapi.kotlindsl.commandTree
 import dev.jorel.commandapi.kotlindsl.getValue
 import dev.jorel.commandapi.kotlindsl.greedyStringArgument
 import dev.jorel.commandapi.kotlindsl.playerExecutor
-import dev.slne.surf.api.core.messages.adventure.sendText
-import dev.slne.surf.core.paper.essentials.service.SignService
+import dev.slne.surf.core.core.client.i18n.sendTranslated
 import dev.slne.surf.core.core.common.permission.CorePermissions
+import dev.slne.surf.core.paper.essentials.service.SignService
 import java.util.*
 import kotlin.time.Duration.Companion.minutes
 import net.luckperms.api.LuckPermsProvider
@@ -25,10 +25,7 @@ fun signCommand() = commandTree("sign") {
             val item = player.inventory.itemInMainHand
 
             if (item.isEmpty) {
-                player.sendText {
-                    appendErrorPrefix()
-                    error("Du musst ein Item in der Hand halten.")
-                }
+                player.sendTranslated("essentials.common.no-item-in-hand")
                 return@playerExecutor
             }
 
@@ -36,14 +33,7 @@ fun signCommand() = commandTree("sign") {
             if (textLength > MAX_TEXT_LENGTH
                 && !player.hasPermission(CorePermissions.Essentials.SIGN_COMMAND_BYPASS_LENGTH)
             ) {
-                player.sendText {
-                    appendErrorPrefix()
-                    error("Der Text darf maximal ")
-                    variableValue(MAX_TEXT_LENGTH.toString())
-                    error(" Zeichen lang sein (aktuell: ")
-                    variableValue(textLength.toString())
-                    error(").")
-                }
+                player.sendTranslated("essentials.sign.too-long", "max" to MAX_TEXT_LENGTH, "length" to textLength)
                 return@playerExecutor
             }
 
@@ -51,10 +41,7 @@ fun signCommand() = commandTree("sign") {
                     CorePermissions.Essentials.SIGN_COMMAND_BYPASS
                 )
             ) {
-                player.sendText {
-                    appendErrorPrefix()
-                    error("Du kannst nur alle 30 Minuten ein Item signieren.")
-                }
+                player.sendTranslated("essentials.sign.cooldown")
                 return@playerExecutor
             }
 
@@ -64,10 +51,7 @@ fun signCommand() = commandTree("sign") {
 
             SignService.sign(item, "$prefix${player.name}", text)
 
-            player.sendText {
-                appendSuccessPrefix()
-                success("Das Item wurde signiert.")
-            }
+            player.sendTranslated("essentials.sign.signed")
 
             cooldown.put(player.uniqueId, Unit)
         }

@@ -1,11 +1,9 @@
 package dev.slne.surf.core.paper.essentials.command.minecraft
 
 import dev.jorel.commandapi.kotlindsl.*
-import dev.slne.surf.api.core.font.toSmallCaps
-import dev.slne.surf.api.core.messages.adventure.buildText
-import dev.slne.surf.api.core.messages.adventure.clickCopiesToClipboard
-import dev.slne.surf.api.core.messages.adventure.sendText
+import dev.slne.surf.core.core.client.i18n.translate
 import dev.slne.surf.core.core.common.permission.CorePermissions
+import net.kyori.adventure.text.event.ClickEvent
 import org.bukkit.World
 import org.bukkit.command.CommandSender
 
@@ -24,16 +22,10 @@ fun seedCommand() = commandTree("seed") {
 }
 
 private fun sendSeed(executor: CommandSender, world: World) {
-    executor.sendText {
-        appendInfoPrefix()
-        info("Der Ursprungswert der Welt ")
-        variableValue(world.name)
-        info(" ist ")
-        variableValue(world.seed)
-        info(".")
-        clickCopiesToClipboard(world.seed.toString())
-        hoverEvent(buildText {
-            info("Klicke, um den Seed zu kopieren.".toSmallCaps())
-        })
-    }
+    // The seed stays a plain string: formatted as a number it would get separators and not match.
+    executor.sendMessage(
+        executor.translate("essentials.seed.message", "world" to world.name, "seed" to world.seed.toString())
+            .clickEvent(ClickEvent.copyToClipboard(world.seed.toString()))
+            .hoverEvent(executor.translate("essentials.seed.copy-hover"))
+    )
 }

@@ -1,7 +1,7 @@
 package dev.slne.surf.core.paper.essentials.command.minecraft
 
 import dev.jorel.commandapi.kotlindsl.*
-import dev.slne.surf.api.core.messages.adventure.sendText
+import dev.slne.surf.core.core.client.i18n.sendTranslated
 import dev.slne.surf.core.core.common.permission.CorePermissions
 import org.bukkit.command.CommandSender
 import org.bukkit.entity.Entity
@@ -53,21 +53,13 @@ fun rideCommand() = commandTree("ride") {
             val target: Entity by args
             val rider = executor.commandSourceEntity()
             if (rider == null) {
-                executor.sendText {
-                    appendErrorPrefix()
-                    error("Dieser Befehl kann so nur von einem Entity ausgeführt werden.")
-                }
+                executor.sendTranslated("essentials.ride.entities-only")
                 return@anyExecutor
             }
 
             if (!mount(executor, rider, target, allowPlayerVehicle = true)) return@anyExecutor
 
-            executor.sendText {
-                appendSuccessPrefix()
-                success("Du sitzt nun auf ")
-                variableValue(target.name)
-                success(".")
-            }
+            executor.sendTranslated("essentials.ride.riding", "vehicle" to target.name)
         }
 
         literalArgument("mount") {
@@ -78,14 +70,7 @@ fun rideCommand() = commandTree("ride") {
 
                     if (!mount(executor, target, vehicle, allowPlayerVehicle = false)) return@anyExecutor
 
-                    executor.sendText {
-                        appendSuccessPrefix()
-                        success("Du hast ")
-                        variableValue(target.name)
-                        success(" auf ")
-                        variableValue(vehicle.name)
-                        success(" gesetzt.")
-                    }
+                    executor.sendTranslated("essentials.ride.mounted", "rider" to target.name, "vehicle" to vehicle.name)
                 }
             }
         }
@@ -96,21 +81,13 @@ fun rideCommand() = commandTree("ride") {
                 val vehicle = target.vehicle
 
                 if (vehicle == null) {
-                    executor.sendText {
-                        appendErrorPrefix()
-                        variableValue(target.name)
-                        error(" sitzt auf keinem Fahrzeug.")
-                    }
+                    executor.sendTranslated("essentials.ride.not-riding", "rider" to target.name)
                     return@anyExecutor
                 }
 
                 vehicle.removePassenger(target)
 
-                executor.sendText {
-                    appendSuccessPrefix()
-                    variableValue(target.name)
-                    success(" wurde abgesetzt.")
-                }
+                executor.sendTranslated("essentials.ride.dismounted", "rider" to target.name)
             }
         }
     }
@@ -129,32 +106,25 @@ private fun mount(executor: CommandSender, rider: Entity, vehicle: Entity, allow
     )
 
     if (problem != null) {
-        executor.sendText {
-            appendErrorPrefix()
-            when (problem) {
-                RideMountProblem.ALREADY_RIDING -> {
-                    variableValue(rider.name)
-                    error(" sitzt bereits auf ")
-                    variableValue(rider.vehicle?.name ?: "einem Fahrzeug")
-                    error(".")
+        when (problem) {
+            RideMountProblem.ALREADY_RIDING -> {
+                val current = rider.vehicle
+                if (current != null) {
+                    executor.sendTranslated("essentials.ride.already-riding", "rider" to rider.name, "vehicle" to current.name)
+                } else {
+                    executor.sendTranslated("essentials.ride.already-riding-unknown", "rider" to rider.name)
                 }
-
-                RideMountProblem.VEHICLE_IS_PLAYER -> error("Entities können nicht auf Spieler gesetzt werden.")
-                RideMountProblem.LOOP -> error("Ein Entity kann nicht auf sich selbst oder einen seiner Passagiere gesetzt werden.")
-                RideMountProblem.WRONG_DIMENSION -> error("Entities in verschiedenen Dimensionen können nicht aufeinander gesetzt werden.")
             }
+
+            RideMountProblem.VEHICLE_IS_PLAYER -> executor.sendTranslated("essentials.ride.vehicle-is-player")
+            RideMountProblem.LOOP -> executor.sendTranslated("essentials.ride.loop")
+            RideMountProblem.WRONG_DIMENSION -> executor.sendTranslated("essentials.ride.wrong-dimension")
         }
         return false
     }
 
     if (!vehicle.addPassenger(rider)) {
-        executor.sendText {
-            appendErrorPrefix()
-            variableValue(rider.name)
-            error(" kann nicht auf ")
-            variableValue(vehicle.name)
-            error(" gesetzt werden.")
-        }
+        executor.sendTranslated("essentials.ride.mount-failed", "rider" to rider.name, "vehicle" to vehicle.name)
         return false
     }
     return true

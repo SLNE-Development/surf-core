@@ -5,18 +5,19 @@ import com.github.shynixn.mccoroutine.folia.launch
 import dev.jorel.commandapi.arguments.AsyncPlayerProfileArgument
 import dev.jorel.commandapi.executors.CommandArguments
 import dev.jorel.commandapi.kotlindsl.*
-import dev.slne.surf.api.core.font.toSmallCaps
 import dev.slne.surf.api.core.messages.CommonComponents
 import dev.slne.surf.api.core.messages.adventure.buildText
-import dev.slne.surf.api.core.messages.adventure.sendText
-import dev.slne.surf.api.core.messages.pagination.Pagination
 import dev.slne.surf.api.paper.command.executors.anyExecutorSuspend
+import dev.slne.surf.core.core.client.i18n.SurfTranslations
+import dev.slne.surf.core.core.client.i18n.language
+import dev.slne.surf.core.core.client.i18n.sendTranslated
+import dev.slne.surf.core.core.client.i18n.translatedPagination
+import dev.slne.surf.core.core.client.i18n.unknownPageMessage
 import dev.slne.surf.core.core.common.permission.CorePermissions
 import dev.slne.surf.core.paper.plugin
 import java.util.concurrent.CompletableFuture
 import kotlinx.coroutines.future.await
 import net.kyori.adventure.text.Component
-import net.kyori.adventure.text.format.TextDecoration
 import org.bukkit.Bukkit
 import org.bukkit.OfflinePlayer
 import org.bukkit.command.CommandSender
@@ -31,10 +32,7 @@ fun whitelistCommand() = commandTree("whitelist") {
     literalArgument("on") {
         anyExecutor { executor, _ ->
             if (Bukkit.hasWhitelist()) {
-                executor.sendText {
-                    appendErrorPrefix()
-                    error("Die Whitelist ist bereits aktiviert.")
-                }
+                executor.sendTranslated("essentials.whitelist.already-enabled")
                 return@anyExecutor
             }
 
@@ -45,10 +43,7 @@ fun whitelistCommand() = commandTree("whitelist") {
     literalArgument("off") {
         anyExecutor { executor, _ ->
             if (!Bukkit.hasWhitelist()) {
-                executor.sendText {
-                    appendErrorPrefix()
-                    error("Die Whitelist ist nicht aktiviert.")
-                }
+                executor.sendTranslated("essentials.whitelist.not-enabled")
                 return@anyExecutor
             }
 
@@ -68,22 +63,16 @@ fun whitelistCommand() = commandTree("whitelist") {
 
     literalArgument("status") {
         anyExecutor { executor, _ ->
-            executor.sendText {
-                appendInfoPrefix()
-                info("Die Whitelist ist aktuell ")
-                variableValue(if (Bukkit.hasWhitelist()) "aktiviert" else "deaktiviert")
-                info(".")
-            }
+            executor.sendTranslated(
+                if (Bukkit.hasWhitelist()) "essentials.whitelist.status-enabled" else "essentials.whitelist.status-disabled"
+            )
         }
     }
 
     literalArgument("reload") {
         anyExecutor { executor, _ ->
             Bukkit.reloadWhitelist()
-            executor.sendText {
-                appendSuccessPrefix()
-                success("Die Whitelist wurde neu geladen.")
-            }
+            executor.sendTranslated("essentials.whitelist.reloaded")
             kickUnlistedPlayers()
         }
     }
@@ -97,20 +86,12 @@ fun whitelistCommand() = commandTree("whitelist") {
                     .onEach { it.isWhitelisted = true }
 
                 if (added.isEmpty()) {
-                    executor.sendText {
-                        appendErrorPrefix()
-                        error("Der Spieler ist bereits auf der Whitelist.")
-                    }
+                    executor.sendTranslated("essentials.whitelist.already-listed")
                     return@anyExecutorSuspend
                 }
 
                 added.forEach { offlinePlayer ->
-                    executor.sendText {
-                        appendSuccessPrefix()
-                        success("Der Spieler ")
-                        variableValue(offlinePlayer.displayName())
-                        success(" wurde zur Whitelist hinzugefügt.")
-                    }
+                    executor.sendTranslated("essentials.whitelist.added", "player" to offlinePlayer.displayName())
                 }
             }
         }
@@ -125,20 +106,12 @@ fun whitelistCommand() = commandTree("whitelist") {
                     .onEach { it.isWhitelisted = false }
 
                 if (removed.isEmpty()) {
-                    executor.sendText {
-                        appendErrorPrefix()
-                        error("Der Spieler ist nicht auf der Whitelist.")
-                    }
+                    executor.sendTranslated("essentials.whitelist.not-listed")
                     return@anyExecutorSuspend
                 }
 
                 removed.forEach { offlinePlayer ->
-                    executor.sendText {
-                        appendSuccessPrefix()
-                        success("Der Spieler ")
-                        variableValue(offlinePlayer.displayName())
-                        success(" wurde von der Whitelist entfernt.")
-                    }
+                    executor.sendTranslated("essentials.whitelist.removed", "player" to offlinePlayer.displayName())
                 }
                 kickUnlistedPlayers()
             }
@@ -167,19 +140,13 @@ private fun OfflinePlayer.displayName() = name ?: uniqueId.toString()
 
 private fun enableWhitelist(executor: CommandSender) {
     Bukkit.setWhitelist(true)
-    executor.sendText {
-        appendSuccessPrefix()
-        success("Die Whitelist wurde aktiviert.")
-    }
+    executor.sendTranslated("essentials.whitelist.enabled")
     kickUnlistedPlayers()
 }
 
 private fun disableWhitelist(executor: CommandSender) {
     Bukkit.setWhitelist(false)
-    executor.sendText {
-        appendSuccessPrefix()
-        success("Die Whitelist wurde deaktiviert.")
-    }
+    executor.sendTranslated("essentials.whitelist.disabled")
 }
 
 /**
@@ -199,49 +166,44 @@ private fun kickUnlistedPlayers() {
 }
 
 private fun listWhitelist(executor: CommandSender, page: Int) {
-    executor.sendText {
-        appendInfoPrefix()
-        info("Whitelist Informationen werden geladen...")
-    }
+    executor.sendTranslated("essentials.whitelist.loading")
 
     plugin.launch {
         val whitelistedPlayers =
             Bukkit.getWhitelistedPlayers().sortedByDescending { it.isOnline }
 
         if (whitelistedPlayers.isEmpty()) {
-            executor.sendText {
-                appendErrorPrefix()
-                error("Es sind keine Spieler auf der Whitelist.")
-            }
+            executor.sendTranslated("essentials.whitelist.empty")
             return@launch
         }
 
-        val pagination = Pagination<OfflinePlayer> {
+        val language = executor.language()
+        unknownPageMessage(language, page, whitelistedPlayers.size)?.let {
+            executor.sendMessage(it)
+            return@launch
+        }
+
+        val pagination = translatedPagination<OfflinePlayer>(language) {
             title {
-                primary("Whitelist".toSmallCaps(), TextDecoration.BOLD)
-                spacer(" (${whitelistedPlayers.size})")
+                append(SurfTranslations.translate(language, "essentials.whitelist.title", "count" to whitelistedPlayers.size))
             }
             rowRenderer { row, _ ->
                 listOf(
                     buildText {
                         append(CommonComponents.EM_DASH)
                         appendSpace()
-                        variableValue(row.displayName())
-                        appendSpace()
-                        spacer("(")
-                        if (row.isOnline) {
-                            success("Online")
-                        } else {
-                            error("Offline")
-                        }
-                        spacer(")")
+                        append(
+                            SurfTranslations.translate(
+                                language,
+                                if (row.isOnline) "essentials.whitelist.entry-online" else "essentials.whitelist.entry-offline",
+                                "player" to row.displayName(),
+                            )
+                        )
                     }
                 )
             }
         }
 
-        executor.sendText {
-            append(pagination.renderComponent(whitelistedPlayers, page))
-        }
+        executor.sendMessage(pagination.renderComponent(whitelistedPlayers, page))
     }
 }

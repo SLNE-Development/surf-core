@@ -104,11 +104,15 @@ class EssentialsLogicTest {
     }
 
     @Test
-    fun `durations read in german`() {
-        assertEquals("1 Stunde, 5 Minuten", Duration.ofMinutes(65).userContent())
-        assertEquals("2 Tage", Duration.ofDays(2).userContent())
-        assertEquals("1 Sekunde", Duration.ofSeconds(1).userContent())
-        assertEquals("Unbegrenzt", INFINITE_DURATION.userContent())
+    fun `countdowns list every non-zero part`() {
+        assertEquals(
+            listOf("common.time.hours" to 1L, "common.time.minutes" to 5L),
+            Duration.ofMinutes(65).countdownParts(),
+        )
+        assertEquals(listOf("common.time.days" to 2L), Duration.ofDays(2).countdownParts())
+        assertEquals(listOf("essentials.duration.seconds" to 1L), Duration.ofSeconds(1).countdownParts())
+        assertEquals(listOf("essentials.duration.milliseconds" to 500L), Duration.ofMillis(500).countdownParts())
+        assertNull(INFINITE_DURATION.countdownParts())
     }
 
     @Test

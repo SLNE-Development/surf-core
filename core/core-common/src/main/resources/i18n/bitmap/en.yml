@@ -1,0 +1,12 @@
+# Texts of the bitmap feature (docs/translations.md). Keys: bitmap.<area>.<name>.
+
+# /surfcore bitmap ...
+bitmap.admin.help.translate: 'Translates a text into bitmap characters'
+bitmap.admin.help.head: 'Shows the head of a player as a bitmap'
+
+# /surfcore bitmap translate
+bitmap.translate.result: "<info-prefix/><info>Translating: </info><var>{text}</var>\n<info-prefix/>\n<info-prefix/>{result}"
+bitmap.translate.copy-hover: '<spacer>Click to copy to clipboard.</spacer>'
+
+# /surfcore bitmap head
+bitmap.head.player-not-found: '<error-prefix/><error>Player </error><var>{player}</var><error> not found.</error>'

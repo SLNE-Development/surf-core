@@ -2,7 +2,7 @@ package dev.slne.surf.core.paper.essentials.command
 
 import dev.jorel.commandapi.kotlindsl.anyExecutor
 import dev.jorel.commandapi.kotlindsl.entitySelectorArgumentManyPlayers
-import dev.slne.surf.api.core.messages.adventure.sendText
+import dev.slne.surf.core.core.client.i18n.sendTranslated
 import dev.slne.surf.core.core.common.permission.CorePermissions
 import dev.slne.surf.core.paper.command.PaperAdminAction
 import dev.slne.surf.core.paper.plugin
@@ -13,7 +13,7 @@ import org.bukkit.entity.Player
 fun topAction() = PaperAdminAction(
     "top",
     CorePermissions.Essentials.TELEPORT_TOP_COMMAND,
-    "Teleportiert auf den höchsten Block",
+    "essentials.admin.help.top",
     "[players]",
 ) {
     entitySelectorArgumentManyPlayers("players", allowEmpty = false, optional = true) {
@@ -26,17 +26,10 @@ fun topAction() = PaperAdminAction(
         for (player in players) {
             teleportToTop(player)
 
-            player.sendText {
-                appendSuccessPrefix()
-                success("Du wurdest zum höchsten Block teleportiert.")
-            }
+            player.sendTranslated("essentials.top.teleported")
         }
 
-        sender.sendTargetSummary(players) {
-            appendSuccessPrefix()
-            targets(players)
-            success(" ${players.inflect("wurde", "wurden")} zum höchsten Block teleportiert.")
-        }
+        sender.sendTargetSummary(players, "essentials.top.summary")
     }
 }
 

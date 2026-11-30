@@ -1,16 +1,17 @@
 package dev.slne.surf.core.minestom.essentials.command
 
-import dev.slne.surf.api.core.messages.adventure.sendText
 import dev.slne.surf.api.minestom.command.dsl.anyExecutor
 import dev.slne.surf.api.minestom.command.dsl.commandTree
 import dev.slne.surf.api.minestom.command.dsl.floatArgument
 import dev.slne.surf.api.minestom.command.dsl.literalArgument
 import dev.slne.surf.api.minestom.command.dsl.timeArgument
+import dev.slne.surf.core.core.client.i18n.SurfTranslations
+import dev.slne.surf.core.core.client.i18n.language
+import dev.slne.surf.core.core.client.i18n.sendTranslated
 import dev.slne.surf.core.core.common.permission.CorePermissions
-import dev.slne.surf.core.minestom.command.failCommand
 import dev.slne.surf.core.minestom.essentials.util.displayName
+import dev.slne.surf.core.minestom.essentials.util.failTranslated
 import dev.slne.surf.core.minestom.essentials.util.ticksUntilTimeOfDay
-import dev.slne.surf.core.minestom.essentials.util.userContent
 import java.time.Duration
 import net.minestom.server.MinecraftServer
 import net.minestom.server.command.CommandSender
@@ -25,24 +26,10 @@ private fun CommandSender.targetInstances(): List<Instance> =
 
 /** The sender's own instance for queries; the console needs exactly one instance. */
 private fun CommandSender.queryInstance(): Instance =
-    targetInstances().singleOrNull() ?: failCommand("Bitte führe diesen Befehl in einer Welt aus.")
+    targetInstances().singleOrNull() ?: failTranslated("essentials.common.no-world")
 
-private fun Instance.clock() = defaultClock() ?: failCommand("Diese Welt hat keine Uhr.")
-
-private fun CommandSender.sendTimeInfo(label: String, instance: Instance, value: String) = sendText {
-    appendInfoPrefix()
-    info("Die")
-    appendSpace()
-    variableValue(label)
-    appendSpace()
-    info("in der Welt")
-    appendSpace()
-    variableValue(instance.displayName)
-    appendSpace()
-    info("beträgt")
-    appendSpace()
-    variableValue(value)
-}
+private fun Instance.clock(sender: CommandSender) =
+    defaultClock() ?: sender.failTranslated("essentials.time.no-default-clock", "world" to displayName)
 
 /** `/time` per instance after the vanilla 26.3 tree (default clock only; timelines are not supported). */
 fun timeCommand() = commandTree("time") {
@@ -51,24 +38,28 @@ fun timeCommand() = commandTree("time") {
     literalArgument("query") {
         anyExecutor { sender, _ ->
             val instance = sender.queryInstance()
-            sender.sendTimeInfo("Zeit", instance, "${instance.time / 24_000L} Tage!")
+            sender.sendTranslated("essentials.time.query-days", "world" to instance.displayName, "days" to instance.time / 24_000L)
         }
         literalArgument("time") {
             anyExecutor { sender, _ ->
                 val instance = sender.queryInstance()
-                sender.sendTimeInfo("Zeit", instance, "${instance.time} Ticks!")
+                sender.sendTranslated("essentials.time.query-time", "world" to instance.displayName, "ticks" to instance.time)
             }
         }
         literalArgument("daytime") {
             anyExecutor { sender, _ ->
                 val instance = sender.queryInstance()
-                sender.sendTimeInfo("Tageszeit", instance, "${Math.floorMod(instance.time, 24_000L)} Ticks!")
+                sender.sendTranslated(
+                    "essentials.time.query-daytime",
+                    "world" to instance.displayName,
+                    "ticks" to Math.floorMod(instance.time, 24_000L),
+                )
             }
         }
         literalArgument("gametime") {
             anyExecutor { sender, _ ->
                 val instance = sender.queryInstance()
-                sender.sendTimeInfo("Spielzeit", instance, "${instance.worldAge} Ticks!")
+                sender.sendTranslated("essentials.time.query-gametime", "world" to instance.displayName, "ticks" to instance.worldAge)
             }
         }
     }
@@ -78,14 +69,7 @@ fun timeCommand() = commandTree("time") {
             anyExecutor { sender, args ->
                 val ticks = args.get<Duration>("time").toMillis() / MinecraftServer.TICK_MS
                 sender.targetInstances().forEach { it.time = ticks }
-                sender.sendText {
-                    appendSuccessPrefix()
-                    success("Die Zeit wurde auf")
-                    appendSpace()
-                    variableValue("$ticks Ticks")
-                    appendSpace()
-                    success("gesetzt.")
-                }
+                sender.sendTranslated("essentials.time.set", "ticks" to ticks)
             }
         }
 
@@ -95,14 +79,10 @@ fun timeCommand() = commandTree("time") {
                 sender.targetInstances().forEach { instance ->
                     instance.time += ticksUntilTimeOfDay(instance.time, namedTime.ticks)
                 }
-                sender.sendText {
-                    appendSuccessPrefix()
-                    success("Die Zeit wurde auf")
-                    appendSpace()
-                    variableValue(namedTime.timeName)
-                    appendSpace()
-                    success("gesetzt.")
-                }
+                sender.sendTranslated(
+                    "essentials.time.set-marker",
+                    "marker" to SurfTranslations.translator.raw(namedTime.markerKey,sender.language()),
+                )
             }
         })
     }
@@ -112,13 +92,10 @@ fun timeCommand() = commandTree("time") {
             anyExecutor { sender, args ->
                 val ticks: Int = args.get("time")
                 sender.targetInstances().forEach { it.time += ticks }
-                sender.sendText {
-                    appendSuccessPrefix()
-                    success("Die Zeit wurde um")
-                    appendSpace()
-                    variableValue("$ticks Ticks")
-                    appendSpace()
-                    success("erweitert.")
+                if (ticks >= 0) {
+                    sender.sendTranslated("essentials.time.added", "ticks" to ticks)
+                } else {
+                    sender.sendTranslated("essentials.time.rewound", "ticks" to -ticks.toLong())
                 }
             }
         })
@@ -126,21 +103,15 @@ fun timeCommand() = commandTree("time") {
 
     literalArgument("pause") {
         anyExecutor { sender, _ ->
-            sender.targetInstances().forEach { it.clock().pause() }
-            sender.sendText {
-                appendSuccessPrefix()
-                success("Die Zeit wurde angehalten.")
-            }
+            sender.targetInstances().forEach { it.clock(sender).pause() }
+            sender.sendTranslated("essentials.time.time-paused")
         }
     }
 
     literalArgument("resume") {
         anyExecutor { sender, _ ->
-            sender.targetInstances().forEach { it.clock().resume() }
-            sender.sendText {
-                appendSuccessPrefix()
-                success("Die Zeit läuft wieder.")
-            }
+            sender.targetInstances().forEach { it.clock(sender).resume() }
+            sender.sendTranslated("essentials.time.time-resumed")
         }
     }
 
@@ -148,22 +119,20 @@ fun timeCommand() = commandTree("time") {
         floatArgument("rate", min = 0.00001f, max = 1000f) {
             anyExecutor { sender, args ->
                 val rate: Float = args.get("rate")
-                sender.targetInstances().forEach { it.clock().rate(rate) }
-                sender.sendText {
-                    appendSuccessPrefix()
-                    success("Die Zeit läuft nun mit der Geschwindigkeit ")
-                    variableValue(rate)
-                    success(".")
-                }
+                sender.targetInstances().forEach { it.clock(sender).rate(rate) }
+                sender.sendTranslated("essentials.time.time-rate", "rate" to rate.toString())
             }
         }
     }
 }
 
-private enum class WeatherType(val key: String, val displayName: String, val weather: Weather) {
-    CLEAR("clear", "Klar", Weather.CLEAR),
-    RAIN("rain", "Regen", Weather.RAIN),
-    THUNDER("thunder", "Gewitter", Weather.THUNDER),
+private enum class WeatherType(val key: String, val weather: Weather) {
+    CLEAR("clear", Weather.CLEAR),
+    RAIN("rain", Weather.RAIN),
+    THUNDER("thunder", Weather.THUNDER);
+
+    /** The display name in [language] as plain text, so it takes the colour around it. */
+    fun displayName(language: String): String = SurfTranslations.translator.raw("essentials.weather.type.$key", language)
 }
 
 private fun Weather.type(): WeatherType = when {
@@ -185,14 +154,11 @@ fun weatherCommand() = commandTree("weather") {
     literalArgument("query") {
         anyExecutor { sender, _ ->
             val instance = sender.queryInstance()
-            sender.sendText {
-                appendInfoPrefix()
-                info("In der Welt ")
-                variableValue(instance.displayName)
-                info(" ist das Wetter aktuell ")
-                variableValue(instance.weather.type().displayName)
-                info(".")
-            }
+            sender.sendTranslated(
+                "essentials.weather.query",
+                "world" to instance.displayName,
+                "weather" to instance.weather.type().displayName(sender.language()),
+            )
         }
     }
 
@@ -207,7 +173,7 @@ fun weatherCommand() = commandTree("weather") {
 }
 
 private fun setWeather(sender: CommandSender, type: WeatherType, duration: Duration?) {
-    if (duration != null && duration.isZero) failCommand("Die Dauer muss mindestens 1 Tick betragen.")
+    if (duration != null && duration.isZero) sender.failTranslated("essentials.weather.duration-too-short")
     val instances = sender.targetInstances()
 
     for (instance in instances) {
@@ -220,20 +186,24 @@ private fun setWeather(sender: CommandSender, type: WeatherType, duration: Durat
         }
     }
 
-    sender.sendText {
-        appendSuccessPrefix()
-        if (instances.size == 1) {
-            success("Das Wetter in der Welt ")
-            variableValue(instances.first().displayName)
-        } else {
-            success("Das Wetter in allen Welten")
-        }
-        success(" wurde zu ")
-        variableValue(type.displayName)
-        if (duration != null) {
-            success(" für ")
-            variableValue(duration.userContent())
-        }
-        success(" geändert.")
+    val language = sender.language()
+    val weather = "weather" to type.displayName(language)
+    val single = instances.singleOrNull()
+    when {
+        single != null && duration != null -> sender.sendTranslated(
+            "essentials.weather.changed-world-duration",
+            "world" to single.displayName,
+            weather,
+            "duration" to duration.countdown(language),
+        )
+
+        single != null -> sender.sendTranslated("essentials.weather.changed-world", "world" to single.displayName, weather)
+        duration != null -> sender.sendTranslated(
+            "essentials.weather.changed-all-duration",
+            weather,
+            "duration" to duration.countdown(language),
+        )
+
+        else -> sender.sendTranslated("essentials.weather.changed-all", weather)
     }
 }

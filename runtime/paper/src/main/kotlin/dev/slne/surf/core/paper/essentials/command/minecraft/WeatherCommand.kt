@@ -1,7 +1,10 @@
 package dev.slne.surf.core.paper.essentials.command.minecraft
 
 import dev.jorel.commandapi.kotlindsl.*
-import dev.slne.surf.api.core.messages.adventure.sendText
+import dev.slne.surf.api.core.messages.Colors
+import dev.slne.surf.core.core.client.i18n.SurfTranslations
+import dev.slne.surf.core.core.client.i18n.language
+import dev.slne.surf.core.core.client.i18n.sendTranslated
 import dev.slne.surf.core.core.common.permission.CorePermissions
 import dev.slne.surf.core.paper.essentials.util.weather.WeatherType
 import dev.slne.surf.core.paper.essentials.util.weather.getWeatherType
@@ -18,15 +21,12 @@ fun weatherCommand() = commandTree("weather") {
 
     literalArgument("query") {
         anyExecutor { executor, _ ->
-            val world = executor.vanillaSourceWorld()
-            executor.sendText {
-                appendInfoPrefix()
-                info("In der Welt ")
-                variableValue(world.name)
-                info(" ist das Wetter aktuell ")
-                variableValue(world.getWeatherType().displayName)
-                info(".")
-            }
+            val world = executor.commandSourceWorld()
+            executor.sendTranslated(
+                "essentials.weather.query",
+                "world" to world.name,
+                "weather" to world.getWeatherType().displayName(executor.language()),
+            )
         }
     }
 
@@ -40,10 +40,7 @@ fun weatherCommand() = commandTree("weather") {
                 anyExecutor { executor, args ->
                     val duration: Int by args
                     if (duration < 1) {
-                        executor.sendText {
-                            appendErrorPrefix()
-                            error("Die Dauer muss mindestens 1 Tick betragen.")
-                        }
+                        executor.sendTranslated("essentials.weather.duration-too-short")
                         return@anyExecutor
                     }
                     changeWeather(executor, weather, duration, infinite = false)
@@ -62,25 +59,31 @@ fun weatherCommand() = commandTree("weather") {
 private fun changeWeather(executor: CommandSender, weather: WeatherType, ticks: Int, infinite: Boolean) {
     Bukkit.getWorlds().forEach { weather.setWeather(it, ticks) }
 
-    executor.sendText {
-        appendSuccessPrefix()
-        success("Das Wetter in allen Welten wurde zu ")
-        variableValue(weather.displayName)
-        success(" für ")
-        variableValue(if (infinite) "unbegrenzt" else formatWeatherTicks(ticks))
-        success(" geändert.")
+    val language = executor.language()
+    val weatherName = weather.displayName(language)
+    if (infinite) {
+        executor.sendTranslated("essentials.weather.changed-infinite", "weather" to weatherName)
+        return
     }
+
+    val (unitKey, count) = weatherDurationUnit(ticks)
+    executor.sendTranslated(
+        "essentials.weather.changed",
+        "weather" to weatherName,
+        "ticks" to ticks.toString(),
+        "readable" to SurfTranslations.translate(language, unitKey, "count" to count).color(Colors.VARIABLE_VALUE),
+    )
 }
 
-/** `12000` → `12000 Ticks (10 Minuten)`. */
-internal fun formatWeatherTicks(ticks: Int): String {
+/**
+ * The largest whole unit of [ticks] for "12000 Ticks (10 Minuten)": the translation key of the
+ * unit (with a `count` plural) and the count.
+ */
+internal fun weatherDurationUnit(ticks: Int): Pair<String, Int> {
     val seconds = ticks / 20
-    val readable = when {
-        seconds >= 3600 && seconds % 3600 == 0 -> plural(seconds / 3600, "Stunde", "Stunden")
-        seconds >= 60 && seconds % 60 == 0 -> plural(seconds / 60, "Minute", "Minuten")
-        else -> plural(seconds, "Sekunde", "Sekunden")
+    return when {
+        seconds >= 3600 && seconds % 3600 == 0 -> "common.time.hours" to seconds / 3600
+        seconds >= 60 && seconds % 60 == 0 -> "common.time.minutes" to seconds / 60
+        else -> "essentials.duration.seconds" to seconds
     }
-    return "$ticks Ticks ($readable)"
 }
-
-private fun plural(count: Int, one: String, other: String) = "$count ${if (count == 1) one else other}"

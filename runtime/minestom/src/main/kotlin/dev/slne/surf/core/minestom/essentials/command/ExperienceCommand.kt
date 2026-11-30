@@ -1,15 +1,18 @@
 package dev.slne.surf.core.minestom.essentials.command
 
-import dev.slne.surf.api.core.messages.adventure.sendText
 import dev.slne.surf.api.minestom.command.dsl.anyExecutor
 import dev.slne.surf.api.minestom.command.dsl.commandTree
 import dev.slne.surf.api.minestom.command.dsl.integerArgument
 import dev.slne.surf.api.minestom.command.dsl.literalArgument
 import dev.slne.surf.api.minestom.command.dsl.playerArgument
 import dev.slne.surf.api.minestom.command.dsl.playersArgument
+import dev.slne.surf.core.core.client.i18n.language
+import dev.slne.surf.core.core.client.i18n.sendTranslated
 import dev.slne.surf.core.core.common.permission.CorePermissions
-import dev.slne.surf.core.minestom.command.failCommand
 import dev.slne.surf.core.minestom.essentials.util.ExperienceMath
+import dev.slne.surf.core.minestom.essentials.util.failTranslated
+import dev.slne.surf.core.minestom.essentials.util.targetPlaceholders
+import kotlin.math.abs
 import net.minestom.server.command.CommandSender
 import net.minestom.server.entity.Player
 
@@ -76,20 +79,13 @@ private fun add(sender: CommandSender, players: List<Player>, amount: Int, unit:
     }
 
     val removing = amount < 0
-    sender.sendText {
-        appendSuccessPrefix()
-        success("Du hast ")
-        variableValue(Math.abs(amount.toLong()).toString())
-        success(if (unit == XpUnit.LEVELS) " Erfahrungsstufen " else " Erfahrungspunkte ")
-        success(if (removing) "von " else "an ")
-        if (players.size == 1) {
-            variableValue(players.first().username)
-        } else {
-            variableValue(players.size.toString())
-            success(" Spieler")
-        }
-        success(if (removing) " entfernt." else " vergeben.")
+    val key = when {
+        unit == XpUnit.LEVELS && !removing -> "essentials.experience.added-levels"
+        unit == XpUnit.LEVELS -> "essentials.experience.removed-levels"
+        !removing -> "essentials.experience.added-points"
+        else -> "essentials.experience.removed-points"
     }
+    sender.sendTranslated(key, *targetPlaceholders(sender.language(), players), "amount" to abs(amount.toLong()))
 }
 
 private fun set(sender: CommandSender, players: List<Player>, amount: Int, unit: XpUnit) {
@@ -99,40 +95,32 @@ private fun set(sender: CommandSender, players: List<Player>, amount: Int, unit:
             XpUnit.POINTS -> {
                 // Vanilla sets the points within the current level and refuses more than the level holds.
                 if (amount >= ExperienceMath.pointsForNextLevel(player.level)) {
-                    failCommand("Die Erfahrungspunkte von ${player.username} können nicht über das Maximum der aktuellen Stufe gesetzt werden.")
+                    sender.failTranslated("essentials.experience.points-too-high")
                 }
                 player.experience = player.experience.copy(points = amount)
             }
         }
     }
 
-    sender.sendText {
-        appendSuccessPrefix()
-        success(if (unit == XpUnit.LEVELS) "Du hast die Erfahrungsstufe auf " else "Du hast die Erfahrungspunkte auf ")
-        variableValue(amount)
-        success(" für ")
-        if (players.size == 1) {
-            variableValue(players.first().username)
-        } else {
-            variableValue(players.size.toString())
-            success(" Spieler")
-        }
-        success(" gesetzt.")
-    }
+    sender.sendTranslated(
+        if (unit == XpUnit.LEVELS) "essentials.experience.set-levels" else "essentials.experience.set-points",
+        *targetPlaceholders(sender.language(), players),
+        "amount" to amount,
+    )
 }
 
 private fun query(sender: CommandSender, player: Player, unit: XpUnit) {
-    val value = if (unit == XpUnit.LEVELS) player.level else player.experience.points
-    sender.sendText {
-        appendSuccessPrefix()
-        variableValue(player.username)
-        success(" hat ")
-        variableValue(value.toString())
-        success(
-            when (unit) {
-                XpUnit.LEVELS -> if (value == 1) " Erfahrungsstufe." else " Erfahrungsstufen."
-                XpUnit.POINTS -> if (value == 1) " Erfahrungspunkt." else " Erfahrungspunkte."
-            }
+    when (unit) {
+        XpUnit.LEVELS -> sender.sendTranslated(
+            "essentials.experience.query-levels",
+            "target" to player.username,
+            "levels" to player.level,
+        )
+
+        XpUnit.POINTS -> sender.sendTranslated(
+            "essentials.experience.query-points",
+            "target" to player.username,
+            "points" to player.experience.points,
         )
     }
 }

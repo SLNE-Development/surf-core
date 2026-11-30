@@ -2,10 +2,15 @@ package dev.slne.surf.core.paper.essentials.command.minecraft
 
 import dev.jorel.commandapi.arguments.Argument
 import dev.jorel.commandapi.kotlindsl.*
-import dev.slne.surf.api.core.messages.adventure.buildText
-import dev.slne.surf.api.core.messages.adventure.sendText
+import dev.slne.surf.api.core.messages.Colors
+import dev.slne.surf.api.core.messages.joinToComponent
+import dev.slne.surf.core.core.client.i18n.language
+import dev.slne.surf.core.core.client.i18n.sendTranslated
+import dev.slne.surf.core.core.client.i18n.translate
 import dev.slne.surf.core.core.common.permission.CorePermissions
 import dev.slne.surf.core.paper.essentials.command.argument.advancementCriterionArgument
+import dev.slne.surf.core.paper.essentials.command.targetPlaceholders
+import net.kyori.adventure.text.Component
 import org.bukkit.Bukkit
 import org.bukkit.advancement.Advancement
 import org.bukkit.command.CommandSender
@@ -91,52 +96,31 @@ fun advancementCommand() = commandTree("advancement") {
                     val target: Player by args
                     val advancement: Advancement by args
                     val progress = target.getAdvancementProgress(advancement)
+                    val placeholders = arrayOf<Pair<String, Any?>>(
+                        "player" to target.name,
+                        "advancement" to advancement.key.toString(),
+                    )
 
                     if (progress.isDone) {
-                        executor.sendText {
-                            appendInfoPrefix()
-                            info("Der Spieler ")
-                            variableValue(target.name)
-                            info(" hat den Erfolg ")
-                            variableValue(advancement.key.toString())
-                            info(" vollständig abgeschlossen.")
-                        }
+                        executor.sendTranslated("essentials.advancement.query-done", *placeholders)
                         return@anyExecutor
                     }
 
                     if (progress.awardedCriteria.isEmpty()) {
-                        executor.sendText {
-                            appendInfoPrefix()
-                            info("Der Spieler ")
-                            variableValue(target.name)
-                            info(" hat den Erfolg ")
-                            variableValue(advancement.key.toString())
-                            info(" noch nicht begonnen.")
-                        }
+                        executor.sendTranslated("essentials.advancement.query-not-started", *placeholders)
                         return@anyExecutor
                     }
 
-                    executor.sendText {
-                        appendInfoPrefix()
-                        info("Der Spieler ")
-                        variableValue(target.name)
-                        info(" hat den Erfolg ")
-                        variableValue(advancement.key.toString())
-                        info(" teilweise abgeschlossen.")
-                        hoverEvent(buildText {
-                            info("Fortschritt:")
-                            appendSpace()
-                            variableValue("${progress.awardedCriteria.size}/${progress.awardedCriteria.size + progress.remainingCriteria.size} Kriterien abgeschlossen")
-                            appendNewline()
-                            info("Abgeschlossene Kriterien:")
-                            appendSpace()
-                            variableValue(progress.awardedCriteria.joinToString(", "))
-                            appendNewline()
-                            info("Offene Kriterien:")
-                            appendSpace()
-                            variableValue(progress.remainingCriteria.joinToString(", "))
-                        })
-                    }
+                    val hover = executor.translate(
+                        "essentials.advancement.query-progress-hover",
+                        "done" to progress.awardedCriteria.size,
+                        "total" to progress.awardedCriteria.size + progress.remainingCriteria.size,
+                        "awarded" to progress.awardedCriteria.joinToComponent { Component.text(it, Colors.VARIABLE_VALUE) },
+                        "remaining" to progress.remainingCriteria.joinToComponent { Component.text(it, Colors.VARIABLE_VALUE) },
+                    )
+                    executor.sendMessage(
+                        executor.translate("essentials.advancement.query-partial", *placeholders).hoverEvent(hover)
+                    )
                 }
             }
         }
@@ -167,23 +151,20 @@ private fun Argument<*>.criterionExecutor(action: AdvancementAction) {
         }
 
         if (changed.isEmpty()) {
-            executor.sendText {
-                appendInfoPrefix()
-                info("Die Bedingung ")
-                variableValue(criterion)
-                info(if (action == AdvancementAction.GRANT) " war bereits bei allen Spielern erfüllt." else " war bei keinem Spieler erfüllt.")
-            }
+            executor.sendTranslated(
+                if (action == AdvancementAction.GRANT) "essentials.advancement.criterion-already-granted"
+                else "essentials.advancement.criterion-not-granted",
+                "criterion" to criterion,
+            )
             return@anyExecutor
         }
 
-        executor.sendText {
-            appendSuccessPrefix()
-            success("Die Bedingung ")
-            variableValue(criterion)
-            success(" wurde ")
-            appendPlayers(changed)
-            success(if (action == AdvancementAction.GRANT) " gewährt." else " entzogen.")
-        }
+        executor.sendTranslated(
+            if (action == AdvancementAction.GRANT) "essentials.advancement.criterion-granted"
+            else "essentials.advancement.criterion-revoked",
+            *targetPlaceholders(executor.language(), changed),
+            "criterion" to criterion,
+        )
     }
 }
 
@@ -223,32 +204,16 @@ private fun applyAdvancements(
     }
 
     if (changedPlayers.isEmpty()) {
-        executor.sendText {
-            appendInfoPrefix()
-            info(
-                if (action == AdvancementAction.GRANT) "Die Spieler haben diese Erfolge bereits."
-                else "Die Spieler haben keinen dieser Erfolge."
-            )
-        }
+        executor.sendTranslated(
+            if (action == AdvancementAction.GRANT) "essentials.advancement.already-granted"
+            else "essentials.advancement.none-granted"
+        )
         return
     }
 
-    executor.sendText {
-        appendSuccessPrefix()
-        success("Es wurden ")
-        variableValue(changedAdvancements)
-        success(if (changedAdvancements == 1) " Erfolg " else " Erfolge ")
-        success(if (action == AdvancementAction.GRANT) "an " else "von ")
-        appendPlayers(changedPlayers)
-        success(if (action == AdvancementAction.GRANT) " vergeben." else " entfernt.")
-    }
-}
-
-private fun dev.slne.surf.api.core.messages.builder.SurfComponentBuilder.appendPlayers(players: Collection<Player>) {
-    if (players.size == 1) {
-        variableValue(players.first().name)
-    } else {
-        variableValue(players.size)
-        success(" Spieler")
-    }
+    executor.sendTranslated(
+        if (action == AdvancementAction.GRANT) "essentials.advancement.granted" else "essentials.advancement.revoked",
+        *targetPlaceholders(executor.language(), changedPlayers),
+        "advancements" to changedAdvancements,
+    )
 }

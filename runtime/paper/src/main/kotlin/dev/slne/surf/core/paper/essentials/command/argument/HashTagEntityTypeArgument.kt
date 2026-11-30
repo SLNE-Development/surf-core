@@ -5,7 +5,6 @@ import dev.jorel.commandapi.arguments.Argument
 import dev.jorel.commandapi.arguments.ArgumentSuggestions
 import dev.jorel.commandapi.arguments.CustomArgument
 import dev.jorel.commandapi.arguments.GreedyStringArgument
-import dev.slne.surf.api.core.messages.adventure.buildText
 import io.papermc.paper.registry.RegistryAccess
 import io.papermc.paper.registry.RegistryKey
 import io.papermc.paper.registry.tag.TagKey
@@ -43,20 +42,10 @@ class HashTagEntityTypeArgument(nodeName: String) :
     CustomArgument<EntityTypeSelection, String>(GreedyStringArgument(nodeName), { info ->
         val input = info.input()
         if (!input.startsWith("#")) {
-            throw CustomArgumentException.fromAdventureComponent {
-                buildText {
-                    appendErrorPrefix()
-                    error("Der Entitytyp muss mit # beginnen.")
-                }
-            }
+            throw translatedArgumentError(info.sender, "essentials.argument.entity-type-hash")
         }
         resolveEntityTypeSelection(input)
-            ?: throw CustomArgumentException.fromAdventureComponent {
-                buildText {
-                    appendErrorPrefix()
-                    error("Der Entitytyp wurde nicht gefunden.")
-                }
-            }
+            ?: throw translatedArgumentError(info.sender, "essentials.argument.entity-type-not-found")
     }) {
     init {
         this.replaceSuggestions(

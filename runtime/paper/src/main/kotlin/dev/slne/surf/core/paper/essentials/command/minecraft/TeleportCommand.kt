@@ -8,13 +8,15 @@ import dev.jorel.commandapi.arguments.EntitySelectorArgument
 import dev.jorel.commandapi.kotlindsl.*
 import dev.jorel.commandapi.wrappers.NativeProxyCommandSender
 import dev.jorel.commandapi.wrappers.Rotation
-import dev.slne.surf.api.core.messages.adventure.sendText
 import dev.slne.surf.core.api.paper.util.asPlayerViewer
-import dev.slne.surf.core.core.client.command.CommandMessages
+import dev.slne.surf.core.core.client.i18n.language
+import dev.slne.surf.core.core.client.i18n.sendTranslated
+import dev.slne.surf.core.core.client.i18n.translate
 import dev.slne.surf.core.core.client.vanish.PlayerVisibility
 import dev.slne.surf.core.core.common.permission.CorePermissions
-import dev.slne.surf.core.paper.command.argumentError
-import dev.slne.surf.core.paper.command.failCommand
+import dev.slne.surf.core.paper.essentials.command.TargetNoun
+import dev.slne.surf.core.paper.essentials.command.failTranslated
+import dev.slne.surf.core.paper.essentials.command.targetPlaceholders
 import dev.slne.surf.core.paper.plugin
 import dev.slne.surf.core.paper.transfer.TeleportManager
 import io.papermc.paper.entity.TeleportFlag
@@ -48,9 +50,9 @@ private class TeleportDestinationArgument(nodeName: String) :
         { info ->
             val entities = info.currentInput()
             when {
-                entities.size > 1 -> throw argumentError("Es ist nur eine Entität als Ziel erlaubt.")
+                entities.size > 1 -> throw argumentError(info.sender(), "essentials.teleport.one-destination")
                 entities.size == 1 -> TeleportDestination.Local(entities.first() as Entity)
-                info.input().startsWith("@") -> throw argumentError("Es wurde keine Entität gefunden.")
+                info.input().startsWith("@") -> throw argumentError(info.sender(), "essentials.teleport.no-entity")
                 else -> TeleportDestination.Network(info.input())
             }
         },
@@ -79,12 +81,7 @@ fun teleportCommand() = commandTree("teleport") {
 
             teleportToLocation(sender, listOf(self), location, null, null)
 
-            sender.sendText {
-                appendSuccessPrefix()
-                success("Du wurdest zu ")
-                variableValue(location.formatBlock())
-                success(" teleportiert.")
-            }
+            sender.sendTranslated("essentials.teleport.teleported", "destination" to location.formatBlock())
         }
 
         worldArgument("world") {
@@ -95,12 +92,11 @@ fun teleportCommand() = commandTree("teleport") {
 
                 teleportToLocation(sender, listOf(self), location.clone().apply { this.world = world }, null, null)
 
-                sender.sendText {
-                    appendSuccessPrefix()
-                    success("Du wurdest zu ")
-                    variableValue("${location.formatBlock()} in Welt ${world.name}")
-                    success(" teleportiert.")
-                }
+                sender.sendTranslated(
+                    "essentials.teleport.teleported-world",
+                    "destination" to location.formatBlock(),
+                    "world" to world.name,
+                )
             }
         }
     }
@@ -113,18 +109,13 @@ fun teleportCommand() = commandTree("teleport") {
                 is TeleportDestination.Local -> {
                     teleportToEntity(listOf(self), destination.entity)
 
-                    sender.sendText {
-                        appendSuccessPrefix()
-                        success("Du wurdest zu ")
-                        variableValue(destination.entity.name)
-                        success(" teleportiert.")
-                    }
+                    sender.sendTranslated("essentials.teleport.teleported", "destination" to destination.entity.name)
                 }
 
                 is TeleportDestination.Network -> {
-                    val player = self as? Player ?: failCommand(CommandMessages.PLAYER_NOT_FOUND)
+                    val player = self as? Player ?: sender.failTranslated("common.command.player-not-found")
                     val target = PlayerVisibility.network.findOnlinePlayer(sender.caller.asPlayerViewer(), destination.name)
-                        ?: failCommand(CommandMessages.PLAYER_NOT_FOUND)
+                        ?: sender.failTranslated("common.command.player-not-found")
 
                     plugin.launch { TeleportManager.teleport(player, target) }
                 }
@@ -143,18 +134,7 @@ fun teleportCommand() = commandTree("teleport") {
                 checkTeleportCap(sender, targets)
                 teleportToEntity(targets, destination)
 
-                sender.sendText {
-                    appendSuccessPrefix()
-                    if (targets.size == 1) {
-                        variableValue(targets.first().name)
-                        success(" wurde zu ")
-                    } else {
-                        variableValue(targets.size.toString())
-                        success(" Entitäten wurden zu ")
-                    }
-                    variableValue(destination.name)
-                    success(" teleportiert.")
-                }
+                sender.sendTeleportSummary(targets, destination.name)
             }
         }
 
@@ -226,7 +206,19 @@ private fun Any?.entities(): Collection<Entity> = this as Collection<Entity>
 
 /** The entity executing the command (`execute as …` included), or the command fails. */
 private fun NativeProxyCommandSender.sourceEntity(): Entity =
-    callee as? Entity ?: failCommand("Dieser Befehl kann nur von einer Entität ausgeführt werden.")
+    callee as? Entity ?: failTranslated("essentials.teleport.entities-only")
+
+/** Rejects the input of a [CustomArgument] with [key], rendered in the language of [sender]. */
+private fun argumentError(sender: CommandSender, key: String): CustomArgument.CustomArgumentException =
+    CustomArgument.CustomArgumentException.fromAdventureComponent(sender.translate(key))
+
+/** "`<targets>` wurde(n) zu `<destination>` teleportiert." to the sender. */
+private fun CommandSender.sendTeleportSummary(targets: Collection<Entity>, destination: String) =
+    sendTranslated(
+        "essentials.teleport.summary",
+        *targetPlaceholders(language(), targets, TargetNoun.ENTITIES),
+        "destination" to destination,
+    )
 
 /** The permission check of the source, which is the caller for `execute as … run`. */
 private val NativeProxyCommandSender.permissionHolder: CommandSender get() = caller
@@ -244,7 +236,7 @@ private fun checkTeleportCap(sender: NativeProxyCommandSender, targets: Collecti
     if (targets.size > MAX_TELEPORT_ENTITIES &&
         !sender.permissionHolder.hasPermission(CorePermissions.Essentials.TELEPORT_COMMAND_MANY)
     ) {
-        failCommand("Du kannst maximal $MAX_TELEPORT_ENTITIES Entitäten auf einmal teleportieren.")
+        sender.failTranslated("essentials.teleport.too-many", "max" to MAX_TELEPORT_ENTITIES)
     }
 }
 
@@ -274,7 +266,7 @@ private fun teleportToLocation(
     facing: Location?,
 ) {
     if (!isInVanillaSpawnableBounds(location.x, location.y, location.z)) {
-        failCommand("Ungültige Position für eine Teleportation.")
+        sender.failTranslated("essentials.teleport.invalid-position")
     }
     val world = location.world ?: sender.world
     val facingPoint = facing?.let { Triple(it.x, it.y, it.z) }
@@ -300,25 +292,9 @@ private fun teleportTargetsToLocation(
     checkTeleportCap(sender, targets)
     teleportToLocation(sender, targets, location, rotation, facing)
 
-    sender.sendText {
-        appendSuccessPrefix()
-        if (targets.size == 1) {
-            variableValue(targets.first().name)
-            success(" wurde zu ")
-        } else {
-            variableValue(targets.size.toString())
-            success(" Entitäten wurden zu ")
-        }
-        variableValue(location.formatBlock())
-        success(" teleportiert.")
-    }
+    sender.sendTeleportSummary(targets, location.formatBlock())
 
     targets.forEach {
-        it.sendText {
-            appendSuccessPrefix()
-            success("Du wurdest zu ")
-            variableValue(location.formatBlock())
-            success(" teleportiert.")
-        }
+        it.sendTranslated("essentials.teleport.teleported", "destination" to location.formatBlock())
     }
 }

@@ -6,7 +6,7 @@ import dev.jorel.commandapi.kotlindsl.anyExecutor
 import dev.jorel.commandapi.kotlindsl.argument
 import dev.jorel.commandapi.kotlindsl.commandTree
 import dev.jorel.commandapi.kotlindsl.getValue
-import dev.slne.surf.api.core.messages.adventure.sendText
+import dev.slne.surf.core.core.client.i18n.sendTranslated
 import dev.slne.surf.core.core.common.permission.CorePermissions
 import org.bukkit.Bukkit
 
@@ -23,27 +23,14 @@ fun opCommand() = commandTree("op") {
                 val offlinePlayer = Bukkit.getOfflinePlayer(id)
 
                 if (offlinePlayer.isOp) {
-                    executor.sendText {
-                        appendErrorPrefix()
-                        error("Der Spieler ")
-                        variableValue(name)
-                        error(" ist bereits ein Operator.")
-                    }
+                    executor.sendTranslated("essentials.op.already", "player" to name)
                     continue
                 }
 
                 offlinePlayer.isOp = true
 
-                executor.sendText {
-                    appendSuccessPrefix()
-                    variableValue(name)
-                    success(" ist nun ein Operator.")
-                }
-
-                offlinePlayer.player?.sendText {
-                    appendInfoPrefix()
-                    info("Du bist nun ein Operator.")
-                }
+                executor.sendTranslated("essentials.op.success", "player" to name)
+                offlinePlayer.player?.sendTranslated("essentials.op.target")
             }
         }
     }

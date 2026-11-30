@@ -151,9 +151,13 @@ fun parseSignedTicks(input: String): Int? {
     return ticks.takeIf { it in Int.MIN_VALUE..Int.MAX_VALUE }?.toInt()
 }
 
-/** A duration in German words, e.g. `1 Stunde, 5 Minuten`; [INFINITE_DURATION] is `Unbegrenzt`. */
-fun Duration.userContent(): String {
-    if (this == INFINITE_DURATION || isNegative) return "Unbegrenzt"
+/**
+ * The parts of a countdown text such as "1 Stunde, 5 Minuten": every non-zero part down to seconds
+ * as (translation key with a `count` plural, count), or the milliseconds when there is no whole
+ * second; `null` for [INFINITE_DURATION] and negative durations (unlimited).
+ */
+fun Duration.countdownParts(): List<Pair<String, Long>>? {
+    if (this == INFINITE_DURATION || isNegative) return null
 
     var millis = toMillis()
     val days = millis / 86_400_000
@@ -165,14 +169,14 @@ fun Duration.userContent(): String {
     val seconds = millis / 1000
     millis %= 1000
 
-    val parts = mutableListOf<String>()
-    if (days > 0) parts.add("$days ${if (days == 1L) "Tag" else "Tage"}")
-    if (hours > 0) parts.add("$hours ${if (hours == 1L) "Stunde" else "Stunden"}")
-    if (minutes > 0) parts.add("$minutes ${if (minutes == 1L) "Minute" else "Minuten"}")
-    if (seconds > 0) parts.add("$seconds ${if (seconds == 1L) "Sekunde" else "Sekunden"}")
-    if (parts.isEmpty() && millis > 0) parts.add("$millis Millisekunden")
-
-    return parts.joinToString(", ")
+    return listOf(
+        "common.time.days" to days,
+        "common.time.hours" to hours,
+        "common.time.minutes" to minutes,
+        "essentials.duration.seconds" to seconds,
+    ).filter { (_, value) -> value > 0 }.ifEmpty {
+        if (millis > 0) listOf("essentials.duration.milliseconds" to millis) else emptyList()
+    }
 }
 
 /** Whether the restart countdown announces [remainingSeconds] of [totalSeconds] in chat. */

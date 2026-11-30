@@ -2,11 +2,13 @@ package dev.slne.surf.core.paper.essentials.command.minecraft
 
 import dev.jorel.commandapi.kotlindsl.*
 import dev.slne.surf.api.core.messages.Colors
-import dev.slne.surf.api.core.messages.adventure.sendText
+import dev.slne.surf.core.core.client.i18n.sendTranslated
 import dev.slne.surf.core.core.common.permission.CorePermissions
 import dev.slne.surf.core.paper.essentials.command.argument.difficulty
 import dev.slne.surf.core.paper.essentials.command.argument.difficultyArgument
+import net.kyori.adventure.text.Component
 import org.bukkit.Bukkit
+import org.bukkit.Difficulty
 import org.bukkit.World
 
 /**
@@ -17,14 +19,11 @@ fun difficultyCommand() = commandTree("difficulty") {
     withPermission(CorePermissions.Essentials.DIFFICULTY_COMMAND)
     anyExecutor { executor, _ ->
         val world = executor.commandSourceWorld()
-        executor.sendText {
-            appendInfoPrefix()
-            info("Der Schwierigkeitsgrad der Welt ")
-            variableValue(world.name)
-            info(" ist auf ")
-            translatable(world.difficulty.translationKey()).colorIfAbsent(Colors.VARIABLE_VALUE)
-            info(" gesetzt.")
-        }
+        executor.sendTranslated(
+            "essentials.difficulty.query",
+            "world" to world.name,
+            "difficulty" to difficultyComponent(world.difficulty),
+        )
     }
     difficultyArgument("difficulty") {
         anyExecutor { executor, args ->
@@ -32,22 +31,12 @@ fun difficultyCommand() = commandTree("difficulty") {
             val worlds = Bukkit.getWorlds()
 
             if (worlds.all { it.difficulty == difficulty }) {
-                executor.sendText {
-                    appendErrorPrefix()
-                    error("Der Schwierigkeitsgrad aller Welten ist bereits auf ")
-                    translatable(difficulty.translationKey()).colorIfAbsent(Colors.VARIABLE_VALUE)
-                    error(" gesetzt.")
-                }
+                executor.sendTranslated("essentials.difficulty.already-all", "difficulty" to difficultyComponent(difficulty))
                 return@anyExecutor
             }
 
             worlds.forEach { it.difficulty = difficulty }
-            executor.sendText {
-                appendSuccessPrefix()
-                success("Du hast den Schwierigkeitsgrad aller Welten auf ")
-                translatable(difficulty.translationKey()).colorIfAbsent(Colors.VARIABLE_VALUE)
-                success(" gesetzt.")
-            }
+            executor.sendTranslated("essentials.difficulty.set-all", "difficulty" to difficultyComponent(difficulty))
         }
 
         worldArgument("world") {
@@ -56,28 +45,25 @@ fun difficultyCommand() = commandTree("difficulty") {
                 val world: World by args
 
                 if (difficulty == world.difficulty) {
-                    executor.sendText {
-                        appendErrorPrefix()
-                        error("Der Schwierigkeitsgrad der Welt ")
-                        variableValue(world.name)
-                        error(" ist bereits auf ")
-                        translatable(difficulty.translationKey()).colorIfAbsent(Colors.VARIABLE_VALUE)
-                        error(" gesetzt.")
-                    }
+                    executor.sendTranslated(
+                        "essentials.difficulty.already-world",
+                        "world" to world.name,
+                        "difficulty" to difficultyComponent(difficulty),
+                    )
                     return@anyExecutor
                 }
 
                 world.difficulty = difficulty
 
-                executor.sendText {
-                    appendSuccessPrefix()
-                    success("Du hast den Schwierigkeitsgrad der Welt ")
-                    variableValue(world.name)
-                    success(" auf ")
-                    translatable(difficulty.translationKey()).colorIfAbsent(Colors.VARIABLE_VALUE)
-                    success(" gesetzt.")
-                }
+                executor.sendTranslated(
+                    "essentials.difficulty.set-world",
+                    "world" to world.name,
+                    "difficulty" to difficultyComponent(difficulty),
+                )
             }
         }
     }
 }
+
+private fun difficultyComponent(difficulty: Difficulty): Component =
+    Component.translatable(difficulty.translationKey()).colorIfAbsent(Colors.VARIABLE_VALUE)

@@ -5,10 +5,11 @@ import com.github.shynixn.mccoroutine.folia.launch
 import dev.jorel.commandapi.arguments.Argument
 import dev.jorel.commandapi.kotlindsl.*
 import dev.slne.surf.api.core.messages.Colors
-import dev.slne.surf.api.core.messages.adventure.sendText
+import dev.slne.surf.core.core.client.i18n.sendTranslated
 import dev.slne.surf.core.core.common.permission.CorePermissions
 import dev.slne.surf.core.paper.essentials.util.GameRuleWrapper
 import dev.slne.surf.core.paper.plugin
+import net.kyori.adventure.text.Component
 import org.bukkit.GameRule
 import org.bukkit.World
 
@@ -30,19 +31,15 @@ fun gameRuleCommand() = commandTree("gamerule") {
         for (literal in GameRuleWrapper.commandLiterals(rule.key.asString())) {
             literalArgument(literal) {
                 anyExecutor { executor, _ ->
-                    val world = executor.vanillaSourceWorld()
+                    val world = executor.commandSourceWorld()
                     val value = world.getGameRuleValue(rule)
 
-                    executor.sendText {
-                        appendInfoPrefix()
-                        info("Die Spielregel ")
-                        translatable(rule.translationKey()).colorIfAbsent(Colors.VARIABLE_VALUE)
-                        info(" ist aktuell auf ")
-                        variableValue(value.toString())
-                        info(" für die Welt ")
-                        variableValue(world.name)
-                        info(" gesetzt.")
-                    }
+                    executor.sendTranslated(
+                        "essentials.gamerule.query",
+                        "rule" to ruleComponent(rule),
+                        "value" to value.toString(),
+                        "world" to world.name,
+                    )
                 }
 
                 val valueBlock: Argument<*>.() -> Unit = {
@@ -52,14 +49,11 @@ fun gameRuleCommand() = commandTree("gamerule") {
                         plugin.launch(plugin.globalRegionDispatcher) {
                             executor.server.worlds.forEach { it.setGameRule(rule, value) }
 
-                            executor.sendText {
-                                appendSuccessPrefix()
-                                success("Die Spielregel ")
-                                translatable(rule.translationKey()).colorIfAbsent(Colors.VARIABLE_VALUE)
-                                success(" wurde auf ")
-                                variableValue(value.toString())
-                                success(" für alle Welten gesetzt.")
-                            }
+                            executor.sendTranslated(
+                                "essentials.gamerule.set-all",
+                                "rule" to ruleComponent(rule),
+                                "value" to value.toString(),
+                            )
                         }
                     }
 
@@ -71,16 +65,12 @@ fun gameRuleCommand() = commandTree("gamerule") {
                             plugin.launch(plugin.globalRegionDispatcher) {
                                 world.setGameRule(rule, value)
 
-                                executor.sendText {
-                                    appendSuccessPrefix()
-                                    success("Die Spielregel ")
-                                    translatable(rule.translationKey()).colorIfAbsent(Colors.VARIABLE_VALUE)
-                                    success(" wurde auf ")
-                                    variableValue(value.toString())
-                                    success(" für die Welt ")
-                                    variableValue(world.name)
-                                    success(" gesetzt.")
-                                }
+                                executor.sendTranslated(
+                                    "essentials.gamerule.set-world",
+                                    "rule" to ruleComponent(rule),
+                                    "value" to value.toString(),
+                                    "world" to world.name,
+                                )
                             }
                         }
                     }
@@ -96,3 +86,6 @@ fun gameRuleCommand() = commandTree("gamerule") {
         }
     }
 }
+
+private fun ruleComponent(rule: GameRule<*>): Component =
+    Component.translatable(rule.translationKey()).colorIfAbsent(Colors.VARIABLE_VALUE)

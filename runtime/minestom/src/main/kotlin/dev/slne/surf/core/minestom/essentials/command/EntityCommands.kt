@@ -1,6 +1,7 @@
 package dev.slne.surf.core.minestom.essentials.command
 
-import dev.slne.surf.api.core.messages.adventure.sendText
+import dev.slne.surf.api.core.messages.Colors
+import dev.slne.surf.api.core.messages.joinToComponent
 import dev.slne.surf.api.minestom.command.CommandAPICommand
 import dev.slne.surf.api.minestom.command.argument.EntitiesArgument
 import dev.slne.surf.api.minestom.command.argument.FloatArgument
@@ -21,18 +22,21 @@ import dev.slne.surf.api.minestom.command.dsl.multiLiteralArgument
 import dev.slne.surf.api.minestom.command.dsl.potionEffectArgument
 import dev.slne.surf.api.minestom.command.dsl.resourceLocationArgument
 import dev.slne.surf.api.minestom.command.executor.CommandArguments
+import dev.slne.surf.core.core.client.i18n.language
+import dev.slne.surf.core.core.client.i18n.sendTranslated
+import dev.slne.surf.core.core.client.i18n.translate
 import dev.slne.surf.core.core.common.permission.CorePermissions
-import dev.slne.surf.core.minestom.command.failCommand
+import dev.slne.surf.core.minestom.essentials.util.TargetNoun
 import dev.slne.surf.core.minestom.essentials.util.checkTargetCap
+import dev.slne.surf.core.minestom.essentials.util.displayName
+import dev.slne.surf.core.minestom.essentials.util.failTranslated
 import dev.slne.surf.core.minestom.essentials.util.requireLiving
 import dev.slne.surf.core.minestom.essentials.util.requirePlayer
 import dev.slne.surf.core.minestom.essentials.util.senderName
-import dev.slne.surf.core.minestom.essentials.util.userContent
-import dev.slne.surf.core.minestom.essentials.util.variableEntity
-import dev.slne.surf.core.minestom.essentials.util.variableTargets
-import dev.slne.surf.core.minestom.essentials.util.variableTranslatable
+import dev.slne.surf.core.minestom.essentials.util.targetPlaceholders
 import java.time.Duration
 import net.kyori.adventure.key.Key
+import net.kyori.adventure.text.Component
 import net.minestom.server.MinecraftServer
 import net.minestom.server.command.CommandSender
 import net.minestom.server.coordinate.Pos
@@ -54,6 +58,13 @@ import net.minestom.server.registry.RegistryKey
 private const val MAX_KILL_ENTITIES = 100
 private const val MAX_SUMMON_AMOUNT = 100
 
+/** The name of an entity in the variable value colour, for `<var>{…}</var>` placeholders. */
+private fun Entity.nameComponent(): Component = displayName().colorIfAbsent(Colors.VARIABLE_VALUE)
+
+/** A translated name ([translationKey]) in the variable value colour. */
+private fun variableTranslatable(translationKey: String): Component =
+    Component.translatable(translationKey, Colors.VARIABLE_VALUE)
+
 // ---------------------------------------------------------------- kill
 
 /** Kills [entity] like vanilla's `generic_kill`: living entities die, everything else is removed. */
@@ -66,36 +77,23 @@ fun killCommand() = commandTree("kill") {
     anyExecutor { sender, _ ->
         val player = sender.requirePlayer()
         player.kill()
-        player.sendText {
-            appendSuccessPrefix()
-            success("Du wurdest getötet.")
-        }
+        player.sendTranslated("essentials.kill.self")
     }
 
     entitiesArgument("targets") {
         withPermission(CorePermissions.Essentials.KILL_COMMAND_OTHERS)
         anyExecutor { sender, args ->
             val targets: List<Entity> = args.get("targets")
-            checkTargetCap(sender, targets, MAX_KILL_ENTITIES, CorePermissions.Essentials.KILL_COMMAND_MANY, "töten")
+            checkTargetCap(sender, targets, MAX_KILL_ENTITIES, CorePermissions.Essentials.KILL_COMMAND_MANY, "essentials.kill.too-many")
 
             targets.forEach { target ->
                 killEntity(target)
                 if (target is Player && target != sender) {
-                    target.sendText {
-                        appendSuccessPrefix()
-                        success("Du wurdest von ")
-                        variableValue(sender.senderName)
-                        success(" getötet.")
-                    }
+                    target.sendTranslated("essentials.kill.killed-by", "player" to sender.senderName)
                 }
             }
 
-            sender.sendText {
-                appendSuccessPrefix()
-                success("Du hast ")
-                variableValue(targets.size.toString())
-                success(" Entität(en) getötet.")
-            }
+            sender.sendTranslated("essentials.kill.killed", "count" to targets.size)
         }
     }
 
@@ -106,27 +104,16 @@ fun killCommand() = commandTree("kill") {
             val instances = (sender as? Entity)?.instance?.let(::listOf)
                 ?: MinecraftServer.getInstanceManager().instances.toList()
             val entities = instances.flatMap { it.entities }.filter { it.entityType == entityType }
+            val typeName = variableTranslatable(entityType.translationKey())
 
-            checkTargetCap(sender, entities, MAX_KILL_ENTITIES, CorePermissions.Essentials.KILL_COMMAND_MANY, "töten")
+            checkTargetCap(sender, entities, MAX_KILL_ENTITIES, CorePermissions.Essentials.KILL_COMMAND_MANY, "essentials.kill.too-many")
             if (entities.isEmpty()) {
-                sender.sendText {
-                    appendErrorPrefix()
-                    error("Es wurden keine Entitäten vom Typ ")
-                    variableTranslatable(entityType.translationKey())
-                    error(" gefunden.")
-                }
+                sender.sendTranslated("essentials.kill.none-type", "type" to typeName)
                 return@anyExecutor
             }
 
             entities.forEach(::killEntity)
-            sender.sendText {
-                appendSuccessPrefix()
-                success("Du hast ")
-                variableValue(entities.size.toString())
-                success(" Entität(en) vom Typ ")
-                variableTranslatable(entityType.translationKey())
-                success(" getötet.")
-            }
+            sender.sendTranslated("essentials.kill.killed-type", "count" to entities.size, "type" to typeName)
         }
     })
 }
@@ -134,6 +121,16 @@ fun killCommand() = commandTree("kill") {
 // ---------------------------------------------------------------- effect
 
 private const val DEFAULT_EFFECT_SECONDS = 30
+
+private fun effectName(effect: PotionEffect): Component = variableTranslatable(effect.translationKey())
+
+/** The name of the only target, or the number of targets, in the language of [receiver]. */
+private fun effectTargets(receiver: CommandSender, targets: Collection<Entity>): Component =
+    if (targets.size == 1) {
+        targets.first().nameComponent()
+    } else {
+        receiver.translate("essentials.effect.targets", "count" to targets.size)
+    }
 
 /** `/effect` after the vanilla tree: seconds or `infinite`, amplifier 0..255, particles shown by default. */
 fun effectCommand() = commandTree("effect") {
@@ -143,18 +140,13 @@ fun effectCommand() = commandTree("effect") {
         anyExecutor { sender, _ ->
             val player = sender.requirePlayer()
             val effects = player.activeEffects
-            if (effects.isEmpty()) failCommand("Du hast keine aktiven Effekte.")
+            if (effects.isEmpty()) player.failTranslated("essentials.effect.clear-self-none")
 
-            player.sendText {
-                appendInfoPrefix()
-                info("Du hast aktuell ")
-                variableValue(effects.size)
-                info(" aktive Effekte: ")
-                effects.forEachIndexed { index, effect ->
-                    if (index > 0) spacer(", ")
-                    variableTranslatable(effect.potion().effect().translationKey())
-                }
-            }
+            player.sendTranslated(
+                "essentials.effect.list-self",
+                "count" to effects.size,
+                "effects" to effects.joinToComponent { effectName(it.potion().effect()) },
+            )
         }
     }
 
@@ -189,24 +181,16 @@ fun effectCommand() = commandTree("effect") {
     literalArgument("clear") {
         anyExecutor { sender, _ ->
             val player = sender.requirePlayer()
-            if (player.activeEffects.isEmpty()) failCommand("Du hast keine aktiven Effekte.")
+            if (player.activeEffects.isEmpty()) player.failTranslated("essentials.effect.clear-self-none")
             player.clearEffects()
-            player.sendText {
-                appendSuccessPrefix()
-                success("Du hast alle deine Effekte entfernt.")
-            }
+            player.sendTranslated("essentials.effect.clear-self")
         }
 
         entitiesArgument("targets") {
             anyExecutor { sender, args ->
                 val targets: List<Entity> = args.get("targets")
                 targets.forEach(Entity::clearEffects)
-                sender.sendText {
-                    appendSuccessPrefix()
-                    success("Du hast alle Effekte von ")
-                    variableTargets(targets, "Spielern")
-                    success(" entfernt.")
-                }
+                sender.sendTranslated("essentials.effect.clear-all", "targets" to effectTargets(sender, targets))
             }
 
             potionEffectArgument("effect") {
@@ -214,14 +198,11 @@ fun effectCommand() = commandTree("effect") {
                     val targets: List<Entity> = args.get("targets")
                     val effect: PotionEffect = args.get("effect")
                     targets.forEach { it.removeEffect(effect) }
-                    sender.sendText {
-                        appendSuccessPrefix()
-                        success("Du hast den Effekt ")
-                        variableTranslatable(effect.translationKey())
-                        success(" von ")
-                        variableTargets(targets, "Spielern")
-                        success(" entfernt.")
-                    }
+                    sender.sendTranslated(
+                        "essentials.effect.clear-effect",
+                        "effect" to effectName(effect),
+                        "targets" to effectTargets(sender, targets),
+                    )
                 }
             }
         }
@@ -240,16 +221,24 @@ private fun giveEffect(sender: CommandSender, args: CommandArguments, seconds: I
     if (!hideParticles) flags = flags or Potion.PARTICLES_FLAG.toInt()
     targets.forEach { it.addEffect(Potion(effect, amplifier, duration, flags)) }
 
-    sender.sendText {
-        appendSuccessPrefix()
-        success("Du hast ")
-        variableTranslatable(effect.translationKey())
-        success(" für ")
-        variableValue(seconds?.let { Duration.ofSeconds(it.toLong()).userContent() } ?: "Unbegrenzt")
-        success(" an ")
-        variableTargets(targets, "Spielern")
-        success(" vergeben.")
+    val level = if (amplifier > 0) {
+        sender.translate("essentials.effect.give-level", "level" to amplifier + 1)
+    } else {
+        Component.empty()
     }
+    val durationText = if (seconds == null) {
+        sender.translate("essentials.effect.duration-infinite")
+    } else {
+        sender.translate("essentials.effect.duration-seconds", "seconds" to seconds)
+    }
+
+    sender.sendTranslated(
+        "essentials.effect.give",
+        "effect" to effectName(effect),
+        "level" to level,
+        "duration" to durationText,
+        "targets" to effectTargets(sender, targets),
+    )
 }
 
 // ---------------------------------------------------------------- summon
@@ -275,26 +264,24 @@ fun summonCommand() = commandTree("summon") {
 private fun summonAt(sender: CommandSender, args: CommandArguments, amount: Int) {
     val source = sender as? Entity
     val instance = source?.instance ?: MinecraftServer.getInstanceManager().instances.firstOrNull()
-        ?: failCommand("Es gibt keine Welt, in der beschworen werden kann.")
+        ?: sender.failTranslated("essentials.summon.no-world")
     val pos: Vec = args.get("pos")
     summon(sender, args.get("entity"), instance, Pos(pos, source?.position?.yaw() ?: 0f, source?.position?.pitch() ?: 0f), amount)
 }
 
 private fun summon(sender: CommandSender, type: EntityType, instance: Instance, position: Pos, amount: Int) {
-    if (type == EntityType.PLAYER) failCommand("Dieses Entity kann nicht beschworen werden.")
+    if (type == EntityType.PLAYER) sender.failTranslated("essentials.summon.not-summonable")
 
     repeat(amount) {
         val entity = if (type == EntityType.ITEM || type == EntityType.LIGHTNING_BOLT) Entity(type) else LivingEntity(type)
         entity.setInstance(instance, position)
     }
 
-    sender.sendText {
-        appendSuccessPrefix()
-        success("Du hast ")
-        if (amount > 1) success("$amount ")
-        variableTranslatable(type.translationKey())
-        success(" beschworen.")
-    }
+    sender.sendTranslated(
+        "essentials.summon.success",
+        "count" to amount,
+        "entity" to variableTranslatable(type.translationKey()),
+    )
 }
 
 // ---------------------------------------------------------------- ride
@@ -306,13 +293,8 @@ fun rideCommand() = commandTree("ride") {
         anyExecutor { sender, args ->
             val player = sender.requirePlayer()
             val target: Entity = args.get("target")
-            mount(player, target)
-            player.sendText {
-                appendSuccessPrefix()
-                success("Du sitzt nun auf ")
-                variableEntity(target)
-                success(".")
-            }
+            mount(player, player, target)
+            player.sendTranslated("essentials.ride.riding", "vehicle" to target.nameComponent())
         }
 
         literalArgument("mount") {
@@ -320,15 +302,12 @@ fun rideCommand() = commandTree("ride") {
                 anyExecutor { sender, args ->
                     val target: Entity = args.get("target")
                     val vehicle: Entity = args.get("vehicle")
-                    mount(target, vehicle)
-                    sender.sendText {
-                        appendSuccessPrefix()
-                        success("Du hast ")
-                        variableEntity(target)
-                        success(" auf ")
-                        variableEntity(vehicle)
-                        success(" gesetzt.")
-                    }
+                    mount(sender, target, vehicle)
+                    sender.sendTranslated(
+                        "essentials.ride.mounted",
+                        "rider" to target.nameComponent(),
+                        "vehicle" to vehicle.nameComponent(),
+                    )
                 }
             }
         }
@@ -336,28 +315,31 @@ fun rideCommand() = commandTree("ride") {
         literalArgument("dismount") {
             anyExecutor { sender, args ->
                 val target: Entity = args.get("target")
-                val vehicle = target.vehicle ?: failCommand("Dieses Entity reitet auf nichts.")
+                val vehicle = target.vehicle
+                    ?: sender.failTranslated("essentials.ride.not-riding", "rider" to target.nameComponent())
                 vehicle.removePassenger(target)
-                sender.sendText {
-                    appendSuccessPrefix()
-                    variableEntity(target)
-                    success(" wurde abgesetzt.")
-                }
+                sender.sendTranslated("essentials.ride.dismounted", "rider" to target.nameComponent())
             }
         }
     }
 }
 
 /** Vanilla's checks of `/ride … mount`: no self, no players as vehicle, no loops, same instance. */
-private fun mount(target: Entity, vehicle: Entity) {
-    if (target == vehicle) failCommand("Du kannst ein Entity nicht auf sich selbst setzen.")
-    if (vehicle is Player) failCommand("Auf Spielern kann nicht geritten werden.")
-    if (target.vehicle != null) failCommand("Dieses Entity reitet bereits.")
-    if (target.instance != vehicle.instance) failCommand("Die Entities befinden sich in verschiedenen Welten.")
+private fun mount(sender: CommandSender, target: Entity, vehicle: Entity) {
+    if (target == vehicle) sender.failTranslated("essentials.ride.loop")
+    if (vehicle is Player) sender.failTranslated("essentials.ride.vehicle-is-player")
+    target.vehicle?.let { current ->
+        sender.failTranslated(
+            "essentials.ride.already-riding",
+            "rider" to target.nameComponent(),
+            "vehicle" to current.nameComponent(),
+        )
+    }
+    if (target.instance != vehicle.instance) sender.failTranslated("essentials.ride.wrong-dimension")
 
     var current: Entity? = vehicle
     while (current != null) {
-        if (current == target) failCommand("Ein Entity kann nicht auf seinem eigenen Passagier reiten.")
+        if (current == target) sender.failTranslated("essentials.ride.loop")
         current = current.vehicle
     }
 
@@ -384,18 +366,18 @@ fun attributeCommand() = commandTree("attribute") {
                 literalArgument("set") {
                     doubleArgument("value") {
                         anyExecutor { sender, args ->
-                            val (entity, attribute) = attributeOf(args)
+                            val (entity, attribute) = attributeOf(sender, args)
                             val value: Double = args.get("value")
                             entity.getAttribute(attribute).baseValue = value
-                            sendAttributeChanged(sender, entity, attribute, "Der Basiswert", value)
+                            sendBaseSet(sender, entity, attribute, value)
                         }
                     }
                 }
                 literalArgument("reset") {
                     anyExecutor { sender, args ->
-                        val (entity, attribute) = attributeOf(args)
+                        val (entity, attribute) = attributeOf(sender, args)
                         entity.getAttribute(attribute).baseValue = attribute.defaultValue()
-                        sendAttributeChanged(sender, entity, attribute, "Der Basiswert", attribute.defaultValue())
+                        sendBaseSet(sender, entity, attribute, attribute.defaultValue())
                     }
                 }
             }
@@ -406,24 +388,21 @@ fun attributeCommand() = commandTree("attribute") {
                         doubleArgument("value") {
                             multiLiteralArgument("operation", "add_value", "add_multiplied_base", "add_multiplied_total") {
                                 anyExecutor { sender, args ->
-                                    val (entity, attribute) = attributeOf(args)
+                                    val (entity, attribute) = attributeOf(sender, args)
                                     val id: Key = args.get("id")
                                     val instance = entity.getAttribute(attribute)
                                     if (instance.modifiers().any { it.id() == id }) {
-                                        failCommand("Der Modifikator $id existiert bereits.")
+                                        sender.failTranslated(
+                                            "essentials.attribute.modifier-exists",
+                                            *modifierPlaceholders(id, entity, attribute),
+                                        )
                                     }
                                     val operation = AttributeOperation.valueOf(args.get<String>("operation").uppercase())
                                     instance.addModifier(AttributeModifier(id, args.get<Double>("value"), operation))
-                                    sender.sendText {
-                                        appendSuccessPrefix()
-                                        success("Der Modifikator ")
-                                        variableValue(id.asString())
-                                        success(" wurde zum Attribut ")
-                                        variableTranslatable(attribute.translationKey())
-                                        success(" von ")
-                                        variableEntity(entity)
-                                        success(" hinzugefügt.")
-                                    }
+                                    sender.sendTranslated(
+                                        "essentials.attribute.modifier-added",
+                                        *modifierPlaceholders(id, entity, attribute),
+                                    )
                                 }
                             }
                         }
@@ -433,20 +412,17 @@ fun attributeCommand() = commandTree("attribute") {
                 literalArgument("remove") {
                     resourceLocationArgument("id") {
                         anyExecutor { sender, args ->
-                            val (entity, attribute) = attributeOf(args)
+                            val (entity, attribute) = attributeOf(sender, args)
                             val id: Key = args.get("id")
                             entity.getAttribute(attribute).removeModifier(id)
-                                ?: failCommand("Der Modifikator $id existiert nicht.")
-                            sender.sendText {
-                                appendSuccessPrefix()
-                                success("Der Modifikator ")
-                                variableValue(id.asString())
-                                success(" wurde vom Attribut ")
-                                variableTranslatable(attribute.translationKey())
-                                success(" von ")
-                                variableEntity(entity)
-                                success(" entfernt.")
-                            }
+                                ?: sender.failTranslated(
+                                    "essentials.attribute.modifier-missing",
+                                    *modifierPlaceholders(id, entity, attribute),
+                                )
+                            sender.sendTranslated(
+                                "essentials.attribute.modifier-removed",
+                                *modifierPlaceholders(id, entity, attribute),
+                            )
                         }
                     }
                 }
@@ -464,75 +440,66 @@ fun attributeCommand() = commandTree("attribute") {
     }
 }
 
-private fun attributeOf(args: CommandArguments): Pair<LivingEntity, Attribute> {
-    val entity = args.get<Entity>("target").requireLiving()
+private fun attributeOf(sender: CommandSender, args: CommandArguments): Pair<LivingEntity, Attribute> {
+    val entity = args.get<Entity>("target").requireLiving(sender)
     return entity to args.get<Attribute>("attribute")
 }
 
-private fun attributeGet(sender: CommandSender, args: CommandArguments, base: Boolean) {
-    val (entity, attribute) = attributeOf(args)
-    val instance = entity.getAttribute(attribute)
-    val scale = args.getOptional<Double>("scale") ?: 1.0
-    val value = (if (base) instance.baseValue else instance.value) * scale
+private fun attributeComponent(attribute: Attribute): Component = variableTranslatable(attribute.translationKey())
 
-    sender.sendText {
-        appendInfoPrefix()
-        info(if (base) "Der Basiswert des Attributs " else "Der Wert des Attributs ")
-        variableTranslatable(attribute.translationKey())
-        info(" von ")
-        variableEntity(entity)
-        info(" beträgt ")
-        variableValue(value)
-        info(".")
+/** The placeholders `id`, `attribute` and `target` of the modifier messages. */
+private fun modifierPlaceholders(id: Key, entity: Entity, attribute: Attribute) = arrayOf<Pair<String, Any?>>(
+    "id" to id.asString(),
+    "attribute" to attributeComponent(attribute),
+    "target" to entity.nameComponent(),
+)
+
+private fun attributeGet(sender: CommandSender, args: CommandArguments, base: Boolean) {
+    val (entity, attribute) = attributeOf(sender, args)
+    val instance = entity.getAttribute(attribute)
+    val scale = args.getOptional<Double>("scale")
+    val value = if (base) instance.baseValue else instance.value
+
+    val key = when {
+        base && scale != null -> "essentials.attribute.base-value-scaled"
+        base -> "essentials.attribute.base-value"
+        scale != null -> "essentials.attribute.value-scaled"
+        else -> "essentials.attribute.value"
     }
+    sender.sendTranslated(
+        key,
+        "attribute" to attributeComponent(attribute),
+        "target" to entity.nameComponent(),
+        "value" to value.toString(),
+        "scaled" to scale?.let { (value * it).toString() },
+    )
 }
 
 private fun modifierGet(sender: CommandSender, args: CommandArguments) {
-    val (entity, attribute) = attributeOf(args)
+    val (entity, attribute) = attributeOf(sender, args)
     val id: Key = args.get("id")
     val modifier = entity.getAttribute(attribute).modifiers().firstOrNull { it.id() == id }
-        ?: failCommand("Der Modifikator $id existiert nicht.")
-    val scale = args.getOptional<Double>("scale") ?: 1.0
+        ?: sender.failTranslated("essentials.attribute.modifier-missing", *modifierPlaceholders(id, entity, attribute))
+    val scale = args.getOptional<Double>("scale")
 
-    sender.sendText {
-        appendInfoPrefix()
-        info("Der Modifikator ")
-        variableValue(id.asString())
-        info(" des Attributs ")
-        variableTranslatable(attribute.translationKey())
-        info(" von ")
-        variableEntity(entity)
-        info(" beträgt ")
-        variableValue(modifier.amount() * scale)
-        info(".")
-    }
+    sender.sendTranslated(
+        if (scale != null) "essentials.attribute.modifier-value-scaled" else "essentials.attribute.modifier-value",
+        *modifierPlaceholders(id, entity, attribute),
+        "value" to modifier.amount().toString(),
+        "scaled" to scale?.let { (modifier.amount() * it).toString() },
+    )
 }
 
-private fun sendAttributeChanged(sender: CommandSender, entity: Entity, attribute: Attribute, what: String, value: Double) {
-    sender.sendText {
-        appendSuccessPrefix()
-        success("$what des Attributs ")
-        variableTranslatable(attribute.translationKey())
-        success(" von ")
-        variableEntity(entity)
-        success(" wurde auf ")
-        variableValue(value)
-        success(" gesetzt.")
-    }
+private fun sendBaseSet(sender: CommandSender, entity: Entity, attribute: Attribute, value: Double) {
+    sender.sendTranslated(
+        "essentials.attribute.base-set",
+        "attribute" to attributeComponent(attribute),
+        "target" to entity.nameComponent(),
+        "value" to value.toString(),
+    )
 }
 
 // ---------------------------------------------------------------- damage / hurt / strike
-
-private fun sendHurt(sender: CommandSender, targets: List<Entity>, amount: Float) {
-    sender.sendText {
-        appendSuccessPrefix()
-        success("Du hast ")
-        variableTargets(targets, "Entitäten")
-        success(" ")
-        variableValue("${amount}x")
-        success(" geschlagen.")
-    }
-}
 
 /** `/damage <target> <amount> [<damageType> [at <location> | by <entity> [from <cause>]]]` (vanilla). */
 fun damageCommand() = commandTree("damage") {
@@ -577,22 +544,26 @@ private fun damage(
     source: Entity?,
     attacker: Entity?,
 ) {
-    val target = args.get<Entity>("target").requireLiving()
+    val target = args.get<Entity>("target").requireLiving(sender)
     val amount: Float = args.get("amount")
     if (!target.damage(Damage(type, source, attacker, at ?: source?.position, amount))) {
-        failCommand("Das Ziel kann diesen Schaden nicht erleiden.")
+        sender.failTranslated("essentials.damage.not-damageable")
     }
-    sendHurt(sender, listOf(target), amount)
+    sender.sendTranslated("essentials.damage.dealt", "target" to target.nameComponent(), "amount" to amount.toString())
 }
 
 internal fun CommandAPICommand.configureHurt() {
     withArguments(EntitiesArgument("targets"), FloatArgument("amount", min = 0f))
     anyExecutor { sender, args ->
         val targets = args.get<List<Entity>>("targets").filterIsInstance<LivingEntity>()
-        if (targets.isEmpty()) failCommand("Es wurde kein Lebewesen gefunden.")
+        if (targets.isEmpty()) sender.failTranslated("essentials.hurt.no-damageable")
         val amount: Float = args.get("amount")
         targets.forEach { it.damage(DamageType.GENERIC, amount) }
-        sendHurt(sender, targets, amount)
+        sender.sendTranslated(
+            "essentials.hurt.hurt",
+            *targetPlaceholders(sender.language(), targets, TargetNoun.ENTITIES),
+            "amount" to amount,
+        )
     }
 }
 
@@ -608,11 +579,6 @@ internal fun CommandAPICommand.configureStrike() {
             bolt.scheduleRemove(Duration.ofSeconds(1))
         }
 
-        sender.sendText {
-            appendSuccessPrefix()
-            success("Du hast ")
-            variableValue(players.size.toString())
-            success(" Spieler vom Blitz treffen lassen.")
-        }
+        sender.sendTranslated("essentials.strike.struck", "count" to players.size)
     }
 }

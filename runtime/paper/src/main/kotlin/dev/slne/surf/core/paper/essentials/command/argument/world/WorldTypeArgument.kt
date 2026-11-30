@@ -1,21 +1,14 @@
 package dev.slne.surf.core.paper.essentials.command.argument.world
 
-import dev.jorel.commandapi.CommandTree
-import dev.jorel.commandapi.arguments.Argument
 import dev.jorel.commandapi.arguments.ArgumentSuggestions
 import dev.jorel.commandapi.arguments.CustomArgument
 import dev.jorel.commandapi.arguments.StringArgument
-import dev.slne.surf.api.core.messages.adventure.buildText
+import dev.slne.surf.core.paper.essentials.command.argument.translatedArgumentError
 
 class WorldTypeArgument(nodeName: String) :
     CustomArgument<WorldTypeArgument.WorldType, String>(StringArgument(nodeName), { info ->
         WorldType.entries.firstOrNull { it.name == info.input.uppercase() }
-            ?: throw CustomArgumentException.fromAdventureComponent {
-                buildText {
-                    appendErrorPrefix()
-                    error("Der Welttyp wurde nicht gefunden.")
-                }
-            }
+            ?: throw translatedArgumentError(info.sender, "essentials.argument.world-type-not-found")
     }) {
     init {
         this.replaceSuggestions(
@@ -43,19 +36,3 @@ class WorldTypeArgument(nodeName: String) :
         }
     }
 }
-
-inline fun Argument<*>.worldTypeArgument(
-    nodeName: String,
-    optional: Boolean = false,
-    block: Argument<*>.() -> Unit = {}
-): Argument<*> = then(
-    WorldTypeArgument(nodeName).setOptional(optional).apply(block)
-)
-
-inline fun CommandTree.worldTypeArgument(
-    nodeName: String,
-    optional: Boolean = false,
-    block: Argument<*>.() -> Unit = {}
-): CommandTree = then(
-    WorldTypeArgument(nodeName).setOptional(optional).apply(block)
-)

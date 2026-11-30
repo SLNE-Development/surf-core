@@ -94,50 +94,50 @@ object EssentialsMinestomFeature : MinestomFeature {
     override fun onPlayerQuit(player: Player) = EssentialsListener.onQuit(player)
 
     override fun adminActions() = listOf(
-        MinestomAdminAction("fly", CorePermissions.Essentials.FLY_COMMAND, "Schaltet das Fliegen um", "[player]") { configureFly() },
-        MinestomAdminAction("heal", CorePermissions.Essentials.HEAL_COMMAND, "Heilt einen Spieler", "[player]") { configureHeal() },
-        MinestomAdminAction("god", CorePermissions.Essentials.GOD_COMMAND, "Schaltet die Unverwundbarkeit um", "[player]") { configureGod() },
+        MinestomAdminAction("fly", CorePermissions.Essentials.FLY_COMMAND, "essentials.admin.help.fly", "[player]") { configureFly() },
+        MinestomAdminAction("heal", CorePermissions.Essentials.HEAL_COMMAND, "essentials.admin.help.heal", "[player]") { configureHeal() },
+        MinestomAdminAction("god", CorePermissions.Essentials.GOD_COMMAND, "essentials.admin.help.god", "[player]") { configureGod() },
         MinestomAdminAction(
-            "speed", CorePermissions.Essentials.SPEED_COMMAND, "Setzt die Geh- und Fluggeschwindigkeit",
+            "speed", CorePermissions.Essentials.SPEED_COMMAND, "essentials.admin.help.speed",
             "[both <speed> | walk|fly [speed] [player]]"
         ) { configureSpeed() },
-        MinestomAdminAction("tpr", CorePermissions.Essentials.TELEPORT_RANDOM_COMMAND, "Teleportiert dich zu einem zufälligen Spieler") {
+        MinestomAdminAction("tpr", CorePermissions.Essentials.TELEPORT_RANDOM_COMMAND, "essentials.admin.help.tpr") {
             configureTeleportRandom()
         },
-        MinestomAdminAction("top", CorePermissions.Essentials.TELEPORT_TOP_COMMAND, "Teleportiert auf den höchsten Block", "[player]") {
+        MinestomAdminAction("top", CorePermissions.Essentials.TELEPORT_TOP_COMMAND, "essentials.admin.help.top", "[player]") {
             configureTop()
         },
-        MinestomAdminAction("hurt", CorePermissions.Essentials.HURT_COMMAND, "Fügt Entities Schaden zu", "<targets> <amount>") {
+        MinestomAdminAction("hurt", CorePermissions.Essentials.HURT_COMMAND, "essentials.admin.help.hurt", "<targets> <amount>") {
             configureHurt()
         },
-        MinestomAdminAction("strike", CorePermissions.Essentials.STRIKE_COMMAND, "Lässt einen Blitz einschlagen", "<players>") {
+        MinestomAdminAction("strike", CorePermissions.Essentials.STRIKE_COMMAND, "essentials.admin.help.strike", "<players>") {
             configureStrike()
         },
         MinestomAdminAction(
-            "itemedit", CorePermissions.Essentials.ITEM_EDIT_COMMAND, "Bearbeitet das Item in der Hand",
+            "itemedit", CorePermissions.Essentials.ITEM_EDIT_COMMAND, "essentials.admin.help.itemedit",
             "<displayname|lore|enchant> …"
         ) { configureItemEdit() },
-        MinestomAdminAction("tool", CorePermissions.Essentials.TOOL_COMMAND, "Repariert oder verändert ein Werkzeug", "<repair|upgrade|downgrade>") {
+        MinestomAdminAction("tool", CorePermissions.Essentials.TOOL_COMMAND, "essentials.admin.help.tool", "<repair|upgrade|downgrade>") {
             configureTool()
         },
-        MinestomAdminAction("testsound", CorePermissions.Essentials.TEST_SOUND_COMMAND, "Spielt einen Sound ab", "<sound> [pitch] [volume]") {
+        MinestomAdminAction("testsound", CorePermissions.Essentials.TEST_SOUND_COMMAND, "essentials.admin.help.testsound", "<sound> [pitch] [volume]") {
             configureTestSound()
         },
-        MinestomAdminAction("repair", CorePermissions.Essentials.REPAIR_COMMAND, "Repariert das Item in der Hand", "[player]") {
+        MinestomAdminAction("repair", CorePermissions.Essentials.REPAIR_COMMAND, "essentials.admin.help.repair", "[player]") {
             configureRepair()
         },
-        MinestomAdminAction("fillstack", CorePermissions.Essentials.FILLSTACK_COMMAND, "Füllt den Stack in der Hand auf") {
+        MinestomAdminAction("fillstack", CorePermissions.Essentials.FILLSTACK_COMMAND, "essentials.admin.help.fillstack") {
             configureFillstack()
         },
-        MinestomAdminAction("knight", CorePermissions.Essentials.KNIGHT_COMMAND, "Macht dich zum Ritter") { configureKnight() },
-        MinestomAdminAction("makespecial", CorePermissions.Essentials.MAKE_SPECIAL_COMMAND, "Markiert das Item als Spezialitem") {
+        MinestomAdminAction("knight", CorePermissions.Essentials.KNIGHT_COMMAND, "essentials.admin.help.knight") { configureKnight() },
+        MinestomAdminAction("makespecial", CorePermissions.Essentials.MAKE_SPECIAL_COMMAND, "essentials.admin.help.makespecial") {
             configureMakeSpecial()
         },
-        MinestomAdminAction("skin", CorePermissions.Essentials.SKIN_CHANGE_COMMAND, "Ändert einen Skin", "<set <name> [player] | reset [player]>") {
+        MinestomAdminAction("skin", CorePermissions.Essentials.SKIN_CHANGE_COMMAND, "essentials.admin.help.skin", "<set <name> [player] | reset [player]>") {
             configureSkin()
         },
         MinestomAdminAction(
-            "restart", CorePermissions.Essentials.RESTART_COMMAND, "Startet den Server neu",
+            "restart", CorePermissions.Essentials.RESTART_COMMAND, "essentials.admin.help.restart",
             "[cancel | schedule <delay> [reason]]"
         ) { configureRestart() },
     )

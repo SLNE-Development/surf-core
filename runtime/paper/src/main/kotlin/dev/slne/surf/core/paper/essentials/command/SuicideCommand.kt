@@ -3,7 +3,7 @@ package dev.slne.surf.core.paper.essentials.command
 import dev.jorel.commandapi.kotlindsl.anyExecutor
 import dev.jorel.commandapi.kotlindsl.commandAPICommand
 import dev.jorel.commandapi.kotlindsl.entitySelectorArgumentManyPlayers
-import dev.slne.surf.api.core.messages.adventure.sendText
+import dev.slne.surf.core.core.client.i18n.sendTranslated
 import dev.slne.surf.core.core.common.permission.CorePermissions
 import org.bukkit.entity.Player
 
@@ -21,21 +21,14 @@ fun suicideCommand() = commandAPICommand("suicide") {
         for (player in players) {
             player.runOwned(::kill)
 
-            player.sendText {
-                appendSuccessPrefix()
-                if (self) {
-                    success("Du wurdest auf tragische Weise getötet!")
-                } else {
-                    success("${sender.name} starb auf tragischer Weise.")
-                }
+            if (self) {
+                player.sendTranslated("essentials.suicide.self")
+            } else {
+                player.sendTranslated("essentials.suicide.target", "sender" to sender.name)
             }
         }
 
-        sender.sendTargetSummary(players) {
-            appendSuccessPrefix()
-            targets(players)
-            success(" ${players.inflect("starb", "starben")} auf tragische Weise.")
-        }
+        sender.sendTargetSummary(players, "essentials.suicide.summary")
     }
 }
 

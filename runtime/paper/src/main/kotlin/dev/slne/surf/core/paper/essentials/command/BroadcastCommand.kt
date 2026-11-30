@@ -1,11 +1,11 @@
 package dev.slne.surf.core.paper.essentials.command
 
 import dev.jorel.commandapi.kotlindsl.*
-import dev.slne.surf.api.core.messages.adventure.sendText
 import dev.slne.surf.api.core.messages.adventure.showTitle
 import dev.slne.surf.api.core.minimessage.miniMessage
 import dev.slne.surf.api.paper.extensions.server
 import dev.slne.surf.api.paper.util.forEachPlayer
+import dev.slne.surf.core.core.client.i18n.sendTranslated
 import dev.slne.surf.core.core.common.permission.CorePermissions
 
 fun broadcastCommand() = commandTree("broadcast") {
@@ -18,10 +18,7 @@ fun broadcastCommand() = commandTree("broadcast") {
 
                 server.broadcast(component)
 
-                executor.sendText {
-                    appendSuccessPrefix()
-                    success("Die Nachricht wurde an alle Spieler gesendet.")
-                }
+                executor.sendTranslated("essentials.broadcast.sent")
             }
         }
     }
@@ -34,10 +31,7 @@ fun broadcastCommand() = commandTree("broadcast") {
 
                 forEachPlayer { it.sendActionBar(component) }
 
-                executor.sendText {
-                    appendSuccessPrefix()
-                    success("Die Nachricht wurde an alle Spieler gesendet.")
-                }
+                executor.sendTranslated("essentials.broadcast.sent")
             }
         }
     }
@@ -68,10 +62,7 @@ fun broadcastCommand() = commandTree("broadcast") {
                         }
                     }
 
-                    executor.sendText {
-                        appendSuccessPrefix()
-                        success("Die Nachricht wurde an alle Spieler gesendet.")
-                    }
+                    executor.sendTranslated("essentials.broadcast.sent")
                 }
             }
         }

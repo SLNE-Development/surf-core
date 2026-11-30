@@ -4,10 +4,10 @@ import dev.jorel.commandapi.kotlindsl.anyExecutor
 import dev.jorel.commandapi.kotlindsl.doubleArgument
 import dev.jorel.commandapi.kotlindsl.entitySelectorArgumentManyEntities
 import dev.jorel.commandapi.kotlindsl.getValue
-import dev.slne.surf.api.core.messages.adventure.sendText
+import dev.slne.surf.core.core.client.i18n.language
+import dev.slne.surf.core.core.client.i18n.sendTranslated
 import dev.slne.surf.core.core.common.permission.CorePermissions
 import dev.slne.surf.core.paper.command.PaperAdminAction
-import dev.slne.surf.core.paper.command.failCommand
 import org.bukkit.entity.Damageable
 import org.bukkit.entity.Entity
 
@@ -18,7 +18,7 @@ import org.bukkit.entity.Entity
 fun hurtAction() = PaperAdminAction(
     "hurt",
     CorePermissions.Essentials.HURT_COMMAND,
-    "Fügt Entitäten Schaden zu",
+    "essentials.admin.help.hurt",
     "<targets> <amount>",
 ) {
     entitySelectorArgumentManyEntities("targets", allowEmpty = false)
@@ -30,20 +30,17 @@ fun hurtAction() = PaperAdminAction(
 
         val damageable = targets.filterIsInstance<Damageable>()
         if (damageable.isEmpty()) {
-            failCommand("Keines der Ziele kann Schaden nehmen.")
+            sender.failTranslated("essentials.hurt.no-damageable")
         }
 
         for (target in damageable) {
             target.runOwned { it.damage(amount) }
         }
 
-        sender.sendText {
-            appendSuccessPrefix()
-            success("Du hast ")
-            targets(damageable, "Entitäten")
-            success(" ")
-            variableValue("${amount}x")
-            success(" geschlagen.")
-        }
+        sender.sendTranslated(
+            "essentials.hurt.hurt",
+            *targetPlaceholders(sender.language(), damageable, TargetNoun.ENTITIES),
+            "amount" to amount,
+        )
     }
 }

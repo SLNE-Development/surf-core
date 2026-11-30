@@ -1,11 +1,8 @@
 package dev.slne.surf.core.paper.essentials.command.argument
 
-import dev.jorel.commandapi.CommandTree
-import dev.jorel.commandapi.arguments.Argument
 import dev.jorel.commandapi.arguments.ArgumentSuggestions
 import dev.jorel.commandapi.arguments.CustomArgument
 import dev.jorel.commandapi.arguments.StringArgument
-import dev.slne.surf.api.core.messages.adventure.buildText
 import java.time.Duration
 import org.bukkit.command.CommandSender
 
@@ -15,12 +12,7 @@ import org.bukkit.command.CommandSender
  */
 class DurationArgument(nodeName: String) :
     CustomArgument<Duration, String>(StringArgument(nodeName), { info ->
-        parseDuration(info.input) ?: throw CustomArgumentException.fromAdventureComponent {
-            buildText {
-                appendErrorPrefix()
-                error("Bitte gebe eine gültige Dauer an.")
-            }
-        }
+        parseDuration(info.input) ?: throw translatedArgumentError(info.sender, "essentials.argument.invalid-duration")
     }) {
     init {
         this.replaceSuggestions(
@@ -47,30 +39,12 @@ class DurationArgument(nodeName: String) :
     }
 }
 
-inline fun Argument<*>.durationArgument(
-    nodeName: String,
-    optional: Boolean = false,
-    block: Argument<*>.() -> Unit = {}
-): Argument<*> = then(
-    DurationArgument(nodeName).setOptional(optional).apply(block)
-)
-
-inline fun CommandTree.durationArgument(
-    nodeName: String,
-    optional: Boolean = false,
-    block: Argument<*>.() -> Unit = {}
-): CommandTree = then(
-    DurationArgument(nodeName).setOptional(optional).apply(block)
-)
-
 /**
  * What `infinite` parses to. Negative, so it never passes a "at least n seconds" check, and small
  * enough that converting it to millis or ticks cannot overflow (the old
  * `Duration.ofMillis(Long.MAX_VALUE).negated()` turned into garbage tick values).
  */
 val INFINITE_DURATION: Duration = Duration.ofSeconds(-1)
-
-val Duration.isInfinite: Boolean get() = this == INFINITE_DURATION
 
 private val regex = Regex("^(?:(\\d+)([smhdw])|infinite)$")
 

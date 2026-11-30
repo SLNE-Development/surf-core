@@ -3,10 +3,12 @@ package dev.slne.surf.core.paper.essentials.command
 import dev.jorel.commandapi.arguments.Argument
 import dev.jorel.commandapi.kotlindsl.*
 import dev.slne.surf.api.core.messages.Colors
-import dev.slne.surf.api.core.messages.adventure.sendText
-import dev.slne.surf.api.core.messages.builder.SurfComponentBuilder
+import dev.slne.surf.api.core.messages.joinToComponent
+import dev.slne.surf.core.core.client.i18n.sendTranslated
+import dev.slne.surf.core.core.client.i18n.translate
 import dev.slne.surf.core.core.common.permission.CorePermissions
-import dev.slne.surf.core.paper.essentials.command.minecraft.vanillaSourceEntity
+import dev.slne.surf.core.paper.essentials.command.minecraft.commandSourceEntity
+import net.kyori.adventure.text.Component
 import org.bukkit.command.CommandSender
 import org.bukkit.entity.Entity
 import org.bukkit.entity.LivingEntity
@@ -36,8 +38,8 @@ fun effectCommand() = commandTree("effect") {
     // essentials addition: list the active effects of the source or of a target.
     literalArgument("list") {
         anyExecutor { executor, _ ->
-            val target = executor.vanillaSourceEntity() as? LivingEntity ?: run {
-                executor.sendError("Bitte gib ein Lebewesen an, dessen Effekte angezeigt werden sollen.")
+            val target = executor.commandSourceEntity() as? LivingEntity ?: run {
+                executor.sendTranslated("essentials.effect.list-no-target")
                 return@anyExecutor
             }
             sendEffectList(executor, target)
@@ -46,7 +48,7 @@ fun effectCommand() = commandTree("effect") {
             anyExecutor { executor, args ->
                 val target: Entity by args
                 val living = target as? LivingEntity ?: run {
-                    executor.sendError("${target.name} ist kein Lebewesen.")
+                    executor.sendTranslated("essentials.effect.not-living", "entity" to target.name)
                     return@anyExecutor
                 }
                 sendEffectList(executor, living)
@@ -78,21 +80,18 @@ fun effectCommand() = commandTree("effect") {
 
     literalArgument("clear") {
         anyExecutor { executor, _ ->
-            val target = executor.vanillaSourceEntity() as? LivingEntity ?: run {
-                executor.sendError("Bitte gib an, von welchen Lebewesen die Effekte entfernt werden sollen.")
+            val target = executor.commandSourceEntity() as? LivingEntity ?: run {
+                executor.sendTranslated("essentials.effect.clear-no-target")
                 return@anyExecutor
             }
             if (target.activePotionEffects.isEmpty()) {
-                executor.sendError("Du hast keine aktiven Effekte.")
+                executor.sendTranslated("essentials.effect.clear-self-none")
                 return@anyExecutor
             }
 
             target.clearActivePotionEffects()
 
-            executor.sendText {
-                appendSuccessPrefix()
-                success("Du hast alle deine Effekte entfernt.")
-            }
+            executor.sendTranslated("essentials.effect.clear-self")
         }
 
         entitySelectorArgumentManyEntities("targets") {
@@ -101,16 +100,11 @@ fun effectCommand() = commandTree("effect") {
                 val cleared = targets.filterIsInstance<LivingEntity>().filter { it.clearActivePotionEffects() }
 
                 if (cleared.isEmpty()) {
-                    executor.sendError("Es konnten keine Effekte entfernt werden.")
+                    executor.sendTranslated("essentials.effect.clear-none")
                     return@anyExecutor
                 }
 
-                executor.sendText {
-                    appendSuccessPrefix()
-                    success("Du hast alle Effekte von ")
-                    appendTargets(cleared)
-                    success(" entfernt.")
-                }
+                executor.sendTranslated("essentials.effect.clear-all", "targets" to effectTargets(executor, cleared))
             }
 
             potionEffectArgument("effect") {
@@ -121,18 +115,15 @@ fun effectCommand() = commandTree("effect") {
                     cleared.forEach { it.removePotionEffect(effect) }
 
                     if (cleared.isEmpty()) {
-                        executor.sendError("Keines der Ziele hatte diesen Effekt.")
+                        executor.sendTranslated("essentials.effect.clear-effect-none")
                         return@anyExecutor
                     }
 
-                    executor.sendText {
-                        appendSuccessPrefix()
-                        success("Du hast den Effekt ")
-                        translatable(effect.translationKey()).colorIfAbsent(Colors.VARIABLE_VALUE)
-                        success(" von ")
-                        appendTargets(cleared)
-                        success(" entfernt.")
-                    }
+                    executor.sendTranslated(
+                        "essentials.effect.clear-effect",
+                        "effect" to effectName(effect),
+                        "targets" to effectTargets(executor, cleared),
+                    )
                 }
             }
         }
@@ -152,63 +143,53 @@ private fun Argument<*>.giveExecutor(infinite: Boolean) {
         val affected = targets.filterIsInstance<LivingEntity>().filter { it.addPotionEffect(potionEffect) }
 
         if (affected.isEmpty()) {
-            executor.sendError("Der Effekt konnte keinem Ziel gegeben werden.")
+            executor.sendTranslated("essentials.effect.give-none")
             return@anyExecutor
         }
 
-        executor.sendText {
-            appendSuccessPrefix()
-            success("Du hast ")
-            translatable(effect.translationKey()).colorIfAbsent(Colors.VARIABLE_VALUE)
-            if (amplifier > 0) {
-                success(" (Stufe ")
-                variableValue(amplifier + 1)
-                success(")")
-            }
-            success(" für ")
-            variableValue(if (infinite) "unbegrenzt" else "${seconds ?: EFFECT_DEFAULT_SECONDS} Sekunden")
-            success(" an ")
-            appendTargets(affected)
-            success(" vergeben.")
+        val level = if (amplifier > 0) {
+            executor.translate("essentials.effect.give-level", "level" to amplifier + 1)
+        } else {
+            Component.empty()
         }
+        val durationText = if (infinite) {
+            executor.translate("essentials.effect.duration-infinite")
+        } else {
+            executor.translate("essentials.effect.duration-seconds", "seconds" to (seconds ?: EFFECT_DEFAULT_SECONDS))
+        }
+
+        executor.sendTranslated(
+            "essentials.effect.give",
+            "effect" to effectName(effect),
+            "level" to level,
+            "duration" to durationText,
+            "targets" to effectTargets(executor, affected),
+        )
     }
 }
 
 private fun sendEffectList(executor: CommandSender, target: LivingEntity) {
     val effects = target.activePotionEffects
     if (effects.isEmpty()) {
-        executor.sendError("${target.name} hat keine aktiven Effekte.")
+        executor.sendTranslated("essentials.effect.list-empty", "entity" to target.name)
         return
     }
 
-    executor.sendText {
-        appendInfoPrefix()
-        variableValue(target.name)
-        info(" hat aktuell ")
-        variableValue(effects.size)
-        info(" aktive Effekte: ")
-
-        effects.forEachIndexed { index, effect ->
-            translatable(effect.type.translationKey()).colorIfAbsent(Colors.VARIABLE_VALUE)
-
-            if (index < effects.size - 1) {
-                append {
-                    spacer(", ")
-                }
-            }
-        }
-    }
+    executor.sendTranslated(
+        "essentials.effect.list",
+        "entity" to target.name,
+        "count" to effects.size,
+        "effects" to effects.joinToComponent { effectName(it.type) },
+    )
 }
 
-private fun SurfComponentBuilder.appendTargets(targets: Collection<Entity>) {
+private fun effectName(effect: PotionEffectType): Component =
+    Component.translatable(effect.translationKey(), Colors.VARIABLE_VALUE)
+
+/** The name of the only target, or the number of targets, in the language of [receiver]. */
+private fun effectTargets(receiver: CommandSender, targets: Collection<Entity>): Component =
     if (targets.size == 1) {
-        variableValue(targets.first().name)
+        Component.text(targets.first().name, Colors.VARIABLE_VALUE)
     } else {
-        variableValue("${targets.size} Zielen")
+        receiver.translate("essentials.effect.targets", "count" to targets.size)
     }
-}
-
-private fun CommandSender.sendError(message: String) = sendText {
-    appendErrorPrefix()
-    error(message)
-}

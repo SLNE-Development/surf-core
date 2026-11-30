@@ -4,7 +4,7 @@ import dev.jorel.commandapi.kotlindsl.anyExecutor
 import dev.jorel.commandapi.kotlindsl.commandTree
 import dev.jorel.commandapi.kotlindsl.getValue
 import dev.jorel.commandapi.kotlindsl.integerArgument
-import dev.slne.surf.api.core.messages.adventure.sendText
+import dev.slne.surf.core.core.client.i18n.sendTranslated
 import dev.slne.surf.core.core.common.permission.CorePermissions
 import org.bukkit.Bukkit
 
@@ -16,12 +16,7 @@ fun setPlayerIdleTimeoutCommand() = commandTree("setidletimeout") {
             val minutes: Int by args
 
             Bukkit.setIdleTimeout(minutes)
-            executor.sendText {
-                appendSuccessPrefix()
-                success("Die Inaktivitätszeit wurde auf ")
-                variableValue("$minutes Minuten")
-                success(" gesetzt.")
-            }
+            executor.sendTranslated("essentials.setidletimeout.success", "minutes" to minutes)
         }
     }
 }

@@ -6,8 +6,8 @@ import dev.jorel.commandapi.kotlindsl.getValue
 import dev.jorel.commandapi.kotlindsl.greedyStringArgument
 import dev.jorel.commandapi.kotlindsl.integerArgument
 import dev.jorel.commandapi.kotlindsl.subcommand
-import dev.slne.surf.api.core.messages.adventure.sendText
 import dev.slne.surf.api.core.minimessage.miniMessage
+import dev.slne.surf.core.core.client.i18n.sendTranslated
 import dev.slne.surf.core.core.common.permission.CorePermissions
 import dev.slne.surf.core.paper.command.PaperAdminAction
 import net.kyori.adventure.text.format.TextDecoration
@@ -23,7 +23,7 @@ private const val MAX_ENCHANTMENT_LEVEL = 255
 fun itemEditAction() = PaperAdminAction(
     "itemedit",
     CorePermissions.Essentials.ITEM_EDIT_COMMAND,
-    "Bearbeitet das Item in der Hand",
+    "essentials.admin.help.itemedit",
     "displayname <name> | lore <line> <text> | enchant <enchantment> <level>",
 ) {
     subcommand("displayname") {
@@ -40,12 +40,7 @@ fun itemEditAction() = PaperAdminAction(
                 it.displayName(displayName.decorationIfAbsent(TextDecoration.ITALIC, TextDecoration.State.FALSE))
             }
 
-            player.sendText {
-                appendSuccessPrefix()
-                success("Der Name des Items wurde zu ")
-                append(displayName)
-                success(" geändert.")
-            }
+            player.sendTranslated("essentials.itemedit.displayname", "name" to displayName)
         }
     }
 
@@ -67,14 +62,7 @@ fun itemEditAction() = PaperAdminAction(
                 it.lore(lore)
             }
 
-            player.sendText {
-                appendSuccessPrefix()
-                success("Die Lore-Zeile ")
-                variableValue(line)
-                success(" des Items wurde zu ")
-                append(loreLine)
-                success(" geändert.")
-            }
+            player.sendTranslated("essentials.itemedit.lore", "line" to line, "text" to loreLine)
         }
     }
 
@@ -93,14 +81,11 @@ fun itemEditAction() = PaperAdminAction(
                 it.addEnchant(enchantment, level, true)
             }
 
-            player.sendText {
-                appendSuccessPrefix()
-                success("Die Verzauberung ")
-                variableValue(enchantment.key.key)
-                success(" mit der Stufe ")
-                variableValue(level.toString())
-                success(" wurde zum Item hinzugefügt.")
-            }
+            player.sendTranslated(
+                "essentials.itemedit.enchant",
+                "enchantment" to enchantment.key.key,
+                "level" to level,
+            )
         }
     }
 }

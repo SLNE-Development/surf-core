@@ -4,14 +4,15 @@ import dev.jorel.commandapi.executors.CommandArguments
 import dev.jorel.commandapi.kotlindsl.*
 import dev.jorel.commandapi.wrappers.NativeProxyCommandSender
 import dev.slne.surf.api.core.messages.Colors
-import dev.slne.surf.api.core.messages.adventure.sendText
 import dev.slne.surf.api.paper.command.args.adventureCompoundBinaryTagArgument
 import dev.slne.surf.api.paper.nms.NmsUseWithCaution
 import dev.slne.surf.api.paper.nms.bridges.SurfPaperNmsEntityBridge
+import dev.slne.surf.core.core.client.i18n.sendTranslated
 import dev.slne.surf.core.core.common.permission.CorePermissions
-import dev.slne.surf.core.paper.command.failCommand
+import dev.slne.surf.core.paper.essentials.command.failTranslated
 import dev.slne.surf.core.paper.plugin
 import net.kyori.adventure.nbt.CompoundBinaryTag
+import net.kyori.adventure.text.Component
 import org.bukkit.Bukkit
 import org.bukkit.Location
 import org.bukkit.entity.EntityType
@@ -76,10 +77,10 @@ private fun summon(
 ) {
     val entityType = args["entity"] as EntityType
     if (!entityType.isSpawnable || entityType == EntityType.PLAYER) {
-        failCommand("Dieser Entitätstyp kann nicht beschworen werden.")
+        sender.failTranslated("essentials.summon.not-summonable")
     }
     if (!isInVanillaSpawnableBounds(position.x, position.y, position.z)) {
-        failCommand("Ungültige Position zum Beschwören.")
+        sender.failTranslated("essentials.summon.invalid-position")
     }
 
     val world = position.world ?: sender.world
@@ -96,11 +97,9 @@ private fun summon(
         }
     }
 
-    sender.sendText {
-        appendSuccessPrefix()
-        success("Du hast ")
-        if (amount > 1) success("$amount ")
-        translatable(entityType.translationKey()).color(Colors.VARIABLE_VALUE)
-        success(" beschworen.")
-    }
+    sender.sendTranslated(
+        "essentials.summon.success",
+        "count" to amount,
+        "entity" to Component.translatable(entityType.translationKey(), Colors.VARIABLE_VALUE),
+    )
 }

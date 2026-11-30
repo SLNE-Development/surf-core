@@ -2,10 +2,10 @@ package dev.slne.surf.core.paper.essentials.command.minecraft
 
 import dev.jorel.commandapi.arguments.Argument
 import dev.jorel.commandapi.kotlindsl.*
-import dev.slne.surf.api.core.messages.adventure.sendText
-import dev.slne.surf.api.core.messages.builder.SurfComponentBuilder
+import dev.slne.surf.core.core.client.i18n.language
+import dev.slne.surf.core.core.client.i18n.sendTranslated
 import dev.slne.surf.core.core.common.permission.CorePermissions
-import org.bukkit.command.CommandSender
+import dev.slne.surf.core.paper.essentials.command.targetPlaceholders
 import org.bukkit.entity.Player
 
 private enum class ExperienceUnit { POINTS, LEVELS }
@@ -40,43 +40,31 @@ fun experienceCommand() = commandTree("experience") {
             // essentials addition: levels and points in one message.
             anyExecutor { executor, args ->
                 val target: Player by args
-                val level = target.level
-                val points = target.pointsInLevel()
-
-                executor.sendText {
-                    appendSuccessPrefix()
-                    variableValue(target.name)
-                    success(" hat ")
-                    variableValue(level.toString())
-                    success(if (level == 1) " Erfahrungsstufe" else " Erfahrungsstufen")
-                    success(" und ")
-                    variableValue(points.toString())
-                    success(if (points == 1) " Erfahrungspunkt." else " Erfahrungspunkte.")
-                }
+                executor.sendTranslated(
+                    "essentials.experience.query",
+                    "target" to target.name,
+                    "levels" to target.level,
+                    "points" to target.pointsInLevel(),
+                )
             }
             literalArgument("levels") {
                 anyExecutor { executor, args ->
                     val target: Player by args
-                    executor.sendText {
-                        appendSuccessPrefix()
-                        variableValue(target.name)
-                        success(" hat ")
-                        variableValue(target.level.toString())
-                        success(if (target.level == 1) " Erfahrungsstufe." else " Erfahrungsstufen.")
-                    }
+                    executor.sendTranslated(
+                        "essentials.experience.query-levels",
+                        "target" to target.name,
+                        "levels" to target.level,
+                    )
                 }
             }
             literalArgument("points") {
                 anyExecutor { executor, args ->
                     val target: Player by args
-                    val points = target.pointsInLevel()
-                    executor.sendText {
-                        appendSuccessPrefix()
-                        variableValue(target.name)
-                        success(" hat ")
-                        variableValue(points.toString())
-                        success(if (points == 1) " Erfahrungspunkt." else " Erfahrungspunkte.")
-                    }
+                    executor.sendTranslated(
+                        "essentials.experience.query-points",
+                        "target" to target.name,
+                        "points" to target.pointsInLevel(),
+                    )
                 }
             }
         }
@@ -107,15 +95,13 @@ private fun Argument<*>.addExecutor(unit: ExperienceUnit, sign: Int) {
             }
         }
 
-        executor.sendText {
-            appendSuccessPrefix()
-            success("Du hast ")
-            variableValue(amount.toString())
-            success(if (unit == ExperienceUnit.LEVELS) " Erfahrungsstufen " else " Erfahrungspunkte ")
-            success(if (sign > 0) "an " else "von ")
-            appendTargets(targets)
-            success(if (sign > 0) " vergeben." else " entfernt.")
+        val key = when {
+            unit == ExperienceUnit.LEVELS && sign > 0 -> "essentials.experience.added-levels"
+            unit == ExperienceUnit.LEVELS -> "essentials.experience.removed-levels"
+            sign > 0 -> "essentials.experience.added-points"
+            else -> "essentials.experience.removed-points"
         }
+        executor.sendTranslated(key, *targetPlaceholders(executor.language(), targets), "amount" to amount)
     }
 }
 
@@ -136,33 +122,14 @@ private fun Argument<*>.setExecutor(unit: ExperienceUnit) {
         }
 
         if (changed.isEmpty()) {
-            executor.sendError(
-                "Die Erfahrungspunkte müssen kleiner sein als die Punkte, die für die nächste Stufe benötigt werden."
-            )
+            executor.sendTranslated("essentials.experience.points-too-high")
             return@anyExecutor
         }
 
-        executor.sendText {
-            appendSuccessPrefix()
-            success(if (unit == ExperienceUnit.LEVELS) "Du hast die Erfahrungsstufe auf " else "Du hast die Erfahrungspunkte auf ")
-            variableValue(amount)
-            success(" für ")
-            appendTargets(changed)
-            success(" gesetzt.")
-        }
+        executor.sendTranslated(
+            if (unit == ExperienceUnit.LEVELS) "essentials.experience.set-levels" else "essentials.experience.set-points",
+            *targetPlaceholders(executor.language(), changed),
+            "amount" to amount,
+        )
     }
-}
-
-private fun SurfComponentBuilder.appendTargets(players: Collection<Player>) {
-    if (players.size == 1) {
-        variableValue(players.first().name)
-    } else {
-        variableValue(players.size.toString())
-        success(" Spieler")
-    }
-}
-
-private fun CommandSender.sendError(message: String) = sendText {
-    appendErrorPrefix()
-    error(message)
 }

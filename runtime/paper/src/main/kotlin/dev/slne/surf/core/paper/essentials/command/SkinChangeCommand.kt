@@ -6,12 +6,11 @@ import dev.jorel.commandapi.CommandAPICommand
 import dev.jorel.commandapi.arguments.StringArgument
 import dev.jorel.commandapi.kotlindsl.getValue
 import dev.jorel.commandapi.kotlindsl.subcommand
-import dev.slne.surf.api.core.messages.adventure.sendText
+import dev.slne.surf.core.core.client.i18n.sendTranslated
 import dev.slne.surf.core.core.common.permission.CorePermissions
 import dev.slne.surf.core.paper.command.PaperAdminAction
 import dev.slne.surf.core.paper.command.VisibleLocalPlayerArgument
 import dev.slne.surf.core.paper.command.anyExecutorSuspend
-import dev.slne.surf.core.paper.command.failCommand
 import dev.slne.surf.core.paper.essentials.util.skin.SkinData
 import dev.slne.surf.core.paper.essentials.util.skin.retrieveSkin
 import dev.slne.surf.core.paper.plugin
@@ -25,7 +24,7 @@ import org.bukkit.entity.Player
 fun skinAction() = PaperAdminAction(
     "skin",
     CorePermissions.Essentials.SKIN_CHANGE_COMMAND,
-    "Ändert den Skin oder setzt ihn zurück",
+    "essentials.admin.help.skin",
     "set <player> [target] | reset [target]",
 ) {
     subcommand("reset") {
@@ -36,51 +35,26 @@ fun skinAction() = PaperAdminAction(
 
             if (target == null) {
                 val player = sender.sourcePlayer()
-                player.sendText {
-                    appendInfoPrefix()
-                    info("Deine Skin-Daten werden zurückgesetzt...")
-                }
+                player.sendTranslated("essentials.skin.reset-self-loading")
 
                 val skinData = retrieveSkin(player.name)
-                    ?: failCommand("Deine Skin-Daten konnten nicht zurückgesetzt werden.")
+                    ?: sender.failTranslated("essentials.skin.reset-self-failed")
                 assignSkin(player, skinData)
 
-                player.sendText {
-                    appendSuccessPrefix()
-                    success("Deine Skin-Daten wurden erfolgreich zurückgesetzt.")
-                }
+                player.sendTranslated("essentials.skin.reset-self")
                 return@anyExecutorSuspend
             }
 
-            sender.sendText {
-                appendInfoPrefix()
-                info("Die Skin-Daten von ")
-                variableValue(target.name)
-                info(" werden zurückgesetzt...")
-            }
+            sender.sendTranslated("essentials.skin.reset-other-loading", "player" to target.name)
 
             val skinData = retrieveSkin(target.name) ?: run {
-                sender.sendText {
-                    appendErrorPrefix()
-                    error("Die Skin-Daten von ")
-                    variableValue(target.name)
-                    error(" konnten nicht zurückgesetzt werden.")
-                }
+                sender.sendTranslated("essentials.skin.reset-other-failed", "player" to target.name)
                 return@anyExecutorSuspend
             }
             assignSkin(target, skinData)
 
-            sender.sendText {
-                appendSuccessPrefix()
-                success("Die Skin-Daten von ")
-                variableValue(target.name)
-                success(" wurden zurückgesetzt.")
-            }
-
-            target.sendText {
-                appendInfoPrefix()
-                info("Deine Skin-Daten wurden zurückgesetzt.")
-            }
+            sender.sendTranslated("essentials.skin.reset-executor", "player" to target.name)
+            target.sendTranslated("essentials.skin.reset-target")
         }
     }
 
@@ -99,54 +73,25 @@ private fun CommandAPICommand.configureSkinSet() {
 
         if (target == null) {
             val self = sender.sourcePlayer()
-            self.sendText {
-                appendInfoPrefix()
-                info("Die Skin-Daten werden geladen...")
-            }
+            self.sendTranslated("essentials.skin.set-self-loading")
 
-            val skinData = retrieveSkin(player) ?: failCommand("Der Skin konnte nicht gefunden werden.")
+            val skinData = retrieveSkin(player) ?: sender.failTranslated("essentials.skin.set-self-not-found")
             assignSkin(self, skinData)
 
-            self.sendText {
-                appendSuccessPrefix()
-                success("Dein Skin wurde erfolgreich zu ")
-                variableValue(player)
-                success(" geändert.")
-            }
+            self.sendTranslated("essentials.skin.set-self", "skin" to player)
             return@anyExecutorSuspend
         }
 
-        sender.sendText {
-            appendInfoPrefix()
-            info("Die Skin-Daten von ")
-            variableValue(player)
-            info(" werden geladen...")
-        }
+        sender.sendTranslated("essentials.skin.set-other-loading", "skin" to player)
 
         val skinData = retrieveSkin(player) ?: run {
-            sender.sendText {
-                appendErrorPrefix()
-                error("Der Skin von ")
-                variableValue(player)
-                error(" konnte nicht gefunden werden.")
-            }
+            sender.sendTranslated("essentials.skin.set-other-not-found", "skin" to player)
             return@anyExecutorSuspend
         }
         assignSkin(target, skinData)
 
-        sender.sendText {
-            appendSuccessPrefix()
-            success("Der Skin von ")
-            variableValue(target.name)
-            success(" wurde geändert.")
-        }
-
-        target.sendText {
-            appendInfoPrefix()
-            info("Dein Skin wurde zu ")
-            variableValue(player)
-            info(" geändert.")
-        }
+        sender.sendTranslated("essentials.skin.set-executor", "player" to target.name)
+        target.sendTranslated("essentials.skin.set-target", "skin" to player)
     }
 }
 

@@ -4,13 +4,12 @@ import com.github.shynixn.mccoroutine.folia.entityDispatcher
 import com.github.shynixn.mccoroutine.folia.globalRegionDispatcher
 import com.github.shynixn.mccoroutine.folia.launch
 import dev.jorel.commandapi.kotlindsl.*
-import dev.jorel.commandapi.wrappers.NativeProxyCommandSender
-import dev.slne.surf.api.core.messages.adventure.sendText
 import dev.slne.surf.api.paper.extensions.server
+import dev.slne.surf.core.core.client.i18n.sendTranslated
 import dev.slne.surf.core.core.common.permission.CorePermissions
-import dev.slne.surf.core.paper.command.failCommand
 import dev.slne.surf.core.paper.essentials.command.argument.EntityTypeSelection
 import dev.slne.surf.core.paper.essentials.command.argument.hashTagEntityTypeArgument
+import dev.slne.surf.core.paper.essentials.command.failTranslated
 import dev.slne.surf.core.paper.plugin
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
@@ -18,6 +17,7 @@ import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.withContext
+import net.kyori.adventure.text.Component
 import org.bukkit.command.CommandSender
 import org.bukkit.damage.DamageSource
 import org.bukkit.damage.DamageType
@@ -38,14 +38,11 @@ fun killCommand() = commandTree("kill") {
     withPermission(CorePermissions.Essentials.KILL_COMMAND)
     nativeExecutor { sender, _ ->
         val self = sender.callee as? Entity
-            ?: failCommand("Dieser Befehl kann nur von einer Entität ausgeführt werden.")
+            ?: sender.failTranslated("essentials.common.entities-only")
 
         killEntity(self)
 
-        sender.sendText {
-            appendSuccessPrefix()
-            success("Du wurdest getötet.")
-        }
+        sender.sendTranslated("essentials.kill.self")
     }
 
     entitySelectorArgumentManyEntities("targets", allowEmpty = false) {
@@ -56,27 +53,17 @@ fun killCommand() = commandTree("kill") {
             if (targets.size > MAX_KILL_ENTITIES &&
                 !sender.caller.hasPermission(CorePermissions.Essentials.KILL_COMMAND_MANY)
             ) {
-                failCommand("Du kannst maximal $MAX_KILL_ENTITIES Entitäten auf einmal töten. (${targets.size})")
+                sender.failTranslated("essentials.kill.too-many", "max" to MAX_KILL_ENTITIES, "count" to targets.size)
             }
 
             targets.forEach {
                 killEntity(it)
                 if (it is Player) {
-                    it.sendText {
-                        appendSuccessPrefix()
-                        success("Du wurdest von ")
-                        variableValue(sender.caller.name)
-                        success(" getötet.")
-                    }
+                    it.sendTranslated("essentials.kill.killed-by", "player" to sender.caller.name)
                 }
             }
 
-            sender.sendText {
-                appendSuccessPrefix()
-                success("Du hast ")
-                variableValue(targets.size.toString())
-                success(" Entität(en) getötet.")
-            }
+            sender.sendTranslated("essentials.kill.killed", "count" to targets.size)
         }
     }
 
@@ -86,7 +73,7 @@ fun killCommand() = commandTree("kill") {
             val selection = args["entityType"] as EntityTypeSelection
 
             if (selection.single == EntityType.PLAYER) {
-                failCommand("Du kannst keine Spieler mit diesem Befehl töten. Verwende stattdessen /kill @a.")
+                sender.failTranslated("essentials.kill.no-players")
             }
 
             killAllOfType(sender.caller, selection)
@@ -116,11 +103,7 @@ private fun killAllOfType(sender: CommandSender, selection: EntityTypeSelection)
                 CorePermissions.Essentials.KILL_COMMAND_MANY
             )
         ) {
-            sender.sendText {
-                appendErrorPrefix()
-                error("Du kannst maximal $MAX_KILL_ENTITIES Entitäten auf einmal töten.")
-                spacer(" (${entities.size})")
-            }
+            sender.sendTranslated("essentials.kill.too-many", "max" to MAX_KILL_ENTITIES, "count" to entities.size)
             return@launch
         }
 
@@ -140,32 +123,22 @@ private fun killAllOfType(sender: CommandSender, selection: EntityTypeSelection)
         }
 
         val single = selection.single
-        if (amount > 0) {
-            sender.sendText {
-                appendSuccessPrefix()
-                success("Du hast ")
-                variableValue(amount.toString())
-                if (single != null) {
-                    success(" Entität(en) vom Typ ")
-                    translatable(single.translationKey())
-                } else {
-                    success(" Entität(en) aus ")
-                    variableValue("#${selection.key.asString()}")
-                }
-                success(" getötet.")
-            }
-        } else {
-            sender.sendText {
-                appendErrorPrefix()
-                if (single != null) {
-                    error("Es wurden keine Entitäten vom Typ ")
-                    translatable(single.translationKey())
-                } else {
-                    error("Es wurden keine Entitäten aus ")
-                    variableValue("#${selection.key.asString()}")
-                }
-                error(" gefunden.")
-            }
+        val tag = "#${selection.key.asString()}"
+        when {
+            amount > 0 && single != null -> sender.sendTranslated(
+                "essentials.kill.killed-type",
+                "count" to amount,
+                "type" to Component.translatable(single.translationKey()),
+            )
+
+            amount > 0 -> sender.sendTranslated("essentials.kill.killed-tag", "count" to amount, "tag" to tag)
+
+            single != null -> sender.sendTranslated(
+                "essentials.kill.none-type",
+                "type" to Component.translatable(single.translationKey()),
+            )
+
+            else -> sender.sendTranslated("essentials.kill.none-tag", "tag" to tag)
         }
     }
 }

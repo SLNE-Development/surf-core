@@ -32,7 +32,8 @@ internal fun CommandSender.commandSourceLocation(): Location? = when (this) {
     else -> when (val callee = commandSourceCallee()) {
         is Entity -> callee.location
         is BlockCommandSender -> callee.block.location.toCenterLocation()
-        else -> null
+        // `execute as <non-entity>`: fall back to the position of whoever ran it
+        else -> (this as? ProxiedCommandSender)?.caller?.commandSourceLocation()
     }
 }
 

@@ -2,8 +2,11 @@ package dev.slne.surf.core.paper.essentials.command.minecraft
 
 import dev.jorel.commandapi.arguments.Argument
 import dev.jorel.commandapi.kotlindsl.*
-import dev.slne.surf.api.core.messages.adventure.sendText
+import dev.slne.surf.core.core.client.i18n.language
+import dev.slne.surf.core.core.client.i18n.sendTranslated
 import dev.slne.surf.core.core.common.permission.CorePermissions
+import dev.slne.surf.core.paper.essentials.command.TargetNoun
+import dev.slne.surf.core.paper.essentials.command.targetPlaceholders
 import org.bukkit.enchantments.Enchantment
 import org.bukkit.entity.Entity
 import org.bukkit.entity.LivingEntity
@@ -67,47 +70,38 @@ private fun Argument<*>.enchantExecutor() = anyExecutor { executor, args ->
     }
 
     if (successful.isEmpty()) {
-        executor.sendText {
-            appendErrorPrefix()
-            val single = problems.entries.singleOrNull()
-            when (single?.value) {
-                EnchantTargetProblem.NOT_LIVING -> {
-                    variableValue(single.key.name)
-                    error(" kann keine Verzauberung erhalten.")
-                }
+        val single = problems.entries.singleOrNull()
+        when (single?.value) {
+            EnchantTargetProblem.NOT_LIVING ->
+                executor.sendTranslated("essentials.enchantment.not-living", "target" to single.key.name)
 
-                EnchantTargetProblem.NO_ITEM -> {
-                    variableValue(single.key.name)
-                    error(" hält kein Item in der Haupthand.")
-                }
+            EnchantTargetProblem.NO_ITEM ->
+                executor.sendTranslated("essentials.enchantment.no-item", "target" to single.key.name)
 
-                null -> error("Es konnte keinem Entity die Verzauberung vergeben werden.")
-            }
+            null -> executor.sendTranslated("essentials.enchantment.failed")
         }
         return@anyExecutor
     }
 
-    executor.sendText {
-        appendSuccessPrefix()
-        if (enchantmentLevel == 0) {
-            success("Du hast ")
-            append(enchantment.description())
-            success(" von ")
-        } else {
-            success("Du hast ")
-            append(enchantment.displayName(enchantmentLevel))
-            level?.let {
-                success(" auf Stufe ")
-                variableValue(enchantmentLevel)
-            }
-            success(" an ")
-        }
-        if (successful.size == 1) {
-            variableValue(successful.single().name)
-        } else {
-            variableValue(successful.size)
-            success(" Entities")
-        }
-        success(if (enchantmentLevel == 0) " entfernt." else " vergeben.")
+    val targetPlaceholders = targetPlaceholders(executor.language(), successful, TargetNoun.ENTITIES)
+    when {
+        enchantmentLevel == 0 -> executor.sendTranslated(
+            "essentials.enchantment.removed",
+            *targetPlaceholders,
+            "enchantment" to enchantment.description(),
+        )
+
+        level != null -> executor.sendTranslated(
+            "essentials.enchantment.added-level",
+            *targetPlaceholders,
+            "enchantment" to enchantment.displayName(enchantmentLevel),
+            "level" to enchantmentLevel,
+        )
+
+        else -> executor.sendTranslated(
+            "essentials.enchantment.added",
+            *targetPlaceholders,
+            "enchantment" to enchantment.displayName(enchantmentLevel),
+        )
     }
 }

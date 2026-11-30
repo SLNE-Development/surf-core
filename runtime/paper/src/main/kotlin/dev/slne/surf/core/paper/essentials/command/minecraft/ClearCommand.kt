@@ -2,8 +2,11 @@ package dev.slne.surf.core.paper.essentials.command.minecraft
 
 import dev.jorel.commandapi.arguments.Argument
 import dev.jorel.commandapi.kotlindsl.*
-import dev.slne.surf.api.core.messages.adventure.sendText
+import dev.slne.surf.api.core.messages.Colors
+import dev.slne.surf.api.core.messages.joinToComponent
+import dev.slne.surf.core.core.client.i18n.sendTranslated
 import dev.slne.surf.core.core.common.permission.CorePermissions
+import net.kyori.adventure.text.Component
 import org.bukkit.command.CommandSender
 import org.bukkit.entity.Player
 import org.bukkit.inventory.ItemStack
@@ -18,25 +21,16 @@ fun clearCommand() = commandTree("clear") {
     anyExecutor { executor, _ ->
         val player = executor.commandSourcePlayer()
         if (player == null) {
-            executor.sendText {
-                appendErrorPrefix()
-                error("Dieser Befehl kann ohne Ziel nur von einem Spieler ausgeführt werden.")
-            }
+            executor.sendTranslated("essentials.clear.no-target")
             return@anyExecutor
         }
 
         if (clearItems(player, null, null) == 0) {
-            executor.sendText {
-                appendErrorPrefix()
-                error("Dein Inventar ist bereits leer.")
-            }
+            executor.sendTranslated("essentials.clear.already-empty")
             return@anyExecutor
         }
 
-        executor.sendText {
-            appendSuccessPrefix()
-            success("Dein Inventar wurde geleert.")
-        }
+        executor.sendTranslated("essentials.clear.cleared")
     }
 
     entitySelectorArgumentManyPlayers("targets", allowEmpty = false) {
@@ -76,65 +70,44 @@ private fun clearTargets(
     if (!countOnly) {
         for ((player, amount) in hits) {
             if (player == sourcePlayer) continue
-            player.sendText {
-                appendSuccessPrefix()
-                if (item == null && maxCount == null) {
-                    success("Dein Inventar wurde geleert.")
-                } else {
-                    success("Es wurden ")
-                    variableValue(amount)
-                    success(" Items aus deinem Inventar entfernt.")
-                }
+            if (item == null && maxCount == null) {
+                player.sendTranslated("essentials.clear.cleared")
+            } else {
+                player.sendTranslated("essentials.clear.removed-target", "amount" to amount)
             }
         }
     }
 
     if (hits.isNotEmpty()) {
-        executor.sendText {
-            when {
-                countOnly -> {
-                    appendInfoPrefix()
-                    info("Es wurden ")
-                    variableValue(hits.values.sum())
-                    info(" passende Items in den Inventaren von ")
-                    variableValue(hits.keys.joinToString(", ") { it.name })
-                    info(" gefunden.")
-                }
+        val players = playerList(hits.keys)
+        when {
+            countOnly -> executor.sendTranslated(
+                "essentials.clear.counted",
+                "amount" to hits.values.sum(),
+                "players" to players,
+            )
 
-                item == null && maxCount == null -> {
-                    appendSuccessPrefix()
-                    success("Das Inventar von ")
-                    variableValue(hits.keys.joinToString(", ") { it.name })
-                    success(" wurde geleert.")
-                }
+            item == null && maxCount == null -> executor.sendTranslated("essentials.clear.cleared-others", "players" to players)
 
-                else -> {
-                    appendSuccessPrefix()
-                    success("Es wurden ")
-                    variableValue(hits.values.sum())
-                    success(" Items aus ")
-                    variableValue(hits.size)
-                    success(" Inventaren entfernt.")
-                }
-            }
+            else -> executor.sendTranslated(
+                "essentials.clear.removed",
+                "amount" to hits.values.sum(),
+                "inventories" to hits.size,
+            )
         }
     }
 
     if (misses.isNotEmpty()) {
-        executor.sendText {
-            appendErrorPrefix()
-            if (item == null) {
-                error("Das Inventar von ")
-                variableValue(misses.joinToString(", ") { it.name })
-                error(" war bereits leer.")
-            } else {
-                error("In den Inventaren von ")
-                variableValue(misses.joinToString(", ") { it.name })
-                error(" wurden keine passenden Items gefunden.")
-            }
-        }
+        executor.sendTranslated(
+            if (item == null) "essentials.clear.already-empty-others" else "essentials.clear.no-matches",
+            "players" to playerList(misses),
+        )
     }
 }
+
+/** The names of [players] in the variable colour, separated by commas. */
+private fun playerList(players: Collection<Player>): Component =
+    players.joinToComponent { Component.text(it.name, Colors.VARIABLE_VALUE) }
 
 /**
  * Removes (or with [maxCount] 0 only counts) the items of [player] matching [item] (every item

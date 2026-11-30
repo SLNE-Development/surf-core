@@ -1,8 +1,9 @@
 package dev.slne.surf.core.paper.essentials.listener
 
 import com.destroystokyo.paper.event.player.PlayerPostRespawnEvent
-import dev.slne.surf.api.core.messages.adventure.sendText
+import dev.slne.surf.core.core.client.i18n.sendTranslated
 import dev.slne.surf.core.core.common.permission.CorePermissions
+import net.kyori.adventure.text.Component
 import org.bukkit.entity.Player
 import org.bukkit.event.EventHandler
 import org.bukkit.event.Listener
@@ -26,22 +27,18 @@ object GameModeSwitcherCorrectionListener : Listener {
         }
 
         if (!event.player.hasPermission(CorePermissions.Essentials.gameMode(event.newGameMode.name))) {
-            event.player.sendText {
-                appendErrorPrefix()
-                error("Du hast keine Berechtigung, in den Spielmodus ")
-                translatable(event.newGameMode.translationKey())
-                error(" zu wechseln!")
-            }
+            event.player.sendTranslated(
+                "essentials.listener.gamemode-switch-denied",
+                "gamemode" to Component.translatable(event.newGameMode.translationKey()),
+            )
             event.isCancelled = true
             return
         }
 
-        event.player.sendText {
-            appendSuccessPrefix()
-            success("Du hast den Spielmodus zu ")
-            translatable(event.newGameMode.translationKey())
-            success(" gewechselt.")
-        }
+        event.player.sendTranslated(
+            "essentials.listener.gamemode-switched",
+            "gamemode" to Component.translatable(event.newGameMode.translationKey()),
+        )
     }
 
     @EventHandler

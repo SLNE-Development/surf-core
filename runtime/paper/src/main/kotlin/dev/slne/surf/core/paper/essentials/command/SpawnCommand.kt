@@ -4,7 +4,7 @@ import dev.jorel.commandapi.kotlindsl.commandTree
 import dev.jorel.commandapi.kotlindsl.getValue
 import dev.jorel.commandapi.kotlindsl.playerExecutor
 import dev.jorel.commandapi.kotlindsl.worldArgument
-import dev.slne.surf.api.core.messages.adventure.sendText
+import dev.slne.surf.core.core.client.i18n.sendTranslated
 import dev.slne.surf.core.core.common.permission.CorePermissions
 import org.bukkit.World
 import org.bukkit.event.player.PlayerTeleportEvent
@@ -12,17 +12,11 @@ import org.bukkit.event.player.PlayerTeleportEvent
 fun spawnCommand() = commandTree("spawn") {
     withPermission(CorePermissions.Essentials.SPAWN_COMMAND)
     playerExecutor { player, _ ->
-        player.sendText {
-            appendInfoPrefix()
-            info("Du wirst zum Spawn teleportiert...")
-        }
+        player.sendTranslated("essentials.spawn.teleporting")
 
         player.teleportAsync(player.world.spawnLocation, PlayerTeleportEvent.TeleportCause.COMMAND)
             .thenRun {
-                player.sendText {
-                    appendSuccessPrefix()
-                    success("Du wurdest zum Spawn teleportiert.")
-                }
+                player.sendTranslated("essentials.spawn.teleported")
             }
     }
 
@@ -31,21 +25,11 @@ fun spawnCommand() = commandTree("spawn") {
         playerExecutor { player, args ->
             val world: World by args
 
-            player.sendText {
-                appendInfoPrefix()
-                info("Du wirst zum Spawn der Welt ")
-                variableValue(world.name)
-                info(" teleportiert...")
-            }
+            player.sendTranslated("essentials.spawn.teleporting-world", "world" to world.name)
 
             player.teleportAsync(world.spawnLocation, PlayerTeleportEvent.TeleportCause.COMMAND)
                 .thenRun {
-                    player.sendText {
-                        appendSuccessPrefix()
-                        success("Du wurdest zum Spawn der Welt ")
-                        variableValue(world.name)
-                        success(" teleportiert.")
-                    }
+                    player.sendTranslated("essentials.spawn.teleported-world", "world" to world.name)
                 }
         }
     }

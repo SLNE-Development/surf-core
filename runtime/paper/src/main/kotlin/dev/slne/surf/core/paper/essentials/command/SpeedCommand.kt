@@ -5,20 +5,23 @@ import dev.jorel.commandapi.kotlindsl.anyExecutor
 import dev.jorel.commandapi.kotlindsl.doubleArgument
 import dev.jorel.commandapi.kotlindsl.entitySelectorArgumentManyPlayers
 import dev.jorel.commandapi.kotlindsl.subcommand
-import dev.slne.surf.api.core.messages.adventure.sendText
+import dev.slne.surf.core.core.client.i18n.SurfTranslations
+import dev.slne.surf.core.core.client.i18n.language
+import dev.slne.surf.core.core.client.i18n.sendTranslated
 import dev.slne.surf.core.core.common.permission.CorePermissions
 import dev.slne.surf.core.paper.command.PaperAdminAction
+import org.bukkit.command.CommandSender
 import org.bukkit.entity.Player
 
 private const val DEFAULT_SPEED_FLY = 0.1f
 private const val DEFAULT_SPEED_WALK = 0.2f
 private const val MAX_SPEED = 10.0
 
-/** Which speed a branch of `/surfcore essentials speed` changes. */
-private enum class SpeedKind(val label: String, val walk: Boolean, val fly: Boolean) {
-    BOTH("Geh- und Fluggeschwindigkeit", walk = true, fly = true),
-    WALK("Gehgeschwindigkeit", walk = true, fly = false),
-    FLY("Fluggeschwindigkeit", walk = false, fly = true),
+/** Which speed a branch of `/surfcore essentials speed` changes; [labelKey] names it in a text. */
+private enum class SpeedKind(val labelKey: String, val walk: Boolean, val fly: Boolean) {
+    BOTH("essentials.speed.label-both", walk = true, fly = true),
+    WALK("essentials.speed.label-walk", walk = true, fly = false),
+    FLY("essentials.speed.label-fly", walk = false, fly = true),
 }
 
 /**
@@ -31,7 +34,7 @@ private enum class SpeedKind(val label: String, val walk: Boolean, val fly: Bool
 fun speedAction() = PaperAdminAction(
     "speed",
     CorePermissions.Essentials.SPEED_COMMAND,
-    "Setzt die Geh- und/oder Fluggeschwindigkeit (0-10, leer = Standard)",
+    "essentials.admin.help.speed",
     "both|walk|fly [speed] [players]",
 ) {
     subcommand("both") {
@@ -69,32 +72,25 @@ private fun CommandAPICommand.configureSpeed(kind: SpeedKind) {
         for (player in players) {
             player.runOwned { applySpeed(it, kind, speed) }
 
-            player.sendText {
-                appendSuccessPrefix()
-                if (speed == null) {
-                    success("Deine ${kind.label} wurde zurückgesetzt.")
-                } else {
-                    success("Deine ${kind.label} wurde auf ")
-                    variableValue(speed.toString())
-                    success(" gesetzt.")
-                }
-            }
+            player.sendTranslated(
+                if (speed == null) "essentials.speed.reset" else "essentials.speed.set",
+                "kind" to kind.label(player),
+                "speed" to speed,
+            )
         }
 
-        sender.sendTargetSummary(players) {
-            appendSuccessPrefix()
-            success("Du hast die ${kind.label} von ")
-            targets(players)
-            if (speed == null) {
-                success(" zurückgesetzt.")
-            } else {
-                success(" auf ")
-                variableValue(speed.toString())
-                success(" gesetzt.")
-            }
-        }
+        sender.sendTargetSummary(
+            players,
+            if (speed == null) "essentials.speed.summary-reset" else "essentials.speed.summary-set",
+            "kind" to kind.label(sender),
+            "speed" to speed,
+        )
     }
 }
+
+/** The name of this speed in the language of [receiver], to insert into a text. */
+private fun SpeedKind.label(receiver: CommandSender): String =
+    SurfTranslations.translator.raw(labelKey, receiver.language())
 
 private fun applySpeed(player: Player, kind: SpeedKind, speed: Double?) {
     val value = speed?.let { (it / MAX_SPEED).toFloat().coerceIn(0.0f, 1.0f) }

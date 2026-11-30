@@ -5,7 +5,6 @@ import dev.jorel.commandapi.arguments.Argument
 import dev.jorel.commandapi.arguments.ArgumentSuggestions
 import dev.jorel.commandapi.arguments.CustomArgument
 import dev.jorel.commandapi.arguments.StringArgument
-import dev.slne.surf.api.core.messages.adventure.buildText
 import dev.slne.surf.core.core.common.permission.CorePermissions
 import org.bukkit.GameMode
 import org.bukkit.permissions.Permissible
@@ -13,24 +12,12 @@ import org.bukkit.permissions.Permissible
 class GameModeArgument(nodeName: String) :
     CustomArgument<GameMode, String>(StringArgument(nodeName), { info ->
         val input = info.input.lowercase()
-        val gameMode = getGameMode(input)
-            ?: throw CustomArgumentException.fromAdventureComponent {
-                buildText {
-                    appendErrorPrefix()
-                    error("Der Spielmodus wurde nicht gefunden.")
-                }
-            }
-
         val sender = info.sender
-        if (sender != null) {
-            if (!hasPermissionForGameMode(sender, gameMode)) {
-                throw CustomArgumentException.fromAdventureComponent {
-                    buildText {
-                        appendErrorPrefix()
-                        error("Du hast keine Berechtigung für diesen Spielmodus.")
-                    }
-                }
-            }
+        val gameMode = getGameMode(input)
+            ?: throw translatedArgumentError(sender, "essentials.gamemode.not-found")
+
+        if (sender != null && !hasPermissionForGameMode(sender, gameMode)) {
+            throw translatedArgumentError(sender, "essentials.gamemode.no-permission")
         }
 
         gameMode

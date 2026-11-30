@@ -1,6 +1,6 @@
 package dev.slne.surf.core.paper.essentials.listener
 
-import dev.slne.surf.core.paper.essentials.plugin
+import dev.slne.surf.core.paper.plugin
 import java.util.*
 import java.util.concurrent.ConcurrentHashMap
 import org.bukkit.GameMode

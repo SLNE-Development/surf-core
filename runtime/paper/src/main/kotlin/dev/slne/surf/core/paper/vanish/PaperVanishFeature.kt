@@ -3,7 +3,7 @@ package dev.slne.surf.core.paper.vanish
 import com.github.retrooper.packetevents.PacketEvents
 import dev.slne.surf.api.paper.event.register
 import dev.slne.surf.core.api.paper.CorePlayerStatusAccess
-import dev.slne.surf.core.paper.PaperPlayerFeature
+import dev.slne.surf.core.paper.PaperFeature
 import dev.slne.surf.core.paper.vanish.command.vanishAdminActions
 import dev.slne.surf.core.paper.vanish.command.vanishCommand
 import dev.slne.surf.core.paper.vanish.config.initVanishConfig
@@ -15,7 +15,7 @@ import org.bukkit.Bukkit
 /**
  * The former surf-vanish Paper plugin.
  */
-object PaperVanishFeature : PaperPlayerFeature {
+object PaperVanishFeature : PaperFeature {
     override val name = "vanish"
 
     override suspend fun onLoad() {

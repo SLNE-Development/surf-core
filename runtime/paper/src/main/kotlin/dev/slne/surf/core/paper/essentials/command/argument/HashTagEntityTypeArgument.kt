@@ -7,7 +7,7 @@ import dev.jorel.commandapi.arguments.ArgumentSuggestions
 import dev.jorel.commandapi.arguments.CustomArgument
 import dev.jorel.commandapi.arguments.GreedyStringArgument
 import dev.slne.surf.api.core.messages.adventure.buildText
-import dev.slne.surf.core.paper.essentials.plugin
+import dev.slne.surf.core.paper.plugin
 import kotlinx.coroutines.future.future
 import org.bukkit.entity.EntityType
 

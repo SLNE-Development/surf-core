@@ -3,7 +3,7 @@ package dev.slne.surf.core.velocity.premium.listener
 import com.velocitypowered.api.proxy.Player
 import com.velocitypowered.api.scheduler.ScheduledTask
 import dev.slne.surf.api.core.messages.adventure.sendText
-import dev.slne.surf.core.velocity.premium.plugin
+import dev.slne.surf.core.velocity.plugin
 import java.time.Duration
 import java.util.UUID
 import java.util.concurrent.ConcurrentHashMap

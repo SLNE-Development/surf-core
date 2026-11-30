@@ -22,8 +22,8 @@ import dev.slne.surf.core.core.common.player.history.SurfPlayerIpAddressHistoryS
 import dev.slne.surf.core.core.common.player.history.SurfPlayerNameHistoryService
 import dev.slne.surf.core.core.common.player.history.SurfPlayerTextureHistoryService
 import dev.slne.surf.core.core.common.util.niceRed
-import dev.slne.surf.core.velocity.core.plugin
 import dev.slne.surf.core.velocity.player.auth.AuthenticationListener
+import dev.slne.surf.core.velocity.plugin
 import java.time.OffsetDateTime
 import java.util.*
 import kotlin.jvm.optionals.getOrNull
@@ -59,7 +59,7 @@ object ConnectionListener {
                     SurfPlayerErrorService.saveError(
                         playerUuid = event.player.uniqueId,
                         staffMessage = "Player timed out while logging in, most likely a internal database issue. Is rabbit or microservice down?",
-                        scope = plugin.pluginContainer.scope,
+                        scope = plugin.container.scope,
                     )
                 )
             )
@@ -96,7 +96,7 @@ object ConnectionListener {
                 SurfPlayerErrorService.saveError(
                     playerUuid = event.player.uniqueId,
                     staffMessage = "Player was kicked from target server during connection to ${event.server.serverInfo.name}, no other information available.",
-                    scope = plugin.pluginContainer.scope
+                    scope = plugin.container.scope
                 )
             )
         )
@@ -162,7 +162,7 @@ object ConnectionListener {
                 SurfPlayerErrorService.saveError(
                     playerUuid = player.uniqueId,
                     staffMessage = "Player connection session was no longer authoritative while connecting to the initial server.",
-                    scope = plugin.pluginContainer.scope,
+                    scope = plugin.container.scope,
                 ),
             )
         )

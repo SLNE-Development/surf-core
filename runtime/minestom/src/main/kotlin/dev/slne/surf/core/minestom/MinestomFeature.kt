@@ -6,13 +6,13 @@ import kotlin.io.path.createDirectories
 import net.minestom.server.entity.Player
 
 /**
- * One feature (chat, friends, clan, tab, ...) bundled into [PlayerMinestomPlugin].
+ * One feature (chat, friends, clan, tab, ...) bundled into [SurfCoreMinestomPlugin].
  *
  * The plugin forwards its own lifecycle and the players joining and leaving to every feature:
  * [onLoad], [onEnable], [onPlayerJoin] and [onPlayerQuit] in the order the features are
  * registered, [onDisable] in reverse order.
  */
-interface MinestomPlayerFeature {
+interface MinestomFeature {
     /**
      * Short identifier of the feature; also the name of its subfolder in the plugin's data
      * directory.
@@ -24,7 +24,19 @@ interface MinestomPlayerFeature {
      * own subfolder since several of them use the same file names (e.g. `config.yml`).
      */
     val dataDirectory: Path
-        get() = PlayerMinestomPlugin.dataDirectory.resolve(id).createDirectories()
+        get() = SurfCoreMinestomPlugin.dataDirectory.resolve(id).createDirectories()
+
+    /**
+     * Whether this feature can be switched on or off per server in `features.yml` (only the
+     * features that were separate plugins), see
+     * [dev.slne.surf.core.core.client.feature.FeatureSwitches].
+     */
+    val switchable: Boolean
+        get() = false
+
+    /** Whether a [switchable] feature is on when `features.yml` does not list it yet. */
+    val enabledByDefault: Boolean
+        get() = true
 
     /**
      * Creates and loads every config file of the feature first (so they exist right after

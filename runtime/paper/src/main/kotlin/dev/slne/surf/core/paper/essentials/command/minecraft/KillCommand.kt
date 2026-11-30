@@ -7,8 +7,8 @@ import dev.jorel.commandapi.kotlindsl.*
 import dev.slne.surf.api.core.messages.adventure.sendText
 import dev.slne.surf.api.paper.extensions.server
 import dev.slne.surf.core.paper.essentials.command.argument.hashTagEntityTypeArgument
-import dev.slne.surf.core.paper.essentials.plugin
 import dev.slne.surf.core.paper.essentials.util.permission.EssentialsPermissionRegistry
+import dev.slne.surf.core.paper.plugin
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope

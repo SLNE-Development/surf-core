@@ -5,7 +5,7 @@ import dev.jorel.commandapi.CommandAPICommand
 import dev.jorel.commandapi.kotlindsl.*
 import dev.slne.surf.core.core.common.bitmap.command.sendPlayerHead
 import dev.slne.surf.core.paper.bitmap.command.PermissionRegistry
-import dev.slne.surf.core.paper.bitmap.plugin
+import dev.slne.surf.core.paper.plugin
 
 fun CommandAPICommand.headCommand() = subcommand("head") {
     withPermission(PermissionRegistry.LETTER_GEN_COMMAND_HEAD)

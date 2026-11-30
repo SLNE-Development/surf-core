@@ -6,8 +6,8 @@ import dev.jorel.commandapi.kotlindsl.*
 import dev.slne.surf.api.core.messages.Colors
 import dev.slne.surf.api.core.messages.adventure.sendText
 import dev.slne.surf.core.paper.essentials.command.argument.gameruleArgument
-import dev.slne.surf.core.paper.essentials.plugin
 import dev.slne.surf.core.paper.essentials.util.permission.EssentialsPermissionRegistry
+import dev.slne.surf.core.paper.plugin
 import org.bukkit.GameRule
 import org.bukkit.World
 

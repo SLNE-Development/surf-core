@@ -9,13 +9,13 @@ import dev.slne.surf.core.core.client.tab.hook.LuckPermsHook
 import dev.slne.surf.core.core.client.tab.listener.AfkListener
 import dev.slne.surf.core.core.client.tab.redis.TabRedisLoader
 import dev.slne.surf.core.core.client.tab.service.TablistService
-import dev.slne.surf.core.paper.PaperPlayerFeature
+import dev.slne.surf.core.paper.PaperFeature
 import dev.slne.surf.core.paper.hook.subscribeToLuckPermsUserChanges
 import dev.slne.surf.core.paper.tab.command.tabAdminActions
 import dev.slne.surf.core.paper.tab.listener.PlayerListener
 import dev.slne.surf.core.paper.tab.listener.VanishListener
 
-object PaperTabFeature : PaperPlayerFeature {
+object PaperTabFeature : PaperFeature {
     override val name = "tab"
 
     override suspend fun onLoad() {

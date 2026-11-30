@@ -9,7 +9,7 @@ import dev.slne.surf.core.api.paper.util.toSurfPlayer
 import dev.slne.surf.core.api.server.CommonSurfServer
 import dev.slne.surf.core.core.common.network.NetworkSendCommandHandler
 import dev.slne.surf.core.paper.core.PermissionRegistry
-import dev.slne.surf.core.paper.core.plugin
+import dev.slne.surf.core.paper.plugin
 
 fun networkServerCommand() = commandTree("nserver") {
     withPermission(PermissionRegistry.COMMAND_NETWORK_SERVER)

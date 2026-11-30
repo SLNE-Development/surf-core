@@ -7,7 +7,7 @@ import com.velocitypowered.api.proxy.server.RegisteredServer
 import dev.slne.surf.core.api.server.connection.SurfServerConnectResult
 import dev.slne.surf.core.core.common.CoreInstance
 import dev.slne.surf.core.core.common.transfer.SendPlayerToServerRequest
-import dev.slne.surf.core.velocity.core.plugin
+import dev.slne.surf.core.velocity.plugin
 import dev.slne.surf.redis.request.HandleRedisRequest
 import dev.slne.surf.redis.request.RequestContext
 import kotlin.coroutines.cancellation.CancellationException
@@ -20,7 +20,7 @@ object SendPlayerToServerHandler {
         val request = context.request
         val player = plugin.proxy.getPlayer(request.player.uuid).getOrNull() ?: return
 
-        plugin.pluginContainer.launch {
+        plugin.container.launch {
             context.respond(SendPlayerToServerRequest.Acknowledged).await()
 
             val server = plugin.proxy.getServer(request.server.name).getOrNull()

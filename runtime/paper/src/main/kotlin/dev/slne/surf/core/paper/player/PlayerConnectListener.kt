@@ -16,7 +16,7 @@ import dev.slne.surf.core.core.common.player.error.SurfPlayerErrorService
 import dev.slne.surf.core.core.common.transfer.PlayerProxyConnectionResultWatcher
 import dev.slne.surf.core.core.common.transfer.SendPlayerToProxyRequest
 import dev.slne.surf.core.paper.core.PermissionRegistry
-import dev.slne.surf.core.paper.core.plugin
+import dev.slne.surf.core.paper.plugin
 import io.papermc.paper.event.connection.configuration.AsyncPlayerConnectionConfigureEvent
 import io.papermc.paper.event.player.PlayerClientLoadedWorldEvent
 import io.papermc.paper.event.player.PlayerServerFullCheckEvent

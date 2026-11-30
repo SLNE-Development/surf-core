@@ -2,10 +2,10 @@ package dev.slne.surf.core.paper.whitelist.listener
 
 import dev.slne.surf.api.core.luckperms.LuckPermsAccess
 import dev.slne.surf.api.core.messages.adventure.buildText
+import dev.slne.surf.core.paper.plugin
 import dev.slne.surf.core.paper.whitelist.command.permission.PermissionRegistry
 import dev.slne.surf.core.paper.whitelist.config.WhitelistConfig
 import dev.slne.surf.core.paper.whitelist.database.repository.AccountRepository
-import dev.slne.surf.core.paper.whitelist.plugin
 import dev.slne.surf.core.paper.whitelist.redis.RedisDiscordService
 import java.util.*
 import java.util.logging.Level

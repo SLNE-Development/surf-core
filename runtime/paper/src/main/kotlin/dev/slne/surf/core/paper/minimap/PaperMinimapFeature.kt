@@ -3,7 +3,7 @@ package dev.slne.surf.core.paper.minimap
 import dev.slne.surf.api.paper.event.register
 import dev.slne.surf.core.core.client.minimap.config.CompanionConfigs
 import dev.slne.surf.core.core.client.minimap.service.MapSyncService
-import dev.slne.surf.core.paper.PaperPlayerFeature
+import dev.slne.surf.core.paper.PaperFeature
 import dev.slne.surf.core.paper.minimap.command.minimapAdminActions
 import dev.slne.surf.core.paper.minimap.listener.CompanionListener
 import dev.slne.surf.core.paper.minimap.listener.PluginChannelListener
@@ -15,7 +15,7 @@ import org.bukkit.Bukkit
 /**
  * The former surf-minimap-companion Paper plugin.
  */
-object PaperMinimapFeature : PaperPlayerFeature {
+object PaperMinimapFeature : PaperFeature {
     override val name = "minimap"
 
     override suspend fun onLoad() {

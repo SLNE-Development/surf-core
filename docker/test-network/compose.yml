@@ -3,7 +3,7 @@
 #   ./fetch-plugins.sh && docker compose up -d
 #
 # Credentials come from .env (copy .env.example). Everything here is for local testing only.
-name: surf-player-test
+name: surf-core-test
 
 x-surf-env: &surf-env
   # Docker Desktop's WSL2 kernel rejects io_uring_enter (EBADFD), and surf-rabbitmq picks
@@ -110,8 +110,8 @@ services:
   # ---------------------------------------------------------------------------------------------
   # Microservices
   # ---------------------------------------------------------------------------------------------
-  # surf-core: player registry ("surf-core".surf_players), needed by surf-core-* plugins and
-  # read by surf-player's clan module.
+  # Former surf-core microservice (local surf-core-legacy-microservice jar until it is merged into
+  # the main one): player registry ("surf-core".surf_players), read by the clan feature too.
   core-microservice:
     image: eclipse-temurin:25-jre
     working_dir: /app
@@ -120,7 +120,7 @@ services:
       <<: [*surf-env, *database-env]
       SURF_DATABASE_SCHEMA: surf-core
     volumes:
-      - ./plugins/microservice/surf-core-microservice.jar:/opt/app.jar:ro
+      - ./plugins/microservice/surf-core-legacy-microservice.jar:/opt/app.jar:ro
       - core-microservice-data:/app
     depends_on: *infra-ready
     restart: unless-stopped

@@ -1,6 +1,5 @@
 package dev.slne.surf.core.paper.core
 
-import com.github.shynixn.mccoroutine.folia.SuspendingJavaPlugin
 import com.github.shynixn.mccoroutine.folia.scope
 import dev.slne.surf.api.core.luckperms.LuckPermsAccess
 import dev.slne.surf.api.paper.event.register
@@ -14,24 +13,39 @@ import dev.slne.surf.core.core.client.ClientCoreInstance
 import dev.slne.surf.core.core.common.event.SurfEventBus
 import dev.slne.surf.core.core.common.server.SurfServerService
 import dev.slne.surf.core.launcher.api.LauncherConstants
-import dev.slne.surf.core.paper.core.*
+import dev.slne.surf.core.paper.PaperFeature
 import dev.slne.surf.core.paper.event.SurfServerEventListener
-import dev.slne.surf.core.paper.hub.*
-import dev.slne.surf.core.paper.network.*
+import dev.slne.surf.core.paper.hub.hubCommand
+import dev.slne.surf.core.paper.hub.whereAmICommand
+import dev.slne.surf.core.paper.network.lastSeenCommand
+import dev.slne.surf.core.paper.network.networkBroadcastCommand
+import dev.slne.surf.core.paper.network.networkInformationCommand
+import dev.slne.surf.core.paper.network.networkListCommand
+import dev.slne.surf.core.paper.network.networkSendCommand
+import dev.slne.surf.core.paper.network.networkServerCommand
+import dev.slne.surf.core.paper.network.networkServerMaxPlayersCommand
+import dev.slne.surf.core.paper.network.networkTeleportCommand
 import dev.slne.surf.core.paper.player.PlayerConnectListener
+import dev.slne.surf.core.paper.plugin
 import dev.slne.surf.core.paper.server.surfServerInformationSyncTask
 import net.luckperms.api.event.user.UserDataRecalculateEvent
 import org.bukkit.Bukkit
-import org.bukkit.plugin.java.JavaPlugin
 
-val plugin get() = JavaPlugin.getPlugin(PaperMain::class.java)
+/**
+ * The former surf-core Paper plugin: server registry, player sessions, network commands (`/hub`,
+ * `/whereami`, `/lastseen`, `/n…`), transfers. Its bootstrap phase runs in [PaperCoreBootstrap];
+ * it is the first feature, so every other feature finds surf-core initialised.
+ *
+ * Its `config.yml` (server name, display name, category) stays in the root of the plugin folder.
+ */
+object PaperCoreFeature : PaperFeature {
+    override val name = "core"
 
-class PaperMain : SuspendingJavaPlugin() {
-    override suspend fun onLoadAsync() {
+    override suspend fun onLoad() {
         SurfEventBus.registerListener(SurfServerEventListener)
     }
 
-    override suspend fun onEnableAsync() {
+    override suspend fun onEnable() {
         ClientCoreInstance.clientLoader.onEnable()
 
         SurfServerService.changeState(SurfServer.current(), SurfServerState.RUNNING)
@@ -43,7 +57,6 @@ class PaperMain : SuspendingJavaPlugin() {
         lastSeenCommand()
         networkListCommand()
         networkTeleportCommand()
-        surfCoreCommand()
         whereAmICommand()
         networkInformationCommand()
         networkServerCommand()
@@ -58,14 +71,13 @@ class PaperMain : SuspendingJavaPlugin() {
             SurfServer.current().copy(maxPlayers = Bukkit.getMaxPlayers())
         )
 
-
         luckPerms()
 
         surfServerInformationSyncTask.start()
         OfflinePlayerNameCache.startPulling(plugin.scope)
     }
 
-    override suspend fun onDisableAsync() {
+    override suspend fun onDisable() {
         surfServerInformationSyncTask.stop()
         SurfEventBus.fire(SurfServerStoppingEvent(surfServerConfig.serverName))
         SurfServerService.changeState(SurfServer.current(), SurfServerState.STOPPING)
@@ -74,6 +86,7 @@ class PaperMain : SuspendingJavaPlugin() {
         ClientCoreInstance.clientLoader.onDisable()
     }
 
+    override fun adminActions() = coreAdminActions()
 
     private fun luckPerms() {
         LuckPermsAccess.luckperms.eventBus.subscribe(

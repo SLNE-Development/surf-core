@@ -16,7 +16,7 @@ import dev.slne.surf.core.core.common.player.SurfPlayerService
 import dev.slne.surf.core.core.common.server.SurfServerService
 import dev.slne.surf.core.core.common.util.appendCorePrefix
 import dev.slne.surf.core.core.common.util.niceRed
-import dev.slne.surf.core.velocity.core.plugin
+import dev.slne.surf.core.velocity.plugin
 import it.unimi.dsi.fastutil.objects.ObjectSet
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.atomic.AtomicInteger
@@ -50,7 +50,7 @@ object VelocityServerListener {
         val failureMap =
             ConcurrentHashMap<SurfProxyServerConnectionResult.Status, ObjectSet<String>>()
 
-        plugin.pluginContainer.launch {
+        plugin.container.launch {
             try {
                 plugin.logger.info("Proxy shutting down, moving players to other proxies...")
 

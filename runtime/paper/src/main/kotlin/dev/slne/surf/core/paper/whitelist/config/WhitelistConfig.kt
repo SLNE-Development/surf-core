@@ -1,7 +1,7 @@
 package dev.slne.surf.core.paper.whitelist.config
 
 import dev.slne.surf.api.core.config.SpongeYmlConfigClass
-import dev.slne.surf.core.paper.whitelist.plugin
+import dev.slne.surf.core.paper.whitelist.PaperWhitelistFeature
 import org.spongepowered.configurate.objectmapping.ConfigSerializable
 
 @ConfigSerializable
@@ -10,7 +10,7 @@ data class WhitelistConfig(
 ) {
     companion object : SpongeYmlConfigClass<WhitelistConfig>(
         WhitelistConfig::class.java,
-        plugin.dataPath,
+        PaperWhitelistFeature.dataPath,
         "config.yml"
     )
 }

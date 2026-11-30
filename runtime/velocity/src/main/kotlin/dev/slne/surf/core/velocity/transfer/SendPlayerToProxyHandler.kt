@@ -2,7 +2,7 @@ package dev.slne.surf.core.velocity.transfer
 
 import com.github.shynixn.mccoroutine.velocity.launch
 import dev.slne.surf.core.core.common.transfer.SendPlayerToProxyRequest
-import dev.slne.surf.core.velocity.core.plugin
+import dev.slne.surf.core.velocity.plugin
 import dev.slne.surf.redis.request.HandleRedisRequest
 import dev.slne.surf.redis.request.RequestContext
 import kotlin.jvm.optionals.getOrNull
@@ -14,7 +14,7 @@ object SendPlayerToProxyHandler {
         val player = plugin.proxy.getPlayer(request.player.uuid).getOrNull() ?: return
         val proxy = request.server
 
-        plugin.pluginContainer.launch {
+        plugin.container.launch {
             context.respond(SendPlayerToProxyRequest.Acknowledged).await()
             player.transferToHost(proxy.address)
         }

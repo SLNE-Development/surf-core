@@ -6,10 +6,10 @@ import dev.slne.surf.api.core.messages.adventure.sendText
 import dev.slne.surf.api.paper.SurfApiPaper
 import dev.slne.surf.core.paper.essentials.command.argument.world.WorldTypeArgument
 import dev.slne.surf.core.paper.essentials.command.argument.world.worldPath
-import dev.slne.surf.core.paper.essentials.plugin
 import dev.slne.surf.core.paper.essentials.util.util.isFolia
 import dev.slne.surf.core.paper.essentials.util.world.generator.VoidWorldGenerator
 import dev.slne.surf.core.paper.essentials.util.world.unloadCanvasWorld
+import dev.slne.surf.core.paper.plugin
 import io.canvasmc.canvas.WorldUnloadResult
 import kotlin.io.path.ExperimentalPathApi
 import kotlin.io.path.deleteRecursively

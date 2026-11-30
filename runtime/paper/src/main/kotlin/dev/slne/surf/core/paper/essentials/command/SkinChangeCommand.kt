@@ -5,10 +5,10 @@ import com.github.shynixn.mccoroutine.folia.entityDispatcher
 import com.github.shynixn.mccoroutine.folia.launch
 import dev.jorel.commandapi.kotlindsl.*
 import dev.slne.surf.api.core.messages.adventure.sendText
-import dev.slne.surf.core.paper.essentials.plugin
 import dev.slne.surf.core.paper.essentials.util.permission.EssentialsPermissionRegistry
 import dev.slne.surf.core.paper.essentials.util.skin.SkinData
 import dev.slne.surf.core.paper.essentials.util.skin.retrieveSkin
+import dev.slne.surf.core.paper.plugin
 import kotlinx.coroutines.withContext
 import org.bukkit.entity.Player
 

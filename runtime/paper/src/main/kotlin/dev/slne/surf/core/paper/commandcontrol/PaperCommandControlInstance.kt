@@ -16,7 +16,7 @@ import org.bukkit.permissions.Permission
 @OptIn(NmsUseWithCaution::class)
 @AutoService(CommandControlInstance::class)
 class PaperCommandControlInstance : CommandControlInstance() {
-    override val dataPath get() = plugin.dataPath
+    override val dataPath get() = PaperCommandControlFeature.dataPath
 
     override suspend fun onLoad() {
         super.onLoad()

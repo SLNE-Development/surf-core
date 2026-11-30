@@ -20,7 +20,7 @@ import dev.slne.surf.core.core.client.command.CommandMessages
 import dev.slne.surf.core.core.client.command.CommandOutcome
 import dev.slne.surf.core.core.client.command.INTERACTIVE_RPC_TIMEOUT
 import dev.slne.surf.core.core.client.command.runServiceCall
-import dev.slne.surf.core.velocity.VelocityPlayerFeature
+import dev.slne.surf.core.velocity.VelocityFeature
 import kotlin.time.Duration
 import kotlinx.coroutines.CoroutineScope
 
@@ -99,7 +99,7 @@ class VelocityAdminAction(
 object VelocityAdminCommand {
     const val NAME = "surfcorevelocity"
 
-    fun register(features: List<VelocityPlayerFeature>) {
+    fun register(features: List<VelocityFeature>) {
         val subtrees = features.associate { it.id to it.adminActions() }.filterValues { it.isNotEmpty() }
         val help = subtrees.mapValues { (_, actions) -> actions.map { it.help } }
 

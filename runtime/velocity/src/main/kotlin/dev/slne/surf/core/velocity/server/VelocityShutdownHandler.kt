@@ -4,7 +4,7 @@ import com.google.auto.service.AutoService
 import dev.slne.surf.core.api.server.CommonSurfServer
 import dev.slne.surf.core.api.server.SurfProxyServer
 import dev.slne.surf.core.core.common.server.remote.ServerShutdownHandler
-import dev.slne.surf.core.velocity.core.plugin
+import dev.slne.surf.core.velocity.plugin
 import net.kyori.adventure.text.Component
 
 @AutoService(ServerShutdownHandler::class)

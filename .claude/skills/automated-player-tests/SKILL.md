@@ -30,7 +30,7 @@ test/player-tests/run.sh --destructive           # include container stop/restar
 ```
 
 Only use `--destructive` when no human tester is online
-(`docker compose -p surf-player-test exec -T velocity rcon-cli "glist all"`): it restarts Paper,
+(`docker compose -p surf-core-test exec -T velocity rcon-cli "glist all"`): it restarts Paper,
 the microservice, Redis or RabbitMQ.
 
 Isolated scenarios run on `--parallel N` bot groups (default 6), global ones afterwards with one
@@ -82,7 +82,7 @@ Turn a `bad` into a fix:
 ## Reset the network
 
 - Plugin configs: edit `docker/test-network/data/<service>/…`, then `/surfcore <feature> reload`.
-- LuckPerms for the bots: `docker compose -p surf-player-test exec -T velocity rcon-cli lpv user
+- LuckPerms for the bots: `docker compose -p surf-core-test exec -T velocity rcon-cli lpv user
   32dda56d-a3bd-33be-9a61-fbbfbb352812 parent add admin` (DevAdmin), `parent set default` for
   DevPlayer1 `d27f8523-eccb-35a2-817a-fa0c37318758` / DevPlayer2 `edaa3910-4f11-3832-a30a-820752953bb9`;
   full re-provisioning: `docker compose run --rm -e FORCE=1 luckperms-init` (also resets the real

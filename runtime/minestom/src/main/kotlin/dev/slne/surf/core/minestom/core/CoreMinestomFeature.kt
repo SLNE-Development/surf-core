@@ -2,7 +2,6 @@ package dev.slne.surf.core.minestom.core
 
 import dev.slne.surf.api.minestom.coroutine.minestomScope
 import dev.slne.surf.api.minestom.player.PlayerLimit
-import dev.slne.surf.api.minestom.plugin.SurfMinestomPlugin
 import dev.slne.surf.core.api.event.SurfServerOnlineEvent
 import dev.slne.surf.core.api.event.SurfServerStartEvent
 import dev.slne.surf.core.api.event.SurfServerStoppingEvent
@@ -14,17 +13,38 @@ import dev.slne.surf.core.core.common.CoreInstance
 import dev.slne.surf.core.core.common.event.SurfEventBus
 import dev.slne.surf.core.core.common.server.SurfServerService
 import dev.slne.surf.core.core.common.server.config.SurfServerConfiguration
-import dev.slne.surf.core.minestom.core.*
+import dev.slne.surf.core.minestom.MinestomFeature
+import dev.slne.surf.core.minestom.SurfCoreMinestomPlugin
 import dev.slne.surf.core.minestom.event.MinestomSurfServerEventListener
-import dev.slne.surf.core.minestom.hub.*
-import dev.slne.surf.core.minestom.network.*
+import dev.slne.surf.core.minestom.hub.hubCommand
+import dev.slne.surf.core.minestom.hub.whereAmICommand
+import dev.slne.surf.core.minestom.network.lastSeenCommand
+import dev.slne.surf.core.minestom.network.networkBroadcastCommand
+import dev.slne.surf.core.minestom.network.networkInformationCommand
+import dev.slne.surf.core.minestom.network.networkListCommand
+import dev.slne.surf.core.minestom.network.networkSendCommand
+import dev.slne.surf.core.minestom.network.networkServerCommand
+import dev.slne.surf.core.minestom.network.networkServerMaxPlayersCommand
+import dev.slne.surf.core.minestom.network.networkTeleportCommand
 import dev.slne.surf.core.minestom.player.MinestomPlayerConnectListener
 import dev.slne.surf.core.minestom.player.MinestomPlayerDisplayNameService
 import dev.slne.surf.core.minestom.server.MinestomRedisListener
 import dev.slne.surf.core.minestom.transfer.MinestomTeleportRedisListener
 import java.time.OffsetDateTime
 
-object SurfCoreMinestomPlugin : SurfMinestomPlugin() {
+/**
+ * The former surf-core Minestom plugin: server registry, player sessions, network commands and
+ * transfers. It is the first feature of [SurfCoreMinestomPlugin], so every other feature finds
+ * surf-core initialised: its whole start (surf-core's RabbitMQ and Redis connections, registering
+ * this server as running) happens in [onLoad].
+ *
+ * Its `config.yml` (server name, display name, category) stays in the root of the plugin folder.
+ */
+object CoreMinestomFeature : MinestomFeature {
+    override val id = "core"
+
+    val surfServerConfiguration by lazy { SurfServerConfiguration(SurfCoreMinestomPlugin.dataDirectory) }
+
     override suspend fun onLoad() {
         validateConfig()
 
@@ -67,10 +87,9 @@ object SurfCoreMinestomPlugin : SurfMinestomPlugin() {
         networkServerCommand()
         networkServerMaxPlayersCommand()
         networkTeleportCommand()
-        surfCoreCommand()
         whereAmICommand()
 
-        MinestomPlayerConnectListener.register(eventNode)
+        MinestomPlayerConnectListener.register(SurfCoreMinestomPlugin.eventNode)
     }
 
     override suspend fun onDisable() {
@@ -86,6 +105,8 @@ object SurfCoreMinestomPlugin : SurfMinestomPlugin() {
         ClientCoreInstance.clientLoader.onDisable()
     }
 
+    override fun adminActions() = coreAdminActions()
+
     private fun validateConfig() {
         require(!surfServerConfig.serverName.isUnknown()) {
             "The Minestom surf-core server name must be configured"
@@ -97,10 +118,8 @@ object SurfCoreMinestomPlugin : SurfMinestomPlugin() {
             "The Minestom surf-core server category must be configured"
         }
     }
-
-    var surfServerConfiguration = SurfServerConfiguration(dataDirectory)
 }
 
 private fun String.isUnknown() = isBlank() || equals("unknown", ignoreCase = true)
 
-val surfServerConfig get() = SurfCoreMinestomPlugin.surfServerConfiguration.config
+val surfServerConfig get() = CoreMinestomFeature.surfServerConfiguration.config

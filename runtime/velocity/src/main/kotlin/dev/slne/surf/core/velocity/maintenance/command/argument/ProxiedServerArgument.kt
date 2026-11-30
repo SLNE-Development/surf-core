@@ -11,7 +11,7 @@ import dev.jorel.commandapi.arguments.ArgumentSuggestions
 import dev.jorel.commandapi.arguments.CommandAPIArgumentType
 import dev.jorel.commandapi.executors.CommandArguments
 import dev.slne.surf.api.core.messages.adventure.buildText
-import dev.slne.surf.core.velocity.maintenance.plugin
+import dev.slne.surf.core.velocity.plugin
 import kotlin.jvm.optionals.getOrNull
 
 open class ProxiedServerArgument(nodeName: String) :

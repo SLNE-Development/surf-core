@@ -1,17 +1,7 @@
 package dev.slne.surf.core.velocity.core
 
-import com.github.shynixn.mccoroutine.velocity.SuspendingPluginContainer
 import com.github.shynixn.mccoroutine.velocity.registerSuspend
 import com.github.shynixn.mccoroutine.velocity.scope
-import com.google.inject.Inject
-import com.velocitypowered.api.event.EventManager
-import com.velocitypowered.api.event.Subscribe
-import com.velocitypowered.api.event.proxy.ProxyInitializeEvent
-import com.velocitypowered.api.event.proxy.ProxyShutdownEvent
-import com.velocitypowered.api.plugin.PluginContainer
-import com.velocitypowered.api.plugin.PluginManager
-import com.velocitypowered.api.plugin.annotation.DataDirectory
-import com.velocitypowered.api.proxy.ProxyServer
 import dev.slne.surf.api.core.messages.adventure.buildText
 import dev.slne.surf.core.api.SurfCoreApi
 import dev.slne.surf.core.api.event.SurfServerOnlineEvent
@@ -28,36 +18,42 @@ import dev.slne.surf.core.core.common.server.config.SurfServerConfiguration
 import dev.slne.surf.core.core.common.util.appendCorePrefix
 import dev.slne.surf.core.core.common.util.niceRed
 import dev.slne.surf.core.launcher.api.LauncherConstants
+import dev.slne.surf.core.velocity.VelocityFeature
 import dev.slne.surf.core.velocity.core.config.VelocityCoreConfigManager
 import dev.slne.surf.core.velocity.player.ConnectionListener
 import dev.slne.surf.core.velocity.player.auth.AuthenticationListener
 import dev.slne.surf.core.velocity.player.auth.AuthenticationService
 import dev.slne.surf.core.velocity.player.surfPlayerSyncTask
+import dev.slne.surf.core.velocity.plugin
 import dev.slne.surf.core.velocity.server.VelocityRedisListener
 import dev.slne.surf.core.velocity.server.VelocityServerListener
 import dev.slne.surf.core.velocity.transfer.SendPlayerToProxyHandler
 import dev.slne.surf.core.velocity.transfer.SendPlayerToServerHandler
 import java.net.InetSocketAddress
-import java.nio.file.Path
 import java.time.OffsetDateTime
 import kotlinx.coroutines.runBlocking
 import net.kyori.adventure.text.format.TextDecoration
-import org.slf4j.Logger
 
-class VelocityMain @Inject constructor(
-    val proxy: ProxyServer,
-    val pluginManager: PluginManager,
-    val eventManager: EventManager,
-    @param:DataDirectory val dataPath: Path,
-    val pluginContainer: PluginContainer,
-    val logger: Logger,
-    suspendingPluginContainer: SuspendingPluginContainer
-) {
-    init {
-        suspendingPluginContainer.initialize(this)
+/**
+ * The former surf-core Velocity plugin: proxy registration, player sessions and authentication,
+ * transfers and the `/core` command. It is the first feature of
+ * [dev.slne.surf.core.velocity.SurfCoreVelocityPlugin]: [bootstrap] runs in the plugin's
+ * constructor, as surf-core did, so the proxy is registered before any other plugin initialises.
+ *
+ * Its `config.yml` and `velocity-config.yml` stay in the root of the plugin folder.
+ */
+object CoreVelocityFeature : VelocityFeature {
+    override val id = "core"
 
-        instance = this
-        surfServerConfiguration = SurfServerConfiguration(dataPath)
+    lateinit var surfServerConfiguration: SurfServerConfiguration
+        private set
+
+    /**
+     * Connects surf-core's RabbitMQ and Redis (listeners and request handlers are registered
+     * before Redis connects) and registers this proxy as starting.
+     */
+    fun bootstrap() {
+        surfServerConfiguration = SurfServerConfiguration(plugin.dataPath)
 
         runBlocking {
             ClientCoreInstance.clientLoader.onBootstrap()
@@ -92,27 +88,23 @@ class VelocityMain @Inject constructor(
         SurfServerService.addServer(server)
     }
 
-    @Subscribe
-    fun onProxyInitialize(event: ProxyInitializeEvent) {
-        runBlocking {
-            ClientCoreInstance.clientLoader.onEnable()
-        }
+    override suspend fun onEnable() {
+        ClientCoreInstance.clientLoader.onEnable()
 
         SurfEventBus.fire(SurfServerOnlineEvent(surfServerConfig.serverName))
-        eventManager.register(this, AuthenticationListener)
-        eventManager.register(this, VelocityServerListener)
-        eventManager.registerSuspend(this, ConnectionListener)
+        plugin.eventManager.register(plugin, AuthenticationListener)
+        plugin.eventManager.register(plugin, VelocityServerListener)
+        plugin.eventManager.registerSuspend(plugin, ConnectionListener)
 
         SurfServerService.changeState(SurfProxyServer.current(), SurfServerState.RUNNING)
 
         coreCommand()
 
         surfPlayerSyncTask.start()
-        OfflinePlayerNameCache.startPulling(pluginContainer.scope)
+        OfflinePlayerNameCache.startPulling(plugin.container.scope)
     }
 
-    @Subscribe
-    fun onProxyShutdown(event: ProxyShutdownEvent) {
+    override suspend fun onDisable() {
         surfPlayerSyncTask.stop()
 
         SurfEventBus.fire(SurfServerStoppingEvent(surfServerConfig.serverName))
@@ -129,7 +121,7 @@ class VelocityMain @Inject constructor(
         SurfServerService.changeState(SurfProxyServer.current(), SurfServerState.STOPPING)
         SurfServerService.removeServer(SurfProxyServer.current())
 
-        proxy.allPlayers.forEach {
+        plugin.proxy.allPlayers.forEach {
             it.disconnect(buildText {
                 appendKickDisconnectMessage(
                     {
@@ -141,19 +133,11 @@ class VelocityMain @Inject constructor(
             })
         }
 
-        runBlocking {
-            ClientCoreInstance.clientLoader.onDisable()
-        }
-    }
-
-    companion object {
-        lateinit var instance: VelocityMain
-        lateinit var surfServerConfiguration: SurfServerConfiguration
+        ClientCoreInstance.clientLoader.onDisable()
     }
 }
 
-val velocityCoreConfigManager = VelocityCoreConfigManager()
+val velocityCoreConfigManager by lazy { VelocityCoreConfigManager() }
 
-val proxy get() = VelocityMain.instance.proxy
-val plugin get() = VelocityMain.instance
-val surfServerConfig get() = VelocityMain.surfServerConfiguration.config
+val proxy get() = plugin.proxy
+val surfServerConfig get() = CoreVelocityFeature.surfServerConfiguration.config

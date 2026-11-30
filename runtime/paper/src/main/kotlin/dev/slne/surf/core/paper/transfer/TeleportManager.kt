@@ -5,7 +5,7 @@ import dev.slne.surf.core.api.paper.util.bukkitPlayer
 import dev.slne.surf.core.api.paper.util.surfPlayer
 import dev.slne.surf.core.api.player.SurfPlayer
 import dev.slne.surf.core.core.common.network.NetworkTeleportCommandHandler
-import dev.slne.surf.core.paper.core.plugin
+import dev.slne.surf.core.paper.plugin
 import kotlinx.coroutines.future.await
 import kotlinx.coroutines.withContext
 import org.bukkit.entity.Player

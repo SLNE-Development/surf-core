@@ -7,15 +7,15 @@ import dev.slne.surf.core.core.client.playtime.session.endPlaytimeSessions
 import dev.slne.surf.core.core.client.playtime.session.handlePlaytimeJoin
 import dev.slne.surf.core.core.client.playtime.session.invalidatePlaytimeCaches
 import dev.slne.surf.core.core.client.playtime.session.startPlaytimeSession
-import dev.slne.surf.core.minestom.MinestomPlayerFeature
-import dev.slne.surf.core.minestom.PlayerMinestomPlugin
+import dev.slne.surf.core.minestom.MinestomFeature
+import dev.slne.surf.core.minestom.SurfCoreMinestomPlugin
 import dev.slne.surf.core.minestom.playtime.command.playtimeAdminActions
 import dev.slne.surf.core.minestom.playtime.command.playtimeCommand
 import dev.slne.surf.core.minestom.playtime.listener.PlayerAfkListener
 import kotlinx.coroutines.launch
 import net.minestom.server.entity.Player
 
-object PlaytimeMinestomFeature : MinestomPlayerFeature {
+object PlaytimeMinestomFeature : MinestomFeature {
     override val id = "playtime"
 
     override suspend fun onLoad() {
@@ -26,7 +26,7 @@ object PlaytimeMinestomFeature : MinestomPlayerFeature {
     override suspend fun onEnable() {
         playtimeCommand()
 
-        PlayerAfkListener.register(PlayerMinestomPlugin.eventNode)
+        PlayerAfkListener.register(SurfCoreMinestomPlugin.eventNode)
     }
 
     override suspend fun onDisable() {

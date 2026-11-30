@@ -3,10 +3,13 @@ package dev.slne.surf.core.minestom
 import dev.slne.surf.api.minestom.extension.addListener
 import dev.slne.surf.api.minestom.plugin.SurfMinestomPlugin
 import dev.slne.surf.core.core.client.SurfPlayerClient
+import dev.slne.surf.core.core.client.feature.FeatureSwitches
+import dev.slne.surf.core.minestom.bitmap.BitmapMinestomFeature
 import dev.slne.surf.core.minestom.chat.ChatMinestomFeature
 import dev.slne.surf.core.minestom.clan.ClanMinestomFeature
 import dev.slne.surf.core.minestom.command.MinestomAdminCommand
 import dev.slne.surf.core.minestom.contentcreator.ContentCreatorMinestomFeature
+import dev.slne.surf.core.minestom.core.CoreMinestomFeature
 import dev.slne.surf.core.minestom.friends.FriendsMinestomFeature
 import dev.slne.surf.core.minestom.minimap.MinimapMinestomFeature
 import dev.slne.surf.core.minestom.nametag.NametagMinestomFeature
@@ -20,12 +23,14 @@ import net.minestom.server.event.player.PlayerDisconnectEvent
 import net.minestom.server.event.player.PlayerSpawnEvent
 
 /**
- * The single Minestom plugin of surf-player. It hosts every social feature and drives their
- * lifecycle in dependency order: chat → friends → clan → contentcreator → nametag → tab
- * (disabled in reverse order).
+ * The single Minestom plugin of surf-core. It hosts every feature and drives their lifecycle in
+ * dependency order: core → … → chat → friends → clan → contentcreator → nametag → tab (disabled
+ * in reverse order). The core (former surf-core) comes first: every other feature uses its server
+ * and player registry.
  */
-object PlayerMinestomPlugin : SurfMinestomPlugin() {
-    private val features: List<MinestomPlayerFeature> = listOf(
+object SurfCoreMinestomPlugin : SurfMinestomPlugin() {
+    private val allFeatures: List<MinestomFeature> = listOf(
+        CoreMinestomFeature,
         SettingsMinestomFeature,
         PlaytimeMinestomFeature,
         ChatMinestomFeature,
@@ -37,10 +42,19 @@ object PlayerMinestomPlugin : SurfMinestomPlugin() {
         ProfileMinestomFeature,
         MinimapMinestomFeature,
         QueueMinestomFeature,
+        BitmapMinestomFeature,
     )
 
+    /** The features running on this server, see [MinestomFeature.switchable]. */
+    private lateinit var features: List<MinestomFeature>
+
     override suspend fun onLoad() {
-        // One shared RabbitMQ/Redis connection for every feature, see SurfPlayerClient.
+        val switchable = allFeatures.filter { it.switchable }
+        val switches = FeatureSwitches.load(dataDirectory, switchable.associate { it.id to it.enabledByDefault })
+        features = allFeatures.filter { !it.switchable || switches.getValue(it.id) }
+
+        // One shared surf-player RabbitMQ/Redis connection for every social feature, see
+        // SurfPlayerClient. The core feature opens surf-core's own connections in its onLoad.
         SurfPlayerClient.load(dataDirectory)
         SurfPlayerClient.connectRabbit()
 
@@ -90,7 +104,7 @@ object PlayerMinestomPlugin : SurfMinestomPlugin() {
     /**
      * Runs [action] for every feature; a failing feature does not keep the others from running.
      */
-    private inline fun forEachFeature(event: String, action: (MinestomPlayerFeature) -> Unit) {
+    private inline fun forEachFeature(event: String, action: (MinestomFeature) -> Unit) {
         for (feature in features) {
             try {
                 action(feature)

@@ -18,7 +18,7 @@ import dev.slne.surf.core.core.client.chat.processor.pre.validate.SpamPreChatPro
 import dev.slne.surf.core.core.client.chat.redis.ChatRedisListener
 import dev.slne.surf.core.core.client.chat.service.FunctionalityService
 import dev.slne.surf.core.core.client.chat.service.SpyService
-import dev.slne.surf.core.paper.PaperPlayerFeature
+import dev.slne.surf.core.paper.PaperFeature
 import dev.slne.surf.core.paper.chat.command.chatAdminActions
 import dev.slne.surf.core.paper.chat.command.directMessageCommand
 import dev.slne.surf.core.paper.chat.command.ignoreCommand
@@ -34,7 +34,7 @@ import dev.slne.surf.core.paper.chat.processor.pre.CorrectViewersPreChatProcesso
 import dev.slne.surf.core.paper.chat.processor.pre.FormatPreChatProcessor
 import dev.slne.surf.core.paper.chat.redis.listener.RedisEventListener
 
-object PaperChatFeature : PaperPlayerFeature {
+object PaperChatFeature : PaperFeature {
     override val name = "chat"
 
     override suspend fun onLoad() {

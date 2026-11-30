@@ -5,7 +5,7 @@ import dev.slne.surf.core.core.client.contentcreator.ContentCreatorLifecycle
 import dev.slne.surf.core.core.client.contentcreator.client.ContentClientManager
 import dev.slne.surf.core.core.client.contentcreator.config.loadContentCreatorConfig
 import dev.slne.surf.core.core.client.contentcreator.service.ContentCreatorService
-import dev.slne.surf.core.minestom.MinestomPlayerFeature
+import dev.slne.surf.core.minestom.MinestomFeature
 import dev.slne.surf.core.minestom.command.contentCreatorAdminActions
 import kotlinx.coroutines.launch
 import net.minestom.server.entity.Player
@@ -13,7 +13,7 @@ import net.minestom.server.entity.Player
 /**
  * The former surf-content-creator Minestom plugin.
  */
-object ContentCreatorMinestomFeature : MinestomPlayerFeature {
+object ContentCreatorMinestomFeature : MinestomFeature {
     override val id = "contentcreator"
 
     override suspend fun onLoad() {

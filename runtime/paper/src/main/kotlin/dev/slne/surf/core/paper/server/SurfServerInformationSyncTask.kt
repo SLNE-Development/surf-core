@@ -2,7 +2,7 @@ package dev.slne.surf.core.paper.server
 
 import dev.slne.surf.core.api.server.SurfServer
 import dev.slne.surf.core.core.common.server.SurfServerService
-import dev.slne.surf.core.paper.core.plugin
+import dev.slne.surf.core.paper.plugin
 import io.papermc.paper.threadedregions.scheduler.ScheduledTask
 import java.util.concurrent.TimeUnit
 import org.bukkit.Bukkit

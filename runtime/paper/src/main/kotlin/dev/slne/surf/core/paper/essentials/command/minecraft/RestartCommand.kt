@@ -12,9 +12,9 @@ import dev.slne.surf.api.paper.extensions.server
 import dev.slne.surf.api.paper.util.forEachPlayer
 import dev.slne.surf.core.paper.essentials.command.argument.durationArgument
 import dev.slne.surf.core.paper.essentials.command.argument.greedyRestartReasonArgument
-import dev.slne.surf.core.paper.essentials.plugin
 import dev.slne.surf.core.paper.essentials.util.permission.EssentialsPermissionRegistry
 import dev.slne.surf.core.paper.essentials.util.util.userContent
+import dev.slne.surf.core.paper.plugin
 import io.papermc.paper.threadedregions.scheduler.ScheduledTask
 import java.time.Duration
 import java.util.UUID

@@ -1,40 +1,28 @@
 package dev.slne.surf.core.velocity.maintenance
 
-import com.github.shynixn.mccoroutine.velocity.SuspendingPluginContainer
-import com.google.inject.Inject
-import com.velocitypowered.api.event.EventManager
-import com.velocitypowered.api.event.Subscribe
-import com.velocitypowered.api.event.proxy.ProxyInitializeEvent
-import com.velocitypowered.api.event.proxy.ProxyShutdownEvent
-import com.velocitypowered.api.plugin.annotation.DataDirectory
-import com.velocitypowered.api.proxy.ProxyServer
+import dev.slne.surf.core.velocity.VelocityFeature
 import dev.slne.surf.core.velocity.maintenance.command.maintenanceCommand
 import dev.slne.surf.core.velocity.maintenance.config.MaintenanceConfig
 import dev.slne.surf.core.velocity.maintenance.listener.ProxyConnectionsListener
 import dev.slne.surf.core.velocity.maintenance.listener.ProxyPingListener
 import dev.slne.surf.core.velocity.maintenance.listener.ServerConnectionListener
-import java.nio.file.Path
+import dev.slne.surf.core.velocity.plugin
 
-class VelocityMain @Inject constructor(
-    val proxy: ProxyServer,
-    @param:DataDirectory val dataPath: Path,
-    val eventManager: EventManager,
-    suspendingPluginContainer: SuspendingPluginContainer
-) {
-    val enabled: Boolean get() = MaintenanceService.globalEnabled
+/**
+ * The former surf-maintenance Velocity plugin: global and per-server maintenance with countdowns,
+ * MOTD and version text. Its state lives in Redis on its own connection, as before; the config
+ * is `maintenance/config.yml`.
+ */
+object MaintenanceVelocityFeature : VelocityFeature {
+    override val id = "maintenance"
+    override val switchable = true
 
-    init {
-        instance = this
-        suspendingPluginContainer.initialize(this)
-    }
-
-    @Subscribe
-    fun onProxyInitialize(event: ProxyInitializeEvent) {
+    override suspend fun onEnable() {
         maintenanceCommand()
 
-        eventManager.register(this, ProxyPingListener)
-        eventManager.register(this, ProxyConnectionsListener)
-        eventManager.register(this, ServerConnectionListener)
+        plugin.eventManager.register(plugin, ProxyPingListener)
+        plugin.eventManager.register(plugin, ProxyConnectionsListener)
+        plugin.eventManager.register(plugin, ServerConnectionListener)
 
         val config = MaintenanceConfig.getConfig()
         redisLoader.connect(config.enabled)
@@ -48,15 +36,10 @@ class VelocityMain @Inject constructor(
         MaintenanceService.initialize(redisLoader.globalState, redisLoader.serverMaintenanceSet)
     }
 
-    @Subscribe
-    fun onProxyShutdown(event: ProxyShutdownEvent) {
+    override suspend fun onDisable() {
         MaintenanceService.shutdown()
         saveToConfig()
         redisLoader.disconnect()
-    }
-
-    companion object {
-        lateinit var instance: VelocityMain
     }
 
     private fun saveToConfig() {
@@ -67,5 +50,4 @@ class VelocityMain @Inject constructor(
     }
 }
 
-val plugin get() = VelocityMain.instance
 val proxy get() = plugin.proxy

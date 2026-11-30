@@ -10,7 +10,7 @@ import dev.slne.surf.api.paper.inventory.framework.viewFrame
 import dev.slne.surf.core.paper.deathmessages.database.repository.DeathRepository
 import dev.slne.surf.core.paper.deathmessages.gui.DeathHistoryView
 import dev.slne.surf.core.paper.deathmessages.permissions.PermissionList
-import dev.slne.surf.core.paper.deathmessages.plugin
+import dev.slne.surf.core.paper.plugin
 import java.util.*
 import kotlinx.coroutines.withContext
 

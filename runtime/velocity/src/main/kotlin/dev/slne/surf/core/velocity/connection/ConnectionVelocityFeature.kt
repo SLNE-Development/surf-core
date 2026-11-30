@@ -1,6 +1,6 @@
 package dev.slne.surf.core.velocity.connection
 
-import dev.slne.surf.core.velocity.VelocityPlayerFeature
+import dev.slne.surf.core.velocity.VelocityFeature
 import dev.slne.surf.core.velocity.connection.command.connectionAdminActions
 import dev.slne.surf.core.velocity.connection.command.linkCommand
 import dev.slne.surf.core.velocity.connection.command.unlinkCommand
@@ -13,7 +13,7 @@ import io.ktor.serialization.kotlinx.json.*
  * Social connections (Discord/Twitch account linking), formerly the standalone surf-player
  * Velocity plugin.
  */
-object ConnectionVelocityFeature : VelocityPlayerFeature {
+object ConnectionVelocityFeature : VelocityFeature {
     override val id = "connection"
 
     lateinit var socialConfigManager: SocialConfigManager

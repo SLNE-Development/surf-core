@@ -42,7 +42,7 @@ done
 
 # Run compose from the network directory: Docker Desktop on Windows cannot resolve Git Bash
 # paths like /s/... given with -f.
-compose() { (cd "$NET" && docker compose -p surf-player-test "$@"); }
+compose() { (cd "$NET" && docker compose -p surf-core-test "$@"); }
 # The JVM needs a native path on Windows (S:/...), cygpath exists only in Git Bash/Cygwin.
 if command -v cygpath >/dev/null 2>&1; then NET_NATIVE=$(cygpath -m "$NET"); else NET_NATIVE=$NET; fi
 

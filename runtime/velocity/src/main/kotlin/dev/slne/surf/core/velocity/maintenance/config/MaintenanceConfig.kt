@@ -2,7 +2,7 @@ package dev.slne.surf.core.velocity.maintenance.config
 
 import dev.slne.surf.api.core.config.SpongeYmlConfigClass
 import dev.slne.surf.api.core.font.toSmallCaps
-import dev.slne.surf.core.velocity.maintenance.plugin
+import dev.slne.surf.core.velocity.maintenance.MaintenanceVelocityFeature
 import org.spongepowered.configurate.objectmapping.ConfigSerializable
 
 @ConfigSerializable
@@ -15,7 +15,7 @@ data class MaintenanceConfig(
 ) {
     companion object : SpongeYmlConfigClass<MaintenanceConfig>(
         MaintenanceConfig::class.java,
-        plugin.dataPath,
+        MaintenanceVelocityFeature.dataDirectory,
         "config.yml"
     )
 }

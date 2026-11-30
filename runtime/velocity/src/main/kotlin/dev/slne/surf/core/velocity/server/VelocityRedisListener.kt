@@ -9,8 +9,8 @@ import dev.slne.surf.core.core.common.player.redis.SurfPlayerMessageRedisEvent
 import dev.slne.surf.core.core.common.player.redis.SurfPlayerResyncRedisEvent
 import dev.slne.surf.core.core.common.util.appendCorePrefix
 import dev.slne.surf.core.launcher.api.redis.ServiceStatusRedisEvent
-import dev.slne.surf.core.velocity.core.plugin
 import dev.slne.surf.core.velocity.player.surfPlayerSyncTask
+import dev.slne.surf.core.velocity.plugin
 import dev.slne.surf.redis.event.OnRedisEvent
 import java.util.*
 import java.util.concurrent.ConcurrentHashMap

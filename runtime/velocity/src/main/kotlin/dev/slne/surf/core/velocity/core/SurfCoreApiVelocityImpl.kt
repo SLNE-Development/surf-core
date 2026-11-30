@@ -6,6 +6,7 @@ import dev.slne.surf.core.api.player.SurfPlayer
 import dev.slne.surf.core.api.server.SurfServer
 import dev.slne.surf.core.api.server.connection.SurfServerConnectResult
 import dev.slne.surf.core.core.client.SurfCoreApiClientImpl
+import dev.slne.surf.core.velocity.plugin
 import dev.slne.surf.core.velocity.transfer.connectAwaiting
 import kotlin.jvm.optionals.getOrNull
 import net.kyori.adventure.util.Services

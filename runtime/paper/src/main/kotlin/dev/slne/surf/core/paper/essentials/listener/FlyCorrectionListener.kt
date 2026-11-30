@@ -1,7 +1,7 @@
 package dev.slne.surf.core.paper.essentials.listener
 
-import dev.slne.surf.core.paper.essentials.plugin
 import dev.slne.surf.core.paper.essentials.service.flyService
+import dev.slne.surf.core.paper.plugin
 import java.util.concurrent.TimeUnit
 import org.bukkit.Bukkit
 import org.bukkit.event.EventHandler

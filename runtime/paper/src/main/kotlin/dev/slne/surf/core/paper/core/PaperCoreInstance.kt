@@ -7,5 +7,5 @@ import dev.slne.surf.core.core.common.CoreInstance
 
 @AutoService(CoreInstance::class)
 class PaperCoreInstance : ClientCoreInstance {
-    override val clientLoader: ClientLoader = ClientLoader(PaperBootstrap.context.dataDirectory)
+    override val clientLoader: ClientLoader = ClientLoader(PaperCoreBootstrap.context.dataDirectory)
 }

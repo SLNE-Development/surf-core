@@ -2,10 +2,17 @@ package dev.slne.surf.core.paper
 
 import com.github.shynixn.mccoroutine.folia.SuspendingJavaPlugin
 import dev.slne.surf.core.core.client.SurfPlayerClient
+import dev.slne.surf.core.core.client.feature.FeatureSwitches
+import dev.slne.surf.core.paper.bitmap.PaperBitmapFeature
 import dev.slne.surf.core.paper.chat.PaperChatFeature
 import dev.slne.surf.core.paper.clan.PaperClanFeature
 import dev.slne.surf.core.paper.command.PaperAdminCommand
+import dev.slne.surf.core.paper.commandcontrol.PaperCommandControlFeature
 import dev.slne.surf.core.paper.contentcreator.PaperContentCreatorFeature
+import dev.slne.surf.core.paper.core.PaperCoreFeature
+import dev.slne.surf.core.paper.deathmessages.PaperDeathMessagesFeature
+import dev.slne.surf.core.paper.essentials.PaperEssentialsFeature
+import dev.slne.surf.core.paper.essentials.util.world.generator.VoidWorldGenerator
 import dev.slne.surf.core.paper.friends.PaperFriendsFeature
 import dev.slne.surf.core.paper.minimap.PaperMinimapFeature
 import dev.slne.surf.core.paper.nametag.PaperNametagFeature
@@ -16,18 +23,22 @@ import dev.slne.surf.core.paper.settings.PaperSettingsFeature
 import dev.slne.surf.core.paper.shrieker.PaperShriekerFeature
 import dev.slne.surf.core.paper.tab.PaperTabFeature
 import dev.slne.surf.core.paper.vanish.PaperVanishFeature
+import dev.slne.surf.core.paper.whitelist.PaperWhitelistFeature
 import java.util.logging.Level
+import org.bukkit.generator.ChunkGenerator
 import org.bukkit.plugin.java.JavaPlugin
 
-val plugin get() = JavaPlugin.getPlugin(PlayerPaperPlugin::class.java)
+val plugin get() = JavaPlugin.getPlugin(SurfCorePaperPlugin::class.java)
 
-class PlayerPaperPlugin : SuspendingJavaPlugin() {
+class SurfCorePaperPlugin : SuspendingJavaPlugin() {
 
     /**
-     * Load/enable order. Clan hooks into chat; nametag and tab hook into clan and
+     * Load/enable order. The core (former surf-core) comes first: every other feature uses its
+     * server and player registry. Clan hooks into chat; nametag and tab hook into clan and
      * content creator, so dependencies come first. Disabling happens in reverse order.
      */
-    private val features: List<PaperPlayerFeature> = listOf(
+    private val allFeatures: List<PaperFeature> = listOf(
+        PaperCoreFeature,
         PaperSettingsFeature,
         PaperPlaytimeFeature,
         PaperVanishFeature,
@@ -41,10 +52,23 @@ class PlayerPaperPlugin : SuspendingJavaPlugin() {
         PaperProfileFeature,
         PaperMinimapFeature,
         PaperQueueFeature,
+        PaperEssentialsFeature,
+        PaperCommandControlFeature,
+        PaperBitmapFeature,
+        PaperWhitelistFeature,
+        PaperDeathMessagesFeature,
     )
 
+    /** The features running on this server, see [PaperFeature.switchable]. */
+    private lateinit var features: List<PaperFeature>
+
     override suspend fun onLoadAsync() {
-        // One shared RabbitMQ/Redis connection for every feature, see SurfPlayerClient.
+        val switchable = allFeatures.filter { it.switchable }
+        val switches = FeatureSwitches.load(dataPath, switchable.associate { it.name to it.enabledByDefault })
+        features = allFeatures.filter { !it.switchable || switches.getValue(it.name) }
+
+        // One shared surf-player RabbitMQ/Redis connection for every social feature, see
+        // SurfPlayerClient. The core's own surf-core connections were opened in the bootstrap.
         SurfPlayerClient.load(dataPath)
         SurfPlayerClient.connectRabbit()
 
@@ -75,4 +99,8 @@ class PlayerPaperPlugin : SuspendingJavaPlugin() {
 
         SurfPlayerClient.disable()
     }
+
+    /** essentials' void generator, used for worlds whose generator is set to this plugin. */
+    override fun getDefaultWorldGenerator(worldName: String, id: String?): ChunkGenerator =
+        VoidWorldGenerator
 }

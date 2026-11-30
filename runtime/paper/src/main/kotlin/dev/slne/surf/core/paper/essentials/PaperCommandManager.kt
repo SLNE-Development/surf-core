@@ -64,7 +64,7 @@ object PaperCommandManager {
         signCommand()
         renameCommand()
 
-        if (!plugin.isSurvivalServer()) {
+        if (!PaperEssentialsFeature.isSurvivalServer()) {
             makeSpecialCommand()
         }
 

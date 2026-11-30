@@ -1,24 +1,24 @@
 package dev.slne.surf.core.paper.essentials
 
-import com.github.shynixn.mccoroutine.folia.SuspendingJavaPlugin
 import dev.slne.surf.api.paper.SurfApiPaper
 import dev.slne.surf.api.paper.event.register
 import dev.slne.surf.api.paper.extensions.pluginManager
 import dev.slne.surf.api.paper.packet.SurfPaperPacketApi
+import dev.slne.surf.core.paper.PaperFeature
 import dev.slne.surf.core.paper.essentials.handler.SignVisualHandler
 import dev.slne.surf.core.paper.essentials.listener.CanvasListener
 import dev.slne.surf.core.paper.essentials.service.SignService
-import dev.slne.surf.core.paper.essentials.util.world.generator.VoidWorldGenerator
-import org.bukkit.plugin.java.JavaPlugin
+import dev.slne.surf.core.paper.plugin
 
-val plugin get() = JavaPlugin.getPlugin(PaperMain::class.java)
+/**
+ * The former surf-essentials Paper plugin. Its void world generator is now the default world
+ * generator of [dev.slne.surf.core.paper.SurfCorePaperPlugin].
+ */
+object PaperEssentialsFeature : PaperFeature {
+    override val name = "essentials"
+    override val switchable = true
 
-class PaperMain : SuspendingJavaPlugin() {
-    override fun onLoad() {
-        super.onLoad()
-    }
-
-    override fun onEnable() {
+    override suspend fun onEnable() {
         PaperCommandManager.registerAll()
         PaperListenerManager.registerAll()
         SurfPaperPacketApi.registerPacketLoreListener(
@@ -31,12 +31,6 @@ class PaperMain : SuspendingJavaPlugin() {
             CanvasListener.register()
         }
     }
-
-    override fun onDisable() {
-        super.onDisable()
-    }
-
-    override fun getDefaultWorldGenerator(worldName: String, id: String?) = VoidWorldGenerator
 
     fun isSurvivalServer() = pluginManager.isPluginEnabled("surf-freebuild-paper")
 }

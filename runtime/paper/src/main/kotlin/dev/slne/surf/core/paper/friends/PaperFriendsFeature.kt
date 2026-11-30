@@ -2,12 +2,12 @@ package dev.slne.surf.core.paper.friends
 
 import dev.slne.surf.api.paper.event.register
 import dev.slne.surf.core.core.client.friends.FriendsClient
-import dev.slne.surf.core.paper.PaperPlayerFeature
+import dev.slne.surf.core.paper.PaperFeature
 import dev.slne.surf.core.paper.friends.command.friendAdminActions
 import dev.slne.surf.core.paper.friends.command.registerFriendCommands
 import dev.slne.surf.core.paper.friends.listener.FriendConnectionListener
 
-object PaperFriendsFeature : PaperPlayerFeature {
+object PaperFriendsFeature : PaperFeature {
     override val name = "friends"
 
     override suspend fun onLoad() {

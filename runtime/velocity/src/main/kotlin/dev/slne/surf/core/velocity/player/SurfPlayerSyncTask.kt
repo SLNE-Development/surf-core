@@ -5,8 +5,8 @@ import com.velocitypowered.api.scheduler.ScheduledTask
 import dev.slne.surf.core.api.player.SurfPlayer
 import dev.slne.surf.core.api.server.SurfProxyServer
 import dev.slne.surf.core.core.common.player.SurfPlayerService
-import dev.slne.surf.core.velocity.core.plugin
 import dev.slne.surf.core.velocity.core.proxy
+import dev.slne.surf.core.velocity.plugin
 import it.unimi.dsi.fastutil.objects.ObjectArrayList
 import it.unimi.dsi.fastutil.objects.ObjectOpenHashSet
 import java.util.*
@@ -32,7 +32,7 @@ class SurfPlayerSyncTask {
     }
 
     fun syncPlayers() {
-        plugin.pluginContainer.launch {
+        plugin.container.launch {
             val currentProxy = SurfProxyServer.current()
             val currentProxyName = currentProxy.name
             val velocityPlayers = proxy.allPlayers

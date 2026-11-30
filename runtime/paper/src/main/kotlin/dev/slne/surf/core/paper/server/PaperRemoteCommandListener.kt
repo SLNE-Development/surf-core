@@ -5,7 +5,7 @@ import com.google.auto.service.AutoService
 import dev.slne.surf.core.api.server.CommonSurfServer
 import dev.slne.surf.core.api.server.SurfServer
 import dev.slne.surf.core.core.common.server.remote.RemoteCommandExecutor
-import dev.slne.surf.core.paper.core.plugin
+import dev.slne.surf.core.paper.plugin
 import kotlinx.coroutines.withContext
 import org.bukkit.Bukkit
 

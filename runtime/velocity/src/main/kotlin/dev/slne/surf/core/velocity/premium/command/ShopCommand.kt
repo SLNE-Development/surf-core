@@ -12,7 +12,7 @@ import dev.slne.surf.api.core.messages.adventure.clickOpensUrl
 import dev.slne.surf.api.core.messages.adventure.sendText
 import dev.slne.surf.api.core.messages.builder.SurfComponentBuilder
 import dev.slne.surf.api.velocity.command.executors.playerExecutorSuspend
-import dev.slne.surf.core.velocity.premium.plugin
+import dev.slne.surf.core.velocity.plugin
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
 import net.kyori.adventure.text.Component

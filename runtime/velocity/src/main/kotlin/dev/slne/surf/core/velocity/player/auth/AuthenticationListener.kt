@@ -15,8 +15,8 @@ import dev.slne.surf.api.core.messages.adventure.buildText
 import dev.slne.surf.api.core.messages.adventure.sendText
 import dev.slne.surf.api.core.util.random
 import dev.slne.surf.core.velocity.core.PermissionList
-import dev.slne.surf.core.velocity.core.plugin
 import dev.slne.surf.core.velocity.core.velocityCoreConfigManager
+import dev.slne.surf.core.velocity.plugin
 import java.util.*
 import java.util.concurrent.ConcurrentHashMap
 import kotlin.jvm.optionals.getOrNull

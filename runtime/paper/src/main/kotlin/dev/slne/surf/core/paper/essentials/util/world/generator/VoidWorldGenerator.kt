@@ -1,6 +1,6 @@
 package dev.slne.surf.core.paper.essentials.util.world.generator
 
-import dev.slne.surf.core.paper.essentials.plugin
+import dev.slne.surf.core.paper.plugin
 import java.io.File
 import java.util.*
 import org.bukkit.Location

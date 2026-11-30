@@ -8,7 +8,7 @@ import dev.slne.surf.core.api.paper.command.argument.surfOfflinePlayerArgument
 import dev.slne.surf.core.api.player.SurfPlayer
 import dev.slne.surf.core.core.common.network.LastSeenCommandHandler
 import dev.slne.surf.core.paper.core.PermissionRegistry
-import dev.slne.surf.core.paper.core.plugin
+import dev.slne.surf.core.paper.plugin
 import kotlinx.coroutines.Deferred
 
 fun lastSeenCommand() = commandTree("lastseen") {

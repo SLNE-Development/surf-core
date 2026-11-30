@@ -8,13 +8,13 @@ import dev.slne.surf.core.core.client.tab.hook.LuckPermsHook
 import dev.slne.surf.core.core.client.tab.listener.AfkListener
 import dev.slne.surf.core.core.client.tab.redis.TabRedisLoader
 import dev.slne.surf.core.core.client.tab.service.TablistService
-import dev.slne.surf.core.minestom.MinestomPlayerFeature
+import dev.slne.surf.core.minestom.MinestomFeature
 import dev.slne.surf.core.minestom.command.tabAdminActions
 import dev.slne.surf.core.minestom.hook.subscribeToLuckPermsUserChanges
 import dev.slne.surf.core.minestom.tab.platform.MinestomTabPlayer
 import net.minestom.server.entity.Player
 
-object TabMinestomFeature : MinestomPlayerFeature {
+object TabMinestomFeature : MinestomFeature {
     override val id = "tab"
 
     override suspend fun onLoad() {

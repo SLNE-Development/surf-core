@@ -15,10 +15,6 @@ velocityPluginFile {
             optional = false
         }
         register("surf-rabbitmq-velocity")
-        // bitmap's placeholders; the proxy works without them.
-        register("miniplaceholders") {
-            optional = true
-        }
     }
 }
 
@@ -28,5 +24,4 @@ dependencies {
     implementation(projects.surfCoreLauncherApi)
 
     compileOnly(libs.luckperms.api)
-    compileOnly(libs.mini.placeholders)
 }

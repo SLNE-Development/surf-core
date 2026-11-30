@@ -6,7 +6,7 @@ import dev.slne.surf.api.core.messages.adventure.buildText
 import dev.slne.surf.api.core.messages.adventure.sendText
 import dev.slne.surf.api.core.messages.adventure.sound
 import dev.slne.surf.api.paper.util.forEachPlayer
-import dev.slne.surf.core.paper.essentials.plugin
+import dev.slne.surf.core.paper.essentials.PaperEssentialsFeature
 import dev.slne.surf.core.paper.essentials.service.specialItemService
 import dev.slne.surf.core.paper.essentials.util.util.appendNewLineArrow
 import java.time.ZonedDateTime
@@ -28,7 +28,7 @@ object SpecialItemListener : Listener {
         val player = event.entity as? Player ?: return
         val itemStack = event.item.itemStack
 
-        if (plugin.isSurvivalServer()) {
+        if (PaperEssentialsFeature.isSurvivalServer()) {
             return
         }
 

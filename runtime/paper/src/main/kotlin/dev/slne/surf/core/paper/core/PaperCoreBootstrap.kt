@@ -11,17 +11,28 @@ import dev.slne.surf.core.core.common.server.SurfServerService
 import dev.slne.surf.core.core.common.server.config.SurfServerConfiguration
 import dev.slne.surf.core.launcher.api.LauncherConstants
 import dev.slne.surf.core.paper.player.DefaultCorePlayerInfoProvider
+import dev.slne.surf.core.paper.plugin
 import dev.slne.surf.core.paper.server.PaperRedisListener
 import dev.slne.surf.core.paper.transfer.TeleportRedisListener
 import io.papermc.paper.plugin.bootstrap.BootstrapContext
-import io.papermc.paper.plugin.bootstrap.PluginBootstrap
 import java.time.OffsetDateTime
 import kotlinx.coroutines.runBlocking
 
+/**
+ * The bootstrap phase of the core feature (formerly surf-core-paper's `PaperBootstrap`), run by
+ * [dev.slne.surf.core.paper.SurfCorePaperBootstrap] before any other feature loads: connects the
+ * surf-core RabbitMQ and Redis connections (Redis listeners are registered before it connects),
+ * reads `config.yml` from the root of the plugin folder and announces this server.
+ */
 @Suppress("UnstableApiUsage")
-class PaperBootstrap : PluginBootstrap {
-    override fun bootstrap(context: BootstrapContext) {
-        PaperBootstrap.context = context
+object PaperCoreBootstrap {
+    lateinit var context: BootstrapContext
+        private set
+    lateinit var surfServerConfiguration: SurfServerConfiguration
+        private set
+
+    fun bootstrap(context: BootstrapContext) {
+        this.context = context
         runBlocking {
             ClientCoreInstance.clientLoader.onBootstrap()
             ClientCoreInstance.clientLoader.onLoad()
@@ -55,14 +66,9 @@ class PaperBootstrap : PluginBootstrap {
         SurfServerService.addServer(server)
         CorePlayerInfoProvider.setInstance(DefaultCorePlayerInfoProvider)
     }
-
-    companion object {
-        lateinit var context: BootstrapContext
-        lateinit var surfServerConfiguration: SurfServerConfiguration
-    }
 }
 
 fun String.isUnknown() =
     this.equals("unknown", ignoreCase = true) || this.isBlank() || this.isEmpty()
 
-val surfServerConfig get() = PaperBootstrap.surfServerConfiguration.config
+val surfServerConfig get() = PaperCoreBootstrap.surfServerConfiguration.config

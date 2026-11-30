@@ -1,6 +1,6 @@
 package dev.slne.surf.core.paper.essentials.service
 
-import dev.slne.surf.core.paper.essentials.plugin
+import dev.slne.surf.core.paper.plugin
 import org.bukkit.NamespacedKey
 import org.bukkit.inventory.ItemStack
 import org.bukkit.persistence.PersistentDataType

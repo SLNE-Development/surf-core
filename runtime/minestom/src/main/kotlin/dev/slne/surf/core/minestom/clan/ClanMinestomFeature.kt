@@ -3,13 +3,13 @@ package dev.slne.surf.core.minestom.clan
 import dev.slne.surf.api.minestom.coroutine.minestomAsyncScope
 import dev.slne.surf.core.core.client.clan.ClanClient
 import dev.slne.surf.core.core.client.clan.tagcolor.ClanTagColorEnforcer
-import dev.slne.surf.core.minestom.MinestomPlayerFeature
+import dev.slne.surf.core.minestom.MinestomFeature
 import dev.slne.surf.core.minestom.clan.command.clanAdminActions
 import dev.slne.surf.core.minestom.clan.command.registerClanCommands
 import kotlinx.coroutines.launch
 import net.minestom.server.entity.Player
 
-object ClanMinestomFeature : MinestomPlayerFeature {
+object ClanMinestomFeature : MinestomFeature {
     override val id = "clan"
 
     override suspend fun onLoad() {

@@ -102,7 +102,7 @@ player.isVanished
   `<Feature>Platform` in `core.client.<feature>.platform`, implemented once per runtime module
   with `@AutoService`. That is the only other place AutoService is used.
 - Lifecycle (load, enable, disable) is driven by the runtime feature objects
-  (`PaperPlayerFeature`, `MinestomPlayerFeature`, `VelocityPlayerFeature`). There are no
+  (`PaperFeature`, `MinestomFeature`, `VelocityFeature`). There are no
   `<Feature>Instance` / `Client<Feature>Instance` / `<Feature>Loader` singletons looked up through
   `requiredService`.
 - Implementations are `object`s or classes referenced directly; `requiredService` is used only

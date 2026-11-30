@@ -7,7 +7,7 @@ import dev.jorel.commandapi.kotlindsl.subcommand
 import dev.slne.surf.core.core.client.command.AdminActionHelp
 import dev.slne.surf.core.core.client.command.AdminCommandHelp
 import dev.slne.surf.core.core.client.command.AdminPermissions
-import dev.slne.surf.core.paper.PaperPlayerFeature
+import dev.slne.surf.core.paper.PaperFeature
 
 /**
  * One action of a feature below `/surfcore <feature>`: `/surfcore <feature> <name> <arguments>`.
@@ -27,12 +27,12 @@ class PaperAdminAction(
 
 /**
  * The single admin command of the Paper plugin, `/surfcore`. Each feature contributes its actions
- * through [PaperPlayerFeature.adminActions].
+ * through [PaperFeature.adminActions].
  */
 object PaperAdminCommand {
     const val NAME = "surfcore"
 
-    fun register(features: List<PaperPlayerFeature>) {
+    fun register(features: List<PaperFeature>) {
         val subtrees = features.associate { it.name to it.adminActions() }.filterValues { it.isNotEmpty() }
         val help = subtrees.mapValues { (_, actions) -> actions.map { it.help } }
 

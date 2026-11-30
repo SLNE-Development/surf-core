@@ -14,7 +14,7 @@ import java.util.concurrent.TimeUnit
  * Redis and the RabbitMQ management API. Everything goes through the docker CLI.
  */
 class Network(val dir: File) {
-    val project = "surf-player-test"
+    val project = "surf-core-test"
     private val env: Map<String, String> = File(dir, ".env").takeIf { it.isFile }?.readLines()
         ?.filter { '=' in it && !it.trimStart().startsWith("#") }
         ?.associate { it.substringBefore('=').trim() to it.substringAfter('=').trim() } ?: emptyMap()

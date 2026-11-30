@@ -3,7 +3,7 @@ package dev.slne.surf.core.paper.queue
 import dev.slne.surf.api.paper.event.register
 import dev.slne.surf.core.core.client.queue.ClientQueueSystem
 import dev.slne.surf.core.core.common.queue.QueueSystem
-import dev.slne.surf.core.paper.PaperPlayerFeature
+import dev.slne.surf.core.paper.PaperFeature
 import dev.slne.surf.core.paper.queue.command.queueAdminActions
 import dev.slne.surf.core.paper.queue.listener.PlayerKickedDueToFullServerListener
 import dev.slne.surf.core.paper.queue.startup.PolarQueueStartHook
@@ -15,7 +15,7 @@ import org.bukkit.Bukkit
  * The server accepts queued players ([QueueSystem.isLoaded]) once Polar has finished loading if
  * PolarLoader is installed, otherwise once the plugin is enabled.
  */
-object PaperQueueFeature : PaperPlayerFeature {
+object PaperQueueFeature : PaperFeature {
     override val name = "queue"
 
     private const val POLAR_PLUGIN_NAME = "PolarLoader"

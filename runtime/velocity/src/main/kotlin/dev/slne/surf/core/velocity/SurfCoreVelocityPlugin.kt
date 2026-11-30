@@ -10,23 +10,27 @@ import com.velocitypowered.api.plugin.PluginContainer
 import com.velocitypowered.api.plugin.annotation.DataDirectory
 import com.velocitypowered.api.proxy.ProxyServer
 import dev.slne.surf.core.core.client.SurfPlayerClient
+import dev.slne.surf.core.core.client.feature.FeatureSwitches
 import dev.slne.surf.core.velocity.clan.ClanVelocityFeature
 import dev.slne.surf.core.velocity.command.VelocityAdminCommand
 import dev.slne.surf.core.velocity.connection.ConnectionVelocityFeature
+import dev.slne.surf.core.velocity.core.CoreVelocityFeature
 import dev.slne.surf.core.velocity.friends.FriendsVelocityFeature
+import dev.slne.surf.core.velocity.maintenance.MaintenanceVelocityFeature
+import dev.slne.surf.core.velocity.premium.PremiumVelocityFeature
 import dev.slne.surf.core.velocity.queue.QueueVelocityFeature
 import dev.slne.surf.core.velocity.settings.SettingsVelocityFeature
 import java.nio.file.Path
 import kotlinx.coroutines.CancellationException
 import org.slf4j.Logger
 
-val plugin get() = PlayerVelocityPlugin.instance
+val plugin get() = SurfCoreVelocityPlugin.instance
 
 /**
- * The single Velocity plugin of surf-player. It hosts every social feature that has a proxy side
- * and forwards the plugin lifecycle to them.
+ * The single Velocity plugin of surf-core. It hosts every feature that has a proxy side and
+ * forwards the plugin lifecycle to them.
  */
-class PlayerVelocityPlugin @Inject constructor(
+class SurfCoreVelocityPlugin @Inject constructor(
     val proxy: ProxyServer,
     val eventManager: EventManager,
     val container: PluginContainer,
@@ -34,22 +38,40 @@ class PlayerVelocityPlugin @Inject constructor(
     @param:DataDirectory val dataPath: Path,
     suspendingPluginContainer: SuspendingPluginContainer
 ) {
-    private val features: List<VelocityPlayerFeature> = listOf(
+    /**
+     * The core (former surf-core) comes first: every other feature uses its server and player
+     * registry. Disabling happens in reverse order.
+     */
+    private val allFeatures: List<VelocityFeature> = listOf(
+        CoreVelocityFeature,
         SettingsVelocityFeature,
         ClanVelocityFeature,
         FriendsVelocityFeature,
         ConnectionVelocityFeature,
         QueueVelocityFeature,
+        MaintenanceVelocityFeature,
+        PremiumVelocityFeature,
     )
+
+    /** The features running on this proxy, see [VelocityFeature.switchable]. */
+    private val features: List<VelocityFeature>
 
     init {
         instance = this
         suspendingPluginContainer.initialize(this)
+
+        val switchable = allFeatures.filter { it.switchable }
+        val switches = FeatureSwitches.load(dataPath, switchable.associate { it.id to it.enabledByDefault })
+        features = allFeatures.filter { !it.switchable || switches.getValue(it.id) }
+
+        // surf-core registered the proxy while being constructed, before any plugin initialises.
+        CoreVelocityFeature.bootstrap()
     }
 
     @Subscribe
     suspend fun onProxyInitialization(event: ProxyInitializeEvent) {
-        // One shared RabbitMQ/Redis connection for every feature, see SurfPlayerClient.
+        // One shared surf-player RabbitMQ/Redis connection for every social feature, see
+        // SurfPlayerClient. The core's own surf-core connections were opened in the constructor.
         SurfPlayerClient.load(dataPath)
         SurfPlayerClient.connectRabbit()
 
@@ -83,7 +105,7 @@ class PlayerVelocityPlugin @Inject constructor(
     }
 
     companion object {
-        lateinit var instance: PlayerVelocityPlugin
+        lateinit var instance: SurfCoreVelocityPlugin
             private set
     }
 }

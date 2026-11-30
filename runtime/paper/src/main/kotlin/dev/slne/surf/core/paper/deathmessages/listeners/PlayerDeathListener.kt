@@ -12,7 +12,7 @@ import dev.slne.surf.core.paper.deathmessages.database.Death
 import dev.slne.surf.core.paper.deathmessages.database.repository.DeathRepository
 import dev.slne.surf.core.paper.deathmessages.deathmessages.DeathMessageProvider
 import dev.slne.surf.core.paper.deathmessages.hook.SettingsHook
-import dev.slne.surf.core.paper.deathmessages.plugin
+import dev.slne.surf.core.paper.plugin
 import java.time.OffsetDateTime
 import java.util.*
 import kotlin.time.Duration.Companion.minutes
@@ -86,12 +86,9 @@ object PlayerDeathListener : Listener {
         event.showDeathMessages = false
         event.deathMessage(message)
 
+        // The settings feature lives in the same plugin now, so the setting is always available.
         forEachPlayer { player ->
-            if (plugin.hasSettingsHook) {
-                if (SettingsHook.hasDeathMessagesEnabled(player.uniqueId)) {
-                    player.sendMessage(message)
-                }
-            } else {
+            if (SettingsHook.hasDeathMessagesEnabled(player.uniqueId)) {
                 player.sendMessage(message)
             }
         }

@@ -1,7 +1,7 @@
 package dev.slne.surf.core.minestom.profile
 
 import dev.slne.surf.api.minestom.inventory.framework.register
-import dev.slne.surf.core.minestom.MinestomPlayerFeature
+import dev.slne.surf.core.minestom.MinestomFeature
 import dev.slne.surf.core.minestom.profile.command.profileCommand
 import dev.slne.surf.core.minestom.profile.menu.friends.friendDetailView
 import dev.slne.surf.core.minestom.profile.menu.friends.friendRemoveView
@@ -13,7 +13,7 @@ import dev.slne.surf.core.minestom.profile.menu.own.ownProfileMenu
 /**
  * The profile menu (formerly the `surf-profile-minestom` plugin).
  */
-object ProfileMinestomFeature : MinestomPlayerFeature {
+object ProfileMinestomFeature : MinestomFeature {
     override val id = "profile"
 
     override suspend fun onLoad() {

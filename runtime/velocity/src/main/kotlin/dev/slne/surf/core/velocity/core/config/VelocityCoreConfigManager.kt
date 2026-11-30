@@ -2,7 +2,7 @@ package dev.slne.surf.core.velocity.core.config
 
 import dev.slne.surf.api.core.config.manager.SpongeConfigManager
 import dev.slne.surf.api.core.config.surfConfigApi
-import dev.slne.surf.core.velocity.core.plugin
+import dev.slne.surf.core.velocity.plugin
 
 class VelocityCoreConfigManager {
     private val configManager: SpongeConfigManager<VelocityCoreConfig>

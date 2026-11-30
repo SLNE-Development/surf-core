@@ -21,6 +21,7 @@ import dev.slne.surf.core.core.common.server.SurfServerService
 import dev.slne.surf.core.core.common.util.appendCorePrefix
 import dev.slne.surf.core.core.common.util.niceRed
 import dev.slne.surf.core.launcher.api.LauncherConstants
+import dev.slne.surf.core.velocity.plugin
 import dev.slne.surf.core.velocity.server.VelocityRedisListener
 import java.time.Duration
 import java.time.OffsetDateTime
@@ -34,7 +35,7 @@ fun coreCommand() = commandTree("core") {
     withPermission(PermissionList.CORE_COMMAND)
 
     anyExecutor { source, _ ->
-        val coreVersion = plugin.pluginContainer.description.version.getOrElse { "#Unknown" }
+        val coreVersion = plugin.container.description.version.getOrElse { "#Unknown" }
         val platform = plugin.proxy.version.name
         val platformVersion = plugin.proxy.version.version
         val vendor = plugin.proxy.version.vendor
@@ -323,7 +324,7 @@ fun coreCommand() = commandTree("core") {
                                 success("Bestätigen")
                                 spacer("]")
                                 clickEvent(ClickEvent.callback {
-                                    plugin.pluginContainer.launch {
+                                    plugin.container.launch {
                                         source.sendText {
                                             appendInfoPrefix()
                                             info("Der Server ")

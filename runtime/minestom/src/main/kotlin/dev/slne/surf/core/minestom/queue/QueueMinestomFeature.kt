@@ -2,13 +2,13 @@ package dev.slne.surf.core.minestom.queue
 
 import dev.slne.surf.core.core.client.queue.ClientQueueSystem
 import dev.slne.surf.core.core.common.queue.QueueSystem
-import dev.slne.surf.core.minestom.MinestomPlayerFeature
+import dev.slne.surf.core.minestom.MinestomFeature
 import dev.slne.surf.core.minestom.queue.command.queueAdminActions
 
 /**
  * The server queue (formerly the `surf-queue-minestom` plugin).
  */
-object QueueMinestomFeature : MinestomPlayerFeature {
+object QueueMinestomFeature : MinestomFeature {
     override val id = "queue"
 
     override suspend fun onLoad() {

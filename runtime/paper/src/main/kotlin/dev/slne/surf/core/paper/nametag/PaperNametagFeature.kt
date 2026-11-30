@@ -8,7 +8,7 @@ import dev.slne.surf.core.core.client.nametag.hook.ClanHook
 import dev.slne.surf.core.core.client.nametag.hook.ContentCreatorHook
 import dev.slne.surf.core.core.client.nametag.hook.LuckPermsHook
 import dev.slne.surf.core.core.client.nametag.permission.NametagPermissions
-import dev.slne.surf.core.paper.PaperPlayerFeature
+import dev.slne.surf.core.paper.PaperFeature
 import dev.slne.surf.core.paper.command.PaperAdminAction
 import dev.slne.surf.core.paper.hook.subscribeToLuckPermsUserChanges
 import dev.slne.surf.core.paper.nametag.listener.NametagListener
@@ -19,7 +19,7 @@ import dev.slne.surf.core.paper.nametag.listener.NametagListener
  * Clans and content creators are bundled in the same plugin and enabled before this feature,
  * so their hooks are always registered.
  */
-object PaperNametagFeature : PaperPlayerFeature {
+object PaperNametagFeature : PaperFeature {
     override val name = "nametag"
 
     override suspend fun onLoad() {

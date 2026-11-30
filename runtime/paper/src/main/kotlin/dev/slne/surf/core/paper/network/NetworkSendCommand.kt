@@ -13,7 +13,7 @@ import dev.slne.surf.core.api.server.CommonSurfServer
 import dev.slne.surf.core.api.server.SurfServer
 import dev.slne.surf.core.core.common.network.NetworkSendCommandHandler
 import dev.slne.surf.core.paper.core.PermissionRegistry
-import dev.slne.surf.core.paper.core.plugin
+import dev.slne.surf.core.paper.plugin
 
 fun networkSendCommand() = commandTree("nsend") {
     withPermission(PermissionRegistry.COMMAND_NETWORK_SEND)

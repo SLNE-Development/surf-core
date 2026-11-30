@@ -3,7 +3,7 @@ package dev.slne.surf.core.velocity.queue
 import dev.slne.surf.core.core.client.SurfPlayerClient
 import dev.slne.surf.core.core.common.queue.QueueSystem
 import dev.slne.surf.core.core.common.queue.queue.tick.QueueScheduler
-import dev.slne.surf.core.velocity.VelocityPlayerFeature
+import dev.slne.surf.core.velocity.VelocityFeature
 import dev.slne.surf.core.velocity.command.queueAdminActions
 import dev.slne.surf.core.velocity.plugin
 import dev.slne.surf.core.velocity.queue.config.VelocityQueueConfig
@@ -16,7 +16,7 @@ import dev.slne.surf.core.velocity.queue.queue.VelocityQueueImpl
  * players their position, keeps them queued across short disconnects and requeues them after a
  * reconnect.
  */
-object QueueVelocityFeature : VelocityPlayerFeature {
+object QueueVelocityFeature : VelocityFeature {
     override val id = "queue"
 
     override suspend fun onLoad() {

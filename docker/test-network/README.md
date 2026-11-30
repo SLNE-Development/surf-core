@@ -160,7 +160,7 @@ Change a value and run `docker compose up -d player-microservice`.
 
 surf-rabbitmq, surf-redis and surf-database (microservices) are configured only through
 environment variables (`SURF_RABBITMQ_*`, `SURF_REDIS_*`, `SURF_DATABASE_*`); their generated
-yml files keep `__default__`. Runtime data lives in Docker volumes (`surf-player-test_*`).
+yml files keep `__default__`. Runtime data lives in Docker volumes (`surf-core-test_*`).
 
 ## Notes
 

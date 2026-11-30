@@ -6,7 +6,6 @@ import dev.slne.surf.api.core.util.logger
 import dev.slne.surf.core.api.tab.placeholder.TabPlaceholder
 import dev.slne.surf.core.api.tab.placeholder.UpdateCondition
 import dev.slne.surf.core.core.client.SurfPlayerClient.redisApi
-import dev.slne.surf.core.core.client.tab.config.TablistConfigFile
 import dev.slne.surf.core.core.client.tab.config.tablistConfig
 import dev.slne.surf.core.core.client.tab.entry.TabEntries
 import dev.slne.surf.core.core.client.tab.platform.TabPlatform
@@ -324,12 +323,12 @@ object TablistService {
     }
 
     /**
-     * Reloads the tab list configuration and refreshes all rendered content.
+     * Refreshes all rendered content from the current configuration (kept up to date by the
+     * config store, see [dev.slne.surf.core.core.client.tab.config.TablistConfigFile]).
      *
      * Both header/footer content and every currently known player entry are requested for re-rendering.
      */
     fun reload() {
-        TablistConfigFile.reloadFromFile()
         refreshHeaderFooter()
         entries.updateAll()
     }

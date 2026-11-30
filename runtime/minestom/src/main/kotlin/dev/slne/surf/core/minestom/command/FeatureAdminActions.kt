@@ -12,14 +12,13 @@ import dev.slne.surf.core.core.client.minimap.command.sendMapInfo
 import dev.slne.surf.core.core.client.minimap.command.sendReloadResult
 import dev.slne.surf.core.core.client.minimap.config.CompanionConfigs
 import dev.slne.surf.core.core.client.minimap.config.ReloadResult
-import dev.slne.surf.core.core.client.minimap.service.MapSyncService
 import dev.slne.surf.core.core.client.nametag.command.NametagCommands
 import dev.slne.surf.core.core.client.tab.command.reloadTablist
 import dev.slne.surf.core.core.common.permission.CorePermissions
+import dev.slne.surf.core.minestom.minimap.MinimapMinestomFeature
 import dev.slne.surf.core.minestom.minimap.platform.MinestomMinimapPlayer
 import kotlin.system.measureTimeMillis
 import kotlinx.coroutines.launch
-import net.minestom.server.MinecraftServer
 import net.minestom.server.entity.Player
 
 /** The actions of `/surfcore tab`. */
@@ -35,14 +34,14 @@ fun tabAdminActions() = listOf(
 /** The actions of `/surfcore nametag`. */
 fun nametagAdminActions() = listOf(
     MinestomAdminAction("reload", CorePermissions.Nametag.ADMIN_RELOAD, "Lädt die Nametag-Konfiguration neu") {
-        anyExecutor { sender, _ -> sender.sendMessage(NametagCommands.reload()) }
+        anyExecutorSuspend { sender, _ -> sender.sendMessage(NametagCommands.reload()) }
     },
 )
 
 /** The actions of `/surfcore contentcreator`. */
 fun contentCreatorAdminActions() = listOf(
     MinestomAdminAction("reload", CorePermissions.ContentCreator.ADMIN_RELOAD, "Lädt die Content-Creator-Konfiguration neu") {
-        anyExecutor { sender, _ ->
+        anyExecutorSuspend { sender, _ ->
             val millis = measureTimeMillis { reloadContentCreatorConfig() }
             sender.sendMessage(CommandMessages.configReloaded("contentcreator", millis))
         }
@@ -66,18 +65,12 @@ fun contentCreatorAdminActions() = listOf(
 fun minimapAdminActions() = listOf(
     MinestomAdminAction("reload", CorePermissions.Minimap.ADMIN_RELOAD, "Lädt die Minimap-Konfiguration neu") {
         anyExecutor { sender, _ ->
-            // Reading and writing the files would stall the tick thread the command runs on.
+            // Loading from the config store would stall the tick thread the command runs on.
             minestomBlockingScope.launch {
                 val result = CompanionConfigs.reload()
 
                 if (result is ReloadResult.Reloaded) {
-                    for (player in MinecraftServer.getConnectionManager().onlinePlayers) {
-                        // The player's instance is only safe to read in their own tick.
-                        player.scheduler().scheduleNextTick {
-                            val instance = player.instance ?: return@scheduleNextTick
-                            MapSyncService.sync(MinestomMinimapPlayer(player, instance))
-                        }
-                    }
+                    MinimapMinestomFeature.syncOnlinePlayers()
                 }
 
                 sender.sendReloadResult(result)

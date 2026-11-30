@@ -14,10 +14,14 @@ import java.util.concurrent.TimeUnit
  * Redis and the RabbitMQ management API. Everything goes through the docker CLI.
  */
 class Network(val dir: File) {
-    val project = "surf-core-test"
     private val env: Map<String, String> = File(dir, ".env").takeIf { it.isFile }?.readLines()
         ?.filter { '=' in it && !it.trimStart().startsWith("#") }
         ?.associate { it.substringBefore('=').trim() to it.substringAfter('=').trim() } ?: emptyMap()
+
+    /** `COMPOSE_PROJECT_NAME` / ports from `.env`, so parallel isolated networks can be tested. */
+    val project = env["COMPOSE_PROJECT_NAME"] ?: "surf-core-test"
+    val proxyPort = env["PROXY_PORT"]?.toIntOrNull() ?: 25565
+    val botProxyPort = env["BOT_PROXY_PORT"]?.toIntOrNull() ?: 25566
 
     data class Result(val exit: Int, val out: String)
 
@@ -127,7 +131,7 @@ class Network(val dir: File) {
             val paper = logsOfCurrentRun("paper").contains("Done (")
             val lobby = logsOfCurrentRun("minestom").contains("is ready in")
             val micro = logsOfCurrentRun("player-microservice").isNotBlank()
-            if (paper && lobby && micro && ping("127.0.0.1", 25566) && ping("127.0.0.1", 25565)) return
+            if (paper && lobby && micro && ping("127.0.0.1", botProxyPort) && ping("127.0.0.1", proxyPort)) return
             Thread.sleep(3000)
         }
         throw IllegalStateException("network not ready after ${timeoutSec}s")

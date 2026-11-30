@@ -51,7 +51,7 @@ private fun serverAction(
  */
 fun queueAdminActions() = listOf(
     PaperAdminAction("reload", CorePermissions.Queue.ADMIN_RELOAD, "Lädt die Warteschlangen-Konfiguration neu") {
-        anyExecutor { sender, _ -> sender.reply(QueueCommands.reload()) }
+        anyExecutorSuspend { sender, _ -> sender.reply(QueueCommands.reload()) }
     },
 
     PaperAdminAction("list", CorePermissions.Queue.ADMIN_LIST, "Zeigt die Spieler einer Warteschlange", "[server] [seite]") {

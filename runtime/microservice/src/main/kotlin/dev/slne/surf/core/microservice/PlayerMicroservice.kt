@@ -6,6 +6,7 @@ import dev.slne.surf.core.core.common.PlayerSerializerModule
 import dev.slne.surf.core.core.common.change.Changes
 import dev.slne.surf.core.microservice.chat.ChatMicroserviceModule
 import dev.slne.surf.core.microservice.clan.ClanMicroserviceModule
+import dev.slne.surf.core.microservice.config.ConfigMicroserviceModule
 import dev.slne.surf.core.microservice.connection.ConnectionMicroserviceModule
 import dev.slne.surf.core.microservice.friends.FriendsMicroserviceModule
 import dev.slne.surf.core.microservice.playtime.PlaytimeMicroserviceModule
@@ -37,6 +38,7 @@ class PlayerMicroservice : Microservice() {
     )
 
     private val modules: List<PlayerMicroserviceModule> = listOf(
+        ConfigMicroserviceModule,
         SettingsMicroserviceModule,
         PlaytimeMicroserviceModule,
         ChatMicroserviceModule,

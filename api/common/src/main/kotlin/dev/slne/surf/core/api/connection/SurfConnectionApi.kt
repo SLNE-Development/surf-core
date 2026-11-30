@@ -1,11 +1,11 @@
 package dev.slne.surf.core.api.connection
 
-import dev.slne.surf.api.core.util.requiredService
+import dev.slne.surf.core.api.feature.requiredFeatureService
 import dev.slne.surf.core.api.connection.impl.DiscordConnection
 import dev.slne.surf.core.api.connection.impl.TwitchConnection
 import java.util.*
 
-private val instance = requiredService<SurfConnectionApi>()
+private val instance = requiredFeatureService<SurfConnectionApi>("connection")
 
 /**
  * Entry point to the social media accounts (Discord, Twitch) players linked to their Minecraft

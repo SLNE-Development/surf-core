@@ -1,6 +1,5 @@
 package dev.slne.surf.core.paper.playtime.command
 
-import dev.jorel.commandapi.kotlindsl.anyExecutor
 import dev.jorel.commandapi.kotlindsl.commandAPICommand
 import dev.jorel.commandapi.kotlindsl.getValue
 import dev.jorel.commandapi.kotlindsl.longArgument
@@ -40,7 +39,7 @@ fun playtimeCommand() = commandAPICommand("playtime") {
  */
 fun playtimeAdminActions() = listOf(
     PaperAdminAction("reload", CorePermissions.Playtime.ADMIN_RELOAD, "Lädt die Playtime-Konfiguration neu") {
-        anyExecutor { sender, _ -> sender.reply(PlaytimeCommands.reload()) }
+        anyExecutorSuspend { sender, _ -> sender.reply(PlaytimeCommands.reload()) }
     },
 
     PaperAdminAction(

@@ -1,33 +1,24 @@
 package dev.slne.surf.core.core.common.clan.config
 
-import dev.slne.surf.api.core.config.SpongeYmlConfigClass
-import java.nio.file.Path
 import org.spongepowered.configurate.objectmapping.ConfigSerializable
 
+/**
+ * The clan config. Clients keep it in the config store as feature `clan` (see `ClanClient` in
+ * core-client) and install it with [use]; everything else gets the defaults.
+ */
 @ConfigSerializable
 data class ClanConfig(
-    val whitelistedTags: List<String> = emptyList() // TODO: save in db
+    val whitelistedTags: List<String> = emptyList()
 ) {
     companion object {
-        private lateinit var provider: SpongeYmlConfigClass<ClanConfig>
+        @Volatile
+        private var source: () -> ClanConfig = { ClanConfig() }
 
-        /**
-         * Loads the clan config from the directory [dataPath], writing `config.yml` with the
-         * defaults if it does not exist yet. Must run before [getConfig].
-         */
-        fun init(dataPath: Path) {
-            provider = object : SpongeYmlConfigClass<ClanConfig>(
-                ClanConfig::class.java,
-                dataPath,
-                "config.yml"
-            ) {}
-            provider.init()
+        /** Makes [getConfig] read the current config from [source]. */
+        fun use(source: () -> ClanConfig) {
+            this.source = source
         }
 
-        fun getConfig(): ClanConfig = provider.getConfig()
-
-        fun reloadFromFile() {
-            provider.reloadFromFile()
-        }
+        fun getConfig(): ClanConfig = source()
     }
 }

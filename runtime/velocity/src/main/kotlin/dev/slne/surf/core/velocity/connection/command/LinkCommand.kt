@@ -15,6 +15,8 @@ import dev.slne.surf.core.velocity.command.playerExecutorSuspend
 import dev.slne.surf.core.velocity.command.visibleOfflinePlayerArgument
 import dev.slne.surf.core.velocity.connection.ConnectionVelocityFeature
 import dev.slne.surf.core.velocity.connection.config
+import dev.slne.surf.core.velocity.connection.config.CONNECTION_FEATURE
+import dev.slne.surf.core.velocity.connection.config.ConnectionSecrets
 import dev.slne.surf.core.velocity.connection.httpClient
 import io.ktor.client.request.*
 import io.ktor.http.*
@@ -27,8 +29,6 @@ import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.serialization.Serializable
 import net.kyori.adventure.text.format.TextDecoration
 
-private const val ACCOUNT_LINKING_PAGE = "https://auth.castcrafter.de/account?tabs=accounts"
-private const val MINECRAFT_LINK_ENDPOINT = "https://auth.castcrafter.de/api/minecraft-link"
 
 /**
  * `/link` explains where accounts are linked, `/link <code>` confirms a link.
@@ -37,13 +37,14 @@ fun linkCommand() = commandTree("link") {
     withPermission(CorePermissions.Connection.COMMAND_LINK)
 
     playerExecutor { player, _ ->
+        val accountLinkingPage = config.accountLinkingPage
         player.sendText {
             appendInfoPrefix()
             info("Du kannst deine Konten unter ")
             append {
-                variableValue(ACCOUNT_LINKING_PAGE)
+                variableValue(accountLinkingPage)
                 decorate(TextDecoration.UNDERLINED)
-                clickOpensUrl(ACCOUNT_LINKING_PAGE)
+                clickOpensUrl(accountLinkingPage)
             }
 
             info(" verknüpfen.")
@@ -71,9 +72,9 @@ fun linkCommand() = commandTree("link") {
  */
 fun connectionAdminActions() = listOf(
     VelocityAdminAction("reload", CorePermissions.Connection.ADMIN_RELOAD, "Lädt die Connection-Konfiguration neu") {
-        anyExecutor { sender, _ ->
+        anyExecutorSuspend { sender, _ ->
             val millis = measureTimeMillis { ConnectionVelocityFeature.socialConfigManager.reload() }
-            sender.sendMessage(CommandMessages.configReloaded("connection", millis))
+            sender.sendMessage(CommandMessages.configReloaded(CONNECTION_FEATURE, millis))
         }
     },
 
@@ -129,9 +130,9 @@ private suspend fun respondMinecraftAuth(playerUuid: UUID, code: String): Boolea
     withTimeoutOrNull(5.seconds) {
         runCatching {
             httpClient.post {
-                url(MINECRAFT_LINK_ENDPOINT)
+                url(config.minecraftLinkEndpoint)
                 contentType(ContentType.Application.Json)
-                bearerAuth(config.minecraftAuthToken)
+                bearerAuth(ConnectionSecrets.minecraftAuthToken)
                 userAgent("surf-core-velocity/LinkCommand")
 
                 setBody(MinecraftLinkRequest(playerUuid.toString(), code))

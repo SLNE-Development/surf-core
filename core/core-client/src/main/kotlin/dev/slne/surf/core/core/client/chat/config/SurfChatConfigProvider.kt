@@ -1,23 +1,28 @@
 package dev.slne.surf.core.core.client.chat.config
 
-import dev.slne.surf.api.core.config.SpongeYmlConfigClass
 import dev.slne.surf.core.core.client.chat.config.configs.SurfChatConfig
+import dev.slne.surf.core.core.client.config.ConfigStore
+import dev.slne.surf.core.core.client.config.StoredConfig
 import java.nio.file.Path
 
-lateinit var chatConfigProvider: SpongeYmlConfigClass<SurfChatConfig>
+/** The chat feature's name in the config store. */
+const val CHAT_CONFIG_FEATURE = "chat"
+
+lateinit var chatConfigProvider: StoredConfig<SurfChatConfig>
     private set
 
-val chatConfig: SurfChatConfig get() = chatConfigProvider.getConfig()
+/** The current chat config; read it each time, admins can edit it at runtime. */
+val chatConfig: SurfChatConfig get() = chatConfigProvider.value
 
 /**
- * Loads the chat `config.yml` from [dataPath], writing it with the defaults if it does not exist
- * yet.
+ * Registers the chat config in the config store as section `config` of feature `chat`
+ * (`/surfcore config set chat config.spam-config.amount 5`). The former `config.yml` in
+ * [dataPath] is migrated once.
  */
-fun initChatConfig(dataPath: Path) {
-    chatConfigProvider = object : SpongeYmlConfigClass<SurfChatConfig>(
-        SurfChatConfig::class.java,
-        dataPath,
-        "config.yml"
-    ) {}
-    chatConfigProvider.init()
+suspend fun initChatConfig(dataPath: Path) {
+    chatConfigProvider = ConfigStore.register(
+        CHAT_CONFIG_FEATURE,
+        section = "config",
+        legacyFile = dataPath.resolve("config.yml")
+    )
 }

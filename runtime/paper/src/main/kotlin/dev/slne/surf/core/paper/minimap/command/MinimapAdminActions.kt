@@ -9,14 +9,13 @@ import dev.slne.surf.core.core.client.minimap.command.sendMapInfo
 import dev.slne.surf.core.core.client.minimap.command.sendReloadResult
 import dev.slne.surf.core.core.client.minimap.config.CompanionConfigs
 import dev.slne.surf.core.core.client.minimap.config.ReloadResult
-import dev.slne.surf.core.core.client.minimap.service.MapSyncService
 import dev.slne.surf.core.core.common.permission.CorePermissions
 import dev.slne.surf.core.paper.command.PaperAdminAction
 import dev.slne.surf.core.paper.command.visibleLocalPlayerArgument
+import dev.slne.surf.core.paper.minimap.PaperMinimapFeature
 import dev.slne.surf.core.paper.minimap.platform.PaperMinimapPlayer
 import dev.slne.surf.core.paper.minimap.tracker.PaperTracker
 import dev.slne.surf.core.paper.plugin
-import org.bukkit.Bukkit
 import org.bukkit.entity.Player
 
 /**
@@ -25,17 +24,12 @@ import org.bukkit.entity.Player
 fun minimapAdminActions() = listOf(
     PaperAdminAction("reload", CorePermissions.Minimap.ADMIN_RELOAD, "Lädt die Minimap-Konfiguration neu") {
         anyExecutor { sender, _ ->
-            // Reading and writing the files would stall the main or region thread the command runs on.
+            // Loading from the config store would stall the main or region thread the command runs on.
             plugin.launch(plugin.asyncDispatcher) {
                 val result = CompanionConfigs.reload()
 
                 if (result is ReloadResult.Reloaded) {
-                    PaperTracker.configure()
-
-                    for (player in Bukkit.getOnlinePlayers()) {
-                        // Reads the settings when it runs, so a later reload that overtook this one wins.
-                        player.scheduler.run(plugin, { MapSyncService.sync(PaperMinimapPlayer(player)) }, null)
-                    }
+                    PaperMinimapFeature.applySettings()
                 }
 
                 sender.sendReloadResult(result)

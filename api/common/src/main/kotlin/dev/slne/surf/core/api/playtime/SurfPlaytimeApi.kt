@@ -1,6 +1,6 @@
 package dev.slne.surf.core.api.playtime
 
-import dev.slne.surf.api.core.util.requiredService
+import dev.slne.surf.core.api.feature.requiredFeatureService
 import dev.slne.surf.core.api.playtime.event.AfkStateChangeEvent
 import dev.slne.surf.core.api.playtime.session.PlaytimeFilter
 import dev.slne.surf.core.api.playtime.session.PlaytimeSession
@@ -9,7 +9,7 @@ import it.unimi.dsi.fastutil.objects.Object2LongMap
 import it.unimi.dsi.fastutil.objects.ObjectSet
 import java.util.*
 
-private val instance = requiredService<SurfPlaytimeApi>()
+private val instance = requiredFeatureService<SurfPlaytimeApi>("playtime")
 
 /**
  * Playtime of the players, tracked per server session.

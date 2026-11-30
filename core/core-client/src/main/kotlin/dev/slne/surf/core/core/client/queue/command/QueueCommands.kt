@@ -24,7 +24,7 @@ object QueueCommands {
 
     private fun queue(serverName: String) = RedisQueueService.getQueueByName(serverName)
 
-    fun reload(): CommandOutcome {
+    suspend fun reload(): CommandOutcome {
         val millis = measureTimeMillis { SurfQueueConfig.reload() }
         return reply(CommandMessages.configReloaded("queue", millis))
     }

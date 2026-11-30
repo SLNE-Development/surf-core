@@ -1,6 +1,5 @@
 package dev.slne.surf.core.paper.nametag
 
-import dev.jorel.commandapi.kotlindsl.anyExecutor
 import dev.slne.surf.api.paper.event.register
 import dev.slne.surf.core.core.client.nametag.command.NametagCommands
 import dev.slne.surf.core.core.client.nametag.config.NametagConfig
@@ -10,6 +9,7 @@ import dev.slne.surf.core.core.client.nametag.hook.LuckPermsHook
 import dev.slne.surf.core.core.common.permission.CorePermissions
 import dev.slne.surf.core.paper.PaperFeature
 import dev.slne.surf.core.paper.command.PaperAdminAction
+import dev.slne.surf.core.paper.command.anyExecutorSuspend
 import dev.slne.surf.core.paper.hook.subscribeToLuckPermsUserChanges
 import dev.slne.surf.core.paper.nametag.listener.NametagListener
 
@@ -37,7 +37,7 @@ object PaperNametagFeature : PaperFeature {
 
     override fun adminActions() = listOf(
         PaperAdminAction("reload", CorePermissions.Nametag.ADMIN_RELOAD, "Lädt die Nametag-Konfiguration neu") {
-            anyExecutor { sender, _ -> sender.sendMessage(NametagCommands.reload()) }
+            anyExecutorSuspend { sender, _ -> sender.sendMessage(NametagCommands.reload()) }
         },
     )
 }

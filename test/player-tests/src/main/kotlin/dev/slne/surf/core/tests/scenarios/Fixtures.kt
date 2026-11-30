@@ -134,21 +134,64 @@ fun Ctx.resetSettings(bot: Bot) {
 }
 
 /**
- * Runs [body] with a modified plugin config file and restores the original afterwards; [reload]
- * applies the file (e.g. `/surfcore chat reload` on the console).
+ * The config store feature and section that replaced the former config [file] of a feature
+ * (`chat/config.yml` → feature `chat`, section `config`). `null` section: the whole feature.
+ */
+private fun storeLocation(file: String): Pair<String, String?> {
+    val feature = file.substringBefore('/')
+    val name = file.substringAfter('/').removeSuffix(".yml")
+    val section = when (feature) {
+        "chat", "minimap" -> name
+        "queue" -> "server"
+        else -> null
+    }
+    return feature to section
+}
+
+/** The block of top-level [key] in [yaml], without its indentation, or `null`. */
+private fun yamlBlock(yaml: String, key: String): String? {
+    val lines = yaml.lines()
+    val start = lines.indexOfFirst { it == "$key:" }
+    if (start < 0) return null
+    val block = lines.drop(start + 1).takeWhile { it.isBlank() || it.startsWith("  ") }
+    return block.joinToString("\n") { it.removePrefix("  ") }
+}
+
+private fun replaceYamlBlock(yaml: String, key: String, block: String): String {
+    val lines = yaml.lines()
+    val start = lines.indexOfFirst { it == "$key:" }
+    val end = start + 1 + lines.drop(start + 1).takeWhile { it.isBlank() || it.startsWith("  ") }.size
+    val indented = block.lines().map { if (it.isBlank()) it else "  $it" }
+    return (lines.take(start + 1) + indented + lines.drop(end)).joinToString("\n")
+}
+
+/**
+ * Runs [body] with a modified config of [server] and restores it afterwards. Configs live in the
+ * config store since surf-core 3.0: the effective config is exported as YAML
+ * (`/surfcore config export <feature> --server <server>`), [transform] edits the part that used to
+ * be [file] (same layout as the old file), the result is imported into the server's scope and the
+ * server-scope entries are reset afterwards. [reload] runs after each change (re-render etc.).
  */
 fun Ctx.withConfig(server: String, file: String, transform: (String) -> String, reload: () -> Unit, body: () -> Unit) {
-    val path = "${dataDir(server)}/$file"
-    val original = net.cat(service(server), path)
-    check(original.isNotBlank()) { "config $path is empty or missing" }
+    val (feature, section) = storeLocation(file)
+    val scope = "--server $server"
+    val exportPath = "${dataDir(server)}/config-export/$feature.yml"
+    net.console(server, "surfcore config export $feature $scope", waitMs = 2000)
+    val exported = net.cat(service(server), exportPath)
+    check(exported.isNotBlank()) { "export $exportPath is empty or missing" }
+    val original = if (section == null) exported else yamlBlock(exported, section) ?: error("section $section missing in $exportPath")
     val changed = transform(original)
-    check(changed != original) { "config change of $path had no effect" }
-    net.write(service(server), path, changed)
+    check(changed != original) { "config change of $file had no effect" }
+    val topLevelKeys = (if (section == null) changed else exported).lines()
+        .mapNotNull { Regex("""^([A-Za-z0-9_\-]+):""").find(it)?.groupValues?.get(1) }
+    net.write(service(server), exportPath, if (section == null) changed else replaceYamlBlock(exported, section, changed))
+    net.console(server, "surfcore config import $feature $scope", waitMs = 2500)
     try {
         reload()
         body()
     } finally {
-        net.write(service(server), path, original)
+        for (key in topLevelKeys) net.console(server, "surfcore config reset $feature $key $scope", waitMs = 300)
+        sleep(2000)
         reload()
     }
 }

@@ -102,15 +102,15 @@ fun registerInfra() {
         if (vanishKeys.isEmpty()) bad("Kein Schlüssel surf-redis:sync:map:surf-player_vanish_vanished-players:*; ${notes.last()}")
         note("Vanish-Sync-Map: ${vanishKeys.sorted()}")
     }
-    scenario("infra-18", "Paper-Datenordner pro Feature") {
-        val ls = net.ls("paper", dataDir(PAPER))
-        val files = listOf("chat/config.yml", "chat/ai-moderation.yml", "vanish/config.yml", "clan/config.yml", "playtime/config.yml", "nametag/config.yml", "tab/config.yml", "minimap/config.yml", "minimap/xaero.yml", "minimap/journeymap.yml", "minimap/voxelmap.yml", "queue/config.yml", "contentcreator/config.yml")
-        val missing = files.filter { f -> !ls.contains(f.substringBefore('/') + ":") || !ls.contains(f.substringAfter('/')) }
-        val dirs = Regex("""/([a-z]+):""").findAll(ls).map { it.groupValues[1] }.toList()
-        val extra = dirs.filter { it in listOf("settings", "friends", "profile", "shrieker", "nick") }
+    scenario("infra-18", "Paper: effektive Konfiguration pro Feature aus dem Config-Store") {
+        // Since surf-core 3.0 the configs live in the config store; every registered config is
+        // written to cache/effective/<feature>[.<section>].json (and cache/config.json holds the entries).
+        val ls = net.ls("paper", "${dataDir(PAPER)}/cache")
+        val files = listOf("chat.config", "chat.ai-moderation", "vanish", "clan", "playtime", "nametag", "tab", "minimap.config", "minimap.xaero", "minimap.journeymap", "minimap.voxelmap", "queue.server", "contentcreator")
+            .map { "$it.json" } + "config.json"
+        val missing = files.filter { !ls.contains(it) }
         check(missing.isEmpty()) { "Fehlend: $missing" }
-        check(extra.isEmpty()) { "Unerwartete Ordner: $extra" }
-        note("Alle 13 Config-Dateien vorhanden; Ordner: $dirs")
+        note("Alle ${files.size} Dateien vorhanden")
     }
     scenario("infra-19", "Minestom-Datenordner pro Feature") {
         val ls = net.ls("minestom", dataDir(LOBBY))

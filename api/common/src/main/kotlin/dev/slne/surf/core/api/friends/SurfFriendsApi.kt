@@ -1,6 +1,6 @@
 package dev.slne.surf.core.api.friends
 
-import dev.slne.surf.api.core.util.requiredService
+import dev.slne.surf.core.api.feature.requiredFeatureService
 import dev.slne.surf.core.api.friends.model.FriendRequest
 import dev.slne.surf.core.api.friends.model.Friendship
 import dev.slne.surf.core.api.friends.result.FriendRequestCreateResult
@@ -11,7 +11,7 @@ import it.unimi.dsi.fastutil.objects.ObjectSet
 import java.util.*
 import org.jetbrains.annotations.UnmodifiableView
 
-private val instance = requiredService<SurfFriendsApi>()
+private val instance = requiredFeatureService<SurfFriendsApi>("friends")
 
 /**
  * Entry point to friendships and friend requests.

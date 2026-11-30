@@ -173,6 +173,18 @@ object CorePermissions : SurfPermissionRegistry by permissionRegistry() {
         val ADMIN_DELETE = create("$ADMIN_CLAN.delete")
     }
 
+    /** The config store, the same on Paper, Minestom and Velocity. */
+    object Config {
+        private const val ADMIN_CONFIG = "$ADMIN.config"
+
+        // Admin actions (/surfcore config ..., /surfcorevelocity config ...)
+        val ADMIN_GET = create("$ADMIN_CONFIG.get")
+        val ADMIN_SET = create("$ADMIN_CONFIG.set")
+        val ADMIN_RESET = create("$ADMIN_CONFIG.reset")
+        val ADMIN_EXPORT = create("$ADMIN_CONFIG.export")
+        val ADMIN_IMPORT = create("$ADMIN_CONFIG.import")
+    }
+
     /** Discord/Twitch account linking. */
     object Connection {
         // Player commands (/link, /unlink)

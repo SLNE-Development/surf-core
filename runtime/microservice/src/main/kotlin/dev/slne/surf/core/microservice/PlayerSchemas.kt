@@ -42,6 +42,9 @@ object PlayerSchemas {
     val settings: String = schema("SURF_PLAYER_SCHEMA_SETTINGS", "surf-settings")
     val playtime: String = schema("SURF_PLAYER_SCHEMA_PLAYTIME", "surf-playtime")
 
+    /** surf-core's own schema (config store, …), plan §6: `SURF_CORE_SCHEMA_CORE`. */
+    val core: String = schema("SURF_CORE_SCHEMA_CORE", "surf-core")
+
     private fun schema(envVar: String, default: String): String {
         val name = System.getenv(envVar)?.trim()?.takeIf { it.isNotEmpty() } ?: default
         require(name == name.lowercase()) { "$envVar must be lowercase, got '$name'" }

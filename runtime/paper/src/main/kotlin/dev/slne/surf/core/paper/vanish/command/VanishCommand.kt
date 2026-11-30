@@ -1,6 +1,5 @@
 package dev.slne.surf.core.paper.vanish.command
 
-import dev.jorel.commandapi.kotlindsl.anyExecutor
 import dev.jorel.commandapi.kotlindsl.commandAPICommand
 import dev.jorel.commandapi.kotlindsl.playerExecutor
 import dev.jorel.commandapi.kotlindsl.subcommand
@@ -9,6 +8,7 @@ import dev.slne.surf.api.core.messages.adventure.sendText
 import dev.slne.surf.core.core.client.command.CommandMessages
 import dev.slne.surf.core.core.common.permission.CorePermissions
 import dev.slne.surf.core.paper.command.PaperAdminAction
+import dev.slne.surf.core.paper.command.anyExecutorSuspend
 import dev.slne.surf.core.paper.vanish.config.reloadVanishConfig
 import dev.slne.surf.core.paper.vanish.service.VanishService
 import dev.slne.surf.core.paper.vanish.util.isVanished
@@ -64,7 +64,7 @@ fun vanishCommand() = commandAPICommand("vanish") {
  */
 fun vanishAdminActions() = listOf(
     PaperAdminAction("reload", CorePermissions.Vanish.ADMIN_RELOAD, "Lädt die Vanish-Konfiguration neu") {
-        anyExecutor { sender, _ ->
+        anyExecutorSuspend { sender, _ ->
             val millis = measureTimeMillis { reloadVanishConfig() }
             sender.sendMessage(CommandMessages.configReloaded("vanish", millis))
         }

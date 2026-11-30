@@ -229,7 +229,7 @@ private fun slowChatCommand() = commandAPICommand("slowchat") {
  */
 fun chatAdminActions() = listOf(
     MinestomAdminAction("reload", CorePermissions.Chat.ADMIN_RELOAD, "Lädt die Chat-Konfiguration neu") {
-        anyExecutor { sender, _ -> sender.sendMessage(ChatCommands.reload()) }
+        anyExecutorSuspend { sender, _ -> sender.sendMessage(ChatCommands.reload()) }
     },
 
     MinestomAdminAction(

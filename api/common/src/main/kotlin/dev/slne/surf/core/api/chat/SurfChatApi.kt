@@ -1,6 +1,6 @@
 package dev.slne.surf.core.api.chat
 
-import dev.slne.surf.api.core.util.requiredService
+import dev.slne.surf.core.api.feature.requiredFeatureService
 import dev.slne.surf.core.api.chat.entry.HistoryEntry
 import dev.slne.surf.core.api.chat.entry.HistoryFilter
 import dev.slne.surf.core.api.chat.entry.IgnoreListEntry
@@ -14,7 +14,7 @@ import kotlinx.coroutines.TimeoutCancellationException
 import net.kyori.adventure.chat.SignedMessage
 import net.kyori.adventure.text.Component
 
-private val instance = requiredService<SurfChatApi>()
+private val instance = requiredFeatureService<SurfChatApi>("chat")
 
 /**
  * Entry point to chat processing, message history and ignore lists.

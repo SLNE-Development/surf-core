@@ -45,6 +45,7 @@ import net.kyori.adventure.text.format.TextDecoration
  */
 object CoreVelocityFeature : VelocityFeature {
     override val id = "core"
+    override val switchable = false
 
     lateinit var surfServerConfiguration: SurfServerConfiguration
         private set
@@ -89,6 +90,14 @@ object CoreVelocityFeature : VelocityFeature {
         }
 
         SurfServerService.addServer(server)
+    }
+
+    /**
+     * Registers the login domains in the config store (started after [bootstrap]); nothing reads
+     * them before the [AuthenticationListener] is registered in [onEnable].
+     */
+    override suspend fun onLoad() {
+        velocityCoreConfigManager.registerSettings()
     }
 
     override suspend fun onEnable() {
@@ -145,6 +154,9 @@ object CoreVelocityFeature : VelocityFeature {
 }
 
 val velocityCoreConfigManager by lazy { VelocityCoreConfigManager() }
+
+/** The login domains (feature `core` in the config store), as currently effective. */
+val velocityCoreSettings get() = velocityCoreConfigManager.settings.value
 
 val proxy get() = plugin.proxy
 val surfServerConfig get() = CoreVelocityFeature.surfServerConfiguration.config

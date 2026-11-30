@@ -1,9 +1,9 @@
 package dev.slne.surf.core.api.profile
 
-import dev.slne.surf.api.core.util.requiredService
+import dev.slne.surf.core.api.feature.requiredFeatureService
 import java.util.*
 
-private val instance = requiredService<SurfProfileApi>()
+private val instance = requiredFeatureService<SurfProfileApi>("profile")
 
 /**
  * The profile menu of players (Paper and Minestom).

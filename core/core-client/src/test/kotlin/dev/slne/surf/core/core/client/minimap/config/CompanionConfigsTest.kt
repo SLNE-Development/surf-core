@@ -1,42 +1,27 @@
 package dev.slne.surf.core.core.client.minimap.config
 
+import dev.slne.surf.core.core.client.config.ConfigStore
 import dev.slne.surf.core.core.client.minimap.xaero.XaeroServerProfile
-import java.io.IOException
-import java.io.UncheckedIOException
+import dev.slne.surf.core.core.common.config.ConfigEntry
+import dev.slne.surf.core.core.common.config.ConfigIdentity
+import dev.slne.surf.core.core.common.config.rpc.ConfigRpcService
+import java.nio.file.Path
+import kotlin.io.path.exists
+import kotlin.io.path.writeText
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertIs
 import kotlin.test.assertSame
 import kotlin.test.assertTrue
+import kotlinx.coroutines.runBlocking
 import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.io.TempDir
 import org.spongepowered.configurate.BasicConfigurationNode
 
 class CompanionConfigsTest {
 
-    /**
-     * A config file in memory that, like the real ones, replaces its config as soon as it loads.
-     */
-    private class FakeFile<C>(val fileName: String, var current: C, private val load: () -> C) {
-        var loads = 0
-
-        fun reloadable() = ReloadableConfig(
-            fileName,
-            load = {
-                loads++
-                load().also { current = it }
-            },
-            current = { current },
-            restore = { current = it },
-        )
-    }
-
-    private fun journeyMapFile() = FakeFile("journeymap.yml", JourneyMapConfig()) { JourneyMapConfig() }
-
-    private fun voxelMapFile() = FakeFile("voxelmap.yml", VoxelMapConfig()) { VoxelMapConfig() }
-
-    private fun broken(): Nothing = throw UncheckedIOException(IOException("mapping values are not allowed here"))
-
     @Test
-    fun `reload parses the reloaded xaero config and reports its warnings`() {
+    fun `settings parse the xaero config and report its warnings`() {
         val xaero = XaeroConfig(
             minimap = mapOf(
                 "display_radar" to BasicConfigurationNode.root().raw(false),
@@ -47,14 +32,8 @@ class CompanionConfigsTest {
         val journeyMap = JourneyMapConfig(options = mapOf("caveMapping" to BasicConfigurationNode.root().raw("NONE")))
         val voxelMap = VoxelMapConfig(options = mapOf("cavesAllowed" to BasicConfigurationNode.root().raw(false)))
 
-        val result = CompanionConfigs.reload(
-            FakeFile("config.yml", MinimapCompanionConfig()) { main }.reloadable(),
-            FakeFile("xaero.yml", XaeroConfig()) { xaero }.reloadable(),
-            FakeFile("journeymap.yml", JourneyMapConfig()) { journeyMap }.reloadable(),
-            FakeFile("voxelmap.yml", VoxelMapConfig()) { voxelMap }.reloadable(),
-        )
+        val result = ReloadResult.Reloaded(CompanionSettings(main, xaero, journeyMap, voxelMap), kotlin.time.Duration.ZERO)
 
-        assertIs<ReloadResult.Reloaded>(result)
         assertSame(main, result.config)
         assertSame(xaero, result.xaero)
         assertSame(XaeroServerProfile.of(xaero, result.globalSettings), result.profile)
@@ -67,130 +46,101 @@ class CompanionConfigsTest {
     }
 
     @Test
-    fun `reload applies the global settings of the reloaded config yml to every mod`() {
+    fun `the global settings of the main config apply to every mod`() {
         val main = MinimapCompanionConfig(globalSettings = GlobalSettingsConfig(caveMode = BasicConfigurationNode.root().raw(false)))
 
-        val result = CompanionConfigs.reload(
-            FakeFile("config.yml", MinimapCompanionConfig()) { main }.reloadable(),
-            FakeFile("xaero.yml", XaeroConfig()) { XaeroConfig() }.reloadable(),
-            journeyMapFile().reloadable(),
-            voxelMapFile().reloadable(),
-        )
+        val settings = CompanionSettings(main)
 
-        assertIs<ReloadResult.Reloaded>(result)
-        assertEquals(mapOf<String, Any>("minimap_cave_mode_allowed" to false), result.profile.minimap.values)
-        assertEquals(mapOf<String, Any>("cave_mode_allowed" to false), result.profile.worldMap.values)
-        assertEquals(mapOf("caveMapping" to "NONE"), result.journeyMapProfile.values)
-        assertEquals(mapOf<String, Any>("cavesAllowed" to false), result.voxelMapProfile.values)
+        assertEquals(mapOf<String, Any>("minimap_cave_mode_allowed" to false), settings.xaeroProfile.minimap.values)
+        assertEquals(mapOf<String, Any>("cave_mode_allowed" to false), settings.xaeroProfile.worldMap.values)
+        assertEquals(mapOf("caveMapping" to "NONE"), settings.journeyMapProfile.values)
+        assertEquals(mapOf<String, Any>("cavesAllowed" to false), settings.voxelMapProfile.values)
     }
 
     @Test
-    fun `reload reports unknown global values`() {
+    fun `unknown global values are reported`() {
         val main = MinimapCompanionConfig(globalSettings = GlobalSettingsConfig(radar = BasicConfigurationNode.root().raw("flase")))
 
-        val result = CompanionConfigs.reload(
-            FakeFile("config.yml", MinimapCompanionConfig()) { main }.reloadable(),
-            FakeFile("xaero.yml", XaeroConfig()) { XaeroConfig() }.reloadable(),
-            journeyMapFile().reloadable(),
-            voxelMapFile().reloadable(),
+        assertEquals(
+            listOf("Unknown value \"flase\" for global-settings.radar, using per-mod"),
+            CompanionSettings(main).global.warnings
         )
-
-        assertIs<ReloadResult.Reloaded>(result)
-        assertEquals(listOf("Unknown value \"flase\" for global-settings.radar, using per-mod"), result.globalSettings.warnings)
     }
 
     @Test
-    fun `a reload publishes the settings once every file loaded`() {
-        val result = CompanionConfigs.reload(
-            FakeFile("config.yml", MinimapCompanionConfig()) { MinimapCompanionConfig() }.reloadable(),
-            FakeFile("xaero.yml", XaeroConfig()) { XaeroConfig() }.reloadable(),
-            journeyMapFile().reloadable(),
-            voxelMapFile().reloadable(),
+    fun `the store migrates the files, applies per-server rules and publishes them on reload`(@TempDir folder: Path) = runBlocking {
+        val rpc = FakeConfigRpc()
+        ConfigStore.rpcOverride = rpc
+        ConfigStore.start(ConfigIdentity("survival01", "survival"), folder)
+
+        val xaeroFile = folder.resolve("xaero.yml")
+        xaeroFile.writeText(
+            """
+            minimap:
+              display_radar: false
+            """.trimIndent()
         )
+
+        CompanionConfigs.init(folder)
+
+        assertEquals(mapOf<String, Any>("display_radar" to false), CompanionConfigs.current.xaeroProfile.minimap.values)
+        assertFalse(xaeroFile.exists())
+        assertTrue(folder.resolve("xaero.yml.migrated").exists())
+        // Defaults are seeded per section.
+        assertEquals(
+            setOf("config", "xaero", "journeymap", "voxelmap"),
+            rpc.entries.filter { it.feature == "minimap" && it.scope == "global" }.map { it.key.substringBefore('.') }.toSet()
+        )
+
+        var changed: CompanionSettings? = null
+        CompanionConfigs.onChange { changed = it }
+
+        // A per-server mod rule, as an admin sets it with /surfcore config set … --server survival01.
+        rpc.set("minimap", "server:survival01", "config.global-settings.cave-mode", "false", "admin")
+        rpc.set("minimap", "server:survival01", "config.disable-maps", "true", "admin")
+        rpc.set("minimap", "server:lobby01", "config.tracker.friends", "true", "admin")
+
+        val result = CompanionConfigs.reload()
 
         assertIs<ReloadResult.Reloaded>(result)
         assertSame(result.settings, CompanionConfigs.current)
+        assertSame(result.settings, changed)
+        assertTrue(result.config.disableMaps)
+        assertFalse(result.config.tracker.friends)
+        assertEquals(mapOf<String, Any>("display_radar" to false, "minimap_cave_mode_allowed" to false), result.profile.minimap.values)
+        assertEquals(mapOf("caveMapping" to "NONE"), result.journeyMapProfile.values)
     }
 
-    @Test
-    fun `a failed reload keeps the published settings`() {
-        val first = CompanionConfigs.reload(
-            FakeFile("config.yml", MinimapCompanionConfig()) { MinimapCompanionConfig() }.reloadable(),
-            FakeFile("xaero.yml", XaeroConfig()) { XaeroConfig() }.reloadable(),
-            journeyMapFile().reloadable(),
-            voxelMapFile().reloadable(),
-        )
-        assertIs<ReloadResult.Reloaded>(first)
+    /** In-memory stand-in for the microservice. */
+    private class FakeConfigRpc : ConfigRpcService {
+        val entries = mutableListOf<ConfigEntry>()
 
-        val failed = CompanionConfigs.reload(
-            FakeFile("config.yml", MinimapCompanionConfig()) { MinimapCompanionConfig(disableMaps = true) }.reloadable(),
-            FakeFile("xaero.yml", XaeroConfig()) { broken() }.reloadable(),
-            journeyMapFile().reloadable(),
-            voxelMapFile().reloadable(),
-        )
+        override suspend fun entriesFor(server: String, category: String) =
+            entries.filter { ConfigIdentity(server, category).applies(it.scope) }
 
-        assertIs<ReloadResult.Failed>(failed)
-        assertSame(first.settings, CompanionConfigs.current)
-    }
+        override suspend fun entriesOf(feature: String) = entries.filter { it.feature == feature }
 
-    @Test
-    fun `broken xaero yml keeps the previous config yml active`() {
-        val previous = MinimapCompanionConfig()
-        val main = FakeFile("config.yml", previous) { MinimapCompanionConfig(disableMaps = true) }
-        val xaero = FakeFile("xaero.yml", XaeroConfig()) { broken() }
+        override suspend fun seedDefaults(feature: String, defaults: Map<String, String>): List<String> {
+            val missing = defaults.filterKeys { key -> entries.none { it.feature == feature && it.scope == "global" && it.key == key } }
+            missing.forEach { (key, value) -> entries += ConfigEntry(feature, "global", key, value) }
+            return missing.keys.toList()
+        }
 
-        val result = CompanionConfigs.reload(main.reloadable(), xaero.reloadable(), journeyMapFile().reloadable(), voxelMapFile().reloadable())
+        override suspend fun set(feature: String, scope: String, key: String, value: String, author: String): ConfigEntry {
+            entries.removeIf { it.feature == feature && it.scope == scope && it.key == key }
+            return ConfigEntry(feature, scope, key, value, 1, author).also { entries += it }
+        }
 
-        assertIs<ReloadResult.Failed>(result)
-        assertEquals("xaero.yml", result.fileName)
-        assertTrue("mapping values are not allowed here" in result.reason, result.reason)
-        assertSame(previous, main.current)
-    }
+        override suspend fun setAll(feature: String, scope: String, values: Map<String, String>, author: String): Int {
+            values.forEach { (key, value) -> set(feature, scope, key, value, author) }
+            return values.size
+        }
 
-    @Test
-    fun `broken config yml leaves xaero yml unread`() {
-        val main = FakeFile("config.yml", MinimapCompanionConfig()) { broken() }
-        val xaero = FakeFile("xaero.yml", XaeroConfig()) { XaeroConfig() }
-
-        val result = CompanionConfigs.reload(main.reloadable(), xaero.reloadable(), journeyMapFile().reloadable(), voxelMapFile().reloadable())
-
-        assertIs<ReloadResult.Failed>(result)
-        assertEquals("config.yml", result.fileName)
-        assertEquals(0, xaero.loads)
-    }
-
-    @Test
-    fun `broken journeymap yml keeps the other files' previous configs`() {
-        val previousMain = MinimapCompanionConfig()
-        val previousXaero = XaeroConfig()
-        val main = FakeFile("config.yml", previousMain) { MinimapCompanionConfig(disableMaps = true) }
-        val xaero = FakeFile("xaero.yml", previousXaero) { XaeroConfig() }
-        val journeyMap = FakeFile("journeymap.yml", JourneyMapConfig()) { broken() }
-
-        val result = CompanionConfigs.reload(main.reloadable(), xaero.reloadable(), journeyMap.reloadable(), voxelMapFile().reloadable())
-
-        assertIs<ReloadResult.Failed>(result)
-        assertEquals("journeymap.yml", result.fileName)
-        assertSame(previousMain, main.current)
-        assertSame(previousXaero, xaero.current)
-    }
-
-    @Test
-    fun `broken voxelmap yml keeps the other files' previous configs`() {
-        val previousMain = MinimapCompanionConfig()
-        val previousXaero = XaeroConfig()
-        val previousJourneyMap = JourneyMapConfig()
-        val main = FakeFile("config.yml", previousMain) { MinimapCompanionConfig(disableMaps = true) }
-        val xaero = FakeFile("xaero.yml", previousXaero) { XaeroConfig() }
-        val journeyMap = FakeFile("journeymap.yml", previousJourneyMap) { JourneyMapConfig() }
-        val voxelMap = FakeFile("voxelmap.yml", VoxelMapConfig()) { broken() }
-
-        val result = CompanionConfigs.reload(main.reloadable(), xaero.reloadable(), journeyMap.reloadable(), voxelMap.reloadable())
-
-        assertIs<ReloadResult.Failed>(result)
-        assertEquals("voxelmap.yml", result.fileName)
-        assertSame(previousMain, main.current)
-        assertSame(previousXaero, xaero.current)
-        assertSame(previousJourneyMap, journeyMap.current)
+        override suspend fun reset(feature: String, scope: String, key: String, default: String?, author: String): Int {
+            val removed = entries.count { it.feature == feature && it.scope == scope && it.key == key }
+            entries.removeIf { it.feature == feature && it.scope == scope && it.key == key }
+            if (default != null) entries += ConfigEntry(feature, scope, key, default)
+            return removed
+        }
     }
 }

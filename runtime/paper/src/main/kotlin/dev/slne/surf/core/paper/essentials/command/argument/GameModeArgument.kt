@@ -6,7 +6,7 @@ import dev.jorel.commandapi.arguments.ArgumentSuggestions
 import dev.jorel.commandapi.arguments.CustomArgument
 import dev.jorel.commandapi.arguments.StringArgument
 import dev.slne.surf.api.core.messages.adventure.buildText
-import dev.slne.surf.core.paper.essentials.util.permission.EssentialsPermissionRegistry
+import dev.slne.surf.core.core.common.permission.CorePermissions
 import org.bukkit.GameMode
 import org.bukkit.permissions.Permissible
 
@@ -48,11 +48,9 @@ class GameModeArgument(nodeName: String) :
 }
 
 fun hasPermissionForGameMode(permissible: Permissible, gameMode: GameMode) =
-    permissible.hasPermission(EssentialsPermissionRegistry.GAME_MODE_WILDCARD) ||
-            permissible.hasPermission(permissionForGameMode(gameMode))
+    permissible.hasPermission(permissionForGameMode(gameMode))
 
-fun permissionForGameMode(gameMode: GameMode) =
-    "${EssentialsPermissionRegistry.GAME_MODE_BASE}.${gameMode.name.lowercase()}"
+fun permissionForGameMode(gameMode: GameMode) = CorePermissions.Essentials.gameMode(gameMode.name)
 
 private fun getGameMode(gameModeValue: String) = when (gameModeValue) {
     "survival", "s", "0" -> GameMode.SURVIVAL

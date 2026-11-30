@@ -7,6 +7,7 @@ import dev.slne.surf.core.paper.essentials.command.table.*
 object PaperCommandManager {
     fun registerAll() {
         advancementCommand()
+        attributeCommand()
         opCommand()
         deopCommand()
         flyCommand()
@@ -80,6 +81,5 @@ object PaperCommandManager {
         echestCommand()
         testSoundCommand()
         serializeItemCommand()
-        sendRanksCommand()
     }
 }

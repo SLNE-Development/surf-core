@@ -573,6 +573,34 @@ Two differences, because the game servers are JVMs that surf-core runs inside of
   because of the 16 GB Docker VM.
 - `docs/monitoring.md`: setup, variables, how to add a metric and a panel.
 
-Implemented by its own session in parallel to phase C (new package
+### Other plugins' dashboards (scope addition)
+
+Other plugins on surf-core servers, for example a separate fingerprinting plugin, build Grafana
+dashboards from their own events:
+
+- Every pushed log line carries `plugin` as structured metadata, not only lines with a throwable.
+  It comes from the logger name (the plugin's own logger, or the class loader of the class a
+  logger is named after). Log4j2 ThreadContext/MDC entries become structured metadata too, so a
+  plugin logs `fingerprint.result=success` without new labels.
+- Public API `dev.slne.surf.monitoring.api.SurfMonitoring`, reached through surf-core-api-common:
+  - `plugin(name)` returns a handle with `counter`, `timer`, `gauge` and `event(name, fields)`.
+    An event is an INFO line with its fields as metadata.
+  - Metrics are named `surf_<plugin>_…` and carry the common tags plus `plugin`.
+  - Every call is a no-op while monitoring is off and never throws, because the callers are
+    third-party plugins.
+- docs/monitoring.md, "Using it from your plugin", has a fingerprint example with PromQL and
+  LogQL queries and a dashboard snippet.
+
+### Where the code lives
+
+The generic part is one self-contained module, `monitoring/` (`surf-core-monitoring`, packages
+`dev.slne.surf.monitoring.*`): the Loki appender, Sentry capture with plugin attribution, the
+metrics registry with `/metrics`, and the public API. It has no surf-core dependency. surf-core
+implements its SPI (`MonitoringHost`, `SurfErrorReporter.Setup`) in
+`dev.slne.surf.core.core.common.monitoring.CoreMonitoring`. The module is meant to move to
+surf-api unchanged. A Gradle plugin and a setup for standalone services (e.g. surf-transaction)
+were considered and dropped: other services get no access for now.
+
+Implemented by its own session in parallel to phase C (the monitoring module and
 `dev.slne.surf.core.core.common.monitoring` plus small hooks in the features; hooks in files a
-phase C session owns are added after that session is merged).
+phase C session owns were added after that session was merged).

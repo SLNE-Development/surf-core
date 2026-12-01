@@ -2,6 +2,7 @@ package dev.slne.surf.core.paper
 
 import dev.slne.surf.core.paper.core.PaperCoreBootstrap
 import dev.slne.surf.core.paper.error.PaperErrorReporting
+import dev.slne.surf.core.paper.monitoring.PaperMonitoringFeature
 import io.papermc.paper.plugin.bootstrap.BootstrapContext
 import io.papermc.paper.plugin.bootstrap.PluginBootstrap
 
@@ -16,5 +17,7 @@ class SurfCorePaperBootstrap : PluginBootstrap {
         // captured.
         PaperErrorReporting.install(context.dataDirectory)
         PaperCoreBootstrap.bootstrap(context)
+        // As soon as the server's name is known: logs to Loki and the metrics endpoint.
+        PaperMonitoringFeature.install()
     }
 }

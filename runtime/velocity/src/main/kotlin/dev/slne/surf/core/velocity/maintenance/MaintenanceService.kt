@@ -1,7 +1,7 @@
 package dev.slne.surf.core.velocity.maintenance
 
 import dev.slne.surf.core.core.client.SurfCoreClient
-import dev.slne.surf.core.core.common.error.SurfErrorReporter
+import dev.slne.surf.monitoring.error.SurfErrorReporter
 import dev.slne.surf.core.velocity.maintenance.redis.event.MaintenanceMessageRedisEvent
 import dev.slne.surf.core.velocity.maintenance.redis.listener.event.MaintenanceRedisListener
 import dev.slne.surf.redis.RedisApi

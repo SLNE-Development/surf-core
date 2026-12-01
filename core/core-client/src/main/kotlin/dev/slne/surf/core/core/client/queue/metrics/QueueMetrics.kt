@@ -1,6 +1,7 @@
 package dev.slne.surf.core.core.client.queue.metrics
 
 import dev.slne.surf.api.core.util.logger
+import dev.slne.surf.core.core.common.monitoring.FeatureMetrics
 import dev.slne.surf.core.core.common.queue.queue.RedisQueueService
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.atomic.AtomicLong
@@ -27,6 +28,7 @@ object QueueMetrics {
     private val perQueueSkips = ConcurrentHashMap<String, AtomicLong>()
 
     fun recordTransfer(serverName: String) {
+        FeatureMetrics.queueTransfer(serverName, "success")
         totalTransfers.incrementAndGet()
         perQueueTransfers.computeIfAbsent(serverName) { AtomicLong(0) }.incrementAndGet()
     }
@@ -42,11 +44,13 @@ object QueueMetrics {
     }
 
     fun recordFailedTransfer(serverName: String) {
+        FeatureMetrics.queueTransfer(serverName, "failure")
         totalFailedTransfers.incrementAndGet()
         perQueueFailedTransfers.computeIfAbsent(serverName) { AtomicLong(0) }.incrementAndGet()
     }
 
     fun recordSkip(serverName: String) {
+        FeatureMetrics.queueTransfer(serverName, "skipped")
         perQueueSkips.computeIfAbsent(serverName) { AtomicLong(0) }.incrementAndGet()
     }
 

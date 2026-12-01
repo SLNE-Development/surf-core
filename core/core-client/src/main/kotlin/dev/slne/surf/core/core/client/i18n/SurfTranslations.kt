@@ -1,5 +1,7 @@
 package dev.slne.surf.core.core.client.i18n
 
+import dev.slne.surf.core.core.common.monitoring.FeatureMetrics
+import dev.slne.surf.monitoring.metrics.timed
 import dev.slne.surf.api.core.util.logger
 import dev.slne.surf.core.api.settings.setting.SettingKeys
 import dev.slne.surf.core.core.client.SurfCoreClient
@@ -58,7 +60,7 @@ object SurfTranslations {
     private val cacheJson = Json { prettyPrint = true }
     private val cacheSerializer = MapSerializer(String.serializer(), MapSerializer(String.serializer(), String.serializer()))
 
-    private val rpc by lazy { SurfCoreClient.rabbitApi.createRpcService<TranslationsRpcService>() }
+    private val rpc by lazy { SurfCoreClient.rabbitApi.createRpcService<TranslationsRpcService>().timed() }
 
     /** The microservice's translations service, for the admin actions. */
     internal val rpcService: TranslationsRpcService get() = rpc
@@ -105,12 +107,14 @@ object SurfTranslations {
         texts.forEach { (language, keys) -> remote[language] = ConcurrentHashMap(keys) }
         publishBundle()
         writeCache()
+        FeatureMetrics.translationsReloaded()
         texts.values.sumOf { it.size }
     }
 
     /** Reloads [keys] of [language] (every key if empty) from the microservice. */
     suspend fun reload(language: String, keys: List<String>) = reloadLock.withLock {
         val texts = rpc.findTranslations(language, keys)
+        FeatureMetrics.translationsReloaded()
         val stored = remote.getOrPut(language) { ConcurrentHashMap() }
 
         if (keys.isEmpty()) {

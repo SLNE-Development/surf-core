@@ -25,6 +25,7 @@ import dev.slne.surf.core.velocity.friends.FriendsVelocityFeature
 import dev.slne.surf.core.velocity.i18n.I18nVelocityFeature
 import dev.slne.surf.core.velocity.join.VelocityJoinFeature
 import dev.slne.surf.core.velocity.maintenance.MaintenanceVelocityFeature
+import dev.slne.surf.core.velocity.monitoring.VelocityMonitoringFeature
 import dev.slne.surf.core.velocity.premium.PremiumVelocityFeature
 import dev.slne.surf.core.velocity.queue.QueueVelocityFeature
 import dev.slne.surf.core.velocity.settings.SettingsVelocityFeature
@@ -62,6 +63,7 @@ class SurfCoreVelocityPlugin @Inject constructor(
         QueueVelocityFeature,
         MaintenanceVelocityFeature,
         PremiumVelocityFeature,
+        VelocityMonitoringFeature,
     )
 
     /** The features running on this proxy, see [FeatureSwitches]. Decided on initialization. */
@@ -75,6 +77,8 @@ class SurfCoreVelocityPlugin @Inject constructor(
 
         // Only reads config.yml (the proxy's identity); connections open on proxy initialization.
         CoreVelocityFeature.loadServerConfiguration()
+        // As soon as the proxy's name is known: logs to Loki and the metrics endpoint.
+        VelocityMonitoringFeature.install()
     }
 
     @Subscribe

@@ -1,0 +1,15 @@
+# Loads the dashboards in /etc/grafana/dashboards (infra/monitoring/grafana/dashboards) into the
+# folder "surf-core". They are edited as JSON in the repository, not in the UI.
+
+apiVersion: 1
+
+providers:
+  - name: surf-core
+    folder: surf-core
+    type: file
+    disableDeletion: true
+    allowUiUpdates: false
+    updateIntervalSeconds: 60
+    options:
+      path: /etc/grafana/dashboards
+      foldersFromFilesStructure: false

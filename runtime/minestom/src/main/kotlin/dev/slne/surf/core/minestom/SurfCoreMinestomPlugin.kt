@@ -19,6 +19,7 @@ import dev.slne.surf.core.minestom.join.JoinMinestomFeature
 import dev.slne.surf.core.minestom.friends.FriendsMinestomFeature
 import dev.slne.surf.core.minestom.i18n.I18nMinestomFeature
 import dev.slne.surf.core.minestom.minimap.MinimapMinestomFeature
+import dev.slne.surf.core.minestom.monitoring.MinestomMonitoringFeature
 import dev.slne.surf.core.minestom.nametag.NametagMinestomFeature
 import dev.slne.surf.core.minestom.player.MinestomPlayerConnectListener
 import dev.slne.surf.core.minestom.playtime.PlaytimeMinestomFeature
@@ -53,6 +54,7 @@ object SurfCoreMinestomPlugin : SurfMinestomPlugin() {
         QueueMinestomFeature,
         BitmapMinestomFeature,
         dev.slne.surf.core.minestom.essentials.EssentialsMinestomFeature,
+        MinestomMonitoringFeature,
     )
 
     /** The features running on this server, see [FeatureSwitches]. */
@@ -61,6 +63,8 @@ object SurfCoreMinestomPlugin : SurfMinestomPlugin() {
     override suspend fun onLoad() {
         // First, so everything from here on (including other plugins) is captured.
         MinestomErrorReporting.install(dataDirectory)
+        // Logs to Loki and the metrics endpoint, named after this server's config.yml.
+        MinestomMonitoringFeature.install()
 
         // The one RabbitMQ/Redis connection every feature shares, see SurfCoreClient.
         SurfCoreClient.load(dataDirectory)

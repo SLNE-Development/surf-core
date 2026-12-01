@@ -1,0 +1,61 @@
+# Loki configuration of the surf-core monitoring stack: a single instance storing chunks and the
+# TSDB index on the local volume (as crownclash). Started with -config.expand-env=true, so
+# ${VAR:-default} below is read from the environment of the loki service.
+#
+# The surf-core processes push to /loki/api/v1/push with the labels network, platform, server,
+# category and level and the structured metadata logger, thread, plugin, error_code and player
+# (schema v13 with the TSDB index is required for structured metadata). Loki itself has no
+# authentication (auth_enabled: false, one tenant): expose the push API only to the game servers,
+# or through a reverse proxy with basic auth (docs/monitoring.md).
+
+auth_enabled: false
+
+server:
+  http_listen_port: 3100
+  grpc_listen_port: 9096
+  log_level: info
+  # Batches of 500 lines with structured metadata, gzip-compressed, stay far below this.
+  grpc_server_max_recv_msg_size: 16777216
+
+common:
+  instance_addr: 127.0.0.1
+  path_prefix: /loki
+  replication_factor: 1
+  ring:
+    kvstore:
+      store: inmemory
+  storage:
+    filesystem:
+      chunks_directory: /loki/chunks
+      rules_directory: /loki/rules
+
+schema_config:
+  configs:
+    - from: 2026-01-01
+      store: tsdb
+      object_store: filesystem
+      schema: v13
+      index:
+        prefix: index_
+        period: 24h
+
+limits_config:
+  retention_period: ${LOKI_RETENTION:-720h}
+  reject_old_samples: true
+  reject_old_samples_max_age: 168h
+  allow_structured_metadata: true
+  # All servers share the one tenant; a busy network logs more than the default 4 MB/s.
+  ingestion_rate_mb: ${LOKI_INGESTION_RATE_MB:-16}
+  ingestion_burst_size_mb: ${LOKI_INGESTION_BURST_MB:-32}
+  # network x platform x server x category x level stays far below this.
+  max_global_streams_per_user: 10000
+  # Lets the "Logs and errors" dashboard chart log volume by level and server.
+  volume_enabled: true
+
+compactor:
+  working_directory: /loki/compactor
+  retention_enabled: true
+  delete_request_store: filesystem
+
+analytics:
+  reporting_enabled: false

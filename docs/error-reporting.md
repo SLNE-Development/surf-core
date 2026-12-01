@@ -122,7 +122,7 @@ Exceptions that are simply logged at ERROR with the throwable are captured anywa
 
 ## Testing locally
 
-Unit tests (`core-common`, `dev.slne.surf.core.core.common.error`) run the real SDK against an
+Unit tests (module `monitoring`, `dev.slne.surf.monitoring.error`) run the real SDK against an
 in-process fake endpoint, including an outage. On the test network
 ([docker/test-network](../docker/test-network/README.md)):
 

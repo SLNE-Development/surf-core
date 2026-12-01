@@ -1,0 +1,67 @@
+# Health of the monitoring stack itself (from crownclash's alerts.yml, adapted).
+
+groups:
+  - name: monitoring
+    rules:
+      - alert: MonitoringTargetDown
+        expr: up{job=~"prometheus|alertmanager|loki|grafana|alloy"} == 0
+        for: 5m
+        labels:
+          severity: critical
+        annotations:
+          summary: "{{ $labels.job }} of the monitoring stack is down"
+          description: "Prometheus has not scraped {{ $labels.instance }} of job {{ $labels.job }} for 5 minutes."
+
+      - alert: SurfCoreTargetsMissing
+        expr: absent(up{job="surf-core"})
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Prometheus has no surf-core server targets"
+          description: "GET /monitoring/targets of the microservice lists no server with a metrics port. Check SURF_CORE_METRICS_PORT on the servers and the microservice."
+
+      - alert: PrometheusServiceDiscoveryFailing
+        expr: increase(prometheus_sd_http_failures_total[10m]) > 0
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Prometheus cannot refresh the surf-core server list"
+          description: "Requests to /monitoring/targets of the microservice fail (wrong token, microservice down); new servers are not scraped."
+
+      - alert: PrometheusRuleEvaluationFailures
+        expr: increase(prometheus_rule_evaluation_failures_total[10m]) > 0
+        for: 0m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Prometheus fails to evaluate rule group {{ $labels.rule_group }}"
+          description: "Alerts of that group may not fire. Check the Prometheus log."
+
+      - alert: PrometheusNotificationsFailing
+        expr: increase(prometheus_notifications_errors_total[10m]) > 0
+        for: 0m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Prometheus cannot send alerts to Alertmanager"
+          description: "Alerts do not reach Alertmanager; check the alertmanager container."
+
+      - alert: AlertmanagerNotificationsFailing
+        expr: increase(alertmanager_notifications_failed_total[10m]) > 0
+        for: 0m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Alertmanager cannot deliver to {{ $labels.integration }}"
+          description: "Notifications to {{ $labels.integration }} fail; check ALERTMANAGER_DISCORD_WEBHOOK_URL. This alert itself may not reach Discord."
+
+      - alert: LokiDiscardingLines
+        expr: sum by (reason) (increase(loki_discarded_samples_total[10m])) > 0
+        for: 0m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Loki discards log lines ({{ $labels.reason }})"
+          description: "Loki rejected {{ $value | printf \"%.0f\" }} lines in 10 minutes for reason {{ $labels.reason }} (rate limit, too old, too long); raise the limits in loki.yml or .env."

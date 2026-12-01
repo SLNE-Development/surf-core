@@ -13,6 +13,7 @@ import dev.slne.surf.core.api.join.JoinRequirements
 import dev.slne.surf.core.paper.essentials.listener.CanvasListener
 import dev.slne.surf.core.paper.essentials.listener.RestartRequirement
 import dev.slne.surf.core.paper.essentials.service.SignService
+import dev.slne.surf.core.paper.monitoring.EssentialsCommandMetrics
 import dev.slne.surf.core.paper.plugin
 
 /**
@@ -28,7 +29,7 @@ object PaperEssentialsFeature : PaperFeature {
     }
 
     override suspend fun onEnable() {
-        PaperCommandManager.registerAll()
+        EssentialsCommandMetrics.track { PaperCommandManager.registerAll() }
         PaperListenerManager.registerAll()
         SurfPaperPacketApi.registerPacketLoreListener(
             plugin,

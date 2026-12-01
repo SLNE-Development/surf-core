@@ -13,7 +13,7 @@ import dev.slne.surf.core.api.server.SurfProxyServer
 import dev.slne.surf.core.core.client.connection.ConnectionKickMessages
 import dev.slne.surf.core.core.client.i18n.language
 import dev.slne.surf.core.core.client.player.PlayerSessionLifecycle
-import dev.slne.surf.core.core.common.error.SurfErrorReporter
+import dev.slne.surf.monitoring.error.SurfErrorReporter
 import dev.slne.surf.core.velocity.VelocityFeature
 import dev.slne.surf.core.velocity.player.auth.AuthenticationListener
 import kotlin.coroutines.cancellation.CancellationException

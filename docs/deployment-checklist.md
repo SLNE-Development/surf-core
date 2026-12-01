@@ -95,6 +95,33 @@ the launcher config stay files.
 - [ ] Make sure the servers can reach GlitchTip; events of an outage wait in
       `plugins/surf-core-*/sentry-cache/` and are sent once it is reachable.
 
+## Monitoring (Loki, Prometheus, Grafana)
+
+See [monitoring.md](monitoring.md).
+
+- [ ] Deploy the monitoring stack: `infra/monitoring`, `.env` from `.env.example` with every value
+      filled in, `docker compose up -d`.
+- [ ] Set a strong `GRAFANA_ADMIN_PASSWORD` (and `GRAFANA_ADMIN_USER`); Grafana behind a reverse
+      proxy with TLS on `GRAFANA_PUBLIC_URL`.
+- [ ] Create a Discord channel webhook for alerts and set it as `ALERTMANAGER_DISCORD_WEBHOOK_URL`.
+- [ ] Generate one `SURF_CORE_METRICS_TOKEN` (`openssl rand -hex 32`) and set it in the stack's
+      `.env` and on every Paper, Velocity, Minestom server and the microservice. Without a token
+      the metrics endpoint does not start.
+- [ ] Set on every process: `SURF_CORE_LOKI_URL`, `SURF_CORE_METRICS_PORT` (a free port / extra
+      Pterodactyl allocation), `SURF_CORE_NETWORK` (default `surf`), and
+      `SURF_CORE_METRICS_ADDRESS` wherever Prometheus reaches the server under another address
+      than its own IP (NAT, Pterodactyl). On the microservice optionally `SURF_CORE_SERVER_NAME`.
+- [ ] Set `SURF_CORE_MICROSERVICE_METRICS_TARGET` in the stack's `.env` to the microservice's
+      metrics `host:port`.
+- [ ] Metrics ports reachable from the Prometheus host only (firewall); never public.
+- [ ] Loki: if the game servers push from other hosts, put it behind a reverse proxy with TLS and
+      basic auth (`SURF_CORE_LOKI_USER` / `SURF_CORE_LOKI_PASSWORD` on the servers) or restrict
+      `LOKI_PUBLISH` with a firewall to the game servers. Never expose Loki's query API.
+- [ ] Check: Prometheus → Status → Targets lists every server under `surf-core` as up; the
+      "Network" dashboard shows players; "Logs and errors" shows lines of every server.
+- [ ] Optional: switch monitoring off on single servers
+      (`/surfcore config set features monitoring false --server <s>`).
+
 ## Redis and RabbitMQ
 
 - [ ] Flush Redis (`FLUSHALL`). Every key was renamed to `surf-core:<feature>:<name>`, including

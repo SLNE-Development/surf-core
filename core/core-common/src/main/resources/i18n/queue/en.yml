@@ -13,7 +13,7 @@ queue.admin.help.fix: 'Repairs a stuck queue'
 queue.admin.help.pause: 'Pauses a queue'
 queue.admin.help.resume: 'Resumes a queue'
 queue.admin.help.status: 'Shows whether a queue is paused'
-queue.admin.help.metrics: 'Metrics: start, stop (logging), snapshot'
+queue.admin.help.metrics: 'Metrics: snapshot (live values in Grafana)'
 
 # A player in a queue
 queue.player.not-queued: '<error-prefix/><error>{player} is not in the queue.</error>'
@@ -53,8 +53,6 @@ queue.info.last-seen-none: '<info-prefix/><key>Last seen: </key><var>-</var><spa
 queue.info.retries: '<info-prefix/><key>Retries: </key><var>{count}</var>'
 
 # /surfcore queue metrics
-queue.metrics.started: '<success-prefix/><success>The metrics are now being logged.</success>'
-queue.metrics.stopped: '<success-prefix/><success>The metrics are no longer being logged.</success>'
 queue.metrics.title: '<info-prefix/><primary><bold><smallcaps>Queue metrics</smallcaps></bold></primary>'
 queue.metrics.transfers: '<info-prefix/><info>Transfers: </info><var>{succeeded}</var><info> succeeded, </info><var>{failed}</var><info> failed (</info><var>{rate}</var><info>)</info>'
 queue.metrics.enqueues: '<info-prefix/><info>Queued: </info><var>{enqueues}</var><info> | Removed: </info><var>{dequeues}</var>'

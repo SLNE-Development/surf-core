@@ -2,6 +2,7 @@ package dev.slne.surf.core.core.client.join
 
 import dev.slne.surf.api.core.luckperms.LuckPermsAccess
 import dev.slne.surf.api.core.util.logger
+import dev.slne.surf.monitoring.metrics.SurfMetrics
 import dev.slne.surf.core.api.join.JoinAttempt
 import dev.slne.surf.core.api.join.JoinDenial
 import dev.slne.surf.core.api.join.JoinRequirements
@@ -69,6 +70,7 @@ object BackendJoinChecks {
         }
 
         return JoinRequirements.check(LuckPermsJoinAttempt(uuid, name, SurfServer.current().name))
+            ?.also { SurfMetrics.joinDenied(it.requirementId) }
     }
 
     private fun rememberProxyCheck(uuid: UUID) {

@@ -27,7 +27,7 @@ import dev.slne.surf.core.core.client.i18n.language
 import dev.slne.surf.core.core.client.i18n.translate
 import dev.slne.surf.core.core.client.command.serviceUnavailableMessage
 import dev.slne.surf.core.i18n.Languages
-import dev.slne.surf.core.core.common.error.ErrorPlayer
+import dev.slne.surf.monitoring.error.ErrorPlayer
 import com.mojang.brigadier.exceptions.CommandSyntaxException
 import dev.jorel.commandapi.exceptions.WrapperCommandSyntaxException
 import net.kyori.adventure.text.Component

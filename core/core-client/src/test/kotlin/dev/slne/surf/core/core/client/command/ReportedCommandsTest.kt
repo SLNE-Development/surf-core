@@ -1,9 +1,9 @@
 package dev.slne.surf.core.core.client.command
 
 import dev.slne.surf.core.core.client.i18n.TestTranslations
-import dev.slne.surf.core.core.common.error.Capture
-import dev.slne.surf.core.core.common.error.ErrorPlayer
-import dev.slne.surf.core.core.common.error.SurfErrorReporter
+import dev.slne.surf.monitoring.error.Capture
+import dev.slne.surf.monitoring.error.ErrorPlayer
+import dev.slne.surf.monitoring.error.SurfErrorReporter
 import dev.slne.surf.core.i18n.Languages
 import java.util.*
 import kotlinx.coroutines.CancellationException

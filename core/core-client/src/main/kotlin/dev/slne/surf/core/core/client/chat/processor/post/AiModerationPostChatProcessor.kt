@@ -23,6 +23,7 @@ import dev.slne.surf.core.core.client.i18n.SurfTranslations
 import dev.slne.surf.core.core.client.i18n.sendTranslated
 import dev.slne.surf.core.core.common.chat.aimoderation.ModerationClassificationAction
 import dev.slne.surf.core.core.common.chat.aimoderation.ModerationClassificationResult
+import dev.slne.surf.core.core.common.monitoring.FeatureMetrics
 import dev.slne.surf.core.core.common.permission.CorePermissions
 import dev.slne.surf.core.core.common.player.lastKnownNameOrUuid
 import dev.slne.surf.punish.api.common.punishment.PunishType
@@ -98,6 +99,7 @@ object AiModerationPostChatProcessor : PostChatProcessor {
             return
         }
 
+        FeatureMetrics.chatModerated()
         postWebhook(messageData, classification)
 
         // Every server renders the notice itself, see AiModerationNoticeRedisEvent.

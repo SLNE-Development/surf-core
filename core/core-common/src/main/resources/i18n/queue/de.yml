@@ -13,7 +13,7 @@ queue.admin.help.fix: 'Repariert eine hängende Warteschlange'
 queue.admin.help.pause: 'Pausiert eine Warteschlange'
 queue.admin.help.resume: 'Setzt eine Warteschlange fort'
 queue.admin.help.status: 'Zeigt, ob eine Warteschlange pausiert ist'
-queue.admin.help.metrics: 'Metriken: start, stop (Protokollierung), snapshot'
+queue.admin.help.metrics: 'Metriken: snapshot (laufende Werte in Grafana)'
 
 # A player in a queue
 queue.player.not-queued: '<error-prefix/><error>{player} ist nicht in der Warteschlange.</error>'
@@ -53,8 +53,6 @@ queue.info.last-seen-none: '<info-prefix/><key>Zuletzt gesehen: </key><var>-</va
 queue.info.retries: '<info-prefix/><key>Wiederholungen: </key><var>{count}</var>'
 
 # /surfcore queue metrics
-queue.metrics.started: '<success-prefix/><success>Die Metriken werden nun protokolliert.</success>'
-queue.metrics.stopped: '<success-prefix/><success>Die Metriken werden nicht mehr protokolliert.</success>'
 queue.metrics.title: '<info-prefix/><primary><bold><smallcaps>Warteschlangen-Metriken</smallcaps></bold></primary>'
 queue.metrics.transfers: '<info-prefix/><info>Transfers: </info><var>{succeeded}</var><info> erfolgreich, </info><var>{failed}</var><info> fehlgeschlagen (</info><var>{rate}</var><info>)</info>'
 queue.metrics.enqueues: '<info-prefix/><info>Eingereiht: </info><var>{enqueues}</var><info> | Entfernt: </info><var>{dequeues}</var>'

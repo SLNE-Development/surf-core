@@ -2,7 +2,7 @@ package dev.slne.surf.core.core.common.queue.queue.tick
 
 import java.lang.AutoCloseable
 import java.util.concurrent.Executors
-import dev.slne.surf.core.core.common.error.SurfErrorReporter
+import dev.slne.surf.monitoring.error.SurfErrorReporter
 import kotlinx.coroutines.*
 
 class QueueScheduler(workerCount: Int) : AutoCloseable {

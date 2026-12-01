@@ -1,0 +1,37 @@
+# Optional log agent for the other hosts of the network (nitrado00-02, hetzner01-02): ships the
+# container output of the infrastructure running there (Postgres, Redis, RabbitMQ, ...) to the
+# Loki of the monitoring host over the Cloudflare WARP mesh (docs/monitoring.md, "Several hosts").
+#
+# Not needed for the game servers: Paper, Velocity, Minestom and the microservice push their own
+# logs. Pterodactyl's game containers are named after their uuid and do not match the default
+# ALLOY_CONTAINER_REGEX, so their console output is not shipped twice.
+#
+#   cd infra/monitoring/agent
+#   LOKI_URL=http://<WARP address of ovh01>:3100 ALLOY_HOST=hetzner01 docker compose up -d
+#
+# Runs next to Wings without touching it (it only reads the Docker socket).
+
+services:
+  alloy:
+    image: grafana/alloy:v1.11.0
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      TZ: ${TZ:-Europe/Berlin}
+      LOKI_URL: ${LOKI_URL:?set LOKI_URL to http://<WARP address of the monitoring host>:3100}
+      ALLOY_HOST: ${ALLOY_HOST:?set ALLOY_HOST to the name of this host, e.g. hetzner01}
+      ALLOY_CONTAINER_REGEX: ${ALLOY_CONTAINER_REGEX:-.*(postgres|redis|rabbitmq).*}
+    command:
+      - run
+      - --server.http.listen-addr=127.0.0.1:12345
+      - --storage.path=/var/lib/alloy/data
+      - --disable-reporting
+      - /etc/alloy/config.alloy
+    volumes:
+      - ../alloy/config.alloy:/etc/alloy/config.alloy:ro
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - alloy-data:/var/lib/alloy/data
+
+volumes:
+  alloy-data:

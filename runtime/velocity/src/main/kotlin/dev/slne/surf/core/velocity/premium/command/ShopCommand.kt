@@ -6,39 +6,38 @@ import dev.jorel.commandapi.arguments.ArgumentSuggestions
 import dev.jorel.commandapi.kotlindsl.commandTree
 import dev.jorel.commandapi.kotlindsl.stringArgument
 import dev.slne.surf.api.core.luckperms.LuckPermsAccess
-import dev.slne.surf.api.core.messages.Colors.Companion.SPACER
-import dev.slne.surf.api.core.messages.CommonComponents
-import dev.slne.surf.api.core.messages.adventure.clickOpensUrl
-import dev.slne.surf.api.core.messages.adventure.sendText
-import dev.slne.surf.api.core.messages.builder.SurfComponentBuilder
+import dev.slne.surf.api.core.messages.Colors
 import dev.slne.surf.api.velocity.command.executors.playerExecutorSuspend
+import dev.slne.surf.core.core.client.i18n.formatDuration
+import dev.slne.surf.core.core.client.i18n.language
+import dev.slne.surf.core.core.client.i18n.sendTranslated
+import dev.slne.surf.core.core.client.i18n.SurfTranslations
+import dev.slne.surf.core.core.common.permission.CorePermissions
 import dev.slne.surf.core.velocity.plugin
+import dev.slne.surf.core.velocity.premium.config.premiumConfig
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
 import net.kyori.adventure.text.Component
-import net.kyori.adventure.text.format.TextDecoration
+import net.kyori.adventure.text.event.ClickEvent
 import net.luckperms.api.model.user.User
 import net.luckperms.api.node.NodeType
 
-private const val SHOP_URL = "https://server.castcrafter.de/shop"
-private const val PRIORITY_GROUP = "priority"
-private const val PREMIUM_GROUP = "premium"
-private const val VIEW_OTHERS_PERMISSION = "surf.premium.command.others"
 private const val PLAYER_ARGUMENT = "player"
-private const val SEPARATOR = "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
 
 fun premiumCommand() {
     commandTree("premium", CommandTree::configureShopCommand)
 }
 
 private fun CommandTree.configureShopCommand() {
+    withPermission(CorePermissions.Premium.COMMAND_PREMIUM)
+
     playerExecutorSuspend { player, _ ->
         val user = LuckPermsAccess.loadUser(player.uniqueId)
         player.sendPremiumStatus(user)
     }
 
     stringArgument(PLAYER_ARGUMENT) {
-        withPermission(VIEW_OTHERS_PERMISSION)
+        withPermission(CorePermissions.Premium.COMMAND_PREMIUM_OTHERS)
         replaceSuggestions(ArgumentSuggestions.stringCollection {
             plugin.proxy.allPlayers.map(Player::getUsername)
         })
@@ -48,11 +47,7 @@ private fun CommandTree.configureShopCommand() {
             val targetUniqueId = LuckPermsAccess.luckperms.userManager.lookupUniqueId(targetName).join()
 
             if (targetUniqueId == null) {
-                player.sendText {
-                    error("Spieler ")
-                    variableValue(targetName)
-                    error(" wurde nicht gefunden.")
-                }
+                player.sendTranslated("premium.status.player-not-found", "player" to targetName)
                 return@playerExecutorSuspend
             }
 
@@ -66,40 +61,23 @@ private fun Player.sendPremiumStatus(
     user: User,
     targetName: String? = null,
 ) {
-    val priority = user.findPremiumBenefit(PRIORITY_GROUP)
-    val premium = user.findPremiumBenefit(PREMIUM_GROUP)
+    val config = premiumConfig
+    val language = language()
+    val priority = user.findPremiumBenefit(config.priorityGroup)
+    val premium = user.findPremiumBenefit(config.premiumGroup)
 
-    sendText {
-        darkSpacer(SEPARATOR, TextDecoration.STRIKETHROUGH)
-        appendNewline()
-        primary(" Aktive Vorteile", TextDecoration.BOLD)
-        if (targetName != null) {
-            spacer(" von ")
-            variableValue(targetName)
-        }
-        appendNewline()
-        appendNewline()
-        appendBenefit("Priority Queue", priority)
-        appendNewline()
-        appendTimeRemaining(priority)
-        appendNewline()
-        appendNewline()
-        appendBenefit("Premium", premium)
-        appendNewline()
-        appendTimeRemaining(premium)
-        appendNewline()
-        appendNewline()
-        if (targetName == null) {
-            info(" Verlängere deine Vorteile unter: ")
-            appendNewline()
-            append {
-                appendSpace()
-                variableValue(SHOP_URL)
-                clickOpensUrl(SHOP_URL)
-            }
-            appendNewline()
-        }
-        darkSpacer(SEPARATOR, TextDecoration.STRIKETHROUGH)
+    val benefits = arrayOf(
+        "priority-state" to priority.state(language),
+        "priority-remaining" to priority.remaining(language),
+        "premium-state" to premium.state(language),
+        "premium-remaining" to premium.remaining(language),
+    )
+
+    if (targetName == null) {
+        val shop = Component.text(config.shopUrl, Colors.VARIABLE_VALUE).clickEvent(ClickEvent.openUrl(config.shopUrl))
+        sendTranslated("premium.status.own", *benefits, "shop" to shop)
+    } else {
+        sendTranslated("premium.status.other", *benefits, "player" to targetName)
     }
 }
 
@@ -108,6 +86,16 @@ private data class PremiumBenefit(
     val permanent: Boolean,
     val remaining: Duration?,
 ) {
+    fun state(language: String): Component =
+        SurfTranslations.translate(language, if (active) "premium.status.active" else "premium.status.inactive")
+
+    fun remaining(language: String): Component = when {
+        !active -> SurfTranslations.translate(language, "premium.status.not-applicable")
+        permanent -> SurfTranslations.translate(language, "premium.status.permanent")
+        remaining != null -> remaining.formatDuration(language)
+        else -> SurfTranslations.translate(language, "premium.status.unknown")
+    }
+
     companion object {
         val INACTIVE = PremiumBenefit(active = false, permanent = false, remaining = null)
     }
@@ -140,41 +128,4 @@ private fun User.findPremiumBenefit(groupName: String): PremiumBenefit {
         permanent = false,
         remaining = remainingMillis.milliseconds,
     )
-}
-
-private fun SurfComponentBuilder.appendBenefit(
-    name: String,
-    benefit: PremiumBenefit,
-) {
-    spacer("   ")
-    variableKey(name)
-    spacer(": ")
-
-    if (benefit.active) {
-        success("Aktiv")
-    } else {
-        error("Inaktiv")
-    }
-}
-
-private fun SurfComponentBuilder.appendTimeRemaining(
-    benefit: PremiumBenefit,
-) {
-    spacer("   ")
-    spacer("Zeit verbleibend")
-    spacer(": ")
-
-    when {
-        !benefit.active -> variableValue("N/A")
-        benefit.permanent -> variableValue("Permanent")
-        benefit.remaining != null -> append(
-            CommonComponents.formatTime(
-                time = benefit.remaining,
-                showSeconds = false,
-                shortForms = true,
-                separator = Component.text(" ", SPACER),
-            )
-        )
-        else -> variableValue("-")
-    }
 }

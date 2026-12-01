@@ -1,16 +1,18 @@
 package dev.slne.surf.core.minestom.essentials.listener
 
-import dev.slne.surf.api.core.messages.adventure.buildText
-import dev.slne.surf.api.core.messages.adventure.sendText
+import dev.slne.surf.api.core.messages.Colors
 import dev.slne.surf.api.minestom.event.EventRegistrar
 import dev.slne.surf.api.minestom.extension.addListener
 import dev.slne.surf.api.minestom.permission.hasPermission
+import dev.slne.surf.core.core.client.i18n.sendTranslated
+import dev.slne.surf.core.core.client.i18n.translate
 import dev.slne.surf.core.core.common.permission.CorePermissions
 import dev.slne.surf.core.minestom.essentials.command.RestartService
 import dev.slne.surf.core.minestom.essentials.service.GodService
 import dev.slne.surf.core.minestom.essentials.service.LastLocationService
 import dev.slne.surf.core.minestom.essentials.service.SpectateService
-import dev.slne.surf.core.minestom.essentials.util.variableGameMode
+import net.kyori.adventure.text.Component
+import net.minestom.server.entity.GameMode
 import net.minestom.server.entity.Player
 import net.minestom.server.event.Event
 import net.minestom.server.event.EventNode
@@ -44,30 +46,24 @@ object EssentialsListener : EventRegistrar {
             if (!player.hasPermission(CorePermissions.Essentials.GAME_MODE_SWITCHER) ||
                 !player.hasPermission(CorePermissions.Essentials.gameMode(gameMode.name))
             ) {
-                player.sendText {
-                    appendErrorPrefix()
-                    error("Du hast keine Berechtigung, in den Spielmodus ")
-                    variableGameMode(gameMode)
-                    error(" zu wechseln!")
-                }
+                player.sendTranslated("essentials.listener.gamemode-switch-denied", "gamemode" to gameModeComponent(gameMode))
                 return@addListener
             }
 
             player.gameMode = gameMode
-            player.sendText {
-                appendSuccessPrefix()
-                success("Du hast den Spielmodus zu ")
-                variableGameMode(gameMode)
-                success(" gewechselt.")
-            }
+            player.sendTranslated("essentials.listener.gamemode-switched", "gamemode" to gameModeComponent(gameMode))
         }
 
         node.addListener<AsyncPlayerConfigurationEvent> { event ->
             if (RestartService.shuttingDown) {
-                event.player.kick(buildText { error("Der Server wird neugestartet...") })
+                event.player.kick(event.player.translate("essentials.restart.kick"))
             }
         }
     }
+
+    /** The client-translated name of [gameMode] in the variable colour. */
+    private fun gameModeComponent(gameMode: GameMode): Component =
+        Component.translatable("gameMode.${gameMode.name.lowercase()}", Colors.VARIABLE_VALUE)
 
     fun onQuit(player: Player) {
         GodService.forget(player.uuid)

@@ -1,9 +1,12 @@
 package dev.slne.surf.core.paper.essentials.command.minecraft
 
 import dev.jorel.commandapi.kotlindsl.*
-import dev.slne.surf.api.core.messages.adventure.sendText
+import dev.slne.surf.core.core.client.i18n.language
+import dev.slne.surf.core.core.client.i18n.sendTranslated
 import dev.slne.surf.core.core.common.permission.CorePermissions
+import dev.slne.surf.core.paper.essentials.command.targetPlaceholders
 import kotlin.random.Random
+import net.kyori.adventure.text.Component
 import org.bukkit.Sound
 import org.bukkit.command.CommandSender
 import org.bukkit.entity.Item
@@ -49,16 +52,10 @@ fun giveCommand() = commandTree("give") {
 }
 
 private fun give(executor: CommandSender, targets: Collection<Player>, item: ItemStack, count: Int) {
+    val itemName = Component.translatable(item.type.translationKey())
     val maxCount = maxGiveCount(item.maxStackSize)
     if (count > maxCount) {
-        executor.sendText {
-            appendErrorPrefix()
-            error("Es können höchstens ")
-            variableValue(maxCount)
-            error(" Stück von ")
-            translatable(item.type.translationKey())
-            error(" gegeben werden.")
-        }
+        executor.sendTranslated("essentials.give.too-many", "max" to maxCount, "item" to itemName)
         return
     }
 
@@ -84,29 +81,13 @@ private fun give(executor: CommandSender, targets: Collection<Player>, item: Ite
             )
         }
 
-        player.sendText {
-            appendSuccessPrefix()
-            success("Du hast ")
-            variableValue(count.toString())
-            success("x ")
-            translatable(item.type.translationKey())
-            success(" erhalten.")
-        }
+        player.sendTranslated("essentials.give.received", "amount" to count, "item" to itemName)
     }
 
-    executor.sendText {
-        appendSuccessPrefix()
-        success("Du hast ")
-        variableValue(count.toString())
-        success("x ")
-        translatable(item.type.translationKey())
-        success(" an ")
-        if (targets.size == 1) {
-            variableValue(targets.first().name)
-        } else {
-            variableValue(targets.size.toString())
-            success(" Spieler")
-        }
-        success(" vergeben.")
-    }
+    executor.sendTranslated(
+        "essentials.give.given",
+        *targetPlaceholders(executor.language(), targets),
+        "amount" to count,
+        "item" to itemName,
+    )
 }

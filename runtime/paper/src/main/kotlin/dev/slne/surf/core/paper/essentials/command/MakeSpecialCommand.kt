@@ -1,7 +1,7 @@
 package dev.slne.surf.core.paper.essentials.command
 
 import dev.jorel.commandapi.kotlindsl.anyExecutor
-import dev.slne.surf.api.core.messages.adventure.sendText
+import dev.slne.surf.core.core.client.i18n.sendTranslated
 import dev.slne.surf.core.core.common.permission.CorePermissions
 import dev.slne.surf.core.paper.command.PaperAdminAction
 import dev.slne.surf.core.paper.essentials.service.specialItemService
@@ -10,7 +10,7 @@ import dev.slne.surf.core.paper.essentials.service.specialItemService
 fun makeSpecialAction() = PaperAdminAction(
     "makespecial",
     CorePermissions.Essentials.MAKE_SPECIAL_COMMAND,
-    "Markiert das Item in der Hand als Spezialitem",
+    "essentials.admin.help.makespecial",
 ) {
     anyExecutor { sender, _ ->
         val player = sender.sourcePlayer()
@@ -19,9 +19,6 @@ fun makeSpecialAction() = PaperAdminAction(
         specialItemService.makeSpecial(itemInHand)
         specialItemService.unMarkAsAnnounced(itemInHand)
 
-        player.sendText {
-            appendSuccessPrefix()
-            success("Das Item wurde als Spezialitem markiert.")
-        }
+        player.sendTranslated("essentials.makespecial.marked")
     }
 }

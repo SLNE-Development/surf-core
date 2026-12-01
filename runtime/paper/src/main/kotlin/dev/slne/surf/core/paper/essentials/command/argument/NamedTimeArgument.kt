@@ -5,7 +5,6 @@ import dev.jorel.commandapi.arguments.Argument
 import dev.jorel.commandapi.arguments.ArgumentSuggestions
 import dev.jorel.commandapi.arguments.CustomArgument
 import dev.jorel.commandapi.arguments.NamespacedKeyArgument
-import dev.slne.surf.api.core.messages.adventure.buildText
 import dev.slne.surf.core.paper.essentials.util.time.NamedTime
 import org.bukkit.NamespacedKey
 import org.bukkit.command.CommandSender
@@ -17,12 +16,7 @@ import org.bukkit.command.CommandSender
 class NamedTimeArgument(nodeName: String) :
     CustomArgument<NamedTime, NamespacedKey>(NamespacedKeyArgument(nodeName), { info ->
         NamedTime.byKey(info.currentInput().asString())
-            ?: throw CustomArgumentException.fromAdventureComponent {
-                buildText {
-                    appendErrorPrefix()
-                    error("Die Zeit wurde nicht gefunden.")
-                }
-            }
+            ?: throw translatedArgumentError(info.sender, "essentials.argument.named-time-not-found")
     }) {
     init {
         this.replaceSuggestions(

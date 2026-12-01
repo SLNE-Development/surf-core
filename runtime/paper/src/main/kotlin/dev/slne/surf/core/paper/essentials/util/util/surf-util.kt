@@ -1,73 +1,27 @@
 package dev.slne.surf.core.paper.essentials.util.util
 
 import dev.slne.surf.api.core.messages.Colors
-import dev.slne.surf.api.core.messages.adventure.buildText
-import dev.slne.surf.api.core.messages.adventure.clickOpensUrl
-import dev.slne.surf.api.core.messages.adventure.clickRunsCommand
 import dev.slne.surf.api.core.messages.builder.SurfComponentBuilder
+import dev.slne.surf.api.core.messages.joinToComponent
+import dev.slne.surf.core.core.client.i18n.SurfTranslations
 import java.time.Duration
 import net.kyori.adventure.text.Component
 import net.kyori.adventure.text.ComponentLike
 import net.kyori.adventure.text.format.Style
-import net.kyori.adventure.text.format.TextColor
-import net.kyori.adventure.text.format.TextDecoration
 
 fun SurfComponentBuilder.translatable(key: String, vararg args: ComponentLike) =
     append(Component.translatable(key, Style.empty(), *args))
 
-fun SurfComponentBuilder.appendPrefixedKeyArrowLine(key: String, value: String) =
-    appendNewSuccessPrefixedLine {
-        appendKeyValue(key, value)
+/**
+ * This duration in [language] with every non-zero part down to seconds ("1 Minute, 5 Sekunden"),
+ * in the variable value colour; a negative duration reads as unlimited.
+ */
+fun Duration.countdown(language: String): Component {
+    if (isNegative) {
+        return SurfTranslations.translate(language, "essentials.duration.unlimited").color(Colors.VARIABLE_VALUE)
     }
 
-fun SurfComponentBuilder.appendSpacedArrow() = append {
-    spacer("» ")
-}
-
-fun SurfComponentBuilder.appendKeyValue(key: String, value: String) = append {
-    variableKey(key)
-    spacer(":")
-    appendSpace()
-    variableValue(value)
-}
-
-fun SurfComponentBuilder.appendLinkButton(
-    text: String,
-    link: String,
-    color: TextColor = Colors.SUCCESS
-) = append {
-    spacer("[")
-    text(text, color)
-    spacer("]")
-    clickOpensUrl(link)
-    hoverEvent(buildText {
-        info("Klicke um folgenden Link zu öffnen:")
-        appendNewline()
-        info(link)
-    })
-}
-
-fun SurfComponentBuilder.appendCommandButton(
-    text: String,
-    command: String,
-    color: TextColor = Colors.SUCCESS
-) = append {
-    spacer("[")
-    text(text, color)
-    spacer("]")
-    clickRunsCommand(command)
-}
-
-fun SurfComponentBuilder.appendNewLineArrow() = append {
-    info("→", TextDecoration.BOLD)
-    appendSpace()
-}
-
-fun Long.ticks() = (this / 50).toInt()
-fun Duration.userContent(): String {
-    if (this.isNegative) return "Unbegrenzt"
-
-    var millis = this.toMillis()
+    var millis = toMillis()
 
     val days = millis / 86_400_000
     millis %= 86_400_000
@@ -81,14 +35,18 @@ fun Duration.userContent(): String {
     val seconds = millis / 1000
     millis %= 1000
 
-    val parts = mutableListOf<String>()
-    if (days > 0) parts.add("$days ${if (days == 1L) "Tag" else "Tage"}")
-    if (hours > 0) parts.add("$hours ${if (hours == 1L) "Stunde" else "Stunden"}")
-    if (minutes > 0) parts.add("$minutes ${if (minutes == 1L) "Minute" else "Minuten"}")
-    if (seconds > 0) parts.add("$seconds ${if (seconds == 1L) "Sekunde" else "Sekunden"}")
-    if (parts.isEmpty() && millis > 0) parts.add("$millis Millisekunden")
+    val parts = listOf(
+        "common.time.days" to days,
+        "common.time.hours" to hours,
+        "common.time.minutes" to minutes,
+        "essentials.duration.seconds" to seconds,
+    ).filter { (_, value) -> value > 0 }.ifEmpty {
+        if (millis > 0) listOf("essentials.duration.milliseconds" to millis) else emptyList()
+    }
 
-    return parts.joinToString(", ")
+    return parts.joinToComponent { (key, value) ->
+        SurfTranslations.translate(language, key, "count" to value).color(Colors.VARIABLE_VALUE)
+    }
 }
 
 fun SurfComponentBuilder.coloredDuration(
@@ -115,24 +73,3 @@ fun SurfComponentBuilder.coloredDuration(
 fun SurfComponentBuilder.coloredPing(
     ping: Long
 ) = coloredDuration(Duration.ofMillis(ping), Duration.ofMillis(100), Duration.ofMillis(300))
-
-fun Long.coloredComponent(good: Long = 200L, okay: Long = 1000L) =
-    buildText {
-        when {
-            this@coloredComponent < good -> append(
-                Component.text(
-                    this@coloredComponent.toString() + "ms",
-                    Colors.GREEN
-                )
-            )
-
-            this@coloredComponent < okay -> append(
-                Component.text(
-                    this@coloredComponent.toString() + "ms",
-                    Colors.YELLOW
-                )
-            )
-
-            else -> append(Component.text(this@coloredComponent.toString() + "ms", Colors.RED))
-        }
-    }

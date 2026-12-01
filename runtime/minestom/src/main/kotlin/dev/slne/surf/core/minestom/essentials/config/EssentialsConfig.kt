@@ -1,6 +1,7 @@
 package dev.slne.surf.core.minestom.essentials.config
 
-import dev.slne.surf.api.core.config.SpongeYmlConfigClass
+import dev.slne.surf.core.core.client.config.ConfigStore
+import dev.slne.surf.core.core.client.config.StoredConfig
 import java.nio.file.Path
 import net.minestom.server.coordinate.Pos
 import net.minestom.server.instance.Instance
@@ -19,9 +20,10 @@ data class SpawnPoint(
 }
 
 /**
- * The essentials `config.yml` of a Minestom server. Minestom has no world spawn, so `/spawn` uses
- * [spawn], or the entry of [instances] for the player's instance (keyed by instance UUID or by
- * dimension name, e.g. `minecraft:overworld`).
+ * The spawn handling of essentials on Minestom, stored in the config store as feature
+ * `essentials`, section `minestom` (usually set per server: `--server <name>`). Minestom has no
+ * world spawn, so `/spawn` uses [spawn], or the entry of [instances] for the player's instance
+ * (keyed by instance UUID or by dimension name, e.g. `minecraft:overworld`).
  */
 @ConfigSerializable
 data class EssentialsConfig(
@@ -32,12 +34,12 @@ data class EssentialsConfig(
         (instances[instance.uuid.toString()] ?: instances[instance.dimensionName] ?: spawn).toPos()
 }
 
-private lateinit var provider: SpongeYmlConfigClass<EssentialsConfig>
+private lateinit var stored: StoredConfig<EssentialsConfig>
 
-val essentialsConfig: EssentialsConfig get() = provider.getConfig()
+/** The current config; read on every use, so edits apply at runtime. */
+val essentialsConfig: EssentialsConfig get() = stored.value
 
-/** Loads `config.yml` from [dataPath], writing the defaults if it does not exist yet. */
-fun initEssentialsConfig(dataPath: Path) {
-    provider = object : SpongeYmlConfigClass<EssentialsConfig>(EssentialsConfig::class.java, dataPath, "config.yml") {}
-    provider.init()
+/** Registers the config; the former `config.yml` in [dataPath] is migrated once. */
+suspend fun initEssentialsConfig(dataPath: Path) {
+    stored = ConfigStore.register("essentials", section = "minestom", legacyFile = dataPath.resolve("config.yml"))
 }

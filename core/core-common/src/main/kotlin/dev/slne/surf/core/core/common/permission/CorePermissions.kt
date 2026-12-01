@@ -490,6 +490,22 @@ object CorePermissions : SurfPermissionRegistry by permissionRegistry() {
         val ADMIN_SERVER = create("$ADMIN.maintenance.server")
     }
 
+    /** The former surf-premium: `/premium` (Velocity). */
+    object Premium {
+        /** `/premium`: the holder's own premium and priority benefits. */
+        val COMMAND_PREMIUM = create("$COMMAND.premium")
+
+        /** `/premium <player>`: the benefits of another player. */
+        val COMMAND_PREMIUM_OTHERS = create("$TEAM.premium.others")
+    }
+
+    /** The former surf-bitmap-provider: `/surfcore bitmap …` (formerly `/lettergen`). */
+    object Bitmap {
+        // Admin actions (/surfcore bitmap ...)
+        val ADMIN_TRANSLATE = create("$ADMIN.bitmap.translate")
+        val ADMIN_HEAD = create("$ADMIN.bitmap.head")
+    }
+
     /** The former surf-whitelist: the `discord-link` join gate and `/surfcore discord-link …`. */
     object DiscordLink {
         /** Joins without a linked Discord account or Discord membership. */

@@ -1,6 +1,7 @@
 package dev.slne.surf.core.minestom.essentials.command
 
-import dev.slne.surf.api.core.messages.adventure.sendText
+import dev.slne.surf.api.core.messages.Colors
+import dev.slne.surf.api.core.messages.joinToComponent
 import dev.slne.surf.api.minestom.command.CommandAPICommand
 import dev.slne.surf.api.minestom.command.argument.DoubleArgument
 import dev.slne.surf.api.minestom.command.argument.StringArgument
@@ -12,29 +13,32 @@ import dev.slne.surf.api.minestom.command.dsl.entityArgument
 import dev.slne.surf.api.minestom.command.dsl.gameModeArgument
 import dev.slne.surf.api.minestom.command.dsl.integerArgument
 import dev.slne.surf.api.minestom.command.dsl.playerArgument
-import dev.slne.surf.api.minestom.command.dsl.playerExecutor
 import dev.slne.surf.api.minestom.command.dsl.playersArgument
 import dev.slne.surf.api.minestom.command.dsl.subcommand
 import dev.slne.surf.api.minestom.permission.hasPermission
 import dev.slne.surf.core.api.minestom.util.asPlayerViewer
+import dev.slne.surf.core.core.client.i18n.SurfTranslations
+import dev.slne.surf.core.core.client.i18n.language
+import dev.slne.surf.core.core.client.i18n.sendTranslated
 import dev.slne.surf.core.core.client.vanish.PlayerVisibility
 import dev.slne.surf.core.core.common.permission.CorePermissions
 import dev.slne.surf.core.minestom.command.VisibleLocalPlayerArgument
-import dev.slne.surf.core.minestom.command.failCommand
 import dev.slne.surf.core.minestom.essentials.service.GodService
 import dev.slne.surf.core.minestom.essentials.service.SpectateService
 import dev.slne.surf.core.minestom.essentials.service.teleportTracked
+import dev.slne.surf.core.minestom.essentials.util.TargetNoun
+import dev.slne.surf.core.minestom.essentials.util.displayName
+import dev.slne.surf.core.minestom.essentials.util.failTranslated
 import dev.slne.surf.core.minestom.essentials.util.hasEmptyInventory
 import dev.slne.surf.core.minestom.essentials.util.itemsToRemove
 import dev.slne.surf.core.minestom.essentials.util.requirePlayer
-import dev.slne.surf.core.minestom.essentials.util.senderName
 import dev.slne.surf.core.minestom.essentials.util.speedToMinestom
+import dev.slne.surf.core.minestom.essentials.util.targetPlaceholders
+import dev.slne.surf.core.minestom.essentials.util.targetsComponent
 import dev.slne.surf.core.minestom.essentials.util.topStandingY
-import dev.slne.surf.core.minestom.essentials.util.variableEntity
-import dev.slne.surf.core.minestom.essentials.util.variableGameMode
-import dev.slne.surf.core.minestom.essentials.util.variableTranslatable
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import net.kyori.adventure.text.Component
 import net.minestom.server.MinecraftServer
 import net.minestom.server.command.CommandSender
 import net.minestom.server.entity.Entity
@@ -53,7 +57,17 @@ internal fun CommandAPICommand.optionalPlayerArgument(othersPermission: String):
 internal fun targetOrSelf(sender: CommandSender, args: dev.slne.surf.api.minestom.command.executor.CommandArguments): Player =
     args.getOptional<Player>("player") ?: sender.requirePlayer()
 
+/** The `targets` and `count` placeholders of the single [player] for a summary text in the language of [sender]. */
+private fun singleTarget(sender: CommandSender, player: Player) = targetPlaceholders(sender.language(), listOf(player))
+
+/** The name of an entity as a message placeholder, in the variable colour unless it has its own. */
+private fun Entity.variableName(): Component = displayName().colorIfAbsent(Colors.VARIABLE_VALUE)
+
 // ---------------------------------------------------------------- gamemode
+
+/** The client-translated name of [gameMode] in the variable colour. */
+private fun gameModeComponent(gameMode: GameMode): Component =
+    Component.translatable("gameMode.${gameMode.name.lowercase()}", Colors.VARIABLE_VALUE)
 
 fun gameModeCommand() = commandTree("gamemode") {
     withAliases("gm")
@@ -65,12 +79,7 @@ fun gameModeCommand() = commandTree("gamemode") {
             val player = sender.requirePlayer()
 
             player.gameMode = gameMode
-            player.sendText {
-                appendSuccessPrefix()
-                success("Dein Spielmodus wurde zu ")
-                variableGameMode(gameMode)
-                success(" geändert.")
-            }
+            player.sendTranslated("essentials.gamemode.self", "gamemode" to gameModeComponent(gameMode))
         }
 
         playersArgument("target") {
@@ -82,21 +91,14 @@ fun gameModeCommand() = commandTree("gamemode") {
 
                 players.forEach { it.gameMode = gameMode }
 
-                sender.sendText {
-                    appendSuccessPrefix()
-                    success("Der Spielmodus von ")
-                    if (players.size == 1) variableValue(players.first().username) else variableValue("${players.size} Spielern")
-                    success(" wurde zu ")
-                    variableGameMode(gameMode)
-                    success(" geändert.")
-                }
+                // "von 3 Spielern": the dative of the common target names.
+                sender.sendTranslated(
+                    "essentials.gamemode.summary",
+                    "targets" to targetsComponent(sender.language(), players, TargetNoun.PLAYERS_DATIVE),
+                    "gamemode" to gameModeComponent(gameMode),
+                )
                 players.forEach { player ->
-                    player.sendText {
-                        appendInfoPrefix()
-                        info("Dein Spielmodus wurde zu ")
-                        variableGameMode(gameMode)
-                        info(" geändert.")
-                    }
+                    player.sendTranslated("essentials.gamemode.target", "gamemode" to gameModeComponent(gameMode))
                 }
             }
         }
@@ -105,7 +107,7 @@ fun gameModeCommand() = commandTree("gamemode") {
 
 private fun checkGameModePermission(sender: CommandSender, gameMode: GameMode) {
     if (!sender.hasPermission(CorePermissions.Essentials.gameMode(gameMode.name))) {
-        failCommand("Du hast keine Berechtigung, in diesen Spielmodus zu wechseln!")
+        sender.failTranslated("essentials.gamemode.no-permission")
     }
 }
 
@@ -124,16 +126,12 @@ internal fun CommandAPICommand.configureFly() {
         player.isFlying = flying
 
         if (player != sender) {
-            sender.sendText {
-                appendSuccessPrefix()
-                variableValue(player.username)
-                success(if (flying) " kann nun fliegen." else " kann nun nicht mehr fliegen.")
-            }
+            sender.sendTranslated(
+                if (flying) "essentials.fly.summary-enabled" else "essentials.fly.summary-disabled",
+                *singleTarget(sender, player),
+            )
         }
-        player.sendText {
-            appendSuccessPrefix()
-            success(if (flying) "Du kannst nun fliegen." else "Du kannst nun nicht mehr fliegen.")
-        }
+        player.sendTranslated(if (flying) "essentials.fly.enabled" else "essentials.fly.disabled")
     }
 }
 
@@ -148,20 +146,10 @@ internal fun CommandAPICommand.configureHeal() {
         player.foodSaturation = 5f
 
         if (player != sender) {
-            sender.sendText {
-                appendSuccessPrefix()
-                variableValue(player.username)
-                success(" wurde geheilt.")
-            }
-            player.sendText {
-                appendSuccessPrefix()
-                success("Du wurdest geheilt.")
-            }
+            sender.sendTranslated("essentials.heal.summary", *singleTarget(sender, player))
+            player.sendTranslated("essentials.heal.target")
         } else {
-            player.sendText {
-                appendSuccessPrefix()
-                success("Du hast dich geheilt.")
-            }
+            player.sendTranslated("essentials.heal.self")
         }
     }
 }
@@ -175,18 +163,12 @@ internal fun CommandAPICommand.configureGod() {
         val god = GodService.toggle(player.uuid)
 
         if (player != sender) {
-            sender.sendText {
-                appendSuccessPrefix()
-                variableValue(player.username)
-                success(" ist nun ")
-                variableValue(if (god) "unverwundbar." else "verwundbar.")
-            }
+            sender.sendTranslated(
+                if (god) "essentials.god.summary-enabled" else "essentials.god.summary-disabled",
+                *singleTarget(sender, player),
+            )
         }
-        player.sendText {
-            appendSuccessPrefix()
-            success("Du bist nun ")
-            variableValue(if (god) "unverwundbar." else "verwundbar.")
-        }
+        player.sendTranslated(if (god) "essentials.god.enabled" else "essentials.god.disabled")
     }
 }
 
@@ -199,9 +181,13 @@ private fun setWalkSpeed(player: Player, value: Double) {
     player.getAttribute(Attribute.MOVEMENT_SPEED).baseValue = value
 }
 
-private fun checkSpeed(speed: Double) {
-    if (speed !in 0.0..10.0) failCommand("Die Geschwindigkeit muss zwischen 0 und 10 liegen.")
+private fun checkSpeed(sender: CommandSender, speed: Double) {
+    if (speed !in 0.0..10.0) sender.failTranslated("essentials.speed.out-of-range")
 }
+
+/** The name of the speed of [labelKey] in the language of [receiver], to insert into a text. */
+private fun speedLabel(receiver: CommandSender, labelKey: String): String =
+    SurfTranslations.translator.raw(labelKey, receiver.language())
 
 /**
  * `speed` resets both speeds, `speed both <speed>` sets both, `speed walk|fly [speed] [player]` one
@@ -213,10 +199,7 @@ internal fun CommandAPICommand.configureSpeed() {
         val player = sender.requirePlayer()
         setWalkSpeed(player, DEFAULT_WALK_SPEED)
         player.flyingSpeed = DEFAULT_FLY_SPEED
-        player.sendText {
-            appendSuccessPrefix()
-            success("Deine Geh- und Fluggeschwindigkeit wurde zurückgesetzt.")
-        }
+        player.sendTranslated("essentials.speed.reset", "kind" to speedLabel(player, "essentials.speed.label-both"))
     }
 
     withSubcommand(subcommand("both") {
@@ -224,29 +207,28 @@ internal fun CommandAPICommand.configureSpeed() {
         anyExecutor { sender, args ->
             val player = sender.requirePlayer()
             val speed: Double = args.get("speed")
-            checkSpeed(speed)
+            checkSpeed(sender, speed)
             setWalkSpeed(player, speedToMinestom(speed).toDouble())
             player.flyingSpeed = speedToMinestom(speed)
-            player.sendText {
-                appendSuccessPrefix()
-                success("Deine Geh- und Fluggeschwindigkeit wurde auf ")
-                variableValue(speed.toString())
-                success(" gesetzt.")
-            }
+            player.sendTranslated(
+                "essentials.speed.set",
+                "kind" to speedLabel(player, "essentials.speed.label-both"),
+                "speed" to speed,
+            )
         }
     })
 
-    withSubcommand(speedSubcommand("walk", "Geh", CorePermissions.Essentials.SPEED_COMMAND_WALK, CorePermissions.Essentials.SPEED_COMMAND_WALK_OTHERS) { player, speed ->
+    withSubcommand(speedSubcommand("walk", "essentials.speed.label-walk", CorePermissions.Essentials.SPEED_COMMAND_WALK, CorePermissions.Essentials.SPEED_COMMAND_WALK_OTHERS) { player, speed ->
         setWalkSpeed(player, speed?.let { speedToMinestom(it).toDouble() } ?: DEFAULT_WALK_SPEED)
     })
-    withSubcommand(speedSubcommand("fly", "Flug", CorePermissions.Essentials.SPEED_COMMAND_FLY, CorePermissions.Essentials.SPEED_COMMAND_FLY_OTHERS) { player, speed ->
+    withSubcommand(speedSubcommand("fly", "essentials.speed.label-fly", CorePermissions.Essentials.SPEED_COMMAND_FLY, CorePermissions.Essentials.SPEED_COMMAND_FLY_OTHERS) { player, speed ->
         player.flyingSpeed = speed?.let { speedToMinestom(it) } ?: DEFAULT_FLY_SPEED
     })
 }
 
 private fun speedSubcommand(
     name: String,
-    label: String,
+    labelKey: String,
     permission: String,
     othersPermission: String,
     apply: (Player, Double?) -> Unit,
@@ -257,37 +239,22 @@ private fun speedSubcommand(
     anyExecutor { sender, args ->
         val speed = args.getOptional<Double>("speed")
         val target = targetOrSelf(sender, args)
-        speed?.let(::checkSpeed)
+        speed?.let { checkSpeed(sender, it) }
         apply(target, speed)
 
-        when {
-            target != sender && speed != null -> sender.sendText {
-                appendSuccessPrefix()
-                success("Du hast die ${label}geschwindigkeit von ")
-                variableValue(target.username)
-                success(" auf ")
-                variableValue(speed.toString())
-                success(" gesetzt.")
-            }
-
-            target != sender -> sender.sendText {
-                appendSuccessPrefix()
-                success("Du hast die ${label}geschwindigkeit von ")
-                variableValue(target.username)
-                success(" zurückgesetzt.")
-            }
-
-            speed != null -> target.sendText {
-                appendSuccessPrefix()
-                success("Deine ${label}geschwindigkeit wurde auf ")
-                variableValue(speed.toString())
-                success(" gesetzt.")
-            }
-
-            else -> target.sendText {
-                appendSuccessPrefix()
-                success("Deine ${label}geschwindigkeit wurde zurückgesetzt.")
-            }
+        if (target != sender) {
+            sender.sendTranslated(
+                if (speed == null) "essentials.speed.summary-reset" else "essentials.speed.summary-set",
+                *singleTarget(sender, target),
+                "kind" to speedLabel(sender, labelKey),
+                "speed" to speed,
+            )
+        } else {
+            target.sendTranslated(
+                if (speed == null) "essentials.speed.reset" else "essentials.speed.set",
+                "kind" to speedLabel(target, labelKey),
+                "speed" to speed,
+            )
         }
     }
 }
@@ -302,32 +269,27 @@ internal fun CommandAPICommand.configureTeleportRandom() {
             .filter { it != player && !it.hasPermission(CorePermissions.Essentials.TELEPORT_RANDOM_BYPASS) }
             .filter { PlayerVisibility.network.canSee(viewer, it.uuid) }
             .randomOrNull()
-            ?: failCommand("Es wurde kein Spieler gefunden, zu dem du teleportiert werden kannst.")
+            ?: sender.failTranslated("essentials.tpr.no-player")
 
         teleportTracked(player, selected.instance ?: return@anyExecutor, selected.position)
-        player.sendText {
-            appendSuccessPrefix()
-            success("Du wurdest zu ")
-            variableValue(selected.username)
-            success(" teleportiert.")
-        }
+        player.sendTranslated("essentials.tpr.teleported", "player" to selected.username)
     }
 }
 
 /**
  * Teleports [player] onto the highest solid block of their column. Only the loaded chunk is read;
- * Minestom generates nothing here, so an unloaded chunk fails.
+ * Minestom generates nothing here, so an unloaded chunk fails (with a message to [sender]).
  */
-private fun teleportToTop(player: Player) {
+private fun teleportToTop(sender: CommandSender, player: Player) {
     val instance = player.instance ?: return
     val position = player.position
-    val chunk = instance.getChunkAt(position) ?: failCommand("Der Chunk ist nicht geladen.")
+    val chunk = instance.getChunkAt(position) ?: sender.failTranslated("essentials.top.chunk-not-loaded")
     val dimension = instance.cachedDimensionType
     val x = position.blockX()
     val z = position.blockZ()
     val y = topStandingY(dimension.minY(), dimension.maxY()) { blockY ->
         chunk.getBlock(x, blockY, z, Block.Getter.Condition.TYPE)?.solid() == true
-    } ?: failCommand("Es wurde kein Block gefunden.")
+    } ?: sender.failTranslated("essentials.top.no-block")
 
     teleportTracked(player, instance, position.withY(y.toDouble()))
 }
@@ -336,19 +298,12 @@ internal fun CommandAPICommand.configureTop() {
     optionalPlayerArgument(CorePermissions.Essentials.TELEPORT_TOP_COMMAND_OTHERS)
     anyExecutor { sender, args ->
         val player = targetOrSelf(sender, args)
-        teleportToTop(player)
+        teleportToTop(sender, player)
 
         if (player != sender) {
-            sender.sendText {
-                appendSuccessPrefix()
-                variableValue(player.username)
-                success(" wurde zum höchsten Block teleportiert.")
-            }
+            sender.sendTranslated("essentials.top.summary", *singleTarget(sender, player))
         }
-        player.sendText {
-            appendSuccessPrefix()
-            success("Du wurdest zum höchsten Block teleportiert.")
-        }
+        player.sendTranslated("essentials.top.teleported")
     }
 }
 
@@ -364,44 +319,27 @@ internal fun CommandAPICommand.configureSkin() {
         anyExecutorSuspend { sender, args ->
             val target = targetOrSelf(sender, args)
             val self = target == sender
-            sender.sendText {
-                appendInfoPrefix()
-                if (self) info("Deine Skin-Daten werden zurückgesetzt...") else {
-                    info("Die Skin-Daten von ")
-                    variableValue(target.username)
-                    info(" werden zurückgesetzt...")
-                }
+            if (self) {
+                sender.sendTranslated("essentials.skin.reset-self-loading")
+            } else {
+                sender.sendTranslated("essentials.skin.reset-other-loading", "player" to target.username)
             }
 
             val skin = fetchSkin(target.username) ?: run {
-                sender.sendText {
-                    appendErrorPrefix()
-                    if (self) error("Deine Skin-Daten konnten nicht zurückgesetzt werden.") else {
-                        error("Die Skin-Daten von ")
-                        variableValue(target.username)
-                        error(" konnten nicht zurückgesetzt werden.")
-                    }
+                if (self) {
+                    sender.sendTranslated("essentials.skin.reset-self-failed")
+                } else {
+                    sender.sendTranslated("essentials.skin.reset-other-failed", "player" to target.username)
                 }
                 return@anyExecutorSuspend
             }
             target.skin = skin
 
             if (self) {
-                sender.sendText {
-                    appendSuccessPrefix()
-                    success("Deine Skin-Daten wurden erfolgreich zurückgesetzt.")
-                }
+                sender.sendTranslated("essentials.skin.reset-self")
             } else {
-                sender.sendText {
-                    appendSuccessPrefix()
-                    success("Die Skin-Daten von ")
-                    variableValue(target.username)
-                    success(" wurden zurückgesetzt.")
-                }
-                target.sendText {
-                    appendInfoPrefix()
-                    info("Deine Skin-Daten wurden zurückgesetzt.")
-                }
+                sender.sendTranslated("essentials.skin.reset-executor", "player" to target.username)
+                target.sendTranslated("essentials.skin.reset-target")
             }
         }
     })
@@ -417,48 +355,27 @@ private fun CommandAPICommand.configureSkinSet() {
         val target = targetOrSelf(sender, args)
         val self = target == sender
 
-        sender.sendText {
-            appendInfoPrefix()
-            if (self) info("Die Skin-Daten werden geladen...") else {
-                info("Die Skin-Daten von ")
-                variableValue(name)
-                info(" werden geladen...")
-            }
+        if (self) {
+            sender.sendTranslated("essentials.skin.set-self-loading")
+        } else {
+            sender.sendTranslated("essentials.skin.set-other-loading", "skin" to name)
         }
 
         val skin = fetchSkin(name) ?: run {
-            sender.sendText {
-                appendErrorPrefix()
-                if (self) error("Der Skin konnte nicht gefunden werden.") else {
-                    error("Der Skin von ")
-                    variableValue(name)
-                    error(" konnte nicht gefunden werden.")
-                }
+            if (self) {
+                sender.sendTranslated("essentials.skin.set-self-not-found")
+            } else {
+                sender.sendTranslated("essentials.skin.set-other-not-found", "skin" to name)
             }
             return@anyExecutorSuspend
         }
         target.skin = skin
 
         if (self) {
-            sender.sendText {
-                appendSuccessPrefix()
-                success("Dein Skin wurde erfolgreich zu ")
-                variableValue(name)
-                success(" geändert.")
-            }
+            sender.sendTranslated("essentials.skin.set-self", "skin" to name)
         } else {
-            sender.sendText {
-                appendSuccessPrefix()
-                success("Der Skin von ")
-                variableValue(target.username)
-                success(" wurde geändert.")
-            }
-            target.sendText {
-                appendInfoPrefix()
-                info("Dein Skin wurde zu ")
-                variableValue(name)
-                info(" geändert.")
-            }
+            sender.sendTranslated("essentials.skin.set-executor", "player" to target.username)
+            target.sendTranslated("essentials.skin.set-target", "skin" to name)
         }
     }
 }
@@ -469,28 +386,18 @@ fun spectateCommand() = commandTree("spectate") {
     withPermission(CorePermissions.Essentials.SPECTATE_COMMAND)
     anyExecutor { sender, _ ->
         val player = sender.requirePlayer()
-        val target = SpectateService.stop(player) ?: failCommand("Du beobachtest gerade keinen Spieler.")
+        val target = SpectateService.stop(player) ?: sender.failTranslated("essentials.spectate.not-spectating")
 
-        player.sendText {
-            appendSuccessPrefix()
-            success("Du beobachtest nun nicht mehr ")
-            variableEntity(target)
-            success(".")
-        }
+        player.sendTranslated("essentials.spectate.stopped", "target" to target.variableName())
     }
 
     entityArgument("target") {
         anyExecutor { sender, args ->
             val target: Entity = args.get("target")
             val player = sender.requirePlayer()
-            spectate(player, target)
+            spectate(sender, player, target)
 
-            player.sendText {
-                appendSuccessPrefix()
-                success("Du beobachtest nun ")
-                variableEntity(target)
-                success(".")
-            }
+            player.sendTranslated("essentials.spectate.target", "target" to target.variableName())
         }
 
         playerArgument("player") {
@@ -498,29 +405,22 @@ fun spectateCommand() = commandTree("spectate") {
             anyExecutor { sender, args ->
                 val target: Entity = args.get("target")
                 val player: Player = args.get("player")
-                spectate(player, target)
+                spectate(sender, player, target)
 
-                sender.sendText {
-                    appendSuccessPrefix()
-                    variableValue(player.username)
-                    success(" beobachtet nun ")
-                    variableEntity(target)
-                    success(".")
-                }
-                player.sendText {
-                    appendSuccessPrefix()
-                    success("Du beobachtest nun ")
-                    variableEntity(target)
-                    success(".")
-                }
+                sender.sendTranslated(
+                    "essentials.spectate.success",
+                    "player" to player.username,
+                    "target" to target.variableName(),
+                )
+                player.sendTranslated("essentials.spectate.target", "target" to target.variableName())
             }
         }
     }
 }
 
-private fun spectate(player: Player, target: Entity) {
-    if (player == target) failCommand("Du kannst dich nicht selbst beobachten.")
-    if (player.instance != target.instance) failCommand("Das Ziel befindet sich in einer anderen Welt.")
+private fun spectate(sender: CommandSender, player: Player, target: Entity) {
+    if (player == target) sender.failTranslated("essentials.spectate.self")
+    if (player.instance != target.instance) sender.failTranslated("essentials.spectate.other-world")
     player.gameMode = GameMode.SPECTATOR
     SpectateService.start(player, target)
 }
@@ -531,12 +431,9 @@ fun clearCommand() = commandTree("clear") {
     withPermission(CorePermissions.Essentials.CLEAR_COMMAND)
     anyExecutor { sender, _ ->
         val player = sender.requirePlayer()
-        if (player.hasEmptyInventory()) failCommand("Dein Inventar ist bereits leer.")
+        if (player.hasEmptyInventory()) sender.failTranslated("essentials.clear.already-empty")
         player.inventory.clear()
-        player.sendText {
-            appendSuccessPrefix()
-            success("Dein Inventar wurde geleert.")
-        }
+        player.sendTranslated("essentials.clear.cleared")
     }
 
     playersArgument("targets") {
@@ -554,31 +451,22 @@ fun clearCommand() = commandTree("clear") {
     }
 }
 
+/** The names of [players] in the variable colour, joined like vanilla. */
+private fun playerList(players: Collection<Player>): Component =
+    players.joinToComponent { Component.text(it.username, Colors.VARIABLE_VALUE) }
+
 private fun clearAll(sender: CommandSender, players: List<Player>) {
     val (alreadyEmpty, cleared) = players.partition { it.hasEmptyInventory() }
     cleared.forEach { player ->
         player.inventory.clear()
-        player.sendText {
-            appendSuccessPrefix()
-            success("Dein Inventar wurde geleert.")
-        }
+        player.sendTranslated("essentials.clear.cleared")
     }
 
     if (cleared.isNotEmpty()) {
-        sender.sendText {
-            appendSuccessPrefix()
-            success("Das Inventar von ")
-            variableValue(cleared.joinToString(", ") { it.username })
-            success(" wurde geleert.")
-        }
+        sender.sendTranslated("essentials.clear.cleared-others", "players" to playerList(cleared))
     }
     if (alreadyEmpty.isNotEmpty()) {
-        sender.sendText {
-            appendErrorPrefix()
-            error("Das Inventar von ")
-            variableValue(alreadyEmpty.joinToString(", ") { it.username })
-            error(" war bereits leer.")
-        }
+        sender.sendTranslated("essentials.clear.already-empty-others", "players" to playerList(alreadyEmpty))
     }
 }
 
@@ -602,34 +490,23 @@ private fun clearItems(sender: CommandSender, players: List<Player>, material: M
             toRemove.forEachIndexed { slot, take ->
                 if (take > 0) inventory.setItemStack(slot, stacks[slot].withAmount { it - take })
             }
-            player.sendText {
-                appendSuccessPrefix()
-                success("Es wurden ")
-                variableValue(found.toString())
-                success(" Items aus deinem Inventar entfernt.")
-            }
+            player.sendTranslated("essentials.clear.removed-target", "amount" to found)
         }
         removed[player] = found
     }
 
     if (removed.isNotEmpty()) {
-        sender.sendText {
-            appendSuccessPrefix()
-            if (maxCount == 0) {
-                success("Es wurden ${removed.values.sum()} passende Items in ${removed.size} Inventaren gefunden.")
-            } else {
-                success("Es wurden ${removed.values.sum()} Items aus ${removed.size} Inventaren entfernt.")
-            }
+        if (maxCount == 0) {
+            sender.sendTranslated(
+                "essentials.clear.counted",
+                "amount" to removed.values.sum(),
+                "players" to playerList(removed.keys),
+            )
+        } else {
+            sender.sendTranslated("essentials.clear.removed", "amount" to removed.values.sum(), "inventories" to removed.size)
         }
     }
     if (notFound.isNotEmpty()) {
-        sender.sendText {
-            appendErrorPrefix()
-            error("In den Inventaren von ")
-            variableValue(notFound.joinToString(", ") { it.username })
-            error(" wurden keine ")
-            variableTranslatable(material.translationKey())
-            error(" gefunden.")
-        }
+        sender.sendTranslated("essentials.clear.no-matches", "players" to playerList(notFound))
     }
 }

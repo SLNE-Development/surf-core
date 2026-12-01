@@ -5,7 +5,7 @@ import dev.jorel.commandapi.arguments.LocationType
 import dev.jorel.commandapi.executors.CommandArguments
 import dev.jorel.commandapi.kotlindsl.*
 import dev.jorel.commandapi.wrappers.FunctionWrapper
-import dev.slne.surf.api.core.messages.adventure.sendText
+import dev.slne.surf.core.core.client.i18n.sendTranslated
 import dev.slne.surf.core.core.common.permission.CorePermissions
 import dev.slne.surf.core.paper.essentials.util.util.isFolia
 import org.bukkit.Bukkit
@@ -88,16 +88,12 @@ fun functionCommand() = commandTree("function") {
                     val entity: Entity by args
                     val commands = name.sumOf { it.runAs(entity) }
 
-                    executor.sendText {
-                        appendSuccessPrefix()
-                        success("Die Funktion ")
-                        variableValue(args.getRaw("name") ?: "")
-                        success(" wurde als ")
-                        variableValue(entity.name)
-                        success(" ausgeführt (")
-                        variableValue(commands)
-                        success(" Befehle).")
-                    }
+                    executor.sendTranslated(
+                        "essentials.function.run-as",
+                        "function" to (args.getRaw("name") ?: ""),
+                        "entity" to entity.name,
+                        "commands" to commands,
+                    )
                 }
             }
         }
@@ -113,29 +109,17 @@ private fun Argument<*>.macroWithExecutor(withClause: (CommandArguments) -> Stri
 private fun rejectOnFolia(executor: CommandSender): Boolean {
     if (!Bukkit.getServer().isFolia()) return false
 
-    executor.sendText {
-        appendErrorPrefix()
-        error("Der Function-Befehl wird auf Folia-Servern nicht unterstützt.")
-    }
+    executor.sendTranslated("essentials.function.folia")
     return true
 }
 
 private fun sendFunctionsRun(executor: CommandSender, args: CommandArguments, functions: Int, commands: Int) {
-    executor.sendText {
-        appendSuccessPrefix()
-        if (functions == 1) {
-            success("Die Funktion ")
-            variableValue(args.getRaw("name") ?: "")
-            success(" wurde ausgeführt (")
-        } else {
-            variableValue(functions)
-            success(" Funktionen aus ")
-            variableValue(args.getRaw("name") ?: "")
-            success(" wurden ausgeführt (")
-        }
-        variableValue(commands)
-        success(" Befehle).")
-    }
+    executor.sendTranslated(
+        if (functions == 1) "essentials.function.run" else "essentials.function.run-many",
+        "function" to (args.getRaw("name") ?: ""),
+        "functions" to functions,
+        "commands" to commands,
+    )
 }
 
 /**
@@ -145,7 +129,7 @@ private fun sendFunctionsRun(executor: CommandSender, args: CommandArguments, fu
 private fun dispatchMacroFunction(executor: CommandSender, args: CommandArguments, macroArguments: String) {
     if (rejectOnFolia(executor)) return
 
-    val location = executor.vanillaSourceLocation()
+    val location = executor.commandSourceLocation()
     val source = location?.let {
         FunctionDispatchSource(
             dimension = it.world.key.asString(),
@@ -154,26 +138,16 @@ private fun dispatchMacroFunction(executor: CommandSender, args: CommandArgument
             z = it.z,
             yaw = it.yaw,
             pitch = it.pitch,
-            entity = executor.vanillaSourceEntity()?.uniqueId,
+            entity = executor.commandSourceEntity()?.uniqueId,
         )
     }
     val function = args.getRaw("name") ?: ""
     val command = buildFunctionDispatchCommand(function, macroArguments, source)
 
     if (!Bukkit.dispatchCommand(Bukkit.getConsoleSender(), command)) {
-        executor.sendText {
-            appendErrorPrefix()
-            error("Die Funktion ")
-            variableValue(function)
-            error(" konnte nicht mit Makro-Argumenten ausgeführt werden.")
-        }
+        executor.sendTranslated("essentials.function.macro-failed", "function" to function)
         return
     }
 
-    executor.sendText {
-        appendSuccessPrefix()
-        success("Die Funktion ")
-        variableValue(function)
-        success(" wurde mit Makro-Argumenten ausgeführt. Fehler der Makros stehen in der Konsole.")
-    }
+    executor.sendTranslated("essentials.function.macro-run", "function" to function)
 }

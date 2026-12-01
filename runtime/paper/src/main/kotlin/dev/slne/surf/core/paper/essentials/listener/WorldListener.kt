@@ -1,9 +1,9 @@
 package dev.slne.surf.core.paper.essentials.listener
 
-import dev.slne.surf.api.core.messages.adventure.sendText
 import dev.slne.surf.api.paper.event.cancel
-import dev.slne.surf.core.paper.essentials.service.WorldService
+import dev.slne.surf.core.core.client.i18n.sendTranslated
 import dev.slne.surf.core.core.common.permission.CorePermissions
+import dev.slne.surf.core.paper.essentials.service.WorldService
 import org.bukkit.World
 import org.bukkit.entity.Player
 import org.bukkit.event.EventHandler
@@ -26,20 +26,16 @@ object WorldListener : Listener {
 
         if (!player.hasPermission(CorePermissions.Essentials.WORLD_BYPASS)) {
             event.cancel()
-            player.sendText {
-                appendErrorPrefix()
-
-                when (world.environment) {
-                    World.Environment.NETHER -> error("Der Nether ist zurzeit deaktiviert.")
-                    World.Environment.THE_END -> error("Das End ist zurzeit deaktiviert.")
-                    else -> error("Du kannst dieses Portal nicht benutzen!")
-                }
-            }
+            player.sendTranslated(portalLockedKey(world))
         } else {
-            player.sendText {
-                appendSuccessPrefix()
-                success("Du hast die Portal-Sperre umgangen.")
-            }
+            player.sendTranslated("essentials.listener.portal-bypassed")
         }
     }
+}
+
+/** The message for a portal into the locked [world] (also used by [CanvasListener]). */
+internal fun portalLockedKey(world: World): String = when (world.environment) {
+    World.Environment.NETHER -> "essentials.listener.portal-nether-locked"
+    World.Environment.THE_END -> "essentials.listener.portal-end-locked"
+    else -> "essentials.listener.portal-locked"
 }

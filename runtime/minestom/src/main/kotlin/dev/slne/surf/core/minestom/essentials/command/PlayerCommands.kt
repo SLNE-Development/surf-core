@@ -1,11 +1,9 @@
 package dev.slne.surf.core.minestom.essentials.command
 
-import dev.slne.surf.api.core.font.toSmallCaps
 import dev.slne.surf.api.core.messages.Colors
 import dev.slne.surf.api.core.messages.adventure.buildText
-import dev.slne.surf.api.core.messages.adventure.sendText
+import dev.slne.surf.api.core.messages.joinToComponent
 import dev.slne.surf.api.core.minimessage.miniMessage
-import dev.slne.surf.api.core.util.dateTimeFormatter
 import dev.slne.surf.api.minestom.command.dsl.anyExecutor
 import dev.slne.surf.api.minestom.command.dsl.commandTree
 import dev.slne.surf.api.minestom.command.dsl.greedyStringArgument
@@ -14,19 +12,24 @@ import dev.slne.surf.api.minestom.command.dsl.literalArgument
 import dev.slne.surf.api.minestom.command.dsl.playerExecutor
 import dev.slne.surf.api.minestom.permission.hasPermission
 import dev.slne.surf.core.api.minestom.util.asPlayerViewer
+import dev.slne.surf.core.core.client.i18n.SurfTranslations
+import dev.slne.surf.core.core.client.i18n.formatDateTime
+import dev.slne.surf.core.core.client.i18n.sendTranslated
+import dev.slne.surf.core.core.client.i18n.translate
 import dev.slne.surf.core.core.client.vanish.PlayerVisibility
 import dev.slne.surf.core.core.common.permission.CorePermissions
+import dev.slne.surf.core.i18n.Languages
 import dev.slne.surf.core.minestom.command.VisibleLocalPlayerArgument
-import dev.slne.surf.core.minestom.command.failCommand
 import dev.slne.surf.core.minestom.essentials.config.essentialsConfig
 import dev.slne.surf.core.minestom.essentials.service.LastLocationService
 import dev.slne.surf.core.minestom.essentials.service.teleportTracked
 import dev.slne.surf.core.minestom.essentials.util.displayName
+import dev.slne.surf.core.minestom.essentials.util.failTranslated
 import dev.slne.surf.core.minestom.essentials.util.requireItemInHand
 import dev.slne.surf.core.minestom.essentials.util.senderName
 import dev.slne.surf.core.minestom.essentials.util.wrapWords
 import java.time.Instant
-import java.time.LocalDateTime
+import java.time.OffsetDateTime
 import java.time.ZoneId
 import java.util.*
 import java.util.concurrent.ConcurrentHashMap
@@ -37,6 +40,7 @@ import net.kyori.adventure.text.Component
 import net.kyori.adventure.text.format.TextDecoration
 import net.luckperms.api.LuckPermsProvider
 import net.minestom.server.MinecraftServer
+import net.minestom.server.command.CommandSender
 import net.minestom.server.component.DataComponents
 import net.minestom.server.entity.Player
 import net.minestom.server.instance.Instance
@@ -61,17 +65,11 @@ private fun spawnCommand() = commandTree("spawn") {
     withPermission(CorePermissions.Essentials.SPAWN_COMMAND)
     playerExecutor { player, _ ->
         val instance = player.instance ?: return@playerExecutor
-        player.sendText {
-            appendInfoPrefix()
-            info("Du wirst zum Spawn teleportiert...")
-        }
+        player.sendTranslated("essentials.spawn.teleporting")
 
         teleportTracked(player, instance, essentialsConfig.spawnOf(instance))
 
-        player.sendText {
-            appendSuccessPrefix()
-            success("Du wurdest zum Spawn teleportiert.")
-        }
+        player.sendTranslated("essentials.spawn.teleported")
     }
 
     instanceArgument("world") {
@@ -79,21 +77,11 @@ private fun spawnCommand() = commandTree("spawn") {
         playerExecutor { player, args ->
             val world: Instance = args.get("world")
 
-            player.sendText {
-                appendInfoPrefix()
-                info("Du wirst zum Spawn der Welt ")
-                variableValue(world.displayName)
-                info(" teleportiert...")
-            }
+            player.sendTranslated("essentials.spawn.teleporting-world", "world" to world.displayName)
 
             teleportTracked(player, world, essentialsConfig.spawnOf(world))
 
-            player.sendText {
-                appendSuccessPrefix()
-                success("Du wurdest zum Spawn der Welt ")
-                variableValue(world.displayName)
-                success(" teleportiert.")
-            }
+            player.sendTranslated("essentials.spawn.teleported-world", "world" to world.displayName)
         }
     }
 }
@@ -102,19 +90,13 @@ private fun backCommand() = commandTree("back") {
     withPermission(CorePermissions.Essentials.BACK_COMMAND)
     playerExecutor { player, _ ->
         val (instance, position) = LastLocationService.lastLocation(player.uuid)
-            ?: failCommand("Du besitzt keinen letzten Standort.")
+            ?: player.failTranslated("essentials.back.no-location")
 
-        player.sendText {
-            appendInfoPrefix()
-            info("Du wirst zu deinem letzten Standort teleportiert...")
-        }
+        player.sendTranslated("essentials.back.teleporting")
 
         teleportTracked(player, instance, position)
 
-        player.sendText {
-            appendSuccessPrefix()
-            success("Du wurdest zu deinem letzten Standort teleportiert.")
-        }
+        player.sendTranslated("essentials.back.teleported")
     }
 }
 
@@ -131,16 +113,13 @@ private fun hatCommand() = commandTree("hat") {
         val helmet = player.helmet
 
         if (!player.hasPermission(CorePermissions.Essentials.HAT_COMMAND_BYPASS) && helmet.isPreventArmorChange()) {
-            failCommand("Du kannst deinen Hut nicht verändern!")
+            player.failTranslated("essentials.hat.locked-self")
         }
 
         player.helmet = itemInHand
         player.itemInMainHand = helmet
 
-        player.sendText {
-            appendSuccessPrefix()
-            success(if (itemInHand.isAir) "Du hast deinen Hut entfernt." else "Du hast deinen Hut gesetzt.")
-        }
+        player.sendTranslated(if (itemInHand.isAir) "essentials.hat.removed-self" else "essentials.hat.set-self")
     }
 
     then(VisibleLocalPlayerArgument("player").apply {
@@ -151,30 +130,24 @@ private fun hatCommand() = commandTree("hat") {
             val helmet = player.helmet
 
             if (!executor.hasPermission(CorePermissions.Essentials.HAT_COMMAND_BYPASS) && helmet.isPreventArmorChange()) {
-                failCommand("${player.username}s Hut kann nicht verändert werden!")
+                executor.failTranslated("essentials.hat.locked-other", "player" to player.username)
             }
 
             player.helmet = itemInHand
             executor.itemInMainHand = helmet
 
             val removed = itemInHand.isAir
-            executor.sendText {
-                appendSuccessPrefix()
-                variableValue(player.username)
-                success(if (removed) "s Hut wurde entfernt." else "s Hut wurde gesetzt.")
-            }
-            player.sendText {
-                appendSuccessPrefix()
-                success(if (removed) "Dir wurde der Hut entfernt." else "Dir wurde der Hut gesetzt.")
-            }
+            executor.sendTranslated(
+                if (removed) "essentials.hat.removed-executor" else "essentials.hat.set-executor",
+                "player" to player.username,
+            )
+            player.sendTranslated(if (removed) "essentials.hat.removed-target" else "essentials.hat.set-target")
         }
     })
 }
 
 private fun openTrash(player: Player) {
-    player.openInventory(Inventory(InventoryType.CHEST_6_ROW, buildText {
-        info("Mülleimer".toSmallCaps(), TextDecoration.BOLD)
-    }))
+    player.openInventory(Inventory(InventoryType.CHEST_6_ROW, player.translate("essentials.trash.title")))
     player.playSound(Sound.sound(SoundEvent.BLOCK_BARREL_OPEN, Sound.Source.UI, 1f, 1f), Sound.Emitter.self())
 }
 
@@ -182,10 +155,7 @@ private fun trashCommand() = commandTree("trash") {
     withPermission(CorePermissions.Essentials.TRASH_COMMAND)
     playerExecutor { player, _ ->
         openTrash(player)
-        player.sendText {
-            appendSuccessPrefix()
-            success("Du hast deinen Mülleimer geöffnet.")
-        }
+        player.sendTranslated("essentials.trash.self")
     }
 
     then(VisibleLocalPlayerArgument("player").apply {
@@ -194,18 +164,8 @@ private fun trashCommand() = commandTree("trash") {
             val player: Player = args.get("player")
             openTrash(player)
 
-            player.sendText {
-                appendSuccessPrefix()
-                success("Dein Mülleimer wurde von ")
-                variableValue(executor.senderName)
-                success(" geöffnet.")
-            }
-            executor.sendText {
-                appendSuccessPrefix()
-                success("Du hast den Mülleimer für ")
-                variableValue(player.username)
-                success(" geöffnet.")
-            }
+            player.sendTranslated("essentials.trash.target", "player" to executor.senderName)
+            executor.sendTranslated("essentials.trash.executor", "player" to player.username)
         }
     })
 }
@@ -217,8 +177,8 @@ private fun renameCommand() = commandTree("rename") {
             val content: String = args.get("content")
             val item = player.requireItemInHand()
 
-            if (content.length > 32 && !player.hasPermission(CorePermissions.Essentials.RENAME_COMMAND_BYPASS)) {
-                failCommand("Der Name darf nicht länger als 32 Zeichen sein.")
+            if (content.length > MAX_RENAME_LENGTH && !player.hasPermission(CorePermissions.Essentials.RENAME_COMMAND_BYPASS)) {
+                player.failTranslated("essentials.rename.too-long", "max" to MAX_RENAME_LENGTH)
             }
 
             val displayName = if (player.hasPermission(CorePermissions.Essentials.RENAME_COMMAND_MINIMESSAGE)) {
@@ -229,15 +189,16 @@ private fun renameCommand() = commandTree("rename") {
 
             player.itemInMainHand = item.withCustomName(displayName.decoration(TextDecoration.ITALIC, false))
 
-            player.sendText {
-                appendSuccessPrefix()
-                success("Das Item wurde umbenannt.")
-            }
+            player.sendTranslated("essentials.rename.renamed")
         }
     }
 }
 
+private const val MAX_RENAME_LENGTH = 32
 private const val MAX_SIGN_TEXT_LENGTH = 50
+
+/** The item lore does not know who views it, so the signature is in the fallback language (as on Paper). */
+private const val SIGN_LORE_LANGUAGE = Languages.FALLBACK
 private val SIGN_COOLDOWN = 30.minutes
 private val signCooldowns = ConcurrentHashMap<UUID, Long>()
 
@@ -255,31 +216,17 @@ private fun ItemStack.signed(signerName: String, text: String?): ItemStack {
     val lore = get(DataComponents.LORE).orEmpty()
     val baseSize = getTag(SIGN_BASE_LORE_SIZE)?.coerceAtMost(lore.size) ?: lore.size
     val signedAt = System.currentTimeMillis()
-    val signedAtFormatted = dateTimeFormatter.format(
-        LocalDateTime.ofInstant(Instant.ofEpochMilli(signedAt), ZoneId.systemDefault())
-    )
+    val signedAtFormatted = OffsetDateTime.ofInstant(Instant.ofEpochMilli(signedAt), ZoneId.systemDefault())
+        .formatDateTime(SIGN_LORE_LANGUAGE)
 
     val signature = buildList {
         add(Component.space())
-        add(buildText {
-            text("✦ ", Colors.VARIABLE_VALUE)
-            text("Signiert von ".toSmallCaps(), Colors.WHITE)
-            append(miniMessage.deserialize(signerName))
-            text(" ✦", Colors.VARIABLE_VALUE)
-        }.decoration(TextDecoration.ITALIC, false))
-        add(buildText {
-            text("» ", Colors.VARIABLE_VALUE)
-            text("Signiert am ".toSmallCaps(), Colors.WHITE)
-            variableValue(signedAtFormatted, TextDecoration.BOLD)
-            text(" «", Colors.VARIABLE_VALUE)
-        }.decoration(TextDecoration.ITALIC, false))
+        add(signLoreLine("essentials.sign-lore.signed-by", "signer" to miniMessage.deserialize(signerName)))
+        add(signLoreLine("essentials.sign-lore.signed-at", "date" to signedAtFormatted))
 
         if (text != null) {
             add(Component.empty())
-            add(buildText {
-                text("» ", Colors.VARIABLE_VALUE)
-                text("Beschreibung:".toSmallCaps(), Colors.WHITE)
-            }.decoration(TextDecoration.ITALIC, false))
+            add(signLoreLine("essentials.sign-lore.description"))
             text.split("<br>").flatMap { wrapWords(it, 50) }.forEach { line ->
                 add(if (line.isBlank()) Component.empty() else buildText { white(line) }.decoration(TextDecoration.ITALIC, false))
             }
@@ -294,6 +241,14 @@ private fun ItemStack.signed(signerName: String, text: String?): ItemStack {
         .withTag(SIGNED_TEXT, text)
 }
 
+/** A signature lore line of [key]: text without a colour tag is white, never italic. */
+private fun signLoreLine(key: String, vararg placeholders: Pair<String, Any?>): Component =
+    Component.text()
+        .color(Colors.WHITE)
+        .decoration(TextDecoration.ITALIC, false)
+        .append(SurfTranslations.translate(SIGN_LORE_LANGUAGE, key, *placeholders))
+        .build()
+
 private fun signCommand() = commandTree("sign") {
     withPermission(CorePermissions.Essentials.SIGN_COMMAND)
     playerExecutor { player, _ -> sign(player, null) }
@@ -307,14 +262,7 @@ private fun sign(player: Player, text: String?) {
 
     val textLength = text?.length ?: 0
     if (textLength > MAX_SIGN_TEXT_LENGTH && !player.hasPermission(CorePermissions.Essentials.SIGN_COMMAND_BYPASS_LENGTH)) {
-        player.sendText {
-            appendErrorPrefix()
-            error("Der Text darf maximal ")
-            variableValue(MAX_SIGN_TEXT_LENGTH.toString())
-            error(" Zeichen lang sein (aktuell: ")
-            variableValue(textLength.toString())
-            error(").")
-        }
+        player.sendTranslated("essentials.sign.too-long", "max" to MAX_SIGN_TEXT_LENGTH, "length" to textLength)
         return
     }
 
@@ -323,7 +271,7 @@ private fun sign(player: Player, text: String?) {
     if (lastSigned != null && now - lastSigned < SIGN_COOLDOWN.inWholeMilliseconds &&
         !player.hasPermission(CorePermissions.Essentials.SIGN_COMMAND_BYPASS)
     ) {
-        failCommand("Du kannst nur alle 30 Minuten ein Item signieren.")
+        player.failTranslated("essentials.sign.cooldown")
     }
 
     val prefix = runCatching {
@@ -332,10 +280,7 @@ private fun sign(player: Player, text: String?) {
 
     player.itemInMainHand = item.signed("$prefix${player.username}", text)
 
-    player.sendText {
-        appendSuccessPrefix()
-        success("Das Item wurde signiert.")
-    }
+    player.sendTranslated("essentials.sign.signed")
 
     signCooldowns[player.uuid] = now
 }
@@ -347,10 +292,7 @@ private fun suicideCommand() = commandTree("suicide") {
         player.exp = 0f
         player.kill()
 
-        player.sendText {
-            appendSuccessPrefix()
-            success("Du wurdest auf tragische Weise getötet!")
-        }
+        player.sendTranslated("essentials.suicide.self")
     }
 
     then(VisibleLocalPlayerArgument("player").apply {
@@ -360,10 +302,7 @@ private fun suicideCommand() = commandTree("suicide") {
             player.inventory.clear()
             player.kill()
 
-            player.sendText {
-                appendSuccessPrefix()
-                success("${executor.senderName} starb auf tragischer Weise.")
-            }
+            player.sendTranslated("essentials.suicide.target", "sender" to executor.senderName)
         }
     })
 }
@@ -377,24 +316,22 @@ fun listCommand() = commandTree("list") {
     }
 }
 
-private fun sendList(executor: net.minestom.server.command.CommandSender, uuids: Boolean) {
+private fun sendList(executor: CommandSender, uuids: Boolean) {
     val viewer = executor.asPlayerViewer()
     val players = MinecraftServer.getConnectionManager().onlinePlayers
         .filter { PlayerVisibility.network.canSee(viewer, it.uuid) }
         .sortedBy { it.username.lowercase() }
 
     if (players.isEmpty()) {
-        failCommand("Es sind aktuell keine Spieler online.")
+        executor.failTranslated("essentials.list.none-online")
     }
 
-    executor.sendText {
-        appendInfoPrefix()
-        info("Es sind aktuell ")
-        variableValue(players.size)
-        info(" Spieler online: ")
-        players.forEachIndexed { index, player ->
-            if (index > 0) spacer(", ")
-            variableValue(if (uuids) "${player.username} (${player.uuid})" else player.username)
+    val names = players.joinToComponent { player ->
+        if (uuids) {
+            executor.translate("essentials.list.entry-uuid", "player" to player.username, "uuid" to player.uuid.toString())
+        } else {
+            executor.translate("essentials.list.entry", "player" to player.username)
         }
     }
+    executor.sendTranslated("essentials.list.online", "count" to players.size, "players" to names)
 }

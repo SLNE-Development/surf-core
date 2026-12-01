@@ -7,16 +7,18 @@ package dev.slne.surf.core.paper.essentials.util.time
  */
 enum class NamedTime(
     val key: String,
-    val timeName: String,
     val ticks: Long,
     val showInCommands: Boolean = true,
 ) {
-    DAY("minecraft:day", "Tag", 1_000),
-    NOON("minecraft:noon", "Mittag", 6_000),
-    NIGHT("minecraft:night", "Nacht", 13_000),
-    MIDNIGHT("minecraft:midnight", "Mitternacht", 18_000),
-    WAKE_UP_FROM_SLEEP("minecraft:wake_up_from_sleep", "Aufwachen", 0, showInCommands = false),
-    ROLL_VILLAGE_SIEGE("minecraft:roll_village_siege", "Dorfbelagerung", 18_000, showInCommands = false);
+    DAY("minecraft:day", 1_000),
+    NOON("minecraft:noon", 6_000),
+    NIGHT("minecraft:night", 13_000),
+    MIDNIGHT("minecraft:midnight", 18_000),
+    WAKE_UP_FROM_SLEEP("minecraft:wake_up_from_sleep", 0, showInCommands = false),
+    ROLL_VILLAGE_SIEGE("minecraft:roll_village_siege", 18_000, showInCommands = false);
+
+    /** The translation key of the marker's display name (`essentials.time.marker.wake-up-from-sleep`). */
+    val nameKey: String get() = "essentials.time.marker.${name.lowercase().replace('_', '-')}"
 
     /** The clock this marker belongs to. */
     val clockKey: String get() = CLOCK_KEY

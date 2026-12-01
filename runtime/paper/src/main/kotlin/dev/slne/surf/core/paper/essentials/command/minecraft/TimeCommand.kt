@@ -7,14 +7,16 @@ import dev.jorel.commandapi.arguments.LiteralArgument
 import dev.jorel.commandapi.executors.CommandArguments
 import dev.jorel.commandapi.kotlindsl.*
 import dev.jorel.commandapi.wrappers.NativeProxyCommandSender
-import dev.slne.surf.api.core.messages.adventure.sendText
 import dev.slne.surf.api.paper.SurfApiPaper
+import dev.slne.surf.core.core.client.i18n.SurfTranslations
+import dev.slne.surf.core.core.client.i18n.language
+import dev.slne.surf.core.core.client.i18n.sendTranslated
 import dev.slne.surf.core.core.common.permission.CorePermissions
-import dev.slne.surf.core.paper.command.failCommand
 import dev.slne.surf.core.paper.essentials.command.argument.SignedTimeArgument
 import dev.slne.surf.core.paper.essentials.command.argument.TimelineArgument
 import dev.slne.surf.core.paper.essentials.command.argument.WorldClockArgument
 import dev.slne.surf.core.paper.essentials.command.argument.namedTimeArgument
+import dev.slne.surf.core.paper.essentials.command.failTranslated
 import dev.slne.surf.core.paper.essentials.util.time.NamedTime
 import dev.slne.surf.core.paper.essentials.util.time.addClockTicks
 import dev.slne.surf.core.paper.essentials.util.time.timelineCurrentTicks
@@ -102,7 +104,7 @@ private fun clockNodes(clockOf: TimeClockGetter, withGameTime: Boolean): List<Ar
 
 private fun defaultClockOf(sender: NativeProxyCommandSender): WorldClock {
     val clock: WorldClock? = sender.world.defaultClock
-    return clock ?: failCommand("Die Welt ${sender.world.name} hat keine Standard-Uhr.")
+    return clock ?: sender.failTranslated("essentials.time.no-default-clock", "world" to sender.world.name)
 }
 
 private val WorldClock.keyName get() = key().asString()
@@ -119,33 +121,22 @@ private fun forEveryWorld(block: suspend (World) -> Unit) {
 private fun setTime(sender: NativeProxyCommandSender, clock: WorldClock, ticks: Long) {
     forEveryWorld { it.setFullTime(clock, ticks) }
 
-    sender.sendText {
-        appendSuccessPrefix()
-        success("Die Zeit wurde auf")
-        appendSpace()
-        variableValue("$ticks Ticks")
-        appendSpace()
-        success("gesetzt.")
-    }
+    sender.sendTranslated("essentials.time.set", "ticks" to ticks)
 }
 
 private fun setTimeMarker(sender: NativeProxyCommandSender, clock: WorldClock, namedTime: NamedTime) {
     if (namedTime.clockKey != clock.keyName) {
-        failCommand("Die Uhr ${clock.keyName} hat keine Zeitmarke ${namedTime.key}.")
+        sender.failTranslated("essentials.time.no-marker", "clock" to clock.keyName, "marker" to namedTime.key)
     }
 
     forEveryWorld { world ->
         world.setFullTime(clock, namedTime.resolveTarget(world.getFullTime(clock)))
     }
 
-    sender.sendText {
-        appendSuccessPrefix()
-        success("Die Zeit wurde auf")
-        appendSpace()
-        variableValue(namedTime.timeName)
-        appendSpace()
-        success("gesetzt.")
-    }
+    sender.sendTranslated(
+        "essentials.time.set-marker",
+        "marker" to SurfTranslations.translator.raw(namedTime.nameKey, sender.language()),
+    )
 }
 
 private fun addTime(sender: NativeProxyCommandSender, clock: WorldClock, ticks: Int) {
@@ -158,63 +149,34 @@ private fun addTime(sender: NativeProxyCommandSender, clock: WorldClock, ticks: 
         }
     }
 
-    sender.sendText {
-        appendSuccessPrefix()
-        if (ticks >= 0) {
-            success("Die Zeit wurde um")
-            appendSpace()
-            variableValue("$ticks Ticks")
-            appendSpace()
-            success("erweitert.")
-        } else {
-            success("Die Zeit wurde um")
-            appendSpace()
-            variableValue("${-ticks.toLong()} Ticks")
-            appendSpace()
-            success("zurückgedreht.")
-        }
+    if (ticks >= 0) {
+        sender.sendTranslated("essentials.time.added", "ticks" to ticks)
+    } else {
+        sender.sendTranslated("essentials.time.rewound", "ticks" to -ticks.toLong())
     }
 }
 
 private fun setPaused(sender: NativeProxyCommandSender, clock: WorldClock, paused: Boolean) {
     if (sender.world.isClockPaused(clock) == paused) {
-        failCommand(
-            if (paused) "Die Uhr ${clock.keyName} ist bereits angehalten."
-            else "Die Uhr ${clock.keyName} läuft bereits."
+        sender.failTranslated(
+            if (paused) "essentials.time.already-paused" else "essentials.time.already-running",
+            "clock" to clock.keyName,
         )
     }
 
     forEveryWorld { it.setClockPaused(clock, paused) }
 
-    sender.sendText {
-        appendSuccessPrefix()
-        success("Die Uhr")
-        appendSpace()
-        variableValue(clock.keyName)
-        appendSpace()
-        success(if (paused) "wurde angehalten." else "läuft wieder.")
-    }
+    sender.sendTranslated(if (paused) "essentials.time.paused" else "essentials.time.resumed", "clock" to clock.keyName)
 }
 
 private fun setRate(sender: NativeProxyCommandSender, clock: WorldClock, rate: Float) {
     if (sender.world.getClockRate(clock) == rate) {
-        failCommand("Die Uhr ${clock.keyName} läuft bereits mit der Rate $rate.")
+        sender.failTranslated("essentials.time.rate-unchanged", "clock" to clock.keyName, "rate" to rate.toString())
     }
 
     forEveryWorld { it.setClockRate(clock, rate) }
 
-    sender.sendText {
-        appendSuccessPrefix()
-        success("Die Rate der Uhr")
-        appendSpace()
-        variableValue(clock.keyName)
-        appendSpace()
-        success("wurde auf")
-        appendSpace()
-        variableValue(rate.toString())
-        appendSpace()
-        success("gesetzt.")
-    }
+    sender.sendTranslated("essentials.time.rate", "clock" to clock.keyName, "rate" to rate.toString())
 }
 
 private fun queryTime(sender: NativeProxyCommandSender, clock: WorldClock) {
@@ -222,24 +184,7 @@ private fun queryTime(sender: NativeProxyCommandSender, clock: WorldClock) {
     plugin.launch(plugin.globalRegionDispatcher) {
         val time = world.getFullTime(clock)
 
-        sender.sendText {
-            appendInfoPrefix()
-            info("Die")
-            appendSpace()
-            variableValue("Zeit")
-            appendSpace()
-            info("der Uhr")
-            appendSpace()
-            variableValue(clock.keyName)
-            appendSpace()
-            info("in der Welt")
-            appendSpace()
-            variableValue(world.name)
-            appendSpace()
-            info("beträgt")
-            appendSpace()
-            variableValue("$time Ticks!")
-        }
+        sender.sendTranslated("essentials.time.query", "clock" to clock.keyName, "world" to world.name, "ticks" to time)
     }
 }
 
@@ -248,20 +193,7 @@ private fun queryGameTime(sender: NativeProxyCommandSender) {
     plugin.launch(plugin.globalRegionDispatcher) {
         val time = world.gameTime
 
-        sender.sendText {
-            appendInfoPrefix()
-            info("Die")
-            appendSpace()
-            variableValue("Spielzeit")
-            appendSpace()
-            info("in der Welt")
-            appendSpace()
-            variableValue(world.name)
-            appendSpace()
-            info("beträgt")
-            appendSpace()
-            variableValue("$time Ticks!")
-        }
+        sender.sendTranslated("essentials.time.query-gametime", "world" to world.name, "ticks" to time)
     }
 }
 
@@ -272,35 +204,33 @@ private fun queryTimeline(
     repetitions: Boolean,
 ) {
     if (!clock.sameAs(timeline.clock())) {
-        failCommand("Die Zeitleiste ${timeline.key().asString()} gehört nicht zur Uhr ${clock.keyName}.")
+        sender.failTranslated(
+            "essentials.time.timeline-wrong-clock",
+            "timeline" to timeline.key().asString(),
+            "clock" to clock.keyName,
+        )
     }
 
     val world = sender.world
     val period = timeline.periodTicks().let { if (it.isPresent) it.asInt else null }
     plugin.launch(plugin.globalRegionDispatcher) {
         val total = world.getFullTime(clock)
+        val timelinePlaceholder = "timeline" to timeline.key().asString()
 
-        sender.sendText {
-            appendInfoPrefix()
-            info("Die Zeitleiste")
-            appendSpace()
-            variableValue(timeline.key().asString())
-            appendSpace()
-            info("in der Welt")
-            appendSpace()
-            variableValue(world.name)
-            appendSpace()
-            if (repetitions) {
-                info("hat sich")
-                appendSpace()
-                variableValue("${timelineRepetitions(total, period)} Mal")
-                appendSpace()
-                info("wiederholt!")
-            } else {
-                info("steht bei")
-                appendSpace()
-                variableValue("${timelineCurrentTicks(total, period)} Ticks!")
-            }
+        if (repetitions) {
+            sender.sendTranslated(
+                "essentials.time.query-timeline-repetitions",
+                timelinePlaceholder,
+                "world" to world.name,
+                "count" to timelineRepetitions(total, period),
+            )
+        } else {
+            sender.sendTranslated(
+                "essentials.time.query-timeline",
+                timelinePlaceholder,
+                "world" to world.name,
+                "ticks" to timelineCurrentTicks(total, period),
+            )
         }
     }
 }

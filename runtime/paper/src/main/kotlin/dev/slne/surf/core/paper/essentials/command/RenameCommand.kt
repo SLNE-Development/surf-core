@@ -4,8 +4,8 @@ import dev.jorel.commandapi.kotlindsl.commandTree
 import dev.jorel.commandapi.kotlindsl.getValue
 import dev.jorel.commandapi.kotlindsl.greedyStringArgument
 import dev.jorel.commandapi.kotlindsl.playerExecutor
-import dev.slne.surf.api.core.messages.adventure.sendText
 import dev.slne.surf.api.core.minimessage.miniMessage
+import dev.slne.surf.core.core.client.i18n.sendTranslated
 import dev.slne.surf.core.core.common.permission.CorePermissions
 import net.kyori.adventure.text.Component
 import net.kyori.adventure.text.format.TextDecoration
@@ -19,18 +19,12 @@ fun renameCommand() = commandTree("rename") {
             val content: String by arguments
 
             if (item.isEmpty) {
-                player.sendText {
-                    appendErrorPrefix()
-                    error("Du musst ein Item in der Hand halten.")
-                }
+                player.sendTranslated("essentials.common.no-item-in-hand")
                 return@playerExecutor
             }
 
             if (content.length > 32 && !player.hasPermission(CorePermissions.Essentials.RENAME_COMMAND_BYPASS)) {
-                player.sendText {
-                    appendErrorPrefix()
-                    error("Der Name darf nicht länger als 32 Zeichen sein.")
-                }
+                player.sendTranslated("essentials.rename.too-long", "max" to 32)
                 return@playerExecutor
             }
 
@@ -43,10 +37,7 @@ fun renameCommand() = commandTree("rename") {
                 it.displayName(displayName.decoration(TextDecoration.ITALIC, false))
             }
 
-            player.sendText {
-                appendSuccessPrefix()
-                success("Das Item wurde umbenannt.")
-            }
+            player.sendTranslated("essentials.rename.renamed")
         }
     }
 }

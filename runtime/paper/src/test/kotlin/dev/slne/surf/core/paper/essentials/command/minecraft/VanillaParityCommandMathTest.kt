@@ -108,8 +108,8 @@ class VanillaParityCommandMathTest {
 
     @Test
     fun `weather ticks are shown with a readable duration`() {
-        assertEquals("12000 Ticks (10 Minuten)", formatWeatherTicks(12000))
-        assertEquals("72000 Ticks (1 Stunde)", formatWeatherTicks(72000))
-        assertEquals("30 Ticks (1 Sekunde)", formatWeatherTicks(30))
+        assertEquals("common.time.minutes" to 10, weatherDurationUnit(12000))
+        assertEquals("common.time.hours" to 1, weatherDurationUnit(72000))
+        assertEquals("essentials.duration.seconds" to 1, weatherDurationUnit(30))
     }
 }

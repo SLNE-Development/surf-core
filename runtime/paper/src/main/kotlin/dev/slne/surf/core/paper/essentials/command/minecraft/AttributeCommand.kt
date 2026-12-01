@@ -7,10 +7,10 @@ import dev.jorel.commandapi.arguments.NamespacedKeyArgument
 import dev.jorel.commandapi.executors.CommandArguments
 import dev.jorel.commandapi.kotlindsl.*
 import dev.slne.surf.api.core.messages.Colors
-import dev.slne.surf.api.core.messages.adventure.buildText
-import dev.slne.surf.api.core.messages.adventure.sendText
-import dev.slne.surf.api.core.messages.builder.SurfComponentBuilder
+import dev.slne.surf.core.core.client.i18n.sendTranslated
 import dev.slne.surf.core.core.common.permission.CorePermissions
+import dev.slne.surf.core.paper.essentials.command.argument.translatedArgumentError
+import net.kyori.adventure.text.Component
 import org.bukkit.NamespacedKey
 import org.bukkit.Registry
 import org.bukkit.attribute.Attribute
@@ -32,11 +32,11 @@ fun attributeCommand() = commandTree("attribute") {
         then(AttributeArgument("attribute").apply {
             literalArgument("get") {
                 attributeExecutor { executor, target, attribute, instance, args ->
-                    sendValue(executor, "Der Wert", target, attribute, instance.value, args)
+                    sendValue(executor, "essentials.attribute.value", target, attribute, instance.value, args)
                 }
                 doubleArgument("scale") {
                     attributeExecutor { executor, target, attribute, instance, args ->
-                        sendValue(executor, "Der Wert", target, attribute, instance.value, args)
+                        sendValue(executor, "essentials.attribute.value", target, attribute, instance.value, args)
                     }
                 }
             }
@@ -44,11 +44,11 @@ fun attributeCommand() = commandTree("attribute") {
             literalArgument("base") {
                 literalArgument("get") {
                     attributeExecutor { executor, target, attribute, instance, args ->
-                        sendValue(executor, "Der Basiswert", target, attribute, instance.baseValue, args)
+                        sendValue(executor, "essentials.attribute.base-value", target, attribute, instance.baseValue, args)
                     }
                     doubleArgument("scale") {
                         attributeExecutor { executor, target, attribute, instance, args ->
-                            sendValue(executor, "Der Basiswert", target, attribute, instance.baseValue, args)
+                            sendValue(executor, "essentials.attribute.base-value", target, attribute, instance.baseValue, args)
                         }
                     }
                 }
@@ -80,30 +80,13 @@ fun attributeCommand() = commandTree("attribute") {
                                         val value: Double by args
 
                                         if (instance.getModifier(id) != null) {
-                                            executor.sendError {
-                                                error("Der Modifikator ")
-                                                variableValue(id.asString())
-                                                error(" existiert bereits für das Attribut ")
-                                                appendAttribute(attribute)
-                                                error(" von ")
-                                                variableValue(target.name)
-                                                error(".")
-                                            }
+                                            executor.sendModifierMessage("essentials.attribute.modifier-exists", id, target, attribute)
                                             return@attributeExecutor
                                         }
 
                                         instance.addModifier(AttributeModifier(id, value, operation))
 
-                                        executor.sendText {
-                                            appendSuccessPrefix()
-                                            success("Der Modifikator ")
-                                            variableValue(id.asString())
-                                            success(" wurde zum Attribut ")
-                                            appendAttribute(attribute)
-                                            success(" von ")
-                                            variableValue(target.name)
-                                            success(" hinzugefügt.")
-                                        }
+                                        executor.sendModifierMessage("essentials.attribute.modifier-added", id, target, attribute)
                                     }
                                 }
                             }
@@ -116,22 +99,13 @@ fun attributeCommand() = commandTree("attribute") {
                         attributeExecutor { executor, target, attribute, instance, args ->
                             val id: NamespacedKey by args
                             if (instance.getModifier(id) == null) {
-                                executor.sendMissingModifier(id, target, attribute)
+                                executor.sendModifierMessage("essentials.attribute.modifier-missing", id, target, attribute)
                                 return@attributeExecutor
                             }
 
                             instance.removeModifier(id)
 
-                            executor.sendText {
-                                appendSuccessPrefix()
-                                success("Der Modifikator ")
-                                variableValue(id.asString())
-                                success(" wurde vom Attribut ")
-                                appendAttribute(attribute)
-                                success(" von ")
-                                variableValue(target.name)
-                                success(" entfernt.")
-                            }
+                            executor.sendModifierMessage("essentials.attribute.modifier-removed", id, target, attribute)
                         }
                     }
                 }
@@ -165,12 +139,8 @@ private val MODIFIER_OPERATIONS = listOf(
 /** An attribute from the registry; bare keys (`max_health`) resolve to `minecraft:`. */
 private class AttributeArgument(nodeName: String) :
     CustomArgument<Attribute, NamespacedKey>(NamespacedKeyArgument(nodeName), { info ->
-        Registry.ATTRIBUTE.get(info.currentInput) ?: throw CustomArgumentException.fromAdventureComponent {
-            buildText {
-                appendErrorPrefix()
-                error("Das Attribut ${info.input} existiert nicht.")
-            }
-        }
+        Registry.ATTRIBUTE.get(info.currentInput)
+            ?: throw translatedArgumentError(info.sender, "essentials.attribute.not-found", "attribute" to info.input)
     }) {
     init {
         replaceSuggestions(ArgumentSuggestions.stringCollection<CommandSender> {
@@ -188,19 +158,15 @@ private inline fun Argument<*>.attributeExecutor(
         val attribute: Attribute by args
 
         val living = target as? LivingEntity ?: run {
-            executor.sendError {
-                variableValue(target.name)
-                error(" ist kein Lebewesen.")
-            }
+            executor.sendTranslated("essentials.attribute.not-living", "target" to target.name)
             return@anyExecutor
         }
         val instance = living.getAttribute(attribute) ?: run {
-            executor.sendError {
-                variableValue(target.name)
-                error(" hat das Attribut ")
-                appendAttribute(attribute)
-                error(" nicht.")
-            }
+            executor.sendTranslated(
+                "essentials.attribute.missing",
+                "target" to target.name,
+                "attribute" to attributeComponent(attribute),
+            )
             return@anyExecutor
         }
 
@@ -211,43 +177,32 @@ private inline fun Argument<*>.attributeExecutor(
 /** The value vanilla returns as command result: `value * scale`, truncated (the scale defaults to 1). */
 internal fun scaledAttributeValue(value: Double, scale: Double?): Int = (value * (scale ?: 1.0)).toInt()
 
+/** Sends [key] (`essentials.attribute.value` or `.base-value`), with `-scaled` when a scale was given. */
 private fun sendValue(
     executor: CommandSender,
-    label: String,
+    key: String,
     target: Entity,
     attribute: Attribute,
     value: Double,
     args: CommandArguments,
 ) {
     val scale = args["scale"] as Double?
-    executor.sendText {
-        appendInfoPrefix()
-        info("$label des Attributs ")
-        appendAttribute(attribute)
-        info(" von ")
-        variableValue(target.name)
-        info(" ist ")
-        variableValue(value.toString())
-        if (scale != null) {
-            info(" (skaliert: ")
-            variableValue(scaledAttributeValue(value, scale))
-            info(")")
-        }
-        info(".")
-    }
+    executor.sendTranslated(
+        if (scale != null) "$key-scaled" else key,
+        "attribute" to attributeComponent(attribute),
+        "target" to target.name,
+        "value" to value.toString(),
+        "scaled" to scale?.let { scaledAttributeValue(value, it) },
+    )
 }
 
 private fun sendBaseChanged(executor: CommandSender, target: Entity, attribute: Attribute, value: Double) {
-    executor.sendText {
-        appendSuccessPrefix()
-        success("Der Basiswert des Attributs ")
-        appendAttribute(attribute)
-        success(" von ")
-        variableValue(target.name)
-        success(" wurde auf ")
-        variableValue(value.toString())
-        success(" gesetzt.")
-    }
+    executor.sendTranslated(
+        "essentials.attribute.base-set",
+        "attribute" to attributeComponent(attribute),
+        "target" to target.name,
+        "value" to value.toString(),
+    )
 }
 
 private fun sendModifierValue(
@@ -259,46 +214,28 @@ private fun sendModifierValue(
 ) {
     val id: NamespacedKey by args
     val modifier = instance.getModifier(id) ?: run {
-        executor.sendMissingModifier(id, target, attribute)
+        executor.sendModifierMessage("essentials.attribute.modifier-missing", id, target, attribute)
         return
     }
     val scale = args["scale"] as Double?
 
-    executor.sendText {
-        appendInfoPrefix()
-        info("Der Modifikator ")
-        variableValue(id.asString())
-        info(" des Attributs ")
-        appendAttribute(attribute)
-        info(" von ")
-        variableValue(target.name)
-        info(" hat den Wert ")
-        variableValue(modifier.amount.toString())
-        if (scale != null) {
-            info(" (skaliert: ")
-            variableValue(scaledAttributeValue(modifier.amount, scale))
-            info(")")
-        }
-        info(".")
-    }
+    executor.sendTranslated(
+        if (scale != null) "essentials.attribute.modifier-value-scaled" else "essentials.attribute.modifier-value",
+        "id" to id.asString(),
+        "attribute" to attributeComponent(attribute),
+        "target" to target.name,
+        "value" to modifier.amount.toString(),
+        "scaled" to scale?.let { scaledAttributeValue(modifier.amount, it) },
+    )
 }
 
-private fun CommandSender.sendMissingModifier(id: NamespacedKey, target: Entity, attribute: Attribute) =
-    sendError {
-        error("Der Modifikator ")
-        variableValue(id.asString())
-        error(" existiert nicht für das Attribut ")
-        appendAttribute(attribute)
-        error(" von ")
-        variableValue(target.name)
-        error(".")
-    }
+private fun CommandSender.sendModifierMessage(key: String, id: NamespacedKey, target: Entity, attribute: Attribute) =
+    sendTranslated(
+        key,
+        "id" to id.asString(),
+        "attribute" to attributeComponent(attribute),
+        "target" to target.name,
+    )
 
-private fun SurfComponentBuilder.appendAttribute(attribute: Attribute) {
-    translatable(attribute.translationKey()).colorIfAbsent(Colors.VARIABLE_VALUE)
-}
-
-private inline fun CommandSender.sendError(crossinline block: SurfComponentBuilder.() -> Unit) = sendText {
-    appendErrorPrefix()
-    block()
-}
+private fun attributeComponent(attribute: Attribute): Component =
+    Component.translatable(attribute.translationKey()).colorIfAbsent(Colors.VARIABLE_VALUE)

@@ -1,6 +1,5 @@
 package dev.slne.surf.core.minestom.essentials.command
 
-import dev.slne.surf.api.core.messages.adventure.sendText
 import dev.slne.surf.api.minestom.command.CommandAPICommand
 import dev.slne.surf.api.minestom.command.argument.FloatArgument
 import dev.slne.surf.api.minestom.command.argument.SoundArgument
@@ -13,8 +12,11 @@ import dev.slne.surf.api.minestom.command.dsl.multiLiteralArgument
 import dev.slne.surf.api.minestom.command.dsl.playersArgument
 import dev.slne.surf.api.minestom.command.dsl.soundArgument
 import dev.slne.surf.api.minestom.command.executor.CommandArguments
+import dev.slne.surf.core.core.client.i18n.language
+import dev.slne.surf.core.core.client.i18n.sendTranslated
 import dev.slne.surf.core.core.common.permission.CorePermissions
 import dev.slne.surf.core.minestom.essentials.util.requirePlayer
+import dev.slne.surf.core.minestom.essentials.util.targetPlaceholders
 import net.kyori.adventure.sound.Sound
 import net.kyori.adventure.sound.SoundStop
 import net.minestom.server.command.CommandSender
@@ -31,20 +33,16 @@ fun soundCommand() = commandTree("sound") {
     literalArgument("stop") {
         anyExecutor { sender, _ ->
             sender.requirePlayer().stopSound(SoundStop.all())
-            sender.sendText {
-                appendSuccessPrefix()
-                success("Alle Sounds wurden gestoppt.")
-            }
+            sender.sendTranslated("essentials.sound.stopped-all")
         }
         playersArgument("targets") {
             anyExecutor { sender, args ->
                 val targets: List<Player> = args.get("targets")
                 targets.forEach { it.stopSound(SoundStop.all()) }
-                sender.sendText {
-                    appendSuccessPrefix()
-                    success("Die Sounds von ")
-                    if (targets.size == 1) variableValue(targets.first().username) else variableValue("${targets.size} Spielern")
-                    success(" wurden gestoppt.")
+                if (targets.size == 1) {
+                    sender.sendTranslated("essentials.sound.stopped", "player" to targets.first().username)
+                } else {
+                    sender.sendTranslated("essentials.sound.stopped-many", "count" to targets.size)
                 }
             }
         }
@@ -84,12 +82,7 @@ private fun playSound(sender: CommandSender, args: CommandArguments, self: Boole
     }
 
     if (!self) {
-        sender.sendText {
-            appendSuccessPrefix()
-            success("Der Sound wurde für ")
-            if (targets.size == 1) variableValue(targets.first().username) else variableValue("${targets.size} Spieler")
-            success(" abgespielt.")
-        }
+        sender.sendTranslated("essentials.sound.played", *targetPlaceholders(sender.language(), targets))
     }
 }
 
@@ -108,11 +101,6 @@ internal fun CommandAPICommand.configureTestSound() {
             Sound.Emitter.self()
         )
 
-        player.sendText {
-            appendSuccessPrefix()
-            success("Der Sound ")
-            variableValue(soundEvent.key().asString())
-            success(" wurde erfolgreich abgespielt.")
-        }
+        player.sendTranslated("essentials.testsound.played", "sound" to soundEvent.key().asString())
     }
 }

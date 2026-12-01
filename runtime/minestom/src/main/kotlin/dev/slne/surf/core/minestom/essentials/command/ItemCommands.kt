@@ -1,6 +1,6 @@
 package dev.slne.surf.core.minestom.essentials.command
 
-import dev.slne.surf.api.core.messages.adventure.sendText
+import dev.slne.surf.api.core.messages.Colors
 import dev.slne.surf.api.core.minimessage.miniMessage
 import dev.slne.surf.api.minestom.command.CommandAPICommand
 import dev.slne.surf.api.minestom.command.argument.EnchantmentArgument
@@ -13,14 +13,18 @@ import dev.slne.surf.api.minestom.command.dsl.enchantmentArgument
 import dev.slne.surf.api.minestom.command.dsl.integerArgument
 import dev.slne.surf.api.minestom.command.dsl.playersArgument
 import dev.slne.surf.api.minestom.command.dsl.subcommand
+import dev.slne.surf.core.core.client.i18n.language
+import dev.slne.surf.core.core.client.i18n.sendTranslated
+import dev.slne.surf.core.core.client.i18n.translate
 import dev.slne.surf.core.core.common.permission.CorePermissions
-import dev.slne.surf.core.minestom.command.failCommand
+import dev.slne.surf.core.minestom.essentials.util.TargetNoun
 import dev.slne.surf.core.minestom.essentials.util.downgradedItemKey
+import dev.slne.surf.core.minestom.essentials.util.failTranslated
 import dev.slne.surf.core.minestom.essentials.util.requireItemInHand
 import dev.slne.surf.core.minestom.essentials.util.requirePlayer
 import dev.slne.surf.core.minestom.essentials.util.splitIntoStacks
+import dev.slne.surf.core.minestom.essentials.util.targetPlaceholders
 import dev.slne.surf.core.minestom.essentials.util.upgradedItemKey
-import dev.slne.surf.core.minestom.essentials.util.variableTranslatable
 import java.time.Duration
 import net.kyori.adventure.text.Component
 import net.kyori.adventure.text.format.TextDecoration
@@ -65,30 +69,16 @@ private fun give(sender: CommandSender, players: List<Player>, material: Materia
         }
     }
 
-    sender.sendText {
-        appendSuccessPrefix()
-        success("Du hast ")
-        if (count != null) {
-            variableValue(amount.toString())
-            success("x ")
-        }
-        variableTranslatable(material.translationKey())
-        success(" an ")
-        variableValue(players.size.toString())
-        success(" Spieler vergeben.")
-    }
+    val itemName = Component.translatable(material.translationKey(), Colors.VARIABLE_VALUE)
     players.forEach { player ->
-        player.sendText {
-            appendSuccessPrefix()
-            success("Du hast ")
-            if (count != null) {
-                variableValue(amount.toString())
-                success("x ")
-            }
-            variableTranslatable(material.translationKey())
-            success(" erhalten.")
-        }
+        player.sendTranslated("essentials.give.received", "amount" to amount, "item" to itemName)
     }
+    sender.sendTranslated(
+        "essentials.give.given",
+        *targetPlaceholders(sender.language(), players),
+        "amount" to amount,
+        "item" to itemName,
+    )
 }
 
 private fun dropAt(player: Player, item: ItemStack) {
@@ -113,8 +103,11 @@ fun enchantmentCommand() = commandTree("enchantment") {
     }
 }
 
-private fun enchantmentName(enchantment: RegistryKey<Enchantment>, level: Int): Component =
+private fun enchantmentDescription(enchantment: RegistryKey<Enchantment>): Component =
     Component.translatable("enchantment.${enchantment.key().namespace()}.${enchantment.key().value()}")
+
+private fun enchantmentName(enchantment: RegistryKey<Enchantment>, level: Int): Component =
+    enchantmentDescription(enchantment)
         .append(Component.space())
         .append(Component.translatable("enchantment.level.$level"))
 
@@ -132,19 +125,28 @@ private fun enchant(sender: CommandSender, targets: List<Entity>, enchantment: R
         true
     }
 
-    if (successful.isEmpty()) failCommand("Es konnte keinem Spieler die Verzauberung vergeben werden.")
+    if (successful.isEmpty()) sender.failTranslated("essentials.enchantment.failed")
 
-    sender.sendText {
-        appendSuccessPrefix()
-        success("Du hast ")
-        append(enchantmentName(enchantment, enchantmentLevel).colorIfAbsent(dev.slne.surf.api.core.messages.Colors.VARIABLE_VALUE))
-        if (level != null) {
-            success(" auf Stufe ")
-            variableValue(enchantmentLevel)
-        }
-        success(" an ")
-        variableValue(successful.size.toString())
-        success(" Spieler vergeben.")
+    val targetPlaceholders = targetPlaceholders(sender.language(), successful, TargetNoun.ENTITIES)
+    when {
+        enchantmentLevel == 0 -> sender.sendTranslated(
+            "essentials.enchantment.removed",
+            *targetPlaceholders,
+            "enchantment" to enchantmentDescription(enchantment).colorIfAbsent(Colors.VARIABLE_VALUE),
+        )
+
+        level != null -> sender.sendTranslated(
+            "essentials.enchantment.added-level",
+            *targetPlaceholders,
+            "enchantment" to enchantmentName(enchantment, enchantmentLevel).colorIfAbsent(Colors.VARIABLE_VALUE),
+            "level" to enchantmentLevel,
+        )
+
+        else -> sender.sendTranslated(
+            "essentials.enchantment.added",
+            *targetPlaceholders,
+            "enchantment" to enchantmentName(enchantment, enchantmentLevel).colorIfAbsent(Colors.VARIABLE_VALUE),
+        )
     }
 }
 
@@ -160,23 +162,19 @@ internal fun CommandAPICommand.configureRepair() {
         val item = player.itemInMainHand
 
         if (item.isAir) {
-            failCommand(if (self) "Du musst ein Item in der Hand halten." else "Der Spieler muss ein Item in der Hand halten.")
+            sender.failTranslated(if (self) "essentials.common.no-item-in-hand" else "essentials.repair.empty-hand-other")
         }
         if (!item.isDamaged()) {
-            failCommand(if (self) "Das Item in deiner Hand ist nicht beschädigt." else "Das Item in der Hand des Spielers ist nicht beschädigt.")
+            sender.failTranslated(if (self) "essentials.repair.not-damaged-self" else "essentials.repair.not-damaged-other")
         }
 
         player.itemInMainHand = item.with(DataComponents.DAMAGE, 0)
 
-        sender.sendText {
-            appendSuccessPrefix()
-            success("Das Item wurde repariert.")
-        }
-        if (!self) {
-            player.sendText {
-                appendSuccessPrefix()
-                success("Dein Item wurde repariert.")
-            }
+        if (self) {
+            sender.sendTranslated("essentials.repair.self")
+        } else {
+            sender.sendTranslated("essentials.repair.summary", *targetPlaceholders(sender.language(), listOf(player)))
+            player.sendTranslated("essentials.repair.target")
         }
     }
 }
@@ -187,10 +185,7 @@ internal fun CommandAPICommand.configureFillstack() {
         val item = player.requireItemInHand()
         player.itemInMainHand = item.withAmount(item.maxStackSize())
 
-        player.sendText {
-            appendSuccessPrefix()
-            success("Der Item wurde aufgefüllt.")
-        }
+        player.sendTranslated("essentials.fillstack.filled")
     }
 }
 
@@ -209,12 +204,7 @@ internal fun CommandAPICommand.configureItemEdit() {
                 displayName.decorationIfAbsent(TextDecoration.ITALIC, TextDecoration.State.FALSE)
             )
 
-            player.sendText {
-                appendSuccessPrefix()
-                success("Der Name des Items wurde zu ")
-                append(displayName)
-                success(" geändert.")
-            }
+            player.sendTranslated("essentials.itemedit.displayname", "name" to displayName)
         }
     })
 
@@ -231,14 +221,7 @@ internal fun CommandAPICommand.configureItemEdit() {
             lore.add(line.coerceIn(0, lore.size), content)
             player.itemInMainHand = item.withLore(lore)
 
-            player.sendText {
-                appendSuccessPrefix()
-                success("Die Lore-Zeile ")
-                variableValue(line)
-                success(" des Items wurde zu ")
-                append(content)
-                success(" geändert.")
-            }
+            player.sendTranslated("essentials.itemedit.lore", "line" to line, "text" to content)
         }
     })
 
@@ -253,14 +236,11 @@ internal fun CommandAPICommand.configureItemEdit() {
 
             player.itemInMainHand = item.withEnchantment(enchantment, level)
 
-            player.sendText {
-                appendSuccessPrefix()
-                success("Der Verzauberung ")
-                variableValue(enchantment.key().value())
-                success(" mit der Stufe ")
-                variableValue(level.toString())
-                success(" wurde zum Item hinzugefügt.")
-            }
+            player.sendTranslated(
+                "essentials.itemedit.enchant",
+                "enchantment" to enchantment.key().value(),
+                "level" to level,
+            )
         }
     })
 }
@@ -276,13 +256,10 @@ internal fun CommandAPICommand.configureTool() {
             val player = sender.requirePlayer()
             val item = player.requireItemInHand()
             val upgraded = upgradedItemKey(item.material().key().asString())?.let { Material.fromKey(it) }
-                ?: failCommand("Dieses Item kann nicht verbessert werden.")
+                ?: player.failTranslated("essentials.tool.cannot-upgrade")
 
             player.itemInMainHand = item.withMaterial(upgraded)
-            player.sendText {
-                appendSuccessPrefix()
-                success("Das Item wurde verbessert.")
-            }
+            player.sendTranslated("essentials.tool.upgraded")
         }
     })
 
@@ -292,45 +269,49 @@ internal fun CommandAPICommand.configureTool() {
             val player = sender.requirePlayer()
             val item = player.requireItemInHand()
             val downgraded = downgradedItemKey(item.material().key().asString())?.let { Material.fromKey(it) }
-                ?: failCommand("Dieses Item kann nicht verschlechtert werden.")
+                ?: player.failTranslated("essentials.tool.cannot-downgrade")
 
             player.itemInMainHand = item.withMaterial(downgraded)
-            player.sendText {
-                appendSuccessPrefix()
-                success("Das Item wurde verschlechtert.")
-            }
+            player.sendTranslated("essentials.tool.downgraded")
         }
     })
 }
 
 // ---------------------------------------------------------------- knight / makespecial
 
-private fun knightItem(material: Material, name: String, vararg enchantments: RegistryKey<Enchantment>): ItemStack {
+/** A knight item named by [nameKey] in the language of [player]. */
+private fun knightItem(player: Player, material: Material, nameKey: String, vararg enchantments: RegistryKey<Enchantment>): ItemStack {
     var list = EnchantmentList.EMPTY
     for (enchantment in enchantments) list = list.with(enchantment, 10)
     return ItemStack.of(material)
         .with(DataComponents.ENCHANTMENTS, list)
         .with(DataComponents.UNBREAKABLE)
-        .withCustomName(dev.slne.surf.api.core.messages.adventure.buildText { variableValue(name) }
-            .decoration(TextDecoration.ITALIC, false))
+        .withCustomName(player.translate(nameKey).decoration(TextDecoration.ITALIC, false))
 }
 
 internal fun CommandAPICommand.configureKnight() {
     anyExecutor { sender, _ ->
         val player = sender.requirePlayer()
-        player.helmet = knightItem(Material.GOLDEN_HELMET, "Ritterhelm", Enchantment.AQUA_AFFINITY, Enchantment.RESPIRATION, Enchantment.PROTECTION)
-        player.chestplate = knightItem(Material.GOLDEN_CHESTPLATE, "Ritterbrustplatte", Enchantment.PROTECTION)
-        player.leggings = knightItem(Material.GOLDEN_LEGGINGS, "Ritterhose", Enchantment.SWIFT_SNEAK, Enchantment.PROTECTION)
-        player.boots = knightItem(Material.GOLDEN_BOOTS, "Ritterschuhe", Enchantment.DEPTH_STRIDER, Enchantment.PROTECTION)
+        player.helmet = knightItem(
+            player, Material.GOLDEN_HELMET, "essentials.knight.helmet",
+            Enchantment.AQUA_AFFINITY, Enchantment.RESPIRATION, Enchantment.PROTECTION,
+        )
+        player.chestplate = knightItem(player, Material.GOLDEN_CHESTPLATE, "essentials.knight.chestplate", Enchantment.PROTECTION)
+        player.leggings = knightItem(
+            player, Material.GOLDEN_LEGGINGS, "essentials.knight.leggings", Enchantment.SWIFT_SNEAK, Enchantment.PROTECTION,
+        )
+        player.boots = knightItem(
+            player, Material.GOLDEN_BOOTS, "essentials.knight.boots", Enchantment.DEPTH_STRIDER, Enchantment.PROTECTION,
+        )
         player.inventory.setItemStack(
             0,
-            knightItem(Material.GOLDEN_SWORD, "Ritters' Klinge", Enchantment.FIRE_ASPECT, Enchantment.SHARPNESS, Enchantment.LOOTING)
+            knightItem(
+                player, Material.GOLDEN_SWORD, "essentials.knight.sword",
+                Enchantment.FIRE_ASPECT, Enchantment.SHARPNESS, Enchantment.LOOTING,
+            )
         )
 
-        player.sendText {
-            appendSuccessPrefix()
-            success("Du bist nun ein edler Ritter!")
-        }
+        player.sendTranslated("essentials.knight.equipped")
     }
 }
 
@@ -344,9 +325,6 @@ internal fun CommandAPICommand.configureMakeSpecial() {
         val item = player.requireItemInHand()
         player.itemInMainHand = item.withTag(SPECIAL_ITEM, true).withTag(SPECIAL_ITEM_ANNOUNCED, null)
 
-        player.sendText {
-            appendSuccessPrefix()
-            success("Das Item wurde als Spezialitem markiert.")
-        }
+        player.sendTranslated("essentials.makespecial.marked")
     }
 }

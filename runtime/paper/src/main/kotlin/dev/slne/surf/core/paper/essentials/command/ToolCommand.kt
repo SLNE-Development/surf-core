@@ -2,10 +2,9 @@ package dev.slne.surf.core.paper.essentials.command
 
 import dev.jorel.commandapi.kotlindsl.anyExecutor
 import dev.jorel.commandapi.kotlindsl.subcommand
-import dev.slne.surf.api.core.messages.adventure.sendText
+import dev.slne.surf.core.core.client.i18n.sendTranslated
 import dev.slne.surf.core.core.common.permission.CorePermissions
 import dev.slne.surf.core.paper.command.PaperAdminAction
-import dev.slne.surf.core.paper.command.failCommand
 import org.bukkit.Material
 import org.bukkit.inventory.ItemStack
 import org.bukkit.inventory.meta.Damageable
@@ -17,7 +16,7 @@ import org.bukkit.inventory.meta.Damageable
 fun toolAction() = PaperAdminAction(
     "tool",
     CorePermissions.Essentials.TOOL_COMMAND,
-    "Repariert, verbessert oder verschlechtert das Item in der Hand",
+    "essentials.admin.help.tool",
     "repair | upgrade | downgrade",
 ) {
     subcommand("repair") {
@@ -27,15 +26,12 @@ fun toolAction() = PaperAdminAction(
 
             val meta = itemInHand.itemMeta as? Damageable
             if (meta == null || !meta.hasDamage()) {
-                failCommand("Das Item in deiner Hand ist nicht beschädigt.")
+                sender.failTranslated("essentials.repair.not-damaged-self")
             }
 
             itemInHand.editMeta(Damageable::class.java) { it.damage = 0 }
 
-            player.sendText {
-                appendSuccessPrefix()
-                success("Das Item wurde repariert.")
-            }
+            player.sendTranslated("essentials.repair.self")
         }
     }
 
@@ -44,14 +40,11 @@ fun toolAction() = PaperAdminAction(
         anyExecutor { sender, _ ->
             val player = sender.sourcePlayer()
             val upgradedItem = upgradeItem(itemInHand(sender))
-                ?: failCommand("Dieses Item kann nicht verbessert werden.")
+                ?: sender.failTranslated("essentials.tool.cannot-upgrade")
 
             player.inventory.setItemInMainHand(upgradedItem)
 
-            player.sendText {
-                appendSuccessPrefix()
-                success("Das Item wurde verbessert.")
-            }
+            player.sendTranslated("essentials.tool.upgraded")
         }
     }
 
@@ -60,14 +53,11 @@ fun toolAction() = PaperAdminAction(
         anyExecutor { sender, _ ->
             val player = sender.sourcePlayer()
             val downgradedItem = downgradeItem(itemInHand(sender))
-                ?: failCommand("Dieses Item kann nicht verschlechtert werden.")
+                ?: sender.failTranslated("essentials.tool.cannot-downgrade")
 
             player.inventory.setItemInMainHand(downgradedItem)
 
-            player.sendText {
-                appendSuccessPrefix()
-                success("Das Item wurde verschlechtert.")
-            }
+            player.sendTranslated("essentials.tool.downgraded")
         }
     }
 }

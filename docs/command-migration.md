@@ -163,6 +163,31 @@ permission nodes do not depend on the path; the old → new node mapping is in
 | `/suicide [player]` | `/suicide [players]` |
 | `/sendranks` | removed |
 
+Essentials settings live in the config store, feature `essentials`: section `restart`
+(`halving-above-seconds`, `countdown-steps` of the `/restart` announcements) on Paper, section
+`minestom` (`spawn`, `instances`: the `/spawn` positions, usually per server) on Minestom; the
+former Minestom `essentials/config.yml` is migrated once. All essentials texts, including the
+unknown-command message, are translation keys `essentials.*` (`/surfcore i18n set …`).
+
+### Premium (Velocity) and bitmap (Paper, Minestom)
+
+| Old command | New command |
+|---|---|
+| `/premium [player]` | unchanged; needs `surf.core.command.premium` now (grant it to the default group), `[player]` needs `surf.core.team.premium.others` |
+| `/lettergen translate <foregroundColorInput> <shadowColorInput> <backgroundColorInput> <affixAmount> <input>` | `/surfcore bitmap translate <foreground> <shadow> <background> <affix> <text>` |
+| `/lettergen head <playerName> [scale]` | `/surfcore bitmap head <player> [scale]` |
+
+| Old node | New node |
+|---|---|
+| – | `surf.core.command.premium` |
+| `surf.premium.command.others` | `surf.core.team.premium.others` |
+| `surf.bitmap.provider.command.generator` | removed (`surf.core.admin` shows `/surfcore`) |
+| `surf.bitmap.provider.command.generator.translate` | `surf.core.admin.bitmap.translate` |
+| `surf.bitmap.provider.command.generator.head` | `surf.core.admin.bitmap.head` |
+
+Premium's shop link, group names and Tebex source name are in the config store (feature
+`premium`: `shop-url`, `premium-group`, `priority-group`, `tebex-source`).
+
 ## Permission nodes
 
 ### Admin root

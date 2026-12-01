@@ -4,7 +4,8 @@ import dev.jorel.commandapi.arguments.LocationType
 import dev.jorel.commandapi.kotlindsl.*
 import dev.jorel.commandapi.wrappers.NativeProxyCommandSender
 import dev.jorel.commandapi.wrappers.Rotation
-import dev.slne.surf.api.core.messages.adventure.sendText
+import dev.slne.surf.core.core.client.i18n.sendTranslated
+import dev.slne.surf.core.core.client.i18n.translate
 import dev.slne.surf.core.core.common.permission.CorePermissions
 import dev.slne.surf.core.paper.command.failCommand
 import dev.slne.surf.core.paper.plugin
@@ -43,7 +44,7 @@ fun setWorldSpawnCommand() = commandTree("setworldspawn") {
 
 private fun setWorldSpawn(sender: NativeProxyCommandSender, world: World, pos: Location, rotation: Rotation?) {
     if (!isInVanillaSpawnableBounds(pos.x, pos.y, pos.z)) {
-        failCommand("Ungültige Position für den Wiedereinstiegspunkt.")
+        failCommand(sender.translate("essentials.setworldspawn.invalid-position"))
     }
 
     val source = sender.location
@@ -55,10 +56,5 @@ private fun setWorldSpawn(sender: NativeProxyCommandSender, world: World, pos: L
         world.spawnLocation = spawn
     }
 
-    sender.sendText {
-        appendSuccessPrefix()
-        success("Der Wiedereinstiegspunkt der Welt ")
-        variableValue(world.name)
-        success(" wurde geändert.")
-    }
+    sender.sendTranslated("essentials.setworldspawn.success", "world" to world.name)
 }

@@ -6,7 +6,7 @@ import dev.jorel.commandapi.kotlindsl.anyExecutor
 import dev.jorel.commandapi.kotlindsl.argument
 import dev.jorel.commandapi.kotlindsl.commandTree
 import dev.jorel.commandapi.kotlindsl.getValue
-import dev.slne.surf.api.core.messages.adventure.sendText
+import dev.slne.surf.core.core.client.i18n.sendTranslated
 import dev.slne.surf.core.core.common.permission.CorePermissions
 import org.bukkit.Bukkit
 
@@ -23,27 +23,14 @@ fun deopCommand() = commandTree("deop") {
                 val offlinePlayer = Bukkit.getOfflinePlayer(id)
 
                 if (!offlinePlayer.isOp) {
-                    executor.sendText {
-                        appendErrorPrefix()
-                        error("Der Spieler ")
-                        variableValue(name)
-                        error(" ist kein Operator.")
-                    }
+                    executor.sendTranslated("essentials.deop.not-op", "player" to name)
                     continue
                 }
 
                 offlinePlayer.isOp = false
 
-                executor.sendText {
-                    appendSuccessPrefix()
-                    variableValue(name)
-                    success(" ist nun kein Operator mehr.")
-                }
-
-                offlinePlayer.player?.sendText {
-                    appendInfoPrefix()
-                    info("Du bist nun kein Operator mehr.")
-                }
+                executor.sendTranslated("essentials.deop.done", "player" to name)
+                offlinePlayer.player?.sendTranslated("essentials.deop.target")
             }
         }
     }

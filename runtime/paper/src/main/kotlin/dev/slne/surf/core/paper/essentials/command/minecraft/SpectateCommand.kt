@@ -5,7 +5,7 @@ import dev.jorel.commandapi.kotlindsl.commandTree
 import dev.jorel.commandapi.kotlindsl.entitySelectorArgumentOneEntity
 import dev.jorel.commandapi.kotlindsl.entitySelectorArgumentOnePlayer
 import dev.jorel.commandapi.kotlindsl.getValue
-import dev.slne.surf.api.core.messages.adventure.sendText
+import dev.slne.surf.core.core.client.i18n.sendTranslated
 import dev.slne.surf.core.core.common.permission.CorePermissions
 import org.bukkit.GameMode
 import org.bukkit.command.CommandSender
@@ -18,18 +18,13 @@ fun spectateCommand() = commandTree("spectate") {
     anyExecutor { executor, _ ->
         val player = executor.sourcePlayer() ?: return@anyExecutor
         val target = player.spectatorTarget ?: run {
-            executor.sendError("Du beobachtest gerade niemanden.")
+            executor.sendTranslated("essentials.spectate.not-spectating")
             return@anyExecutor
         }
 
         player.spectatorTarget = null
 
-        executor.sendText {
-            appendSuccessPrefix()
-            success("Du beobachtest nun nicht mehr ")
-            variableValue(target.name)
-            success(".")
-        }
+        executor.sendTranslated("essentials.spectate.stopped", "target" to target.name)
     }
 
     entitySelectorArgumentOneEntity("target") {
@@ -52,38 +47,22 @@ fun spectateCommand() = commandTree("spectate") {
 
 private fun spectate(executor: CommandSender, player: Player, target: Entity) {
     if (player == target) {
-        executor.sendError("Ein Spieler kann sich nicht selbst beobachten.")
+        executor.sendTranslated("essentials.spectate.self")
         return
     }
 
     player.gameMode = GameMode.SPECTATOR
     player.spectatorTarget = target
 
-    if (executor.vanillaSourceCallee() != player) {
-        executor.sendText {
-            appendSuccessPrefix()
-            variableValue(player.name)
-            success(" beobachtet nun ")
-            variableValue(target.name)
-            success(".")
-        }
+    if (executor.commandSourceCallee() != player) {
+        executor.sendTranslated("essentials.spectate.success", "player" to player.name, "target" to target.name)
     }
 
-    player.sendText {
-        appendSuccessPrefix()
-        success("Du beobachtest nun ")
-        variableValue(target.name)
-        success(".")
-    }
+    player.sendTranslated("essentials.spectate.target", "target" to target.name)
 }
 
 private fun CommandSender.sourcePlayer(): Player? {
-    val player = vanillaSourceCallee() as? Player
-    if (player == null) sendError("Bitte gib den Spieler an, der beobachten soll.")
+    val player = commandSourceCallee() as? Player
+    if (player == null) sendTranslated("essentials.spectate.no-player")
     return player
-}
-
-private fun CommandSender.sendError(message: String) = sendText {
-    appendErrorPrefix()
-    error(message)
 }

@@ -6,21 +6,20 @@ import dev.jorel.commandapi.executors.CommandArguments
 import dev.jorel.commandapi.kotlindsl.entitySelectorArgumentOnePlayer
 import dev.jorel.commandapi.kotlindsl.getValue
 import dev.jorel.commandapi.kotlindsl.subcommand
-import dev.slne.surf.api.core.messages.adventure.sendText
 import dev.slne.surf.core.api.paper.command.argument.OfflinePlayerArgument
 import dev.slne.surf.core.api.player.SurfPlayer
-import dev.slne.surf.core.core.client.command.CommandMessages
+import dev.slne.surf.core.core.client.i18n.sendTranslated
 import dev.slne.surf.core.core.common.permission.CorePermissions
 import dev.slne.surf.core.core.common.player.lastKnownNameOrUuid
 import dev.slne.surf.core.paper.command.PaperAdminAction
 import dev.slne.surf.core.paper.command.anyExecutorSuspend
-import dev.slne.surf.core.paper.command.failCommand
 import dev.slne.surf.core.paper.essentials.util.util.getLatestLocation
 import dev.slne.surf.core.paper.essentials.util.util.setOfflineLocation
 import kotlinx.coroutines.Deferred
 import org.bukkit.Bukkit
 import org.bukkit.Location
 import org.bukkit.OfflinePlayer
+import org.bukkit.command.CommandSender
 import org.bukkit.entity.Player
 
 /**
@@ -32,7 +31,7 @@ import org.bukkit.entity.Player
 fun teleportOfflineAction() = PaperAdminAction(
     "tpoffline",
     CorePermissions.Essentials.TELEPORT_COMMAND_OFFLINE,
-    "Teleportiert zu Offline-Spielern oder versetzt sie",
+    "essentials.admin.help.tpoffline",
     "to <player> | toplayer <player> <target> | tolocation <player> <location>",
 ) {
     subcommand("to") { configureTeleportToOffline() }
@@ -44,29 +43,13 @@ fun teleportOfflineAction() = PaperAdminAction(
 
         anyExecutorSuspend { sender, args ->
             val target: Player by args
-            val (name, offlinePlayer) = args.awaitOfflinePlayer()
+            val (name, offlinePlayer) = args.awaitOfflinePlayer(sender)
 
-            sender.sendText {
-                appendInfoPrefix()
-                info("Teleportiere ")
-                variableValue(name)
-                spacer(" (offline)")
-                info(" zu ")
-                variableValue(target.name)
-                info("...")
-            }
+            sender.sendTranslated("essentials.tpoffline.toplayer-teleporting", "player" to name, "target" to target.name)
 
             offlinePlayer.setOfflineLocation(target.location)
 
-            sender.sendText {
-                appendSuccessPrefix()
-                success("Du hast ")
-                variableValue(name)
-                spacer(" (offline)")
-                success(" zu ")
-                variableValue(target.name)
-                success(" teleportiert.")
-            }
+            sender.sendTranslated("essentials.tpoffline.toplayer-teleported", "player" to name, "target" to target.name)
         }
     }
 
@@ -77,29 +60,18 @@ fun teleportOfflineAction() = PaperAdminAction(
 
         anyExecutorSuspend { sender, args ->
             val location: Location by args
-            val (name, offlinePlayer) = args.awaitOfflinePlayer()
+            val (name, offlinePlayer) = args.awaitOfflinePlayer(sender)
+            val coordinates = arrayOf<Pair<String, Any?>>(
+                "x" to location.blockX.toString(),
+                "y" to location.blockY.toString(),
+                "z" to location.blockZ.toString(),
+            )
 
-            sender.sendText {
-                appendInfoPrefix()
-                info("Teleportiere ")
-                variableValue(name)
-                spacer(" (offline)")
-                info(" zu ")
-                variableValue("${location.blockX} ${location.blockY} ${location.blockZ}")
-                info("...")
-            }
+            sender.sendTranslated("essentials.tpoffline.tolocation-teleporting", "player" to name, *coordinates)
 
             offlinePlayer.setOfflineLocation(location)
 
-            sender.sendText {
-                appendSuccessPrefix()
-                success("Du hast ")
-                variableValue(name)
-                spacer(" (offline)")
-                success(" zu ")
-                variableValue("X: ${location.blockX} Y: ${location.blockY} Z: ${location.blockZ}")
-                success(" teleportiert.")
-            }
+            sender.sendTranslated("essentials.tpoffline.tolocation-teleported", "player" to name, *coordinates)
         }
     }
 }
@@ -109,34 +81,22 @@ private fun CommandAPICommand.configureTeleportToOffline() {
 
     anyExecutorSuspend { sender, args ->
         val self = sender.sourcePlayer()
-        val (name, offlinePlayer) = args.awaitOfflinePlayer()
+        val (name, offlinePlayer) = args.awaitOfflinePlayer(sender)
 
-        self.sendText {
-            appendInfoPrefix()
-            info("Teleportiere zu ")
-            variableValue(name)
-            spacer(" (offline)")
-            info("...")
-        }
+        self.sendTranslated("essentials.tpoffline.to-teleporting", "player" to name)
 
-        val location = offlinePlayer.getLatestLocation() ?: failCommand(CommandMessages.PLAYER_NOT_FOUND)
+        val location = offlinePlayer.getLatestLocation() ?: sender.failTranslated("common.command.player-not-found")
         self.runOwned { it.teleportAsync(location) }
 
-        self.sendText {
-            appendSuccessPrefix()
-            success("Du wurdest zu ")
-            variableValue(name)
-            spacer(" (offline)")
-            success(" teleportiert.")
-        }
+        self.sendTranslated("essentials.tpoffline.to-teleported", "player" to name)
     }
 }
 
 private fun CommandAPICommand.offlinePlayerArgument() = withArguments(OfflinePlayerArgument("player"))
 
 /** The offline player of the `player` argument with their last known name. */
-private suspend fun CommandArguments.awaitOfflinePlayer(): Pair<String, OfflinePlayer> {
+private suspend fun CommandArguments.awaitOfflinePlayer(sender: CommandSender): Pair<String, OfflinePlayer> {
     val player: Deferred<SurfPlayer?> by this
-    val surfPlayer = player.await() ?: failCommand(CommandMessages.PLAYER_NOT_FOUND)
+    val surfPlayer = player.await() ?: sender.failTranslated("common.command.player-not-found")
     return surfPlayer.lastKnownNameOrUuid() to Bukkit.getOfflinePlayer(surfPlayer.uuid)
 }

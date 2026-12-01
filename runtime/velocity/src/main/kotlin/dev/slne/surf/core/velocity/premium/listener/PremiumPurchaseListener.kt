@@ -2,28 +2,28 @@ package dev.slne.surf.core.velocity.premium.listener
 
 import com.velocitypowered.api.proxy.Player
 import com.velocitypowered.api.scheduler.ScheduledTask
-import dev.slne.surf.api.core.messages.adventure.sendText
+import dev.slne.surf.core.core.client.i18n.SurfTranslations
+import dev.slne.surf.core.core.client.i18n.language
+import dev.slne.surf.core.core.client.i18n.sendTranslated
 import dev.slne.surf.core.velocity.plugin
+import dev.slne.surf.core.velocity.premium.config.premiumConfig
 import java.time.Duration
 import java.util.UUID
 import java.util.concurrent.ConcurrentHashMap
 import net.kyori.adventure.key.Key
 import net.kyori.adventure.sound.Sound
-import net.kyori.adventure.text.format.TextDecoration
 import net.luckperms.api.actionlog.Action
 import net.luckperms.api.event.EventBus
 import net.luckperms.api.event.log.LogNotifyEvent
 
-private const val TEBEX_SERVER_NAME = "tebex"
-private const val PREMIUM_GROUP = "premium"
-private const val PRIORITY_GROUP = "priority"
 private const val HANDLED_ACTION_TTL_MILLIS = 60_000L
 private const val RECENT_PREMIUM_TTL_MILLIS = 1_500L
 
 private val PRIORITY_NOTIFICATION_DELAY = Duration.ofMillis(RECENT_PREMIUM_TTL_MILLIS)
 
+/** `parent addtemp <group>`; the group is matched against [premiumConfig] afterwards. */
 private val ADD_TEMP_PARENT_REGEX = Regex(
-    pattern = "\\bparent\\s+addtemp\\s+($PREMIUM_GROUP|$PRIORITY_GROUP)\\b",
+    pattern = "\\bparent\\s+addtemp\\s+(\\S+)",
     options = setOf(RegexOption.IGNORE_CASE),
 )
 
@@ -103,40 +103,35 @@ class PremiumPurchaseListener(
 private fun Player.sendPurchaseNotification(
     purchasedBenefit: PurchasedBenefit,
 ) {
-    sendText {
-        appendNewline()
-        appendSuccessPrefix()
-        success("Vielen Dank f\u00fcr deine Unterst\u00fctzung!", TextDecoration.BOLD)
-        appendNewline()
-        appendInfoPrefix()
-        info("Die ")
-        variableValue(purchasedBenefit.displayName)
-        info(" wurde deinem Account gutgeschrieben")
-        appendNewline()
-    }
+    val benefit = SurfTranslations.translator.raw(purchasedBenefit.key, language())
+    sendTranslated("premium.purchase.thanks", "benefit" to benefit)
     playSound(PURCHASE_SOUND, Sound.Emitter.self())
 }
 
 private fun String.wasSentFromTebex(): Boolean {
     val normalized = trim()
+    val source = premiumConfig.tebexSource
 
-    return normalized.equals(TEBEX_SERVER_NAME, ignoreCase = true) ||
-        normalized.substringAfterLast('@').equals(TEBEX_SERVER_NAME, ignoreCase = true)
+    return normalized.equals(source, ignoreCase = true) ||
+        normalized.substringAfterLast('@').equals(source, ignoreCase = true)
 }
 
 private enum class PurchasedBenefit(
-    val displayName: String,
+    val key: String,
 ) {
-    PREMIUM("Premium-Zeit"),
-    PRIORITY("Priority-Zeit"),
+    PREMIUM("premium.purchase.benefit-premium"),
+    PRIORITY("premium.purchase.benefit-priority"),
 }
 
+/** The benefit a `parent addtemp <group>` action of Tebex grants, for the groups of [premiumConfig]. */
 private fun Action.purchasedBenefit(): PurchasedBenefit? {
-    val groupName = ADD_TEMP_PARENT_REGEX.find(description)?.groupValues?.getOrNull(1) ?: return null
+    val config = premiumConfig
+    val match = ADD_TEMP_PARENT_REGEX.find(description) ?: return null
+    val groupName = match.groupValues[1]
 
     return when {
-        groupName.equals(PREMIUM_GROUP, ignoreCase = true) -> PurchasedBenefit.PREMIUM
-        groupName.equals(PRIORITY_GROUP, ignoreCase = true) -> PurchasedBenefit.PRIORITY
+        groupName.equals(config.premiumGroup, ignoreCase = true) -> PurchasedBenefit.PREMIUM
+        groupName.equals(config.priorityGroup, ignoreCase = true) -> PurchasedBenefit.PRIORITY
         else -> null
     }
 }

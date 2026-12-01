@@ -11,10 +11,10 @@ import dev.jorel.commandapi.kotlindsl.entitySelectorArgumentOneEntity
 import dev.jorel.commandapi.kotlindsl.floatArgument
 import dev.jorel.commandapi.kotlindsl.literalArgument
 import dev.jorel.commandapi.kotlindsl.locationArgument
-import dev.slne.surf.api.core.messages.adventure.sendText
+import dev.slne.surf.core.core.client.i18n.sendTranslated
 import dev.slne.surf.core.core.common.permission.CorePermissions
-import dev.slne.surf.core.paper.command.argumentError
-import dev.slne.surf.core.paper.command.failCommand
+import dev.slne.surf.core.paper.essentials.command.argument.translatedArgumentError
+import dev.slne.surf.core.paper.essentials.command.failTranslated
 import dev.slne.surf.core.paper.essentials.command.runOwned
 import io.papermc.paper.registry.RegistryAccess
 import io.papermc.paper.registry.RegistryKey
@@ -31,7 +31,8 @@ private val damageTypes get() = RegistryAccess.registryAccess().getRegistry(Regi
 /** A `minecraft:damage_type` key, suggested from the registry. */
 private class DamageTypeArgument(nodeName: String) :
     CustomArgument<DamageType, NamespacedKey>(NamespacedKeyArgument(nodeName), { info ->
-        damageTypes.get(info.currentInput) ?: throw argumentError("Unbekannter Schadenstyp: ${info.input}")
+        damageTypes.get(info.currentInput)
+            ?: throw translatedArgumentError(info.sender, "essentials.damage.unknown-type", "type" to info.input)
     }) {
     init {
         replaceSuggestions(ArgumentSuggestions.stringCollection {
@@ -98,17 +99,10 @@ private inline fun damage(sender: CommandSender, args: CommandArguments, source:
     val amount = args["amount"] as Float
     val type = args["damageType"] as DamageType? ?: DamageType.GENERIC
 
-    val damageable = target as? Damageable ?: failCommand("Das Ziel kann keinen Schaden nehmen.")
+    val damageable = target as? Damageable ?: sender.failTranslated("essentials.damage.not-damageable")
     val damageSource = source(type)
 
     damageable.runOwned { it.damage(amount.toDouble(), damageSource) }
 
-    sender.sendText {
-        appendSuccessPrefix()
-        success("Du hast ")
-        variableValue(target.name)
-        success(" ")
-        variableValue(amount.toString())
-        success(" Schaden zugefügt.")
-    }
+    sender.sendTranslated("essentials.damage.dealt", "target" to target.name, "amount" to amount.toString())
 }

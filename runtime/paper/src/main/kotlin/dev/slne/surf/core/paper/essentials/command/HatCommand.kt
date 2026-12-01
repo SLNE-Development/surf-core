@@ -1,12 +1,10 @@
 package dev.slne.surf.core.paper.essentials.command
 
-import dev.jorel.commandapi.CommandAPIPaper
 import dev.jorel.commandapi.kotlindsl.commandTree
 import dev.jorel.commandapi.kotlindsl.entitySelectorArgumentOnePlayer
 import dev.jorel.commandapi.kotlindsl.getValue
 import dev.jorel.commandapi.kotlindsl.playerExecutor
-import dev.slne.surf.api.core.messages.adventure.buildText
-import dev.slne.surf.api.core.messages.adventure.sendText
+import dev.slne.surf.core.core.client.i18n.sendTranslated
 import dev.slne.surf.core.core.common.permission.CorePermissions
 import io.papermc.paper.datacomponent.DataComponentTypes
 import org.bukkit.enchantments.Enchantment
@@ -21,27 +19,14 @@ fun hatCommand() = commandTree("hat") {
 
         if (!player.hasPermission(CorePermissions.Essentials.HAT_COMMAND_BYPASS)) {
             if (helmet.isPreventArmorChange()) {
-                throw CommandAPIPaper.failWithAdventureComponent(buildText {
-                    appendErrorPrefix()
-                    error("Du kannst deinen Hut nicht verändern!")
-                })
+                player.failTranslated("essentials.hat.locked-self")
             }
         }
 
         player.inventory.setHelmet(itemInHand)
         player.inventory.setItemInMainHand(helmet)
 
-        if (itemInHand.type.isAir) {
-            player.sendText {
-                appendSuccessPrefix()
-                success("Du hast deinen Hut entfernt.")
-            }
-        } else {
-            player.sendText {
-                appendSuccessPrefix()
-                success("Du hast deinen Hut gesetzt.")
-            }
-        }
+        player.sendTranslated(if (itemInHand.type.isAir) "essentials.hat.removed-self" else "essentials.hat.set-self")
     }
     entitySelectorArgumentOnePlayer("player") {
         withPermission(CorePermissions.Essentials.HAT_COMMAND_OTHERS)
@@ -52,37 +37,21 @@ fun hatCommand() = commandTree("hat") {
 
             if (!executor.hasPermission(CorePermissions.Essentials.HAT_COMMAND_BYPASS)) {
                 if (helmet.isPreventArmorChange()) {
-                    throw CommandAPIPaper.failWithAdventureComponent(buildText {
-                        appendErrorPrefix()
-                        variableValue(player.name)
-                        error("s Hut kann nicht verändert werden!")
-                    })
+                    executor.failTranslated("essentials.hat.locked-other", "player" to player.name)
                 }
             }
 
+            // The executor's item goes on the target's head, the target's old helmet into the
+            // executor's hand (the target's own hand is left alone).
             player.inventory.setHelmet(itemInHand)
-            player.inventory.setItemInMainHand(helmet)
+            executor.inventory.setItemInMainHand(helmet)
 
             if (itemInHand.type.isAir) {
-                executor.sendText {
-                    appendSuccessPrefix()
-                    variableValue(player.name)
-                    success("s Hut wurde entfernt.")
-                }
-                player.sendText {
-                    appendSuccessPrefix()
-                    success("Dir wurde der Hut entfernt.")
-                }
+                executor.sendTranslated("essentials.hat.removed-executor", "player" to player.name)
+                player.sendTranslated("essentials.hat.removed-target")
             } else {
-                executor.sendText {
-                    appendSuccessPrefix()
-                    variableValue(player.name)
-                    success("s Hut wurde gesetzt.")
-                }
-                player.sendText {
-                    appendSuccessPrefix()
-                    success("Dir wurde der Hut gesetzt.")
-                }
+                executor.sendTranslated("essentials.hat.set-executor", "player" to player.name)
+                player.sendTranslated("essentials.hat.set-target")
             }
         }
     }

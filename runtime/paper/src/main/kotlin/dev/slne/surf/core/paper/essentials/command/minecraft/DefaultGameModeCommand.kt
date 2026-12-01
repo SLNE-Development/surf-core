@@ -5,9 +5,10 @@ import dev.jorel.commandapi.kotlindsl.commandTree
 import dev.jorel.commandapi.kotlindsl.getValue
 import dev.jorel.commandapi.kotlindsl.multiLiteralArgument
 import dev.slne.surf.api.core.messages.Colors
-import dev.slne.surf.api.core.messages.adventure.sendText
+import dev.slne.surf.core.core.client.i18n.sendTranslated
 import dev.slne.surf.core.core.common.permission.CorePermissions
 import dev.slne.surf.core.paper.essentials.command.argument.hasPermissionForGameMode
+import net.kyori.adventure.text.Component
 import org.bukkit.Bukkit
 import org.bukkit.GameMode
 
@@ -17,16 +18,18 @@ internal val VANILLA_GAME_MODE_LITERALS = arrayOf("survival", "creative", "adven
 internal fun gameModeOfLiteral(literal: String): GameMode? =
     GameMode.entries.firstOrNull { it.name.equals(literal, ignoreCase = true) }
 
+/** The client-translated name of [gameMode] in the variable colour, for a `{gamemode}` placeholder. */
+internal fun gameModeComponent(gameMode: GameMode): Component =
+    Component.translatable(gameMode.translationKey(), Colors.VARIABLE_VALUE)
+
 /** `defaultgamemode [<gamemode>]` from any source; without an argument it shows the current mode. */
 fun defaultGameModeCommand() = commandTree("defaultgamemode") {
     withPermission(CorePermissions.Essentials.GAME_MODE_COMMAND_DEFAULT)
     anyExecutor { executor, _ ->
-        executor.sendText {
-            appendInfoPrefix()
-            info("Der Standard-Spielmodus ist zurzeit auf ")
-            translatable(Bukkit.getDefaultGameMode().translationKey()).color(Colors.VARIABLE_VALUE)
-            info(" gesetzt.")
-        }
+        executor.sendTranslated(
+            "essentials.defaultgamemode.current",
+            "gamemode" to gameModeComponent(Bukkit.getDefaultGameMode()),
+        )
     }
 
     multiLiteralArgument("gamemode", *VANILLA_GAME_MODE_LITERALS) {
@@ -35,31 +38,18 @@ fun defaultGameModeCommand() = commandTree("defaultgamemode") {
             val gameMode = gameModeOfLiteral(gamemode) ?: return@anyExecutor
 
             if (!hasPermissionForGameMode(executor, gameMode)) {
-                executor.sendText {
-                    appendErrorPrefix()
-                    error("Du hast keine Berechtigung für diesen Spielmodus.")
-                }
+                executor.sendTranslated("essentials.gamemode.no-permission")
                 return@anyExecutor
             }
 
             if (gameMode == Bukkit.getDefaultGameMode()) {
-                executor.sendText {
-                    appendErrorPrefix()
-                    error("Der Standard-Spielmodus ist bereits auf ")
-                    translatable(gameMode.translationKey()).color(Colors.VARIABLE_VALUE)
-                    error(" gesetzt.")
-                }
+                executor.sendTranslated("essentials.defaultgamemode.already", "gamemode" to gameModeComponent(gameMode))
                 return@anyExecutor
             }
 
             Bukkit.setDefaultGameMode(gameMode)
 
-            executor.sendText {
-                appendSuccessPrefix()
-                success("Du hast den Standard-Spielmodus auf ")
-                translatable(gameMode.translationKey()).color(Colors.VARIABLE_VALUE)
-                success(" gesetzt.")
-            }
+            executor.sendTranslated("essentials.defaultgamemode.set", "gamemode" to gameModeComponent(gameMode))
         }
     }
 }

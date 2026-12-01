@@ -1,6 +1,6 @@
 package dev.slne.surf.core.minestom.essentials.command
 
-import dev.slne.surf.api.core.messages.adventure.sendText
+import dev.slne.surf.api.core.messages.Colors
 import dev.slne.surf.api.minestom.command.argument.Rotation
 import dev.slne.surf.api.minestom.command.dsl.anyExecutor
 import dev.slne.surf.api.minestom.command.dsl.commandTree
@@ -10,11 +10,16 @@ import dev.slne.surf.api.minestom.command.dsl.literalArgument
 import dev.slne.surf.api.minestom.command.dsl.locationArgument
 import dev.slne.surf.api.minestom.command.dsl.multiLiteralArgument
 import dev.slne.surf.api.minestom.command.dsl.rotationArgument
+import dev.slne.surf.core.core.client.i18n.language
+import dev.slne.surf.core.core.client.i18n.sendTranslated
 import dev.slne.surf.core.core.common.permission.CorePermissions
 import dev.slne.surf.core.minestom.essentials.service.teleportTracked
+import dev.slne.surf.core.minestom.essentials.util.TargetNoun
 import dev.slne.surf.core.minestom.essentials.util.checkTargetCap
+import dev.slne.surf.core.minestom.essentials.util.displayName
 import dev.slne.surf.core.minestom.essentials.util.requirePlayer
-import dev.slne.surf.core.minestom.essentials.util.variableEntity
+import dev.slne.surf.core.minestom.essentials.util.targetPlaceholders
+import net.kyori.adventure.text.Component
 import net.minestom.server.command.CommandSender
 import net.minestom.server.coordinate.Point
 import net.minestom.server.coordinate.Pos
@@ -24,6 +29,7 @@ import net.minestom.server.entity.Player
 import net.minestom.server.instance.Instance
 
 private const val MAX_TELEPORT_ENTITIES = 10
+private const val TOO_MANY_KEY = "essentials.teleport.too-many"
 
 /**
  * `/teleport` (`/tp`) after the vanilla 26.3 tree. Teleports within this server; the teleported
@@ -39,12 +45,7 @@ fun teleportCommand() = commandTree("teleport") {
             val destination: Entity = args.get("destination")
             teleportToEntity(player, destination)
 
-            player.sendText {
-                appendSuccessPrefix()
-                success("Du wurdest zu ")
-                variableEntity(destination)
-                success(" teleportiert.")
-            }
+            player.sendTranslated("essentials.teleport.teleported", "destination" to destination.variableName())
         }
     }
 
@@ -54,12 +55,7 @@ fun teleportCommand() = commandTree("teleport") {
             val location: Vec = args.get("location")
             teleportToLocation(player, player.instance ?: return@anyExecutor, location, null)
 
-            player.sendText {
-                appendSuccessPrefix()
-                success("Du wurdest zu ")
-                variableValue(location.format())
-                success(" teleportiert.")
-            }
+            player.sendTranslated("essentials.teleport.teleported", "destination" to location.format())
         }
     }
 
@@ -70,22 +66,15 @@ fun teleportCommand() = commandTree("teleport") {
             anyExecutor { sender, args ->
                 val targets: List<Entity> = args.get("targets")
                 val destination: Entity = args.get("destination")
-                checkTargetCap(sender, targets, MAX_TELEPORT_ENTITIES, CorePermissions.Essentials.TELEPORT_COMMAND_MANY, "teleportieren")
+                checkTargetCap(sender, targets, MAX_TELEPORT_ENTITIES, CorePermissions.Essentials.TELEPORT_COMMAND_MANY, TOO_MANY_KEY)
 
                 targets.forEach { teleportToEntity(it, destination) }
 
-                sender.sendText {
-                    appendSuccessPrefix()
-                    if (targets.size == 1) {
-                        variableEntity(targets.first())
-                        success(" wurde zu ")
-                    } else {
-                        variableValue(targets.size.toString())
-                        success(" Entitäten wurden zu ")
-                    }
-                    variableEntity(destination)
-                    success(" teleportiert.")
-                }
+                sender.sendTranslated(
+                    "essentials.teleport.summary",
+                    *targetPlaceholders(sender.language(), targets, TargetNoun.ENTITIES),
+                    "destination" to destination.variableName(),
+                )
             }
         }
 
@@ -144,33 +133,24 @@ private fun teleportTargets(
     location: Vec,
     rotation: (Entity) -> Pair<Float, Float>?,
 ) {
-    checkTargetCap(sender, targets, MAX_TELEPORT_ENTITIES, CorePermissions.Essentials.TELEPORT_COMMAND_MANY, "teleportieren")
+    checkTargetCap(sender, targets, MAX_TELEPORT_ENTITIES, CorePermissions.Essentials.TELEPORT_COMMAND_MANY, TOO_MANY_KEY)
     val instance = (sender as? Entity)?.instance ?: targets.first().instance ?: return
 
     targets.forEach { teleportToLocation(it, instance, location, rotation(it)) }
 
-    sender.sendText {
-        appendSuccessPrefix()
-        if (targets.size == 1) {
-            variableEntity(targets.first())
-            success(" wurde zu ")
-        } else {
-            variableValue(targets.size.toString())
-            success(" Entitäten wurden zu ")
-        }
-        variableValue(location.format())
-        success(" teleportiert.")
-    }
+    sender.sendTranslated(
+        "essentials.teleport.summary",
+        *targetPlaceholders(sender.language(), targets, TargetNoun.ENTITIES),
+        "destination" to location.format(),
+    )
 
     targets.filterIsInstance<Player>().filter { it != sender }.forEach {
-        it.sendText {
-            appendSuccessPrefix()
-            success("Du wurdest zu ")
-            variableValue(location.format())
-            success(" teleportiert.")
-        }
+        it.sendTranslated("essentials.teleport.teleported", "destination" to location.format())
     }
 }
+
+/** The name of an entity as a message placeholder, in the variable colour unless it has its own. */
+private fun Entity.variableName(): Component = displayName().colorIfAbsent(Colors.VARIABLE_VALUE)
 
 private fun teleportToEntity(entity: Entity, destination: Entity) {
     val instance = destination.instance ?: return

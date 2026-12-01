@@ -1,7 +1,7 @@
 package dev.slne.surf.core.paper.essentials.command
 
 import dev.jorel.commandapi.kotlindsl.anyExecutor
-import dev.slne.surf.api.core.messages.adventure.sendText
+import dev.slne.surf.core.core.client.i18n.sendTranslated
 import dev.slne.surf.core.core.common.permission.CorePermissions
 import dev.slne.surf.core.paper.command.PaperAdminAction
 
@@ -9,7 +9,7 @@ import dev.slne.surf.core.paper.command.PaperAdminAction
 fun fillStackAction() = PaperAdminAction(
     "fillstack",
     CorePermissions.Essentials.FILLSTACK_COMMAND,
-    "Füllt den Stapel in der Hand auf",
+    "essentials.admin.help.fillstack",
 ) {
     anyExecutor { sender, _ ->
         val player = sender.sourcePlayer()
@@ -17,9 +17,6 @@ fun fillStackAction() = PaperAdminAction(
 
         itemInHand.amount = itemInHand.maxStackSize
 
-        player.sendText {
-            appendSuccessPrefix()
-            success("Das Item wurde aufgefüllt.")
-        }
+        player.sendTranslated("essentials.fillstack.filled")
     }
 }

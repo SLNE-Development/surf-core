@@ -1,14 +1,15 @@
 package dev.slne.surf.core.minestom.essentials.util
 
 import dev.slne.surf.api.core.messages.Colors
-import dev.slne.surf.api.core.messages.builder.SurfComponentBuilder
 import dev.slne.surf.api.minestom.permission.hasPermission
+import dev.slne.surf.core.core.client.i18n.SurfTranslations
+import dev.slne.surf.core.core.client.i18n.language
+import dev.slne.surf.core.core.client.i18n.translate
 import dev.slne.surf.core.minestom.command.failCommand
 import net.kyori.adventure.text.Component
 import net.minestom.server.MinecraftServer
 import net.minestom.server.command.CommandSender
 import net.minestom.server.entity.Entity
-import net.minestom.server.entity.GameMode
 import net.minestom.server.entity.LivingEntity
 import net.minestom.server.entity.Player
 import net.minestom.server.instance.Instance
@@ -20,7 +21,36 @@ val CommandSender.senderName: String
 
 /** The sender as the player a "self" form of a command acts on, failing for any other sender. */
 fun CommandSender.requirePlayer(): Player =
-    this as? Player ?: failCommand("Dieser Befehl kann nur von einem Spieler ausgeführt werden.")
+    this as? Player ?: failTranslated("essentials.common.players-only")
+
+/** Fails the command with [key] rendered in the language of this sender. */
+fun CommandSender.failTranslated(key: String, vararg placeholders: Pair<String, Any?>): Nothing =
+    failCommand(translate(key, *placeholders))
+
+/** How several targets are named in a message ("3 Spieler", "3 Spielern", "3 Entitäten"). */
+enum class TargetNoun(val key: String) {
+    PLAYERS("essentials.common.targets.players"),
+    PLAYERS_DATIVE("essentials.common.targets.players-dative"),
+    ENTITIES("essentials.common.targets.entities"),
+}
+
+/**
+ * The name of the only target in the variable colour, or the number of targets with [noun]
+ * ("3 Spieler") in [language].
+ */
+fun targetsComponent(language: String, targets: Collection<Entity>, noun: TargetNoun = TargetNoun.PLAYERS): Component =
+    if (targets.size == 1) {
+        targets.first().displayName().colorIfAbsent(Colors.VARIABLE_VALUE)
+    } else {
+        SurfTranslations.translate(language, noun.key, "count" to targets.size)
+    }
+
+/**
+ * The placeholders `targets` ([targetsComponent]) and `count` (the number of targets, for plurals
+ * such as `{count, plural, one {wurde} other {wurden}}`) of [targets] for a text in [language].
+ */
+fun targetPlaceholders(language: String, targets: Collection<Entity>, noun: TargetNoun = TargetNoun.PLAYERS) =
+    arrayOf<Pair<String, Any?>>("targets" to targetsComponent(language, targets, noun), "count" to targets.size)
 
 /** The name of an entity: the player name, its custom name or its translated type. */
 fun Entity.displayName(): Component = when (this) {
@@ -28,48 +58,43 @@ fun Entity.displayName(): Component = when (this) {
     else -> customName ?: Component.translatable(entityType.translationKey())
 }
 
-/** Appends the [entity]'s name in the variable value color. */
-fun SurfComponentBuilder.variableEntity(entity: Entity): SurfComponentBuilder =
-    append(entity.displayName().colorIfAbsent(Colors.VARIABLE_VALUE))
-
-/** Appends `name` for one entity or `<n> <plural>` for several, as the old essentials did. */
-fun SurfComponentBuilder.variableTargets(targets: Collection<Entity>, plural: String): SurfComponentBuilder =
-    if (targets.size == 1) variableEntity(targets.first()) else variableValue("${targets.size} $plural")
-
-/** Appends the translated name of [gameMode] in the variable value color. */
-fun SurfComponentBuilder.variableGameMode(gameMode: GameMode): SurfComponentBuilder =
-    append(Component.translatable("gameMode.${gameMode.name.lowercase()}", Colors.VARIABLE_VALUE))
-
-/** Appends a translated name in the variable value color. */
-fun SurfComponentBuilder.variableTranslatable(key: String): SurfComponentBuilder =
-    append(Component.translatable(key, Colors.VARIABLE_VALUE))
-
 /** The name of an instance in messages: its dimension name. */
 val Instance.displayName: String
     get() = dimensionName
 
-/** Sends [message] to the console and every online player holding [permission]. */
-fun broadcast(message: Component, permission: String? = null) {
-    MinecraftServer.getCommandManager().consoleSender.sendMessage(message)
+/**
+ * Sends [message] (rendered per receiver in its language) to the console and every online player
+ * holding [permission].
+ */
+fun broadcast(permission: String? = null, message: (language: String) -> Component) {
+    val console = MinecraftServer.getCommandManager().consoleSender
+    console.sendMessage(message(console.language()))
     for (player in MinecraftServer.getConnectionManager().onlinePlayers) {
-        if (permission == null || player.hasPermission(permission)) player.sendMessage(message)
+        if (permission == null || player.hasPermission(permission)) player.sendMessage(message(player.language()))
     }
 }
 
-/** Fails the command when [targets] exceeds [max] and [sender] lacks [bypass]. */
-fun checkTargetCap(sender: CommandSender, targets: Collection<*>, max: Int, bypass: String, what: String) {
+/** Sends [key] (per receiver in its language) to the console and every online player holding [permission]. */
+fun broadcastTranslated(key: String, vararg placeholders: Pair<String, Any?>, permission: String? = null) =
+    broadcast(permission) { language -> SurfTranslations.translate(language, key, *placeholders) }
+
+/**
+ * Fails the command with [key] (placeholders `max` and `count`) when [targets] exceeds [max] and
+ * [sender] lacks [bypass].
+ */
+fun checkTargetCap(sender: CommandSender, targets: Collection<*>, max: Int, bypass: String, key: String) {
     if (targets.size > max && !sender.hasPermission(bypass)) {
-        failCommand("Du kannst maximal $max Entitäten auf einmal $what. (${targets.size})")
+        sender.failTranslated(key, "max" to max, "count" to targets.size)
     }
 }
 
 /** The item in the main hand, failing with the old essentials message when the hand is empty. */
 fun Player.requireItemInHand(): ItemStack =
-    itemInMainHand.takeUnless { it.isAir } ?: failCommand("Du musst ein Item in der Hand halten.")
+    itemInMainHand.takeUnless { it.isAir } ?: failTranslated("essentials.common.no-item-in-hand")
 
 /** Whether the inventory of [player] holds no item at all. */
 fun Player.hasEmptyInventory(): Boolean = inventory.itemStacks.all { it.isAir }
 
-/** The entity as [LivingEntity] or a German error. */
-fun Entity.requireLiving(): LivingEntity =
-    this as? LivingEntity ?: failCommand("Dieses Entity ist kein Lebewesen.")
+/** The entity as [LivingEntity]; fails with a message in the language of [sender] otherwise. */
+fun Entity.requireLiving(sender: CommandSender): LivingEntity =
+    this as? LivingEntity ?: sender.failTranslated("essentials.common.not-living")

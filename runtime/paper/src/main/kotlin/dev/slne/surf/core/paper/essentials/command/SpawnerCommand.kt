@@ -9,11 +9,12 @@ import dev.jorel.commandapi.kotlindsl.getValue
 import dev.jorel.commandapi.kotlindsl.integerArgument
 import dev.jorel.commandapi.kotlindsl.subcommand
 import dev.slne.surf.api.core.messages.Colors
-import dev.slne.surf.api.core.messages.adventure.sendText
+import dev.slne.surf.core.core.client.i18n.sendTranslated
+import dev.slne.surf.core.core.client.i18n.translate
 import dev.slne.surf.core.core.common.permission.CorePermissions
 import dev.slne.surf.core.paper.command.PaperAdminAction
-import dev.slne.surf.core.paper.command.failCommand
 import dev.slne.surf.core.paper.plugin
+import net.kyori.adventure.text.Component
 import org.bukkit.Bukkit
 import org.bukkit.Location
 import org.bukkit.block.CreatureSpawner
@@ -27,7 +28,7 @@ import org.bukkit.entity.EntityType
 fun spawnerAction() = PaperAdminAction(
     "spawner",
     CorePermissions.Essentials.SPAWNER_COMMAND,
-    "Zeigt oder ändert einen Spawner",
+    "essentials.admin.help.spawner",
     "info <pos> | modify delay|count|type|range <pos> ...",
 ) {
     subcommand("info") {
@@ -36,21 +37,17 @@ fun spawnerAction() = PaperAdminAction(
             val pos: Location by args
 
             withSpawner(sender, pos, update = false) { spawner ->
-                sender.sendText {
-                    appendInfoPrefix()
-                    info("Der Spawner versucht alle ")
-                    variableValue(spawner.delay)
-                    info(" Ticks bis zu ")
-                    variableValue(spawner.spawnCount)
-                    info(" Entitäten vom Typ ")
-                    translatable(spawner.spawnedType?.translationKey() ?: "Unbekannt")
-                        .colorIfAbsent(Colors.VARIABLE_VALUE)
-                    info(" im Radius von ")
-                    variableValue("${spawner.spawnRange} Blöcken")
-                    info(" zu spawnen, solange ein Spieler in ")
-                    variableValue("${spawner.requiredPlayerRange} Blöcken Entfernung")
-                    info(" ist.")
-                }
+                val type = spawner.spawnedType?.let { Component.translatable(it.translationKey(), Colors.VARIABLE_VALUE) }
+                    ?: sender.translate("essentials.spawner.unknown-type")
+
+                sender.sendTranslated(
+                    "essentials.spawner.info",
+                    "delay" to spawner.delay,
+                    "count" to spawner.spawnCount,
+                    "type" to type,
+                    "range" to spawner.spawnRange,
+                    "player-range" to spawner.requiredPlayerRange,
+                )
             }
         }
     }
@@ -67,7 +64,7 @@ fun spawnerAction() = PaperAdminAction(
                 val maxTicks: Int by args
 
                 if (minTicks > maxTicks) {
-                    failCommand("Die minimale Tick-Anzahl darf die maximale nicht übersteigen.")
+                    sender.failTranslated("essentials.spawner.min-above-max")
                 }
 
                 withSpawner(sender, pos) { spawner ->
@@ -76,12 +73,7 @@ fun spawnerAction() = PaperAdminAction(
                     spawner.minSpawnDelay = minTicks
                     spawner.maxSpawnDelay = maxTicks
 
-                    sender.sendText {
-                        appendSuccessPrefix()
-                        success("Der Spawner versucht nun alle ")
-                        variableValue("$minTicks bis $maxTicks Ticks")
-                        success(" neue Monster zu spawnen.")
-                    }
+                    sender.sendTranslated("essentials.spawner.delay", "min" to minTicks, "max" to maxTicks)
                 }
             }
         }
@@ -97,12 +89,7 @@ fun spawnerAction() = PaperAdminAction(
                 withSpawner(sender, pos) { spawner ->
                     spawner.spawnCount = amount
 
-                    sender.sendText {
-                        appendSuccessPrefix()
-                        success("Der Spawner spawnt nun ")
-                        variableValue("$amount Entitäten")
-                        success(" pro Spawn-Versuch.")
-                    }
+                    sender.sendTranslated("essentials.spawner.count", "amount" to amount)
                 }
             }
         }
@@ -118,12 +105,10 @@ fun spawnerAction() = PaperAdminAction(
                 withSpawner(sender, pos) { spawner ->
                     spawner.spawnedType = entityType
 
-                    sender.sendText {
-                        appendSuccessPrefix()
-                        success("Der Spawner spawnt nun ")
-                        translatable(entityType.translationKey()).colorIfAbsent(Colors.VARIABLE_VALUE)
-                        success(".")
-                    }
+                    sender.sendTranslated(
+                        "essentials.spawner.type",
+                        "type" to Component.translatable(entityType.translationKey(), Colors.VARIABLE_VALUE),
+                    )
                 }
             }
         }
@@ -142,14 +127,11 @@ fun spawnerAction() = PaperAdminAction(
                     spawner.spawnRange = spawnRange
                     spawner.requiredPlayerRange = requiredPlayerRange
 
-                    sender.sendText {
-                        appendSuccessPrefix()
-                        success("Der Spawner spawnt nun Entitäten in einem Radius von ")
-                        variableValue("$spawnRange Blöcken")
-                        success(" und benötigt einen Spieler in einem Radius von ")
-                        variableValue("$requiredPlayerRange Blöcken")
-                        success(".")
-                    }
+                    sender.sendTranslated(
+                        "essentials.spawner.range",
+                        "range" to spawnRange,
+                        "player-range" to requiredPlayerRange,
+                    )
                 }
             }
         }
@@ -167,10 +149,7 @@ private fun withSpawner(sender: CommandSender, pos: Location, update: Boolean = 
     Bukkit.getRegionScheduler().run(plugin, pos) {
         val spawner = pos.block.state as? CreatureSpawner
         if (spawner == null) {
-            sender.sendText {
-                appendErrorPrefix()
-                error("Du musst einen Spawner auswählen.")
-            }
+            sender.sendTranslated("essentials.spawner.no-spawner")
             return@run
         }
 

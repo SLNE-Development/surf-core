@@ -3,9 +3,14 @@ package dev.slne.surf.core.paper.essentials.util.world
 /** The longest world folder name `/surfcore essentials world` accepts. */
 const val MAX_WORLD_FOLDER_NAME_LENGTH = 64
 
-/** Shown when [isValidWorldFolderName] rejects a name. */
-const val INVALID_WORLD_FOLDER_NAME =
-    "Der Weltname darf nur Buchstaben, Ziffern, _ und - enthalten und höchstens $MAX_WORLD_FOLDER_NAME_LENGTH Zeichen lang sein."
+/**
+ * The key of the message shown when [isValidWorldFolderName] rejects a name; it takes the
+ * placeholder `max` ([MAX_WORLD_FOLDER_NAME_LENGTH]), see [invalidWorldFolderNamePlaceholder].
+ */
+const val INVALID_WORLD_FOLDER_NAME_KEY = "essentials.world-folder-name.invalid"
+
+/** The placeholder of [INVALID_WORLD_FOLDER_NAME_KEY]. */
+val invalidWorldFolderNamePlaceholder: Pair<String, Any?> = "max" to MAX_WORLD_FOLDER_NAME_LENGTH
 
 private val WORLD_FOLDER_NAME = Regex("[a-zA-Z0-9_-]+")
 

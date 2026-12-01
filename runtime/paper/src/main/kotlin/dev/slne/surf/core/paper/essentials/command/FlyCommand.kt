@@ -4,7 +4,7 @@ import dev.jorel.commandapi.CommandAPICommand
 import dev.jorel.commandapi.kotlindsl.anyExecutor
 import dev.jorel.commandapi.kotlindsl.commandAPICommand
 import dev.jorel.commandapi.kotlindsl.entitySelectorArgumentManyPlayers
-import dev.slne.surf.api.core.messages.adventure.sendText
+import dev.slne.surf.core.core.client.i18n.sendTranslated
 import dev.slne.surf.core.core.common.permission.CorePermissions
 import dev.slne.surf.core.paper.command.PaperAdminAction
 import dev.slne.surf.core.paper.essentials.service.flyService
@@ -13,7 +13,7 @@ import dev.slne.surf.core.paper.essentials.service.flyService
 fun flyAction() = PaperAdminAction(
     "fly",
     CorePermissions.Essentials.FLY_COMMAND,
-    "Schaltet das Fliegen um",
+    "essentials.admin.help.fly",
     "[players]",
 ) { configureFly() }
 
@@ -37,17 +37,12 @@ private fun CommandAPICommand.configureFly() {
         for (player in players) {
             player.runOwned { flyService.setFlying(it, allowFlight, save = true) }
 
-            player.sendText {
-                appendSuccessPrefix()
-                success(if (allowFlight) "Du kannst nun fliegen." else "Du kannst nun nicht mehr fliegen.")
-            }
+            player.sendTranslated(if (allowFlight) "essentials.fly.enabled" else "essentials.fly.disabled")
         }
 
-        sender.sendTargetSummary(players) {
-            appendSuccessPrefix()
-            targets(players)
-            success(" ${players.inflect("kann", "können")} nun ")
-            success(if (allowFlight) "fliegen." else "nicht mehr fliegen.")
-        }
+        sender.sendTargetSummary(
+            players,
+            if (allowFlight) "essentials.fly.summary-enabled" else "essentials.fly.summary-disabled",
+        )
     }
 }

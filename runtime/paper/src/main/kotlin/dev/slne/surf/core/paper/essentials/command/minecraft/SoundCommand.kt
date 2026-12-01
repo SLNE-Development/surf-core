@@ -4,11 +4,13 @@ import dev.jorel.commandapi.arguments.Argument
 import dev.jorel.commandapi.arguments.LocationType
 import dev.jorel.commandapi.executors.CommandArguments
 import dev.jorel.commandapi.kotlindsl.*
-import dev.slne.surf.api.core.messages.adventure.sendText
+import dev.slne.surf.core.core.client.i18n.language
+import dev.slne.surf.core.core.client.i18n.sendTranslated
 import dev.slne.surf.core.core.common.permission.CorePermissions
 import dev.slne.surf.core.paper.essentials.command.argument.soundSource
 import dev.slne.surf.core.paper.essentials.command.argument.soundSourceArgument
 import dev.slne.surf.core.paper.essentials.command.argument.soundSourceOrAnyArgument
+import dev.slne.surf.core.paper.essentials.command.targetPlaceholders
 import net.kyori.adventure.sound.Sound
 import net.kyori.adventure.sound.SoundStop
 import org.bukkit.Location
@@ -117,10 +119,7 @@ private fun CommandArguments.targetsOrSource(executor: CommandSender): Collectio
     getOptional("targets").orElse(null) as Collection<Player>?
         ?: executor.commandSourcePlayer()?.let(::listOf)
 
-private fun CommandSender.sendNoPlayerSource() = sendText {
-    appendErrorPrefix()
-    error("Dieser Befehl kann ohne Ziel nur von einem Spieler ausgeführt werden.")
-}
+private fun CommandSender.sendNoPlayerSource() = sendTranslated("essentials.sound.no-player-source")
 
 private fun Argument<*>.stopExecutor() = anyExecutor { executor, args ->
     val targets = args.targetsOrSource(executor) ?: return@anyExecutor executor.sendNoPlayerSource()
@@ -135,19 +134,15 @@ private fun Argument<*>.stopExecutor() = anyExecutor { executor, args ->
     }
     targets.forEach { it.stopSound(stop) }
 
-    executor.sendText {
-        appendSuccessPrefix()
-        if (args.getOptional("targets").isEmpty) {
-            success("Alle Sounds wurden gestoppt.")
-            return@sendText
-        }
-        success("Die Sounds von ")
-        if (targets.size == 1) {
-            variableValue(targets.first().name)
-        } else {
-            variableValue("${targets.size} Spielern")
-        }
-        success(" wurden gestoppt.")
+    if (args.getOptional("targets").isEmpty) {
+        executor.sendTranslated("essentials.sound.stopped-all")
+        return@anyExecutor
+    }
+
+    if (targets.size == 1) {
+        executor.sendTranslated("essentials.sound.stopped", "player" to targets.first().name)
+    } else {
+        executor.sendTranslated("essentials.sound.stopped-many", "count" to targets.size)
     }
 }
 
@@ -184,21 +179,12 @@ private fun Argument<*>.playExecutor() = anyExecutor { executor, args ->
     }
 
     if (heard == 0) {
-        executor.sendText {
-            appendErrorPrefix()
-            error("Der Sound ist zu weit entfernt, um gehört zu werden.")
-        }
+        executor.sendTranslated("essentials.sound.too-far")
         return@anyExecutor
     }
 
-    executor.sendText {
-        appendSuccessPrefix()
-        success("Der Sound wurde für ")
-        if (targets.size == 1) {
-            variableValue(targets.first().name)
-        } else {
-            variableValue("${targets.size} Spieler")
-        }
-        success(" abgespielt.")
-    }
+    executor.sendTranslated(
+        "essentials.sound.played",
+        *targetPlaceholders(executor.language(), targets),
+    )
 }

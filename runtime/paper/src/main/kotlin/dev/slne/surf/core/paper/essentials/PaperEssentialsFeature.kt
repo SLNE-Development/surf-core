@@ -6,6 +6,7 @@ import dev.slne.surf.api.paper.extensions.pluginManager
 import dev.slne.surf.api.paper.packet.SurfPaperPacketApi
 import dev.slne.surf.core.paper.PaperFeature
 import dev.slne.surf.core.paper.essentials.command.essentialsAdminActions
+import dev.slne.surf.core.paper.essentials.config.RestartConfigFile
 import dev.slne.surf.core.paper.essentials.handler.SignVisualHandler
 import dev.slne.surf.core.api.feature.SurfFeatures
 import dev.slne.surf.core.api.join.JoinRequirements
@@ -21,6 +22,10 @@ import dev.slne.surf.core.paper.plugin
 object PaperEssentialsFeature : PaperFeature {
     override val name = "essentials"
     override val switchable = true
+
+    override suspend fun onLoad() {
+        RestartConfigFile.init()
+    }
 
     override suspend fun onEnable() {
         PaperCommandManager.registerAll()

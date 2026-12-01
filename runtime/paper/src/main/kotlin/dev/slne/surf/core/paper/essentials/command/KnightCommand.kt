@@ -3,10 +3,11 @@ package dev.slne.surf.core.paper.essentials.command
 import com.github.shynixn.mccoroutine.folia.entityDispatcher
 import com.github.shynixn.mccoroutine.folia.launch
 import dev.jorel.commandapi.kotlindsl.anyExecutor
-import dev.slne.surf.api.core.messages.adventure.sendText
 import dev.slne.surf.api.paper.builder.buildItem
 import dev.slne.surf.api.paper.builder.displayName
 import dev.slne.surf.api.paper.builder.meta
+import dev.slne.surf.core.core.client.i18n.sendTranslated
+import dev.slne.surf.core.core.client.i18n.translate
 import dev.slne.surf.core.core.common.permission.CorePermissions
 import dev.slne.surf.core.paper.command.PaperAdminAction
 import dev.slne.surf.core.paper.plugin
@@ -17,7 +18,7 @@ import org.bukkit.enchantments.Enchantment
 fun knightAction() = PaperAdminAction(
     "knight",
     CorePermissions.Essentials.KNIGHT_COMMAND,
-    "Rüstet dich als Ritter aus",
+    "essentials.admin.help.knight",
 ) {
     anyExecutor { sender, _ ->
         val player = sender.sourcePlayer()
@@ -31,7 +32,7 @@ fun knightAction() = PaperAdminAction(
                 }
 
                 displayName {
-                    variableValue("Ritterhelm")
+                    append(player.translate("essentials.knight.helmet"))
                 }
             })
 
@@ -42,7 +43,7 @@ fun knightAction() = PaperAdminAction(
                 }
 
                 displayName {
-                    variableValue("Ritterbrustplatte")
+                    append(player.translate("essentials.knight.chestplate"))
                 }
             })
 
@@ -54,7 +55,7 @@ fun knightAction() = PaperAdminAction(
                 }
 
                 displayName {
-                    variableValue("Ritterhose")
+                    append(player.translate("essentials.knight.leggings"))
                 }
             })
 
@@ -66,7 +67,7 @@ fun knightAction() = PaperAdminAction(
                 }
 
                 displayName {
-                    variableValue("Ritterschuhe")
+                    append(player.translate("essentials.knight.boots"))
                 }
             })
 
@@ -79,14 +80,11 @@ fun knightAction() = PaperAdminAction(
                 }
 
                 displayName {
-                    variableValue("Ritters' Klinge")
+                    append(player.translate("essentials.knight.sword"))
                 }
             })
 
-            player.sendText {
-                appendSuccessPrefix()
-                success("Du bist nun ein edler Ritter!")
-            }
+            player.sendTranslated("essentials.knight.equipped")
         }
     }
 }

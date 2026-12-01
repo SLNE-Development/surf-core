@@ -5,8 +5,8 @@ import com.velocitypowered.api.event.Subscribe
 import com.velocitypowered.api.event.player.ServerConnectedEvent
 import com.velocitypowered.api.proxy.Player
 import dev.slne.surf.core.core.client.monitoring.MonitoringClient
-import dev.slne.surf.core.core.common.monitoring.SurfMetrics
-import dev.slne.surf.core.core.common.monitoring.SurfMonitoring
+import dev.slne.surf.core.core.common.monitoring.CoreMonitoring
+import dev.slne.surf.monitoring.metrics.SurfMetrics
 import dev.slne.surf.core.velocity.VelocityFeature
 import dev.slne.surf.core.velocity.core.surfServerConfig
 import dev.slne.surf.core.velocity.plugin
@@ -18,13 +18,13 @@ import java.util.concurrent.ConcurrentHashMap
  * the proxy, players per backend, network joins and quits and server switches.
  */
 object VelocityMonitoringFeature : VelocityFeature {
-    override val id = SurfMonitoring.FEATURE
+    override val id = CoreMonitoring.FEATURE
 
     private val backends = ConcurrentHashMap.newKeySet<String>()
 
     /** Starts monitoring once the proxy's config (its name) is read. */
     fun install() {
-        SurfMonitoring.install("velocity", surfServerConfig.serverName, surfServerConfig.serverCategory)
+        CoreMonitoring.install("velocity", surfServerConfig.serverName, surfServerConfig.serverCategory)
     }
 
     override suspend fun onLoad() {

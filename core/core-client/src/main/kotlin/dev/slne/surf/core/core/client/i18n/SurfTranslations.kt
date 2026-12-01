@@ -1,7 +1,7 @@
 package dev.slne.surf.core.core.client.i18n
 
-import dev.slne.surf.core.core.common.monitoring.timed
-import dev.slne.surf.core.core.common.monitoring.SurfMetrics
+import dev.slne.surf.core.core.common.monitoring.FeatureMetrics
+import dev.slne.surf.monitoring.metrics.timed
 import dev.slne.surf.api.core.util.logger
 import dev.slne.surf.core.api.settings.setting.SettingKeys
 import dev.slne.surf.core.core.client.SurfCoreClient
@@ -107,14 +107,14 @@ object SurfTranslations {
         texts.forEach { (language, keys) -> remote[language] = ConcurrentHashMap(keys) }
         publishBundle()
         writeCache()
-        SurfMetrics.translationsReloaded()
+        FeatureMetrics.translationsReloaded()
         texts.values.sumOf { it.size }
     }
 
     /** Reloads [keys] of [language] (every key if empty) from the microservice. */
     suspend fun reload(language: String, keys: List<String>) = reloadLock.withLock {
         val texts = rpc.findTranslations(language, keys)
-        SurfMetrics.translationsReloaded()
+        FeatureMetrics.translationsReloaded()
         val stored = remote.getOrPut(language) { ConcurrentHashMap() }
 
         if (keys.isEmpty()) {

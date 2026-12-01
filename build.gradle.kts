@@ -25,6 +25,8 @@ val publishedProjects = setOf(
     ":surf-core-api-paper",
     ":surf-core-api-velocity",
     ":surf-core-api-minestom",
+    // Pulled in by surf-core-api-common (the public metrics and event API).
+    ":surf-core-monitoring",
 )
 
 subprojects {

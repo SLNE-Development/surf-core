@@ -130,7 +130,7 @@ and gives every surf-core service `SURF_CORE_LOKI_URL`, `SURF_CORE_METRICS_PORT=
 docker compose -f compose.yml -f compose.monitoring.yml up -d
 # already running without it: recreate the surf-core services with the new environment
 docker compose -f compose.yml -f compose.monitoring.yml up -d prometheus loki grafana \
-    microservice paper minestom velocity velocity-bots
+    microservice paper minestom velocity
 ```
 
 Grafana on `http://localhost:3000` (anonymous viewer, `admin`/`admin` to log in), dashboards in

@@ -1,15 +1,37 @@
 package dev.slne.surf.core.core.common.monitoring
 
+import dev.slne.surf.monitoring.metrics.SurfMetrics
 import io.micrometer.core.instrument.Tags
 import java.time.Duration
 import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.atomic.AtomicInteger
 
 /**
- * The metrics of surf-core's features (docs/monitoring.md). Defined here so feature code only
- * needs one-line calls; every function is a cheap no-op while monitoring is off.
+ * The metrics of surf-core's features and internals (docs/monitoring.md), on top of the generic
+ * ones of the monitoring module ([SurfMetrics]). Defined here so feature code only needs one-line
+ * calls; every function is a cheap no-op while monitoring is off.
  */
 object FeatureMetrics {
     private val queueLengths = ConcurrentHashMap<String, () -> Number?>()
+    private val featureStates = ConcurrentHashMap<String, AtomicInteger>()
+
+    // ---- surf-core internals -------------------------------------------------------------------
+
+    fun changeEvent(type: String) = SurfMetrics.counter("change.events", Tags.of("type", type)).increment()
+    fun configReloaded(feature: String) = SurfMetrics.counter("config.reloads", Tags.of("feature", feature)).increment()
+    fun translationsReloaded() = SurfMetrics.counter("translation.reloads").increment()
+
+    /** Which features run on this server (1) and which are switched off (0). */
+    fun featureStates(enabled: Collection<String>, disabled: Collection<String>) {
+        fun set(feature: String, on: Boolean) {
+            val state = featureStates.computeIfAbsent(feature) { name ->
+                AtomicInteger().also { holder -> SurfMetrics.gauge("feature.enabled", Tags.of("feature", name)) { holder.get() } }
+            }
+            state.set(if (on) 1 else 0)
+        }
+        enabled.forEach { set(it, true) }
+        disabled.forEach { set(it, false) }
+    }
 
     // ---- queue ---------------------------------------------------------------------------------
 

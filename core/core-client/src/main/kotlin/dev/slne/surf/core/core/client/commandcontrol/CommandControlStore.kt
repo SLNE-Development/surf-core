@@ -2,7 +2,7 @@ package dev.slne.surf.core.core.client.commandcontrol
 
 import dev.slne.surf.api.core.util.logger
 import dev.slne.surf.core.core.client.SurfCoreClient
-import dev.slne.surf.core.core.common.monitoring.timed
+import dev.slne.surf.monitoring.metrics.timed
 import dev.slne.surf.core.core.client.config.ConfigStore
 import dev.slne.surf.core.core.common.change.ChangeSubscription
 import dev.slne.surf.core.core.common.change.ChangeTypes
@@ -11,7 +11,7 @@ import dev.slne.surf.core.core.common.commandcontrol.CommandGroup
 import dev.slne.surf.core.core.common.commandcontrol.CommandGroups
 import dev.slne.surf.core.core.common.commandcontrol.rpc.CommandControlRpcService
 import dev.slne.surf.core.core.common.config.ConfigIdentity
-import dev.slne.surf.core.core.common.error.SurfErrorReporter
+import dev.slne.surf.monitoring.error.SurfErrorReporter
 import java.nio.file.Path
 import java.util.concurrent.CopyOnWriteArrayList
 import kotlin.io.path.createDirectories

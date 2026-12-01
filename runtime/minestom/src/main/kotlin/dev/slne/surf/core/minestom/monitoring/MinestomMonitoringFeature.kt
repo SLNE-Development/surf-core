@@ -2,8 +2,8 @@ package dev.slne.surf.core.minestom.monitoring
 
 import dev.slne.surf.api.minestom.extension.ConnectionManager
 import dev.slne.surf.core.core.client.monitoring.MonitoringClient
-import dev.slne.surf.core.core.common.monitoring.SurfMetrics
-import dev.slne.surf.core.core.common.monitoring.SurfMonitoring
+import dev.slne.surf.core.core.common.monitoring.CoreMonitoring
+import dev.slne.surf.monitoring.metrics.SurfMetrics
 import dev.slne.surf.core.minestom.MinestomFeature
 import dev.slne.surf.core.minestom.core.surfServerConfig
 import java.util.concurrent.TimeUnit
@@ -17,7 +17,7 @@ import net.minestom.server.event.server.ServerTickMonitorEvent
  * tick time (`surf_core_minestom_tick_seconds`, last tick in milliseconds as a gauge).
  */
 object MinestomMonitoringFeature : MinestomFeature {
-    override val id = SurfMonitoring.FEATURE
+    override val id = CoreMonitoring.FEATURE
 
     @Volatile
     private var lastTickMillis = Double.NaN
@@ -27,7 +27,7 @@ object MinestomMonitoringFeature : MinestomFeature {
     fun install() {
         // A broken config.yml is reported by the core feature; monitoring just stays off then.
         val config = runCatching { surfServerConfig }.getOrNull() ?: return
-        SurfMonitoring.install("minestom", config.serverName, config.serverCategory)
+        CoreMonitoring.install("minestom", config.serverName, config.serverCategory)
     }
 
     override suspend fun onLoad() {

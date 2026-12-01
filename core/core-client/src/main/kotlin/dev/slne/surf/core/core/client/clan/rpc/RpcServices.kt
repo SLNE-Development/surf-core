@@ -1,6 +1,6 @@
 package dev.slne.surf.core.core.client.clan.rpc
 
-import dev.slne.surf.core.core.common.monitoring.timed
+import dev.slne.surf.monitoring.metrics.timed
 import dev.slne.surf.core.core.client.SurfCoreClient
 import dev.slne.surf.core.core.common.clan.rpc.ClanInviteRpcService
 import dev.slne.surf.core.core.common.clan.rpc.ClanMemberRpcService

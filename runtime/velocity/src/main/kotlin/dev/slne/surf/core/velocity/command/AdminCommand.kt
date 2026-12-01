@@ -24,7 +24,7 @@ import dev.slne.surf.core.core.client.i18n.language
 import dev.slne.surf.core.core.client.command.serviceUnavailableMessage
 import dev.slne.surf.core.i18n.Languages
 import dev.slne.surf.core.core.common.permission.CorePermissions
-import dev.slne.surf.core.core.common.error.ErrorPlayer
+import dev.slne.surf.monitoring.error.ErrorPlayer
 import com.mojang.brigadier.exceptions.CommandSyntaxException
 import dev.jorel.commandapi.exceptions.WrapperCommandSyntaxException
 import dev.slne.surf.core.velocity.VelocityFeature

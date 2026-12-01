@@ -1,6 +1,6 @@
 package dev.slne.surf.core.minestom.command
 
-import dev.slne.surf.core.core.common.error.SurfErrorReporter
+import dev.slne.surf.monitoring.error.SurfErrorReporter
 import kotlinx.coroutines.CoroutineName
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers

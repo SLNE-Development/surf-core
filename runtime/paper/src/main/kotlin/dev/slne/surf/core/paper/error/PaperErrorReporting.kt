@@ -1,16 +1,16 @@
 package dev.slne.surf.core.paper.error
 
 import com.github.shynixn.mccoroutine.folia.MCCoroutineExceptionEvent
-import dev.slne.surf.core.core.common.error.Capture
-import dev.slne.surf.core.core.common.error.ErrorDetails
+import dev.slne.surf.core.core.common.monitoring.CoreMonitoring
+import dev.slne.surf.monitoring.error.Capture
+import dev.slne.surf.monitoring.error.ErrorDetails
 import dev.slne.surf.core.core.client.error.ErrorMessages
-import dev.slne.surf.core.core.common.error.ErrorPlatformHooks
-import dev.slne.surf.core.core.common.error.ErrorPlayer
-import dev.slne.surf.core.core.common.error.LoadedPlugin
-import dev.slne.surf.core.core.common.error.PluginOwnerLookup
-import dev.slne.surf.core.core.common.error.RunningCommand
-import dev.slne.surf.core.core.common.error.SurfErrorReporter
-import dev.slne.surf.core.core.common.monitoring.SurfMonitoring
+import dev.slne.surf.monitoring.error.ErrorPlatformHooks
+import dev.slne.surf.monitoring.error.ErrorPlayer
+import dev.slne.surf.monitoring.error.LoadedPlugin
+import dev.slne.surf.monitoring.error.PluginOwnerLookup
+import dev.slne.surf.monitoring.error.RunningCommand
+import dev.slne.surf.monitoring.error.SurfErrorReporter
 import dev.slne.surf.core.paper.core.surfServerConfig
 import java.nio.file.Path
 import java.util.concurrent.ConcurrentHashMap
@@ -40,13 +40,14 @@ object PaperErrorReporting {
     fun install(dataDirectory: Path) {
         ErrorPlatformHooks.current = PaperErrorHooks
         SurfErrorReporter.install(
-            SurfErrorReporter.Setup(
+            CoreMonitoring.errorSetup(
                 platform = "paper",
                 ownPlugin = PLUGIN_NAME,
                 dataDirectory = dataDirectory,
                 server = { runCatching { surfServerConfig.serverName }.getOrNull() },
                 serverCategory = { runCatching { surfServerConfig.serverCategory }.getOrNull() },
                 ownerOf = owners,
+                pluginNames = owners::pluginNames,
             )
         )
     }
@@ -59,7 +60,7 @@ object PaperErrorReporting {
     fun shutdown() {
         SurfErrorReporter.shutdown()
         // Last, so the log lines of the shutdown are still shipped.
-        SurfMonitoring.shutdown()
+        CoreMonitoring.shutdown()
     }
 
     private object PaperErrorListener : Listener {

@@ -1,10 +1,10 @@
 package dev.slne.surf.core.microservice.monitoring
 
 import dev.slne.surf.core.core.common.coreRedisKey
-import dev.slne.surf.core.core.common.monitoring.MetricsHttpServer
+import dev.slne.surf.monitoring.metrics.MetricsHttpServer
 import dev.slne.surf.core.core.common.monitoring.MetricsTargets
-import dev.slne.surf.core.core.common.monitoring.SurfMetrics
-import dev.slne.surf.core.core.common.monitoring.SurfMonitoring
+import dev.slne.surf.monitoring.MonitoringRuntime
+import dev.slne.surf.monitoring.metrics.SurfMetrics
 import dev.slne.surf.core.core.common.player.PlayerSession
 import dev.slne.surf.core.microservice.player.table.SurfPlayersTable
 import dev.slne.surf.database.DatabaseApi
@@ -57,7 +57,7 @@ object MicroserviceMonitoring {
 
     /** Starts the gauges and the service discovery; call once Redis and the database are up. */
     fun start(redis: RedisApi, database: DatabaseApi) {
-        SurfMonitoring.route("/monitoring/targets") {
+        MonitoringRuntime.route("/monitoring/targets") {
             MetricsHttpServer.Response(
                 MetricsHttpServer.JSON,
                 MetricsTargets.serviceDiscovery(MetricsTargets.read(redis)).toString(),

@@ -26,6 +26,11 @@ module(":surf-core-api-paper", "api/paper")
 module(":surf-core-api-velocity", "api/velocity")
 module(":surf-core-api-minestom", "api/minestom")
 
+// Logs, metrics and error reporting, independent of surf-core (meant to move to surf-api, see
+// docs/monitoring.md). Published: its public API (dev.slne.surf.monitoring.api) is part of the
+// surf-core API other plugins compile against.
+module(":surf-core-monitoring", "monitoring")
+
 // Shared implementation
 module(":surf-core-core-common", "core/core-common")
 module(":surf-core-core-client", "core/core-client")

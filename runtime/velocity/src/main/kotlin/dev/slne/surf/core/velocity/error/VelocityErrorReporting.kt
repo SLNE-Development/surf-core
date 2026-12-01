@@ -6,15 +6,15 @@ import com.velocitypowered.api.event.Subscribe
 import com.velocitypowered.api.proxy.Player
 import com.velocitypowered.api.proxy.ProxyServer
 import dev.slne.surf.core.api.server.CommonSurfServer
-import dev.slne.surf.core.core.common.error.Capture
-import dev.slne.surf.core.core.common.error.ErrorDetails
+import dev.slne.surf.core.core.common.monitoring.CoreMonitoring
+import dev.slne.surf.monitoring.error.Capture
+import dev.slne.surf.monitoring.error.ErrorDetails
 import dev.slne.surf.core.core.client.error.ErrorMessages
-import dev.slne.surf.core.core.common.error.ErrorPlatformHooks
-import dev.slne.surf.core.core.common.error.ErrorPlayer
-import dev.slne.surf.core.core.common.error.LoadedPlugin
-import dev.slne.surf.core.core.common.error.PluginOwnerLookup
-import dev.slne.surf.core.core.common.error.SurfErrorReporter
-import dev.slne.surf.core.core.common.monitoring.SurfMonitoring
+import dev.slne.surf.monitoring.error.ErrorPlatformHooks
+import dev.slne.surf.monitoring.error.ErrorPlayer
+import dev.slne.surf.monitoring.error.LoadedPlugin
+import dev.slne.surf.monitoring.error.PluginOwnerLookup
+import dev.slne.surf.monitoring.error.SurfErrorReporter
 import java.nio.file.Path
 import kotlin.jvm.optionals.getOrNull
 
@@ -34,13 +34,14 @@ object VelocityErrorReporting {
         }
         ErrorPlatformHooks.current = VelocityErrorHooks(proxy)
         SurfErrorReporter.install(
-            SurfErrorReporter.Setup(
+            CoreMonitoring.errorSetup(
                 platform = "velocity",
                 ownPlugin = PLUGIN_ID,
                 dataDirectory = dataDirectory,
                 server = { runCatching { CommonSurfServer.current().name }.getOrNull() },
                 serverCategory = { runCatching { CommonSurfServer.current().category }.getOrNull() },
                 ownerOf = owners,
+                pluginNames = owners::pluginNames,
             )
         )
     }
@@ -48,7 +49,7 @@ object VelocityErrorReporting {
     fun shutdown() {
         SurfErrorReporter.shutdown()
         // Last, so the log lines of the shutdown are still shipped.
-        SurfMonitoring.shutdown()
+        CoreMonitoring.shutdown()
     }
 
     /** Registered with the event manager once the plugin is constructed. */

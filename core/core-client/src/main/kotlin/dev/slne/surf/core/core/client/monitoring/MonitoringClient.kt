@@ -4,13 +4,14 @@ import dev.slne.surf.core.core.client.SurfCoreClient
 import dev.slne.surf.core.core.client.config.ConfigStore
 import dev.slne.surf.core.core.client.config.StoredConfig
 import dev.slne.surf.core.core.client.vanish.VanishedPlayers
+import dev.slne.surf.core.core.client.queue.metrics.QueueMetrics
+import dev.slne.surf.core.core.common.monitoring.CoreMonitoring
 import dev.slne.surf.core.core.common.monitoring.FeatureMetrics
 import dev.slne.surf.core.core.common.monitoring.MetricsTargets
-import dev.slne.surf.core.core.common.monitoring.SurfMetrics
-import dev.slne.surf.core.core.common.monitoring.SurfMonitoring
-import dev.slne.surf.core.core.common.monitoring.loki.LokiOptions
-import dev.slne.surf.core.core.client.queue.metrics.QueueMetrics
-import dev.slne.surf.core.core.common.error.SurfErrorReporter
+import dev.slne.surf.monitoring.MonitoringRuntime
+import dev.slne.surf.monitoring.error.SurfErrorReporter
+import dev.slne.surf.monitoring.loki.LokiOptions
+import dev.slne.surf.monitoring.metrics.SurfMetrics
 import java.util.*
 import java.util.concurrent.ConcurrentHashMap
 import kotlin.time.Duration.Companion.seconds
@@ -46,7 +47,7 @@ data class MonitoringConfig(
 
 /**
  * The client side of the `monitoring` feature, shared by Paper, Velocity and Minestom. The
- * platform installs [SurfMonitoring] as early as it knows its name; the feature then applies the
+ * platform installs [CoreMonitoring] as early as it knows its name; the feature then applies the
  * config store's tunables ([load]) and announces the scrape target once Redis is up ([enable]).
  */
 object MonitoringClient {
@@ -57,9 +58,9 @@ object MonitoringClient {
         get() = if (::stored.isInitialized) stored.value else MonitoringConfig()
 
     suspend fun load() {
-        stored = ConfigStore.register(SurfMonitoring.FEATURE)
-        SurfMonitoring.configure(stored.value.lokiOptions())
-        stored.onChange { SurfMonitoring.configure(it.lokiOptions()) }
+        stored = ConfigStore.register(CoreMonitoring.FEATURE)
+        MonitoringRuntime.configure(stored.value.lokiOptions())
+        stored.onChange { MonitoringRuntime.configure(it.lokiOptions()) }
     }
 
     /**
@@ -69,7 +70,7 @@ object MonitoringClient {
     fun enable(onlinePlayers: () -> Collection<UUID>) {
         SurfMetrics.playersOnline { onlinePlayers().size }
         FeatureMetrics.vanishedPlayers { onlinePlayers().count(VanishedPlayers::isVanished) }
-        SurfMonitoring.announce(SurfCoreClient.redisApi)
+        CoreMonitoring.announce(SurfCoreClient.redisApi)
     }
 
     /**

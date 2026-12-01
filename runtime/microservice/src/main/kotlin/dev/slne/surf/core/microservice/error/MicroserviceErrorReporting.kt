@@ -1,9 +1,9 @@
 package dev.slne.surf.core.microservice.error
 
-import dev.slne.surf.core.core.common.error.ErrorAttribution
-import dev.slne.surf.core.core.common.error.ReportingRpcService
-import dev.slne.surf.core.core.common.error.SurfErrorReporter
-import dev.slne.surf.core.core.common.monitoring.SurfMonitoring
+import dev.slne.surf.core.core.common.monitoring.CoreFeatureAttribution
+import dev.slne.surf.core.core.common.monitoring.CoreMonitoring
+import dev.slne.surf.monitoring.error.ReportingRpcService
+import dev.slne.surf.monitoring.error.SurfErrorReporter
 import dev.slne.surf.rabbitmq.api.ServerRabbitMQApi
 import java.net.InetAddress
 import java.nio.file.Path
@@ -21,7 +21,7 @@ object MicroserviceErrorReporting {
             ?: runCatching { InetAddress.getLocalHost().hostName }.getOrNull()
             ?: "microservice"
         SurfErrorReporter.install(
-            SurfErrorReporter.Setup(
+            CoreMonitoring.errorSetup(
                 platform = "microservice",
                 ownPlugin = "surf-core-microservice",
                 dataDirectory = dataDirectory,
@@ -30,13 +30,13 @@ object MicroserviceErrorReporting {
             )
         )
         // Logs to Loki and the metrics endpoint (docs/monitoring.md).
-        SurfMonitoring.install("microservice", name, "microservice")
+        CoreMonitoring.install("microservice", name, "microservice")
     }
 
     fun shutdown() {
         SurfErrorReporter.shutdown()
         // Last, so the log lines of the shutdown are still shipped.
-        SurfMonitoring.shutdown()
+        CoreMonitoring.shutdown()
     }
 }
 
@@ -45,6 +45,6 @@ object MicroserviceErrorReporting {
  * endpoints is reported (tags `rpc.service`, `rpc.method`, the feature from its package).
  */
 inline fun <reified Service : Any> ServerRabbitMQApi.registerReportedRpcService(implementation: Service) {
-    val feature = ErrorAttribution.featureOf(implementation.javaClass.name)
+    val feature = CoreFeatureAttribution.featureOf(implementation.javaClass.name)
     registerRpcService(Service::class, ReportingRpcService.wrap(implementation, feature))
 }

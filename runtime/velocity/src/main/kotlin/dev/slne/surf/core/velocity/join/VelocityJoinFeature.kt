@@ -1,7 +1,7 @@
 package dev.slne.surf.core.velocity.join
 
 import com.github.shynixn.mccoroutine.velocity.registerSuspend
-import dev.slne.surf.core.core.common.monitoring.SurfMetrics
+import dev.slne.surf.monitoring.metrics.SurfMetrics
 import com.velocitypowered.api.event.ResultedEvent
 import com.velocitypowered.api.event.Subscribe
 import com.velocitypowered.api.event.connection.LoginEvent

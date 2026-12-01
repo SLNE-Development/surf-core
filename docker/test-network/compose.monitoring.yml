@@ -6,7 +6,7 @@
 # Grafana: http://localhost:3000 (anonymous viewer; admin / ${GRAFANA_ADMIN_PASSWORD:-admin}),
 # dashboards from infra/monitoring/grafana/dashboards. Prometheus: http://localhost:9090.
 # The surf-core services below get the Loki URL, the metrics port and the token; Prometheus
-# finds paper, minestom, velocity and velocity-bots through the microservice
+# finds paper, minestom and velocity through the microservice
 # (GET /monitoring/targets). No Alertmanager and no Alloy here.
 x-surf-monitoring-env: &surf-monitoring-env
   SURF_CORE_LOKI_URL: http://loki:3100
@@ -94,11 +94,6 @@ services:
     environment:
       <<: *surf-monitoring-env
       SURF_CORE_METRICS_ADDRESS: velocity:9400
-
-  velocity-bots:
-    environment:
-      <<: *surf-monitoring-env
-      SURF_CORE_METRICS_ADDRESS: velocity-bots:9400
 
 volumes:
   prometheus-data:

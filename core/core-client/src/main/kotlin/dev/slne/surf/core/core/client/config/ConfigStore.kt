@@ -1,7 +1,7 @@
 package dev.slne.surf.core.core.client.config
 
-import dev.slne.surf.core.core.common.monitoring.timed
-import dev.slne.surf.core.core.common.monitoring.SurfMetrics
+import dev.slne.surf.core.core.common.monitoring.FeatureMetrics
+import dev.slne.surf.monitoring.metrics.timed
 import dev.slne.surf.api.core.config.manager.SpongeConfigManager
 import dev.slne.surf.api.core.util.logger
 import dev.slne.surf.core.core.client.SurfCoreClient
@@ -13,7 +13,7 @@ import dev.slne.surf.core.core.common.config.ConfigScope
 import dev.slne.surf.core.core.common.config.ConfigTree
 import dev.slne.surf.core.core.common.config.FEATURE_SWITCHES
 import dev.slne.surf.core.core.common.config.rpc.ConfigRpcService
-import dev.slne.surf.core.core.common.error.SurfErrorReporter
+import dev.slne.surf.monitoring.error.SurfErrorReporter
 import java.nio.file.Path
 import java.util.concurrent.CopyOnWriteArrayList
 import kotlin.io.path.createDirectories
@@ -297,7 +297,7 @@ object ConfigStore {
             return false
         }
         for (config in configsOf(feature)) config.apply(entries, identity.scopes)
-        SurfMetrics.configReloaded(feature)
+        FeatureMetrics.configReloaded(feature)
         return true
     }
 

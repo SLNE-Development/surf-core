@@ -1,10 +1,10 @@
 package dev.slne.surf.core.core.client.command
 
 import dev.slne.surf.core.core.client.error.ErrorMessages
-import dev.slne.surf.core.core.common.error.Capture
-import dev.slne.surf.core.core.common.error.ErrorDetails
-import dev.slne.surf.core.core.common.error.ErrorPlayer
-import dev.slne.surf.core.core.common.error.SurfErrorReporter
+import dev.slne.surf.monitoring.error.Capture
+import dev.slne.surf.monitoring.error.ErrorDetails
+import dev.slne.surf.monitoring.error.ErrorPlayer
+import dev.slne.surf.monitoring.error.SurfErrorReporter
 import dev.slne.surf.core.i18n.Languages
 import java.util.logging.Level
 import java.util.logging.Logger

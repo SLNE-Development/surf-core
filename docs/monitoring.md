@@ -16,6 +16,20 @@ Grafana reads Prometheus, Loki and Alertmanager.
 Alloy ships the container output of Postgres, Redis, RabbitMQ and the stack itself to Loki.
 ```
 
+### Where the code lives
+
+The generic part (Loki appender, Sentry capture and plugin attribution, the metrics registry and
+`/metrics`, the public metrics and event API) is the module
+[`monitoring/`](../monitoring) (`surf-core-monitoring`, packages `dev.slne.surf.monitoring.*`). It
+has no surf-core dependency: surf-core describes itself through a small SPI
+(`MonitoringHost` for the identity labels, `SurfErrorReporter.Setup` for plugin lookup, feature
+attribution, release and environment prefix). **It is meant to move to surf-api unchanged** once
+surf-api takes over monitoring for every project; until then only surf-core's processes and the
+plugins on their servers use it. surf-core's own parts stay in
+`dev.slne.surf.core.core.common.monitoring`: `CoreMonitoring` (the host, the feature switch, the
+scrape target), `FeatureMetrics` (feature and internal metrics) and `MetricsTargets` (service
+discovery).
+
 ## The stack
 
 ```sh
@@ -134,10 +148,19 @@ collect in a bounded buffer, and the oldest are dropped and counted.
 `microservice`), `server` (surf-core server name), `category`, `level` (`TRACE`, `DEBUG`, `INFO`,
 `WARN`, `ERROR`, `FATAL`).
 
-**Structured metadata** (searchable, not labels): `logger`, `thread`, `plugin` (the plugin
-blamed by error reporting, on lines with a throwable), `error_code` (the 8-character code of
-[error-reporting.md](error-reporting.md), so a player's report leads to the log line), `player`
-(uuid, on lines about one player).
+**Structured metadata** (searchable, not labels):
+
+- `logger`, `thread`;
+- `plugin` on **every** line: the plugin the line belongs to. For a line with a throwable it is
+  the plugin error reporting blamed. Otherwise it comes from the logger name: Paper and Velocity
+  name each plugin's logger after the plugin, and a logger named after a class belongs to the
+  plugin whose class loader defined that class. Server lines (`Minecraft`, …) have none.
+- `error_code`: the 8-character code of [error-reporting.md](error-reporting.md), so a player's
+  report leads to the log line.
+- `player`: the uuid, on lines about one player.
+- every **Log4j2 ThreadContext (MDC)** entry of the line. Names are sanitized to `[a-zA-Z0-9_]`,
+  so `fingerprint.result` becomes `fingerprint_result`. At most 32 fields per line, values cut
+  at 1024 characters, and the names above cannot be overwritten.
 
 Examples (Grafana → Explore → Loki):
 
@@ -266,9 +289,9 @@ surf-core service, see [its README](../docker/test-network/README.md#monitoring-
 
 ## Adding a metric and a panel
 
-1. **Define the metric** next to the others: shared ones in
-   `dev.slne.surf.core.core.common.monitoring.SurfMetrics`, feature metrics in that feature's
-   metrics object. Name it `surf_core_<feature>_<what>` in Micrometer's dotted form
+1. **Define the metric** next to the others: generic ones (players, errors, log shipping, RPC)
+   in `dev.slne.surf.monitoring.metrics.SurfMetrics` of the monitoring module, surf-core feature
+   and internal ones in `dev.slne.surf.core.core.common.monitoring.FeatureMetrics`. Name it `surf_core_<feature>_<what>` in Micrometer's dotted form
    (`surf.core.<feature>.<what>`), with a unit suffix where it has one (`_seconds`, `_bytes`);
    counters end in `_total` in Prometheus automatically. The common tags `network`, `platform`,
    `server`, `category` are added by the registry; do not add them yourself.
@@ -288,3 +311,109 @@ surf-core service, see [its README](../docker/test-network/README.md#monitoring-
 5. **Alert on it** if it needs attention at night: a rule in `prometheus/rules/surf-core.yml`
    with a `severity` label and `summary`/`description` annotations that name the server.
 6. Add the metric to the table above.
+
+## Using it from your plugin
+
+Any plugin on a server running surf-core can put its own numbers into Prometheus and its own
+events into Loki and build Grafana dashboards from them. It needs no configuration: the plugin
+compiles against surf-core's API (`surf-core-api-common` brings `dev.slne.surf.monitoring.api`)
+and the server provides the rest. The API **never throws**, also not while monitoring is
+switched off on that server or not configured (the calls then do nothing). That is unlike
+surf-core's feature APIs, because the callers are third-party plugins.
+
+- **Metrics** land in the server's `/metrics` as `surf_<plugin>_<name>`. They carry the server's
+  common tags (`network`, `platform`, `server`, `category`) and `plugin`. The prefix is the plugin
+  name in lower case, without a leading `surf-` and a trailing platform: `surf-fingerprint-paper`
+  becomes `surf_fingerprint_…`.
+  - Counters get `_total`; timers get `_seconds_count/_sum/_max/_bucket` with buckets from 1 ms
+    to 10 s.
+  - Tags are `key, value` pairs with a small fixed set of values.
+  - One plugin may create at most 500 distinct meters (name and tag values); more are ignored,
+    with one warning.
+- **Events** are INFO log lines `<name> key=value …` in Loki. `plugin`, `event` and every field
+  are structured metadata. Player uuids and other high-cardinality values belong here, never into
+  metric tags.
+- **Your own log lines** already carry `plugin`. Fields put into the Log4j2 `ThreadContext`
+  become metadata too.
+
+### Example: a fingerprint check
+
+```kotlin
+import dev.slne.surf.monitoring.api.SurfMonitoring
+import dev.slne.surf.monitoring.api.time
+
+object FingerprintMetrics {
+    // Once, e.g. in a top-level object: keep the handle and the meters.
+    private val monitoring = SurfMonitoring.plugin("surf-fingerprint-paper")
+    private val success = monitoring.counter("checks", "result", "success")
+    private val failure = monitoring.counter("checks", "result", "failure")
+    private val duration = monitoring.timer("check")
+
+    fun <T> timed(block: () -> T): T = duration.time(block)
+
+    fun checked(player: UUID, ok: Boolean, reason: String?) {
+        (if (ok) success else failure).increment()
+        monitoring.event(
+            "fingerprint.checked",
+            mapOf("result" to if (ok) "success" else "failure", "reason" to reason, "player" to player),
+        )
+    }
+}
+```
+
+Java plugins call the same API (`SurfMonitoring.plugin("…").counter("checks", "result", "success").increment()`).
+Logging with the ThreadContext works without the API:
+
+```java
+try (var ignored = CloseableThreadContext.put("fingerprint.result", "failure")) {
+    getSLF4JLogger().warn("Fingerprint check of {} failed", player.getName());
+}
+```
+
+Queries for the panels:
+
+```promql
+# checks per minute by result, network-wide
+sum by (result) (rate(surf_fingerprint_checks_total{network="$network"}[$__rate_interval])) * 60
+# failure ratio per server
+sum by (server) (rate(surf_fingerprint_checks_total{network="$network", result="failure"}[5m]))
+  / sum by (server) (rate(surf_fingerprint_checks_total{network="$network"}[5m]))
+# p95 check duration
+histogram_quantile(0.95, sum by (le) (rate(surf_fingerprint_check_seconds_bucket{network="$network"}[$__rate_interval])))
+```
+
+```logql
+# the failed checks with their reason and player
+{network="$network"} | event="fingerprint.checked" | result="failure"
+# failures per reason over time
+sum by (reason) (count_over_time({network="$network"} | event="fingerprint.checked" | result="failure" [5m]))
+# everything the plugin logged at WARN or above
+{network="$network", level=~"WARN|ERROR"} | plugin="surf-fingerprint-paper"
+```
+
+A dashboard of your own goes into Grafana's "General" folder (or, for a network-wide one, as JSON
+next to the others in `infra/monitoring/grafana/dashboards`). A minimal panel pair:
+
+```json
+{
+  "uid": "surf-fingerprint",
+  "title": "Fingerprint",
+  "schemaVersion": 41,
+  "templating": { "list": [
+    { "name": "network", "type": "query", "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "query": { "query": "label_values(up, network)", "refId": "network" }, "refresh": 1 }
+  ] },
+  "panels": [
+    { "id": 1, "type": "timeseries", "title": "Checks per minute",
+      "gridPos": { "x": 0, "y": 0, "w": 12, "h": 8 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [ { "refId": "A", "legendFormat": "{{result}}",
+        "expr": "sum by (result) (rate(surf_fingerprint_checks_total{network=\"$network\"}[$__rate_interval])) * 60" } ] },
+    { "id": 2, "type": "logs", "title": "Failed checks",
+      "gridPos": { "x": 12, "y": 0, "w": 12, "h": 8 },
+      "datasource": { "type": "loki", "uid": "loki" },
+      "targets": [ { "refId": "A",
+        "expr": "{network=\"$network\"} | event=\"fingerprint.checked\" | result=\"failure\"" } ] }
+  ]
+}
+```

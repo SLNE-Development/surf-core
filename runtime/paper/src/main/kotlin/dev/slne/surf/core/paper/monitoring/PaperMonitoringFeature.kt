@@ -1,8 +1,8 @@
 package dev.slne.surf.core.paper.monitoring
 
 import dev.slne.surf.core.core.client.monitoring.MonitoringClient
-import dev.slne.surf.core.core.common.monitoring.SurfMetrics
-import dev.slne.surf.core.core.common.monitoring.SurfMonitoring
+import dev.slne.surf.core.core.common.monitoring.CoreMonitoring
+import dev.slne.surf.monitoring.metrics.SurfMetrics
 import dev.slne.surf.core.paper.PaperFeature
 import dev.slne.surf.core.paper.core.surfServerConfig
 import dev.slne.surf.core.paper.plugin
@@ -24,7 +24,7 @@ import org.bukkit.event.player.PlayerQuitEvent
  * (switchable as `monitoring`) applies the config store's tunables and announces the target.
  */
 object PaperMonitoringFeature : PaperFeature {
-    override val name = SurfMonitoring.FEATURE
+    override val name = CoreMonitoring.FEATURE
 
     /** How often the worlds are sampled (on the global region, never from the scrape thread). */
     private const val WORLD_SAMPLE_TICKS = 300L
@@ -36,7 +36,7 @@ object PaperMonitoringFeature : PaperFeature {
 
     /** Starts monitoring right after the core bootstrap read the server's name. */
     fun install() {
-        SurfMonitoring.install("paper", surfServerConfig.serverName, surfServerConfig.serverCategory)
+        CoreMonitoring.install("paper", surfServerConfig.serverName, surfServerConfig.serverCategory)
     }
 
     override suspend fun onLoad() {

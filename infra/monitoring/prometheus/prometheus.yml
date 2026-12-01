@@ -1,0 +1,79 @@
+# Prometheus scrape configuration of the surf-core monitoring stack (docs/monitoring.md).
+#
+# This file is a template: the prometheus service's entrypoint replaces
+#   __SURF_CORE_MICROSERVICE_METRICS_TARGET__  with SURF_CORE_MICROSERVICE_METRICS_TARGET (host:port)
+#   __SURF_CORE_NETWORK__                      with SURF_CORE_NETWORK (default surf)
+# and runs Prometheus on the result (/tmp/prometheus.yml). The bearer token is read from
+# /tmp/metrics-token, which the same entrypoint writes from SURF_CORE_METRICS_TOKEN.
+#
+# surf-core jobs use honor_labels: every series of a surf-core process already carries
+# `network`, `platform`, `server` and `category`, and the service discovery target groups carry
+# the same labels, so the process's own values win.
+
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+  external_labels:
+    stack: surf-core
+
+alerting:
+  alertmanagers:
+    - static_configs:
+        - targets: ["alertmanager:9093"]
+
+rule_files:
+  - /etc/prometheus/rules/*.yml
+
+scrape_configs:
+  # --- surf-core ------------------------------------------------------------------------------
+
+  # The microservice, scraped directly.
+  - job_name: surf-core-microservice
+    honor_labels: true
+    authorization:
+      credentials_file: /tmp/metrics-token
+    static_configs:
+      - targets: ["__SURF_CORE_MICROSERVICE_METRICS_TARGET__"]
+        labels:
+          network: __SURF_CORE_NETWORK__
+          platform: microservice
+
+  # Every Paper, Velocity and Minestom server with a metrics port, from the microservice's server
+  # registry: one target group per server with its labels (network, platform, server, category).
+  # A server that is stopped cleanly leaves the registry and its target disappears.
+  - job_name: surf-core
+    honor_labels: true
+    authorization:
+      credentials_file: /tmp/metrics-token
+    http_sd_configs:
+      - url: http://__SURF_CORE_MICROSERVICE_METRICS_TARGET__/monitoring/targets
+        refresh_interval: 30s
+        authorization:
+          credentials_file: /tmp/metrics-token
+    relabel_configs:
+      # Name the instance after the server instead of its address.
+      - source_labels: [server]
+        regex: (.+)
+        target_label: instance
+
+  # --- The monitoring stack itself ------------------------------------------------------------
+
+  - job_name: prometheus
+    static_configs:
+      - targets: ["127.0.0.1:9090"]
+
+  - job_name: alertmanager
+    static_configs:
+      - targets: ["alertmanager:9093"]
+
+  - job_name: loki
+    static_configs:
+      - targets: ["loki:3100"]
+
+  - job_name: grafana
+    static_configs:
+      - targets: ["grafana:3000"]
+
+  - job_name: alloy
+    static_configs:
+      - targets: ["alloy:12345"]

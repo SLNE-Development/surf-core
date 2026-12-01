@@ -1,0 +1,129 @@
+# Alert rules of the surf-core processes (docs/monitoring.md, "Alerts"), routed through
+# Alertmanager to Discord. Every alert names the server it is about.
+
+groups:
+  - name: surf-core-availability
+    rules:
+      - alert: SurfCoreServerDown
+        expr: up{job="surf-core"} == 0
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Server {{ $labels.server }} ({{ $labels.platform }}) is down"
+          description: "Prometheus has not scraped the metrics endpoint of {{ $labels.server }} ({{ $labels.network }}, category {{ $labels.category }}) for 2 minutes, although it is still in the server registry: it hangs, crashed or its metrics port is unreachable."
+
+      - alert: SurfCoreMicroserviceDown
+        expr: up{job="surf-core-microservice"} == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "The surf-core microservice ({{ $labels.network }}) is down"
+          description: "Prometheus has not scraped the microservice at {{ $labels.instance }} for 1 minute. Every RPC call of the servers fails, and the server list of Prometheus is not refreshed."
+
+      - alert: SurfCoreRedisDisconnected
+        expr: surf_core_redis_connected == 0
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Microservice {{ $labels.server }} has lost Redis"
+          description: "The microservice of {{ $labels.network }} has not been connected to Redis for 2 minutes."
+
+      - alert: SurfCoreRabbitMqDisconnected
+        expr: surf_core_rabbitmq_connected == 0
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Microservice {{ $labels.server }} has lost RabbitMQ"
+          description: "The microservice of {{ $labels.network }} has not been connected to RabbitMQ for 2 minutes; RPC calls cannot reach it."
+
+  - name: surf-core-performance
+    rules:
+      - alert: SurfCoreLowTps
+        expr: surf_core_paper_tps{window="1m"} < 15
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Server {{ $labels.server }} runs at {{ $value | printf \"%.1f\" }} TPS"
+          description: "The 1-minute TPS of {{ $labels.server }} ({{ $labels.network }}) has been below 15 for 5 minutes."
+
+      - alert: SurfCoreSlowMinestomTicks
+        expr: |
+          histogram_quantile(0.95,
+            sum by (le, network, server) (rate(surf_core_minestom_tick_seconds_bucket[5m]))
+          ) > 0.05
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Server {{ $labels.server }} needs {{ $value | humanizeDuration }} per tick (p95)"
+          description: "The 95th percentile tick time of the Minestom server {{ $labels.server }} ({{ $labels.network }}) has been above 50 ms for 5 minutes."
+
+  - name: surf-core-errors
+    rules:
+      - alert: SurfCoreErrorRateHigh
+        expr: sum by (network, server) (rate(surf_core_errors_captured_total[5m])) > 1
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Server {{ $labels.server }} captures {{ $value | printf \"%.1f\" }} errors per second"
+          description: "{{ $labels.server }} ({{ $labels.network }}) has captured more than one error per second for 5 minutes. See the \"Logs and errors\" dashboard and GlitchTip."
+
+      - alert: SurfCoreErrorRateSpike
+        expr: |
+          sum by (network, server) (rate(surf_core_errors_captured_total[5m]))
+            > 5 * sum by (network, server) (rate(surf_core_errors_captured_total[1h]))
+          and
+          sum by (network, server) (rate(surf_core_errors_captured_total[5m])) > 0.1
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Errors on {{ $labels.server }} spike to {{ $value | printf \"%.2f\" }}/s"
+          description: "{{ $labels.server }} ({{ $labels.network }}) captures more than five times its average error rate of the last hour, for 5 minutes."
+
+      - alert: SurfCoreRpcFailures
+        expr: |
+          (
+            sum by (network, server, service) (rate(surf_core_rpc_client_seconds_count{outcome="failure"}[5m]))
+            /
+            sum by (network, server, service) (rate(surf_core_rpc_client_seconds_count[5m]))
+          ) > 0.05
+          and
+          sum by (network, server, service) (rate(surf_core_rpc_client_seconds_count[5m])) > 0.1
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "More than 5% of the {{ $labels.service }} calls of {{ $labels.server }} fail"
+          description: "{{ $value | humanizePercentage }} of the RPC calls of {{ $labels.server }} ({{ $labels.network }}) to {{ $labels.service }} failed in the last 5 minutes."
+
+  - name: surf-core-queue
+    rules:
+      - alert: SurfCoreQueueStuck
+        expr: |
+          max by (network, server, queue) (surf_core_queue_length) > 0
+          unless on (network, server, queue)
+          sum by (network, server, queue) (increase(surf_core_queue_transfers_total{result="success"}[5m])) > 0
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Queue {{ $labels.queue }} on {{ $labels.server }} is stuck"
+          description: "{{ $value }} players wait in queue {{ $labels.queue }} ({{ $labels.server }}, {{ $labels.network }}), but nobody was transferred successfully for 5 minutes."
+
+  - name: surf-core-logs
+    rules:
+      - alert: SurfCoreLogLinesDropped
+        expr: sum by (network, server) (increase(surf_core_log_lines_dropped_total[5m])) > 0
+        for: 0m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Server {{ $labels.server }} drops log lines"
+          description: "{{ $labels.server }} ({{ $labels.network }}) dropped {{ $value | printf \"%.0f\" }} log lines in 5 minutes: Loki is unreachable or rejects its pushes, and the buffer is full."

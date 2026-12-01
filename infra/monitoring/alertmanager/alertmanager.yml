@@ -1,0 +1,36 @@
+# Alertmanager configuration of the surf-core monitoring stack.
+#
+# Every alert goes to one Discord channel. The alertmanager service writes the webhook URL from
+# ALERTMANAGER_DISCORD_WEBHOOK_URL to /tmp/discord-webhook-url at start, so it is not in this
+# file. Alerts are grouped per alert and server: one message for "server X is down", another for
+# "server Y is down".
+
+route:
+  receiver: discord
+  group_by: ["alertname", "network", "server"]
+  group_wait: 30s
+  group_interval: 5m
+  repeat_interval: 4h
+
+receivers:
+  - name: discord
+    discord_configs:
+      - webhook_url_file: /tmp/discord-webhook-url
+        send_resolved: true
+        title: '{{ if eq .Status "firing" }}[FIRING]{{ else }}[RESOLVED]{{ end }} {{ .CommonLabels.alertname }}{{ with .CommonLabels.server }} on {{ . }}{{ end }}'
+        message: |-
+          {{ range .Alerts }}**{{ .Labels.severity }}**: {{ .Annotations.summary }}
+          {{ .Annotations.description }}
+          {{ end }}
+
+inhibit_rules:
+  # A server that is down does not also need to report its TPS, errors or queues.
+  - source_matchers: ['alertname="SurfCoreServerDown"']
+    target_matchers: ['severity="warning"']
+    equal: ["network", "server"]
+  # Without the microservice the servers' RPC calls fail anyway.
+  - source_matchers: ['alertname="SurfCoreMicroserviceDown"']
+    target_matchers: ['alertname=~"SurfCoreRpcFailures|SurfCoreTargetsMissing|PrometheusServiceDiscoveryFailing"']
+  - source_matchers: ['severity="critical"']
+    target_matchers: ['severity="warning"']
+    equal: ["alertname", "network", "server"]

@@ -1,0 +1,106 @@
+# Monitoring of the test network (docs/monitoring.md): Prometheus, Loki and Grafana with small
+# memory limits, layered on top of compose.yml. Off by default (the Docker VM has 16 GB):
+#
+#   docker compose -f compose.yml -f compose.monitoring.yml up -d
+#
+# Grafana: http://localhost:3000 (anonymous viewer; admin / ${GRAFANA_ADMIN_PASSWORD:-admin}),
+# dashboards from infra/monitoring/grafana/dashboards. Prometheus: http://localhost:9090.
+# The surf-core services below get the Loki URL, the metrics port and the token; Prometheus
+# finds paper, minestom, velocity and velocity-bots through the microservice
+# (GET /monitoring/targets). No Alertmanager and no Alloy here.
+x-surf-monitoring-env: &surf-monitoring-env
+  SURF_CORE_LOKI_URL: http://loki:3100
+  SURF_CORE_METRICS_PORT: "9400"
+  SURF_CORE_METRICS_TOKEN: ${SURF_CORE_METRICS_TOKEN:-test-token}
+  SURF_CORE_NETWORK: surf
+
+services:
+  prometheus:
+    image: prom/prometheus:v3.15.1
+    mem_limit: 384m
+    environment:
+      METRICS_TOKEN: ${SURF_CORE_METRICS_TOKEN:-test-token}
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        umask 077
+        printf '%s' "$$METRICS_TOKEN" > /tmp/metrics-token
+        exec /bin/prometheus --config.file=/etc/prometheus/prometheus.yml --storage.tsdb.path=/prometheus --storage.tsdb.retention.time=3d
+    volumes:
+      - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ../../infra/monitoring/prometheus/rules:/etc/prometheus/rules:ro
+      - prometheus-data:/prometheus
+    ports:
+      - "127.0.0.1:${PROMETHEUS_PORT:-9090}:9090"
+    restart: unless-stopped
+
+  loki:
+    image: grafana/loki:3.7.9
+    mem_limit: 384m
+    environment:
+      LOKI_RETENTION: 72h
+    command:
+      - -config.file=/etc/loki/loki.yml
+      - -config.expand-env=true
+    volumes:
+      - ../../infra/monitoring/loki/loki.yml:/etc/loki/loki.yml:ro
+      - loki-data:/loki
+    ports:
+      - "127.0.0.1:${LOKI_PORT:-3100}:3100"
+    restart: unless-stopped
+
+  grafana:
+    image: grafana/grafana:13.2.5
+    mem_limit: 256m
+    environment:
+      GF_SECURITY_ADMIN_USER: admin
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:-admin}
+      GF_AUTH_ANONYMOUS_ENABLED: "true"
+      GF_AUTH_ANONYMOUS_ORG_ROLE: Viewer
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+      GF_ANALYTICS_CHECK_FOR_UPDATES: "false"
+      GF_ANALYTICS_CHECK_FOR_PLUGIN_UPDATES: "false"
+      GF_NEWS_NEWS_FEED_ENABLED: "false"
+    volumes:
+      - ./monitoring/grafana/datasources.yml:/etc/grafana/provisioning/datasources/datasources.yml:ro
+      - ../../infra/monitoring/grafana/provisioning/dashboards:/etc/grafana/provisioning/dashboards:ro
+      - ../../infra/monitoring/grafana/dashboards:/etc/grafana/dashboards:ro
+      - grafana-data:/var/lib/grafana
+    ports:
+      - "127.0.0.1:${GRAFANA_PORT:-3000}:3000"
+    depends_on:
+      - prometheus
+      - loki
+    restart: unless-stopped
+
+  # surf-core processes: ship logs, serve /metrics. The metrics address is set explicitly to the
+  # compose service name so the targets stay readable (default: the container's IP address).
+  microservice:
+    environment:
+      <<: *surf-monitoring-env
+      SURF_CORE_SERVER_NAME: microservice
+
+  paper:
+    environment:
+      <<: *surf-monitoring-env
+      SURF_CORE_METRICS_ADDRESS: paper:9400
+
+  minestom:
+    environment:
+      <<: *surf-monitoring-env
+      SURF_CORE_METRICS_ADDRESS: minestom:9400
+
+  velocity:
+    environment:
+      <<: *surf-monitoring-env
+      SURF_CORE_METRICS_ADDRESS: velocity:9400
+
+  velocity-bots:
+    environment:
+      <<: *surf-monitoring-env
+      SURF_CORE_METRICS_ADDRESS: velocity-bots:9400
+
+volumes:
+  prometheus-data:
+  loki-data:
+  grafana-data:

@@ -119,6 +119,26 @@ switches/transfers with "läuft ohne Proxy (Standalone-Modus)".
 docker compose -f compose.yml -f compose.standalone.yml up -d paper-standalone
 ```
 
+## Monitoring (Prometheus, Loki, Grafana)
+
+`compose.monitoring.yml` adds Prometheus, Loki and Grafana (about 1 GB together, memory-limited)
+and gives every surf-core service `SURF_CORE_LOKI_URL`, `SURF_CORE_METRICS_PORT=9400` and
+`SURF_CORE_METRICS_TOKEN` (default `test-token`). Off by default; see
+[docs/monitoring.md](../../docs/monitoring.md).
+
+```sh
+docker compose -f compose.yml -f compose.monitoring.yml up -d
+# already running without it: recreate the surf-core services with the new environment
+docker compose -f compose.yml -f compose.monitoring.yml up -d prometheus loki grafana \
+    microservice paper minestom velocity velocity-bots
+```
+
+Grafana on `http://localhost:3000` (anonymous viewer, `admin`/`admin` to log in), dashboards in
+the folder "surf-core"; Prometheus on `http://localhost:9090` (Status → Targets shows the servers
+found through the microservice). Dashboards are read from `infra/monitoring/grafana/dashboards`:
+edit the JSON, Grafana reloads it within a minute. No Alertmanager here; alerts are visible
+under Alerts in Prometheus.
+
 ## Several networks on one machine
 
 Set `COMPOSE_PROJECT_NAME` and shifted ports (`PROXY_PORT`, `POSTGRES_PORT`, `REDIS_PORT`,

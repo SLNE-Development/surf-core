@@ -17,12 +17,11 @@ class MinestomTabPlayer(private val player: Player) : TabPlayer {
 
     override suspend fun baseNameSnapshot(): Component = player.withEntity { baseName() }
 
-    override suspend fun showTabEntry(name: Component, order: Int) {
-        player.withEntity {
-            it.displayName = name
-            it.listOrder = order
-        }
+    override suspend fun showTabOrder(order: Int) {
+        player.withEntity { it.listOrder = order }
     }
+
+    override fun canSee(target: TabPlayer): Boolean = true
 
     override suspend fun showTabEntryOf(target: TabPlayer, name: Component) {
         player.sendPacket(

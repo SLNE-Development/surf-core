@@ -32,7 +32,7 @@ object FriendsHook {
     fun createListeners() {
         SettingsService.onPlayerSettingsChanged { playerUuid, settingNames ->
             if (SettingKeys.FRIEND_HIGHLIGHT_BOLD.name in settingNames) {
-                TablistService.refreshFriendHighlights(playerUuid, resetOthers = true)
+                TablistService.refreshFriendHighlights(playerUuid)
             }
         }
     }
@@ -43,7 +43,7 @@ object FriendsHook {
             return
         }
 
-        TablistService.refreshFriendHighlights(event.executorUuid, resetOthers = true)
-        TablistService.refreshFriendHighlights(event.targetUuid, resetOthers = true)
+        TablistService.refreshFriendHighlights(event.executorUuid)
+        TablistService.refreshFriendHighlights(event.targetUuid)
     }
 }

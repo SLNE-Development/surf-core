@@ -185,49 +185,48 @@ class TabEntries {
 
         if (shown.put(player.uuid, next)?.sameAs(next) == true) return
 
-        player.showTabEntry(name, order)
-        highlightForFriends(player, next)
-    }
+        player.showTabOrder(order)
 
-    /**
-     * Shows the bold [ShownEntry.friendName] of [player] to every online viewer who highlights
-     * [player] as a friend. Runs after each broadcast of [player]'s entry, which resets what the
-     * viewers see to [ShownEntry.name].
-     */
-    private suspend fun highlightForFriends(player: TabPlayer, entry: ShownEntry) {
         for (viewer in TabPlatform.onlinePlayers()) {
-            if (FriendsHook.highlights(viewer.uuid, player.uuid)) {
-                part("friend highlight", player.uuid, Unit) {
-                    viewer.showTabEntryOf(player, entry.friendName)
-                }
-            }
+            showTo(viewer, player, next)
         }
     }
 
     /**
-     * Re-applies the friend highlighting in the tab list of the player identified by [viewerUuid]:
-     * friends are shown in bold, and, if [resetOthers] is set, every other player as rendered.
+     * Shows [entry] of [target] to [viewer]: the bold [ShownEntry.friendName] if the viewer
+     * highlights [target] as a friend, otherwise [ShownEntry.name]. Nothing is sent to viewers who
+     * do not have [target] in their tab list.
      *
-     * Needed whenever what the viewer highlights changes outside of a re-render of the highlighted
-     * player: the viewer joined, toggled the setting or gained or lost a friend.
+     * The name is never broadcast, so each viewer gets exactly one packet and no intermediate name.
      */
-    fun refreshViewer(viewerUuid: UUID, resetOthers: Boolean) {
+    private suspend fun showTo(viewer: TabPlayer, target: TabPlayer, entry: ShownEntry) {
+        if (!viewer.canSee(target)) return
+
+        val name = if (FriendsHook.highlights(viewer.uuid, target.uuid)) {
+            entry.friendName
+        } else {
+            entry.name
+        }
+
+        part("tab entry", target.uuid, Unit) { viewer.showTabEntryOf(target, name) }
+    }
+
+    /**
+     * Shows every online player's entry as last rendered to the player identified by [viewerUuid].
+     *
+     * Needed whenever what the viewer sees changes outside of a re-render of the shown player: the
+     * viewer joined, toggled the highlighting or gained or lost a friend.
+     */
+    fun refreshViewer(viewerUuid: UUID) {
         if (!started) return
 
         TabPlatform.launch {
             val viewer = TabPlatform.player(viewerUuid) ?: return@launch
 
             for (target in TabPlatform.onlinePlayers()) {
-                if (target.uuid == viewerUuid) continue
-
                 val entry = shown[target.uuid] ?: continue
-                val name = when {
-                    FriendsHook.highlights(viewerUuid, target.uuid) -> entry.friendName
-                    resetOthers -> entry.name
-                    else -> continue
-                }
 
-                part("friend highlight", target.uuid, Unit) { viewer.showTabEntryOf(target, name) }
+                showTo(viewer, target, entry)
             }
         }
     }

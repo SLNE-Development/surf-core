@@ -8,6 +8,7 @@ import dev.slne.surf.player.paper.nametag.util.sendPacket
 import dev.slne.surf.player.paper.plugin
 import kotlinx.coroutines.withContext
 import net.kyori.adventure.text.Component
+import org.bukkit.Bukkit
 import org.bukkit.entity.Player
 
 class PaperTabPlayer(private val player: Player) : TabPlayer {
@@ -23,14 +24,16 @@ class PaperTabPlayer(private val player: Player) : TabPlayer {
     override suspend fun baseNameSnapshot(): Component =
         withContext(plugin.entityDispatcher(player)) { baseName() }
 
-    override suspend fun showTabEntry(name: Component, order: Int) {
+    override suspend fun showTabOrder(order: Int) {
         withContext(plugin.entityDispatcher(player)) {
-            player.playerListName(name)
             // Paper rejects negative orders; surf-tab passed negative LuckPerms weights through,
             // which threw here. Such entries are listed with order 0 instead.
             player.playerListOrder = order.coerceAtLeast(0)
         }
     }
+
+    override fun canSee(target: TabPlayer): Boolean =
+        Bukkit.getPlayer(target.uuid)?.let(player::canSee) ?: false
 
     override suspend fun showTabEntryOf(target: TabPlayer, name: Component) {
         val profile = UserProfile(target.uuid, "")

@@ -80,8 +80,8 @@ val settingKeyMappings = mapOf(
         SettingCategory.FRIENDS,
     ),
     SettingKeys.FRIEND_HIGHLIGHT_BOLD to SettingKeyDisplay(
-        "Freunde fett markieren",
-        "Zeigt die Namen deiner Freunde in der Tablist fett an",
+        "Freunde hervorheben",
+        "Hebt die Namen deiner Freunde in der Tab-Liste hervor",
         Key.key("book"),
         SettingCategory.FRIENDS,
     ),

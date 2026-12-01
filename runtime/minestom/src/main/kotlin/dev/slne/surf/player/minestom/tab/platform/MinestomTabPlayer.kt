@@ -4,7 +4,9 @@ import dev.slne.surf.api.minestom.coroutine.withEntity
 import dev.slne.surf.player.core.client.tab.platform.TabPlayer
 import dev.slne.surf.player.core.client.util.prefixedName
 import net.kyori.adventure.text.Component
+import net.minestom.server.entity.GameMode
 import net.minestom.server.entity.Player
+import net.minestom.server.network.packet.server.play.PlayerInfoUpdatePacket
 import java.util.*
 
 class MinestomTabPlayer(private val player: Player) : TabPlayer {
@@ -20,5 +22,16 @@ class MinestomTabPlayer(private val player: Player) : TabPlayer {
             it.displayName = name
             it.listOrder = order
         }
+    }
+
+    override suspend fun showTabEntryOf(target: TabPlayer, name: Component) {
+        player.sendPacket(
+            PlayerInfoUpdatePacket(
+                PlayerInfoUpdatePacket.Action.UPDATE_DISPLAY_NAME,
+                PlayerInfoUpdatePacket.Entry(
+                    target.uuid, "", emptyList(), false, 0, GameMode.SURVIVAL, name, null, 0, false
+                )
+            )
+        )
     }
 }

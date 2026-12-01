@@ -1,7 +1,10 @@
 package dev.slne.surf.player.paper.tab.platform
 
+import com.github.retrooper.packetevents.protocol.player.UserProfile
+import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerPlayerInfoUpdate
 import com.github.shynixn.mccoroutine.folia.entityDispatcher
 import dev.slne.surf.player.core.client.tab.platform.TabPlayer
+import dev.slne.surf.player.paper.nametag.util.sendPacket
 import dev.slne.surf.player.paper.plugin
 import kotlinx.coroutines.withContext
 import net.kyori.adventure.text.Component
@@ -27,5 +30,19 @@ class PaperTabPlayer(private val player: Player) : TabPlayer {
             // which threw here. Such entries are listed with order 0 instead.
             player.playerListOrder = order.coerceAtLeast(0)
         }
+    }
+
+    override suspend fun showTabEntryOf(target: TabPlayer, name: Component) {
+        val profile = UserProfile(target.uuid, "")
+        val info = WrapperPlayServerPlayerInfoUpdate.PlayerInfo(profile).apply {
+            displayName = name
+        }
+
+        player.sendPacket(
+            WrapperPlayServerPlayerInfoUpdate(
+                WrapperPlayServerPlayerInfoUpdate.Action.UPDATE_DISPLAY_NAME,
+                info
+            )
+        )
     }
 }

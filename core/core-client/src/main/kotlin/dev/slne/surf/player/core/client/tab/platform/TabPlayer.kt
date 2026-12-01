@@ -21,4 +21,10 @@ interface TabPlayer : TabViewer {
      * Shows [name] as this player's tablist entry, sorted by [order] where a higher order comes first.
      */
     suspend fun showTabEntry(name: Component, order: Int)
+
+    /**
+     * Shows [name] as the tablist entry of [target] to this player only, until the next update of
+     * [target]'s entry reaches this player.
+     */
+    suspend fun showTabEntryOf(target: TabPlayer, name: Component)
 }

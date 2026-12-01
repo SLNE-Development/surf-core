@@ -128,10 +128,9 @@ fun queueAdminActions() = listOf(
         "metrics",
         CorePermissions.Queue.ADMIN_METRICS,
         "queue.admin.help.metrics",
-        "<start|stop|snapshot>"
+        "<snapshot>"
     ) {
-        subcommand("start") { anyExecutor { sender, _ -> sender.reply(QueueCommands.startMetrics(sender.language())) } }
-        subcommand("stop") { anyExecutor { sender, _ -> sender.reply(QueueCommands.stopMetrics(sender.language())) } }
+        // The continuous numbers are in Prometheus (docs/monitoring.md); this is the in-game view.
         subcommand("snapshot") {
             anyExecutorSuspend { sender, _ -> QueueCommands.metricsSnapshot(sender.language(), sender) }
         }

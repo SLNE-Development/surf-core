@@ -8,7 +8,6 @@ import dev.slne.surf.core.core.client.command.reply
 import dev.slne.surf.core.core.client.i18n.unknownPageMessage
 import dev.slne.surf.core.core.client.queue.config.SurfQueueConfig
 import dev.slne.surf.core.core.client.queue.metrics.QueueMetrics
-import dev.slne.surf.core.core.client.queue.metrics.QueueMetricsLogger
 import dev.slne.surf.core.core.client.queue.queue.ClientQueue
 import dev.slne.surf.core.core.client.util.usernameOrUuid
 import dev.slne.surf.core.core.common.queue.queue.RedisQueueService
@@ -112,17 +111,6 @@ object QueueCommands {
 
     suspend fun status(language: String, serverName: String): CommandOutcome =
         reply(QueueMessages.queuePauseStatus(language, serverName, queue(serverName).isPaused()))
-
-    fun startMetrics(language: String): CommandOutcome {
-        QueueMetricsLogger.stop()
-        QueueMetricsLogger.start()
-        return reply(QueueMessages.startedLoggingMetrics(language))
-    }
-
-    fun stopMetrics(language: String): CommandOutcome {
-        QueueMetricsLogger.stop()
-        return reply(QueueMessages.stoppedLoggingMetrics(language))
-    }
 
     suspend fun metricsSnapshot(language: String, audience: Audience) {
         val snapshot = QueueMetrics.snapshot()

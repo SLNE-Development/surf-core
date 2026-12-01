@@ -3,7 +3,6 @@ package dev.slne.surf.core.core.client.queue
 import dev.slne.surf.core.api.server.SurfServer
 import dev.slne.surf.core.core.client.SurfCoreClient
 import dev.slne.surf.core.core.client.queue.config.SurfQueueConfig
-import dev.slne.surf.core.core.client.queue.metrics.QueueMetricsLogger
 import dev.slne.surf.core.core.client.queue.queue.ClientQueueImpl
 import dev.slne.surf.core.core.client.queue.queue.OwnedClientQueueImpl
 import dev.slne.surf.core.core.common.queue.QueueSystem
@@ -42,7 +41,6 @@ object ClientQueueSystem {
 
     fun disable() {
         QueueSystem.disable()
-        QueueMetricsLogger.stop()
     }
 
     private fun createQueue(serverName: String): AbstractQueue {

@@ -106,7 +106,7 @@ Paper and Minestom: `/surfplayer`; Velocity: `/surfplayervelocity`.
 | `/playtimeadmin streakpause list` | `/surfplayer playtime pause list` |
 | `/squeue list\|info\|enqueue\|dequeue\|clear\|cleanup\|fix [...]` | `/surfplayer queue list\|info\|enqueue\|dequeue\|clear\|cleanup\|fix [...]` |
 | `/squeue pause pause\|resume\|status [server]` | `/surfplayer queue pause\|resume\|status [server]` |
-| `/squeue metrics startLogging\|stopLogging\|snapshot` | `/surfplayer queue metrics start\|stop\|snapshot` |
+| `/squeue metrics startLogging\|stopLogging\|snapshot` | `/surfplayer queue metrics snapshot` (start/stop logging replaced by Prometheus, docs/monitoring.md) |
 | – | `/surfplayer queue reload` |
 | `/squeue-velocity pause <server> pause\|resume\|status` | `/surfplayervelocity queue pause\|resume\|status <server>` |
 | – | `/surfplayervelocity queue reload` |

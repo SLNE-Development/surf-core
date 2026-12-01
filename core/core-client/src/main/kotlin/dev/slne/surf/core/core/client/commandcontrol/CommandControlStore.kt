@@ -2,6 +2,7 @@ package dev.slne.surf.core.core.client.commandcontrol
 
 import dev.slne.surf.api.core.util.logger
 import dev.slne.surf.core.core.client.SurfCoreClient
+import dev.slne.surf.core.core.common.monitoring.timed
 import dev.slne.surf.core.core.client.config.ConfigStore
 import dev.slne.surf.core.core.common.change.ChangeSubscription
 import dev.slne.surf.core.core.common.change.ChangeTypes
@@ -47,7 +48,7 @@ object CommandControlStore {
     private val mutex = Mutex()
     private val timeout = 10.seconds
 
-    private val rpc by lazy { SurfCoreClient.rabbitApi.createRpcService<CommandControlRpcService>() }
+    private val rpc by lazy { SurfCoreClient.rabbitApi.createRpcService<CommandControlRpcService>().timed() }
     internal var rpcOverride: CommandControlRpcService? = null
 
     /** The RPC service, for the admin commands. */

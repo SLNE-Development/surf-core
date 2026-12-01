@@ -154,10 +154,6 @@ object QueueMessages {
     private fun secondsSince(since: Instant): String =
         Duration.between(since, Instant.now()).toSeconds().seconds.toString()
 
-    fun startedLoggingMetrics(language: String) = translate(language, "queue.metrics.started")
-
-    fun stoppedLoggingMetrics(language: String) = translate(language, "queue.metrics.stopped")
-
     /**
      * Renders the metrics overview in [language] as one component per message, in send order.
      */

@@ -1,0 +1,56 @@
+name: Build and test
+
+# Builds every module and runs the unit tests. Publishes nothing: publishing lives in
+# publish.yml and only runs for version/* branches and v* tags.
+on:
+  pull_request:
+  push:
+    branches:
+      - "feat/**"
+  workflow_call:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-and-test-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  build:
+    name: Build and test
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v6
+
+      - name: Set up JDK
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "25"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v6
+
+      - name: Make gradlew executable
+        run: chmod +x ./gradlew
+
+      # --no-parallel: KSP running in parallel in one daemon is the suspect for jars without
+      # generated service files.
+      - name: Build and run unit tests
+        run: ./gradlew build --no-parallel --no-scan --stacktrace
+
+      - name: Verify generated service files in the jars
+        run: bash .github/scripts/verify-jars.sh
+
+      - name: Upload test reports
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-reports
+          path: "**/build/reports/tests/"
+          if-no-files-found: ignore
+          retention-days: 7

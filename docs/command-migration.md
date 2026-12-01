@@ -1,8 +1,31 @@
 # Command and permission migration
 
-Every command and permission node of surf-player was renamed to the scheme in
-[command-conventions.md](command-conventions.md). This page maps the old names to the new ones so
-the LuckPerms groups of the live network can be updated.
+surf-core 3.0 hosts the commands of eight former projects plus surf-player. Every command and
+permission node was renamed to the scheme in [command-conventions.md](command-conventions.md).
+This page maps the old names to the new ones so the LuckPerms groups of the live network can be
+updated (the LuckPerms migration script, kept outside this repository, implements this mapping).
+
+| Former project | Section below |
+|---|---|
+| surf-player (and the 14 plugins it replaced: surf-chat, surf-clan, surf-friends, …) | Player, team and admin commands; Chat … Connection nodes |
+| surf-core 2.x | Network and core commands; Network and core nodes |
+| surf-essentials | Essentials commands; [essentials-permissions.md](essentials-permissions.md) |
+| surf-maintenance | Maintenance (Velocity) |
+| surf-premium, surf-bitmap-provider | Premium (Velocity) and bitmap (Paper, Minestom) |
+| surf-commandcontrol | commandcontrol (Paper) |
+| surf-whitelist (surf-freebuild-whitelist) | discord-link (Paper) |
+| surf-deathmessages | Team commands (`/death`); Deathmessages nodes |
+
+**surf-player 2.x nodes:** every `surf.player.<rest>` node became `surf.core.<rest>` without other
+changes (`surf.player.command.friend.add` → `surf.core.command.friend.add`,
+`surf.player.admin.*` → `surf.core.admin.*`, `surf.player.team.spy` → `surf.core.team.spy`), and
+`/surfplayer …` / `/surfplayervelocity …` became `/surfcore …` / `/surfcorevelocity …`. The
+tables below map the nodes of the plugins *before* surf-player directly to the 3.0 nodes.
+
+**Arguments are English everywhere** (merge plan §5): every page argument is `[page]` (was
+`[seite]`), player arguments are `<player>` (was `<spieler>`), every on/off argument accepts and
+suggests only `on` and `off` (`an`/`aus` are no longer accepted), and the queue's `[prioritaet]`
+is `[priority]`.
 
 ## What to do on the live network
 
@@ -10,14 +33,18 @@ the LuckPerms groups of the live network can be updated.
    players need them explicitly):
 
    ```
-   lp group default permission set surf.player.command.* true
+   lp group default permission set surf.core.command.* true
    ```
 
-   Perks are deliberately **not** below `surf.player.command`: `surf.player.clan.color.*` and
-   `surf.player.playtime.others` must still be granted to the ranks that had the old nodes.
-2. Give staff groups `surf.player.team.<name>` for the team tools they had, and the admin groups
-   `surf.player.admin` plus the `surf.player.admin.<feature>.<action>` nodes they need
-   (`surf.player.admin.*` for everything).
+   Perks are deliberately **not** below `surf.core.command`: `surf.core.clan.color.*` and
+   `surf.core.playtime.others` must still be granted to the ranks that had the old nodes.
+   `/premium` is new below `surf.core.command` (`surf.core.command.premium`); before 3.0 it needed
+   no permission.
+2. Give staff groups `surf.core.team.<name>` for the team tools they had, and the admin groups
+   `surf.core.admin` plus the `surf.core.admin.<feature>.<action>` nodes they need
+   (`surf.core.admin.*` for everything). Team tools below `/surfcore` (`/surfcore chat spy`,
+   `/surfcore chat slowchat`, `/surfcore essentials …`) additionally need `surf.core.admin` to see
+   `/surfcore` at all.
 3. Replace every old node below with its new node, then remove the old nodes. Nodes marked
    *removed* have no successor.
 
@@ -29,8 +56,8 @@ the LuckPerms groups of the live network can be updated.
 |---|---|
 | `/msg`, `/dm`, `/w`, `/whisper`, `/tell`, `/pm` | unchanged |
 | `/reply`, `/r` | unchanged |
-| `/ignore <player>` (toggle) | `/ignore add <spieler>`, `/ignore remove <spieler>` |
-| `/ignore #list` | `/ignore list [seite]` |
+| `/ignore <player>` (toggle) | `/ignore add <player>`, `/ignore remove <player>` |
+| `/ignore #list` | `/ignore list [page]` |
 | `/friend`, `/f` | `/friend` (shows the help; `/f` removed) |
 | `/friend add <player>`, `/fa` | `/friend add <player>` (`/fa` removed) |
 | `/friend list`, `/fl` | `/friend list [page]` (`/fl` removed) |
@@ -60,8 +87,8 @@ the LuckPerms groups of the live network can be updated.
 | `/playtime [player]`, `/pt` | unchanged |
 | `/profile` | unchanged |
 | `/settings` | unchanged (opens the menu) |
-| `/settings <setting> [on\|off]` | `/settings toggle <einstellung> [an\|aus]` |
-| `/settings <setting> #info` | `/settings info <einstellung>` |
+| `/settings <setting> [on\|off]` | `/settings toggle <setting> [on\|off]` |
+| `/settings <setting> #info` | `/settings info <setting>` |
 | – | `/settings help` |
 | `/link [code]`, `/unlink` (Velocity) | unchanged |
 | `/nick <name>`, `/nick #unnick` (Paper) | removed (nick feature removed) |
@@ -70,13 +97,13 @@ the LuckPerms groups of the live network can be updated.
 
 | Old command | New command |
 |---|---|
-| `/teamchat`, `/tc` | unchanged |
-| `/spy <player>` (toggle) | `/spy add <spieler>`, `/spy remove <spieler>` (network-wide: any player online in the network) |
-| `/spy #clear` | `/spy clear` |
-| `/slowchat #status` | `/slowchat info` |
-| `/slowchat <on\|off>` | `/slowchat toggle [an\|aus]` |
-| `/vanish`, `/vanish spectate` (Paper) | unchanged |
-| `/death` (Paper) | `/death` (shows the help) |
+| `/teamchat`, `/tc` | unchanged, long form `/surfcore chat teamchat <message>` |
+| `/spy <player>` (toggle) | `/surfcore chat spy add <player>`, `/surfcore chat spy remove <player>` (network-wide: any player online in the network) |
+| `/spy #clear` | `/surfcore chat spy clear` |
+| `/slowchat #status` | `/surfcore chat slowchat info` |
+| `/slowchat <on\|off>` | `/surfcore chat slowchat toggle [on\|off]` |
+| `/vanish`, `/vanish spectate` (Paper) | unchanged, new alias `/v`; long forms `/surfcore vanish toggle\|spectate` |
+| `/death` (Paper, former surf-deathmessages) | `/death` (shows the help) |
 | `/death last <player>` (Paper) | unchanged |
 | `/death findById <deathId>` (Paper) | `/death info <deathId>` |
 | `/death lookup [--player\|--time\|--radius\|--world\|--limit\|--page …]` (Paper) | unchanged (`--range` removed, use `--radius`) |
@@ -84,42 +111,46 @@ the LuckPerms groups of the live network can be updated.
 
 ### Admin commands
 
-Paper and Minestom: `/surfplayer`; Velocity: `/surfplayervelocity`.
+Paper and Minestom: `/surfcore`; Velocity: `/surfcorevelocity`. (surf-player 2.x had
+`/surfplayer` and `/surfplayervelocity` with the same subcommands.)
 
 | Old command | New command |
 |---|---|
-| `/surfchat reload`, `/sc reload` | `/surfplayer chat reload` |
-| `/surfchat lookup [query]` | `/surfplayer chat lookup [--filter wert ...]` (`--message` now works; filter names and values are tab-completed) |
-| `/surfchat lookuphelp` | `/surfplayer chat filters [seite]` |
-| `/surfchat functionality status` | `/surfplayer chat status` |
-| `/surfchat functionality change <on\|off>` | `/surfplayer chat toggle <an\|aus>` |
-| `/surfchat functionality list [page]` | `/surfplayer chat servers [seite]` |
-| `/clan admin reload` | `/surfplayer clan reload` (Velocity: `/surfplayervelocity clan reload`) |
-| `/clan admin invalidateAllCaches` | `/surfplayer clan invalidatecaches` |
-| `/clan admin delete <clan>` | `/surfplayer clan delete <clan>` |
-| – | `/surfplayer friends cooldown clear <player> [target]` (new: deletes friend request cooldowns) |
-| `/playtimeadmin reload` | `/surfplayer playtime reload` |
-| `/playtimeadmin streak recalculate <player>` | `/surfplayer playtime recalculate <player>` |
-| `/playtimeadmin streak recalculateall` | `/surfplayer playtime recalculate` |
-| `/playtimeadmin streakpause create <von> <bis>` | `/surfplayer playtime pause create <from> <to>` |
-| `/playtimeadmin streakpause delete <id>` | `/surfplayer playtime pause delete <id>` |
-| `/playtimeadmin streakpause list` | `/surfplayer playtime pause list` |
-| `/squeue list\|info\|enqueue\|dequeue\|clear\|cleanup\|fix [...]` | `/surfplayer queue list\|info\|enqueue\|dequeue\|clear\|cleanup\|fix [...]` |
-| `/squeue pause pause\|resume\|status [server]` | `/surfplayer queue pause\|resume\|status [server]` |
-| `/squeue metrics startLogging\|stopLogging\|snapshot` | `/surfplayer queue metrics snapshot` (start/stop logging replaced by Prometheus, docs/monitoring.md) |
-| – | `/surfplayer queue reload` |
-| `/squeue-velocity pause <server> pause\|resume\|status` | `/surfplayervelocity queue pause\|resume\|status <server>` |
-| – | `/surfplayervelocity queue reload` |
-| `/surfSettings refresh\|list` | `/surfplayer settings refresh\|list` (Velocity: `/surfplayervelocity settings ...`) |
-| `/surftab reload` | `/surfplayer tab reload` |
-| – | `/surfplayer nametag reload` |
-| `/surfcontentcreator debug live\|offline` | `/surfplayer contentcreator debug live\|offline` |
-| – | `/surfplayer contentcreator reload` |
-| `/minimapcompanion reload` | `/surfplayer minimap reload` |
+| `/surfchat reload`, `/sc reload` | `/surfcore chat reload` |
+| `/surfchat lookup [query]` | `/surfcore chat lookup [--filter value ...]` (`--message` now works; filter names and values are tab-completed) |
+| `/surfchat lookuphelp` | `/surfcore chat filters [page]` |
+| `/surfchat functionality status` | `/surfcore chat status` |
+| `/surfchat functionality change <on\|off>` | `/surfcore chat toggle <on\|off>` |
+| `/surfchat functionality list [page]` | `/surfcore chat servers [page]` |
+| `/clan admin reload` | `/surfcore clan reload` (Velocity: `/surfcorevelocity clan reload`) |
+| `/clan admin invalidateAllCaches` | `/surfcore clan invalidatecaches` |
+| `/clan admin delete <clan>` | `/surfcore clan delete <clan>` |
+| – | `/surfcore friends cooldown clear <player> [target]` (new: deletes friend request cooldowns) |
+| `/playtimeadmin reload` | `/surfcore playtime reload` |
+| `/playtimeadmin streak recalculate <player>` | `/surfcore playtime recalculate <player>` |
+| `/playtimeadmin streak recalculateall` | `/surfcore playtime recalculate` |
+| `/playtimeadmin streakpause create <von> <bis>` | `/surfcore playtime pause create <from> <to>` |
+| `/playtimeadmin streakpause delete <id>` | `/surfcore playtime pause delete <id>` |
+| `/playtimeadmin streakpause list` | `/surfcore playtime pause list` |
+| `/squeue list\|info\|enqueue\|dequeue\|clear\|cleanup\|fix [...]` | `/surfcore queue list\|info\|enqueue\|dequeue\|clear\|cleanup\|fix [...]` |
+| `/squeue pause pause\|resume\|status [server]` | `/surfcore queue pause\|resume\|status [server]` |
+| `/squeue metrics startLogging\|stopLogging\|snapshot` | `/surfcore queue metrics snapshot` (start/stop logging replaced by Prometheus, [monitoring.md](monitoring.md)) |
+| – | `/surfcore queue reload` |
+| `/squeue-velocity pause <server> pause\|resume\|status` | `/surfcorevelocity queue pause\|resume\|status <server>` |
+| – | `/surfcorevelocity queue reload` |
+| `/surfSettings refresh\|list` | `/surfcore settings refresh\|list` (Velocity: `/surfcorevelocity settings ...`) |
+| `/surftab reload` | `/surfcore tab reload` |
+| – | `/surfcore nametag reload` |
+| `/surfcontentcreator debug live\|offline` | `/surfcore contentcreator debug live\|offline` |
+| – | `/surfcore contentcreator reload` |
+| `/minimapcompanion reload` | `/surfcore minimap reload` |
 | `/minimapcompanion info <player>` | `/surfcore minimap info <player>` |
-| `/vanish reload` | `/surfplayer vanish reload` |
-| `/surfsocial reload` (Velocity) | `/surfplayervelocity connection reload` |
-| `/link lookup <player>` (Velocity) | `/surfplayervelocity connection lookup <spieler>` |
+| `/vanish reload` | `/surfcore vanish reload` |
+| `/surfsocial reload` (Velocity) | `/surfcorevelocity connection reload` |
+| `/link lookup <player>` (Velocity) | `/surfcorevelocity connection lookup <player>` |
+| – | `/surfcore config get\|set\|reset\|export\|import …` (Velocity: `/surfcorevelocity config …`), see [config-store.md](config-store.md) |
+| – | `/surfcore i18n reload\|set …` (Velocity: `/surfcorevelocity i18n …`), see [translations.md](translations.md) |
+| – | `/surfcore join requirements`, `/surfcore join maxplayers <amount> [server]` (Velocity: `/surfcorevelocity join requirements`), see [join-requirements.md](join-requirements.md) |
 
 ### Essentials commands (Paper)
 
@@ -161,6 +192,7 @@ permission nodes do not depend on the path; the old → new node mapping is in
 | `/knight` | `/surfcore essentials knight` |
 | `/makespecial` (not on survival servers) | `/surfcore essentials makespecial` (not on survival servers) |
 | `/suicide [player]` | `/suicide [players]` |
+| `/changeslot <amount>` | `/surfcore join maxplayers <amount> [server]` |
 | `/sendranks` | removed |
 
 Essentials settings live in the config store, feature `essentials`: section `restart`
@@ -187,6 +219,43 @@ unknown-command message, are translation keys `essentials.*` (`/surfcore i18n se
 
 Premium's shop link, group names and Tebex source name are in the config store (feature
 `premium`: `shop-url`, `premium-group`, `priority-group`, `tebex-source`).
+
+### Maintenance (Velocity, former surf-maintenance)
+
+Maintenance is a join requirement now ([join-requirements.md](join-requirements.md)); its
+settings and texts are in the config store (feature `maintenance`) and the translations.
+
+| Old command | New command |
+|---|---|
+| `/maintenance enable [countdown]` | `/surfcorevelocity maintenance enable [countdown]` |
+| `/maintenance disable` | `/surfcorevelocity maintenance disable` |
+| `/maintenance status` | `/surfcorevelocity maintenance status` |
+| `/maintenance kick` | `/surfcorevelocity maintenance kick` |
+| `/maintenance #cancel` | `/surfcorevelocity maintenance cancel` |
+| `/maintenance reload` | removed: edits in the config store apply by themselves (`/surfcorevelocity config set maintenance …`) |
+| `/maintenance server <server> enable [countdown]` | `/surfcorevelocity maintenance server enable <server> [countdown]` |
+| `/maintenance server <server> disable\|status\|kick\|#cancel` | `/surfcorevelocity maintenance server disable\|status\|kick\|cancel <server>` |
+
+| Old node | New node |
+|---|---|
+| `surf.maintenance.command` | `surf.core.admin` plus `surf.core.admin.maintenance.enable`, `.disable`, `.status`, `.kick`, `.cancel`, `.server` |
+| `surf.maintenance.bypass` | `surf.core.maintenance.bypass` |
+
+### discord-link (Paper, former surf-whitelist / surf-freebuild-whitelist)
+
+The former whitelist plugin (players need a linked Discord account, optionally Discord server
+membership) is the feature `discord-link`, a join requirement switched per server.
+
+| Old command / node | New command / node |
+|---|---|
+| `/fwhitelist-toggle <true\|false>` | `/surfcore discord-link enable\|disable` (this server) |
+| – | `/surfcore discord-link membership <on\|off>`, `/surfcore discord-link status` |
+| `surf.freebuild.whitelist.toggle` | `surf.core.admin.discordlink.enable`, `surf.core.admin.discordlink.disable` (plus `surf.core.admin`) |
+| – | `surf.core.admin.discordlink.membership`, `surf.core.admin.discordlink.status` |
+| `surf.freebuild.whitelist.bypass` | `surf.core.discordlink.bypass` |
+
+The vanilla `/whitelist` (essentials override, `surf.core.admin.whitelist`) is a separate join
+requirement, see [essentials-permissions.md](essentials-permissions.md).
 
 ### Network and core commands (former surf-core)
 
@@ -215,9 +284,6 @@ to see the admin command at all. `/hub` (`/lobby`, `/l`) and `/whereami` stay pl
 | `/core service #list` | `/surfcorevelocity core services` |
 | `/core service <service> info\|shutdown [reason]\|sudo <command>` | `/surfcorevelocity core service info\|shutdown\|sudo <service> [reason\|command]` |
 
-Command arguments are English everywhere (merge plan §5): every page argument is `[page]` (was
-`[seite]`), every on/off argument accepts and suggests only `on` and `off` (`an`/`aus` are no longer
-accepted), and the queue's `[prioritaet]` is `[priority]`.
 
 ## Permission nodes
 
@@ -239,164 +305,165 @@ The network actions keep their nodes (`surf.core.command.networklist`, `…netwo
 
 | Old node | New node |
 |---|---|
-| – | `surf.player.admin` (needed to see `/surfplayer` and `/surfplayervelocity`) |
+| – | `surf.core.admin` (needed to see `/surfcore` and `/surfcorevelocity`) |
+| `surf.player.admin` (surf-player 2.x) | `surf.core.admin` |
 
 ### Chat
 
 | Old node | New node |
 |---|---|
-| `surf.chat.command.msg` | `surf.player.command.msg` |
-| `surf.chat.command.reply` | `surf.player.command.reply` |
-| `surf.chat.command.ignore` | `surf.player.command.ignore`, `surf.player.command.ignore.add`, `surf.player.command.ignore.remove` |
-| `surf.chat.command.ignore.list` | `surf.player.command.ignore.list` |
-| `surf.chat.command.teamchat` | `surf.player.team.teamchat` (also receives team chat) |
-| `surf.chat.command.direct-spy` | `surf.player.team.spy` |
-| `surf.chat.command.direct-spy.clear` | `surf.player.team.spy` |
-| `surf.chat.slowchat.command` | `surf.player.team.slowchat` |
-| `surf.chat.command.surfchat` | `surf.player.admin` |
-| `surf.chat.command.surfchat.reload` | `surf.player.admin.chat.reload` |
-| `surf.chat.command.surfchat.lookup` | `surf.player.admin.chat.lookup` |
-| `surf.chat.command.surfchat.lookup.help` | `surf.player.admin.chat.lookup` |
+| `surf.chat.command.msg` | `surf.core.command.msg` |
+| `surf.chat.command.reply` | `surf.core.command.reply` |
+| `surf.chat.command.ignore` | `surf.core.command.ignore`, `surf.core.command.ignore.add`, `surf.core.command.ignore.remove` |
+| `surf.chat.command.ignore.list` | `surf.core.command.ignore.list` |
+| `surf.chat.command.teamchat` | `surf.core.team.teamchat` (also receives team chat) |
+| `surf.chat.command.direct-spy` | `surf.core.team.spy` |
+| `surf.chat.command.direct-spy.clear` | `surf.core.team.spy` |
+| `surf.chat.slowchat.command` | `surf.core.team.slowchat` |
+| `surf.chat.command.surfchat` | `surf.core.admin` |
+| `surf.chat.command.surfchat.reload` | `surf.core.admin.chat.reload` |
+| `surf.chat.command.surfchat.lookup` | `surf.core.admin.chat.lookup` |
+| `surf.chat.command.surfchat.lookup.help` | `surf.core.admin.chat.lookup` |
 | `surf.chat.command.surfchat.functionality` | removed (the three actions below have their own nodes) |
-| `surf.chat.command.surfchat.functionality.status` | `surf.player.admin.chat.status` |
-| `surf.chat.command.surfchat.functionality.toggle` | `surf.player.admin.chat.toggle` |
-| `surf.chat.command.surfchat.functionality.list` | `surf.player.admin.chat.servers` |
-| `surf.chat.command.surfchat.delete` | `surf.player.chat.delete` (delete button on messages) |
-| `surf.chat.command.surfchat.teleport` | `surf.player.chat.teleport` (`[TP]` button in front of the sender's name in chat and in the PM spy; clicking a name now suggests `/msg <name>` for everyone) |
-| `surf.chat.bypass.filter` | `surf.player.chat.bypass.filter` |
-| `surf.chat.disabling.bypass` | `surf.player.chat.bypass.disabling` |
-| `surf.chat.bypass.functionality` | `surf.player.chat.bypass.functionality` |
-| `surf.chat.bypass.spy` | `surf.player.chat.bypass.spy` |
-| `surf.chat.slowchat.bypass` | `surf.player.chat.bypass.slowchat` |
-| `surf.chat.slowchat.notify` | `surf.player.chat.notify.slowchat` |
-| `surf.chat.team.notify.functionality` | `surf.player.chat.notify.functionality` |
-| `surf.chat.team.notify.deletion` | `surf.player.chat.notify.deletion` |
-| `surf.chat.team` (AI moderation notices) | `surf.player.chat.notify.moderation` |
-| `surf.chat.connection.always-show` | `surf.player.chat.connection.always-show` (unchanged: the holder's join/quit message reaches every player, despite their setting) |
-| – | `surf.player.chat.ignore.exempt` (new, team: cannot be ignored; messages, private messages and friend requests get through older ignores) |
+| `surf.chat.command.surfchat.functionality.status` | `surf.core.admin.chat.status` |
+| `surf.chat.command.surfchat.functionality.toggle` | `surf.core.admin.chat.toggle` |
+| `surf.chat.command.surfchat.functionality.list` | `surf.core.admin.chat.servers` |
+| `surf.chat.command.surfchat.delete` | `surf.core.chat.delete` (delete button on messages) |
+| `surf.chat.command.surfchat.teleport` | `surf.core.chat.teleport` (`[TP]` button in front of the sender's name in chat and in the PM spy; clicking a name now suggests `/msg <name>` for everyone) |
+| `surf.chat.bypass.filter` | `surf.core.chat.bypass.filter` |
+| `surf.chat.disabling.bypass` | `surf.core.chat.bypass.disabling` |
+| `surf.chat.bypass.functionality` | `surf.core.chat.bypass.functionality` |
+| `surf.chat.bypass.spy` | `surf.core.chat.bypass.spy` |
+| `surf.chat.slowchat.bypass` | `surf.core.chat.bypass.slowchat` |
+| `surf.chat.slowchat.notify` | `surf.core.chat.notify.slowchat` |
+| `surf.chat.team.notify.functionality` | `surf.core.chat.notify.functionality` |
+| `surf.chat.team.notify.deletion` | `surf.core.chat.notify.deletion` |
+| `surf.chat.team` (AI moderation notices) | `surf.core.chat.notify.moderation` |
+| `surf.chat.connection.always-show` | `surf.core.chat.connection.always-show` (unchanged: the holder's join/quit message reaches every player, despite their setting) |
+| – | `surf.core.chat.ignore.exempt` (new, team: cannot be ignored; messages, private messages and friend requests get through older ignores) |
 
 ### Clan
 
 | Old node | New node |
 |---|---|
-| `surf.clan.command.clan` | `surf.player.command.clan` |
-| `surf.clan.command.clan.create` | `surf.player.command.clan.create` |
-| `surf.clan.command.clan.disband` | `surf.player.command.clan.delete` |
-| `surf.clan.command.clan.leave` | `surf.player.command.clan.leave` |
-| `surf.clan.command.clan.info` | `surf.player.command.clan.info` |
-| `surf.clan.command.clan.whois` | `surf.player.command.clan.whois` |
-| `surf.clan.command.clan.setDiscord` | `surf.player.command.clan.discord` |
-| `surf.clan.command.clan.invite` | `surf.player.command.clan.invite` |
-| – | `surf.player.command.clan.revoke` |
-| `surf.clan.command.clan.acceptInvite` | `surf.player.command.clan.accept` |
-| `surf.clan.command.clan.denyInvite` | `surf.player.command.clan.deny` |
-| `surf.clan.command.clan.promoteMember` | `surf.player.command.clan.promote` |
-| `surf.clan.command.clan.demoteMember` | `surf.player.command.clan.demote` |
-| `surf.clan.command.clan.kickMember` | `surf.player.command.clan.kick` |
-| `surf.clan.command.clan.viewMembers` | `surf.player.command.clan.members` |
-| `surf.clan.list` | `surf.player.command.clan.list` |
-| `surf.clan.chat` | `surf.player.command.clan.chat` |
-| `surf.clan.command.options` | `surf.player.command.clan.color` |
-| `surf.clan.command.options.tagColor` | `surf.player.command.clan.color` |
-| `surf.clan.command.options.tagColor.foreground` | `surf.player.clan.color.foreground` (perk, also checked for the clan owner on join) |
-| `surf.clan.command.options.tagColor.background` | `surf.player.clan.color.background` (perk) |
-| `surf.clan.command.options.tagColor.shadow` | `surf.player.clan.color.shadow` (perk) |
+| `surf.clan.command.clan` | `surf.core.command.clan` |
+| `surf.clan.command.clan.create` | `surf.core.command.clan.create` |
+| `surf.clan.command.clan.disband` | `surf.core.command.clan.delete` |
+| `surf.clan.command.clan.leave` | `surf.core.command.clan.leave` |
+| `surf.clan.command.clan.info` | `surf.core.command.clan.info` |
+| `surf.clan.command.clan.whois` | `surf.core.command.clan.whois` |
+| `surf.clan.command.clan.setDiscord` | `surf.core.command.clan.discord` |
+| `surf.clan.command.clan.invite` | `surf.core.command.clan.invite` |
+| – | `surf.core.command.clan.revoke` |
+| `surf.clan.command.clan.acceptInvite` | `surf.core.command.clan.accept` |
+| `surf.clan.command.clan.denyInvite` | `surf.core.command.clan.deny` |
+| `surf.clan.command.clan.promoteMember` | `surf.core.command.clan.promote` |
+| `surf.clan.command.clan.demoteMember` | `surf.core.command.clan.demote` |
+| `surf.clan.command.clan.kickMember` | `surf.core.command.clan.kick` |
+| `surf.clan.command.clan.viewMembers` | `surf.core.command.clan.members` |
+| `surf.clan.list` | `surf.core.command.clan.list` |
+| `surf.clan.chat` | `surf.core.command.clan.chat` |
+| `surf.clan.command.options` | `surf.core.command.clan.color` |
+| `surf.clan.command.options.tagColor` | `surf.core.command.clan.color` |
+| `surf.clan.command.options.tagColor.foreground` | `surf.core.clan.color.foreground` (perk, also checked for the clan owner on join) |
+| `surf.clan.command.options.tagColor.background` | `surf.core.clan.color.background` (perk) |
+| `surf.clan.command.options.tagColor.shadow` | `surf.core.clan.color.shadow` (perk) |
 | `surf.clan.player` | removed |
 | `surf.clan.player.settings` | removed |
 | `surf.clan.player.settings.invite` | removed (setting `clan:invites` in `/settings`) |
-| `surf.clan.admin` | `surf.player.admin` |
-| `surf.clan.admin.reload` | `surf.player.admin.clan.reload` |
-| `surf.clan.admin.invalidateCache` | `surf.player.admin.clan.invalidatecaches` |
-| `surf.clan.admin.delete` | `surf.player.admin.clan.delete` |
+| `surf.clan.admin` | `surf.core.admin` |
+| `surf.clan.admin.reload` | `surf.core.admin.clan.reload` |
+| `surf.clan.admin.invalidateCache` | `surf.core.admin.clan.invalidatecaches` |
+| `surf.clan.admin.delete` | `surf.core.admin.clan.delete` |
 
 ### Friends
 
 | Old node | New node |
 |---|---|
-| `surf.friends.command` | `surf.player.command.friend` |
-| `surf.friends.command.request.send` | `surf.player.command.friend.add` |
-| `surf.friends.command.list` | `surf.player.command.friend.list` |
-| `surf.friends.command.info` | `surf.player.command.friend.info` |
-| `surf.friends.command.remove` | `surf.player.command.friend.remove` |
-| `surf.friends.command.request.list` | `surf.player.command.friend.requests` |
-| `surf.friends.command.request.accept` | `surf.player.command.friend.accept` |
-| `surf.friends.command.request.decline` | `surf.player.command.friend.deny` |
-| `surf.friends.command.request.revoke` | `surf.player.command.friend.revoke` |
+| `surf.friends.command` | `surf.core.command.friend` |
+| `surf.friends.command.request.send` | `surf.core.command.friend.add` |
+| `surf.friends.command.list` | `surf.core.command.friend.list` |
+| `surf.friends.command.info` | `surf.core.command.friend.info` |
+| `surf.friends.command.remove` | `surf.core.command.friend.remove` |
+| `surf.friends.command.request.list` | `surf.core.command.friend.requests` |
+| `surf.friends.command.request.accept` | `surf.core.command.friend.accept` |
+| `surf.friends.command.request.decline` | `surf.core.command.friend.deny` |
+| `surf.friends.command.request.revoke` | `surf.core.command.friend.revoke` |
 | `surf.friends.command.jump` | removed (was never used) |
-| – | `surf.player.friends.cooldown.bypass` (new, staff: friend requests ignore cooldowns) |
-| – | `surf.player.admin.friends.cooldown` (new: `/surfplayer friends cooldown clear`) |
+| – | `surf.core.friends.cooldown.bypass` (new, staff: friend requests ignore cooldowns) |
+| – | `surf.core.admin.friends.cooldown` (new: `/surfcore friends cooldown clear`) |
 
 ### Playtime
 
 | Old node | New node |
 |---|---|
-| `surf.playtime.command` | `surf.player.command.playtime` |
-| `surf.playtime.command.others` | `surf.player.playtime.others` (perk) |
-| `surf.playtime.command.admin` | `surf.player.admin.playtime.reload`, `surf.player.admin.playtime.recalculate`, `surf.player.admin.playtime.pause` |
+| `surf.playtime.command` | `surf.core.command.playtime` |
+| `surf.playtime.command.others` | `surf.core.playtime.others` (perk) |
+| `surf.playtime.command.admin` | `surf.core.admin.playtime.reload`, `surf.core.admin.playtime.recalculate`, `surf.core.admin.playtime.pause` |
 
 ### Profile
 
 | Old node | New node |
 |---|---|
-| `surf.profile.command.profile` | `surf.player.command.profile` |
+| `surf.profile.command.profile` | `surf.core.command.profile` |
 
 ### Settings
 
 | Old node | New node |
 |---|---|
-| `surf.settings.command.settings` | `surf.player.command.settings`, `surf.player.command.settings.toggle`, `surf.player.command.settings.info` |
-| `surf.settings.command.surfsettings` | `surf.player.admin` |
-| `surf.settings.command.surfsettings.refresh` | `surf.player.admin.settings.refresh` |
-| `surf.settings.command.surfsettings.list` | `surf.player.admin.settings.list` |
+| `surf.settings.command.settings` | `surf.core.command.settings`, `surf.core.command.settings.toggle`, `surf.core.command.settings.info` |
+| `surf.settings.command.surfsettings` | `surf.core.admin` |
+| `surf.settings.command.surfsettings.refresh` | `surf.core.admin.settings.refresh` |
+| `surf.settings.command.surfsettings.list` | `surf.core.admin.settings.list` |
 
 ### Queue
 
 | Old node | New node |
 |---|---|
-| `surf.queue.command.queue` (Paper, Minestom, Velocity) | `surf.player.admin` |
-| `surf.queue.command.queue.list` | `surf.player.admin.queue.list` |
-| `surf.queue.command.queue.info` | `surf.player.admin.queue.info` |
-| `surf.queue.command.queue.enqueue` | `surf.player.admin.queue.enqueue` |
-| `surf.queue.command.queue.dequeue` | `surf.player.admin.queue.dequeue` |
-| `surf.queue.command.queue.clear` | `surf.player.admin.queue.clear` |
-| `surf.queue.command.queue.cleanup` | `surf.player.admin.queue.cleanup` |
-| `surf.queue.command.queue.fix` | `surf.player.admin.queue.fix` |
-| `surf.queue.command.queue.pause` (Paper, Minestom) | `surf.player.admin.queue.pause`, `surf.player.admin.queue.resume`, `surf.player.admin.queue.status` |
-| `surf.queue.command.pause` (Velocity) | `surf.player.admin.queue.pause`, `surf.player.admin.queue.resume`, `surf.player.admin.queue.status` |
-| `surf.queue.command.metrics` | `surf.player.admin.queue.metrics` |
-| – | `surf.player.admin.queue.reload` |
+| `surf.queue.command.queue` (Paper, Minestom, Velocity) | `surf.core.admin` |
+| `surf.queue.command.queue.list` | `surf.core.admin.queue.list` |
+| `surf.queue.command.queue.info` | `surf.core.admin.queue.info` |
+| `surf.queue.command.queue.enqueue` | `surf.core.admin.queue.enqueue` |
+| `surf.queue.command.queue.dequeue` | `surf.core.admin.queue.dequeue` |
+| `surf.queue.command.queue.clear` | `surf.core.admin.queue.clear` |
+| `surf.queue.command.queue.cleanup` | `surf.core.admin.queue.cleanup` |
+| `surf.queue.command.queue.fix` | `surf.core.admin.queue.fix` |
+| `surf.queue.command.queue.pause` (Paper, Minestom) | `surf.core.admin.queue.pause`, `surf.core.admin.queue.resume`, `surf.core.admin.queue.status` |
+| `surf.queue.command.pause` (Velocity) | `surf.core.admin.queue.pause`, `surf.core.admin.queue.resume`, `surf.core.admin.queue.status` |
+| `surf.queue.command.metrics` | `surf.core.admin.queue.metrics` |
+| – | `surf.core.admin.queue.reload` |
 
 ### Tab, nametag, content creator, minimap
 
 | Old node | New node |
 |---|---|
-| `surf.tab.command.surftab` | `surf.player.admin.tab.reload` |
-| – | `surf.player.admin.nametag.reload` |
-| `surf.contentcreator.command` | `surf.player.admin.contentcreator.debug` |
-| – | `surf.player.admin.contentcreator.reload` |
-| `surf.minimapcompanion.command` | `surf.player.admin` |
-| `surf.minimapcompanion.command.reload` | `surf.player.admin.minimap.reload` |
-| `surf.minimapcompanion.command.info` | `surf.player.admin.minimap.info` |
+| `surf.tab.command.surftab` | `surf.core.admin.tab.reload` |
+| – | `surf.core.admin.nametag.reload` |
+| `surf.contentcreator.command` | `surf.core.admin.contentcreator.debug` |
+| – | `surf.core.admin.contentcreator.reload` |
+| `surf.minimapcompanion.command` | `surf.core.admin` |
+| `surf.minimapcompanion.command.reload` | `surf.core.admin.minimap.reload` |
+| `surf.minimapcompanion.command.info` | `surf.core.admin.minimap.info` |
 
 ### Vanish
 
 | Old node | New node |
 |---|---|
-| `surf.vanish.command` | `surf.player.team.vanish` (`/vanish` and `/vanish spectate`) |
-| `surf.vanish.command.reload` | `surf.player.admin.vanish.reload` |
+| `surf.vanish.command` | `surf.core.team.vanish` (`/vanish` and `/vanish spectate`) |
+| `surf.vanish.command.reload` | `surf.core.admin.vanish.reload` |
 | `surf.vanish.command.nick` | removed (nick feature removed) |
-| `surf.vanish.bypass` | `surf.player.vanish.bypass` (also shows vanished friends as online in `/friend list`) |
-| `surf.vanish.save-fly-state` | `surf.player.vanish.save-fly-state` |
-| `surf.vanish.priority.<n>` | `surf.player.vanish.priority.<n>` |
+| `surf.vanish.bypass` | `surf.core.vanish.bypass` (also shows vanished friends as online in `/friend list`) |
+| `surf.vanish.save-fly-state` | `surf.core.vanish.save-fly-state` |
+| `surf.vanish.priority.<n>` | `surf.core.vanish.priority.<n>` |
 
 ### Connection (Velocity)
 
 | Old node | New node |
 |---|---|
-| `surf.social.command.link` | `surf.player.command.link` |
-| `surf.social.command.unlink` | `surf.player.command.unlink` |
-| `surf.social.command.link.lookup` | `surf.player.admin.connection.lookup` |
-| `surf.social.command.surfsocial` | `surf.player.admin.connection.reload` |
+| `surf.social.command.link` | `surf.core.command.link` |
+| `surf.social.command.unlink` | `surf.core.command.unlink` |
+| `surf.social.command.link.lookup` | `surf.core.admin.connection.lookup` |
+| `surf.social.command.surfsocial` | `surf.core.admin.connection.reload` |
 
 ### Deathmessages (Paper)
 
@@ -432,7 +499,7 @@ line each; everything not listed behaves as before.
   Blocked messages no longer count towards the limit, and the repeat check runs before the rate check.
 - AI moderation only runs with `enabled: true` **and** a non-blank API key; `passAutoMod` honours
   `enabled` as well.
-- `/surfplayer chat lookup` with an unknown `--sender`, `--receiver` or `--deletedBy` name aborts
+- `/surfcore chat lookup` with an unknown `--sender`, `--receiver` or `--deletedBy` name aborts
   with "player not found" instead of silently dropping that filter.
 - The chat-disabled rejection reads "Der Chat ist auf diesem Server derzeit deaktiviert." (was
   "Der Chat ist vorübergehend deaktiviert.").
@@ -447,7 +514,7 @@ line each; everything not listed behaves as before.
 ### Clan
 
 - Clicking a clan in `/clan list` runs `/clan info <tag>`, so it needs
-  `surf.player.command.clan.info` (surf-clan rendered the info through a callback).
+  `surf.core.command.clan.info` (surf-clan rendered the info through a callback).
 - Clan invite opt-outs live in the setting `clan:invites`; the microservice copies the old
   `accepts_clan_invites = false` values once on startup (see the deployment checklist).
 
@@ -463,7 +530,7 @@ line each; everything not listed behaves as before.
   (was "Freundschaftsanfragen"), to tell it apart from the new `friend:requests` setting.
 - `deleteSetting` / `DeleteSettingRequestPacket` are gone; settings are deleted with SQL (see the
   deployment checklist).
-- `/surfplayer settings list` shows the settings this server declares and, separately, those
+- `/surfcore settings list` shows the settings this server declares and, separately, those
   only known from the database (created by plugins on other servers). Every server knows every
   stored setting, as surf-settings did.
 
@@ -488,8 +555,8 @@ line each; everything not listed behaves as before.
 
 ### Queue
 
-- `/surfplayer queue clear` removes the entries but keeps a paused queue paused; resume it with
-  `/surfplayer queue resume` (surf-queue's clear also resumed it).
+- `/surfcore queue clear` removes the entries but keeps a paused queue paused; resume it with
+  `/surfcore queue resume` (surf-queue's clear also resumed it).
 - surf-queue's bStats integration was dead code (never started) and was removed.
 
 ### Messages
@@ -511,8 +578,17 @@ line each; everything not listed behaves as before.
 
 ## API changes for dependent plugins
 
-The 14 plugin APIs are now one module, `dev.slne.surf.player:surf-player-api`, under
-`dev.slne.surf.player.api.<feature>`. Most code only needs new imports, following the package table
+The 14 plugin APIs and surf-core's API are now one artifact, `dev.slne.surf.core:surf-core-api-common`
+(plus `surf-core-api-paper`, `-velocity`, `-minestom` for platform conveniences such as command
+arguments), under `dev.slne.surf.core.api.<feature>`. surf-player 2.x users replace
+`dev.slne.surf.player:surf-player-api` and the package prefix `dev.slne.surf.player.api` with
+`dev.slne.surf.core.api`; the members are unchanged apart from the player type (last section).
+The APIs of the seven plugins: bitmap moved to `dev.slne.surf.core.api.bitmap`
+(`surf-bitmap-provider-common` is no longer published); essentials, maintenance, premium,
+commandcontrol, whitelist and deathmessages had no public API for other plugins; join gates are
+the new `dev.slne.surf.core.api.join` ([join-requirements.md](join-requirements.md)).
+
+For the plugins before surf-player: most code only needs new imports, following the package table
 and the general rules below. The tables after that list every public member that has no 1:1
 counterpart with the same simple name in its new package. surf-shrieker only changed its package,
 so it has no table. There are no deprecated aliases or typealiases in the new API, so everything
@@ -522,21 +598,21 @@ below is a hard break.
 
 | Repo | Old package | New package |
 |---|---|---|
-| surf-chat | `dev.slne.surf.chat.api.*` | `dev.slne.surf.player.api.chat.*` |
-| surf-clan | `dev.slne.clan.api.*` | `dev.slne.surf.player.api.clan.*` (e.g. `clan.api.clan.Clan` → `player.api.clan.clan.Clan`) |
-| surf-content-creator | `dev.slne.surf.content.creator.api.*` | `dev.slne.surf.player.api.contentcreator.*` |
-| surf-friends | `dev.slne.surf.friends.api.*` | `dev.slne.surf.player.api.friends.*` |
-| surf-minimap-companion | `dev.slne.surf.minimapcompanion.api` | `dev.slne.surf.player.api.minimap` |
-| surf-nametag | `dev.slne.surf.nametag.api.*` | `dev.slne.surf.player.api.nametag.*` |
-| surf-playtime | `dev.slne.surf.playtime.api.common.*` | `dev.slne.surf.player.api.playtime.*` |
-| surf-playtime (events) | `dev.slne.surf.playtime.api.paper.event` / `.api.minestom.event` | `dev.slne.surf.player.api.playtime.event` |
-| surf-profile | `dev.slne.surf.profile.api` | `dev.slne.surf.player.api.profile` |
-| surf-queue | `dev.slne.surf.queue.api.*` | `dev.slne.surf.player.api.queue.*` |
-| surf-settings | `dev.slne.surf.settings.api.*` | `dev.slne.surf.player.api.settings.*` |
-| surf-shrieker | `dev.slne.surf.shrieker.api.*` | `dev.slne.surf.player.api.shrieker.*` |
-| surf-social | `dev.slne.surf.social.api.*` | `dev.slne.surf.player.api.connection.*` |
-| surf-tab | `dev.slne.surf.tab.api.*` | `dev.slne.surf.player.api.tab.*` |
-| surf-vanish | `dev.slne.surf.vanish.api.*` | `dev.slne.surf.player.api.vanish.*` |
+| surf-chat | `dev.slne.surf.chat.api.*` | `dev.slne.surf.core.api.chat.*` |
+| surf-clan | `dev.slne.clan.api.*` | `dev.slne.surf.core.api.clan.*` (e.g. `clan.api.clan.Clan` → `core.api.clan.clan.Clan`) |
+| surf-content-creator | `dev.slne.surf.content.creator.api.*` | `dev.slne.surf.core.api.contentcreator.*` |
+| surf-friends | `dev.slne.surf.friends.api.*` | `dev.slne.surf.core.api.friends.*` |
+| surf-minimap-companion | `dev.slne.surf.minimapcompanion.api` | `dev.slne.surf.core.api.minimap` |
+| surf-nametag | `dev.slne.surf.nametag.api.*` | `dev.slne.surf.core.api.nametag.*` |
+| surf-playtime | `dev.slne.surf.playtime.api.common.*` | `dev.slne.surf.core.api.playtime.*` |
+| surf-playtime (events) | `dev.slne.surf.playtime.api.paper.event` / `.api.minestom.event` | `dev.slne.surf.core.api.playtime.event` |
+| surf-profile | `dev.slne.surf.profile.api` | `dev.slne.surf.core.api.profile` |
+| surf-queue | `dev.slne.surf.queue.api.*` | `dev.slne.surf.core.api.queue.*` |
+| surf-settings | `dev.slne.surf.settings.api.*` | `dev.slne.surf.core.api.settings.*` |
+| surf-shrieker | `dev.slne.surf.shrieker.api.*` | `dev.slne.surf.core.api.shrieker.*` |
+| surf-social | `dev.slne.surf.social.api.*` | `dev.slne.surf.core.api.connection.*` |
+| surf-tab | `dev.slne.surf.tab.api.*` | `dev.slne.surf.core.api.tab.*` |
+| surf-vanish | `dev.slne.surf.vanish.api.*` | `dev.slne.surf.core.api.vanish.*` |
 
 ### General rules
 
@@ -549,8 +625,8 @@ See [api-conventions.md](api-conventions.md) for the full rules.
    `SurfQueueService`), static helpers on domain types (`Clan.byTag`, `SurfQueue.byServer`, …) and
    the opt-in annotations `@InternalClanApi`, `@InternalSurfQueueApi`.
 2. **One capability per feature:** per-player types (`FriendsPlayer`, `ClanPlayer`) are removed;
-   their members are on `<Feature>Capability`, implemented by `SurfCommunityPlayer`
-   (`SurfPlayerApi.player(uuid)` or `SurfCommunityPlayer(uuid)`). Player-specific entry-point
+   their members are on `<Feature>Capability`, implemented by `SurfPlayer`
+   (`SurfCoreApi.player(uuid)` or `SurfPlayer(uuid)`). Player-specific entry-point
    functions take the player's `UUID` as first parameter.
 3. **No platform types:** the API takes and returns UUIDs only, never Bukkit or Minestom
    `Player`/`OfflinePlayer`.
@@ -597,7 +673,7 @@ See [api-conventions.md](api-conventions.md) for the full rules.
 | `ClanMember.registerListener(l)` / `unregisterListener(l)` | `SurfClanApi.registerListener(l: ClanMemberListener)` / `unregisterListener(l)` |
 | `ClanMember.byUuid(uuid)` | `SurfClanApi.findClanMember(uuid)` / `ClanCapability.clanMember()` |
 | `ClanMember.byName(name)` | `SurfClanApi.findClanMemberByName(name)` |
-| `ClanPlayer` / `ClanPlayer.byUuid(uuid)` | removed — use `SurfCommunityPlayer(uuid)` |
+| `ClanPlayer` / `ClanPlayer.byUuid(uuid)` | removed — use `SurfPlayer(uuid)` |
 | `ClanPlayer.acceptsClanInvites` | `SettingsCapability.setting(SettingKeys.CLAN_INVITES)` |
 | `ClanPlayer.setAcceptsClanInvites(value)` | `SettingsCapability.saveSetting(SettingKeys.CLAN_INVITES, value)` (returns `Unit`, not `Boolean`) |
 | `ClanPlayerService` (internal) | removed — see `ClanPlayer` |
@@ -619,16 +695,16 @@ See [api-conventions.md](api-conventions.md) for the full rules.
 
 | Old API | Replacement |
 |---|---|
-| `FriendsPlayer` / `FriendsPlayer[uuid]` | `FriendsCapability` / `SurfCommunityPlayer(uuid)`, or `SurfFriendsApi.<member>(uuid, ...)` |
+| `FriendsPlayer` / `FriendsPlayer[uuid]` | `FriendsCapability` / `SurfPlayer(uuid)`, or `SurfFriendsApi.<member>(uuid, ...)` |
 | `FriendsPlayer.surfPlayer()` | `uuid.toSurfPlayer()` (`api.friends.utils`) |
 | `FriendsPlayer.sendFriendRequest(target: FriendsPlayer)` (and `revokeFriendRequest`, `acceptFriendRequest`, `declineFriendRequest`, `hasSentFriendRequest`, `hasReceivedFriendRequest`, `findFriendship`, `hasFriendship`, `removeFriendship`) | same names on `FriendsCapability`/`SurfFriendsApi`, taking a `UUID` instead of a `FriendsPlayer` |
 | `FriendsPlayer.notificationsEnabled` | `FriendsCapability.friendNotificationsEnabled` / `SurfFriendsApi.friendNotificationsEnabled(uuid)` |
 | `FriendsPlayer.soundsEnabled` | `FriendsCapability.friendSoundsEnabled` / `SurfFriendsApi.friendSoundsEnabled(uuid)` |
-| `FriendsPlayerManager.findPlayer(uuid)` | `SurfCommunityPlayer(uuid)` |
-| `FriendsPlayerManager.players` | removed — no per-player cache; use `SurfCommunityPlayer(uuid)` |
+| `FriendsPlayerManager.findPlayer(uuid)` | `SurfPlayer(uuid)` |
+| `FriendsPlayerManager.players` | removed — no per-player cache; use `SurfPlayer(uuid)` |
 | `FriendsPlayerManager.invalidatePlayer(uuid)` | removed — internal cache handling |
-| `SurfPlayer.friendPlayer()` | `SurfCommunityPlayer(surfPlayer.uuid)` |
-| `FriendRequest.sender` / `.target`, `Friendship.player` / `.friend` | still there; type changed from `FriendsPlayer` to `SurfCommunityPlayer` |
+| `SurfPlayer.friendPlayer()` | `SurfPlayer(surfPlayer.uuid)` |
+| `FriendRequest.sender` / `.target`, `Friendship.player` / `.friend` | still there; type changed from `FriendsPlayer` to `SurfPlayer` |
 | `FriendRequestCreateResult` (exhaustive `when`) | new variants `OnCooldown(targetUuid, remaining)`, `Blocked(targetUuid)`, `RequestsDisabled(targetUuid)` |
 
 ### surf-minimap-companion
@@ -693,7 +769,7 @@ menu), as in surf-settings.
 |---|---|
 | `SurfSocialApi` | `SurfConnectionApi` |
 | `SurfSocialApi.findConnection(connectionClass, minecraftUuid)` | `SurfConnectionApi.findConnection(uuid, connectionClass)` (parameter order swapped) / `ConnectionCapability.socialConnection(connectionClass)` |
-| `SurfSocialApi.findConnection<T>(minecraftUuid)` (reified extension) | `SurfCommunityPlayer(uuid).socialConnection<T>()`, or `SurfConnectionApi.findDiscordConnection(uuid)` / `findTwitchConnection(uuid)` |
+| `SurfSocialApi.findConnection<T>(minecraftUuid)` (reified extension) | `SurfPlayer(uuid).socialConnection<T>()`, or `SurfConnectionApi.findDiscordConnection(uuid)` / `findTwitchConnection(uuid)` |
 
 ### surf-tab
 
@@ -728,7 +804,7 @@ suspending). Its data now comes from the capabilities, never from fields.
 
 | Old API | Replacement |
 |---|---|
-| `SurfCommunityPlayer(uuid)`, `SurfPlayerApi.player(uuid)` | `SurfPlayer(uuid)` / `SurfCoreApi.player(uuid)` |
+| `SurfCommunityPlayer(uuid)`, `SurfPlayerApi.player(uuid)` (surf-player 2.x) | `SurfPlayer(uuid)` / `SurfCoreApi.player(uuid)` |
 | `SurfPlayerApi.<feature>` (`.chat`, `.clans`, `.friends`, …) | `SurfCoreApi.<feature>` (same names) |
 | `SurfCoreApi.getPlayer(uuid)` (online player or `null`) | `SurfCoreApi.player(uuid).takeIf { it.isOnline }` |
 | `SurfCoreApi.getPlayer(name)` | `SurfCoreApi.onlinePlayer(name)` |

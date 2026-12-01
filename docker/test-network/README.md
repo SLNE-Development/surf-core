@@ -78,7 +78,7 @@ name after the player has joined once; before that use the UUID instead of the n
 
 ## Editing plugin configs
 
-The surf-player data folders are bind-mounted to the host, so configs can be edited without
+The surf-core data folders are bind-mounted to the host, so configs can be edited without
 container access and reloaded in game or on the console with `/surfcore <feature> reload`:
 
 | Host folder (gitignored)                           | Container path                                   |
@@ -153,7 +153,7 @@ about 7 GB.
 | `.env` / `.env.example`                | passwords, ports, Paper/Velocity versions                                  |
 | `fetch-plugins.sh`                     | pinned versions and sources of every downloaded jar                        |
 | `config/velocity/`                     | synced into the proxy's `/server`: `velocity.toml`, surf-core server name  |
-| `data/`                                | bind-mounted surf-player data folders (gitignored), see "Editing plugin configs" |
+| `data/`                                | bind-mounted surf-core data folders (gitignored), see "Editing plugin configs" |
 | `config/paper/`                        | synced into Paper's `/data`: `config/paper-global.yml` (Velocity secret), surf-core server name |
 | `minestom/config.yml`                  | lobby config template (port, Velocity secret, PostgreSQL)                  |
 | `minestom/plugin-config/`              | copied over the lobby's `plugins/` (surf-core server name)                 |

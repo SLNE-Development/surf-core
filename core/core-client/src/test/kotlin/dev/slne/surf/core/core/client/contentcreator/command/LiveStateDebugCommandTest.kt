@@ -1,19 +1,29 @@
 package dev.slne.surf.core.core.client.contentcreator.command
 
+import dev.slne.surf.api.core.messages.adventure.plain
 import dev.slne.surf.core.api.connection.impl.TwitchConnection
 import dev.slne.surf.core.api.contentcreator.platform.PlatformState
 import dev.slne.surf.core.api.contentcreator.platform.PlatformType
 import dev.slne.surf.core.core.client.contentcreator.service.ContentCreatorService
+import dev.slne.surf.core.core.client.i18n.TestTranslations
 import java.util.*
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
+import kotlin.test.assertTrue
 import kotlinx.coroutines.runBlocking
 import net.kyori.adventure.audience.Audience
+import net.kyori.adventure.text.Component
 import org.junit.jupiter.api.AfterEach
+import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 
 class LiveStateDebugCommandTest {
     private val player = UUID.randomUUID()
+
+    @BeforeEach
+    fun loadTranslations() {
+        TestTranslations.load()
+    }
 
     @AfterEach
     fun clear() {
@@ -22,14 +32,33 @@ class LiveStateDebugCommandTest {
 
     @Test
     fun `reports the new state`() {
-        assertEquals(
-            "Der Live-Status wurde erfolgreich auf ONLINE gesetzt.",
-            LiveStateDebugCommand.stateChangedMessage(PlatformState.ONLINE)
+        assertTrue(
+            LiveStateDebugCommand.stateChangedMessage(PlatformState.ONLINE, "de").plain()
+                .endsWith("Der Live-Status wurde erfolgreich auf ONLINE gesetzt.")
         )
-        assertEquals(
-            "Der Live-Status wurde erfolgreich auf OFFLINE gesetzt.",
-            LiveStateDebugCommand.stateChangedMessage(PlatformState.OFFLINE)
+        assertTrue(
+            LiveStateDebugCommand.stateChangedMessage(PlatformState.OFFLINE, "de").plain()
+                .endsWith("Der Live-Status wurde erfolgreich auf OFFLINE gesetzt.")
         )
+        assertTrue(
+            LiveStateDebugCommand.stateChangedMessage(PlatformState.ONLINE, "en").plain()
+                .endsWith("The live status was set to ONLINE.")
+        )
+    }
+
+    @Test
+    fun `a player without a link is told in their language`() = runBlocking {
+        ContentCreatorService.beginSession(player)
+        val messages = mutableListOf<Component>()
+        val audience = object : Audience {
+            override fun sendMessage(message: Component) {
+                messages += message
+            }
+        }
+
+        LiveStateDebugCommand.setTwitchState(audience, player, PlatformState.ONLINE) { }
+
+        assertTrue(messages.single().plain().endsWith("Du bist nicht mit Twitch verbunden."))
     }
 
     @Test

@@ -114,10 +114,6 @@ class RedisQueueStore(private val keys: RedisQueueKeys) {
 
     suspend fun getRetryCount(uuid: UUID): Int? = retryCountMap.getAsync(uuid).await()
 
-    suspend fun clearRetryCount(uuid: UUID) {
-        retryCountMap.fastRemoveAsync(uuid).await()
-    }
-
     suspend fun getMeta(uuid: UUID): QueueEntry? = metaMap.getAsync(uuid).await()
 
     suspend fun removeAllFor(uuid: UUID) {

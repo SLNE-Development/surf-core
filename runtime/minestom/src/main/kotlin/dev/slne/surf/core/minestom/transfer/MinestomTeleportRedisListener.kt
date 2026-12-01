@@ -1,7 +1,7 @@
 package dev.slne.surf.core.minestom.transfer
 
 import dev.slne.surf.core.api.minestom.util.minestomPlayer
-import dev.slne.surf.core.core.common.network.NetworkTeleportCommandHandler
+import dev.slne.surf.core.core.client.network.NetworkCommands
 import dev.slne.surf.core.core.common.transfer.redis.SurfPlayerTeleportRequestRedisEvent
 import dev.slne.surf.redis.event.OnRedisEvent
 
@@ -13,7 +13,7 @@ object MinestomTeleportRedisListener {
 
         player.scheduleNextTick {
             player.teleport(target.position).thenRun {
-                NetworkTeleportCommandHandler.sendSuccess(player, target.username)
+                NetworkCommands.teleported(player, target.username)
             }
         }
     }

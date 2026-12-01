@@ -16,22 +16,15 @@ import dev.slne.surf.core.minestom.SurfCoreMinestomPlugin
 import dev.slne.surf.core.minestom.event.MinestomSurfServerEventListener
 import dev.slne.surf.core.minestom.hub.hubCommand
 import dev.slne.surf.core.minestom.hub.whereAmICommand
-import dev.slne.surf.core.minestom.network.lastSeenCommand
-import dev.slne.surf.core.minestom.network.networkBroadcastCommand
-import dev.slne.surf.core.minestom.network.networkInformationCommand
-import dev.slne.surf.core.minestom.network.networkListCommand
-import dev.slne.surf.core.minestom.network.networkSendCommand
-import dev.slne.surf.core.minestom.network.networkServerCommand
-import dev.slne.surf.core.minestom.network.networkServerMaxPlayersCommand
-import dev.slne.surf.core.minestom.network.networkTeleportCommand
+import dev.slne.surf.core.minestom.network.networkAdminActions
 import dev.slne.surf.core.minestom.player.MinestomPlayerConnectListener
 import dev.slne.surf.core.minestom.server.MinestomRedisListener
 import dev.slne.surf.core.minestom.transfer.MinestomTeleportRedisListener
 import java.time.OffsetDateTime
 
 /**
- * The former surf-core Minestom plugin: server registry, player sessions, network commands and
- * transfers. It is the first feature of [SurfCoreMinestomPlugin], so every other feature finds
+ * The former surf-core Minestom plugin: server registry, player sessions, `/hub`, `/whereami`,
+ * `/surfcore network …` and transfers. It is the first feature of [SurfCoreMinestomPlugin], so every other feature finds
  * surf-core initialised: [onLoad] registers its Redis listeners on the shared connection, and the
  * plugin calls [registerServer] right after connecting Redis, still while loading.
  *
@@ -81,14 +74,6 @@ object CoreMinestomFeature : MinestomFeature {
         permissionRegistration = LuckPermsPermissionRegistrar.attach()
 
         hubCommand()
-        lastSeenCommand()
-        networkBroadcastCommand()
-        networkInformationCommand()
-        networkListCommand()
-        networkSendCommand()
-        networkServerCommand()
-        networkServerMaxPlayersCommand()
-        networkTeleportCommand()
         whereAmICommand()
 
         MinestomPlayerConnectListener.register(SurfCoreMinestomPlugin.eventNode)
@@ -108,6 +93,8 @@ object CoreMinestomFeature : MinestomFeature {
     }
 
     override fun adminActions() = coreAdminActions()
+
+    override fun adminSubtrees() = mapOf(id to adminActions(), "network" to networkAdminActions())
 
     private fun validateConfig() {
         require(!surfServerConfig.serverName.isUnknown()) {

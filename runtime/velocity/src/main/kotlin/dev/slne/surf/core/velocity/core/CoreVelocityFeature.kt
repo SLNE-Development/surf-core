@@ -14,8 +14,7 @@ import dev.slne.surf.core.core.client.permission.LuckPermsPermissionRegistrar
 import dev.slne.surf.core.core.common.event.SurfEventBus
 import dev.slne.surf.core.core.common.server.SurfServerService
 import dev.slne.surf.core.core.common.server.config.SurfServerConfiguration
-import dev.slne.surf.core.core.common.util.appendCorePrefix
-import dev.slne.surf.core.core.common.util.niceRed
+import dev.slne.surf.core.core.client.i18n.SurfTranslations
 import dev.slne.surf.core.launcher.api.LauncherConstants
 import dev.slne.surf.core.velocity.VelocityFeature
 import dev.slne.surf.core.velocity.core.config.VelocityCoreConfigManager
@@ -30,11 +29,10 @@ import dev.slne.surf.core.velocity.transfer.SendPlayerToProxyHandler
 import dev.slne.surf.core.velocity.transfer.SendPlayerToServerHandler
 import java.net.InetSocketAddress
 import java.time.OffsetDateTime
-import net.kyori.adventure.text.format.TextDecoration
 
 /**
  * The former surf-core Velocity plugin: proxy registration, player sessions and authentication,
- * transfers and the `/core` command. It is the first feature of
+ * transfers and `/surfcorevelocity core …` (formerly `/core`). It is the first feature of
  * [dev.slne.surf.core.velocity.SurfCoreVelocityPlugin], so it is loaded and enabled before every
  * other feature: [onLoad] registers its Redis listeners on the shared [SurfCoreClient] connection,
  * [onEnable] registers this proxy (once Redis is connected) before any other feature enables.
@@ -114,7 +112,6 @@ object CoreVelocityFeature : VelocityFeature {
 
         SurfServerService.changeState(SurfProxyServer.current(), SurfServerState.RUNNING)
 
-        coreCommand()
 
         surfPlayerSyncTask.start()
     }
@@ -125,24 +122,20 @@ object CoreVelocityFeature : VelocityFeature {
         SurfEventBus.fire(SurfServerStoppingEvent(surfServerConfig.serverName))
 
         SurfCoreApi.onlinePlayers().forEach {
-            it.sendText {
-                appendCorePrefix()
-                niceRed("SYSTEM-NEUSTART", TextDecoration.BOLD)
-                spacer(": ")
-                spacer("Derzeit werden Hintergrundsysteme neugestartet. Bitte habt Verständnis, sollten in diesem Zeitraum Probleme auftreten!")
-            }
+            it.sendText(SurfTranslations.translate(it.uuid, "core.proxy.restart-notice"))
         }
 
         SurfServerService.changeState(SurfProxyServer.current(), SurfServerState.STOPPING)
         SurfServerService.removeServer(SurfProxyServer.current())
 
         plugin.proxy.allPlayers.forEach {
+            val language = SurfTranslations.language(it.uniqueId)
             it.disconnect(buildText {
                 appendKickDisconnectMessage(
                     {
-                        variableValue("Der Proxy wird heruntergefahren...")
+                        append(SurfTranslations.translate(language, "core.proxy.stopping"))
                     }, {
-                        spacer("Bitte verbinde dich später erneut.")
+                        append(SurfTranslations.translate(language, "core.proxy.reconnect-later"))
                     }
                 )
             })
@@ -151,6 +144,8 @@ object CoreVelocityFeature : VelocityFeature {
         permissionRegistration?.close()
         permissionRegistration = null
     }
+
+    override fun adminActions() = coreAdminActions()
 }
 
 val velocityCoreConfigManager by lazy { VelocityCoreConfigManager() }

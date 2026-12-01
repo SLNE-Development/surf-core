@@ -14,13 +14,7 @@ import dev.slne.surf.core.paper.PaperFeature
 import dev.slne.surf.core.paper.event.SurfServerEventListener
 import dev.slne.surf.core.paper.hub.hubCommand
 import dev.slne.surf.core.paper.hub.whereAmICommand
-import dev.slne.surf.core.paper.network.lastSeenCommand
-import dev.slne.surf.core.paper.network.networkBroadcastCommand
-import dev.slne.surf.core.paper.network.networkInformationCommand
-import dev.slne.surf.core.paper.network.networkListCommand
-import dev.slne.surf.core.paper.network.networkSendCommand
-import dev.slne.surf.core.paper.network.networkServerCommand
-import dev.slne.surf.core.paper.network.networkTeleportCommand
+import dev.slne.surf.core.paper.network.networkAdminActions
 import dev.slne.surf.core.paper.player.PlayerConnectListener
 import dev.slne.surf.core.paper.plugin
 import dev.slne.surf.core.paper.server.PaperRedisListener
@@ -29,8 +23,8 @@ import dev.slne.surf.core.paper.transfer.TeleportRedisListener
 import org.bukkit.Bukkit
 
 /**
- * The former surf-core Paper plugin: server registry, player sessions, network commands (`/hub`,
- * `/whereami`, `/lastseen`, `/n…`), transfers. Its bootstrap phase runs in [PaperCoreBootstrap];
+ * The former surf-core Paper plugin: server registry, player sessions, `/hub`, `/whereami`,
+ * `/surfcore network …` (the former `/lastseen`, `/n…`), transfers. Its bootstrap phase runs in [PaperCoreBootstrap];
  * it is the first feature, so every other feature finds surf-core initialised.
  *
  * Its `config.yml` (server name, display name, category, standalone) stays in the root of the
@@ -57,14 +51,7 @@ object PaperCoreFeature : PaperFeature {
             SurfEventBus.fire(SurfServerOnlineEvent(surfServerConfig.serverName))
         }
 
-        lastSeenCommand()
-        networkListCommand()
-        networkTeleportCommand()
         whereAmICommand()
-        networkInformationCommand()
-        networkServerCommand()
-        networkBroadcastCommand()
-        networkSendCommand()
         hubCommand()
 
         PlayerConnectListener.register()
@@ -87,4 +74,6 @@ object PaperCoreFeature : PaperFeature {
     }
 
     override fun adminActions() = coreAdminActions()
+
+    override fun adminSubtrees() = mapOf(name to adminActions(), "network" to networkAdminActions())
 }

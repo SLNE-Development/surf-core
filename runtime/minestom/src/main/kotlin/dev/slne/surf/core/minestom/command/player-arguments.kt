@@ -8,6 +8,7 @@ import dev.slne.surf.core.api.SurfCoreApi
 import dev.slne.surf.core.api.minestom.util.asPlayerViewer
 import dev.slne.surf.core.api.player.SurfPlayer
 import dev.slne.surf.core.core.client.command.CommandMessages
+import dev.slne.surf.core.core.client.i18n.translate
 import net.minestom.server.MinecraftServer
 import net.minestom.server.entity.Player
 
@@ -19,13 +20,13 @@ import net.minestom.server.entity.Player
 
 /**
  * A player on this server, resolved to the Minestom [Player]. Suggests and accepts only players
- * the sender may see; anybody else fails with [CommandMessages.PLAYER_NOT_FOUND].
+ * the sender may see; anybody else fails with [CommandMessages.PLAYER_NOT_FOUND_KEY].
  */
 class VisibleLocalPlayerArgument(nodeName: String) :
     CustomArgument<Player, String>(StringArgument(nodeName), { info ->
         MinecraftServer.getConnectionManager().getOnlinePlayerByUsername(info.currentInput)
             ?.takeIf { SurfCoreApi.canSee(info.sender.asPlayerViewer(), SurfPlayer(it.uuid)) }
-            ?: failCommand(CommandMessages.PLAYER_NOT_FOUND)
+            ?: failCommand(info.sender.translate(CommandMessages.PLAYER_NOT_FOUND_KEY))
     }) {
     init {
         replaceSuggestions(ArgumentSuggestions.stringCollection { info ->

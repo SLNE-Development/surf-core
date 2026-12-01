@@ -39,7 +39,7 @@ object AdminCommandHelp {
         hasPermission: (String) -> Boolean,
     ): Component = buildText {
         appendInfoPrefix()
-        primary(CommandHelp.helpText("common.admin.title", language, "Administration").toSmallCaps(), TextDecoration.BOLD)
+        primary(CommandHelp.helpText("common.admin.title", language).toSmallCaps(), TextDecoration.BOLD)
 
         val visible = features.mapValues { (_, actions) -> actions.filter { hasPermission(it.permission) } }
             .filterValues { it.isNotEmpty() }
@@ -47,7 +47,7 @@ object AdminCommandHelp {
         if (visible.isEmpty()) {
             appendNewline()
             appendInfoPrefix()
-            info(CommandHelp.helpText("common.command.nothing-available", language, CommandMessages.NOTHING_AVAILABLE))
+            info(CommandHelp.helpText(CommandMessages.NOTHING_AVAILABLE_KEY, language))
             return@buildText
         }
 
@@ -59,7 +59,7 @@ object AdminCommandHelp {
             append {
                 variableKey("/$root $feature")
                 hoverEvent(buildText {
-                    info(CommandHelp.helpText("common.admin.click-to-show", language, "Klicke, um die Aktionen anzuzeigen."))
+                    info(CommandHelp.helpText("common.admin.click-to-show", language))
                 })
                 clickRunsCommand("/$root $feature")
             }

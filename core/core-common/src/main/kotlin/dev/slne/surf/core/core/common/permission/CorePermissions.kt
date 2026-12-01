@@ -30,16 +30,22 @@ object CorePermissions : SurfPermissionRegistry by permissionRegistry() {
         val ROOT = create(ADMIN)
     }
 
-    /** The former surf-core: `/surfcore core …` and Velocity's `/core`. */
+    /** The former surf-core: `/surfcore core …` and `/surfcorevelocity core …` (formerly `/core`). */
     object Core {
-        /** `/surfcore core …` on Paper and Minestom. */
-        val COMMAND_CORE = create("$COMMAND.core")
+        private const val ADMIN_CORE = "$ADMIN.core"
 
-        // Velocity /core
-        val VELOCITY_COMMAND = create(COMMAND)
-        val VELOCITY_COMMAND_PLAYER = create("$COMMAND.player")
-        val VELOCITY_COMMAND_SERVICE = create("$COMMAND.service")
-        val VELOCITY_COMMAND_TOGGLE_SERVICE_STATUS_MESSAGES = create("$COMMAND.togglecoreservicestatusmessages")
+        // Paper and Minestom
+        val ADMIN_RELOAD = create("$ADMIN_CORE.reload")
+        val ADMIN_CLEAR_PLAYER_CACHE = create("$ADMIN_CORE.clearplayercache")
+        val ADMIN_TEST_SEND = create("$ADMIN_CORE.testsend")
+
+        // Velocity
+        val ADMIN_VERSION = create("$ADMIN_CORE.version")
+        val ADMIN_STATUS_MESSAGES = create("$ADMIN_CORE.statusmessages")
+        val ADMIN_PLAYERS = create("$ADMIN_CORE.players")
+        val ADMIN_PLAYER = create("$ADMIN_CORE.player")
+        val ADMIN_SERVICES = create("$ADMIN_CORE.services")
+        val ADMIN_SERVICE = create("$ADMIN_CORE.service")
     }
 
     /** `/hub`, `/whereami`. */

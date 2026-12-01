@@ -71,10 +71,6 @@ object ContentCreatorService {
         }
     }
 
-    fun invalidate(playerUuid: UUID) {
-        endSession(playerUuid)
-    }
-
     /**
      * Forces the state of the [platformType] platform of the content creator behind [playerUuid] to
      * [newState] and notifies every registered state change listener.

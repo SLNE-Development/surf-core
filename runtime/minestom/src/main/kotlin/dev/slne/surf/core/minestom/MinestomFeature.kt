@@ -69,4 +69,10 @@ interface MinestomFeature {
      * enabled.
      */
     fun adminActions(): List<MinestomAdminAction> = emptyList()
+
+    /**
+     * Every subtree this feature adds below `/surfcore`, by name: [adminActions] below [id]. The
+     * core overrides it to add `/surfcore network` as well.
+     */
+    fun adminSubtrees(): Map<String, List<MinestomAdminAction>> = mapOf(id to adminActions())
 }

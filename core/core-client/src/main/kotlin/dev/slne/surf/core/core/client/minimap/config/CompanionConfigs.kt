@@ -27,9 +27,9 @@ sealed interface ReloadResult {
     }
 
     /**
-     * [fileName] could not be read; every file keeps the config it had before.
+     * The config store could not be reached; every section keeps the config it had before.
      */
-    data class Failed(val fileName: String, val reason: String, override val duration: Duration) : ReloadResult
+    data class Failed(override val duration: Duration) : ReloadResult
 }
 
 /**
@@ -87,11 +87,13 @@ object CompanionConfigs {
     /**
      * Loads the config of the feature from the config store again. Changed sections become [current] (and are
      * checked, which logs their warnings) and reach the [onChange] listeners; the caller syncs every player again
-     * anyway, as the file-based reload did.
+     * anyway. When the microservice cannot be reached the result is [ReloadResult.Failed] and nothing changes.
      */
     suspend fun reload(): ReloadResult {
         val start = TimeSource.Monotonic.markNow()
-        ConfigStore.reloadFeature(FEATURE)
+        if (!ConfigStore.reloadFeature(FEATURE)) {
+            return ReloadResult.Failed(start.elapsedNow())
+        }
         return ReloadResult.Reloaded(current, start.elapsedNow())
     }
 

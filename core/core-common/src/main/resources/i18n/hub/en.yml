@@ -1,0 +1,8 @@
+# /hub and /whereami (docs/translations.md). Keys: hub.<area>.<name>.
+hub.hub.connecting: '<info-prefix/><info>Sending you to the hub...</info>'
+hub.hub.success: '<success-prefix/><success>You were sent to the hub.</success>'
+hub.hub.no-server: '<error-prefix/><error>No suitable hub server could be found.</error>'
+
+hub.whereami.no-data: '<error-prefix/><error>Your player data could not be loaded.</error>'
+hub.whereami.location: '<info-prefix/>{player}<info>, you are currently, </info>{time}<info>, on the server </info><var>{server}</var><info> on the proxy </info><var>{proxy}</var><info>.</info>'
+hub.whereami.time-pattern: 'yyyy-MM-dd HH:mm:ss'

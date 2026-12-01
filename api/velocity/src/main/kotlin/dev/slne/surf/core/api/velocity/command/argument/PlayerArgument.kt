@@ -11,7 +11,7 @@ import dev.jorel.commandapi.arguments.Argument
 import dev.jorel.commandapi.arguments.ArgumentSuggestions
 import dev.jorel.commandapi.arguments.CommandAPIArgumentType
 import dev.jorel.commandapi.executors.CommandArguments
-import dev.slne.surf.api.core.messages.adventure.buildText
+import net.kyori.adventure.audience.Audience
 import dev.slne.surf.core.api.SurfCoreApi
 import dev.slne.surf.core.api.player.PlayerViewer
 import dev.slne.surf.core.api.player.SurfPlayer
@@ -40,10 +40,7 @@ open class PlayerArgument(nodeName: String) :
         ?.takeIf { SurfCoreApi.canSee(cmdCtx.source.viewer(), it) }
         ?: throw SimpleCommandExceptionType(
             VelocityBrigadierMessage.tooltip(
-                buildText {
-                    appendErrorPrefix()
-                    error("Der Spieler wurde nicht gefunden.")
-                }
+                SurfCoreApi.translate(cmdCtx.source as? Audience ?: Audience.empty(), "common.command.player-not-found")
             )
         ).create()
 

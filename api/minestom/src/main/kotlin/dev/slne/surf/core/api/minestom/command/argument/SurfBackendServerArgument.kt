@@ -16,12 +16,7 @@ class SurfBackendServerArgument(nodeName: String) :
         SurfCoreApi
             .getServerByName(info.currentInput)
             .takeIf { it?.isBackend() == true }
-            ?: CommandAPI.failWithMessage(
-                buildText {
-                    appendErrorPrefix()
-                    error("Der Backend Server wurde nicht gefunden.")
-                }
-            )
+            ?: CommandAPI.failWithMessage(SurfCoreApi.translate(info.sender, "common.command.backend-server-not-found"))
     }) {
 
     init {

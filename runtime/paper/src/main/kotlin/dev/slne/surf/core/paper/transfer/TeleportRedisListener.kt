@@ -1,7 +1,7 @@
 package dev.slne.surf.core.paper.transfer
 
 import dev.slne.surf.core.api.paper.util.bukkitPlayer
-import dev.slne.surf.core.core.common.network.NetworkTeleportCommandHandler
+import dev.slne.surf.core.core.client.network.NetworkCommands
 import dev.slne.surf.core.core.common.transfer.redis.SurfPlayerTeleportRequestRedisEvent
 import dev.slne.surf.core.paper.plugin
 import dev.slne.surf.redis.event.OnRedisEvent
@@ -18,7 +18,7 @@ object TeleportRedisListener {
 
             bukkitPlayer.scheduler.run(plugin, {
                 bukkitPlayer.teleportAsync(destination).thenRun {
-                    NetworkTeleportCommandHandler.sendSuccess(bukkitPlayer, targetName)
+                    NetworkCommands.teleported(bukkitPlayer, targetName)
                 }
             }, null)
         }, null)

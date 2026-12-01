@@ -7,7 +7,7 @@ import dev.slne.surf.core.api.paper.command.argument.surfBackendServerArgument
 import dev.slne.surf.core.api.server.SurfServer
 import dev.slne.surf.core.core.client.i18n.language
 import dev.slne.surf.core.core.client.join.joinRequirementsMessage
-import dev.slne.surf.core.core.common.network.NetworkServerCommandHandler
+import dev.slne.surf.core.core.client.network.NetworkCommands
 import dev.slne.surf.core.core.common.permission.CorePermissions
 import dev.slne.surf.core.paper.command.PaperAdminAction
 
@@ -26,7 +26,7 @@ fun joinAdminActions() = listOf(
             val amount = arguments.getUnchecked<Int>("amount")!!
             val server = arguments.getUnchecked<SurfServer>("server") ?: SurfServer.current()
 
-            NetworkServerCommandHandler.changeMaxPlayers(sender, server, amount)
+            NetworkCommands.changeMaxPlayers(sender, server, amount)
         }
     },
     PaperAdminAction(

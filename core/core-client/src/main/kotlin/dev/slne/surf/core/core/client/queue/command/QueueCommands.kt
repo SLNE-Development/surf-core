@@ -4,8 +4,8 @@ import dev.slne.surf.api.core.util.mapAsync
 import dev.slne.surf.core.core.client.command.CommandMessages
 import dev.slne.surf.core.core.client.command.CommandOutcome
 import dev.slne.surf.core.core.client.command.failure
-import dev.slne.surf.core.core.client.command.notice
 import dev.slne.surf.core.core.client.command.reply
+import dev.slne.surf.core.core.client.i18n.unknownPageMessage
 import dev.slne.surf.core.core.client.queue.config.SurfQueueConfig
 import dev.slne.surf.core.core.client.queue.metrics.QueueMetrics
 import dev.slne.surf.core.core.client.queue.metrics.QueueMetricsLogger
@@ -18,31 +18,34 @@ import net.kyori.adventure.audience.Audience
 
 /**
  * The queue admin actions of Paper and Minestom (`/surfcore queue ...`); the platforms only parse
- * the arguments. [serverName] is the queue of the backend server the action is about.
+ * the arguments. [serverName] is the queue of the backend server the action is about, `language`
+ * the language of the sender every reply is rendered in.
  */
 object QueueCommands {
 
     private fun queue(serverName: String) = RedisQueueService.getQueueByName(serverName)
 
-    suspend fun reload(): CommandOutcome {
+    suspend fun reload(language: String): CommandOutcome {
         val millis = measureTimeMillis { SurfQueueConfig.reload() }
-        return reply(CommandMessages.configReloaded("queue", millis))
+        return reply(CommandMessages.configReloaded("queue", millis, language))
     }
 
-    suspend fun list(serverName: String, page: Int): CommandOutcome {
+    suspend fun list(language: String, serverName: String, page: Int): CommandOutcome {
         val entries = queue(serverName).getAllUuidsOrderedByPosition()
-        if (entries.isEmpty()) return notice(QueueMessages.queueEmpty(serverName))
+        if (entries.isEmpty()) return reply(QueueMessages.queueEmpty(language, serverName))
+        unknownPageMessage(language, page, entries.size)?.let { return failure(it) }
 
         val named = entries.mapAsync { it to usernameOrUuid(it) }
-        return reply(QueueMessages.queueListPagination(serverName).renderComponent(named, page))
+        return reply(QueueMessages.queueListPagination(language, serverName).renderComponent(named, page))
     }
 
-    suspend fun info(player: UUID, playerName: String, serverName: String): CommandOutcome {
+    suspend fun info(language: String, player: UUID, playerName: String, serverName: String): CommandOutcome {
         val queue = queue(serverName)
-        if (!queue.isQueued(player)) return failure(QueueMessages.playerNotQueued(playerName))
+        if (!queue.isQueued(player)) return failure(QueueMessages.playerNotQueued(language, playerName))
 
         return reply(
             QueueMessages.playerQueueInfo(
+                language = language,
                 playerName = playerName,
                 uuid = player,
                 position = queue.getPosition(player),
@@ -55,68 +58,76 @@ object QueueCommands {
         )
     }
 
-    suspend fun enqueue(player: UUID, playerName: String, serverName: String, priority: Int?): CommandOutcome {
+    suspend fun enqueue(
+        language: String,
+        player: UUID,
+        playerName: String,
+        serverName: String,
+        priority: Int?,
+    ): CommandOutcome {
         val queue = queue(serverName)
         val enqueued = priority?.let { queue.enqueue(player, it) } ?: queue.enqueue(player)
 
-        if (!enqueued) return failure(QueueMessages.playerAlreadyQueued(playerName))
-        return reply(QueueMessages.playerEnqueued(playerName, serverName, priority))
+        if (!enqueued) return failure(QueueMessages.playerAlreadyQueued(language, playerName))
+        return reply(QueueMessages.playerEnqueued(language, playerName, serverName, priority))
     }
 
-    suspend fun dequeue(player: UUID, playerName: String, serverName: String): CommandOutcome {
-        if (!queue(serverName).dequeue(player)) return failure(QueueMessages.playerNotQueued(playerName))
-        return reply(QueueMessages.playerDequeued(playerName, serverName))
+    suspend fun dequeue(language: String, player: UUID, playerName: String, serverName: String): CommandOutcome {
+        if (!queue(serverName).dequeue(player)) {
+            return failure(QueueMessages.playerNotQueued(language, playerName))
+        }
+        return reply(QueueMessages.playerDequeued(language, playerName, serverName))
     }
 
-    suspend fun clear(serverName: String): CommandOutcome {
+    suspend fun clear(language: String, serverName: String): CommandOutcome {
         val queue = queue(serverName) as ClientQueue
         val size = queue.size()
         queue.clear()
 
-        return reply(QueueMessages.queueCleared(serverName, size))
+        return reply(QueueMessages.queueCleared(language, serverName, size))
     }
 
-    suspend fun cleanup(serverName: String): CommandOutcome {
+    suspend fun cleanup(language: String, serverName: String): CommandOutcome {
         val queue = queue(serverName) as ClientQueue
         val sizeBefore = queue.size()
         queue.forceCleanup()
 
-        return reply(QueueMessages.cleanupDone(serverName, sizeBefore, queue.size()))
+        return reply(QueueMessages.cleanupDone(language, serverName, sizeBefore, queue.size()))
     }
 
-    suspend fun fix(serverName: String): CommandOutcome {
+    suspend fun fix(language: String, serverName: String): CommandOutcome {
         val queue = queue(serverName) as ClientQueue
-        return reply(QueueMessages.queueFixed(serverName, queue.fix()))
+        return reply(QueueMessages.queueFixed(language, serverName, queue.fix()))
     }
 
-    suspend fun pause(serverName: String): CommandOutcome {
+    suspend fun pause(language: String, serverName: String): CommandOutcome {
         queue(serverName).pause()
-        return reply(QueueMessages.queuePaused(serverName))
+        return reply(QueueMessages.queuePaused(language, serverName))
     }
 
-    suspend fun resume(serverName: String): CommandOutcome {
+    suspend fun resume(language: String, serverName: String): CommandOutcome {
         queue(serverName).resume()
-        return reply(QueueMessages.queueResumed(serverName))
+        return reply(QueueMessages.queueResumed(language, serverName))
     }
 
-    suspend fun status(serverName: String): CommandOutcome =
-        reply(QueueMessages.queuePauseStatus(serverName, queue(serverName).isPaused()))
+    suspend fun status(language: String, serverName: String): CommandOutcome =
+        reply(QueueMessages.queuePauseStatus(language, serverName, queue(serverName).isPaused()))
 
-    fun startMetrics(): CommandOutcome {
+    fun startMetrics(language: String): CommandOutcome {
         QueueMetricsLogger.stop()
         QueueMetricsLogger.start()
-        return reply(QueueMessages.startedLoggingMetrics())
+        return reply(QueueMessages.startedLoggingMetrics(language))
     }
 
-    fun stopMetrics(): CommandOutcome {
+    fun stopMetrics(language: String): CommandOutcome {
         QueueMetricsLogger.stop()
-        return reply(QueueMessages.stoppedLoggingMetrics())
+        return reply(QueueMessages.stoppedLoggingMetrics(language))
     }
 
-    suspend fun metricsSnapshot(audience: Audience) {
+    suspend fun metricsSnapshot(language: String, audience: Audience) {
         val snapshot = QueueMetrics.snapshot()
         val queueSizes = QueueMetrics.collectQueueSizes()
 
-        QueueMessages.metricsSnapshot(snapshot, queueSizes).forEach(audience::sendMessage)
+        QueueMessages.metricsSnapshot(language, snapshot, queueSizes).forEach(audience::sendMessage)
     }
 }

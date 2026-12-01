@@ -4,7 +4,8 @@ import com.google.auto.service.AutoService
 import dev.slne.surf.api.paper.util.forEachPlayer
 import dev.slne.surf.core.api.server.CommonSurfServer
 import dev.slne.surf.core.api.server.SurfServer
-import dev.slne.surf.core.core.common.server.ServerShutdownMessage
+import dev.slne.surf.core.core.client.i18n.language
+import dev.slne.surf.core.core.client.player.ConnectionMessages
 import dev.slne.surf.core.core.common.server.remote.ServerShutdownHandler
 import net.kyori.adventure.text.Component
 import org.bukkit.Bukkit
@@ -16,10 +17,8 @@ class PaperShutdownHandler : ServerShutdownHandler {
             return null
         }
 
-        val msg = ServerShutdownMessage.create(reason)
-
         forEachPlayer { player ->
-            player.kick(msg)
+            player.kick(ConnectionMessages.serverShutdown(player.language(), reason))
         }
 
         Bukkit.shutdown()

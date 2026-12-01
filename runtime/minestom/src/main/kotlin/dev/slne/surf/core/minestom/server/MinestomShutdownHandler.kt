@@ -5,7 +5,8 @@ import dev.slne.surf.api.minestom.extension.CommandManager
 import dev.slne.surf.api.minestom.extension.ConnectionManager
 import dev.slne.surf.core.api.server.CommonSurfServer
 import dev.slne.surf.core.api.server.SurfServer
-import dev.slne.surf.core.core.common.server.ServerShutdownMessage
+import dev.slne.surf.core.core.client.i18n.language
+import dev.slne.surf.core.core.client.player.ConnectionMessages
 import dev.slne.surf.core.core.common.server.remote.ServerShutdownHandler
 import net.kyori.adventure.text.Component
 
@@ -16,9 +17,8 @@ class MinestomShutdownHandler : ServerShutdownHandler {
             return null
         }
 
-        val message = ServerShutdownMessage.create(reason)
         ConnectionManager.onlinePlayers.forEach { player ->
-            player.kick(message)
+            player.kick(ConnectionMessages.serverShutdown(player.language(), reason))
         }
 
         CommandManager.executeServerCommand("stop")

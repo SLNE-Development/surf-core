@@ -8,6 +8,7 @@ import dev.slne.surf.core.api.SurfCoreApi
 import dev.slne.surf.core.api.paper.util.asPlayerViewer
 import dev.slne.surf.core.api.player.SurfPlayer
 import dev.slne.surf.core.core.client.command.CommandMessages
+import dev.slne.surf.core.core.client.i18n.translate
 import org.bukkit.Bukkit
 import org.bukkit.entity.Player
 
@@ -20,13 +21,13 @@ import org.bukkit.entity.Player
 
 /**
  * A player on this server, resolved to the Bukkit [Player]. Suggests and accepts only players the
- * sender may see; anybody else fails with [CommandMessages.PLAYER_NOT_FOUND].
+ * sender may see; anybody else fails with [CommandMessages.PLAYER_NOT_FOUND_KEY].
  */
 class VisibleLocalPlayerArgument(nodeName: String) :
     CustomArgument<Player, String>(StringArgument(nodeName), { info ->
         Bukkit.getPlayerExact(info.input)
             ?.takeIf { SurfCoreApi.canSee(info.sender.asPlayerViewer(), SurfPlayer(it.uniqueId)) }
-            ?: failCommand(CommandMessages.PLAYER_NOT_FOUND)
+            ?: failCommand(info.sender.translate(CommandMessages.PLAYER_NOT_FOUND_KEY))
     }) {
     init {
         replaceSuggestions(ArgumentSuggestions.stringCollection { info ->

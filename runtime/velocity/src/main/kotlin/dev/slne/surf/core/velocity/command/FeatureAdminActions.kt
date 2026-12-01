@@ -7,6 +7,7 @@ import dev.slne.surf.core.api.queue.SurfQueueApi
 import dev.slne.surf.core.api.server.SurfServer
 import dev.slne.surf.core.api.velocity.command.argument.surfBackendServerArgument
 import dev.slne.surf.core.core.client.command.CommandMessages
+import dev.slne.surf.core.core.client.i18n.language
 import dev.slne.surf.core.core.client.queue.command.QueueMessages
 import dev.slne.surf.core.core.client.i18n.language
 import dev.slne.surf.core.core.client.i18n.sendTranslated
@@ -41,12 +42,12 @@ private fun queueServerAction(
     name: String,
     permission: String,
     description: String,
-    run: suspend (SurfServer) -> Component,
+    run: suspend (language: String, server: SurfServer) -> Component,
 ) = VelocityAdminAction(name, permission, description, "<server>") {
     serverArgument()
     anyExecutorSuspend { sender, arguments ->
         val server: SurfServer by arguments
-        sender.sendMessage(run(server))
+        sender.sendMessage(run(sender.language(), server))
     }
 }
 
@@ -54,21 +55,21 @@ private fun CommandAPICommand.serverArgument() = surfBackendServerArgument("serv
 
 /** The actions of `/surfcorevelocity queue`. */
 fun queueAdminActions() = listOf(
-    VelocityAdminAction("reload", CorePermissions.Queue.ADMIN_RELOAD, "Lädt die Warteschlangen-Konfiguration des Proxys neu") {
+    VelocityAdminAction("reload", CorePermissions.Queue.ADMIN_RELOAD, "queue.admin.help.reload-proxy") {
         anyExecutorSuspend { sender, _ ->
             val millis = measureTimeMillis { VelocityQueueConfig.reload() }
-            sender.sendMessage(CommandMessages.configReloaded("queue", millis))
+            sender.sendMessage(CommandMessages.configReloaded("queue", millis, sender.language()))
         }
     },
-    queueServerAction("pause", CorePermissions.Queue.ADMIN_PAUSE, "Pausiert eine Warteschlange") { server ->
+    queueServerAction("pause", CorePermissions.Queue.ADMIN_PAUSE, "queue.admin.help.pause") { language, server ->
         SurfQueueApi.queue(server).pause()
-        QueueMessages.queuePaused(server.name)
+        QueueMessages.queuePaused(language, server.name)
     },
-    queueServerAction("resume", CorePermissions.Queue.ADMIN_RESUME, "Setzt eine Warteschlange fort") { server ->
+    queueServerAction("resume", CorePermissions.Queue.ADMIN_RESUME, "queue.admin.help.resume") { language, server ->
         SurfQueueApi.queue(server).resume()
-        QueueMessages.queueResumed(server.name)
+        QueueMessages.queueResumed(language, server.name)
     },
-    queueServerAction("status", CorePermissions.Queue.ADMIN_STATUS, "Zeigt, ob eine Warteschlange pausiert ist") { server ->
-        QueueMessages.queuePauseStatus(server.name, SurfQueueApi.queue(server).isPaused())
+    queueServerAction("status", CorePermissions.Queue.ADMIN_STATUS, "queue.admin.help.status") { language, server ->
+        QueueMessages.queuePauseStatus(language, server.name, SurfQueueApi.queue(server).isPaused())
     },
 )

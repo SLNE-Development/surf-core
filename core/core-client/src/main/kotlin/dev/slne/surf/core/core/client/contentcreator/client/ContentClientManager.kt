@@ -60,22 +60,6 @@ object ContentClientManager {
         }
     }
 
-    @JvmName("disableStreamEventListenerUUIDs")
-    suspend fun disableStreamEventListener(uuids: ObjectSet<UUID>) {
-        val contentCreators = ContentCreatorService.getContentCreators(uuids)
-        disableStreamEventListener(contentCreators)
-    }
-
-    @JvmName("disableStreamEventListenerContentCreators")
-    suspend fun disableStreamEventListener(contentCreators: ObjectSet<out ContentCreator>) {
-        forEachClient("disable stream event listeners") { it.disableStreamEventListener(contentCreators) }
-    }
-
-    suspend fun disableStreamEventListener(uuid: UUID) {
-        val contentCreator = ContentCreatorService.getContentCreator(uuid) ?: return
-        disableStreamEventListener(contentCreator)
-    }
-
     suspend fun disableStreamEventListener(contentCreator: ContentCreator) {
         forEachClient("disable stream event listener for $contentCreator") {
             it.disableStreamEventListener(contentCreator)

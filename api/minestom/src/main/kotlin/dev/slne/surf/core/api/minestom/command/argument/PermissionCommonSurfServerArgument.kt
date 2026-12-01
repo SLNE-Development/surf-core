@@ -20,12 +20,7 @@ class PermissionSurfServerArgument(nodeName: String) :
             ?.takeIf {
                 info.sender.hasPermission(it.permission)
                         || info.sender.hasPermission("surf.core.server.*")
-            } ?: CommandAPI.failWithMessage(
-            buildText {
-                appendErrorPrefix()
-                error("Der Server wurde nicht gefunden.")
-            }
-        )
+            } ?: CommandAPI.failWithMessage(SurfCoreApi.translate(info.sender, "common.command.server-not-found"))
     }) {
 
     init {

@@ -7,7 +7,8 @@ import dev.slne.surf.core.api.server.connection.SurfServerConnectResult
 import dev.slne.surf.core.core.client.queue.platform.QueuePlatform
 import dev.slne.surf.core.core.client.queue.platform.TransferKickReason
 import dev.slne.surf.core.core.common.transfer.PlayerTransferService
-import dev.slne.surf.core.core.common.transfer.TransferMessages
+import dev.slne.surf.core.core.client.i18n.SurfTranslations
+import dev.slne.surf.core.core.client.transfer.TransferMessages
 import java.util.*
 import kotlin.coroutines.cancellation.CancellationException
 import kotlin.time.Duration.Companion.seconds
@@ -94,7 +95,8 @@ class QueueTransfer(private val serverName: String) {
             SurfServerConnectResult.Status.SUCCESS -> TransferAction.DONE
             SurfServerConnectResult.Status.UNKNOWN_ERROR -> TransferAction.ERROR
             // A standalone server has no proxy to move the player with.
-            SurfServerConnectResult.Status.NO_PROXY -> return TransferAction.ERROR to TransferMessages.NO_PROXY
+            SurfServerConnectResult.Status.NO_PROXY ->
+                return TransferAction.ERROR to SurfTranslations.translate(player.uuid, TransferMessages.NO_PROXY_KEY)
         } to message
     }
 }

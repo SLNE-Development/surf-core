@@ -1,0 +1,30 @@
+# Texts of the minimap feature (docs/translations.md). Keys: minimap.<area>.<name>.
+
+# /surfcore minimap
+minimap.admin.help.reload: 'Lädt die Minimap-Konfiguration neu'
+minimap.admin.help.info: 'Zeigt, was ein Spieler auf diesem Server von den Karten-Mods bekommt'
+
+# /surfcore minimap reload (after the shared reload message)
+minimap.reload.warnings: '<warning-prefix/><var>{count}</var><warning> Warnung(en) zu den Optionen der Karten-Mods, siehe Konsole.</warning>'
+
+# /surfcore minimap info <player>, one key per line
+minimap.info.title: '<info-prefix/><info>Karten-Info für </info><var>{player}</var>'
+minimap.info.world: '<info-prefix/><key>Welt: </key><var>{world}</var>'
+# {last-sent} is the level ID last sent to Xaero (green if it matches, red if not) or minimap.info.last-sent-none
+minimap.info.level-id: '<info-prefix/><key>Level-ID: </key><var>{level-id}</var><info> (zuletzt an Xaero gesendet: </info>{last-sent}<info>)</info>'
+minimap.info.last-sent-none: '<info>noch keine</info>'
+minimap.info.world-name: '<info-prefix/><key>Welt-ID für JourneyMap/VoxelMap: </key><var>{name}</var>'
+# {mods} lists every supported map mod with ✔ or ✘
+minimap.info.mods: '<info-prefix/><key>Mods: </key>{mods}'
+minimap.info.disable-maps-on: '<info-prefix/><key>disable-maps: </key><warning>an</warning>'
+minimap.info.disable-maps-off: '<info-prefix/><key>disable-maps: </key><var>aus</var>'
+# {global} is minimap.info.enforced-global, or nothing without global overrides
+minimap.info.enforced: '<info-prefix/><key>Erzwungen: </key><var>Xaero {xaero} Optionen</var><spacer> · </spacer><var>JourneyMap {journeymap}</var><spacer> · </spacer><var>VoxelMap {voxelmap}</var>{global}'
+minimap.info.enforced-global: '<spacer> · </spacer><info>global: </info><var>{overrides}</var>'
+# {mode} is one of minimap.tracker.*
+minimap.info.tracker: '<info-prefix/><key>Tracker: </key><var>{mode}</var><spacer> · </spacer><var>{players}</var><info> Spieler auf Xaeros Karte gesendet</info>'
+
+# Modes of the player tracker (plain texts)
+minimap.tracker.off: 'aus'
+minimap.tracker.relations: 'Freunde/Clan'
+minimap.tracker.everyone: 'alle sehen alle'

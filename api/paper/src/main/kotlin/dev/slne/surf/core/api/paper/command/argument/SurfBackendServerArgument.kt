@@ -14,10 +14,8 @@ class SurfBackendServerArgument(nodeName: String) :
     CustomArgument<SurfServer, String>(StringArgument(nodeName), { info ->
         SurfCoreApi.getServerByName(info.input).takeIf { it?.isBackend() == true }
             ?: throw CustomArgumentException.fromAdventureComponent(
-                buildText {
-                    appendErrorPrefix()
-                    error("Der Backend Server wurde nicht gefunden.")
-                })
+                SurfCoreApi.translate(info.sender, "common.command.backend-server-not-found")
+            )
     }) {
     init {
         this.replaceSuggestions(

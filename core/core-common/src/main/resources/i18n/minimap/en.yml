@@ -1,0 +1,30 @@
+# Texts of the minimap feature (docs/translations.md). Keys: minimap.<area>.<name>.
+
+# /surfcore minimap
+minimap.admin.help.reload: 'Reloads the minimap configuration'
+minimap.admin.help.info: 'Shows what a player on this server gets from the map mods'
+
+# /surfcore minimap reload (after the shared reload message)
+minimap.reload.warnings: '<warning-prefix/><var>{count}</var><warning> {count, plural, one {warning} other {warnings}} about the options of the map mods, see the console.</warning>'
+
+# /surfcore minimap info <player>, one key per line
+minimap.info.title: '<info-prefix/><info>Map info for </info><var>{player}</var>'
+minimap.info.world: '<info-prefix/><key>World: </key><var>{world}</var>'
+# {last-sent} is the level ID last sent to Xaero (green if it matches, red if not) or minimap.info.last-sent-none
+minimap.info.level-id: '<info-prefix/><key>Level ID: </key><var>{level-id}</var><info> (last sent to Xaero: </info>{last-sent}<info>)</info>'
+minimap.info.last-sent-none: '<info>none yet</info>'
+minimap.info.world-name: '<info-prefix/><key>World ID for JourneyMap/VoxelMap: </key><var>{name}</var>'
+# {mods} lists every supported map mod with ✔ or ✘
+minimap.info.mods: '<info-prefix/><key>Mods: </key>{mods}'
+minimap.info.disable-maps-on: '<info-prefix/><key>disable-maps: </key><warning>on</warning>'
+minimap.info.disable-maps-off: '<info-prefix/><key>disable-maps: </key><var>off</var>'
+# {global} is minimap.info.enforced-global, or nothing without global overrides
+minimap.info.enforced: '<info-prefix/><key>Enforced: </key><var>Xaero {xaero} options</var><spacer> · </spacer><var>JourneyMap {journeymap}</var><spacer> · </spacer><var>VoxelMap {voxelmap}</var>{global}'
+minimap.info.enforced-global: '<spacer> · </spacer><info>global: </info><var>{overrides}</var>'
+# {mode} is one of minimap.tracker.*
+minimap.info.tracker: '<info-prefix/><key>Tracker: </key><var>{mode}</var><spacer> · </spacer><var>{players}</var><info> {players, plural, one {player} other {players}} sent to Xaero''s map</info>'
+
+# Modes of the player tracker (plain texts)
+minimap.tracker.off: 'off'
+minimap.tracker.relations: 'friends/clan'
+minimap.tracker.everyone: 'everyone sees everyone'

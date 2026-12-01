@@ -156,7 +156,14 @@ SurfTranslations.translator.raw(key, language)          // plain text without re
   shared commands return `failure(component)`; `CommandOutcome.Failure` carries a component.
 - **Argument errors**: pass the key into the argument and translate with the sender in `parse`
   (`FriendsPlayerArgument(…, NOT_FRIENDS_KEY)`).
-- **Lists**: `translatedPagination(language) { title { append(translate(…)) }; rowRenderer { … } }`
+- **Lists and maps inside a message**: the YAML stays a flat key → text map (no YAML lists or
+  maps). Build the list in code with surf-api's helpers and insert it as one component
+  placeholder: `Iterable.joinToComponent { … }` (", "), `joinToComponentNewLine(prefix) { … }`
+  (one line per element with —), `Map.joinToComponent(keyFormatter, valueFormatter)`, or in a
+  builder `appendCollection` / `appendCollectionNewLine` / `appendMap`. Each element's text comes
+  from its own key (`network.list.entry`), the frame from another
+  (`'<info-prefix/><info>Online: </info>{players}'`). Do not hand-roll join loops.
+- **Paginated lists**: `translatedPagination(language) { title { append(translate(…)) }; rowRenderer { … } }`
   (page buttons translated) and check `unknownPageMessage(language, page, size)` first — surf-api's
   own "Unbekannte Seite" is German only.
 - **Confirmations**: `translatedConfirmation(language, question, warningText, click)` instead of

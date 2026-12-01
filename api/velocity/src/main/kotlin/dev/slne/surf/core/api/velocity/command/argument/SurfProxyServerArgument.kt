@@ -9,7 +9,7 @@ import dev.jorel.commandapi.CommandTree
 import dev.jorel.commandapi.arguments.Argument
 import dev.jorel.commandapi.arguments.CommandAPIArgumentType
 import dev.jorel.commandapi.executors.CommandArguments
-import dev.slne.surf.api.core.messages.adventure.buildText
+import net.kyori.adventure.audience.Audience
 import dev.slne.surf.core.api.SurfCoreApi
 import dev.slne.surf.core.api.server.SurfProxyServer
 
@@ -31,10 +31,7 @@ open class SurfProxyServerArgument(nodeName: String) :
         .takeIf { it?.isProxy() == true }
         ?: throw SimpleCommandExceptionType(
             VelocityBrigadierMessage.tooltip(
-                buildText {
-                    appendErrorPrefix()
-                    error("Der Proxy Server wurde nicht gefunden.")
-                }
+                SurfCoreApi.translate(cmdCtx.source as? Audience ?: Audience.empty(), "common.command.proxy-server-not-found")
             )
         ).create()
 }

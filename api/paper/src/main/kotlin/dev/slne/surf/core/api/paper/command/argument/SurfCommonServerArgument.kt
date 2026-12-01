@@ -14,10 +14,8 @@ class SurfServerArgument(nodeName: String) :
     CustomArgument<CommonSurfServer, String>(StringArgument(nodeName), { info ->
         SurfCoreApi.getCommonServerByName(info.input)
             ?: throw CustomArgumentException.fromAdventureComponent(
-                buildText {
-                    appendErrorPrefix()
-                    error("Der Server wurde nicht gefunden.")
-                })
+                SurfCoreApi.translate(info.sender, "common.command.server-not-found")
+            )
     }) {
     init {
         this.replaceSuggestions(

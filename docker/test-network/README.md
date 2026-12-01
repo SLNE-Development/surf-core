@@ -7,7 +7,6 @@ every credential is a generated test value in `.env`.
 | Service               | Image / version                                    | Host port                |
 |-----------------------|----------------------------------------------------|--------------------------|
 | `velocity`            | itzg/mc-proxy, Velocity 4.3.1                      | `25565` (all interfaces) |
-| `velocity-bots`       | second Velocity 4.3.1, **offline mode**, for the test bots | `127.0.0.1:25566` |
 | `paper`               | itzg/minecraft-server, Paper 26.3 build 259        | none (behind the proxy)  |
 | `minestom`            | surf-minestom-lobby 2.1.0 (MC 26.3), temurin 25    | none (behind the proxy)  |
 | `microservice`        | local `surf-core-microservice` jar                 | none                     |
@@ -56,18 +55,6 @@ Redis messaging. On the first start `luckperms-init` (`luckperms/init.sh`) creat
 **NotAmmo** to `admin` and leaves **FPNS** in `default` only, addressing both by their Mojang UUID. It runs once per volume; rerun with
 `docker compose run --rm -e FORCE=1 luckperms-init`.
 
-The test bots get the same treatment by their **offline UUIDs** (`UUID.nameUUIDFromBytes("OfflinePlayer:<name>")`):
-**DevAdmin** (`32dda56d-a3bd-33be-9a61-fbbfbb352812`) → `admin`, **DevPlayer1**
-(`d27f8523-eccb-35a2-817a-fa0c37318758`) and **DevPlayer2** (`edaa3910-4f11-3832-a30a-820752953bb9`) →
-`default` only. On a network provisioned before the bots existed, add them without touching the
-real accounts:
-
-```sh
-docker compose exec velocity rcon-cli lpv user 32dda56d-a3bd-33be-9a61-fbbfbb352812 parent add admin
-docker compose exec velocity rcon-cli lpv user d27f8523-eccb-35a2-817a-fa0c37318758 parent set default
-docker compose exec velocity rcon-cli lpv user edaa3910-4f11-3832-a30a-820752953bb9 parent set default
-```
-
 ## Console commands
 
 ```sh
@@ -89,25 +76,6 @@ applies changes but prints nothing (use `lpv` on Velocity or the Minestom consol
 made on any server reach the others through the shared storage and Redis. LuckPerms only knows a
 name after the player has joined once; before that use the UUID instead of the name.
 
-## Bots
-
-Headless test clients for the automated player tests live in [`test/player-tests`](../../test/player-tests)
-(see its README and the Claude Code skill `.claude/skills/automated-player-tests`). They connect
-to `velocity-bots`, a second proxy in **offline mode** on `127.0.0.1:25566` with the same
-backends, forwarding secret and plugins as `velocity` (its surf-core identity is
-`velocity-bots`, `config/velocity-bots/`). The real proxy on 25565 stays in online mode.
-
-- Accounts: **DevAdmin** (admin, all permissions, stands in for NotAmmo), **DevPlayer1** (normal
-  player, stands in for FPNS), **DevPlayer2** (normal player, the third account).
-- Paper runs with `enforce-secure-profile=false` (`ENFORCE_SECURE_PROFILE`): offline bots have no
-  Mojang chat-signing key and could not chat otherwise. Real clients still sign their messages.
-  It also sets `allow-flight=true` (bots hover without physics and would be kicked for flying) and
-  `max-players=100` (six parallel bot groups plus testers). `velocity-bots` has
-  `login-ratelimit = 0` because all bots connect from one address.
-- Parallel bot groups 2..6 are `DevA<n>` (admin) and `DevP<n>a`/`DevP<n>b`; the runner and
-  `luckperms/init.sh` provision them by offline UUID.
-- Run all tests: `test/player-tests/run.sh`; one feature: `test/player-tests/run.sh --feature chat`.
-
 ## Editing plugin configs
 
 The surf-player data folders are bind-mounted to the host, so configs can be edited without
@@ -118,7 +86,6 @@ container access and reloaded in game or on the console with `/surfcore <feature
 | `data/paper/surf-core-paper/`                    | `paper:/data/plugins/surf-core-paper`          |
 | `data/minestom/surf-core-minestom/`              | `minestom:/server/plugins/surf-core-minestom`  |
 | `data/velocity/surf-core-velocity/`              | `velocity:/server/plugins/surf-core-velocity`  |
-| `data/velocity-bots/surf-core-velocity/`         | `velocity-bots:/server/plugins/surf-core-velocity` (own folder: its `config.yml` names it `velocity-bots`) |
 | `data/microservice/config/`                        | `microservice:/app/config`                       |
 
 Missing folders are created by Docker and filled with the default configs on the next start
@@ -150,16 +117,12 @@ switches/transfers with "läuft ohne Proxy (Standalone-Modus)".
 
 ```sh
 docker compose -f compose.yml -f compose.standalone.yml up -d paper-standalone
-# a bot straight onto it (run from test/player-tests after installDist):
-build/install/player-tests/bin/player-tests --network-dir ../../docker/test-network \
-    --port 25567 --probe DevPlayer2 - /whereami /hub
 ```
 
 ## Several networks on one machine
 
-Set `COMPOSE_PROJECT_NAME` and shifted ports (`PROXY_PORT`, `BOT_PROXY_PORT`, `POSTGRES_PORT`,
-`REDIS_PORT`, `RABBITMQ_PORT`, `RABBITMQ_MANAGEMENT_PORT`, `STANDALONE_PORT`) in `.env`;
-`docker compose` and `test/player-tests` both read them. Keep an eye on memory: one network needs
+Set `COMPOSE_PROJECT_NAME` and shifted ports (`PROXY_PORT`, `POSTGRES_PORT`, `REDIS_PORT`,
+`RABBITMQ_PORT`, `RABBITMQ_MANAGEMENT_PORT`, `STANDALONE_PORT`) in `.env`. Keep an eye on memory: one network needs
 about 7 GB.
 
 ## Where the configuration lives
@@ -170,7 +133,6 @@ about 7 GB.
 | `.env` / `.env.example`                | passwords, ports, Paper/Velocity versions                                  |
 | `fetch-plugins.sh`                     | pinned versions and sources of every downloaded jar                        |
 | `config/velocity/`                     | synced into the proxy's `/server`: `velocity.toml`, surf-core server name  |
-| `config/velocity-bots/`                | same for the offline bot proxy (`online-mode = false`, server name `velocity-bots`) |
 | `data/`                                | bind-mounted surf-player data folders (gitignored), see "Editing plugin configs" |
 | `config/paper/`                        | synced into Paper's `/data`: `config/paper-global.yml` (Velocity secret), surf-core server name |
 | `minestom/config.yml`                  | lobby config template (port, Velocity secret, PostgreSQL)                  |

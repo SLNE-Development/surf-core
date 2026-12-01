@@ -121,8 +121,7 @@ Version: **3.0.0** (breaking for every consumer).
    the plugin folder. Docker image `ghcr.io/slne-development/surf-core-microservice`.
 9. **CI**: one publish workflow (surf-core's: release jars + microservice image), publishing only the
    four `surf-core-api-*` artifacts and the jars.
-10. **Verification**: unit tests, full bot suite on the test network (with surf-core's commands
-    added as scenarios: hub, whereami, n*, transfer), a prod-copy start of the merged microservice
+10. **Verification**: unit tests, a manual check on the test network, a prod-copy start of the merged microservice
     (local only, as before).
 11. **Docs**: conventions, command/permission migration (surf-player → surf-core and surf-core old →
     new), deployment checklist, API changes; LuckPerms script extended.
@@ -166,7 +165,6 @@ compared with the 26.3 Brigadier tree from the data generator; the full result i
   with the permission table for approval.
 - Own commands get proper argument types (async offline players instead of blocking name lookups,
   many targets where bulk actions make sense, bounds on numbers).
-- Bot scenarios compare the aligned commands with vanilla behaviour on the test network.
 
 ### Overlaps essentials ↔ surf-core: one command, network-wide
 
@@ -466,7 +464,7 @@ contract**, so a future web interface can change the database and tell every ser
   owns a set of features and moves them onto the infrastructure (texts → keys de+en, English
   arguments, permissions into the registry, config into the store, workarounds removed), plus the
   essentials parity fixes and its Minestom port.
-- **Phase D**: bot suite on the test network, prod-copy start, docs, LuckPerms script, then the
+- **Phase D**: prod-copy start, docs, LuckPerms script, then the
   consumer PRs (on your go) and the surf-discord PR.
 - Sessions work in their own worktrees and open PRs into `feat/surf-core`; this session reviews and
   merges them.

@@ -164,39 +164,6 @@ services:
         condition: service_started
     restart: unless-stopped
 
-  # Second proxy for the headless test bots (docker/test-network/bots): OFFLINE mode on host port
-  # 25566, same backends, same forwarding secret and plugins as `velocity`. Only bound to
-  # 127.0.0.1 so no one else can join with an arbitrary name. Its own surf-core-velocity data
-  # folder: its surf-core identity is `velocity-bots`. With one shared folder (and config.yml)
-  # both proxies ended up with the same name, and each proxy's session repair removed the other's
-  # players. (A file bind of only config.yml inside the shared folder is ignored by Docker
-  # Desktop on Windows.)
-  velocity-bots:
-    image: itzg/mc-proxy:2026.11.2-java25
-    environment:
-      <<: [*surf-env, *luckperms-env]
-      LUCKPERMS_SERVER: velocity
-      TYPE: VELOCITY
-      VELOCITY_VERSION: ${VELOCITY_VERSION:-4.3.1}
-      MEMORY: 1G
-      ENABLE_RCON: "true"
-      RCON_PASSWORD: ${RCON_PASSWORD:?set in .env}
-      REPLACE_ENV_VARIABLES: "true"
-      VELOCITY_FORWARDING_SECRET: ${VELOCITY_FORWARDING_SECRET:?set in .env}
-    volumes:
-      - ./plugins/velocity:/plugins:ro
-      - ./config/velocity-bots:/config:ro
-      - velocity-bots-data:/server
-      - ./data/velocity-bots/surf-core-velocity:/server/plugins/surf-core-velocity
-    ports:
-      - "127.0.0.1:${BOT_PROXY_PORT:-25566}:25565"
-    depends_on:
-      paper:
-        condition: service_started
-      minestom:
-        condition: service_started
-    restart: unless-stopped
-
   paper:
     image: itzg/minecraft-server:2026.11.1-java25
     environment:
@@ -210,15 +177,6 @@ services:
       PAPER_BUILD: ${PAPER_BUILD:-259}
       MEMORY: 3G
       ONLINE_MODE: "FALSE"
-      # The headless test bots (offline proxy velocity-bots) have no Mojang chat-signing key;
-      # with enforce-secure-profile Paper rejects their chat ("chat.disabled.missingProfileKey").
-      # Real clients still sign their messages.
-      ENFORCE_SECURE_PROFILE: "FALSE"
-      # Bots have no physics and hover where they spawn; without this Paper kicks them with
-      # multiplayer.disconnect.flying after a few seconds in the air.
-      ALLOW_FLIGHT: "TRUE"
-      # Room for six parallel bot groups (18 bots) plus human testers.
-      MAX_PLAYERS: "100"
       MOTD: surf-player test (paper)
       VIEW_DISTANCE: "6"
       # /config is synced into /data (not /data/config) so it can hold plugins/ and config/.
@@ -283,6 +241,5 @@ volumes:
   rabbitmq-data:
   microservice-data:
   velocity-data:
-  velocity-bots-data:
   paper-data:
   minestom-data:

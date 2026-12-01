@@ -46,7 +46,7 @@ Changes.publish("my-type") { put("id", JsonPrimitive(42)) }
 
 `dev.slne.surf.core.core.common.change.Changes` (core-common, so clients and the microservice use
 the same code). Clients connect it with their Redis connection after it is up
-(`SurfPlayerClient.connectRedis`), the microservice right after its own Redis connection.
+(`SurfCoreClient.connectRedis`), the microservice right after its own Redis connection.
 
 ## Message types
 

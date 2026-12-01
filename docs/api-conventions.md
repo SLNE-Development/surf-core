@@ -1,6 +1,6 @@
 # API conventions
 
-Every feature of surf-player exposes its public API in exactly the same shape. When you add or
+Every feature of surf-core exposes its public API in exactly the same shape. When you add or
 change a feature, follow these rules; reviewers reject anything that deviates.
 
 ## 1. One entry point per feature: `Surf<Feature>Api`
@@ -61,7 +61,7 @@ interface ClanCapability {
 - The only abstract member is `val uuid: UUID`. Every other member has a default implementation
   that delegates to the feature's entry point, so the capability needs no implementation of its
   own.
-- `SurfCommunityPlayer` implements every capability, so member names must be unique across all
+- `SurfPlayer` implements every capability, so member names must be unique across all
   `<Feature>Capability` interfaces. Name members after the feature when a name could clash
   (`clanInvites()`, not `invites()`; `playtimeSession()`, not `session()`).
 - Player-specific functions on the entry point take the player's `UUID` as first parameter;
@@ -70,17 +70,22 @@ interface ClanCapability {
   (`FriendsPlayer`, `ClanPlayer`, ...) are removed from the API; their members move to
   `<Feature>Capability`. Real domain objects (`Clan`, `FriendRequest`, `SurfQueue`) stay.
 
-## 3. One player type: `SurfCommunityPlayer`
+## 3. One player type: `SurfPlayer`
 
 ```kotlin
-val player = SurfPlayerApi.player(uuid)   // or SurfCommunityPlayer(uuid)
+val player = SurfCoreApi.player(uuid)   // or SurfPlayer(uuid)
+player.isOnline
 player.clan()
 player.sendFriendRequest(other.uuid)
 player.isVanished
 ```
 
-`SurfCommunityPlayer` is a value class around the player's `UUID` that implements every
-`<Feature>Capability`. It is cheap to create and never cached.
+`SurfPlayer` (`dev.slne.surf.core.api.player`) is a value class around the player's `UUID` that
+implements every `<Feature>Capability` plus `PresenceCapability` (online state, non-suspending)
+and `HistoryCapability` (stored records, suspending). It is cheap to create, never cached, and the
+same type for online and offline players; its data always comes from the capabilities, never from
+fields. `SurfCoreApi` is the entry point of the core itself and also lists every feature entry
+point (`SurfCoreApi.clans`, `SurfCoreApi.tab`, …).
 
 ## 4. Common rules
 

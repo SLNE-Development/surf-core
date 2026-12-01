@@ -1,6 +1,6 @@
 # Command conventions
 
-Every command of surf-player follows these rules, on Paper, Minestom and Velocity alike.
+Every command of surf-core follows these rules, on Paper, Minestom and Velocity alike.
 
 ## 1. Three kinds of commands
 
@@ -29,8 +29,8 @@ Every command of surf-player follows these rules, on Paper, Minestom and Velocit
   permission for is not shown and not suggested.
 - Each platform registers the subtrees of the features it hosts; a feature contributes its subtree
   through its runtime feature object.
-- Velocity uses **`/surfcorevelocity`** with the Velocity features (clan, connection, queue,
-  settings). A proxy command with the same name as a backend command could not be run in game,
+- Velocity uses **`/surfcorevelocity`** with the Velocity features (core, clan, config,
+  connection, i18n, join, maintenance, queue, settings). A proxy command with the same name as a backend command could not be run in game,
   because the backend's command would take precedence, so proxy commands never share a name with
   a Paper or Minestom command.
 - Actions that make sense without a player (reloads, recalculations, queue control) accept the
@@ -48,7 +48,9 @@ Every command of surf-player follows these rules, on Paper, Minestom and Velocit
   (`/dm`, `/w`, `/whisper`, `/tell`, `/pm`), `/r`, `/cc` and `/clanchat` (= `/clan chat`),
   `/pt` (= `/playtime`). `/friend` has no short forms.
 - Arguments look the same everywhere: a player argument suggests players online in the network
-  (names, case-insensitive), a clan argument suggests clan tags, pages are `[seite]`.
+  (names, case-insensitive), a clan argument suggests clan tags, pages are `[page]`.
+- Argument names are English everywhere (`<player>`, `[page]`, `<server>`, `[priority]`); on/off
+  arguments accept and suggest only `on` and `off`.
 - Vanished players stay hidden: every player argument is one of the vanish-aware arguments of
   `surf-core-api-<platform>` (`playerArgument`, `offlinePlayerArgument`) or the platform's local
   `visibleLocalPlayerArgument`, all deciding through `SurfCoreApi.canSee` (`PlayerVisibility` in
@@ -66,8 +68,7 @@ Every command of surf-player follows these rules, on Paper, Minestom and Velocit
   are surf-api's (`<success-prefix/>` / `<error-prefix/>` / `<info-prefix/>`, `<var>` …, the same as
   `appendSuccessPrefix` / `variableValue` … of the message builder), so prefix, colours and tone
   are the same in every feature. Success uses the success prefix, failures the error prefix,
-  neutral information the info prefix. Features not converted yet still build German texts with
-  the message builder.
+  neutral information the info prefix.
 - The same situation produces the same text in every feature: unknown player, no permission,
   player not online, missing argument, cooldown.
 - Errors abort the command (`throw CommandAPI.failWithString(...)` / the shared `failCommand`).

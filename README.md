@@ -1,12 +1,22 @@
-# surf-player
+# surf-core
 
-The player layer of the SLNE network: chat, friends, clans, tab list, nametags, profiles,
-settings, vanish, playtime, queue, minimap integration, content creators and account linking,
-shipped as one plugin per platform and one microservice.
+The core of the SLNE network: player registry and sessions, servers and transfers, chat, friends,
+clans, tab list, nametags, profiles, settings, vanish, playtime, queue, minimap integration,
+content creators, account linking, essentials, maintenance, premium, commandcontrol, discord-link,
+deathmessages and bitmap text, shipped as one plugin per platform (Paper, Minestom, Velocity) and
+one microservice. Configuration and translations live in the database, errors go to
+Sentry/GlitchTip.
 
-Other plugins integrate through a single, platform-independent API: `surf-core-api`.
+surf-core 3.0 merged the former surf-player monorepo, surf-core 2.x and the plugins
+surf-essentials, surf-maintenance, surf-premium, surf-commandcontrol, surf-whitelist,
+surf-bitmap-provider and surf-deathmessages. Upgrading: [docs/release-3.0.md](docs/release-3.0.md).
+
+Other plugins integrate through the platform-independent API `surf-core-api-common` plus one
+platform module (`surf-core-api-paper`, `-velocity`, `-minestom`).
 
 ## Installation
+
+surf-api's Gradle plugin adds the API with `withCore…()`; without it:
 
 ```kotlin
 repositories {
@@ -14,7 +24,8 @@ repositories {
 }
 
 dependencies {
-    compileOnly("dev.slne.surf.player:surf-core-api:<version>")
+    compileOnly("dev.slne.surf.core:surf-core-api-common:<version>")
+    compileOnly("dev.slne.surf.core:surf-core-api-paper:<version>") // or -velocity, -minestom
 }
 ```
 
@@ -47,21 +58,26 @@ velocityPluginFile {
 
 There are two ways into the API, and every feature follows the same shape.
 
-**A player and what they have** — `SurfCommunityPlayer`:
+**A player and what they have** — `SurfPlayer`:
 
 ```kotlin
-val player = SurfPlayerApi.player(uuid)
+val player = SurfCoreApi.player(uuid)          // or SurfPlayer(uuid)
 
+player.isOnline
+player.currentServer?.name
 player.clan()                                  // the player's clan, or null
 player.sendFriendRequest(other)                // a sealed result
 player.isVanished
 player.setting(SettingKeys.CHAT_PINGS)
 player.totalPlaytime()
 player.enqueue("survival")
+player.nameHistory()
 ```
 
-`SurfCommunityPlayer` is a value class around the player's `UUID` that implements one capability
-per feature (`ClanCapability`, `FriendsCapability`, `VanishCapability`, …). Creating it is free.
+`SurfPlayer` (`dev.slne.surf.core.api.player`) is a value class around the player's `UUID`,
+online or offline, that implements one capability per feature (`ClanCapability`,
+`FriendsCapability`, `VanishCapability`, …) plus `PresenceCapability` (online state) and
+`HistoryCapability` (stored name, IP and skin history). Creating it is free.
 
 **A feature as a whole** — `Surf<Feature>Api`:
 
@@ -71,7 +87,8 @@ SurfTabApi.registerPlaceholder(OnlineStaffPlaceholder)
 SurfQueueApi.queue("survival").pause()
 ```
 
-`SurfPlayerApi` lists all of them (`SurfPlayerApi.clans`, `SurfPlayerApi.tab`, …).
+`SurfCoreApi` lists all of them (`SurfCoreApi.clans`, `SurfCoreApi.tab`, …) next to the network
+functions (servers, proxies, online players, events).
 
 | Feature           | Entry point             | Player capability          | Paper | Minestom | Velocity |
 |-------------------|-------------------------|----------------------------|:-----:|:--------:|:--------:|
@@ -90,6 +107,9 @@ SurfQueueApi.queue("survival").pause()
 | Account links     | `SurfConnectionApi`     | `ConnectionCapability`     | ✓     | ✓        | ✓        |
 
 Calling a feature that the running platform does not provide fails when its service is resolved.
+Features can be switched off per server (see [docs/config-store.md](docs/config-store.md)); the
+entry point of a switched-off feature throws `FeatureDisabledException`, `SurfFeatures.isEnabled`
+tells beforehand.
 
 ### Conventions
 
@@ -118,7 +138,7 @@ SurfChatApi.registerChatProcessor(object : PreChatProcessor {
     }
 })
 
-val ignored = SurfPlayerApi.player(uuid).ignoreList()
+val ignored = SurfCoreApi.player(uuid).ignoreList()
 val history = SurfChatApi.lookupHistory(filter)
 ```
 
@@ -128,7 +148,7 @@ val history = SurfChatApi.lookupHistory(filter)
 ### Clans
 
 ```kotlin
-val player = SurfPlayerApi.player(uuid)
+val player = SurfCoreApi.player(uuid)
 
 when (val result = player.createClan(name = "Warriors", tag = "WAR")) {
     is ClanCreationResult.Success -> result.clan.invite(invitee = friendUuid, invitedBy = uuid)
@@ -145,7 +165,7 @@ SurfClanApi.registerListener(ClanCreatedListener { clan -> logger.info("${clan.n
 ### Friends
 
 ```kotlin
-val player = SurfPlayerApi.player(uuid)
+val player = SurfCoreApi.player(uuid)
 
 when (val result = player.sendFriendRequest(targetUuid)) {
     is FriendRequestCreateResult.Success -> {}
@@ -174,7 +194,7 @@ object OnlineStaffPlaceholder : TabPlaceholder {
 }
 
 SurfTabApi.registerPlaceholder(OnlineStaffPlaceholder)
-SurfPlayerApi.player(uuid).broadcastTabEntryUpdate()
+SurfCoreApi.player(uuid).broadcastTabEntryUpdate()
 ```
 
 Registered placeholders are available as `<online_staff>` in tab list templates. Use
@@ -184,7 +204,7 @@ events. `TabEntryRenderEvent` lets you change a player's tab list name and order
 ### Nametags
 
 ```kotlin
-val player = SurfPlayerApi.player(uuid)
+val player = SurfCoreApi.player(uuid)
 
 player.setNametagVisibility(NametagVisibility.NEVER)
 player.resetNametagVisibility()
@@ -193,7 +213,7 @@ player.resetNametagVisibility()
 ### Vanish
 
 ```kotlin
-if (SurfPlayerApi.player(uuid).isVanished) return
+if (SurfCoreApi.player(uuid).isVanished) return
 
 val vanished = SurfVanishApi.vanishedPlayers()
 ```
@@ -203,7 +223,7 @@ val vanished = SurfVanishApi.vanishedPlayers()
 ### Settings
 
 ```kotlin
-val player = SurfPlayerApi.player(uuid)
+val player = SurfCoreApi.player(uuid)
 
 if (player.setting(SettingKeys.CHAT_PINGS)) playPing()
 player.saveSetting(SettingKeys.DIRECT_MESSAGES, false)
@@ -218,7 +238,7 @@ example for offline players.
 ### Playtime
 
 ```kotlin
-val player = SurfPlayerApi.player(uuid)
+val player = SurfCoreApi.player(uuid)
 
 player.totalPlaytime()             // seconds, including the running session
 player.playtimeOnServer("Survival")
@@ -231,13 +251,13 @@ player.loginStreak()
 ### Profile
 
 ```kotlin
-SurfPlayerApi.player(uuid).openProfileMenu()
+SurfCoreApi.player(uuid).openProfileMenu()
 ```
 
 ### Queue
 
 ```kotlin
-val player = SurfPlayerApi.player(uuid)
+val player = SurfCoreApi.player(uuid)
 
 player.enqueue("survival")
 player.queuePosition("survival")   // 0-based, null if not queued
@@ -249,7 +269,7 @@ SurfQueueApi.queue("survival").pause()
 
 ```kotlin
 SurfMinimapApi.levelId(Key.key("minecraft:overworld"))
-SurfPlayerApi.player(uuid).minimapLevelId()
+SurfCoreApi.player(uuid).minimapLevelId()
 ```
 
 ### Content creators
@@ -259,31 +279,63 @@ SurfContentCreatorApi.registerStateChangeListener { playerUuid, platform, state 
     // a creator went live or offline
 }
 
-val player = SurfPlayerApi.player(uuid)
+val player = SurfCoreApi.player(uuid)
 if (player.isLive) sendMessage(player.liveTag())
 ```
 
 ### Account links
 
 ```kotlin
-val player = SurfPlayerApi.player(uuid)
+val player = SurfCoreApi.player(uuid)
 
 player.discordConnection()
 player.twitchConnection()
 ```
 
+### Join requirements
+
+```kotlin
+JoinRequirements.register("my-plugin:event-only") { attempt ->
+    if (attempt.hasPermission("myplugin.event")) null else Component.text("Only during the event")
+}
+```
+
+A requirement returns `null` to let the player in or the reason shown on the kick screen. The proxy
+and the target backend both check; see [docs/join-requirements.md](docs/join-requirements.md).
+
 ## Project layout
 
 | Directory | Artifact | Content |
 |-----------|----------|---------|
-| `api` | `surf-core-api` | Public API |
+| `api/common` | `surf-core-api-common` (published) | Platform-independent API |
+| `api/paper`, `api/velocity`, `api/minestom` | `surf-core-api-<platform>` (published) | Command arguments and platform conveniences |
+| `monitoring` | `surf-core-monitoring` | Error reporting, metrics and log shipping (`dev.slne.surf.monitoring`) |
 | `core/core-common` | `surf-core-core-common` | Code shared by the plugins and the microservice |
 | `core/core-client` | `surf-core-core-client` | Platform-independent plugin logic |
 | `runtime/paper` | `surf-core-paper` | Paper plugin |
 | `runtime/minestom` | `surf-core-minestom` | Minestom plugin |
 | `runtime/velocity` | `surf-core-velocity` | Velocity plugin |
-| `runtime/microservice` | `surf-core-microservice` | Microservice |
-| `runtime/placeholder-expansion` | `surf-core-placeholder-expansion` | MiniPlaceholders expansion |
+| `runtime/microservice` | `surf-core-microservice` | Microservice (Docker image `ghcr.io/slne-development/surf-core-microservice`) |
+| `runtime/placeholder-expansion` | `surf-core-placeholder-expansion` | MiniPlaceholders expansion (Velocity) |
+| `runtime/launcher`, `runtime/launcher-api` | `surf-core-launcher-server`, `surf-core-launcher-api` | Server launcher |
+| `infra/monitoring` | – | Monitoring stack (Prometheus, Loki, Grafana, Alertmanager, Alloy) |
+| `docker/test-network` | – | Local test network (see its README) |
+
+## Documentation
+
+| Topic | Document |
+|---|---|
+| Commands and permissions | [command-conventions.md](docs/command-conventions.md), [command-migration.md](docs/command-migration.md), [essentials-permissions.md](docs/essentials-permissions.md) |
+| API rules | [api-conventions.md](docs/api-conventions.md) |
+| Wire protocol (RPC, Redis keys, tables) | [protocol.md](docs/protocol.md) |
+| Configuration in the database, feature switches | [config-store.md](docs/config-store.md), [change-events.md](docs/change-events.md) |
+| Translations | [translations.md](docs/translations.md) |
+| Error reporting | [error-reporting.md](docs/error-reporting.md) |
+| Monitoring (Loki, Prometheus, Grafana) | [monitoring.md](docs/monitoring.md) |
+| Join requirements, maintenance, discord-link | [join-requirements.md](docs/join-requirements.md) |
+| commandcontrol | [commandcontrol.md](docs/commandcontrol.md) |
+| Cutover runbook | [deployment-checklist.md](docs/deployment-checklist.md) |
+| Release 3.0 | [release-3.0.md](docs/release-3.0.md) |
 
 ## Building
 
@@ -291,4 +343,6 @@ player.twitchConnection()
 ./gradlew build
 ```
 
-Requires Java 25.
+Requires Java 25. CI: `.github/workflows/build.yml` builds and tests every pull request and every
+push to `feat/**`; `.github/workflows/publish.yml` publishes only from `version/*` branches and
+`v*` tags.

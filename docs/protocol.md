@@ -10,7 +10,7 @@ plugin and the microservice):
   `core.client.<feature>.rpc/RpcServices.kt`. Requests time out after the configured
   `requestTimeoutSeconds` (default 60 s); chat history lookups additionally give up after 10 s.
   Commands wait at most 10 s (`INTERACTIVE_RPC_TIMEOUT`, core-client `command/ServiceCalls.kt`)
-  and then fail with "Der Dienst ist gerade nicht erreichbar. Bitte versuche es später erneut.";
+  and then fail with the translated `common.command.service-unavailable` message;
   the 60 s request timeout stays for background work such as playtime saves.
 - **Redis** (surf-redis) between the client plugins: events and requests for live cross-server
   messaging, synchronized structures and caches. The microservice does not use Redis.
@@ -22,6 +22,8 @@ stable:
 | Format                                                       | Consumer     |
 |--------------------------------------------------------------|--------------|
 | Redis stream `surf-discord:discord-roles:whitelisted-roles`  | surf-discord |
+| Redis request `DiscordMemberShipRequest` (class name)        | surf-discord |
+| Redis pub/sub channel `surf-core:changes`                    | web interfaces that edit config or translations |
 | Postgres table `public.account`                              | website      |
 
 ## Conventions
@@ -111,7 +113,7 @@ Redis:
 | Kind     | Name                                                                               | Purpose                                                                                       |
 |----------|------------------------------------------------------------------------------------|-----------------------------------------------------------------------------------------------|
 | map      | `surf-core:chat:reply-targets`                                                    | last direct message partner per player for `/reply`, 15 min TTL per entry                      |
-| sync set | `surf-core:chat:spies`                                                            | `SpyEntry(spy, observed)`: `/spy` network-wide; a spy's entries are removed when the spy leaves the network (`FriendConnectionRedisEvent` with `online = false`) or runs `/spy clear` |
+| sync set | `surf-core:chat:spies`                                                            | `SpyEntry(spy, observed)`: `/surfcore chat spy` network-wide; a spy's entries are removed when the spy leaves the network (`FriendConnectionRedisEvent` with `online = false`) or runs `/surfcore chat spy clear` |
 | event    | `PrivateMessageSpyRedisEvent(messageData, spies)`                                   | a delivered direct message (not blocked by a pre processor) for the spies of its sender or receiver; every server shows it to the spies it hosts |
 | event    | `TeamBroadcastRedisEvent(message, permission)`                                      | team chat messages and message deletion notices, shown on every server to players with permission |
 | event    | `AiModerationNoticeRedisEvent(messageData, action)`                                 | AI moderation flag; every server renders the notice for its team itself, so the delete button's click callback is registered where it is clicked |
@@ -311,6 +313,42 @@ otherwise) is at least the stored priority. It applies on every platform to in-g
 tab list, maps, command suggestions and name lookups (`PlayerVisibility`), the friend list,
 friend online/offline notices and the friend count in the join greeting. Minestom and Velocity read
 the viewer's permission nodes from LuckPerms.
+
+## config, i18n, commandcontrol (stored in the microservice, announced on the change bus)
+
+All three are read from the microservice at start and reloaded when the change bus
+(`surf-core:changes`, plain Redis pub/sub with a JSON payload, [change-events.md](change-events.md))
+announces an edit. Tables in surf-core's schema (`SURF_CORE_SCHEMA_CORE`, default `surf-core`).
+
+| Feature | RPC service | Methods | Table |
+|---|---|---|---|
+| config ([config-store.md](config-store.md)) | `ConfigRpcService` | `entriesFor(server, category)`, `entriesOf(feature)`, `seedDefaults`, `set`, `setAll`, `reset` | `config_entries` |
+| i18n ([translations.md](translations.md)) | `TranslationsRpcService` | `findAllTranslations`, `findTranslations(language, keys)`, `setTranslation`, `announceReload` | `translations` |
+| commandcontrol ([commandcontrol.md](commandcontrol.md)) | `CommandControlRpcService` | `groupsFor(server, category)`, `allGroups`, `setGroup`, `deleteGroup`, `migrateLegacy`, `announceReload` | `command_control_groups` |
+
+## deathmessages
+
+| Service | Methods | Table |
+|---|---|---|
+| `DeathRpcService` | `saveDeath`, `findLastDeath`, `findHistory`, `findDeath`, `findRecent`, `deleteDeath` | `death_deaths` in `SURF_CORE_SCHEMA_DEATHMESSAGES` (default `surf-death-messages`) |
+
+Before 3.0 the Paper plugin opened its own database connection; now only the microservice does.
+
+## join, maintenance, discord-link
+
+See [join-requirements.md](join-requirements.md) for the flow.
+
+| Kind | Name | Purpose |
+|---|---|---|
+| request | `BackendJoinCheck.Request` / `.Response` (core-common `join`) | the proxy asks the target backend whether a player may join (with the player's language) |
+| sync value | `maintenance:global` | network-wide maintenance state (Velocity), 365 days TTL |
+| sync set | `maintenance:servers` | backends in maintenance (Velocity), 365 days TTL |
+| events | `MaintenanceKickRedisEvent`, `MaintenanceServerKickRedisEvent`, `MaintenanceMessageRedisEvent` | kicks and countdown messages across proxies |
+| request | `DiscordMemberShipRequest` / `DiscordMemberShipResponse` (core-common `discordlink`) | **external**, answered by surf-discord, which identifies it by class name: the package must stay `dev.slne.surf.core.core.common.discordlink` |
+
+The maintenance keys predate the `surf-core:<feature>:<name>` scheme and keep their names. Each
+proxy writes the state to its local `maintenance/config.yml` on shutdown and seeds Redis from it
+when Redis lost the state (flush, no persistence).
 
 ## Features without protocol
 

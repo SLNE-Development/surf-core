@@ -42,6 +42,12 @@ interface PresenceCapability {
 
     /** Transfers this player to the [proxy] and waits for the result. */
     suspend fun send(proxy: SurfProxyServer): SurfProxyServerConnectionResult = SurfPresenceApi.send(uuid, proxy)
+
+    /**
+     * Teleports this player to [target], on whichever servers both are: moves this player to the
+     * target's server first if needed, then teleports them there. See [SurfTeleportResult].
+     */
+    suspend fun teleportTo(target: SurfPlayer): SurfTeleportResult = SurfPresenceApi.teleport(uuid, target.uuid)
 }
 
 /** Builds a message with [text] and sends it to this player, see [PresenceCapability.sendText]. */

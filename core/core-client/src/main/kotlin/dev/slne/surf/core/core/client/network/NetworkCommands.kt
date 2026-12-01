@@ -6,6 +6,7 @@ import dev.slne.surf.api.core.messages.joinToComponentNewLine
 import dev.slne.surf.core.api.SurfCoreApi
 import dev.slne.surf.core.api.player.PlayerViewer
 import dev.slne.surf.core.api.player.SurfPlayer
+import dev.slne.surf.core.api.player.SurfTeleportResult
 import dev.slne.surf.core.api.server.CommonSurfServer
 import dev.slne.surf.core.api.server.SurfProxyServer
 import dev.slne.surf.core.api.server.SurfServer
@@ -22,7 +23,6 @@ import dev.slne.surf.core.core.common.player.lastKnownNameOrUuid
 import dev.slne.surf.core.core.common.player.nameOrUuid
 import dev.slne.surf.core.core.common.server.SurfServerService
 import dev.slne.surf.core.core.common.server.redis.SurfServerChangeMaxPlayersRedisEvent
-import dev.slne.surf.core.core.common.transfer.redis.SurfPlayerTeleportRequestRedisEvent
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import kotlinx.coroutines.async
@@ -251,24 +251,15 @@ object NetworkCommands {
         teleportLocally: suspend () -> Boolean,
     ) {
         audience.sendTranslated("network.teleport.teleporting", "player" to target.nameOrUuid())
-        val targetServer = target.currentServer
-        if (targetServer == null) {
-            audience.sendTranslated("network.teleport.target-no-server")
-            return
-        }
-
-        if (player.currentServer != targetServer) {
-            val failure = TransferMessages.failure(player.send(targetServer), audience.language())
-            if (failure == null) {
-                CoreInstance.redisApi.publishEvent(SurfPlayerTeleportRequestRedisEvent(player, target))
-            } else {
-                audience.sendTranslated("network.teleport.transfer-failed", "reason" to failure)
-            }
-            return
-        }
-
-        if (!teleportLocally()) {
-            audience.sendTranslated("network.teleport.target-not-here")
+        when (val result = PlayerTeleportService.teleport(player, target, teleportLocally)) {
+            SurfTeleportResult.TargetOffline -> audience.sendTranslated("network.teleport.target-no-server")
+            SurfTeleportResult.TargetNotHere -> audience.sendTranslated("network.teleport.target-not-here")
+            is SurfTeleportResult.TransferFailed -> audience.sendTranslated(
+                "network.teleport.transfer-failed",
+                "reason" to TransferMessages.failure(result.result, audience.language()),
+            )
+            // The sender is the player, so they are online; success is reported by whoever teleports.
+            SurfTeleportResult.PlayerOffline, SurfTeleportResult.Requested, SurfTeleportResult.Teleported -> Unit
         }
     }
 

@@ -813,6 +813,7 @@ suspending). Its data now comes from the capabilities, never from fields.
 | `SurfCoreApi.getOnlinePlayers(): ObjectSet<SurfPlayer>` | `SurfCoreApi.onlinePlayers(): List<SurfPlayer>`; `onlinePlayers(viewer)` leaves out players the viewer may not see (vanish) |
 | `SurfCoreApi.sendText(player, text)`, `api.util.sendText {}` | `player.sendText(text)`, `player.sendText { … }` (`dev.slne.surf.core.api.player.sendText`) |
 | `SurfCoreApi.sendPlayerAwaiting(player, server\|proxy)`, `SurfPlayer.sendAwaiting(…)` | `player.send(server\|proxy)` (suspend) |
+| `/ntp <target>` dispatched as a command (no API) | `suspend player.teleportTo(target)` / `SurfPresenceApi.teleport(uuid, targetUuid)`: moves the player to the target's server if needed, then teleports them there; returns `SurfTeleportResult` (`Teleported`, `Requested`, `PlayerOffline`, `TargetOffline`, `TargetNotHere`, `TransferFailed(result)`). `/surfcore network teleport` uses the same path |
 | `SurfCoreApi.loadOfflinePlayerNameEntries()`, `OfflinePlayerNameCache.findByPrefix` | `SurfCoreApi.knownPlayerNames(prefix, limit)` (cached, non-suspending) |
 | `SurfPlayer.lastKnownName`, `.username` | `player.name` (online, `null` otherwise) or `suspend player.lastKnownName()` (any player) |
 | `SurfPlayer.isOnline()` | `player.isOnline` |

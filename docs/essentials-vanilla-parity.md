@@ -76,8 +76,7 @@ the vanilla tree. `/sendranks` is the only removal (product decision, not parity
 ## Implemented (B8)
 
 All bugs B1–B13 and every row above are done on Paper; unit tests cover the pure logic
-(`runtime/paper/src/test/.../essentials`), bot scenarios `essentials-01`…`09` cover tp, give, xp,
-effect, gamerule, time, list and function. Deviations and gaps:
+(`runtime/paper/src/test/.../essentials`). Deviations and gaps:
 
 - `function` with macro arguments (`<arguments>`, `with …`): CommandAPI cannot pass macro
   arguments, so these forms are dispatched to `minecraft:function` from the console wrapped in

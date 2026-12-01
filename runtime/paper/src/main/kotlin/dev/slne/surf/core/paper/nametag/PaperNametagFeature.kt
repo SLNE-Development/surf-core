@@ -1,6 +1,7 @@
 package dev.slne.surf.core.paper.nametag
 
 import dev.slne.surf.api.paper.event.register
+import dev.slne.surf.core.core.client.i18n.language
 import dev.slne.surf.core.core.client.nametag.command.NametagCommands
 import dev.slne.surf.core.core.client.nametag.config.NametagConfig
 import dev.slne.surf.core.core.client.nametag.hook.ClanHook
@@ -36,8 +37,8 @@ object PaperNametagFeature : PaperFeature {
     }
 
     override fun adminActions() = listOf(
-        PaperAdminAction("reload", CorePermissions.Nametag.ADMIN_RELOAD, "Lädt die Nametag-Konfiguration neu") {
-            anyExecutorSuspend { sender, _ -> sender.sendMessage(NametagCommands.reload()) }
+        PaperAdminAction("reload", CorePermissions.Nametag.ADMIN_RELOAD, NametagCommands.RELOAD_DESCRIPTION) {
+            anyExecutorSuspend { sender, _ -> sender.sendMessage(NametagCommands.reload(sender.language())) }
         },
     )
 }

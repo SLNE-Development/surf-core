@@ -1,28 +1,31 @@
 package dev.slne.surf.core.core.client.clan.command
 
-import dev.slne.surf.api.core.messages.adventure.buildText
-import dev.slne.surf.api.core.messages.adventure.sendText
 import dev.slne.surf.core.api.clan.SurfClanApi
 import dev.slne.surf.core.api.clan.clan.Clan
 import dev.slne.surf.core.api.clan.permission.ClanPermission
 import dev.slne.surf.core.core.client.clan.components.ClanComponents
+import dev.slne.surf.core.core.client.clan.notify.ClanNotifications
+import dev.slne.surf.core.core.client.i18n.SurfTranslations
+import dev.slne.surf.core.core.client.i18n.language
+import dev.slne.surf.core.core.client.i18n.sendTranslated
 import dev.slne.surf.core.core.common.clan.clan.ClanImpl
 import java.util.*
 import net.kyori.adventure.audience.Audience
+import net.kyori.adventure.text.Component
 import net.kyori.adventure.text.event.ClickEvent
-import net.kyori.adventure.text.format.TextDecoration
 
 const val CLAN_MAX_MEMBERS_DISBAND = 50
 
-/** The disband button was clicked by a player who is no longer in the clan it was offered for. */
-const val NO_LONGER_IN_DISBANDED_CLAN = "Du bist nicht mehr in dem Clan, den du auflösen wolltest."
-
 /**
- * Why a clan may not be disbanded by a specific member.
+ * Why a clan may not be disbanded by a specific member; [key] is the error's translation key.
  */
-enum class DisbandError(val message: String) {
-    NO_PERMISSION("Du hast keine Berechtigung, den Clan aufzulösen."),
-    TOO_MANY_MEMBERS("Du kannst den Clan nicht auflösen, da er mehr als $CLAN_MAX_MEMBERS_DISBAND Mitglieder hat.")
+enum class DisbandError(val key: String) {
+    NO_PERMISSION("clan.delete.no-permission"),
+    TOO_MANY_MEMBERS("clan.delete.too-many-members");
+
+    /** The error in [language]. */
+    fun message(language: String): Component =
+        SurfTranslations.translate(language, key, "max" to CLAN_MAX_MEMBERS_DISBAND.toString())
 }
 
 /**
@@ -39,68 +42,32 @@ fun Clan.canBeDisbandedBy(playerUuid: UUID): DisbandError? {
 }
 
 /**
- * Asks for confirmation before the clan is disbanded, with [click] carrying out the disband.
+ * Asks in [language] for confirmation before the clan is disbanded, with [click] carrying out the
+ * disband.
  */
-suspend fun disbandConfirmationMessage(clan: Clan, click: ClickEvent<*>) = buildText {
-    appendWarningPrefix()
-    warning("Bist du dir sicher, dass du den Clan ")
-    append(ClanComponents.renderClanInformationHover(clan as ClanImpl))
-    warning(" auflösen möchtest?")
-    appendSpace()
-    warning("Klicke ")
-
-    append {
-        error("HIER", TextDecoration.BOLD)
-        hoverEvent(disbandHoverText())
-        clickEvent(click)
-    }
-
-    warning(" um den Clan aufzulösen.")
-}
-
-private fun disbandHoverText() = buildText {
-    info("Klicke hier, um den Clan aufzulösen.")
-    appendNewline(2)
-    error("Achtung: ", TextDecoration.BOLD)
-    error("Alle Daten des Clans werden gelöscht ")
-    appendNewline()
-    error("und können nicht wiederhergestellt werden.")
-    appendNewline()
-    error("Auch der Support kann keine Daten wiederherstellen.")
-}
+suspend fun disbandConfirmationMessage(clan: Clan, language: String, click: ClickEvent<*>): Component =
+    SurfTranslations.translate(
+        language, "clan.delete.question",
+        "clan" to ClanComponents.renderClanInformationHover(clan as ClanImpl, language),
+        "button" to SurfTranslations.translate(language, "clan.common.confirm-button")
+            .hoverEvent(SurfTranslations.translate(language, "clan.delete.hover"))
+            .clickEvent(click),
+    )
 
 /**
  * Disbands the clan [clicker] confirmed, provided they are still in it and still allowed to.
  */
 suspend fun handleDisbandClick(clicked: Audience, clicker: UUID, oldClanUuid: UUID) {
     val currentClan = SurfClanApi.findClanByPlayer(clicker)
-    if (currentClan?.uuid != oldClanUuid) return clicked.sendText {
-        appendErrorPrefix()
-        error(NO_LONGER_IN_DISBANDED_CLAN)
-    }
+    if (currentClan?.uuid != oldClanUuid) return clicked.sendTranslated("clan.delete.no-longer-in-clan")
 
     currentClan.canBeDisbandedBy(clicker)?.let { error ->
-        return clicked.sendText {
-            appendErrorPrefix()
-            error(error.message)
-        }
+        return clicked.sendMessage(error.message(clicked.language()))
     }
 
-    if (!currentClan.delete()) return clicked.sendText {
-        appendErrorPrefix()
-        error("Beim Löschen des Clans ist ein Fehler aufgetreten.")
-    }
+    if (!currentClan.delete()) return clicked.sendTranslated("clan.delete.failed")
 
-    broadcastClanDisband(currentClan)
-}
-
-private suspend fun broadcastClanDisband(deletedClan: Clan) {
-    val message = buildText {
-        appendSuccessPrefix()
-        success("Der Clan ")
-        append(ClanComponents.renderClanInformationHover(deletedClan as ClanImpl))
-        success(" wurde erfolgreich aufgelöst.")
-    }
-
-    deletedClan.broadcast(message)
+    ClanNotifications.send(
+        currentClan.members.map { it.uuid }, "clan.delete.announcement", texts = mapOf("clan" to currentClan.name)
+    )
 }

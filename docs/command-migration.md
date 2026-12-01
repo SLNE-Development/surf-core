@@ -32,13 +32,13 @@ the LuckPerms groups of the live network can be updated.
 | `/ignore <player>` (toggle) | `/ignore add <spieler>`, `/ignore remove <spieler>` |
 | `/ignore #list` | `/ignore list [seite]` |
 | `/friend`, `/f` | `/friend` (shows the help; `/f` removed) |
-| `/friend add <player>`, `/fa` | `/friend add <spieler>` (`/fa` removed) |
-| `/friend list`, `/fl` | `/friend list [seite]` (`/fl` removed) |
+| `/friend add <player>`, `/fa` | `/friend add <player>` (`/fa` removed) |
+| `/friend list`, `/fl` | `/friend list [page]` (`/fl` removed) |
 | `/friend info <friend>` | unchanged |
 | `/friend remove <friend>` | unchanged, now asks for confirmation |
-| `/friend requests` | `/friend requests [seite]` |
+| `/friend requests` | `/friend requests [page]` |
 | `/friend accept <player>` | unchanged |
-| `/friend decline <player>` | `/friend deny <spieler>` |
+| `/friend decline <player>` | `/friend deny <player>` |
 | `/friend revoke <player>` | unchanged |
 | `/clan` | `/clan` (shows the help) |
 | `/clan create <name> <tag>` | unchanged |
@@ -46,17 +46,17 @@ the LuckPerms groups of the live network can be updated.
 | `/clan leave` | unchanged (asks for confirmation) |
 | `/clan info [clanTag]` | `/clan info [clan]` |
 | `/clan whois <player>` | unchanged |
-| `/clan list` | `/clan list [seite]` |
+| `/clan list` | `/clan list [page]` |
 | `/clan members [clan]` | unchanged |
-| `/clan setdiscord <link\|NULL>` | `/clan discord <link\|remove>` (`NULL` still accepted) |
+| `/clan setdiscord <link\|NULL>` | `/clan discord <link\|remove>` |
 | `/clan invite <player>` | unchanged |
-| – | `/clan revoke <spieler>` (new: withdraws an invitation) |
+| – | `/clan revoke <player>` (new: withdraws an invitation) |
 | `/clan accept <clan name>` | `/clan accept <clan>` (tag, the name still works) |
 | `/clan deny <clan name>` | `/clan deny <clan>` (tag, the name still works) |
 | `/clan promote/demote/kick <member>` | unchanged |
-| `/clan options tagcolor foreground\|background\|shadow <color>` | `/clan color foreground\|background\|shadow <farbe>` (`#` optional) |
+| `/clan options tagcolor foreground\|background\|shadow <color>` | `/clan color foreground\|background\|shadow <color>` (`#` optional) |
 | `/clan player settings invite [bool]` | removed: setting `clan:invites` in `/settings` |
-| `/clan chat <message>`, `/cc`, `/clanchat` | `/clan chat <nachricht>`, `/cc`, `/clanchat` |
+| `/clan chat <message>`, `/cc`, `/clanchat` | unchanged |
 | `/playtime [player]`, `/pt` | unchanged |
 | `/profile` | unchanged |
 | `/settings` | unchanged (opens the menu) |
@@ -97,11 +97,11 @@ Paper and Minestom: `/surfplayer`; Velocity: `/surfplayervelocity`.
 | `/clan admin reload` | `/surfplayer clan reload` (Velocity: `/surfplayervelocity clan reload`) |
 | `/clan admin invalidateAllCaches` | `/surfplayer clan invalidatecaches` |
 | `/clan admin delete <clan>` | `/surfplayer clan delete <clan>` |
-| – | `/surfplayer friends cooldown clear <spieler> [ziel]` (new: deletes friend request cooldowns) |
+| – | `/surfplayer friends cooldown clear <player> [target]` (new: deletes friend request cooldowns) |
 | `/playtimeadmin reload` | `/surfplayer playtime reload` |
-| `/playtimeadmin streak recalculate <player>` | `/surfplayer playtime recalculate <spieler>` |
+| `/playtimeadmin streak recalculate <player>` | `/surfplayer playtime recalculate <player>` |
 | `/playtimeadmin streak recalculateall` | `/surfplayer playtime recalculate` |
-| `/playtimeadmin streakpause create <von> <bis>` | `/surfplayer playtime pause create <von> <bis>` |
+| `/playtimeadmin streakpause create <von> <bis>` | `/surfplayer playtime pause create <from> <to>` |
 | `/playtimeadmin streakpause delete <id>` | `/surfplayer playtime pause delete <id>` |
 | `/playtimeadmin streakpause list` | `/surfplayer playtime pause list` |
 | `/squeue list\|info\|enqueue\|dequeue\|clear\|cleanup\|fix [...]` | `/surfplayer queue list\|info\|enqueue\|dequeue\|clear\|cleanup\|fix [...]` |

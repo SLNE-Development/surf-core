@@ -13,11 +13,13 @@ import dev.slne.surf.core.core.client.tab.service.TablistService
  * and entries are rendered again.
  */
 object TablistConfigFile {
+    const val FEATURE = "tab"
+
     lateinit var stored: StoredConfig<TablistConfig>
         private set
 
     suspend fun init() {
-        stored = ConfigStore.register("tab", legacyFile = TabPlatform.dataPath.resolve("config.yml"))
+        stored = ConfigStore.register(FEATURE,legacyFile = TabPlatform.dataPath.resolve("config.yml"))
         stored.onChange { TablistService.reload() }
     }
 }

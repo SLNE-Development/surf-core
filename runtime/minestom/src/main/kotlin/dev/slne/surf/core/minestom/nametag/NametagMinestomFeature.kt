@@ -7,8 +7,8 @@ import dev.slne.surf.core.core.client.nametag.hook.ContentCreatorHook
 import dev.slne.surf.core.core.client.nametag.hook.LuckPermsHook
 import dev.slne.surf.core.core.client.nametag.service.NametagService
 import dev.slne.surf.core.minestom.MinestomFeature
-import dev.slne.surf.core.minestom.command.nametagAdminActions
 import dev.slne.surf.core.minestom.hook.subscribeToLuckPermsUserChanges
+import dev.slne.surf.core.minestom.nametag.command.nametagAdminActions
 import dev.slne.surf.core.minestom.nametag.platform.MinestomNametagPlayer
 import kotlinx.coroutines.launch
 import net.minestom.server.entity.Player

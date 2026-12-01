@@ -4,10 +4,11 @@ import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.time.format.DateTimeParseException
 
-val germanDateFormat: DateTimeFormatter = DateTimeFormatter.ofPattern("dd.MM.yyyy")
+/** The `dd.MM.yyyy` format [parseDate] accepts besides ISO dates. */
+private val dottedDateFormat: DateTimeFormatter = DateTimeFormatter.ofPattern("dd.MM.yyyy")
 
 /**
- * Parses [input] as an ISO date, falling back to the german `dd.MM.yyyy` format.
+ * Parses [input] as an ISO date, falling back to the `dd.MM.yyyy` format.
  *
  * Returns `null` when [input] matches neither format.
  */
@@ -15,7 +16,7 @@ fun parseDate(input: String): LocalDate? = try {
     LocalDate.parse(input)
 } catch (_: DateTimeParseException) {
     try {
-        LocalDate.parse(input, germanDateFormat)
+        LocalDate.parse(input, dottedDateFormat)
     } catch (_: DateTimeParseException) {
         null
     }

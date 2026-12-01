@@ -24,8 +24,8 @@ import dev.slne.surf.core.core.client.i18n.translate
 import kotlinx.coroutines.Deferred
 import net.minestom.server.entity.Player
 
-private const val PLAYER = "spieler"
-private const val FRIEND = "freund"
+private const val PLAYER = "player"
+private const val FRIEND = "friend"
 
 /** The player of [node], or the command fails with the text of [notFoundKey] in [sender]'s language. */
 private suspend fun CommandArguments.resolve(sender: Player, node: String, notFoundKey: String): SurfPlayer =
@@ -105,7 +105,7 @@ fun registerFriendCommands() {
     }
 }
 
-/** `/friend add <spieler>`. */
+/** `/friend add <player>`. */
 private fun friendAddCommand(name: String): CommandAPICommand = subcommand(name) {
     withPermission(CorePermissions.Friends.COMMAND_ADD)
     offlinePlayerArgument(PLAYER)
@@ -115,7 +115,7 @@ private fun friendAddCommand(name: String): CommandAPICommand = subcommand(name)
     }
 }
 
-/** `/friend list [seite]`. */
+/** `/friend list [page]`. */
 private fun friendListCommand(name: String): CommandAPICommand = subcommand(name) {
     withPermission(CorePermissions.Friends.COMMAND_LIST)
     pageArgument()

@@ -1,15 +1,16 @@
 package dev.slne.surf.core.core.client.clan.command
 
-import dev.slne.surf.api.core.font.toSmallCaps
 import dev.slne.surf.api.core.messages.Colors
 import dev.slne.surf.api.core.messages.adventure.buildText
-import dev.slne.surf.api.core.messages.builder.SurfComponentBuilder
 import dev.slne.surf.api.core.messages.pagination.Pagination
-import dev.slne.surf.api.core.util.dateTimeFormatter
 import dev.slne.surf.core.api.clan.clan.Clan
 import dev.slne.surf.core.api.clan.member.ClanMemberRole
 import dev.slne.surf.core.api.player.PlayerViewer
 import dev.slne.surf.core.core.client.clan.components.ClanComponents
+import dev.slne.surf.core.core.client.clan.components.render
+import dev.slne.surf.core.core.client.i18n.SurfTranslations
+import dev.slne.surf.core.core.client.i18n.formatDateTime
+import dev.slne.surf.core.core.client.i18n.translatedPagination
 import dev.slne.surf.core.core.client.util.usernameOrUuid
 import dev.slne.surf.core.core.client.vanish.PlayerVisibility
 import dev.slne.surf.core.core.common.clan.clan.ClanImpl
@@ -17,6 +18,7 @@ import java.time.Duration
 import java.time.OffsetDateTime
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.supervisorScope
+import net.kyori.adventure.text.Component
 import net.kyori.adventure.text.format.TextDecoration
 
 data class ClanMemberData(
@@ -30,38 +32,29 @@ data class ClanMemberData(
     val activityRank get() = if (currentServer != null) 0 else if (isActive) 1 else 2
 }
 
+/** How many members one page of `/clan members` lists. */
+const val CLAN_MEMBERS_PER_PAGE = 10
+
 /**
- * Renders how long ago [timestamp] was, in the coarsest unit that still carries information:
- * "Gerade eben", "Vor 5 Minuten", "Vor 3 Stunden", "Vor 12 Tagen".
+ * Renders in [language] how long ago [timestamp] was, in the coarsest unit that still carries
+ * information: "Gerade eben", "Vor 5 Minuten", "Vor 3 Stunden", "Vor 12 Tagen".
  *
  * A [timestamp] that is not in the past — clock skew between servers, or the created_at fallback
- * landing a moment ahead — falls through to "Gerade eben" rather than rendering a negative amount.
+ * landing a moment ahead — falls through to "just now" rather than rendering a negative amount.
  */
-fun formatTimeAgo(timestamp: OffsetDateTime, now: OffsetDateTime): String {
+fun formatTimeAgo(timestamp: OffsetDateTime, now: OffsetDateTime, language: String): Component {
     val elapsed = Duration.between(timestamp, now)
 
     val days = elapsed.toDays()
-    if (days > 0) return "Vor $days ${if (days == 1L) "Tag" else "Tagen"}"
+    if (days > 0) return SurfTranslations.translate(language, "clan.members.days-ago", "count" to days)
 
     val hours = elapsed.toHours()
-    if (hours > 0) return "Vor $hours ${if (hours == 1L) "Stunde" else "Stunden"}"
+    if (hours > 0) return SurfTranslations.translate(language, "clan.members.hours-ago", "count" to hours)
 
     val minutes = elapsed.toMinutes()
-    if (minutes > 0) return "Vor $minutes ${if (minutes == 1L) "Minute" else "Minuten"}"
+    if (minutes > 0) return SurfTranslations.translate(language, "clan.members.minutes-ago", "count" to minutes)
 
-    return "Gerade eben"
-}
-
-/** Appends "Zuletzt online: Vor 3 Stunden (10.02.2026 19:30 Uhr)" to a hover. */
-private fun SurfComponentBuilder.appendLastSeen(
-    lastActiveAt: OffsetDateTime,
-    now: OffsetDateTime
-) {
-    info("Zuletzt online: ")
-    variableValue(formatTimeAgo(lastActiveAt, now))
-    spacer(" (")
-    variableValue("${dateTimeFormatter.format(lastActiveAt)} Uhr")
-    spacer(")")
+    return SurfTranslations.translate(language, "clan.members.just-now")
 }
 
 private val MEMBER_ORDER = compareBy<ClanMemberData> { it.activityRank }
@@ -96,17 +89,14 @@ suspend fun collectClanMemberData(clan: Clan, viewer: PlayerViewer): List<ClanMe
     return data.filterNotNull().sortedWith(MEMBER_ORDER)
 }
 
-suspend fun clanMembersPagination(clan: ClanImpl): Pagination<ClanMemberData> {
-    val clanInformationHover = ClanComponents.renderClanInformationHover(clan)
+suspend fun clanMembersPagination(clan: ClanImpl, language: String): Pagination<ClanMemberData> {
+    val clanInformationHover = ClanComponents.renderClanInformationHover(clan, language)
     val now = OffsetDateTime.now()
 
-    return Pagination {
-        title {
-            primary("Mitglieder von ".toSmallCaps())
-            append(clanInformationHover)
-        }
+    return translatedPagination(language) {
+        title { append(SurfTranslations.translate(language, "clan.members.title", "clan" to clanInformationHover)) }
 
-        resultsPerPage = 10
+        resultsPerPage = CLAN_MEMBERS_PER_PAGE
 
         rowRenderer { member, _ ->
             listOf(
@@ -120,10 +110,9 @@ suspend fun clanMembersPagination(clan: ClanImpl): Pagination<ClanMemberData> {
                             darkSpacer("]")
                             appendSpace()
                             white(member.memberName)
-                            hoverEvent(buildText {
-                                success("Online auf ")
-                                variableValue(member.currentServer)
-                            })
+                            hoverEvent(
+                                SurfTranslations.translate(language, "clan.members.online-hover", "server" to member.currentServer)
+                            )
                         }
                     } else {
                         append {
@@ -141,14 +130,18 @@ suspend fun clanMembersPagination(clan: ClanImpl): Pagination<ClanMemberData> {
                                 member.memberName,
                                 if (member.isActive) Colors.WHITE else Colors.GRAY
                             )
-                            hoverEvent(buildText {
-                                appendLastSeen(member.lastActiveAt, now)
-                            })
+                            hoverEvent(
+                                SurfTranslations.translate(
+                                    language, "clan.members.last-seen",
+                                    "ago" to formatTimeAgo(member.lastActiveAt, now, language),
+                                    "date" to member.lastActiveAt.formatDateTime(language),
+                                )
+                            )
                         }
                     }
                     appendSpace()
                     spacer("(")
-                    append(member.role)
+                    append(member.role.render(language))
                     spacer(")")
                 }
             )

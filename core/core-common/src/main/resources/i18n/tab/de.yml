@@ -1,0 +1,5 @@
+# Texts of the tablist (docs/translations.md). Keys: tab.<area>.<name>.
+# Header and footer are not texts here: they are the config of feature `tab` (/surfcore config).
+tab.admin.help.reload: 'Lädt die Tablist-Konfiguration neu'
+tab.admin.reloaded: '<success-prefix/><success>Die Konfiguration von <var>tab</var> wurde neu geladen (<var>{millis}ms</var>).</success>'
+tab.admin.reload-failed: '<error-prefix/><error>Die Konfiguration von <var>tab</var> konnte nicht neu geladen werden. Die bisherige Konfiguration bleibt aktiv.</error>'

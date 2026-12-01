@@ -1,9 +1,5 @@
 package dev.slne.surf.core.core.client.clan.command
 
-import dev.slne.surf.api.core.font.toSmallCaps
-import dev.slne.surf.api.core.messages.adventure.buildText
-import dev.slne.surf.api.core.messages.pagination.Pagination
-import dev.slne.surf.core.api.SurfCoreApi
 import dev.slne.surf.core.api.clan.SurfClanApi
 import dev.slne.surf.core.api.clan.clan.Clan
 import dev.slne.surf.core.api.clan.clan.ClanCreationResult
@@ -15,171 +11,200 @@ import dev.slne.surf.core.api.clan.member.ClanMember
 import dev.slne.surf.core.api.clan.permission.ClanPermission
 import dev.slne.surf.core.api.player.PlayerViewer
 import dev.slne.surf.core.core.client.clan.ClanClient
-import dev.slne.surf.core.core.client.clan.Messages
-import dev.slne.surf.core.core.client.config.ConfigStore
 import dev.slne.surf.core.core.client.clan.components.ClanComponents
+import dev.slne.surf.core.core.client.clan.notify.ClanNotifications
 import dev.slne.surf.core.core.client.clan.redis.ClanCaches
 import dev.slne.surf.core.core.client.clan.services.ClientClanService
 import dev.slne.surf.core.core.client.command.CommandMessages
 import dev.slne.surf.core.core.client.command.CommandOutcome
 import dev.slne.surf.core.core.client.command.failure
 import dev.slne.surf.core.core.client.command.reply
+import dev.slne.surf.core.core.client.config.ConfigStore
+import dev.slne.surf.core.core.client.i18n.SurfTranslations
+import dev.slne.surf.core.core.client.i18n.translatedPagination
+import dev.slne.surf.core.core.client.i18n.unknownPageMessage
 import dev.slne.surf.core.core.client.util.usernameOrUuid
 import dev.slne.surf.core.core.common.clan.clan.ClanImpl
 import java.util.*
 import kotlin.system.measureTimeMillis
 import net.kyori.adventure.text.event.ClickEvent
-import net.kyori.adventure.text.format.TextDecoration
 
 /**
  * The clan commands every platform runs: the platforms only parse the arguments, provide click
- * callbacks for confirmations and hand the outcome back to the sender.
+ * callbacks for confirmations and hand the outcome back to the sender. Every answer is rendered in
+ * the sender's `language`; messages to other players are rendered in theirs
+ * ([ClanNotifications]).
  */
 object ClanCommands {
 
     private suspend fun clanOf(player: UUID): Clan? = SurfClanApi.findClanByPlayer(player)
 
-    suspend fun create(player: UUID, name: String, tag: String): CommandOutcome {
+    private fun fail(language: String, key: String, vararg placeholders: Pair<String, Any?>) =
+        failure(SurfTranslations.translate(language, key, *placeholders))
+
+    private fun answer(language: String, key: String, vararg placeholders: Pair<String, Any?>) =
+        reply(SurfTranslations.translate(language, key, *placeholders))
+
+    suspend fun create(player: UUID, name: String, tag: String, language: String): CommandOutcome {
         val result = SurfClanApi.createClan(player, name, tag)
         if (result !is ClanCreationResult.Success) {
-            return reply(clanCreationFailedMessage(result))
+            return failure(clanCreationFailedMessage(result, language))
         }
 
-        return reply(clanCreatedMessage(result.clan as ClanImpl))
+        return reply(clanCreatedMessage(result.clan as ClanImpl, language))
     }
 
     /** Shows [clan], or the clan of [player] when no clan is given. */
-    suspend fun info(player: UUID?, clan: Clan?): CommandOutcome {
-        val shown = clan ?: player?.let { clanOf(it) } ?: return failure(Messages.NOT_IN_CLAN)
-        return reply(ClanComponents.renderClanInformation(shown as ClanImpl))
+    suspend fun info(player: UUID?, clan: Clan?, language: String): CommandOutcome {
+        val shown = clan ?: player?.let { clanOf(it) } ?: return fail(language, "clan.common.not-in-clan")
+        return reply(ClanComponents.renderClanInformation(shown as ClanImpl, language))
     }
 
-    suspend fun whois(targetUuid: UUID, targetName: String): CommandOutcome =
-        reply(whoisMessage(targetName, clanOf(targetUuid)))
+    suspend fun whois(targetUuid: UUID, targetName: String, language: String): CommandOutcome =
+        reply(whoisMessage(language, targetName, clanOf(targetUuid)))
 
-    /** Lists the members of [clan], or of the clan of [player] when no clan is given. */
-    suspend fun members(viewer: PlayerViewer, clan: Clan?): CommandOutcome {
-        val shown = clan ?: viewer.uuid?.let { clanOf(it) } ?: return failure(Messages.NOT_IN_CLAN)
+    /** Lists the members of [clan], or of the clan of [viewer] when no clan is given. */
+    suspend fun members(viewer: PlayerViewer, clan: Clan?, language: String): CommandOutcome {
+        val shown = clan ?: viewer.uuid?.let { clanOf(it) } ?: return fail(language, "clan.common.not-in-clan")
         val data = collectClanMemberData(shown, viewer)
 
-        return reply(clanMembersPagination(shown as ClanImpl).renderComponent(data))
+        return reply(clanMembersPagination(shown as ClanImpl, language).renderComponent(data))
     }
 
-    private val listPagination = Pagination<Clan> {
-        title { primary("Clans".toSmallCaps(), TextDecoration.BOLD) }
-
-        rowRenderer { clan, _ ->
-            listOf(buildText {
-                spacer(">")
-                appendSpace()
-                variableValue(clan.name)
-                appendSpace()
-                info("(${clan.tag})")
-                hoverEvent(buildText { info("Klicke, um Informationen über den Clan anzuzeigen.") })
-                clickEvent(ClickEvent.runCommand("/clan info ${clan.tag}"))
-            })
-        }
-    }
-
-    suspend fun list(page: Int): CommandOutcome {
+    suspend fun list(page: Int, language: String): CommandOutcome {
         val clans = ClientClanService.fetchAllClansWithoutMembersSortByMemberCount()
-        return reply(listPagination.renderComponent(clans, page))
+        unknownPageMessage(language, page, clans.size)?.let { return failure(it) }
+
+        val pagination = translatedPagination<Clan>(language) {
+            title { append(SurfTranslations.translate(language, "clan.list.title")) }
+
+            rowRenderer { clan, _ ->
+                listOf(
+                    SurfTranslations.translate(language, "clan.list.entry", "name" to clan.name, "tag" to clan.tag)
+                        .hoverEvent(SurfTranslations.translate(language, "clan.common.info-hover"))
+                        .clickEvent(ClickEvent.runCommand("/clan info ${clan.tag}"))
+                )
+            }
+        }
+
+        return reply(pagination.renderComponent(clans, page))
     }
 
     // region invitations
 
-    suspend fun invite(player: UUID, playerName: String, invitee: UUID, inviteeName: String): CommandOutcome {
-        val clan = clanOf(player) ?: return failure(Messages.NOT_IN_CLAN)
+    suspend fun invite(
+        player: UUID,
+        playerName: String,
+        invitee: UUID,
+        inviteeName: String,
+        language: String,
+    ): CommandOutcome {
+        val clan = clanOf(player) ?: return fail(language, "clan.common.not-in-clan")
 
-        if (!clan.hasMemberPermission(player, ClanPermission.INVITE)) return failure(NO_INVITE_PERMISSION)
-        if (invitee == player) return failure(CommandMessages.NOT_YOURSELF)
+        if (!clan.hasMemberPermission(player, ClanPermission.INVITE)) return fail(language, "clan.invite.no-permission")
+        if (invitee == player) return fail(language, "common.command.not-yourself")
 
         return when (clan.invite(invitee, player)) {
-            ClanInviteResult.AlreadyInClan -> failure(INVITEE_ALREADY_IN_CLAN)
-            ClanInviteResult.AlreadyInvited -> failure(INVITEE_ALREADY_INVITED)
-            ClanInviteResult.InvitationsDisabled -> failure(INVITEE_DISABLED_INVITATIONS)
+            ClanInviteResult.AlreadyInClan -> fail(language, "clan.invite.invitee-in-clan")
+            ClanInviteResult.AlreadyInvited -> fail(language, "clan.invite.invitee-already-invited")
+            ClanInviteResult.InvitationsDisabled -> fail(language, "clan.invite.invitee-disabled")
             is ClanInviteResult.Success -> {
-                SurfCoreApi.player(invitee).sendText(inviteReceivedMessage(playerName, clan.name, clan.tag))
+                ClanNotifications.send(
+                    listOf(invitee), "clan.invite.received",
+                    texts = mapOf("player" to playerName, "clan" to clan.name),
+                    inviteTag = clan.tag,
+                )
 
-                reply(inviteSentMessage(inviteeName, clan as ClanImpl))
+                reply(inviteSentMessage(inviteeName, clan as ClanImpl, language))
             }
         }
     }
 
-    suspend fun revoke(player: UUID, invite: ClanInvite): CommandOutcome {
-        val clan = clanOf(player) ?: return failure(Messages.NOT_IN_CLAN)
-        if (!clan.hasMemberPermission(player, ClanPermission.INVITE)) return failure(NO_INVITE_PERMISSION)
+    suspend fun revoke(player: UUID, invite: ClanInvite, language: String): CommandOutcome {
+        val clan = clanOf(player) ?: return fail(language, "clan.common.not-in-clan")
+        if (!clan.hasMemberPermission(player, ClanPermission.INVITE)) return fail(language, "clan.invite.no-permission")
 
-        if (!invite.revoke()) return failure(INVITE_REVOKE_FAILED)
+        if (!invite.revoke()) return fail(language, "clan.invite.revoke-failed")
 
-        return reply(inviteRevokedMessage(usernameOrUuid(invite.invited)))
+        return answer(language, "clan.invite.revoked", "player" to usernameOrUuid(invite.invited))
     }
 
-    suspend fun accept(playerName: String, invite: ClanInvite): CommandOutcome =
+    suspend fun accept(playerName: String, invite: ClanInvite, language: String): CommandOutcome =
         when (val result = invite.accept()) {
-            ClanInviteAcceptResult.AlreadyInClan -> failure(Messages.ALREADY_IN_CLAN)
-            ClanInviteAcceptResult.InviteNotFound -> failure(Messages.INVITE_NOT_FOUND)
+            ClanInviteAcceptResult.AlreadyInClan -> fail(language, "clan.common.already-in-clan")
+            ClanInviteAcceptResult.InviteNotFound -> fail(language, "clan.invite.not-found")
             is ClanInviteAcceptResult.Accepted -> {
                 val clan = result.clan as ClanImpl
-                clan.broadcast(memberJoinedMessage(playerName))
-                reply(inviteAcceptedMessage(clan))
+                ClanNotifications.broadcast(clan, "clan.invite.member-joined", texts = mapOf("player" to playerName))
+                reply(inviteAcceptedMessage(clan, language))
             }
         }
 
-    suspend fun deny(playerName: String, invite: ClanInvite): CommandOutcome {
-        if (!invite.revoke()) return failure(INVITE_ALREADY_DENIED)
+    suspend fun deny(playerName: String, invite: ClanInvite, language: String): CommandOutcome {
+        if (!invite.revoke()) return fail(language, "clan.invite.already-denied")
 
-        SurfCoreApi.player(invite.invitedBy).sendText(inviteDeniedNotification(playerName))
+        ClanNotifications.send(
+            listOf(invite.invitedBy), "clan.invite.denied-notification", texts = mapOf("player" to playerName)
+        )
 
-        return reply(inviteDeniedMessage())
+        return answer(language, "clan.invite.denied")
     }
 
     // endregion
 
     // region members
 
-    suspend fun kick(player: UUID, playerName: String, member: ClanMember): CommandOutcome {
-        val clan = clanOf(player) ?: return failure(Messages.NOT_IN_CLAN)
+    suspend fun kick(player: UUID, playerName: String, member: ClanMember, language: String): CommandOutcome {
+        val clan = clanOf(player) ?: return fail(language, "clan.common.not-in-clan")
 
-        if (player == member.uuid) return failure(CANNOT_KICK_SELF)
-        if (!clan.isMember(member.uuid)) return failure(Messages.PLAYER_NOT_IN_YOUR_CLAN)
-        if (!clan.hasMemberPermission(player, ClanPermission.KICK)) return failure(NO_KICK_PERMISSION)
+        if (player == member.uuid) return fail(language, "clan.kick.self")
+        if (!clan.isMember(member.uuid)) return fail(language, "clan.common.not-in-your-clan")
+        if (!clan.hasMemberPermission(player, ClanPermission.KICK)) return fail(language, "clan.kick.no-permission")
 
-        val executor = clan.getMember(player) ?: return failure(Messages.NOT_IN_CLAN)
-        if (member.role >= executor.role) return failure(CANNOT_KICK_SAME_OR_HIGHER_ROLE)
+        val executor = clan.getMember(player) ?: return fail(language, "clan.common.not-in-clan")
+        if (member.role >= executor.role) return fail(language, "clan.kick.same-or-higher-role")
 
-        if (!clan.removeMember(member)) return failure(KICK_FAILED)
+        val memberName = usernameOrUuid(member.uuid)
+        if (!clan.removeMember(member)) return fail(language, "clan.kick.failed")
 
-        clan.broadcast(memberKickedMessage(usernameOrUuid(member.uuid), playerName))
+        ClanNotifications.broadcast(
+            clan, "clan.kick.announcement", texts = mapOf("member" to memberName, "actor" to playerName)
+        )
         return CommandOutcome.Silent
     }
 
     /** Promotes or demotes [member] by one role on behalf of [player] and announces it to the clan. */
-    suspend fun changeRole(player: UUID, playerName: String, member: ClanMember, change: RoleChange): CommandOutcome {
-        val clan = clanOf(player) ?: return failure(Messages.NOT_IN_CLAN)
+    suspend fun changeRole(
+        player: UUID,
+        playerName: String,
+        member: ClanMember,
+        change: RoleChange,
+        language: String,
+    ): CommandOutcome {
+        val clan = clanOf(player) ?: return fail(language, "clan.common.not-in-clan")
 
-        if (!clan.isMember(member.uuid)) return failure(Messages.PLAYER_NOT_IN_YOUR_CLAN)
-        if (member.uuid == player) return failure(change.pick(CANNOT_PROMOTE_SELF, CANNOT_DEMOTE_SELF))
+        if (!clan.isMember(member.uuid)) return fail(language, "clan.common.not-in-your-clan")
+        if (member.uuid == player) return fail(language, "${change.area}.self")
 
         val permission = change.pick(ClanPermission.PROMOTE, ClanPermission.DEMOTE)
-        if (!clan.hasMemberPermission(player, permission)) {
-            return failure(change.pick(NO_PROMOTE_PERMISSION, NO_DEMOTE_PERMISSION))
-        }
+        if (!clan.hasMemberPermission(player, permission)) return fail(language, "${change.area}.no-permission")
 
-        val executor = clan.getMember(player) ?: return failure(Messages.NOT_IN_CLAN)
-        if (member.role >= executor.role) {
-            return failure(change.pick(CANNOT_PROMOTE_SAME_OR_HIGHER_ROLE, CANNOT_DEMOTE_SAME_OR_HIGHER_ROLE))
-        }
+        val executor = clan.getMember(player) ?: return fail(language, "clan.common.not-in-clan")
+        if (member.role >= executor.role) return fail(language, "${change.area}.same-or-higher-role")
 
         val oldRole = member.role
         if (!change.pick(oldRole.hasNextRole(), oldRole.hasPreviousRole())) {
-            return failure(change.pick(ALREADY_HIGHEST_ROLE, ALREADY_LOWEST_ROLE))
+            return fail(language, change.pick("clan.promote.highest-role", "clan.demote.lowest-role"))
         }
 
         val newRole = change.pick(oldRole.nextRole(), oldRole.previousRole())
-        if (!member.changeRole(newRole)) return failure(ROLE_CHANGE_FAILED)
+        if (!member.changeRole(newRole)) return fail(language, "clan.role.change-failed")
 
-        clan.broadcast(memberRoleChangedMessage(usernameOrUuid(member.uuid), playerName, oldRole, newRole, change))
+        ClanNotifications.broadcast(
+            clan, "${change.area}.announcement",
+            texts = mapOf("member" to usernameOrUuid(member.uuid), "actor" to playerName),
+            roles = mapOf("old" to oldRole, "new" to newRole),
+        )
         return CommandOutcome.Silent
     }
 
@@ -192,76 +217,81 @@ object ClanCommands {
      * Asks [player] to confirm leaving their clan; [click] creates the confirming click event for
      * the clan's uuid.
      */
-    suspend fun leave(player: UUID, click: (clanUuid: UUID) -> ClickEvent<*>): CommandOutcome {
-        val clan = clanOf(player) ?: return failure(Messages.NOT_IN_CLAN)
-        if (clan.isOwnedBy(player)) return failure(CLAN_OWNER_CANNOT_LEAVE)
+    suspend fun leave(player: UUID, language: String, click: (clanUuid: UUID) -> ClickEvent<*>): CommandOutcome {
+        val clan = clanOf(player) ?: return fail(language, "clan.common.not-in-clan")
+        if (clan.isOwnedBy(player)) return fail(language, "clan.leave.owner")
 
-        return reply(leaveConfirmationMessage(clan, click(clan.uuid)))
+        return reply(leaveConfirmationMessage(clan, language, click(clan.uuid)))
     }
 
     /**
      * Asks [player] to confirm deleting their clan; [click] creates the confirming click event for
      * the clan's uuid.
      */
-    suspend fun delete(player: UUID, click: (clanUuid: UUID) -> ClickEvent<*>): CommandOutcome {
-        val clan = clanOf(player) ?: return failure(Messages.NOT_IN_CLAN)
-        clan.canBeDisbandedBy(player)?.let { return failure(it.message) }
+    suspend fun delete(player: UUID, language: String, click: (clanUuid: UUID) -> ClickEvent<*>): CommandOutcome {
+        val clan = clanOf(player) ?: return fail(language, "clan.common.not-in-clan")
+        clan.canBeDisbandedBy(player)?.let { return failure(it.message(language)) }
 
-        return reply(disbandConfirmationMessage(clan, click(clan.uuid)))
+        return reply(disbandConfirmationMessage(clan, language, click(clan.uuid)))
     }
 
     // endregion
 
     // region options
 
-    suspend fun discord(player: UUID, rawLink: String): CommandOutcome {
-        val clan = clanOf(player) ?: return failure(Messages.NOT_IN_CLAN)
-        if (!clan.hasMemberPermission(player, ClanPermission.DISCORD)) return failure(NO_DISCORD_PERMISSION)
+    suspend fun discord(player: UUID, rawLink: String, language: String): CommandOutcome {
+        val clan = clanOf(player) ?: return fail(language, "clan.common.not-in-clan")
+        if (!clan.hasMemberPermission(player, ClanPermission.DISCORD)) return fail(language, "clan.discord.no-permission")
 
         val link = rawLink.trim()
-        val remove = isRemoveDiscordLink(link)
 
-        if (remove) {
+        if (isRemoveDiscordLink(link)) {
             clan.setDiscordInvite(null)
-        } else {
-            if (clan.activeMemberCount < Clan.DISCORD_LINK_REQUIRED_MEMBERS) {
-                return failure(NOT_ENOUGH_MEMBERS_FOR_DISCORD_LINK)
-            }
-            if (!isValidDiscordInvite(link)) return failure(INVALID_DISCORD_LINK)
-
-            clan.setDiscordInvite(link)
+            return answer(language, "clan.discord.removed")
         }
 
-        return reply(discordLinkChangedMessage(remove, link))
+        if (clan.activeMemberCount < Clan.DISCORD_LINK_REQUIRED_MEMBERS) {
+            return fail(language, "clan.discord.not-enough-members", "count" to Clan.DISCORD_LINK_REQUIRED_MEMBERS.toString())
+        }
+        if (!isValidDiscordInvite(link)) return fail(language, "clan.discord.invalid-link")
+
+        clan.setDiscordInvite(link)
+        return answer(language, "clan.discord.set", "link" to link)
     }
 
-    suspend fun changeColor(player: UUID, update: ClanTagColorUpdate): CommandOutcome {
-        val clan = clanOf(player) ?: return failure(Messages.NOT_IN_CLAN)
+    suspend fun changeColor(player: UUID, update: ClanTagColorUpdate, language: String): CommandOutcome {
+        val clan = clanOf(player) ?: return fail(language, "clan.common.not-in-clan")
         if (!clan.hasMemberPermission(player, ClanPermission.OPTIONS_TAG_COLOR)) {
-            return failure(NO_TAG_COLOR_PERMISSION)
+            return fail(language, "clan.color.no-permission")
         }
 
         clan.changeClanTagColor(update)
-        return reply(clanTagColorChangedMessage())
+        return answer(language, "clan.color.changed")
     }
 
     // endregion
 
     // region admin
 
-    suspend fun reload(): CommandOutcome {
+    suspend fun reload(language: String): CommandOutcome {
         val millis = measureTimeMillis { ConfigStore.reloadFeature(ClanClient.FEATURE) }
-        return reply(CommandMessages.configReloaded(ClanClient.FEATURE, millis))
+        return reply(CommandMessages.configReloaded(ClanClient.FEATURE, millis, language))
     }
 
-    suspend fun invalidateCaches(): CommandOutcome {
+    suspend fun invalidateCaches(language: String): CommandOutcome {
         ClanCaches.invalidateAll()
-        return reply(invalidatedCachesMessage())
+        return answer(language, "clan.admin.caches-invalidated")
     }
 
-    suspend fun adminDelete(clan: Clan): CommandOutcome {
+    suspend fun adminDelete(clan: Clan, language: String): CommandOutcome {
         val impl = clan as ClanImpl
-        return reply(clanDeletedMessage(impl, impl.delete()))
+        val name = ClanComponents.renderClanInformationHover(impl, language, withInvite = false)
+
+        return if (impl.delete()) {
+            answer(language, "clan.admin.deleted", "clan" to name)
+        } else {
+            fail(language, "clan.admin.delete-failed", "clan" to name)
+        }
     }
 
     // endregion

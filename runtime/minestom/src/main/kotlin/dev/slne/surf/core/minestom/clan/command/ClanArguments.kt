@@ -9,17 +9,19 @@ import dev.slne.surf.core.api.clan.SurfClanApi
 import dev.slne.surf.core.api.clan.clan.Clan
 import dev.slne.surf.core.api.clan.invite.ClanInvite
 import dev.slne.surf.core.api.clan.member.ClanMember
-import dev.slne.surf.core.core.client.clan.Messages
 import dev.slne.surf.core.core.client.clan.command.*
 import dev.slne.surf.core.core.client.clan.services.ClientClanService
+import dev.slne.surf.core.core.client.i18n.language
+import dev.slne.surf.core.core.client.i18n.translate
 import dev.slne.surf.core.minestom.command.PlayerLookupArgument
 import dev.slne.surf.core.minestom.command.commandArgumentScope
 import dev.slne.surf.core.minestom.command.failCommand
-import java.util.*
 import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.async
 import net.kyori.adventure.text.format.ShadowColor
 import net.kyori.adventure.text.format.TextColor
+import net.minestom.server.command.CommandSender
+import net.minestom.server.entity.Player
 
 /** Any clan, given by its tag; resolves to `null` for an unknown tag. */
 class ClanByTagArgument(nodeName: String) : CustomArgument<Deferred<Clan?>, String>(StringArgument(nodeName), { info ->
@@ -45,27 +47,36 @@ fun clanMemberArgument(nodeName: String) =
 fun pendingClanInviteArgument(nodeName: String) =
     PlayerLookupArgument(nodeName, ::findPendingInvite) { player -> pendingInviteeNames(player) }
 
-/** The clan the [node] argument names, `null` when it was left out. */
-suspend fun CommandArguments.optionalClan(node: String): Clan? {
+/** The clan the [node] argument names, `null` when it was left out; errors go to [sender]. */
+suspend fun CommandArguments.optionalClan(node: String, sender: CommandSender): Clan? {
     if (node !in this) return null
-    return get<Deferred<Clan?>>(node).await() ?: failCommand(Messages.unknownClanWithTag(getRaw(node).orEmpty()))
+    return get<Deferred<Clan?>>(node).await() ?: failUnknownClan(node, sender)
 }
 
-suspend fun CommandArguments.clan(node: String): Clan =
-    optionalClan(node) ?: failCommand(Messages.unknownClanWithTag(getRaw(node).orEmpty()))
+suspend fun CommandArguments.clan(node: String, sender: CommandSender): Clan =
+    optionalClan(node, sender) ?: failUnknownClan(node, sender)
 
-suspend fun CommandArguments.clanInvite(node: String): ClanInvite =
-    get<Deferred<ClanInvite?>>(node).await() ?: failCommand(Messages.noPendingInviteForClan(getRaw(node).orEmpty()))
+private fun CommandArguments.failUnknownClan(node: String, sender: CommandSender): Nothing =
+    failCommand(sender.translate("clan.argument.unknown-clan", "tag" to getRaw(node).orEmpty()))
 
-suspend fun CommandArguments.clanMember(node: String, player: UUID): ClanMember {
-    SurfClanApi.findClanByPlayer(player) ?: failCommand(Messages.NOT_IN_CLAN)
-    return get<Deferred<ClanMember?>>(node).await() ?: failCommand(Messages.unknownClanMember(getRaw(node).orEmpty()))
+suspend fun CommandArguments.clanInvite(node: String, player: Player): ClanInvite =
+    get<Deferred<ClanInvite?>>(node).await()
+        ?: failCommand(player.translate("clan.argument.no-invite-from-clan", "clan" to getRaw(node).orEmpty()))
+
+suspend fun CommandArguments.clanMember(node: String, player: Player): ClanMember {
+    requireClan(player)
+    return get<Deferred<ClanMember?>>(node).await()
+        ?: failCommand(player.translate("clan.argument.unknown-member", "name" to getRaw(node).orEmpty()))
 }
 
-suspend fun CommandArguments.pendingInvite(node: String, player: UUID): ClanInvite {
-    SurfClanApi.findClanByPlayer(player) ?: failCommand(Messages.NOT_IN_CLAN)
+suspend fun CommandArguments.pendingInvite(node: String, player: Player): ClanInvite {
+    requireClan(player)
     return get<Deferred<ClanInvite?>>(node).await()
-        ?: failCommand(Messages.noPendingInviteForPlayer(getRaw(node).orEmpty()))
+        ?: failCommand(player.translate("clan.argument.no-invite-for-player", "player" to getRaw(node).orEmpty()))
+}
+
+private suspend fun requireClan(player: Player) {
+    SurfClanApi.findClanByPlayer(player.uuid) ?: failCommand(player.translate("clan.common.not-in-clan"))
 }
 
 /**
@@ -79,7 +90,8 @@ abstract class HexColorArgument<T>(
     factory: (String) -> T?,
 ) : CustomArgument<T, String>(GreedyStringArgument(nodeName), { info ->
     val input = info.currentInput.trim()
-    normalizeHexColor(input, length)?.let(factory) ?: failCommand(invalidHexColorMessage(input, length))
+    normalizeHexColor(input, length)?.let(factory)
+        ?: failCommand(invalidHexColorMessage(info.sender.language(), input, length))
 }) {
     init {
         replaceSuggestions(ArgumentSuggestions.strings(suggestions))

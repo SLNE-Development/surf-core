@@ -1,5 +1,7 @@
 package dev.slne.surf.core.core.client.clan.command
 
+import dev.slne.surf.api.core.messages.adventure.plain
+import dev.slne.surf.core.core.client.i18n.TestTranslations
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertNotNull
@@ -49,9 +51,14 @@ class HexColorTest {
     }
 
     @Test
-    fun `the invalid color message names the input once`() {
-        val message = invalidHexColorMessage("xyz", CLAN_TAG_COLOR_LENGTH)
-        assertTrue(message.startsWith("'xyz' "))
-        assertFalse(message.contains("  "))
+    fun `the invalid color message names the input and an example`() {
+        TestTranslations.load()
+
+        val german = invalidHexColorMessage("de", "xyz", CLAN_TAG_COLOR_LENGTH).plain()
+        val english = invalidHexColorMessage("en", "xyz", CLAN_TAG_SHADOW_COLOR_LENGTH).plain()
+
+        assertTrue(german.endsWith("'xyz' ist keine gültige Farbe. Gib einen Hex-Farbcode mit 6 Stellen an, z. B. #FF6B6B."), german)
+        assertTrue(english.endsWith("'xyz' is not a valid colour. Enter a hex colour code with 8 digits, e.g. #FF6B6BCC."), english)
+        assertFalse(german.contains("  "))
     }
 }

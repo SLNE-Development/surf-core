@@ -2,20 +2,20 @@ package dev.slne.surf.core.core.client.clan.command
 
 import dev.slne.surf.api.core.messages.adventure.buildText
 import dev.slne.surf.core.api.clan.clan.Clan
-import dev.slne.surf.core.core.client.clan.components.ClanComponents
-import dev.slne.surf.core.core.common.clan.clan.ClanImpl
+import dev.slne.surf.core.core.client.i18n.SurfTranslations
+import net.kyori.adventure.text.Component
 import net.kyori.adventure.text.event.ClickEvent
 
-const val NO_TAG_COLOR_PERMISSION = "Du hast keine Berechtigung, die Farbe des Clan-Tags zu ändern."
-
-const val NOTHING_CHANGED = "Es hat sich nichts geändert."
-
 /**
- * The error shown when [input] is no hex color of [length] digits, with an example of a valid one.
+ * The error in [language] shown when [input] is no hex color of [length] digits, with an example
+ * of a valid one.
  */
-fun invalidHexColorMessage(input: String, length: Int): String {
+fun invalidHexColorMessage(language: String, input: String, length: Int): Component {
     val example = if (length == CLAN_TAG_SHADOW_COLOR_LENGTH) "#FF6B6BCC" else "#FF6B6B"
-    return "'$input' ist keine gültige Farbe. Gib einen Hex-Farbcode mit $length Stellen an, z. B. $example."
+    return SurfTranslations.translate(
+        language, "clan.argument.invalid-color",
+        "input" to input, "length" to length.toString(), "example" to example
+    )
 }
 
 /**
@@ -75,70 +75,17 @@ val CLAN_TAG_SHADOW_COLOR_SUGGESTIONS = listOf(
 )
 
 /**
- * Tells [targetName]'s clan membership, linking to the clan's information where there is one.
+ * Tells [targetName]'s clan membership in [language], linking to the clan's information where
+ * there is one.
  */
-fun whoisMessage(targetName: String, clan: Clan?) = buildText {
-    appendInfoPrefix()
-    variableValue(targetName)
+fun whoisMessage(language: String, targetName: String, clan: Clan?): Component {
+    if (clan == null) return SurfTranslations.translate(language, "clan.whois.no-clan", "player" to targetName)
 
-    if (clan == null) {
-        info(" ist in keinem Clan.")
-    } else {
-        info(" ist im Clan ")
-        append {
-            variableValue(clan.name)
-            hoverEvent(buildText {
-                info("Klicke, um Informationen über den Clan anzuzeigen.")
-            })
-            clickEvent(ClickEvent.runCommand("/clan info ${clan.tag}"))
-        }
-        info(".")
+    val clanName = buildText {
+        variableValue(clan.name)
+        hoverEvent(SurfTranslations.translate(language, "clan.common.info-hover"))
+        clickEvent(ClickEvent.runCommand("/clan info ${clan.tag}"))
     }
-}
 
-/**
- * Reports that the clan tag color was changed, and that it takes a while to propagate.
- */
-fun clanTagColorChangedMessage() = buildText {
-    appendSuccessPrefix()
-    success("Die Farbe des Clan-Tags wurde erfolgreich geändert.")
-    success(" Es kann ein paar Minuten dauern, bis die Änderung Netzwerkweit sichtbar ist.")
-}
-
-/**
- * Reports whether the player now accepts clan invitations.
- */
-fun clanInvitesToggledMessage(accept: Boolean) = buildText {
-    appendSuccessPrefix()
-    success("Du hast Einladungen zu Clans ")
-    if (accept) {
-        variableValue("aktiviert")
-    } else {
-        variableValue("deaktiviert")
-    }
-    success(".")
-}
-
-fun invalidatingCachesMessage() = buildText {
-    appendInfoPrefix()
-    info("Die Clan-Caches werden geleert...")
-}
-
-fun invalidatedCachesMessage() = buildText {
-    appendSuccessPrefix()
-    success("Die Clan-Caches wurden geleert.")
-}
-
-suspend fun clanDeletedMessage(clan: ClanImpl, deleted: Boolean) = buildText {
-    if (deleted) {
-        appendSuccessPrefix()
-        success("Der Clan ")
-        append(ClanComponents.renderClanInformationHover(clan, withInvite = false))
-        success(" wurde erfolgreich gelöscht.")
-    } else {
-        appendErrorPrefix()
-        error("Der Clan ")
-        append(ClanComponents.renderClanInformationHover(clan, withInvite = false))
-        error(" konnte nicht gelöscht werden.")
-    }
+    return SurfTranslations.translate(language, "clan.whois.in-clan", "player" to targetName, "clan" to clanName)
 }

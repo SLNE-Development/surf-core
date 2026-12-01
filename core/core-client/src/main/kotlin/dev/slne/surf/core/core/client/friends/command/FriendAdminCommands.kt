@@ -12,9 +12,9 @@ import java.util.*
  * sender's language.
  */
 object FriendAdminCommands {
-    /** The description of `/surfcore friends cooldown clear <spieler> [ziel]` (a translation key). */
+    /** The description of `/surfcore friends cooldown clear <player> [target]` (a translation key). */
     const val COOLDOWN_CLEAR_DESCRIPTION = "friends.admin.help.cooldown-clear"
-    const val COOLDOWN_CLEAR_ARGUMENTS = "clear <spieler> [ziel]"
+    const val COOLDOWN_CLEAR_ARGUMENTS = "clear <player> [target]"
 
     /**
      * Deletes the friend request cooldowns of [player] (named [playerName]), only the one towards

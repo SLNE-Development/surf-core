@@ -1,0 +1,150 @@
+# Texts of the clan feature (docs/translations.md). Keys: clan.<area>.<name>.
+
+# /clan help
+clan.help.title: 'Clans'
+clan.help.create: 'Gründet einen Clan'
+clan.help.info: 'Zeigt Informationen über einen Clan'
+clan.help.whois: 'Zeigt, in welchem Clan ein Spieler ist'
+clan.help.list: 'Zeigt alle Clans'
+clan.help.members: 'Zeigt die Mitglieder eines Clans'
+clan.help.chat: 'Schreibt in den Clan-Chat (kurz: /cc, /clanchat)'
+clan.help.invite: 'Lädt einen Spieler in deinen Clan ein'
+clan.help.revoke: 'Zieht eine Einladung zurück'
+clan.help.accept: 'Nimmt eine Einladung an'
+clan.help.deny: 'Lehnt eine Einladung ab'
+clan.help.promote: 'Befördert ein Mitglied'
+clan.help.demote: 'Stuft ein Mitglied herab'
+clan.help.kick: 'Wirft ein Mitglied aus dem Clan'
+clan.help.discord: 'Setzt oder entfernt den Discord-Link'
+clan.help.color: 'Ändert die Farbe des Clan-Tags'
+clan.help.leave: 'Verlässt deinen Clan'
+clan.help.delete: 'Löst deinen Clan auf'
+
+# Shared by several subcommands
+clan.common.not-in-clan: '<error-prefix/><error>Du bist in keinem Clan.</error>'
+clan.common.already-in-clan: '<error-prefix/><error>Du bist bereits in einem Clan.</error>'
+clan.common.no-longer-in-clan: '<error-prefix/><error>Du bist nicht mehr in dem Clan.</error>'
+clan.common.not-in-your-clan: '<error-prefix/><error>Der Spieler ist nicht in deinem Clan.</error>'
+clan.common.info-hover: '<info>Klicke, um Informationen über den Clan anzuzeigen.</info>'
+clan.common.confirm-button: '<error><bold>HIER</bold></error>'
+
+# Roles (the colour comes from the role)
+clan.role.member: 'Mitglied'
+clan.role.officer: 'Offizier'
+clan.role.leader: 'Anführer'
+clan.role.owner: 'Besitzer'
+
+# Arguments naming a clan, a member or an invitation
+clan.argument.unknown-clan: '<error-prefix/><error>Es gibt keinen Clan mit dem Tag ''{tag}''.</error>'
+clan.argument.unknown-member: '<error-prefix/><error>''{name}'' ist kein Mitglied deines Clans.</error>'
+clan.argument.no-invite-from-clan: '<error-prefix/><error>Du hast keine offene Einladung vom Clan ''{clan}''.</error>'
+clan.argument.no-invite-for-player: '<error-prefix/><error>''{player}'' hat keine offene Einladung in deinen Clan.</error>'
+clan.argument.invalid-color: '<error-prefix/><error>''{input}'' ist keine gültige Farbe. Gib einen Hex-Farbcode mit {length} Stellen an, z. B. {example}.</error>'
+
+# Clan information (hover and /clan info)
+clan.info.details: "<info><bold><smallcaps>Informationen</smallcaps></bold></info>\n<info><bold>| </bold></info><spacer><smallcaps>Name</smallcaps>: </spacer>{name}\n<info><bold>| </bold></info><spacer><smallcaps>Tag</smallcaps>: </spacer>{tag}\n<info><bold>| </bold></info><spacer><smallcaps>Anführer</smallcaps>: </spacer>{leaders}\n<info><bold>| </bold></info><spacer><smallcaps>Offiziere</smallcaps>: </spacer>{officers}\n<info><bold>| </bold></info><spacer><smallcaps>Mitglieder</smallcaps>: </spacer>{active} aktiv / {total} gesamt\n<info><bold>| </bold></info><spacer><smallcaps>Erstellt von</smallcaps>: </spacer>{creator}\n<info><bold>| </bold></info><spacer><smallcaps>Erstellt am</smallcaps>: </spacer>{created}"
+clan.info.discord-line: '<info><bold>| </bold></info><spacer>Discord: </spacer>{discord}'
+clan.info.discord-hover: "<spacer>Klicke, um eine Einladung zum Clan-Discord\nzu erhalten.</spacer>"
+
+# /clan create
+clan.create.success: '<success-prefix/><success>Der Clan </success>{clan}<success> wurde erfolgreich erstellt.</success>'
+clan.create.name-exists: '<error-prefix/><error>Ein Clan mit diesem Namen existiert bereits.</error>'
+clan.create.tag-exists: '<error-prefix/><error>Ein Clan mit diesem Tag existiert bereits.</error>'
+clan.create.exists: '<error-prefix/><error>Ein Clan mit diesem Namen oder Tag existiert bereits.</error>'
+clan.create.name-length: '<error-prefix/><error>Der Name muss zwischen </error><var>{min}</var><error> und </error><var>{max}</var><error> Zeichen lang sein.</error>'
+clan.create.tag-length: '<error-prefix/><error>Der Tag muss zwischen </error><var>{min}</var><error> und </error><var>{max}</var><error> Zeichen lang sein.</error>'
+clan.create.invalid-tag-characters: "<error-prefix/><error>Der Clan-Tag enthält ungültige Zeichen: </error>{characters}\n<error-prefix/><error>Er darf nur aus Buchstaben und Zahlen bestehen.</error>"
+clan.create.tag-not-allowed: '<error-prefix/><error>Der Clan-Tag ist nicht erlaubt.</error>'
+
+# /clan whois
+clan.whois.no-clan: '<info-prefix/><var>{player}</var><info> ist in keinem Clan.</info>'
+clan.whois.in-clan: '<info-prefix/><var>{player}</var><info> ist im Clan </info>{clan}<info>.</info>'
+
+# /clan list
+clan.list.title: '<primary><bold><smallcaps>Clans</smallcaps></bold></primary>'
+clan.list.entry: '<spacer>></spacer> <var>{name}</var> <info>({tag})</info>'
+
+# /clan members
+clan.members.title: '<primary><smallcaps>Mitglieder von </smallcaps></primary>{clan}'
+clan.members.online-hover: '<success>Online auf </success><var>{server}</var>'
+clan.members.last-seen: '<info>Zuletzt online: </info><var>{ago}</var><spacer> (</spacer><var>{date} Uhr</var><spacer>)</spacer>'
+clan.members.just-now: 'Gerade eben'
+clan.members.minutes-ago: '{count, plural, one {Vor # Minute} other {Vor # Minuten}}'
+clan.members.hours-ago: '{count, plural, one {Vor # Stunde} other {Vor # Stunden}}'
+clan.members.days-ago: '{count, plural, one {Vor # Tag} other {Vor # Tagen}}'
+
+# Invitations (/clan invite, revoke, accept, deny)
+clan.invite.no-permission: '<error-prefix/><error>Du hast keine Berechtigung, Spieler in den Clan einzuladen.</error>'
+clan.invite.invitee-in-clan: '<error-prefix/><error>Der Spieler ist bereits in einem Clan.</error>'
+clan.invite.invitee-already-invited: '<error-prefix/><error>Der Spieler wurde bereits eingeladen.</error>'
+clan.invite.invitee-disabled: '<error-prefix/><error>Der Spieler nimmt keine Einladungen an.</error>'
+clan.invite.not-found: '<error-prefix/><error>Diese Einladung existiert nicht mehr.</error>'
+clan.invite.already-denied: '<error-prefix/><error>Diese Einladung wurde bereits abgelehnt.</error>'
+clan.invite.revoke-failed: '<error-prefix/><error>Die Einladung konnte nicht zurückgezogen werden.</error>'
+clan.invite.revoked: '<success-prefix/><success>Die Einladung an </success><var>{player}</var><success> wurde zurückgezogen.</success>'
+clan.invite.sent: '<success-prefix/><success>Du hast </success><var>{player}</var><success> in den Clan </success>{clan}<success> eingeladen.</success>'
+clan.invite.received: '<info-prefix/><info>Du wurdest von </info><var>{player}</var><info> in den Clan </info><var>{clan}</var><info> eingeladen. </info>{accept} {deny}'
+clan.invite.accept-button: '<success>[Annehmen]</success>'
+clan.invite.accept-hover: '<info>Klicke hier, um die Einladung anzunehmen.</info>'
+clan.invite.deny-button: '<error>[Ablehnen]</error>'
+clan.invite.deny-hover: '<info>Klicke hier, um die Einladung abzulehnen.</info>'
+clan.invite.accepted: '<success-prefix/><success>Du bist dem Clan </success>{clan}<success> beigetreten.</success>'
+clan.invite.member-joined: '<info-prefix/><var>{player}</var><info> ist dem Clan beigetreten.</info>'
+clan.invite.denied: '<success-prefix/><success>Du hast die Einladung abgelehnt.</success>'
+clan.invite.denied-notification: '<info-prefix/><var>{player}</var><info> hat deine Clan-Einladung abgelehnt.</info>'
+clan.invite.pending: '<info-prefix/><info><smallcaps>Du hast noch </smallcaps></info><var>{count}</var><info><smallcaps> offene {count, plural, =1 {Clan-Einladung} other {Clan-Einladungen}}.</smallcaps></info>'
+
+# /clan kick, promote, demote
+clan.kick.self: '<error-prefix/><error>Du kannst dich nicht selbst rauswerfen.</error>'
+clan.kick.no-permission: '<error-prefix/><error>Du hast keine Berechtigung, diesen Spieler aus dem Clan zu entfernen.</error>'
+clan.kick.same-or-higher-role: '<error-prefix/><error>Du kannst keine Spieler mit der selben oder einer höheren Rolle rauswerfen.</error>'
+clan.kick.failed: '<error-prefix/><error>Fehler beim Entfernen des Spielers aus dem Clan.</error>'
+clan.kick.announcement: '<info-prefix/><var>{member}</var><info> wurde von </info><var>{actor}</var><info> aus dem Clan entfernt.</info>'
+clan.promote.self: '<error-prefix/><error>Du kannst dich nicht selbst befördern.</error>'
+clan.promote.no-permission: '<error-prefix/><error>Du hast keine Berechtigung, diesen Spieler zu befördern.</error>'
+clan.promote.same-or-higher-role: '<error-prefix/><error>Du kannst keinen Spieler befördern, der den selben oder einen höheren Rang hat.</error>'
+clan.promote.highest-role: '<error-prefix/><error>Der Spieler hat bereits die höchste Rolle im Clan.</error>'
+clan.promote.announcement: '<info-prefix/><var>{member}</var><info> wurde durch </info><var>{actor}</var><info> von </info>{old}<info> zu </info>{new}<info> befördert.</info>'
+clan.demote.self: '<error-prefix/><error>Du kannst dich nicht selbst degradieren.</error>'
+clan.demote.no-permission: '<error-prefix/><error>Du hast keine Berechtigung, diesen Spieler zu degradieren.</error>'
+clan.demote.same-or-higher-role: '<error-prefix/><error>Du kannst keinen Spieler degradieren, der den selben oder einen höheren Rang hat.</error>'
+clan.demote.lowest-role: '<error-prefix/><error>Der Spieler hat bereits den niedrigsten Rang.</error>'
+clan.demote.announcement: '<info-prefix/><var>{member}</var><info> wurde durch </info><var>{actor}</var><info> von </info>{old}<info> zu </info>{new}<info> degradiert.</info>'
+clan.role.change-failed: '<error-prefix/><error>Fehler beim Ändern der Rolle des Spielers.</error>'
+
+# /clan leave
+clan.leave.owner: '<error-prefix/><error>Du bist der Besitzer des Clans und kannst ihn nicht verlassen. Nutze /clan delete, um den Clan aufzulösen.</error>'
+clan.leave.question: '<warning-prefix/><warning>Möchtest du den Clan </warning>{clan}<warning> wirklich verlassen? Klicke </warning>{button}<warning> um den Clan zu verlassen.</warning>'
+clan.leave.hover: "<info>Klicke hier um den Clan zu verlassen.</info>\n\n\n<error><bold>Achtung: </bold>Du kannst den Vorgang nicht rückgängig machen.\n\nWenn du den Clan verlässt, verlierst du alle Rechte\nund benötigst erneut eine Einladung, um wieder den Clan beitreten zu können.</error>"
+clan.leave.clan-changed: '<error-prefix/><error>Der Clan, den du verlassen wolltest, hat sich geändert. Bitte versuche es erneut.</error>'
+clan.leave.left: '<success-prefix/><success>Du hast den Clan verlassen.</success>'
+clan.leave.announcement: '<info-prefix/><var>{player}</var><info> hat den Clan verlassen.</info>'
+
+# /clan delete
+clan.delete.no-permission: '<error-prefix/><error>Du hast keine Berechtigung, den Clan aufzulösen.</error>'
+clan.delete.too-many-members: '<error-prefix/><error>Du kannst den Clan nicht auflösen, da er mehr als {max} Mitglieder hat.</error>'
+clan.delete.question: '<warning-prefix/><warning>Bist du dir sicher, dass du den Clan </warning>{clan}<warning> auflösen möchtest? Klicke </warning>{button}<warning> um den Clan aufzulösen.</warning>'
+clan.delete.hover: "<info>Klicke hier, um den Clan aufzulösen.</info>\n\n<error><bold>Achtung: </bold>Alle Daten des Clans werden gelöscht \nund können nicht wiederhergestellt werden.\nAuch der Support kann keine Daten wiederherstellen.</error>"
+clan.delete.no-longer-in-clan: '<error-prefix/><error>Du bist nicht mehr in dem Clan, den du auflösen wolltest.</error>'
+clan.delete.failed: '<error-prefix/><error>Beim Löschen des Clans ist ein Fehler aufgetreten.</error>'
+clan.delete.announcement: '<success-prefix/><success>Der Clan </success>{clan}<success> wurde erfolgreich aufgelöst.</success>'
+
+# /clan discord
+clan.discord.no-permission: '<error-prefix/><error>Du hast keine Berechtigung, den Discord Link zu ändern.</error>'
+clan.discord.invalid-link: '<error-prefix/><error>Du musst einen gültigen Discord-Invite Link angeben!</error>'
+clan.discord.not-enough-members: '<error-prefix/><error>Dein Clan muss mindestens {count} aktive Mitglieder haben, um den Discord-Link ändern zu können.</error>'
+clan.discord.removed: '<success-prefix/><success>Der Discord Link wurde erfolgreich entfernt.</success>'
+clan.discord.set: '<success-prefix/><success>Der Discord Link wurde erfolgreich auf </success><var>{link}</var><success> gesetzt.</success>'
+
+# /clan color
+clan.color.no-permission: '<error-prefix/><error>Du hast keine Berechtigung, die Farbe des Clan-Tags zu ändern.</error>'
+clan.color.changed: '<success-prefix/><success>Die Farbe des Clan-Tags wurde erfolgreich geändert. Es kann ein paar Minuten dauern, bis die Änderung Netzwerkweit sichtbar ist.</success>'
+
+# /surfcore clan (/surfcorevelocity clan)
+clan.admin.help.reload: 'Lädt die Clan-Konfiguration neu'
+clan.admin.help.reload-proxy: 'Lädt die Clan-Konfiguration des Proxys neu'
+clan.admin.help.invalidatecaches: 'Leert alle Clan-Caches'
+clan.admin.help.delete: 'Löscht einen Clan'
+clan.admin.caches-invalidated: '<success-prefix/><success>Die Clan-Caches wurden geleert.</success>'
+clan.admin.deleted: '<success-prefix/><success>Der Clan </success>{clan}<success> wurde erfolgreich gelöscht.</success>'
+clan.admin.delete-failed: '<error-prefix/><error>Der Clan </error>{clan}<error> konnte nicht gelöscht werden.</error>'

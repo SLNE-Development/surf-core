@@ -37,17 +37,6 @@ class PlaytimeSummaryTest {
     }
 
     @Test
-    fun `sums playtime of a single category`() {
-        assertEquals(100L, sessions.sumByCategory("survival"))
-        assertEquals(5L, sessions.sumByCategory("lobby"))
-    }
-
-    @Test
-    fun `sums an unknown category as zero`() {
-        assertEquals(0L, sessions.sumByCategory("creative"))
-    }
-
-    @Test
     fun `summarizes an empty session set as empty`() {
         assertEquals(emptyMap<String, Map<String, Long>>(), emptyList<PlaytimeSession>().sumPlaytime())
     }

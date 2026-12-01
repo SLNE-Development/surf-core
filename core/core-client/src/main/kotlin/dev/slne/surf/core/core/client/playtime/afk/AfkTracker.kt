@@ -1,9 +1,9 @@
 package dev.slne.surf.core.core.client.playtime.afk
 
-import dev.slne.surf.api.core.messages.adventure.sendText
 import dev.slne.surf.api.core.util.emptyObjectSet
 import dev.slne.surf.core.api.playtime.event.AfkStateChangeEvent
 import dev.slne.surf.core.api.playtime.session.PlaytimeSession
+import dev.slne.surf.core.core.client.i18n.SurfTranslations
 import dev.slne.surf.core.core.client.playtime.platform.PlaytimePlatform
 import dev.slne.surf.core.core.client.playtime.service.PlaytimeService
 import dev.slne.surf.core.core.client.playtime.session.newPlaytimeSession
@@ -139,16 +139,9 @@ object AfkTracker {
 
         PlaytimePlatform.callAfkStateChangeEvent(AfkStateChangeEvent(playerUuid, isAfk))
 
-        PlaytimePlatform.onlinePlayer(playerUuid)?.sendText {
-            appendInfoPrefix()
-            info("Du bist nun ")
-
-            if (isAfk) {
-                info("AFK.")
-            } else {
-                info("nicht mehr AFK.")
-            }
-        }
+        PlaytimePlatform.onlinePlayer(playerUuid)?.sendMessage(
+            SurfTranslations.translate(playerUuid, if (isAfk) "playtime.afk.now-afk" else "playtime.afk.no-longer-afk")
+        )
 
         return true
     }

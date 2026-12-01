@@ -3,17 +3,20 @@ package dev.slne.surf.core.core.client.chat.processor
 import dev.slne.surf.api.core.util.logger
 import dev.slne.surf.core.api.chat.message.MessageContext
 import dev.slne.surf.core.api.chat.processor.PostChatProcessor
+import dev.slne.surf.core.core.common.monitoring.FeatureMetrics
 import kotlin.coroutines.cancellation.CancellationException
 
 private val log = logger()
 
 suspend fun runPreProcessors(context: MessageContext): MessageContext {
     var current = context
+    FeatureMetrics.chatMessage()
 
     for (processor in ChatProcessorRegistry.preChatProcessors) {
         current = processor.processAsync(current)
 
         if (current.isCancelled) {
+            FeatureMetrics.chatBlocked(processor.javaClass.simpleName.removeSuffix("PreChatProcessor").lowercase())
             return current
         }
     }

@@ -32,6 +32,12 @@ subprojects {
     // copy on the server.
     tasks.withType<com.github.jengelman.gradle.plugins.shadow.tasks.ShadowJar>().configureEach {
         relocate("io.sentry", "dev.slne.surf.core.libs.sentry")
+        // Monitoring (Micrometer, the Prometheus client and their histogram libraries): a server
+        // may run other plugins with their own copies.
+        relocate("io.micrometer", "dev.slne.surf.core.libs.micrometer")
+        relocate("io.prometheus", "dev.slne.surf.core.libs.prometheus")
+        relocate("org.HdrHistogram", "dev.slne.surf.core.libs.hdrhistogram")
+        relocate("org.LatencyUtils", "dev.slne.surf.core.libs.latencyutils")
     }
 
     afterEvaluate {

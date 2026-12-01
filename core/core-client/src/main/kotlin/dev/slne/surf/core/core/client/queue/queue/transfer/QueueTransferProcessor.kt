@@ -8,6 +8,7 @@ import dev.slne.surf.core.api.queue.SurfQueueApi
 import dev.slne.surf.core.api.server.SurfServer
 import dev.slne.surf.core.core.client.queue.config.SurfQueueConfig
 import dev.slne.surf.core.core.client.queue.metrics.QueueMetrics
+import dev.slne.surf.core.core.common.monitoring.FeatureMetrics
 import dev.slne.surf.core.core.common.queue.QueueSystem
 import dev.slne.surf.core.core.common.queue.queue.RedisQueueLockManager
 import dev.slne.surf.core.core.common.queue.queue.RedisQueueScore
@@ -145,6 +146,7 @@ class QueueTransferProcessor(
             TransferAction.DONE -> {
                 store.dequeue(uuid)
                 QueueMetrics.recordTransfer(serverName)
+                FeatureMetrics.queueWait(serverName, Duration.ofMillis((System.currentTimeMillis() - entry.addedAt).coerceAtLeast(0)))
                 log.atInfo()
                     .log("Transferred %s to %s", uuid, serverName)
             }

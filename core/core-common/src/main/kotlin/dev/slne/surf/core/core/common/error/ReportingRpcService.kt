@@ -1,5 +1,6 @@
 package dev.slne.surf.core.core.common.error
 
+import dev.slne.surf.core.core.common.monitoring.RpcMetrics
 import java.lang.reflect.InvocationHandler
 import java.lang.reflect.InvocationTargetException
 import java.lang.reflect.Method
@@ -52,7 +53,10 @@ object ReportingRpcService {
             }
 
             return try {
-                method.invoke(implementation, *arguments)
+                // Also the handler latency of the microservice (surf_core_rpc_server_seconds).
+                RpcMetrics.timed(RpcMetrics.Side.SERVER, serviceName.substringAfterLast('.'), method, arguments) {
+                    method.invoke(implementation, *it)
+                }
             } catch (e: InvocationTargetException) {
                 val cause = e.targetException
                 report(method, cause)

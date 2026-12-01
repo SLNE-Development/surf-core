@@ -1,5 +1,7 @@
 package dev.slne.surf.core.core.common.error
 
+import dev.slne.surf.core.core.common.monitoring.SurfMetrics
+import dev.slne.surf.core.core.common.monitoring.loki.LogErrorInfo
 import io.sentry.Sentry
 import io.sentry.SentryEvent
 import io.sentry.SentryLevel
@@ -243,6 +245,9 @@ object SurfErrorReporter {
                 current?.ownerOf ?: { null },
                 current?.isFramework ?: ErrorAttribution::isFrameworkPlugin,
             )
+            val plugin = pluginOf(details, attribution, current)
+            reported.rememberPlugin(throwable, plugin)
+            SurfMetrics.errorCaptured(plugin, capture.id)
             if (sending && current != null && admit(capture, attribution)) {
                 Sentry.captureEvent(buildEvent(eventId, code, throwable, capture, details, attribution, current))
             }
@@ -330,17 +335,37 @@ object SurfErrorReporter {
         event.setTag("capture", capture.id)
         event.setTag("platform", setup.platform)
         event.setTag("thread", thread)
-        // Before the server knows its plugins (Paper's bootstrap) no class can be attributed; a
-        // stack through surf-core's own packages is still surf-core's.
-        val plugin = details.plugin ?: attribution.plugin ?: details.tags["plugin.reported"]
-            ?: setup.ownPlugin.takeIf { attribution.feature != null } ?: "unknown"
-        event.setTag("plugin", plugin)
+        event.setTag("plugin", pluginOf(details, attribution, setup))
         attribution.entrypointPlugin?.let { event.setTag("plugin.entrypoint", it) }
         (details.feature ?: attribution.feature)?.let { event.setTag("feature", it) }
         setup.server()?.let { event.setTag("server", it) }
         setup.serverCategory()?.let { event.setTag("server.category", it) }
         details.tags.forEach { (key, value) -> event.setTag(key, value) }
         return event
+    }
+
+    // Before the server knows its plugins (Paper's bootstrap) no class can be attributed; a
+    // stack through surf-core's own packages is still surf-core's.
+    private fun pluginOf(details: ErrorDetails, attribution: Attribution, setup: Setup?): String =
+        details.plugin ?: attribution.plugin ?: details.tags["plugin.reported"]
+            ?: setup?.ownPlugin?.takeIf { attribution.feature != null } ?: "unknown"
+
+    /**
+     * The code and blamed plugin of [throwable] for a log line shipped to Loki: from its report if
+     * it (or a cause) was reported, otherwise the plugin from its stack and no code. Never throws.
+     */
+    fun logInfoOf(throwable: Throwable): LogErrorInfo? = try {
+        reported.entryOf(throwable)?.let { LogErrorInfo(it.code, it.plugin) } ?: run {
+            val current = setup
+            val attribution = ErrorAttribution.resolve(
+                throwable,
+                current?.ownerOf ?: { null },
+                current?.isFramework ?: ErrorAttribution::isFrameworkPlugin,
+            )
+            LogErrorInfo(null, attribution.plugin ?: current?.ownPlugin?.takeIf { attribution.feature != null })
+        }
+    } catch (_: Throwable) {
+        null
     }
 
     /**

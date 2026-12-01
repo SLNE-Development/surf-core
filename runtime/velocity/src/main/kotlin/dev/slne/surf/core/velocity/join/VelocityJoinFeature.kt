@@ -1,6 +1,7 @@
 package dev.slne.surf.core.velocity.join
 
 import com.github.shynixn.mccoroutine.velocity.registerSuspend
+import dev.slne.surf.core.core.common.monitoring.SurfMetrics
 import com.velocitypowered.api.event.ResultedEvent
 import com.velocitypowered.api.event.Subscribe
 import com.velocitypowered.api.event.connection.LoginEvent
@@ -50,6 +51,7 @@ object VelocityJoinFeature : VelocityFeature {
         }
 
         val denial = JoinRequirements.check(VelocityJoinAttempt(event.player, null)) ?: return
+        SurfMetrics.joinDenied(denial.requirementId)
         log.atInfo().log("%s may not join the network (%s)", event.player.username, denial.requirementId)
         event.result = ResultedEvent.ComponentResult.denied(denial.reason)
     }
@@ -61,6 +63,7 @@ object VelocityJoinFeature : VelocityFeature {
         val serverName = target.serverInfo.name
 
         val denial = checkServer(player, serverName) ?: return
+        SurfMetrics.joinDenied(denial.requirementId)
         log.atInfo().log("%s may not join %s (%s)", player.username, serverName, denial.requirementId)
 
         event.result = ServerPreConnectEvent.ServerResult.denied()

@@ -1,5 +1,7 @@
 package dev.slne.surf.core.core.client.config
 
+import dev.slne.surf.core.core.common.monitoring.timed
+import dev.slne.surf.core.core.common.monitoring.SurfMetrics
 import dev.slne.surf.api.core.config.manager.SpongeConfigManager
 import dev.slne.surf.api.core.util.logger
 import dev.slne.surf.core.core.client.SurfCoreClient
@@ -60,7 +62,7 @@ object ConfigStore {
     /** How long start-up waits for the microservice before falling back to the cache. */
     val STARTUP_TIMEOUT: Duration = 10.seconds
 
-    private val rpc by lazy { SurfCoreClient.rabbitApi.createRpcService<ConfigRpcService>() }
+    private val rpc by lazy { SurfCoreClient.rabbitApi.createRpcService<ConfigRpcService>().timed() }
     internal var rpcOverride: ConfigRpcService? = null
     private val service get() = rpcOverride ?: rpc
 
@@ -295,6 +297,7 @@ object ConfigStore {
             return false
         }
         for (config in configsOf(feature)) config.apply(entries, identity.scopes)
+        SurfMetrics.configReloaded(feature)
         return true
     }
 

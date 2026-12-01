@@ -13,6 +13,7 @@ import dev.slne.surf.core.microservice.deathmessages.DeathMessagesMicroserviceMo
 import dev.slne.surf.core.microservice.error.MicroserviceErrorReporting
 import dev.slne.surf.core.microservice.friends.FriendsMicroserviceModule
 import dev.slne.surf.core.microservice.i18n.TranslationsMicroserviceModule
+import dev.slne.surf.core.microservice.monitoring.MicroserviceMonitoring
 import dev.slne.surf.core.microservice.player.PlayerMicroserviceModule
 import dev.slne.surf.core.microservice.playtime.PlaytimeMicroserviceModule
 import dev.slne.surf.core.microservice.settings.SettingsMicroserviceModule
@@ -84,15 +85,20 @@ class CoreMicroservice : Microservice() {
             modules.forEach { it.createTables() }
         }
 
+        MicroserviceMonitoring.registerRedis(redisApi)
         withContext(Dispatchers.IO) { redisApi.freezeAndConnect() }
         Changes.connect(redisApi)
+        MicroserviceMonitoring.start(redisApi, databaseApi)
 
         modules.forEach { it.registerRpcServices(rabbitApi) }
 
         rabbitApi.freezeAndConnect()
+        MicroserviceMonitoring.rabbitConnected(true)
     }
 
     override suspend fun onDisable() {
+        MicroserviceMonitoring.rabbitConnected(false)
+        MicroserviceMonitoring.stop()
         rabbitApi.disconnect()
         Changes.disconnect()
         withContext(Dispatchers.IO) { redisApi.disconnect() }

@@ -25,6 +25,11 @@ dependencies {
     // The capture appender hooks into the server's Log4j2; every platform ships log4j-core.
     compileOnly(libs.log4j.core)
     testImplementation(libs.log4j.core)
+
+    // Monitoring (docs/monitoring.md): one Prometheus registry per process, shaded and relocated
+    // to dev.slne.surf.core.libs.* like Sentry.
+    api(libs.micrometer.core)
+    api(libs.micrometer.registry.prometheus)
 }
 
 /**

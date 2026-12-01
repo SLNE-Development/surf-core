@@ -10,6 +10,7 @@ import dev.slne.surf.core.core.common.error.LoadedPlugin
 import dev.slne.surf.core.core.common.error.PluginOwnerLookup
 import dev.slne.surf.core.core.common.error.RunningCommand
 import dev.slne.surf.core.core.common.error.SurfErrorReporter
+import dev.slne.surf.core.core.common.monitoring.SurfMonitoring
 import dev.slne.surf.core.paper.core.surfServerConfig
 import java.nio.file.Path
 import java.util.concurrent.ConcurrentHashMap
@@ -55,7 +56,11 @@ object PaperErrorReporting {
         Bukkit.getPluginManager().registerEvents(PaperErrorListener, plugin)
     }
 
-    fun shutdown() = SurfErrorReporter.shutdown()
+    fun shutdown() {
+        SurfErrorReporter.shutdown()
+        // Last, so the log lines of the shutdown are still shipped.
+        SurfMonitoring.shutdown()
+    }
 
     private object PaperErrorListener : Listener {
         /** The command each thread is about to run, see [PaperErrorHooks.runningCommand]. */

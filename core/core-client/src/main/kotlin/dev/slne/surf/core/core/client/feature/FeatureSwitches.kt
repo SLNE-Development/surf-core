@@ -1,5 +1,7 @@
 package dev.slne.surf.core.core.client.feature
 
+import dev.slne.surf.core.core.common.monitoring.SurfMetrics
+import dev.slne.surf.core.core.common.monitoring.SurfMonitoring
 import dev.slne.surf.api.core.config.createSpongeYmlConfigManager
 import dev.slne.surf.api.core.config.surfConfigApi
 import dev.slne.surf.api.core.util.logger
@@ -119,6 +121,8 @@ object FeatureSwitches {
 
         val decision = decide(features, switches)
         SurfFeatures.install(identity.server, decision.enabled.toSet(), decision.disabled)
+        SurfMetrics.featureStates(decision.enabled, decision.disabled)
+        if (SurfMonitoring.FEATURE in decision.disabled) SurfMonitoring.switchOff()
 
         log.atInfo().log("Features on %s: %s", identity.server, decision.enabled.joinToString(", "))
         if (decision.switchedOff.isNotEmpty()) {

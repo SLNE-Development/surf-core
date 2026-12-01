@@ -9,6 +9,7 @@ import dev.slne.surf.core.core.common.error.ErrorPlayer
 import dev.slne.surf.core.core.common.error.LoadedPlugin
 import dev.slne.surf.core.core.common.error.PluginOwnerLookup
 import dev.slne.surf.core.core.common.error.SurfErrorReporter
+import dev.slne.surf.core.core.common.monitoring.SurfMonitoring
 import java.nio.file.Path
 import net.minestom.server.MinecraftServer
 import net.minestom.server.entity.Player
@@ -64,6 +65,8 @@ object MinestomErrorReporting {
         ourHandler = null
         previousHandler = null
         SurfErrorReporter.shutdown()
+        // Last, so the log lines of the shutdown are still shipped.
+        SurfMonitoring.shutdown()
     }
 }
 

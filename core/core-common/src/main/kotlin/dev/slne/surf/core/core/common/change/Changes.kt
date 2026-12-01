@@ -1,5 +1,6 @@
 package dev.slne.surf.core.core.common.change
 
+import dev.slne.surf.core.core.common.monitoring.SurfMetrics
 import dev.slne.surf.api.core.util.logger
 import dev.slne.surf.core.core.common.error.SurfErrorReporter
 import dev.slne.surf.redis.RedisApi
@@ -111,6 +112,7 @@ object Changes {
             log.atWarning().log("Ignoring malformed change on %s: %s", CHANNEL, raw)
             return
         }
+        SurfMetrics.changeEvent(change.type)
         val handlers = handlers[change.type].orEmpty()
         for (handler in handlers) {
             scope.launch {

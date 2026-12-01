@@ -14,6 +14,7 @@ import dev.slne.surf.core.core.common.error.ErrorPlayer
 import dev.slne.surf.core.core.common.error.LoadedPlugin
 import dev.slne.surf.core.core.common.error.PluginOwnerLookup
 import dev.slne.surf.core.core.common.error.SurfErrorReporter
+import dev.slne.surf.core.core.common.monitoring.SurfMonitoring
 import java.nio.file.Path
 import kotlin.jvm.optionals.getOrNull
 
@@ -44,7 +45,11 @@ object VelocityErrorReporting {
         )
     }
 
-    fun shutdown() = SurfErrorReporter.shutdown()
+    fun shutdown() {
+        SurfErrorReporter.shutdown()
+        // Last, so the log lines of the shutdown are still shipped.
+        SurfMonitoring.shutdown()
+    }
 
     /** Registered with the event manager once the plugin is constructed. */
     object Listener {

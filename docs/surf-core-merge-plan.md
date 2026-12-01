@@ -86,7 +86,7 @@ Version: **3.0.0** (breaking for every consumer).
    `ClanCapability`, …). surf-core's player data becomes capabilities too:
    - `PresenceCapability`: `isOnline`, `name`, `currentServer`, `currentProxy`, `connectedSince`
      (non-suspending, read from the Redis SyncMap; `null` when offline), `sendText(…)`,
-     `send(server)` / `send(proxy)` (suspend).
+     `send(server)` / `send(proxy)` and `teleportTo(target)` (suspend).
    - `HistoryCapability`: `firstSeen()`, `lastSeen()`, `nameHistory()`, `ipHistory()`,
      `textureHistory()` (suspend, via RPC).
    The mutable snapshot surf-core keeps in Redis today (`data class SurfPlayer`) is renamed to an

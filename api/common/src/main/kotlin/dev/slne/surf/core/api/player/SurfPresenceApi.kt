@@ -28,6 +28,9 @@ interface SurfPresenceApi {
     suspend fun send(uuid: UUID, server: SurfServer): SurfServerConnectResult
     suspend fun send(uuid: UUID, proxy: SurfProxyServer): SurfProxyServerConnectionResult
 
+    /** Teleports the player [uuid] to the player [target] across servers, see [PresenceCapability.teleportTo]. */
+    suspend fun teleport(uuid: UUID, target: UUID): SurfTeleportResult
+
     companion object : SurfPresenceApi by instance {
         val INSTANCE: SurfPresenceApi get() = instance
     }

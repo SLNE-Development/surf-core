@@ -1,7 +1,10 @@
 package dev.slne.surf.core.core.common.player
 
 import com.google.auto.service.AutoService
+import dev.slne.surf.core.api.player.SurfPlayer
 import dev.slne.surf.core.api.player.SurfPresenceApi
+import dev.slne.surf.core.api.player.SurfTeleportResult
+import dev.slne.surf.core.core.client.network.PlayerTeleportService
 import dev.slne.surf.core.api.server.SurfProxyServer
 import dev.slne.surf.core.api.server.SurfServer
 import dev.slne.surf.core.core.common.CoreInstance
@@ -24,4 +27,7 @@ class SurfPresenceApiImpl : SurfPresenceApi {
 
     override suspend fun send(uuid: UUID, server: SurfServer) = PlayerTransferService.send(uuid, server)
     override suspend fun send(uuid: UUID, proxy: SurfProxyServer) = PlayerTransferService.send(uuid, proxy)
+
+    override suspend fun teleport(uuid: UUID, target: UUID): SurfTeleportResult =
+        PlayerTeleportService.teleport(SurfPlayer(uuid), SurfPlayer(target))
 }

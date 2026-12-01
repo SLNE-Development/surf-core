@@ -45,7 +45,7 @@ call sites or behaviour to re-check.
 | Repo | Default branch | What it uses | Effort | PR | Status |
 |---|---|---|---|---|---|
 | civilization | `master` | surf-core 2.x (`SurfCoreApi`, servers, `sendPlayerAwaiting`, `getPlayer`, offline-player argument, Paper `surfPlayer`) on Paper and Minestom; surf-player-api chat (pre-processor, deletion/teleport handlers), tab (render event, placeholders), queue (slots provider), clan; plugin deps `surf-player-paper/minestom`; nodes `surf.player.chat.delete/teleport` | L | [civilization#51](https://github.com/SLNE-Development/civilization/pull/51) | builds, except `civilization-minestom-lobby`, which fails on `master` too (the lobby API `dev.slne.minestom.lobby.api` is not on its classpath); needs follow-up there |
-| surf-sharding | `master` | surf-core 2.x servers, connect results, `sendPlayerAwaiting`, Paper `surfPlayer`; surf-player-api chat (redirector, pre-processor, `MessageContextRenderer`) and settings; `/ntp` via `performCommand` | L | [surf-sharding#8](https://github.com/SLNE-Development/surf-sharding/pull/8) | builds, tests pass; `/ntp` → `/surfcore network teleport` (see below) |
+| surf-sharding | `master` | surf-core 2.x servers, connect results, `sendPlayerAwaiting`, Paper `surfPlayer`; surf-player-api chat (redirector, pre-processor, `MessageContextRenderer`) and settings; `/ntp` via `performCommand` | L | [surf-sharding#8](https://github.com/SLNE-Development/surf-sharding/pull/8) | builds, tests pass; `/ntp` → `SurfPlayer.teleportTo`, needs 3.0.0 **including [surf-player#24](https://github.com/SLNE-Development/surf-player/pull/24)** |
 | surf-lobby | `version/26.2` | surf-core 2.x servers and server states, `getPlayer`, `sendPlayerAwaiting`; surf-player-api profile, settings, queue, friends; plugin deps `surf-player-paper/minestom` | M | [surf-lobby#53](https://github.com/SLNE-Development/surf-lobby/pull/53) | builds |
 | surf-event | `version/26.1` | `withCore…()` in buildSrc conventions; xp-event `SurfCoreApi`; hide-and-seek surf-player-api nametag; plugin dep `surf-player-paper` | S | [surf-event#28](https://github.com/SLNE-Development/surf-event/pull/28) | builds (all 15 projects) |
 | surf-odyssey | `master` | surf-core 2.x in hub-common (travel, reconnect, progression) and the Velocity runtime; surf-core-paper/velocity plugin names and docker configs (unchanged in 3.0) | M | [surf-odyssey#10](https://github.com/SLNE-Development/surf-odyssey/pull/10) | migration compiles; build fails on an unrelated Paper API change (`PlayerTakeLecternBookEvent.lectern` became nullable, `WorldChangeListener.kt:239`), needs follow-up |
@@ -69,8 +69,8 @@ call sites or behaviour to re-check.
 Rollout notes from the PRs:
 
 - **Permissions:** civilization checks `surf.core.chat.delete` / `surf.core.chat.teleport` (was
-  `surf.player.chat.*`). surf-sharding's random teleport now dispatches `/surfcore network teleport`,
-  which needs `surf.core.admin` and `surf.core.command.networkteleport` for whoever triggers it.
+  `surf.player.chat.*`). surf-sharding's random teleport no longer dispatches `/ntp`, so it needs
+  no network-teleport or admin node any more.
 - **Hooks that used to be optional:** surf-lobby, surf-sharding and surf-freebuild treated
   `surf-player-paper` as optional; `surf-core-paper` is a required dependency, so these hooks are
   always on. A server that disables a feature (chat, settings, profile) in 3.0 gets
@@ -93,11 +93,11 @@ Rollout notes from the PRs:
 
 ## APIs that no longer exist
 
-Every API member the consumers call exists in 3.0 under its new name, with one gap:
+Every API member the consumers call exists in 3.0 under its new name. One API was added for them:
 
-- **Teleporting a player to another player across servers.** surf-sharding's `/rtp` helper
-  (`RandomTeleportCommand.kt:21-26`) used `/ntp <player>`. 3.0 does this only inside
-  `NetworkCommands.teleport` with the internal `SurfPlayerTeleportRequestRedisEvent`; there is no
-  public `SurfPlayer.teleportTo(target)` (or similar). The PR keeps dispatching the command
-  (`/surfcore network teleport <player>`) instead of using internals. A public API for it would let
-  surf-sharding drop the command and its admin permission requirement.
+- **Teleporting a player to another player across servers.** surf-sharding's random teleport
+  (`RandomTeleportCommand.kt`) dispatched `/ntp <player>`, and 3.0 had no public replacement.
+  [surf-player#24](https://github.com/SLNE-Development/surf-player/pull/24) adds
+  `SurfPlayer.teleportTo(target)` / `SurfPresenceApi.teleport(uuid, target)`
+  (`SurfTeleportResult`), which `/surfcore network teleport` uses as well. surf-sharding#8 uses it,
+  so **surf-sharding needs a 3.0.0 that includes #24**.

@@ -1,13 +1,13 @@
-package dev.slne.surf.transaction.core.common.transactional
+package dev.slne.surf.core.core.common.transaction.transactional
 
-import dev.slne.surf.transaction.api.transaction.PendingTransactionResult
-import dev.slne.surf.transaction.api.transaction.Transaction
-import dev.slne.surf.transaction.api.transaction.TransactionCommitResult
-import dev.slne.surf.transaction.api.transaction.TransactionRollbackResult
-import dev.slne.surf.transaction.api.transactional.PendingExecutionDecision
-import dev.slne.surf.transaction.api.transactional.PendingExecutionResult
-import dev.slne.surf.transaction.api.transactional.PendingLifecycleFailure
-import dev.slne.surf.transaction.api.transactional.PendingRollbackPolicy
+import dev.slne.surf.core.api.transaction.PendingTransactionResult
+import dev.slne.surf.core.api.transaction.Transaction
+import dev.slne.surf.core.api.transaction.TransactionCommitResult
+import dev.slne.surf.core.api.transaction.TransactionRollbackResult
+import dev.slne.surf.core.api.transaction.transactional.PendingExecutionDecision
+import dev.slne.surf.core.api.transaction.transactional.PendingExecutionResult
+import dev.slne.surf.core.api.transaction.transactional.PendingLifecycleFailure
+import dev.slne.surf.core.api.transaction.transactional.PendingRollbackPolicy
 import java.util.UUID
 import kotlin.coroutines.cancellation.CancellationException
 

@@ -1,6 +1,6 @@
-package dev.slne.surf.transaction.core.client.currency
+package dev.slne.surf.core.core.client.transaction.currency
 
-import dev.slne.surf.transaction.api.currency.CurrencyScale
+import dev.slne.surf.core.api.transaction.currency.CurrencyScale
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertThrows
 import org.junit.jupiter.api.Test

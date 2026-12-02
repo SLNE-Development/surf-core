@@ -1,6 +1,6 @@
-package dev.slne.surf.transaction.core.common.transaction
+package dev.slne.surf.core.core.common.transaction
 
-import dev.slne.surf.transaction.api.transaction.data.TransactionData
+import dev.slne.surf.core.api.transaction.data.TransactionData
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNotEquals
 import org.junit.jupiter.api.Assertions.assertNull

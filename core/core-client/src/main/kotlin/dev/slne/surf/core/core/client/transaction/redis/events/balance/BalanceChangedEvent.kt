@@ -1,4 +1,4 @@
-package dev.slne.surf.transaction.core.client.redis.events.balance
+package dev.slne.surf.core.core.client.transaction.redis.events.balance
 
 import dev.slne.surf.api.core.serializer.java.uuid.SerializableUUID
 import dev.slne.surf.redis.event.RedisEvent

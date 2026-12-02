@@ -1,13 +1,14 @@
-package dev.slne.surf.transaction.microservice.db.currency
+package dev.slne.surf.core.microservice.transaction.db.currency
 
+import dev.slne.surf.core.api.transaction.currency.Currency
+import dev.slne.surf.core.api.transaction.currency.CurrencyScale
+import dev.slne.surf.core.microservice.CoreSchemas
 import dev.slne.surf.database.columns.component
 import dev.slne.surf.database.libs.org.jetbrains.exposed.v1.core.eq
 import dev.slne.surf.database.libs.org.jetbrains.exposed.v1.core.or
 import dev.slne.surf.database.table.AuditableLongIdTable
-import dev.slne.surf.transaction.api.currency.Currency
-import dev.slne.surf.transaction.api.currency.CurrencyScale
 
-object CurrencyTable: AuditableLongIdTable("currencies") {
+object CurrencyTable : AuditableLongIdTable("${CoreSchemas.transaction}.currencies") {
     val name = varchar("name", Currency.CURRENCY_NAME_MAX_LENGTH).uniqueIndex()
     val displayName = component("display_name")
     val symbol = varchar("symbol", Currency.CURRENCY_SYMBOL_MAX_LENGTH)

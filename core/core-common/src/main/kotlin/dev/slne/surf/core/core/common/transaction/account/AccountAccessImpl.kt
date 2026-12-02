@@ -1,9 +1,9 @@
-package dev.slne.surf.transaction.core.common.account
+package dev.slne.surf.core.core.common.transaction.account
 
-import dev.slne.surf.transaction.api.account.Account
-import dev.slne.surf.transaction.api.account.AccountAccess
-import dev.slne.surf.transaction.api.account.result.AccountCreationResult
-import dev.slne.surf.transaction.api.account.result.AccountDeleteResult
+import dev.slne.surf.core.api.transaction.account.Account
+import dev.slne.surf.core.api.transaction.account.AccountAccess
+import dev.slne.surf.core.api.transaction.account.result.AccountCreationResult
+import dev.slne.surf.core.api.transaction.account.result.AccountDeleteResult
 import java.util.*
 
 class AccountAccessImpl(override val userUuid: UUID) : AccountAccess {

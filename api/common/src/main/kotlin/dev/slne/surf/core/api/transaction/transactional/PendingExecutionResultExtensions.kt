@@ -1,6 +1,6 @@
-package dev.slne.surf.transaction.api.transactional
+package dev.slne.surf.core.api.transaction.transactional
 
-import dev.slne.surf.transaction.api.transaction.Transaction
+import dev.slne.surf.core.api.transaction.Transaction
 
 /**
  * The financial transaction associated with this result, or `null` when none exists.

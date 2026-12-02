@@ -29,6 +29,7 @@ import dev.slne.surf.core.paper.profile.PaperProfileFeature
 import dev.slne.surf.core.paper.queue.PaperQueueFeature
 import dev.slne.surf.core.paper.settings.PaperSettingsFeature
 import dev.slne.surf.core.paper.tab.PaperTabFeature
+import dev.slne.surf.core.paper.transaction.PaperTransactionFeature
 import dev.slne.surf.core.paper.vanish.PaperVanishFeature
 import dev.slne.surf.core.paper.discordlink.PaperDiscordLinkFeature
 import dev.slne.surf.core.paper.join.PaperJoinFeature
@@ -53,6 +54,8 @@ class SurfCorePaperPlugin : SuspendingJavaPlugin() {
         PaperI18nFeature,
         PaperJoinFeature,
         PaperSettingsFeature,
+        // Before playtime: its paychecks are paid in the default currency.
+        PaperTransactionFeature,
         PaperPlaytimeFeature,
         PaperVanishFeature,
         PaperChatFeature,

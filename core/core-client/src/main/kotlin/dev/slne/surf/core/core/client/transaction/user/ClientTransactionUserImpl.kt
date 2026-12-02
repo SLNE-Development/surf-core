@@ -1,8 +1,8 @@
-package dev.slne.surf.transaction.core.client.user
+package dev.slne.surf.core.core.client.transaction.user
 
-import dev.slne.surf.transaction.api.currency.Currency
-import dev.slne.surf.transaction.core.client.balance.BalanceCache
-import dev.slne.surf.transaction.core.common.user.TransactionUserImpl
+import dev.slne.surf.core.api.transaction.currency.Currency
+import dev.slne.surf.core.core.client.transaction.balance.BalanceCache
+import dev.slne.surf.core.core.common.transaction.user.TransactionUserImpl
 import java.util.*
 
 class ClientTransactionUserImpl(userUuid: UUID) : TransactionUserImpl(userUuid) {

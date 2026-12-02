@@ -85,12 +85,28 @@ object FeatureMetrics {
         "ClanInviteRpcService.acceptInvite" to ("clan" to "join"),
         "ClanMemberRpcService.deleteMember" to ("clan" to "leave"),
         "ClanMemberRpcService.updateMemberRole" to ("clan" to "role"),
+        "TransactionRpcService.createTransaction" to ("transaction" to "transaction"),
+        "TransactionRpcService.createTransfer" to ("transaction" to "transfer"),
+        "TransactionRpcService.externalDeposit" to ("transaction" to "external-deposit"),
+        "CurrencyRpcService.create" to ("transaction" to "currency-create"),
     )
 
-    /** Counts [service].[method] as a friend or clan action if it is one. */
+    /**
+     * A transaction action ([action]: `transaction`, `transfer`, `external-deposit`,
+     * `currency-create`). Counted per handled call; the call's own result (e.g. insufficient
+     * funds) is not part of the tag.
+     */
+    fun transactionAction(action: String) =
+        SurfMetrics.counter("transaction.actions", Tags.of("action", action)).increment()
+
+    /** Counts [service].[method] as a friend, clan or transaction action if it is one. */
     internal fun rpcHandled(service: String, method: String) {
         val (feature, action) = RPC_ACTIONS["$service.$method"] ?: return
-        if (feature == "friend") friendAction(action) else clanAction(action)
+        when (feature) {
+            "friend" -> friendAction(action)
+            "clan" -> clanAction(action)
+            else -> transactionAction(action)
+        }
     }
 
     // ---- vanish --------------------------------------------------------------------------------

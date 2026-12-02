@@ -1,9 +1,10 @@
-package dev.slne.surf.transaction.core.common.account
+package dev.slne.surf.core.core.common.transaction.account
 
-import dev.slne.surf.transaction.api.account.Account
-import dev.slne.surf.transaction.api.account.AccountService
-import dev.slne.surf.transaction.api.account.member.results.AccountMemberResult
-import dev.slne.surf.transaction.api.account.result.AccountDeleteResult
+import dev.slne.surf.api.core.util.requiredService
+import dev.slne.surf.core.api.transaction.account.Account
+import dev.slne.surf.core.api.transaction.account.AccountService
+import dev.slne.surf.core.api.transaction.account.member.results.AccountMemberResult
+import dev.slne.surf.core.api.transaction.account.result.AccountDeleteResult
 import java.util.*
 
 interface CoreAccountService : AccountService {
@@ -26,5 +27,6 @@ interface CoreAccountService : AccountService {
 
     suspend fun completeAccountNameSuggestions(input: String, maxSuggestions: Int): List<String>
 
-    companion object : CoreAccountService by AccountService.INSTANCE as CoreAccountService
+    /** The client implementation, unguarded (see `CoreTransactionService`). */
+    companion object : CoreAccountService by requiredService<AccountService>() as CoreAccountService
 }

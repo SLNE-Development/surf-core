@@ -21,7 +21,6 @@ dependencies {
     api(projects.surfCoreApiMinestom)
 
     compileOnly(libs.luckperms.api)
-    compileOnly(libs.surf.transaction.api)
 }
 
 // Lets Minestom's test environment connect players outside virtual threads (minimap tests).

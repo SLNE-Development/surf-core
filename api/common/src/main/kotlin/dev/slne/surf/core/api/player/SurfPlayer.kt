@@ -13,6 +13,7 @@ import dev.slne.surf.core.api.profile.ProfileCapability
 import dev.slne.surf.core.api.queue.QueueCapability
 import dev.slne.surf.core.api.settings.SettingsCapability
 import dev.slne.surf.core.api.tab.TabCapability
+import dev.slne.surf.core.api.transaction.TransactionCapability
 import dev.slne.surf.core.api.vanish.VanishCapability
 import java.util.*
 import kotlinx.serialization.Serializable
@@ -58,6 +59,7 @@ value class SurfPlayer(override val uuid: UUID) :
     QueueCapability,
     SettingsCapability,
     TabCapability,
+    TransactionCapability,
     VanishCapability {
 
     override fun toString(): String = "SurfPlayer($uuid)"

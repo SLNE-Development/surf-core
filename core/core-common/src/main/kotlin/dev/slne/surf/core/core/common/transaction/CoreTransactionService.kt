@@ -1,11 +1,12 @@
-package dev.slne.surf.transaction.core.common.transaction
+package dev.slne.surf.core.core.common.transaction
 
-import dev.slne.surf.transaction.api.account.Account
-import dev.slne.surf.transaction.api.currency.Currency
-import dev.slne.surf.transaction.api.transaction.PendingTransactionResult
-import dev.slne.surf.transaction.api.transaction.TransactionResult
-import dev.slne.surf.transaction.api.transaction.TransactionService
-import dev.slne.surf.transaction.api.transaction.data.TransactionData
+import dev.slne.surf.api.core.util.requiredService
+import dev.slne.surf.core.api.transaction.PendingTransactionResult
+import dev.slne.surf.core.api.transaction.TransactionResult
+import dev.slne.surf.core.api.transaction.TransactionService
+import dev.slne.surf.core.api.transaction.account.Account
+import dev.slne.surf.core.api.transaction.currency.Currency
+import dev.slne.surf.core.api.transaction.data.TransactionData
 import java.math.BigDecimal
 import java.util.*
 import kotlin.time.Duration
@@ -87,6 +88,11 @@ interface CoreTransactionService : TransactionService {
         ignoreDisabled: Boolean
     ): BigDecimal
 
+    /**
+     * The client implementation, unguarded: [TransactionService.INSTANCE] is a feature-guard proxy
+     * that cannot be cast to this interface. The implementations are stateless delegates, so a
+     * second instance from the service loader is fine.
+     */
     companion object :
-        CoreTransactionService by TransactionService.INSTANCE as CoreTransactionService
+        CoreTransactionService by requiredService<TransactionService>() as CoreTransactionService
 }

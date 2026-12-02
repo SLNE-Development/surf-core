@@ -1,14 +1,13 @@
-package dev.slne.surf.transaction.core.common.account
+package dev.slne.surf.core.core.common.transaction.account
 
-import dev.slne.surf.transaction.api.account.Account
-import dev.slne.surf.transaction.api.account.member.AccountMemberOperations
-import dev.slne.surf.transaction.api.transactional.Transactional
-import dev.slne.surf.transaction.core.common.account.member.AccountMemberOperationsImpl
-import dev.slne.surf.transaction.core.common.component.Components
-import dev.slne.surf.transaction.core.common.transactional.sharedTransactional
+import dev.slne.surf.core.api.transaction.account.Account
+import dev.slne.surf.core.api.transaction.account.member.AccountMemberOperations
+import dev.slne.surf.core.api.transaction.transactional.Transactional
+import dev.slne.surf.core.core.common.transaction.account.member.AccountMemberOperationsImpl
+import dev.slne.surf.core.core.common.transaction.transactional.sharedTransactional
+import java.util.*
 import kotlinx.serialization.Contextual
 import kotlinx.serialization.Serializable
-import java.util.*
 
 @Serializable
 data class AccountImpl(
@@ -21,5 +20,5 @@ data class AccountImpl(
     Transactional by sharedTransactional,
     AccountMemberOperations by AccountMemberOperationsImpl(accountId, members) {
 
-    override suspend fun asComponent() = Components.Account.displayName(this)
+    override suspend fun asComponent() = AccountDisplay.render(this)
 }

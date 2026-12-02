@@ -1,8 +1,8 @@
-package dev.slne.surf.transaction.api.account
+package dev.slne.surf.core.api.transaction.account
 
-import dev.slne.surf.transaction.api.account.result.AccountCreationResult
-import dev.slne.surf.transaction.api.account.result.AccountDeleteResult
-import dev.slne.surf.transaction.api.util.InternalTransactionApi
+import dev.slne.surf.core.api.transaction.account.result.AccountCreationResult
+import dev.slne.surf.core.api.transaction.account.result.AccountDeleteResult
+import dev.slne.surf.core.api.transaction.util.InternalTransactionApi
 import org.jetbrains.annotations.ApiStatus
 import java.util.*
 

@@ -1,8 +1,8 @@
-package dev.slne.surf.transaction.paper.papi.placeholder
+package dev.slne.surf.core.paper.transaction.papi.placeholder
 
 import dev.slne.surf.api.paper.hook.papi.expansion.PapiPlaceholder
-import dev.slne.surf.transaction.api.currency.Currency
-import dev.slne.surf.transaction.api.user.TransactionUser
+import dev.slne.surf.core.api.transaction.currency.Currency
+import dev.slne.surf.core.api.transaction.user.TransactionUser
 import org.bukkit.OfflinePlayer
 
 object CurrentBalancePlaceholder : PapiPlaceholder("current-balance") {

@@ -1,7 +1,7 @@
-package dev.slne.surf.transaction.core.client.user
+package dev.slne.surf.core.core.client.transaction.user
 
 import com.google.auto.service.AutoService
-import dev.slne.surf.transaction.api.user.TransactionUserService
+import dev.slne.surf.core.api.transaction.user.TransactionUserService
 import java.util.UUID
 
 @AutoService(TransactionUserService::class)

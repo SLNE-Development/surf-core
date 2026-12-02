@@ -1,12 +1,12 @@
-package dev.slne.surf.transaction.microservice.db.transaction.access
+package dev.slne.surf.core.microservice.transaction.db.transaction.access
 
+import dev.slne.surf.core.api.transaction.TransactionState
+import dev.slne.surf.core.core.common.transaction.TransactionImpl
+import dev.slne.surf.core.microservice.transaction.db.transaction.table.TransactionTable
 import dev.slne.surf.database.libs.org.jetbrains.exposed.v1.core.*
 import dev.slne.surf.database.libs.org.jetbrains.exposed.v1.javatime.CurrentTimestamp
 import dev.slne.surf.database.libs.org.jetbrains.exposed.v1.r2dbc.transactions.suspendTransaction
 import dev.slne.surf.database.libs.org.jetbrains.exposed.v1.r2dbc.update
-import dev.slne.surf.transaction.api.transaction.TransactionState
-import dev.slne.surf.transaction.core.common.transaction.TransactionImpl
-import dev.slne.surf.transaction.microservice.db.transaction.table.TransactionTable
 import java.util.*
 
 /**

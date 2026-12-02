@@ -1,12 +1,12 @@
-package dev.slne.surf.transaction.minestom
+package dev.slne.surf.core.minestom.transaction
 
 import com.google.auto.service.AutoService
 import dev.slne.surf.api.minestom.coroutine.minestomAsyncScope
 import dev.slne.surf.api.minestom.extension.ConnectionManager
-import dev.slne.surf.transaction.core.client.platform.TransactionPlatform
+import dev.slne.surf.core.core.client.transaction.platform.TransactionPlatform
+import java.util.*
 import kotlinx.coroutines.launch
 import net.kyori.adventure.audience.Audience
-import java.util.UUID
 
 @AutoService(TransactionPlatform::class)
 class MinestomTransactionPlatform : TransactionPlatform {

@@ -4,8 +4,8 @@ import dev.slne.surf.api.core.messages.Colors
 import dev.slne.surf.core.core.client.i18n.SurfTranslations
 import dev.slne.surf.core.core.client.playtime.config.playtimeConfig
 import dev.slne.surf.core.i18n.Languages
-import dev.slne.surf.transaction.api.currency.Currency
-import dev.slne.surf.transaction.api.user.TransactionUser
+import dev.slne.surf.core.api.transaction.currency.Currency
+import dev.slne.surf.core.api.transaction.user.TransactionUser
 import java.math.BigDecimal
 import java.text.DecimalFormat
 import java.text.DecimalFormatSymbols

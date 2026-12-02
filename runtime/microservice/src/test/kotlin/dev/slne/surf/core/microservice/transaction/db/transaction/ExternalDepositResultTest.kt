@@ -1,8 +1,8 @@
-package dev.slne.surf.transaction.microservice.db.transaction
+package dev.slne.surf.core.microservice.transaction.db.transaction
 
-import dev.slne.surf.transaction.core.common.transaction.ExternalDepositResult
-import dev.slne.surf.transaction.core.common.transaction.ExternalDeposits
-import dev.slne.surf.transaction.microservice.db.transaction.access.TransactionWriteResult
+import dev.slne.surf.core.core.common.transaction.ExternalDepositResult
+import dev.slne.surf.core.core.common.transaction.ExternalDeposits
+import dev.slne.surf.core.microservice.transaction.db.transaction.access.TransactionWriteResult
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test

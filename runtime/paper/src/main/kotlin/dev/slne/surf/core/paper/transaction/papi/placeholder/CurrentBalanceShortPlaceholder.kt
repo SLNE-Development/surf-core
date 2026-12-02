@@ -1,8 +1,8 @@
-package dev.slne.surf.transaction.paper.papi.placeholder
+package dev.slne.surf.core.paper.transaction.papi.placeholder
 
 import dev.slne.surf.api.paper.hook.papi.expansion.PapiPlaceholder
-import dev.slne.surf.transaction.api.currency.Currency
-import dev.slne.surf.transaction.core.client.balance.BalanceCache
+import dev.slne.surf.core.api.transaction.currency.Currency
+import dev.slne.surf.core.core.client.transaction.balance.BalanceCache
 import org.bukkit.OfflinePlayer
 import java.math.RoundingMode
 

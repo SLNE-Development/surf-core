@@ -1,7 +1,9 @@
 package dev.slne.surf.core.core.client.playtime.service
 
 import dev.slne.surf.api.core.util.logger
+import dev.slne.surf.core.api.feature.SurfFeatures
 import dev.slne.surf.core.api.server.SurfServer
+import dev.slne.surf.core.core.client.transaction.TransactionClient
 import dev.slne.surf.core.core.client.playtime.config.playtimeConfig
 import dev.slne.surf.core.core.client.playtime.paycheck.PayCheckPayout
 import dev.slne.surf.core.core.client.playtime.platform.PlaytimePlatform
@@ -17,8 +19,8 @@ private val log = logger()
  * Counts the playtime of the players on this server and pays out paychecks and event coins
  * whenever a configured interval is reached.
  *
- * Payouts need the optional surf-transaction plugin; [PayCheckPayout] is only touched when it is
- * available, so this class never loads the surf-transaction API classes otherwise.
+ * Payouts need the transaction feature; they are skipped (and logged) on servers where it is
+ * switched off.
  */
 object PayCheckService {
     private val currentServerPlaytime = ConcurrentHashMap<UUID, AtomicLong>()
@@ -73,9 +75,9 @@ object PayCheckService {
         kind: String,
         give: (Audience) -> Unit
     ) {
-        if (!PlaytimePlatform.transactionAvailable) {
+        if (!SurfFeatures.isEnabled(TransactionClient.FEATURE)) {
             log.atSevere()
-                .log("Cannot give %s to %s: surf-transaction is not available", kind, playerUuid)
+                .log("Cannot give %s to %s: the transaction feature is off on this server", kind, playerUuid)
             return
         }
 

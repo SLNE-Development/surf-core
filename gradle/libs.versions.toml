@@ -24,4 +24,3 @@ sentry = { module = "io.sentry:sentry", version.ref = "sentry" }
 log4j-core = { module = "org.apache.logging.log4j:log4j-core", version.ref = "log4j" }
 micrometer-core = { module = "io.micrometer:micrometer-core", version.ref = "micrometer" }
 micrometer-registry-prometheus = { module = "io.micrometer:micrometer-registry-prometheus", version.ref = "micrometer" }
-surf-transaction-api ={ module = "dev.slne.surf.transaction:surf-transaction-api", version = "+" }

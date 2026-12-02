@@ -1,4 +1,4 @@
-package dev.slne.surf.transaction.api.transaction
+package dev.slne.surf.core.api.transaction
 
 import org.jetbrains.annotations.Unmodifiable
 import java.io.Serial

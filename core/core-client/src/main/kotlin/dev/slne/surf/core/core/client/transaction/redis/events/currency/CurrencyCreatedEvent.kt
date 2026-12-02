@@ -1,7 +1,7 @@
-package dev.slne.surf.transaction.core.client.redis.events.currency
+package dev.slne.surf.core.core.client.transaction.redis.events.currency
 
+import dev.slne.surf.core.core.common.transaction.currency.CurrencyImpl
 import dev.slne.surf.redis.event.RedisEvent
-import dev.slne.surf.transaction.core.common.currency.CurrencyImpl
 import kotlinx.serialization.Serializable
 
 @Serializable

@@ -1,4 +1,4 @@
-package dev.slne.surf.transaction.api.account.member.results
+package dev.slne.surf.core.api.transaction.account.member.results
 
 /**
  * Represents the result of an account member modification operation.

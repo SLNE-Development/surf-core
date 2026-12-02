@@ -1,6 +1,6 @@
-package dev.slne.surf.transaction.core.client.currency
+package dev.slne.surf.core.core.client.transaction.currency
 
-import dev.slne.surf.transaction.api.currency.CurrencyScale
+import dev.slne.surf.core.api.transaction.currency.CurrencyScale
 
 /**
  * The literal names under which the [CurrencyScale] entries are offered on the command line.

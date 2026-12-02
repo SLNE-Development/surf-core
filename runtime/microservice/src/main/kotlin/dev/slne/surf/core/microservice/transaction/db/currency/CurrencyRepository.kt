@@ -1,11 +1,11 @@
-package dev.slne.surf.transaction.microservice.db.currency
+package dev.slne.surf.core.microservice.transaction.db.currency
 
+import dev.slne.surf.core.core.common.transaction.currency.CurrencyCreateResult
+import dev.slne.surf.core.core.common.transaction.currency.CurrencyDefaultResult
+import dev.slne.surf.core.core.common.transaction.currency.CurrencyEnabledResult
+import dev.slne.surf.core.core.common.transaction.currency.CurrencyImpl
+import dev.slne.surf.core.core.common.transaction.currency.CurrencyTransferableResult
 import dev.slne.surf.database.libs.org.jetbrains.exposed.v1.r2dbc.Query
-import dev.slne.surf.transaction.core.common.currency.CurrencyCreateResult
-import dev.slne.surf.transaction.core.common.currency.CurrencyDefaultResult
-import dev.slne.surf.transaction.core.common.currency.CurrencyEnabledResult
-import dev.slne.surf.transaction.core.common.currency.CurrencyImpl
-import dev.slne.surf.transaction.core.common.currency.CurrencyTransferableResult
 
 interface CurrencyRepository {
 

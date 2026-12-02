@@ -1,8 +1,8 @@
-package dev.slne.surf.transaction.microservice.db.transaction
+package dev.slne.surf.core.microservice.transaction.db.transaction
 
-import dev.slne.surf.transaction.api.transaction.*
-import dev.slne.surf.transaction.core.common.transaction.ExternalDepositResult
-import dev.slne.surf.transaction.core.common.transaction.TransactionImpl
+import dev.slne.surf.core.api.transaction.*
+import dev.slne.surf.core.core.common.transaction.ExternalDepositResult
+import dev.slne.surf.core.core.common.transaction.TransactionImpl
 import java.math.BigDecimal
 import java.util.*
 
@@ -10,7 +10,7 @@ import java.util.*
  * Persistence entry point for financial transactions.
  *
  * Transactions are stored append-only: rows are never updated except for their lifecycle
- * [dev.slne.surf.transaction.api.transaction.TransactionState]. An account's balance is the sum
+ * [dev.slne.surf.core.api.transaction.TransactionState]. An account's balance is the sum
  * of all effective transaction rows credited to it; pending transactions with a negative amount
  * act as reservations until they are committed, rolled back, or expire.
  */
@@ -23,7 +23,7 @@ interface TransactionRepository {
      * Credits [amount] to [accountId] at most once per external [reference].
      *
      * The identifier is derived from the reference
-     * ([dev.slne.surf.transaction.core.common.transaction.ExternalDeposits]), so the unique
+     * ([dev.slne.surf.core.core.common.transaction.ExternalDeposits]), so the unique
      * identifier constraint makes every further deposit with the same reference a no-op, also
      * across concurrently running microservice instances.
      */

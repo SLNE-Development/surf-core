@@ -1,17 +1,17 @@
-package dev.slne.surf.transaction.core.common.transaction
+package dev.slne.surf.core.core.common.transaction
 
-import dev.slne.surf.transaction.api.account.Account
-import dev.slne.surf.transaction.api.currency.Currency
-import dev.slne.surf.transaction.api.transaction.Transaction
-import dev.slne.surf.transaction.api.transaction.TransactionService
-import dev.slne.surf.transaction.api.transaction.TransactionState
-import dev.slne.surf.transaction.api.transaction.data.TransactionData
-import kotlinx.serialization.Contextual
-import kotlinx.serialization.Serializable
-import org.jetbrains.annotations.Unmodifiable
+import dev.slne.surf.core.api.transaction.Transaction
+import dev.slne.surf.core.api.transaction.TransactionService
+import dev.slne.surf.core.api.transaction.TransactionState
+import dev.slne.surf.core.api.transaction.account.Account
+import dev.slne.surf.core.api.transaction.currency.Currency
+import dev.slne.surf.core.api.transaction.data.TransactionData
 import java.math.BigDecimal
 import java.time.Instant
 import java.util.*
+import kotlinx.serialization.Contextual
+import kotlinx.serialization.Serializable
+import org.jetbrains.annotations.Unmodifiable
 
 /**
  * Serializable [Transaction] snapshot exchanged between clients and the microservice.

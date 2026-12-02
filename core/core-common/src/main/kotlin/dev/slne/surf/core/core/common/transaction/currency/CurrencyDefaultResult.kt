@@ -1,4 +1,4 @@
-package dev.slne.surf.transaction.core.common.currency
+package dev.slne.surf.core.core.common.transaction.currency
 
 enum class CurrencyDefaultResult {
     SUCCESS,

@@ -56,5 +56,15 @@ subprojects {
                 enabled = false
             }
         }
+
+        // The transaction feature's internal services (formerly surf-transaction's opt-in): every
+        // surf-core module may use them, plugins built against the published API may not.
+        if (!path.startsWith(":surf-core-api-")) {
+            extensions.findByType<org.jetbrains.kotlin.gradle.dsl.KotlinJvmExtension>()?.apply {
+                compilerOptions {
+                    optIn.add("dev.slne.surf.core.api.transaction.util.InternalTransactionApi")
+                }
+            }
+        }
     }
 }

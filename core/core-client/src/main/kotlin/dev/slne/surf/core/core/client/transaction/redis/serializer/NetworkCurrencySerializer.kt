@@ -1,6 +1,6 @@
-package dev.slne.surf.transaction.core.client.redis.serializer
+package dev.slne.surf.core.core.client.transaction.redis.serializer
 
-import dev.slne.surf.transaction.api.currency.Currency
+import dev.slne.surf.core.api.transaction.currency.Currency
 import kotlinx.serialization.KSerializer
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.descriptors.PrimitiveKind

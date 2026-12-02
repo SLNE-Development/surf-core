@@ -1,4 +1,4 @@
-package dev.slne.surf.transaction.api.currency
+package dev.slne.surf.core.api.transaction.currency
 
 import java.math.BigDecimal
 import java.math.RoundingMode

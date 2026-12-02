@@ -1,6 +1,6 @@
-package dev.slne.surf.transaction.api.account.member
+package dev.slne.surf.core.api.transaction.account.member
 
-import dev.slne.surf.transaction.api.account.member.results.AccountMemberResult
+import dev.slne.surf.core.api.transaction.account.member.results.AccountMemberResult
 import org.jetbrains.annotations.ApiStatus
 import java.util.*
 /**

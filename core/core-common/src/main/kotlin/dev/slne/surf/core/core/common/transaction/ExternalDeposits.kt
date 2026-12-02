@@ -1,6 +1,6 @@
-package dev.slne.surf.transaction.core.common.transaction
+package dev.slne.surf.core.core.common.transaction
 
-import dev.slne.surf.transaction.api.transaction.data.TransactionData
+import dev.slne.surf.core.api.transaction.data.TransactionData
 import java.math.BigDecimal
 import java.util.*
 
@@ -21,6 +21,10 @@ object ExternalDeposits {
     /** The maximum accepted length of an external reference. */
     const val MAX_REFERENCE_LENGTH = 128
 
+    /**
+     * Namespace of the derived identifiers. Kept from surf-transaction on purpose: changing it
+     * would let references credited before the merge into surf-core be credited a second time.
+     */
     private const val IDENTIFIER_NAMESPACE = "surf-transaction:external-deposit:"
 
     /**

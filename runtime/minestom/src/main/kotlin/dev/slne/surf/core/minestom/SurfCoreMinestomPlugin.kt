@@ -27,6 +27,7 @@ import dev.slne.surf.core.minestom.profile.ProfileMinestomFeature
 import dev.slne.surf.core.minestom.queue.QueueMinestomFeature
 import dev.slne.surf.core.minestom.settings.SettingsMinestomFeature
 import dev.slne.surf.core.minestom.tab.TabMinestomFeature
+import dev.slne.surf.core.minestom.transaction.TransactionMinestomFeature
 import kotlinx.coroutines.CancellationException
 
 /**
@@ -42,6 +43,7 @@ object SurfCoreMinestomPlugin : SurfMinestomPlugin() {
         I18nMinestomFeature,
         JoinMinestomFeature,
         SettingsMinestomFeature,
+        TransactionMinestomFeature,
         PlaytimeMinestomFeature,
         ChatMinestomFeature,
         FriendsMinestomFeature,

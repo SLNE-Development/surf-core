@@ -1,9 +1,9 @@
-package dev.slne.surf.transaction.core.common.account.member
+package dev.slne.surf.core.core.common.transaction.account.member
 
 import dev.slne.surf.api.core.util.toObjectSet
-import dev.slne.surf.transaction.api.account.member.AccountMemberOperations
-import dev.slne.surf.transaction.api.account.member.results.AccountMemberResult
-import dev.slne.surf.transaction.core.common.account.CoreAccountService
+import dev.slne.surf.core.api.transaction.account.member.AccountMemberOperations
+import dev.slne.surf.core.api.transaction.account.member.results.AccountMemberResult
+import dev.slne.surf.core.core.common.transaction.account.CoreAccountService
 import java.util.*
 import java.util.concurrent.atomic.AtomicReference
 

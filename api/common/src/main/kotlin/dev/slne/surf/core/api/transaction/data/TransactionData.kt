@@ -1,4 +1,4 @@
-package dev.slne.surf.transaction.api.transaction.data
+package dev.slne.surf.core.api.transaction.data
 
 import kotlinx.serialization.Serializable
 

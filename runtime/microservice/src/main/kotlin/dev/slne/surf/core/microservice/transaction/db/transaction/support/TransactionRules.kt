@@ -1,12 +1,12 @@
-package dev.slne.surf.transaction.microservice.db.transaction.support
+package dev.slne.surf.core.microservice.transaction.db.transaction.support
 
+import dev.slne.surf.core.api.transaction.TransactionCommitResult
+import dev.slne.surf.core.api.transaction.TransactionRollbackResult
+import dev.slne.surf.core.api.transaction.TransactionState
+import dev.slne.surf.core.core.common.transaction.TransactionImpl
+import dev.slne.surf.core.microservice.transaction.db.transaction.support.TransactionRules.contributesToAvailableBalance
+import dev.slne.surf.core.microservice.transaction.db.transaction.table.TransactionTable
 import dev.slne.surf.database.libs.org.jetbrains.exposed.v1.core.*
-import dev.slne.surf.transaction.api.transaction.TransactionCommitResult
-import dev.slne.surf.transaction.api.transaction.TransactionRollbackResult
-import dev.slne.surf.transaction.api.transaction.TransactionState
-import dev.slne.surf.transaction.core.common.transaction.TransactionImpl
-import dev.slne.surf.transaction.microservice.db.transaction.support.TransactionRules.contributesToAvailableBalance
-import dev.slne.surf.transaction.microservice.db.transaction.table.TransactionTable
 import java.math.BigDecimal
 import java.time.Instant
 

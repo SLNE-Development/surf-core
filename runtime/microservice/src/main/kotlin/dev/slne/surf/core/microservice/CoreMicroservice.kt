@@ -18,6 +18,7 @@ import dev.slne.surf.core.microservice.player.PlayerMicroserviceModule
 import dev.slne.surf.core.microservice.playtime.PlaytimeMicroserviceModule
 import dev.slne.surf.core.microservice.settings.SettingsMicroserviceModule
 import dev.slne.surf.core.microservice.shrieker.ShriekerMicroserviceModule
+import dev.slne.surf.core.microservice.transaction.TransactionMicroserviceModule
 import dev.slne.surf.database.DatabaseApi
 import dev.slne.surf.database.libs.org.jetbrains.exposed.v1.r2dbc.transactions.suspendTransaction
 import dev.slne.surf.microservice.api.microservice.Microservice
@@ -31,10 +32,10 @@ import kotlinx.coroutines.withContext
 
 /**
  * The single surf-core microservice. Hosts the player registry and history (formerly surf-core's
- * own microservice), the config store, chat, clan, friends, playtime, settings, shrieker and social
- * connections on one database connection (tables schema-qualified per feature, see
- * [CoreSchemas]), one RabbitMQ connection and one Redis connection, both named
- * [CORE_CONNECTION_NAME].
+ * own microservice), the config store, chat, clan, transactions (accounts, currencies, balances),
+ * friends, playtime, settings, shrieker and social connections on one database connection
+ * (tables schema-qualified per feature, see [CoreSchemas]), one RabbitMQ connection and one Redis
+ * connection, both named [CORE_CONNECTION_NAME].
  */
 @AutoService(Microservice::class)
 class CoreMicroservice : Microservice() {
@@ -64,6 +65,7 @@ class CoreMicroservice : Microservice() {
         PlaytimeMicroserviceModule,
         ChatMicroserviceModule,
         ClanMicroserviceModule,
+        TransactionMicroserviceModule,
         FriendsMicroserviceModule,
         ShriekerMicroserviceModule,
         ConnectionMicroserviceModule,
@@ -94,9 +96,12 @@ class CoreMicroservice : Microservice() {
 
         rabbitApi.freezeAndConnect()
         MicroserviceMonitoring.rabbitConnected(true)
+
+        modules.forEach { it.start() }
     }
 
     override suspend fun onDisable() {
+        modules.forEach { it.stop() }
         MicroserviceMonitoring.rabbitConnected(false)
         MicroserviceMonitoring.stop()
         rabbitApi.disconnect()

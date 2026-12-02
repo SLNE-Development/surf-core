@@ -1,7 +1,7 @@
-package dev.slne.surf.transaction.api.transaction
+package dev.slne.surf.core.api.transaction
 
-import dev.slne.surf.api.core.util.requiredService
-import dev.slne.surf.transaction.api.util.InternalTransactionApi
+import dev.slne.surf.core.api.feature.requiredFeatureService
+import dev.slne.surf.core.api.transaction.util.InternalTransactionApi
 import java.util.UUID
 
 @InternalTransactionApi
@@ -18,4 +18,5 @@ interface TransactionService {
     }
 }
 
-private val instance = requiredService<TransactionService>()
+@OptIn(InternalTransactionApi::class)
+private val instance = requiredFeatureService<TransactionService>("transaction")

@@ -1,6 +1,7 @@
 package dev.slne.surf.core.core.common
 
 import dev.slne.surf.core.core.common.clan.ClanCoreSerializerModule
+import dev.slne.surf.core.core.common.transaction.CoreTransactionSerializerModule
 import kotlinx.serialization.modules.SerializersModule
 
 /**
@@ -18,5 +19,6 @@ const val CORE_CONNECTION_NAME = "surf-core"
 object CoreSerializerModule {
     val module = SerializersModule {
         include(ClanCoreSerializerModule.module)
+        include(CoreTransactionSerializerModule.module)
     }
 }

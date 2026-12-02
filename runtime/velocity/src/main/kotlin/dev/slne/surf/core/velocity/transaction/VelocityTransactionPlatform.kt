@@ -1,10 +1,11 @@
-package dev.slne.surf.transaction.velocity
+package dev.slne.surf.core.velocity.transaction
 
 import com.github.shynixn.mccoroutine.velocity.launch
 import com.google.auto.service.AutoService
-import dev.slne.surf.transaction.core.client.platform.TransactionPlatform
+import dev.slne.surf.core.core.client.transaction.platform.TransactionPlatform
+import dev.slne.surf.core.velocity.plugin
+import java.util.*
 import net.kyori.adventure.audience.Audience
-import java.util.UUID
 
 @AutoService(TransactionPlatform::class)
 class VelocityTransactionPlatform : TransactionPlatform {

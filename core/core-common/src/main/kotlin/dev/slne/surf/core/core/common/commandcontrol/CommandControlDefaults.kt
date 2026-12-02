@@ -28,6 +28,8 @@ object CommandControlDefaults {
             group("hub", CorePermissions.Hub.COMMAND_HUB, "hub", "lobby", "l"),
             group("whereami", CorePermissions.Hub.COMMAND_WHERE_AM_I, "whereami"),
             group("lastseen", CorePermissions.Network.COMMAND_LAST_SEEN, "lastseen"),
+            group("balance", CorePermissions.Transaction.COMMAND_BALANCE, "balance", "bal", "konto", "money"),
+            group("pay", CorePermissions.Transaction.COMMAND_PAY, "pay", "bezahlen", "überweisen"),
 
             // Essentials player commands
             group("spawn", CorePermissions.Essentials.SPAWN_COMMAND, "spawn"),

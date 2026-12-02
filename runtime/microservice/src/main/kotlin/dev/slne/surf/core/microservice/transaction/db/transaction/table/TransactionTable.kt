@@ -1,5 +1,9 @@
-package dev.slne.surf.transaction.microservice.db.transaction.table
+package dev.slne.surf.core.microservice.transaction.db.transaction.table
 
+import dev.slne.surf.core.api.transaction.TransactionState
+import dev.slne.surf.core.microservice.CoreSchemas
+import dev.slne.surf.core.microservice.transaction.db.account.AccountTable
+import dev.slne.surf.core.microservice.transaction.db.currency.CurrencyTable
 import dev.slne.surf.database.columns.nativeUuid
 import dev.slne.surf.database.libs.org.jetbrains.exposed.v1.core.ReferenceOption
 import dev.slne.surf.database.libs.org.jetbrains.exposed.v1.core.isNotNull
@@ -7,11 +11,8 @@ import dev.slne.surf.database.libs.org.jetbrains.exposed.v1.core.neq
 import dev.slne.surf.database.libs.org.jetbrains.exposed.v1.core.or
 import dev.slne.surf.database.libs.org.jetbrains.exposed.v1.javatime.timestamp
 import dev.slne.surf.database.table.AuditableLongIdTable
-import dev.slne.surf.transaction.api.transaction.TransactionState
-import dev.slne.surf.transaction.microservice.db.account.AccountTable
-import dev.slne.surf.transaction.microservice.db.currency.CurrencyTable
 
-object TransactionTable : AuditableLongIdTable("transactions") {
+object TransactionTable : AuditableLongIdTable("${CoreSchemas.transaction}.transactions") {
     val identifier = nativeUuid("identifier")
         .uniqueIndex()
 

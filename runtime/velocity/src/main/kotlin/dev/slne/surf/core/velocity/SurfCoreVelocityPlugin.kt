@@ -29,6 +29,7 @@ import dev.slne.surf.core.velocity.monitoring.VelocityMonitoringFeature
 import dev.slne.surf.core.velocity.premium.PremiumVelocityFeature
 import dev.slne.surf.core.velocity.queue.QueueVelocityFeature
 import dev.slne.surf.core.velocity.settings.SettingsVelocityFeature
+import dev.slne.surf.core.velocity.transaction.TransactionVelocityFeature
 import java.nio.file.Path
 import kotlinx.coroutines.CancellationException
 import org.slf4j.Logger
@@ -57,6 +58,7 @@ class SurfCoreVelocityPlugin @Inject constructor(
         I18nVelocityFeature,
         VelocityJoinFeature,
         SettingsVelocityFeature,
+        TransactionVelocityFeature,
         ClanVelocityFeature,
         FriendsVelocityFeature,
         ConnectionVelocityFeature,

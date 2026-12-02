@@ -1,4 +1,4 @@
-package dev.slne.surf.transaction.core.client.platform
+package dev.slne.surf.core.core.client.transaction.platform
 
 import dev.slne.surf.api.core.util.requiredService
 import net.kyori.adventure.audience.Audience

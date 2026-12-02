@@ -1,16 +1,16 @@
-package dev.slne.surf.transaction.api.currency
+package dev.slne.surf.core.api.transaction.currency
 
-import dev.slne.surf.api.core.util.requiredService
-import dev.slne.surf.transaction.api.util.InternalTransactionApi
+import dev.slne.surf.core.api.feature.requiredFeatureService
+import dev.slne.surf.core.api.transaction.util.InternalTransactionApi
 
 /**
  * Internal service for managing and resolving currencies.
  *
  * [CurrencyService] provides access to all registered currencies and the
  * system-wide default currency. It is used internally by the transaction
- * module to resolve and validate currency instances.
+ * feature to resolve and validate currency instances.
  *
- * This API is strictly internal to the Surf Transaction module and must not
+ * This API is strictly internal to the transaction feature and must not
  * be used by external consumers.
  */
 @InternalTransactionApi
@@ -38,4 +38,5 @@ interface CurrencyService {
     }
 }
 
-private val instance = requiredService<CurrencyService>()
+@OptIn(InternalTransactionApi::class)
+private val instance = requiredFeatureService<CurrencyService>("transaction")

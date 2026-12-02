@@ -1,4 +1,4 @@
-package dev.slne.surf.transaction.api.transaction
+package dev.slne.surf.core.api.transaction
 
 import dev.slne.surf.api.core.util.SerializableError
 import kotlinx.serialization.Serializable
@@ -71,7 +71,7 @@ sealed class TransactionResult(val success: Boolean = false) {
 
     /**
      * Indicates that the currency does not allow transfers between accounts
-     * ([dev.slne.surf.transaction.api.currency.Currency.transferable] is `false`).
+     * ([dev.slne.surf.core.api.transaction.currency.Currency.transferable] is `false`).
      * Nothing was written.
      *
      * @param currencyName the technical name of the transfer-locked currency

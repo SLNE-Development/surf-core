@@ -1,25 +1,31 @@
-package dev.slne.surf.transaction.core.client.balance
+package dev.slne.surf.core.core.client.transaction.balance
 
 import com.github.benmanes.caffeine.cache.AsyncLoadingCache
 import com.github.benmanes.caffeine.cache.Cache
 import com.github.benmanes.caffeine.cache.Caffeine
 import dev.slne.surf.api.core.util.logger
-import dev.slne.surf.transaction.api.currency.Currency
-import dev.slne.surf.transaction.api.transaction.Transaction
-import dev.slne.surf.transaction.core.client.account.AccountServiceImpl
-import dev.slne.surf.transaction.core.client.currency.CurrencyServiceImpl
-import dev.slne.surf.transaction.core.client.rabbitApi
-import dev.slne.surf.transaction.core.client.redis.RedisService
-import dev.slne.surf.transaction.core.client.redis.events.balance.BalanceChangedEvent
-import dev.slne.surf.transaction.core.common.protocol.transaction.balance.GetTransactionBalanceRequestPacket
-import kotlinx.coroutines.*
-import kotlinx.coroutines.future.await
-import kotlinx.coroutines.future.future
+import dev.slne.surf.core.api.transaction.Transaction
+import dev.slne.surf.core.api.transaction.currency.Currency
+import dev.slne.surf.core.core.client.SurfCoreClient
+import dev.slne.surf.core.core.client.transaction.account.ClientAccountService
+import dev.slne.surf.core.core.client.transaction.currency.ClientCurrencyService
+import dev.slne.surf.core.core.client.transaction.redis.events.balance.BalanceChangedEvent
+import dev.slne.surf.core.core.client.transaction.rpc.transactionRpcService
+import dev.slne.surf.core.core.common.transaction.rpc.BalanceRequest
+import dev.slne.surf.monitoring.error.SurfErrorReporter
 import java.math.BigDecimal
 import java.util.*
 import java.util.concurrent.CompletableFuture
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.toJavaDuration
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineName
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.future.future
+import kotlinx.coroutines.launch
 
 /**
  * Locally cached balances of default accounts, readable without suspending.
@@ -31,17 +37,15 @@ object BalanceCache {
     private val log = logger()
     private val expireAfterAccess = 10.minutes.toJavaDuration()
 
-    private val scope =
-        CoroutineScope(Dispatchers.IO + SupervisorJob() + CoroutineName("surf-transaction-balance-cache") + CoroutineExceptionHandler { context, throwable ->
-            log.atSevere()
-                .withCause(throwable)
-                .log("Unhandled exception in ${context[CoroutineName]}")
-        })
+    private val scope = CoroutineScope(
+        Dispatchers.IO + SupervisorJob() + CoroutineName("surf-core-transaction-balances") +
+                SurfErrorReporter.coroutineHandler("transaction")
+    )
 
     private val defaultAccountIds: AsyncLoadingCache<UUID, UUID> = Caffeine.newBuilder()
         .expireAfterAccess(expireAfterAccess)
         .buildAsync { playerUuid, _ ->
-            scope.future { AccountServiceImpl.INSTANCE.getDefaultAccount(playerUuid).accountId }
+            scope.future { ClientAccountService.getDefaultAccount(playerUuid).accountId }
         }
 
     private val balances: Cache<BalanceKey, CachedBalance> = Caffeine.newBuilder()
@@ -60,7 +64,7 @@ object BalanceCache {
         currency: Currency,
         ignoreDisabled: Boolean = false
     ): BigDecimal? {
-        val disabled = CurrencyServiceImpl.INSTANCE.getCurrencyByName(currency.name)?.enabled == false
+        val disabled = ClientCurrencyService.getCurrencyByName(currency.name)?.enabled == false
         if (disabled && !ignoreDisabled) return null
         val accountId = defaultAccountIds.get(playerUuid).getNowOrNull() ?: return null
         val key = BalanceKey(accountId, currency.name)
@@ -83,7 +87,7 @@ object BalanceCache {
             refreshAccounts(accountIds, currencyName)
 
             scope.launch {
-                RedisService.publish(BalanceChangedEvent(accountIds, currencyName)).await()
+                SurfCoreClient.redisApi.publishEvent(BalanceChangedEvent(accountIds, currencyName)).await()
             }
         }
     }
@@ -109,12 +113,9 @@ object BalanceCache {
 
         scope.launch {
             try {
-                val request = GetTransactionBalanceRequestPacket(
-                    key.accountId,
-                    key.currencyName,
-                    ignoreDisabled = true
+                val (balance) = transactionRpcService.balance(
+                    BalanceRequest(key.accountId, key.currencyName, ignoreDisabled = true)
                 )
-                val (balance) = rabbitApi.sendRequest(request)
 
                 entry.update(version, balance)
             } catch (cause: CancellationException) {

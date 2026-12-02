@@ -1,6 +1,7 @@
-package dev.slne.surf.transaction.core.common.currency
+package dev.slne.surf.core.core.common.transaction.currency
 
-import dev.slne.surf.transaction.api.currency.CurrencyService
+import dev.slne.surf.api.core.util.requiredService
+import dev.slne.surf.core.api.transaction.currency.CurrencyService
 
 interface CoreCurrencyService : CurrencyService {
 
@@ -12,5 +13,6 @@ interface CoreCurrencyService : CurrencyService {
         transferable: Boolean
     ): CurrencyTransferableResult
 
-    companion object : CoreCurrencyService by CurrencyService.INSTANCE as CoreCurrencyService
+    /** The client implementation, unguarded (see `CoreTransactionService`). */
+    companion object : CoreCurrencyService by requiredService<CurrencyService>() as CoreCurrencyService
 }

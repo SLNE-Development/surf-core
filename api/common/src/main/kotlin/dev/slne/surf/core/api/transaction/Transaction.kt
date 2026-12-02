@@ -1,9 +1,9 @@
-package dev.slne.surf.transaction.api.transaction
+package dev.slne.surf.core.api.transaction
 
-import dev.slne.surf.transaction.api.account.Account
-import dev.slne.surf.transaction.api.currency.Currency
-import dev.slne.surf.transaction.api.transaction.data.TransactionData
-import dev.slne.surf.transaction.api.util.InternalTransactionApi
+import dev.slne.surf.core.api.transaction.account.Account
+import dev.slne.surf.core.api.transaction.currency.Currency
+import dev.slne.surf.core.api.transaction.data.TransactionData
+import dev.slne.surf.core.api.transaction.util.InternalTransactionApi
 import org.jetbrains.annotations.ApiStatus
 import org.jetbrains.annotations.Unmodifiable
 import java.math.BigDecimal

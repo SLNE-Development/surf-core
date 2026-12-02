@@ -1,16 +1,16 @@
-package dev.slne.surf.transaction.api.user
+package dev.slne.surf.core.api.transaction.user
 
-import dev.slne.surf.api.core.util.requiredService
-import dev.slne.surf.transaction.api.util.InternalTransactionApi
+import dev.slne.surf.core.api.feature.requiredFeatureService
+import dev.slne.surf.core.api.transaction.util.InternalTransactionApi
 import java.util.*
 
 /**
  * Internal service for resolving [TransactionUser] instances.
  *
- * This service is used by the transaction module to obtain a user-scoped API
+ * This service is used by the transaction feature to obtain a user-scoped API
  * entry point for transaction and account operations.
  *
- * This API is strictly internal to the Surf Transaction module and must not be
+ * This API is strictly internal to the transaction feature and must not be
  * used by external consumers.
  */
 @InternalTransactionApi
@@ -31,4 +31,5 @@ interface TransactionUserService {
     }
 }
 
-private val instance = requiredService<TransactionUserService>()
+@OptIn(InternalTransactionApi::class)
+private val instance = requiredFeatureService<TransactionUserService>("transaction")

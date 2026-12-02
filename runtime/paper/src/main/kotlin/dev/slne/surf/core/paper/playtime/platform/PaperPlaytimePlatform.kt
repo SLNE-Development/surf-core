@@ -4,7 +4,6 @@ import com.github.shynixn.mccoroutine.folia.entityDispatcher
 import com.github.shynixn.mccoroutine.folia.globalRegionDispatcher
 import com.github.shynixn.mccoroutine.folia.launch
 import com.google.auto.service.AutoService
-import dev.slne.surf.api.paper.extensions.pluginManager
 import dev.slne.surf.core.api.playtime.event.AfkStateChangeEvent
 import dev.slne.surf.core.core.client.playtime.platform.PlaytimePlatform
 import dev.slne.surf.core.paper.plugin
@@ -14,7 +13,6 @@ import org.bukkit.Bukkit
 
 @AutoService(PlaytimePlatform::class)
 class PaperPlaytimePlatform : PlaytimePlatform {
-    override val transactionAvailable get() = pluginManager.isPluginEnabled("surf-transaction-paper")
 
     override fun onlinePlayer(playerUuid: UUID) = Bukkit.getPlayer(playerUuid)
 

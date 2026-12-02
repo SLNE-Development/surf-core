@@ -31,7 +31,6 @@ surfPaperPluginApi {
         registerRequired("MiniPlaceholders")
         registerRequired("surf-rabbitmq-paper")
         registerRequired("surf-punish-paper")
-        registerSoft("surf-transaction-paper")
         registerSoft("PolarLoader")
     }
 
@@ -49,5 +48,4 @@ dependencies {
     compileOnly(libs.luckperms.api)
 
     compileOnly(libs.polar)
-    compileOnly(libs.surf.transaction.api)
 }

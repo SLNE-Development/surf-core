@@ -1,9 +1,9 @@
-package dev.slne.surf.transaction.microservice.db.transaction.support
+package dev.slne.surf.core.microservice.transaction.db.transaction.support
 
 import dev.slne.surf.api.core.util.SerializableError
 import dev.slne.surf.api.core.util.toSerializableError
+import dev.slne.surf.core.core.common.transaction.ExternalDeposits
 import dev.slne.surf.database.libs.io.r2dbc.spi.R2dbcDataIntegrityViolationException
-import dev.slne.surf.transaction.core.common.transaction.ExternalDeposits
 import java.util.*
 
 internal object TransactionErrors {

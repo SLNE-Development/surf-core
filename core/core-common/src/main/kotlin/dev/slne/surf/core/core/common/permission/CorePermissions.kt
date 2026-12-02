@@ -554,4 +554,43 @@ object CorePermissions : SurfPermissionRegistry by permissionRegistry() {
         /** Taking the lost items out of the death inventory view (not offered yet: the view is read-only). */
         val TAKE_ITEMS = create("surf.core.deathmessages.takeitems")
     }
+
+    /**
+     * The former surf-transaction: `/balance`, `/pay` (Paper, Minestom) and
+     * `/surfcore transaction …`.
+     */
+    object Transaction {
+        private const val ADMIN_TRANSACTION = "$ADMIN.transaction"
+        private const val ADMIN_CURRENCY = "$ADMIN_TRANSACTION.currency"
+        private const val CURRENCY_PREFIX = "surf.core.transaction.currency"
+
+        // Player commands
+        val COMMAND_BALANCE = create("$COMMAND.balance")
+        val COMMAND_PAY = create("$COMMAND.pay")
+
+        // Team: the balance of other players
+        val TEAM_BALANCE_OTHERS = create("$TEAM.balance.others")
+
+        // /surfcore transaction add|remove|deposit|reload
+        val ADMIN_ADD = create("$ADMIN_TRANSACTION.add")
+        val ADMIN_REMOVE = create("$ADMIN_TRANSACTION.remove")
+        val ADMIN_DEPOSIT = create("$ADMIN_TRANSACTION.deposit")
+        val ADMIN_RELOAD = create("$ADMIN_TRANSACTION.reload")
+
+        // /surfcore transaction currency …; ADMIN_CURRENCY also shows disabled currencies
+        val ADMIN_CURRENCY_ROOT = create(ADMIN_CURRENCY)
+        val ADMIN_CURRENCY_CREATE = create("$ADMIN_CURRENCY.create")
+        val ADMIN_CURRENCY_LIST = create("$ADMIN_CURRENCY.list")
+        val ADMIN_CURRENCY_DEFAULT = create("$ADMIN_CURRENCY.default")
+        val ADMIN_CURRENCY_ENABLE = create("$ADMIN_CURRENCY.enable")
+        val ADMIN_CURRENCY_DISABLE = create("$ADMIN_CURRENCY.disable")
+        val ADMIN_CURRENCY_LOCK = create("$ADMIN_CURRENCY.lock")
+        val ADMIN_CURRENCY_UNLOCK = create("$ADMIN_CURRENCY.unlock")
+
+        /**
+         * Needed in addition to add/remove/deposit for transactions in the currency [currencyName]
+         * (`surf.core.transaction.currency.<name>`); declared when the currencies are loaded.
+         */
+        fun currency(currencyName: String) = create("$CURRENCY_PREFIX.${currencyName.lowercase()}")
+    }
 }

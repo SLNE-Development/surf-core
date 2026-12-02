@@ -1,13 +1,13 @@
-package dev.slne.surf.transaction.core.common.currency
+package dev.slne.surf.core.core.common.transaction.currency
 
 import dev.slne.surf.api.core.messages.adventure.buildText
-import dev.slne.surf.transaction.api.currency.Currency
-import dev.slne.surf.transaction.api.currency.CurrencyScale
+import dev.slne.surf.core.api.transaction.currency.Currency
+import dev.slne.surf.core.api.transaction.currency.CurrencyScale
+import java.math.BigDecimal
 import kotlinx.serialization.Contextual
 import kotlinx.serialization.Serializable
 import net.kyori.adventure.text.Component
 import net.kyori.adventure.text.format.TextColor
-import java.math.BigDecimal
 
 @Serializable
 data class CurrencyImpl(

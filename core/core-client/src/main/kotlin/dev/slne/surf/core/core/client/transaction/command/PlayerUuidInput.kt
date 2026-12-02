@@ -1,4 +1,4 @@
-package dev.slne.surf.transaction.core.client.command
+package dev.slne.surf.core.core.client.transaction.command
 
 import java.util.*
 

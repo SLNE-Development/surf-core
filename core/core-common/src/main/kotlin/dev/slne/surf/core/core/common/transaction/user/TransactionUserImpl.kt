@@ -1,10 +1,10 @@
-package dev.slne.surf.transaction.core.common.user
+package dev.slne.surf.core.core.common.transaction.user
 
-import dev.slne.surf.transaction.api.account.AccountAccess
-import dev.slne.surf.transaction.api.transactional.Transactional
-import dev.slne.surf.transaction.api.user.TransactionUser
-import dev.slne.surf.transaction.core.common.account.AccountAccessImpl
-import dev.slne.surf.transaction.core.common.transactional.sharedTransactional
+import dev.slne.surf.core.api.transaction.account.AccountAccess
+import dev.slne.surf.core.api.transaction.transactional.Transactional
+import dev.slne.surf.core.api.transaction.user.TransactionUser
+import dev.slne.surf.core.core.common.transaction.account.AccountAccessImpl
+import dev.slne.surf.core.core.common.transaction.transactional.sharedTransactional
 import java.util.*
 
 abstract class TransactionUserImpl(

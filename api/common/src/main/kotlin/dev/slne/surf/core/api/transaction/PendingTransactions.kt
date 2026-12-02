@@ -1,4 +1,4 @@
-package dev.slne.surf.transaction.api.transaction
+package dev.slne.surf.core.api.transaction
 
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds

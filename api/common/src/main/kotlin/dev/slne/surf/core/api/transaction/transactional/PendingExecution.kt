@@ -1,9 +1,9 @@
-package dev.slne.surf.transaction.api.transactional
+package dev.slne.surf.core.api.transaction.transactional
 
-import dev.slne.surf.transaction.api.transaction.PendingTransactionResult
-import dev.slne.surf.transaction.api.transaction.Transaction
-import dev.slne.surf.transaction.api.transaction.TransactionCommitResult
-import dev.slne.surf.transaction.api.transaction.TransactionRollbackResult
+import dev.slne.surf.core.api.transaction.PendingTransactionResult
+import dev.slne.surf.core.api.transaction.Transaction
+import dev.slne.surf.core.api.transaction.TransactionCommitResult
+import dev.slne.surf.core.api.transaction.TransactionRollbackResult
 import it.unimi.dsi.fastutil.objects.ReferenceOpenHashSet
 
 /**

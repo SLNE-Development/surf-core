@@ -1,11 +1,11 @@
-package dev.slne.surf.transaction.api.account
+package dev.slne.surf.core.api.transaction.account
 
-import dev.slne.surf.transaction.api.account.Account.Companion.MAX_NAME_LENGTH
-import dev.slne.surf.transaction.api.account.Account.Companion.MIN_NAME_LENGTH
-import dev.slne.surf.transaction.api.account.member.AccountMemberOperations
-import dev.slne.surf.transaction.api.account.result.AccountCreationResult
-import dev.slne.surf.transaction.api.transactional.Transactional
-import dev.slne.surf.transaction.api.util.InternalTransactionApi
+import dev.slne.surf.core.api.transaction.account.Account.Companion.MAX_NAME_LENGTH
+import dev.slne.surf.core.api.transaction.account.Account.Companion.MIN_NAME_LENGTH
+import dev.slne.surf.core.api.transaction.account.member.AccountMemberOperations
+import dev.slne.surf.core.api.transaction.account.result.AccountCreationResult
+import dev.slne.surf.core.api.transaction.transactional.Transactional
+import dev.slne.surf.core.api.transaction.util.InternalTransactionApi
 import net.kyori.adventure.text.Component
 import org.jetbrains.annotations.ApiStatus
 import java.util.*

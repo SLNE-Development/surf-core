@@ -28,6 +28,7 @@ import dev.slne.surf.database.libs.org.jetbrains.exposed.v1.r2dbc.SchemaUtils
  * | settings                                       | `surf-settings`       | `SURF_CORE_SCHEMA_SETTINGS`      |
  * | playtime                                       | `surf-playtime`       | `SURF_CORE_SCHEMA_PLAYTIME`      |
  * | deathmessages                                  | `surf-death-messages` | `SURF_CORE_SCHEMA_DEATHMESSAGES` |
+ * | transaction (accounts, currencies, balances)   | `surf-transaction`    | `SURF_CORE_SCHEMA_TRANSACTION`   |
  *
  * The variables are read once, when this object initializes, which happens before any table
  * object initializes because the table names reference it. Changing them requires a restart.
@@ -47,6 +48,9 @@ object CoreSchemas {
 
     /** The former surf-deathmessages plugin's schema (it connected to the database itself). */
     val deathMessages: String = schema("SURF_CORE_SCHEMA_DEATHMESSAGES", "surf-death-messages")
+
+    /** The former surf-transaction microservice's schema. */
+    val transaction: String = schema("SURF_CORE_SCHEMA_TRANSACTION", "surf-transaction")
 
     private fun schema(envVar: String, default: String): String {
         val name = System.getenv(envVar)?.trim()?.takeIf { it.isNotEmpty() } ?: default

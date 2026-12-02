@@ -1,13 +1,24 @@
-package dev.slne.surf.transaction.microservice.db
+package dev.slne.surf.core.microservice.transaction.db
 
+import dev.slne.surf.core.microservice.CoreSchemas
+import dev.slne.surf.core.microservice.transaction.db.currency.CurrencyTable
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
 
 class SchemaMigrationsTest {
-    private val addEnabled = "ALTER TABLE currencies ADD enabled BOOLEAN DEFAULT TRUE NOT NULL"
+    /** The currencies table as PostgreSQL addresses it, e.g. `"surf-transaction".currencies`. */
+    private val currencies = "\"${CoreSchemas.transaction}\".currencies"
+
+    private val addEnabled = "ALTER TABLE $currencies ADD enabled BOOLEAN DEFAULT TRUE NOT NULL"
     private val addTransferable =
-        "ALTER TABLE currencies ADD transferable BOOLEAN DEFAULT TRUE NOT NULL"
-    private val modifyOther = "ALTER TABLE currencies MODIFY COLUMN symbol VARCHAR(16) NOT NULL"
+        "ALTER TABLE $currencies ADD transferable BOOLEAN DEFAULT TRUE NOT NULL"
+    private val modifyOther = "ALTER TABLE $currencies MODIFY COLUMN symbol VARCHAR(16) NOT NULL"
+
+    @Test
+    fun `the migrated currencies table lives in the transaction schema`() {
+        assertEquals(CoreSchemas.transaction, CurrencyTable.schemaName)
+        assertEquals("${CoreSchemas.transaction}.currencies", CurrencyTable.tableName)
+    }
 
     @Test
     fun `missing declared columns are added`() {

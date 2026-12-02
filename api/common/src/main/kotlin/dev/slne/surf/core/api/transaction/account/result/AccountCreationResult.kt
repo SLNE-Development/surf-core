@@ -1,6 +1,6 @@
-package dev.slne.surf.transaction.api.account.result
+package dev.slne.surf.core.api.transaction.account.result
 
-import dev.slne.surf.transaction.api.account.Account
+import dev.slne.surf.core.api.transaction.account.Account
 
 /**
  * Represents the result of an account creation attempt.

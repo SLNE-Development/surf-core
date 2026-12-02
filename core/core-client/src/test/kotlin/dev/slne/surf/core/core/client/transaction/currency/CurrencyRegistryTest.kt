@@ -1,7 +1,7 @@
-package dev.slne.surf.transaction.core.client.currency
+package dev.slne.surf.core.core.client.transaction.currency
 
-import dev.slne.surf.transaction.api.currency.CurrencyScale
-import dev.slne.surf.transaction.core.common.currency.CurrencyImpl
+import dev.slne.surf.core.api.transaction.currency.CurrencyScale
+import dev.slne.surf.core.core.common.transaction.currency.CurrencyImpl
 import net.kyori.adventure.text.Component
 import org.junit.jupiter.api.Assertions.*
 import org.junit.jupiter.api.Test

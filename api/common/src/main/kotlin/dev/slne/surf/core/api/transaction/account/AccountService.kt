@@ -1,8 +1,8 @@
-package dev.slne.surf.transaction.api.account
+package dev.slne.surf.core.api.transaction.account
 
-import dev.slne.surf.api.core.util.requiredService
-import dev.slne.surf.transaction.api.account.result.AccountCreationResult
-import dev.slne.surf.transaction.api.util.InternalTransactionApi
+import dev.slne.surf.core.api.feature.requiredFeatureService
+import dev.slne.surf.core.api.transaction.account.result.AccountCreationResult
+import dev.slne.surf.core.api.transaction.util.InternalTransactionApi
 import java.util.*
 
 /**
@@ -12,7 +12,7 @@ import java.util.*
  * accounts within the transaction system. It is used internally by the
  * account and transaction APIs.
  *
- * This API is strictly internal to the Surf Transaction module and must not
+ * This API is strictly internal to the transaction feature and must not
  * be used by external consumers.
  */
 @InternalTransactionApi
@@ -46,8 +46,8 @@ interface AccountService {
 
     companion object : AccountService by instance {
         val INSTANCE get() = instance
-        fun init() = Unit
     }
 }
 
-private val instance = requiredService<AccountService>()
+@OptIn(InternalTransactionApi::class)
+private val instance = requiredFeatureService<AccountService>("transaction")

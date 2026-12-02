@@ -32,11 +32,16 @@ discovery).
 
 ## The stack
 
+On Coolify: see "Coolify" below (`compose.yml`). Without Coolify:
+
 ```sh
 cd infra/monitoring
 cp .env.example .env      # fill in every value
-docker compose up -d
+docker compose -f raw.compose.yml up -d
 ```
+
+`compose.yml` (Coolify) additionally runs GlitchTip (`glitchtip`, `glitchtip-postgres`,
+`glitchtip-valkey`), the error tracker of [error-reporting.md](error-reporting.md).
 
 | Service | Image | Published on (default) | Purpose |
 |---|---|---|---|
@@ -50,8 +55,8 @@ Configuration files (all mounted read-only):
 
 | Path | What |
 |---|---|
-| `compose.yml`, `.env.example` | services, every variable |
-| `compose.coolify.yml` | the same stack for Coolify (see "Coolify") |
+| `compose.yml`, `.env.example` | the stack for Coolify (see "Coolify"), every variable |
+| `raw.compose.yml` | the same monitoring stack for plain `docker compose` (no GlitchTip) |
 | `scripts/` | entrypoints of Prometheus and Alertmanager (secrets to files, config template) |
 | `agent/compose.yml` | optional Alloy agent for the infrastructure containers of the other hosts |
 | `prometheus/prometheus.yml` | scrape jobs (a template, see below) |
@@ -75,7 +80,11 @@ Configuration files (all mounted read-only):
 | `LOKI_INGESTION_RATE_MB`, `LOKI_INGESTION_BURST_MB` | Loki's ingestion limit for the whole network, default 16 / 32 MB/s |
 | `ALERTMANAGER_DISCORD_WEBHOOK_URL` | Discord channel webhook for the alerts |
 | `GRAFANA_PUBLIC_URL`, `GRAFANA_ADMIN_USER`, `GRAFANA_ADMIN_PASSWORD` | Grafana's external URL and admin account |
-| `PROMETHEUS_PUBLISH`, `LOKI_PUBLISH`, `GRAFANA_PUBLISH` | `host:port` the services are published on, default `127.0.0.1:…` |
+| `PROMETHEUS_PUBLISH`, `LOKI_PUBLISH`, `GRAFANA_PUBLISH` | `raw.compose.yml` only: `host:port` the services are published on, default `127.0.0.1:…` |
+| `LOKI_BIND_IP`, `LOKI_PORT` | `compose.yml`: IP (no port) and host port of Loki's push API, default `127.0.0.1` / `3100` |
+| `GLITCHTIP_EMAIL_URL`, `GLITCHTIP_FROM_EMAIL` | GlitchTip's mail, default `consolemail://` (mails only logged) / `glitchtip@localhost` |
+| `GLITCHTIP_ENABLE_USER_REGISTRATION`, `GLITCHTIP_ENABLE_ORGANIZATION_CREATION` | default `false` |
+| `GLITCHTIP_RETENTION_DAYS`, `GLITCHTIP_LOG_LEVEL` | default `90` / `WARNING` |
 | `ALLOY_CONTAINER_REGEX` | container names whose output Alloy ships, default Postgres, Redis, RabbitMQ and the stack |
 | `ALLOY_HOST` | `host` label of the container logs Alloy ships, e.g. `ovh01` |
 | `TZ` | time zone, default `Europe/Berlin` |
@@ -104,21 +113,37 @@ Alloy with `sys.env`.
 
 ### Coolify
 
-`compose.coolify.yml` is the stack for a Coolify server. Create an application from this
-repository with the build pack "Docker Compose", base directory `/infra/monitoring` and compose
-file `/compose.coolify.yml` (the repository is private: Coolify needs the GitHub App or a deploy
-key). Then:
+`compose.yml` is the stack for a Coolify server. Create a resource from this repository with the
+build pack "Docker Compose", base directory `/infra/monitoring` and compose file `/compose.yml`
+(the repository is private: Coolify needs the GitHub App or a deploy key). The file uses
+Coolify's magic variables:
 
-1. Domain of the `grafana` service: `https://grafana.<domain>:3000` (the `:3000` tells Coolify's
-   proxy the container port). Leave the other services without a domain: Prometheus, Alertmanager
-   and Loki have no authentication.
-2. Environment variables (Coolify lists the required ones after the first save):
-   `SURF_CORE_METRICS_TOKEN`, `SURF_CORE_MICROSERVICE_METRICS_TARGET`,
-   `ALERTMANAGER_DISCORD_WEBHOOK_URL`, `GRAFANA_PUBLIC_URL` (the domain from step 1, without the
-   port), `GRAFANA_ADMIN_PASSWORD` and `LOKI_PUBLISH` (the monitoring host's WARP address, see
-   below). Optional: everything else of the table above; `ALLOY_HOST` defaults to `ovh01`.
+- `SERVICE_URL_GRAFANA_3000` and `SERVICE_URL_GLITCHTIP_8000` give `grafana` and `glitchtip` a
+  domain. Coolify generates one (or takes the one you set under the service's Domains, e.g.
+  `https://grafana.example.com`), shows it and routes it to the container port. Grafana's root URL
+  and `GLITCHTIP_DOMAIN` follow it. Neither service publishes a port.
+- Generated once and kept across deploys (Environment Variables): `SERVICE_PASSWORD_GRAFANA`
+  (Grafana admin password, user `GRAFANA_ADMIN_USER`, default `admin`),
+  `SERVICE_PASSWORD_64_METRICS` (metrics token, used when `SURF_CORE_METRICS_TOKEN` is empty),
+  `SERVICE_BASE64_64_GLITCHTIPSECRET` (GlitchTip `SECRET_KEY`), `SERVICE_PASSWORD_GLITCHTIPDB`.
+
+Then:
+
+1. Environment variables. Required (the deploy is blocked without them):
+   `ALERTMANAGER_DISCORD_WEBHOOK_URL` and `SURF_CORE_MICROSERVICE_METRICS_TARGET`. Set
+   `LOKI_BIND_IP` to the monitoring host's WARP address (an IP, no port; the default `127.0.0.1`
+   only serves this host). Either set `SURF_CORE_METRICS_TOKEN` to the token of the servers, or
+   leave it empty and copy `SERVICE_PASSWORD_64_METRICS` to the servers. Everything else has a
+   default (table above).
+2. Domains of `grafana` and `glitchtip`: keep the generated ones or set your own. Prometheus,
+   Alertmanager and Loki get none: they have no authentication.
 3. Deploy. Prometheus and Alertmanager are not published; open them through Grafana (Explore,
    Alerting, data sources `prometheus` and `alertmanager`).
+4. GlitchTip: registration is off, so create the first account in the container
+   (Coolify → `glitchtip` → Terminal): `./manage.py createsuperuser`. Create an organization and
+   one project (platform Java), and set its DSN as `SURF_CORE_SENTRY_DSN` on every server and the
+   microservice. For invitations and password resets set `GLITCHTIP_EMAIL_URL`
+   (`smtp://user:password@host:587`) and `GLITCHTIP_FROM_EMAIL`.
 
 ### Several hosts (Cloudflare WARP mesh, Pterodactyl)
 
@@ -128,7 +153,7 @@ logs to `SURF_CORE_LOKI_URL` and announces its own metrics address, Prometheus f
 through the microservice.
 
 - **Loki** is published on the monitoring host's WARP address only
-  (`LOKI_PUBLISH=<WARP address>:3100`), so it is reachable from the mesh and not from the
+  (`LOKI_BIND_IP=<WARP address>`; `raw.compose.yml`: `LOKI_PUBLISH=<WARP address>:3100`), so it is reachable from the mesh and not from the
   internet. Every process gets `SURF_CORE_LOKI_URL=http://<WARP address of ovh01>:3100`.
 - **Metrics on Pterodactyl (Wings)**: the process runs in a container, so
   `InetAddress.getLocalHost()` is a container address Prometheus cannot reach. Per server:

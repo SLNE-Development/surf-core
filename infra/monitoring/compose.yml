@@ -1,17 +1,22 @@
-# Monitoring stack of the surf-core network for Coolify (docs/monitoring.md, "Coolify").
-# Same services and configuration files as compose.yml; the differences:
-#   - Grafana is not published. Coolify's proxy routes its domain to port 3000 (set the domain
-#     of the grafana service in Coolify to https://grafana.<domain>:3000).
-#   - Prometheus and Alertmanager are not published at all; open them through Grafana
-#     (Explore, Alerting) or `docker exec`.
-#   - Loki's push API is published on LOKI_PUBLISH, which must be the monitoring host's
-#     Cloudflare WARP mesh address (e.g. 100.96.0.10:3100): reachable for the other hosts of the
-#     mesh, not from the internet.
-#   - Variables come from Coolify's environment variables; `${VAR:?}` marks the required ones.
+# Monitoring and error tracking of the surf-core network for Coolify (docs/monitoring.md,
+# "Coolify"): Prometheus, Loki, Alertmanager, Grafana, Alloy and GlitchTip in one stack.
+# raw.compose.yml is the same monitoring stack for plain `docker compose` without Coolify.
 #
-# Coolify application: source this repository, build pack "Docker Compose", base directory
-# /infra/monitoring, compose file /compose.coolify.yml. The relative bind mounts below are
-# resolved against the base directory of Coolify's checkout.
+# Coolify resource: this repository, build pack "Docker Compose", base directory
+# /infra/monitoring, compose file /compose.yml. The relative bind mounts resolve against the base
+# directory of Coolify's checkout.
+#
+# Coolify conventions used here:
+#   - SERVICE_URL_<SERVICE>_<PORT> gives the service a domain: Coolify generates one (or takes the
+#     one set under Domains), shows it in the UI and routes it to that container port through its
+#     proxy. No `ports:` for Grafana and GlitchTip.
+#   - SERVICE_PASSWORD_* / SERVICE_BASE64_* are generated once by Coolify and kept across deploys
+#     (visible and editable under Environment Variables).
+#   - ${VAR:-default} shows up in the UI with its default; ${VAR:?} is required and blocks the
+#     deploy until set. Required: ALERTMANAGER_DISCORD_WEBHOOK_URL,
+#     SURF_CORE_MICROSERVICE_METRICS_TARGET.
+#   - Prometheus, Alertmanager and Loki have no authentication and get no domain. Loki's push port
+#     is published on LOKI_BIND_IP (default 127.0.0.1); set it to the host's WARP mesh address.
 
 services:
   prometheus:
@@ -22,7 +27,9 @@ services:
     environment:
       TZ: ${TZ:-Europe/Berlin}
       PROMETHEUS_RETENTION: ${PROMETHEUS_RETENTION:-30d}
-      METRICS_TOKEN: ${SURF_CORE_METRICS_TOKEN:?}
+      # Bearer token for every /metrics: SURF_CORE_METRICS_TOKEN if set, otherwise the one Coolify
+      # generated (copy it from the Environment Variables to every server and the microservice).
+      METRICS_TOKEN: ${SURF_CORE_METRICS_TOKEN:-${SERVICE_PASSWORD_64_METRICS}}
       # WARP address of the host that runs the microservice plus its SURF_CORE_METRICS_PORT.
       MICROSERVICE_TARGET: ${SURF_CORE_MICROSERVICE_METRICS_TARGET:?}
       NETWORK: ${SURF_CORE_NETWORK:-surf}
@@ -56,8 +63,9 @@ services:
       - ./loki/loki.yml:/etc/loki/loki.yml:ro
       - loki-data:/loki
     ports:
-      # <WARP address of this host>:3100. Never 0.0.0.0: Loki has no authentication.
-      - "${LOKI_PUBLISH:?}:3100"
+      # Push API for the game servers. LOKI_BIND_IP is an IP only (no port): the WARP mesh address
+      # of this host, e.g. 100.96.0.10. Never 0.0.0.0: Loki has no authentication.
+      - "${LOKI_BIND_IP:-127.0.0.1}:${LOKI_PORT:-3100}:3100"
 
   alertmanager:
     image: prom/alertmanager:v0.34.2
@@ -92,11 +100,12 @@ services:
       alertmanager:
         condition: service_healthy
     environment:
+      # Coolify: domain of this service, routed to port 3000.
+      SERVICE_URL_GRAFANA_3000: /
       TZ: ${TZ:-Europe/Berlin}
-      # The domain set for this service in Coolify, e.g. https://grafana.example.com.
-      GF_SERVER_ROOT_URL: ${GRAFANA_PUBLIC_URL:?}
+      GF_SERVER_ROOT_URL: ${SERVICE_URL_GRAFANA_3000}
       GF_SECURITY_ADMIN_USER: ${GRAFANA_ADMIN_USER:-admin}
-      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:?}
+      GF_SECURITY_ADMIN_PASSWORD: ${SERVICE_PASSWORD_GRAFANA}
       GF_SECURITY_DISABLE_GRAVATAR: "true"
       GF_USERS_ALLOW_SIGN_UP: "false"
       GF_AUTH_ANONYMOUS_ENABLED: "false"
@@ -127,7 +136,7 @@ services:
         condition: service_started
     environment:
       TZ: ${TZ:-Europe/Berlin}
-      ALLOY_CONTAINER_REGEX: ${ALLOY_CONTAINER_REGEX:-.*(postgres|redis|rabbitmq|prometheus|loki|alertmanager|grafana|alloy).*}
+      ALLOY_CONTAINER_REGEX: ${ALLOY_CONTAINER_REGEX:-.*(postgres|redis|valkey|rabbitmq|prometheus|loki|alertmanager|grafana|alloy|glitchtip).*}
       ALLOY_HOST: ${ALLOY_HOST:-ovh01}
     command:
       - run
@@ -140,9 +149,79 @@ services:
       - /var/run/docker.sock:/var/run/docker.sock:ro
       - alloy-data:/var/lib/alloy/data
 
+  # --- GlitchTip (Sentry-compatible error tracking, docs/error-reporting.md) -------------------
+  # Per GlitchTip's official compose sample: one web container in the all_in_one role (web server
+  # plus background worker; migrations run at start), PostgreSQL and Valkey. The surf-core
+  # processes send to it through SURF_CORE_SENTRY_DSN (Project settings -> Client keys).
+  glitchtip:
+    image: glitchtip/glitchtip:6
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    depends_on:
+      glitchtip-postgres:
+        condition: service_healthy
+      glitchtip-valkey:
+        condition: service_healthy
+    environment:
+      # Coolify: domain of this service, routed to port 8000.
+      SERVICE_URL_GLITCHTIP_8000: /
+      GLITCHTIP_DOMAIN: ${SERVICE_URL_GLITCHTIP_8000}
+      SERVER_ROLE: all_in_one
+      SECRET_KEY: ${SERVICE_BASE64_64_GLITCHTIPSECRET}
+      DATABASE_URL: postgres://glitchtip:${SERVICE_PASSWORD_GLITCHTIPDB}@glitchtip-postgres:5432/glitchtip
+      VALKEY_URL: redis://glitchtip-valkey:6379
+      # Mail, e.g. smtp://user:password@smtp.example.com:587. consolemail:// only logs the mails
+      # (no invitations or password resets reach anyone).
+      EMAIL_URL: ${GLITCHTIP_EMAIL_URL:-consolemail://}
+      DEFAULT_FROM_EMAIL: ${GLITCHTIP_FROM_EMAIL:-glitchtip@localhost}
+      # Off by default: create the first account with `./manage.py createsuperuser` in the
+      # container, invite everyone else (docs/monitoring.md).
+      ENABLE_USER_REGISTRATION: ${GLITCHTIP_ENABLE_USER_REGISTRATION:-false}
+      ENABLE_ORGANIZATION_CREATION: ${GLITCHTIP_ENABLE_ORGANIZATION_CREATION:-false}
+      GLITCHTIP_RETENTION_DAYS: ${GLITCHTIP_RETENTION_DAYS:-90}
+      LOG_LEVEL: ${GLITCHTIP_LOG_LEVEL:-WARNING}
+      ENABLE_ADMIN: "False"
+      ENABLE_OPENAPI: "False"
+      GLITCHTIP_ENABLE_MCP: "False"
+    volumes:
+      - glitchtip-uploads:/code/uploads
+
+  glitchtip-postgres:
+    image: postgres:18
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    command: ["postgres", "-c", "max_locks_per_transaction=512"]
+    environment:
+      POSTGRES_USER: glitchtip
+      POSTGRES_PASSWORD: ${SERVICE_PASSWORD_GLITCHTIPDB}
+      POSTGRES_DB: glitchtip
+    volumes:
+      - glitchtip-postgres-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U glitchtip -d glitchtip"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+
+  glitchtip-valkey:
+    image: valkey/valkey:9
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    healthcheck:
+      test: ["CMD", "valkey-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
 volumes:
   prometheus-data:
   loki-data:
   alertmanager-data:
   grafana-data:
   alloy-data:
+  glitchtip-uploads:
+  glitchtip-postgres-data:

@@ -204,10 +204,12 @@ Secrets are no longer read from config files and are never stored in the databas
 See [monitoring.md](monitoring.md). Deploy the stack before the servers start so the first start
 is already visible.
 
-- [ ] Deploy the monitoring stack: `infra/monitoring`, `.env` from `.env.example` with every value
-      filled in, `docker compose up -d`.
-- [ ] Set a strong `GRAFANA_ADMIN_PASSWORD` (and `GRAFANA_ADMIN_USER`); Grafana behind a reverse
-      proxy with TLS on `GRAFANA_PUBLIC_URL`.
+- [ ] Deploy the monitoring stack: on Coolify `infra/monitoring/compose.yml` (monitoring.md,
+      "Coolify": domains and passwords are generated, set `ALERTMANAGER_DISCORD_WEBHOOK_URL`,
+      `SURF_CORE_MICROSERVICE_METRICS_TARGET` and `LOKI_BIND_IP`); without Coolify
+      `raw.compose.yml` with a `.env` from `.env.example`.
+- [ ] GlitchTip (part of `compose.yml`): `./manage.py createsuperuser` in the `glitchtip`
+      container, create a project, set its DSN as `SURF_CORE_SENTRY_DSN` on every process.
 - [ ] Create a Discord channel webhook for alerts and set it as `ALERTMANAGER_DISCORD_WEBHOOK_URL`.
 - [ ] Generate one `SURF_CORE_METRICS_TOKEN` (`openssl rand -hex 32`) and set it in the stack's
       `.env` and on every Paper, Velocity, Minestom server and the microservice. Without a token
@@ -221,7 +223,8 @@ is already visible.
 - [ ] Metrics ports reachable from the Prometheus host only (firewall); never public.
 - [ ] Loki: if the game servers push from other hosts, put it behind a reverse proxy with TLS and
       basic auth (`SURF_CORE_LOKI_USER` / `SURF_CORE_LOKI_PASSWORD` on the servers) or restrict
-      `LOKI_PUBLISH` with a firewall to the game servers. Never expose Loki's query API.
+      `LOKI_BIND_IP` (`raw.compose.yml`: `LOKI_PUBLISH`) to the WARP address. Never expose
+      Loki's query API.
 - [ ] Optional: switch monitoring off on single servers
       (`/surfcore config set features monitoring false --server <s>`).
 

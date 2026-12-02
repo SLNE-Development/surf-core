@@ -27,6 +27,8 @@ val publishedProjects = setOf(
     ":surf-core-api-minestom",
     // Pulled in by surf-core-api-common (the public metrics and event API).
     ":surf-core-monitoring",
+    // The translation engine; plugins check their text files with it in tests (TranslationFiles).
+    ":surf-core-i18n",
 )
 
 subprojects {

@@ -49,12 +49,28 @@ object DefaultTranslations {
     fun files(
         classLoader: ClassLoader = javaClass.classLoader,
         languages: Collection<String> = Languages.SUPPORTED,
-    ): List<FeatureTexts> = features(classLoader).flatMap { feature ->
-        languages.mapNotNull { language ->
-            val stream = classLoader.getResourceAsStream("$ROOT/$feature/$language.yml") ?: return@mapNotNull null
-            val source = stream.bufferedReader(Charsets.UTF_8).use { it.readText() }
-            FeatureTexts(feature, language, parse(source, "$ROOT/$feature/$language.yml"))
-        }
+    ): List<FeatureTexts> = features(classLoader).flatMap { feature -> featureFiles(feature, classLoader, languages) }
+
+    /**
+     * Reads the files of one feature folder (a plugin's namespace), `i18n/<feature>/<language>.yml`.
+     * Needs no index, so a plugin can register its namespaces even where it shares the class
+     * loader with surf-core (Minestom).
+     *
+     * @param feature the feature folder
+     * @param classLoader the class loader to read from
+     * @param languages the languages to read
+     * @return one entry per existing file
+     * @throws IllegalArgumentException if a file is no YAML map of keys to texts
+     */
+    fun featureFiles(
+        feature: String,
+        classLoader: ClassLoader,
+        languages: Collection<String> = Languages.SUPPORTED,
+    ): List<FeatureTexts> = languages.mapNotNull { language ->
+        val name = "$ROOT/$feature/$language.yml"
+        val stream = classLoader.getResourceAsStream(name) ?: return@mapNotNull null
+        val source = stream.bufferedReader(Charsets.UTF_8).use { it.readText() }
+        FeatureTexts(feature, language, parse(source, name))
     }
 
     /**

@@ -46,8 +46,9 @@ log shipping and `/metrics` in every process, the stack in `infra/monitoring`.
 `version/26.3` is the default branch and the release branch; every push to it runs
 `publish.yml`, which publishes `surf-core-api-*` 3.0.0 to reposilite, creates the GitHub release
 `v3.0.0` with the jars and pushes `ghcr.io/slne-development/surf-core-microservice:3.0.0` and
-`:latest`. Every consumer that uses `withCore…()` (which resolves `surf-core-api-*:+`) picks up
-3.0.0 on its next build. **So the merge is the release; do it on the cutover day, after section 1
+`:latest`. Consumers pin `surf-core` in their `libs.versions.toml` (all migration PRs in
+[consumers-3.0.md](consumers-3.0.md)) and only move when that line changes; `withCore…()` no
+longer exists (surf-api-gradle-plugin 2.5.2). **So the merge is the release; do it on the cutover day, after section 1
 and together with the GitHub steps of section 3.**
 
 1. `feat/surf-core` already contains every commit of `version/26.3`, so the merge is a
@@ -112,9 +113,12 @@ surf-jumppad, surf-anticheat, surf-sharding, surf-minestom-lobby, surf-discord a
 using `withCore…()`. The full member-by-member list is in
 [command-migration.md, "API changes for dependent plugins"](command-migration.md#api-changes-for-dependent-plugins).
 
-- **Dependencies**: `dev.slne.surf.core:surf-core-api-common` plus the platform module
-  (`withCore…()` adds them). `dev.slne.surf.player:surf-player-api` and
-  `surf-bitmap-provider-common` are no longer published.
+- **Dependencies**: `dev.slne.surf.core:surf-core-api-common` plus the platform module, pinned in
+  the consumer's `gradle/libs.versions.toml` (`[versions] surf-core = "3.0.0"`, libraries
+  `surf-core-api-<platform>` with `version.ref = "surf-core"`), added as `compileOnly`.
+  `withCore…()` was removed in surf-api-gradle-plugin 2.5.2; declare the plugin dependency on
+  `surf-core-<platform>` yourself, see the [README](../README.md#installation).
+  `dev.slne.surf.player:surf-player-api` and `surf-bitmap-provider-common` are no longer published.
 - **Plugin dependency names**: `surf-core-paper`, `surf-core-velocity`, `surf-core-minestom`.
   `surf-player-*`, `surf-essentials`, `surf-maintenance-velocity`, `surf-premium-velocity`,
   `surf-commandcontrol-*`, `surf-freebuild-whitelist`, `surf-bitmap-provider-*` and

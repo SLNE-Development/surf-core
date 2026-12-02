@@ -1,0 +1,22 @@
+package dev.slne.surf.transaction.api.account.result
+
+/**
+ * Represents the result of an account deletion attempt.
+ */
+enum class AccountDeleteResult {
+
+    /**
+     * The account was deleted successfully.
+     */
+    SUCCESS,
+
+    /**
+     * The account could not be deleted because it is marked as the default account.
+     */
+    DEFAULT_ACCOUNT_CANNOT_BE_DELETED,
+
+    /**
+     * The account to be deleted could not be found.
+     */
+    ACCOUNT_NOT_FOUND;
+}

@@ -124,19 +124,19 @@ Coolify's magic variables:
   and `GLITCHTIP_DOMAIN` follow it. Neither service publishes a port.
 - Generated once and kept across deploys (Environment Variables): `SERVICE_PASSWORD_GRAFANA`
   (Grafana admin password, user `GRAFANA_ADMIN_USER`, default `admin`),
-  `SERVICE_PASSWORD_64_METRICS` (metrics token; the value for `SURF_CORE_METRICS_TOKEN` on the
-  servers, or overwrite it with the token they already have),
   `SERVICE_BASE64_64_GLITCHTIPSECRET` (GlitchTip `SECRET_KEY`), `SERVICE_PASSWORD_GLITCHTIPDB`.
 
 Then:
 
 1. Environment variables. Required (the deploy is blocked without them):
-   `ALERTMANAGER_DISCORD_WEBHOOK_URL` and `SURF_CORE_MICROSERVICE_METRICS_TARGET`. Set
-   `LOKI_BIND_IP` to the monitoring host's WARP address (an IP, no port; the default `127.0.0.1`
-   only serves this host). Copy `SERVICE_PASSWORD_64_METRICS` to the servers as
-   `SURF_CORE_METRICS_TOKEN` (or overwrite it with their token). Do not use nested defaults
-   (`${A:-${B}}`) in `compose.yml`: Coolify fails with "Invalid template" on its env file. Everything else has a
-   default (table above).
+   `ALERTMANAGER_DISCORD_WEBHOOK_URL`, `SURF_CORE_MICROSERVICE_METRICS_TARGET` and
+   `SURF_CORE_METRICS_TOKEN`. Keep the token in one Coolify shared variable (environment
+   level, e.g. `M_SURF_CORE_METRICS_TOKEN`) and reference it here and on every server as
+   `{{environment.M_SURF_CORE_METRICS_TOKEN}}` — double braces; `${environment.…}` breaks the
+   deploy with "Invalid template". Set `LOKI_BIND_IP` to the monitoring host's WARP address (an
+   IP, no port; the default `127.0.0.1` only serves this host). Everything else has a default
+   (table above). Do not use nested defaults (`${A:-${B}}`) in `compose.yml`: Coolify fails
+   with "Invalid template" on its env file.
 2. Domains of `grafana` and `glitchtip`: keep the generated ones or set your own. Prometheus,
    Alertmanager and Loki get none: they have no authentication.
 3. Deploy. Prometheus and Alertmanager are not published; open them through Grafana (Explore,

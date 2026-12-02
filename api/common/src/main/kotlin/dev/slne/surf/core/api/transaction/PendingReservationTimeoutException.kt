@@ -8,7 +8,7 @@ import java.util.*
  * The reservation RPC timed out before the client could confirm whether creation succeeded.
  *
  * The microservice may already have persisted the reservation. Reconcile every identifier in
- * [transactionIdentifiers] with [Transaction.byIdentifier] instead of blindly creating a
+ * [transactionIdentifiers] with [SurfTransactionApi.findTransaction] instead of blindly creating a
  * replacement reservation. The lookup returns `null` when the microservice did not persist that
  * identifier. For a transfer, the set contains both transaction identifiers.
  *

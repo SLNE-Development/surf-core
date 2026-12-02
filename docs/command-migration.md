@@ -831,14 +831,16 @@ vanished player (higher is listed first).
 
 ### surf-transaction
 
-The API keeps its shape (a documented exception in [api-conventions.md](api-conventions.md)):
-only the package changes, plus these points.
+Since 3.0.1 the API follows [api-conventions.md](api-conventions.md): `SurfTransactionApi` plus
+`TransactionCapability` on `SurfPlayer`. The full old → new table is in
+[transaction-api.md](transaction-api.md); the package is `dev.slne.surf.core.api.transaction`.
 
 | Old API | Replacement |
 |---|---|
 | dependency `dev.slne.surf.transaction:surf-transaction-api` | `surf-core-api-common` (already on the classpath of every surf-core consumer) |
-| `@OptIn(InternalTransactionApi::class)` (`dev.slne.surf.transaction.api.util`) | same annotation in `dev.slne.surf.core.api.transaction.util` |
-| `TransactionUser.byUuid(uuid)` | unchanged; also `surfPlayer.transactionUser` (`TransactionCapability`) |
+| `@OptIn(InternalTransactionApi::class)` (`dev.slne.surf.transaction.api.util`) | removed; nothing needs an opt-in |
+| `TransactionUser.byUuid(uuid)` | `SurfPlayer(uuid)` (`TransactionCapability`: `balance`, `deposit`, `withdraw`, `transfer`, `withPending*`, …) |
+| `Currency.default()` / `Currency.byName(name)` | `SurfTransactionApi.defaultCurrency` / `SurfTransactionApi.findCurrency(name)` |
 | plugin dependency `surf-transaction-paper` / `-velocity` / `-minestom` | depend on `surf-core` instead; the API works only where feature `transaction` is switched on (`requiredFeatureService`) |
 | Redis events `dev.slne.surf.transaction.paper.redis.events.*` (internal) | `dev.slne.surf.core.core.client.transaction.redis.events.*`; every server must run 3.0 at once |
 | PlaceholderAPI `%surf-transaction_…%` | unchanged |

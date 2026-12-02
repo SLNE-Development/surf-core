@@ -12,6 +12,7 @@ import dev.slne.surf.api.paper.command.args.MiniMessageArgument
 import dev.slne.surf.core.api.paper.command.argument.OfflinePlayerArgument
 import dev.slne.surf.core.api.paper.command.argument.offlinePlayerArgument
 import dev.slne.surf.core.api.player.SurfPlayer
+import dev.slne.surf.core.api.transaction.SurfTransactionApi
 import dev.slne.surf.core.api.transaction.currency.Currency
 import dev.slne.surf.core.core.client.i18n.language
 import dev.slne.surf.core.core.client.i18n.translate
@@ -38,7 +39,7 @@ fun registerTransactionCommands() {
         withAliases("bal", "konto", "money")
 
         playerExecutorSuspend { player, _ ->
-            player.reply(balance(player, player.uniqueId, Currency.default(), showCurrencyHint = true))
+            player.reply(balance(player, player.uniqueId, SurfTransactionApi.defaultCurrency, showCurrencyHint = true))
         }
 
         then(CurrencyArgument(CURRENCY).apply {

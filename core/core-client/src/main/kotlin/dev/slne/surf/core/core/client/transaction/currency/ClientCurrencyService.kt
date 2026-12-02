@@ -1,11 +1,9 @@
 package dev.slne.surf.core.core.client.transaction.currency
 
-import com.google.auto.service.AutoService
 import dev.slne.surf.api.core.messages.adventure.plain
 import dev.slne.surf.api.core.util.logger
 import dev.slne.surf.api.core.util.toObjectSet
 import dev.slne.surf.core.api.transaction.currency.Currency
-import dev.slne.surf.core.api.transaction.currency.CurrencyService
 import dev.slne.surf.core.core.client.SurfCoreClient
 import dev.slne.surf.core.core.client.transaction.redis.events.currency.ChangedDefaultCurrencyEvent
 import dev.slne.surf.core.core.client.transaction.redis.events.currency.CurrencyCreatedEvent
@@ -13,7 +11,6 @@ import dev.slne.surf.core.core.client.transaction.redis.events.currency.Currency
 import dev.slne.surf.core.core.client.transaction.redis.events.currency.CurrencyTransferableChangedEvent
 import dev.slne.surf.core.core.client.transaction.rpc.currencyRpcService
 import dev.slne.surf.core.core.common.permission.CorePermissions
-import dev.slne.surf.core.core.common.transaction.currency.CoreCurrencyService
 import dev.slne.surf.core.core.common.transaction.currency.CurrencyCreateResult
 import dev.slne.surf.core.core.common.transaction.currency.CurrencyDefaultResult
 import dev.slne.surf.core.core.common.transaction.currency.CurrencyEnabledResult
@@ -24,24 +21,17 @@ import java.util.concurrent.atomic.AtomicReference
 import kotlinx.coroutines.CancellationException
 
 /**
- * The [CurrencyService] of the clients, registered for the service loader; the state lives in
- * [ClientCurrencyService].
- */
-@AutoService(CurrencyService::class)
-class CurrencyServiceImpl : CoreCurrencyService by ClientCurrencyService
-
-/**
  * The currencies as seen by a client: loaded from the microservice when the feature starts and
  * kept current through the currency events on the shared Redis connection.
  */
-object ClientCurrencyService : CoreCurrencyService {
+object ClientCurrencyService {
     private val log = logger()
     private val registry = AtomicReference<CurrencyRegistry>()
 
-    override val defaultCurrency: CurrencyImpl get() = loadedRegistry().defaultCurrency
-    override val currencies: Set<CurrencyImpl> get() = loadedRegistry().currencies
+    val defaultCurrency: CurrencyImpl get() = loadedRegistry().defaultCurrency
+    val currencies: Set<CurrencyImpl> get() = loadedRegistry().currencies
 
-    override fun getCurrencyByName(name: String) = loadedRegistry().byName(name)
+    fun getCurrencyByName(name: String) = loadedRegistry().byName(name)
 
     /**
      * Loads every currency from the microservice (creating the default currency if none exists)
@@ -83,7 +73,7 @@ object ClientCurrencyService : CoreCurrencyService {
         }
     }
 
-    override suspend fun createCurrency(currency: CurrencyImpl): CurrencyCreateResult {
+    suspend fun createCurrency(currency: CurrencyImpl): CurrencyCreateResult {
         require(!currency.defaultCurrency) { "Cannot create default currency. Use makeDefaultCurrency() instead." }
         validateCurrency(currency)?.let { return it }
 
@@ -112,7 +102,7 @@ object ClientCurrencyService : CoreCurrencyService {
         return null
     }
 
-    override suspend fun makeDefaultCurrency(currency: CurrencyImpl): CurrencyDefaultResult {
+    suspend fun makeDefaultCurrency(currency: CurrencyImpl): CurrencyDefaultResult {
         require(!currency.defaultCurrency) { "Currency '${currency.name}' is already the default currency." }
         if (!currency.enabled) return CurrencyDefaultResult.DISABLED
 
@@ -124,7 +114,7 @@ object ClientCurrencyService : CoreCurrencyService {
         return result
     }
 
-    override suspend fun setCurrencyEnabled(
+    suspend fun setCurrencyEnabled(
         currency: CurrencyImpl,
         enabled: Boolean
     ): CurrencyEnabledResult {
@@ -138,7 +128,7 @@ object ClientCurrencyService : CoreCurrencyService {
         return result
     }
 
-    override suspend fun setCurrencyTransferable(
+    suspend fun setCurrencyTransferable(
         currency: CurrencyImpl,
         transferable: Boolean
     ): CurrencyTransferableResult {

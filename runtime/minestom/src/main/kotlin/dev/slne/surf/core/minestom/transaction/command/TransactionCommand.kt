@@ -11,6 +11,7 @@ import dev.slne.surf.api.minestom.command.dsl.textArgument
 import dev.slne.surf.api.minestom.permission.hasPermission
 import dev.slne.surf.core.api.minestom.command.argument.offlinePlayerArgument
 import dev.slne.surf.core.api.player.SurfPlayer
+import dev.slne.surf.core.api.transaction.SurfTransactionApi
 import dev.slne.surf.core.api.transaction.currency.Currency
 import dev.slne.surf.core.core.client.command.CommandOutcome
 import dev.slne.surf.core.core.client.i18n.language
@@ -41,7 +42,7 @@ fun registerTransactionCommands() {
         withAliases("bal", "konto", "money")
 
         playerExecutorSuspend { player, _ ->
-            player.reply(balance(player, player.uuid, Currency.default(), showCurrencyHint = true))
+            player.reply(balance(player, player.uuid, SurfTransactionApi.defaultCurrency, showCurrencyHint = true))
         }
 
         then(CurrencyArgument(CURRENCY).apply {

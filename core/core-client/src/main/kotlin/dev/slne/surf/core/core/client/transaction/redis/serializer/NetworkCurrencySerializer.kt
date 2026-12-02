@@ -1,6 +1,7 @@
 package dev.slne.surf.core.core.client.transaction.redis.serializer
 
 import dev.slne.surf.core.api.transaction.currency.Currency
+import dev.slne.surf.core.core.client.transaction.currency.ClientCurrencyService
 import kotlinx.serialization.KSerializer
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.descriptors.PrimitiveKind
@@ -22,7 +23,7 @@ object NetworkCurrencySerializer : KSerializer<Currency> {
     }
 
     override fun deserialize(decoder: Decoder): Currency {
-        val currency = Currency.byName(decoder.decodeString())
+        val currency = ClientCurrencyService.getCurrencyByName(decoder.decodeString())
         requireNotNull(currency) { "Currency not found" }
         return currency
     }

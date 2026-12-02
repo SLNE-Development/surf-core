@@ -1,8 +1,7 @@
 package dev.slne.surf.core.paper.transaction.papi.placeholder
 
 import dev.slne.surf.api.paper.hook.papi.expansion.PapiPlaceholder
-import dev.slne.surf.core.api.transaction.currency.Currency
-import dev.slne.surf.core.api.transaction.user.TransactionUser
+import dev.slne.surf.core.api.transaction.SurfTransactionApi
 import org.bukkit.OfflinePlayer
 
 object CurrentBalancePlaceholder : PapiPlaceholder("current-balance") {
@@ -11,10 +10,10 @@ object CurrentBalancePlaceholder : PapiPlaceholder("current-balance") {
         args: List<String>
     ): String? {
         val currencyName = args.getOrNull(0) ?: return null
-        val currency = Currency.byName(currencyName) ?: return null
+        val currency = SurfTransactionApi.findCurrency(currencyName) ?: return null
         if (!currency.enabled) return ""
 
-        val balance = TransactionUser.byUuid(player.uniqueId).cachedBalance(currency) ?: return "..."
+        val balance = SurfTransactionApi.cachedBalance(player.uniqueId, currency) ?: return "..."
 
         return balance.toPlainString()
     }

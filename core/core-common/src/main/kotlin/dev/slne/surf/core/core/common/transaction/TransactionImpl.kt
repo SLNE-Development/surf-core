@@ -1,9 +1,8 @@
 package dev.slne.surf.core.core.common.transaction
 
 import dev.slne.surf.core.api.transaction.Transaction
-import dev.slne.surf.core.api.transaction.TransactionService
+import dev.slne.surf.core.api.transaction.SurfTransactionApi
 import dev.slne.surf.core.api.transaction.TransactionState
-import dev.slne.surf.core.api.transaction.account.Account
 import dev.slne.surf.core.api.transaction.currency.Currency
 import dev.slne.surf.core.api.transaction.data.TransactionData
 import java.math.BigDecimal
@@ -34,13 +33,13 @@ data class TransactionImpl(
     val ignoreDisabledCurrency: Boolean = false
 ) : Transaction {
     override val currency: Currency
-        get() = Currency.byName(currencyName)
+        get() = SurfTransactionApi.findCurrency(currencyName)
             ?: error("Currency with name '$currencyName' not found. Ensure the currency is registered in the system.")
 
-    override suspend fun senderAccount() = senderAccountId?.let { Account.byId(it) }
-    override suspend fun receiverAccount() = receiverAccountId?.let { Account.byId(it) }
+    override suspend fun senderAccount() = senderAccountId?.let { SurfTransactionApi.findAccount(it) }
+    override suspend fun receiverAccount() = receiverAccountId?.let { SurfTransactionApi.findAccount(it) }
 
-    override suspend fun commit() = TransactionService.commit(identifier)
-    override suspend fun rollback() = TransactionService.rollback(identifier)
-    override suspend fun refresh() = TransactionService.find(identifier)
+    override suspend fun commit() = SurfTransactionApi.commitTransaction(identifier)
+    override suspend fun rollback() = SurfTransactionApi.rollbackTransaction(identifier)
+    override suspend fun refresh() = SurfTransactionApi.findTransaction(identifier)
 }

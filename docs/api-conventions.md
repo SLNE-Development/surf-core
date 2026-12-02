@@ -42,16 +42,8 @@ interface SurfClanApi {
 | queue          | `SurfQueueApi`          | `QueueCapability`          |
 | settings       | `SurfSettingsApi`       | `SettingsCapability`       |
 | tab            | `SurfTabApi`            | `TabCapability`            |
-| transaction    | — (see below)           | `TransactionCapability`    |
+| transaction    | `SurfTransactionApi`    | `TransactionCapability`    |
 | vanish         | `SurfVanishApi`         | `VanishCapability`         |
-
-**Documented exception: transaction.** The imported surf-transaction API keeps its own shape
-(`TransactionUser`, `Currency.byName(...)`/`Currency.default()`, `TransactionService`,
-`AccountService`, `CurrencyService`, `Transaction.byIdentifier(...)`, the pending-transaction
-helpers) so that its consumers (lobby cosmetics, Tebex, …) only change imports
-(`dev.slne.surf.transaction.api.*` → `dev.slne.surf.core.api.transaction.*`). The only addition
-is `TransactionCapability` (`surfPlayer.transactionUser`). Folding it into a
-`SurfTransactionApi` is left for a later major version.
 
 ## 2. One capability per feature for a player: `<Feature>Capability`
 

@@ -1,8 +1,6 @@
 package dev.slne.surf.core.core.client.transaction.account
 
-import com.google.auto.service.AutoService
 import dev.slne.surf.core.api.transaction.account.Account
-import dev.slne.surf.core.api.transaction.account.AccountService
 import dev.slne.surf.core.api.transaction.account.member.results.AccountMemberResult
 import dev.slne.surf.core.api.transaction.account.result.AccountCreationResult
 import dev.slne.surf.core.api.transaction.account.result.AccountCreationResult.FailureReason
@@ -11,22 +9,14 @@ import dev.slne.surf.core.core.client.SurfCoreClient
 import dev.slne.surf.core.core.client.transaction.rpc.accountRpcService
 import dev.slne.surf.core.core.common.coreRedisKey
 import dev.slne.surf.core.core.common.transaction.account.AccountImpl
-import dev.slne.surf.core.core.common.transaction.account.CoreAccountService
 import java.util.*
 import kotlin.time.Duration.Companion.minutes
-
-/**
- * The [AccountService] of the clients, registered for the service loader; the state lives in
- * [ClientAccountService].
- */
-@AutoService(AccountService::class)
-class AccountServiceImpl : CoreAccountService by ClientAccountService
 
 /**
  * Accounts as seen by a client: loaded from the microservice over [accountRpcService], default
  * accounts cached in Redis for ten minutes.
  */
-object ClientAccountService : CoreAccountService {
+object ClientAccountService {
     private val defaultAccountCache = SurfCoreClient.redisApi.createSimpleCache<UUID, AccountImpl>(
         coreRedisKey("transaction", "default-account"),
         10.minutes
@@ -35,13 +25,13 @@ object ClientAccountService : CoreAccountService {
     /** Creates the account cache. Must run before the Redis connection is established. */
     fun init() = Unit
 
-    override suspend fun getAccountByAccountId(accountId: UUID): Account? =
+    suspend fun getAccountByAccountId(accountId: UUID): Account? =
         accountRpcService.findById(accountId)
 
-    override suspend fun getAccountByName(accountName: String): Account? =
+    suspend fun getAccountByName(accountName: String): Account? =
         accountRpcService.findByName(accountName.lowercase())
 
-    override suspend fun createAccount(ownerUuid: UUID, name: String): AccountCreationResult {
+    suspend fun createAccount(ownerUuid: UUID, name: String): AccountCreationResult {
         val normalizedName = name.trim().replace(" ", "_").lowercase()
 
         if (normalizedName.length < Account.MIN_NAME_LENGTH) {
@@ -65,15 +55,15 @@ object ClientAccountService : CoreAccountService {
         return AccountCreationResult.Success(created)
     }
 
-    override suspend fun getAllAccountsByOwner(ownerUuid: UUID): Set<Account> =
+    suspend fun getAllAccountsByOwner(ownerUuid: UUID): Set<Account> =
         accountRpcService.findAllByOwner(ownerUuid)
 
-    override suspend fun getDefaultAccount(playerUuid: UUID): Account =
+    suspend fun getDefaultAccount(playerUuid: UUID): Account =
         defaultAccountCache.cachedOrLoad(playerUuid) {
             accountRpcService.findOrCreateDefault(playerUuid)
         }
 
-    override suspend fun deleteAccount(account: Account): AccountDeleteResult {
+    suspend fun deleteAccount(account: Account): AccountDeleteResult {
         if (account.defaultAccount) {
             return AccountDeleteResult.DEFAULT_ACCOUNT_CANNOT_BE_DELETED
         }
@@ -85,7 +75,7 @@ object ClientAccountService : CoreAccountService {
         return AccountDeleteResult.SUCCESS
     }
 
-    override suspend fun addMemberToAccount(
+    suspend fun addMemberToAccount(
         accountId: UUID,
         executor: UUID,
         target: UUID
@@ -99,7 +89,7 @@ object ClientAccountService : CoreAccountService {
         return result
     }
 
-    override suspend fun removeMemberFromAccount(
+    suspend fun removeMemberFromAccount(
         accountId: UUID,
         executor: UUID,
         target: UUID
@@ -113,7 +103,7 @@ object ClientAccountService : CoreAccountService {
         return result
     }
 
-    override suspend fun completeAccountNameSuggestions(
+    suspend fun completeAccountNameSuggestions(
         input: String,
         maxSuggestions: Int
     ): List<String> = accountRpcService.completeNames(input.lowercase(), maxSuggestions)

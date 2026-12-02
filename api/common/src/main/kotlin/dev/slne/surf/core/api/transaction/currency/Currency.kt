@@ -1,7 +1,6 @@
 package dev.slne.surf.core.api.transaction.currency
 
 import dev.slne.surf.api.core.messages.Colors
-import dev.slne.surf.core.api.transaction.util.InternalTransactionApi
 import net.kyori.adventure.text.Component
 import net.kyori.adventure.text.ComponentLike
 import net.kyori.adventure.text.format.TextColor
@@ -15,11 +14,11 @@ import java.math.BigDecimal
  * and validated. It also implements [ComponentLike], allowing it to be directly
  * rendered as a text component (defaults to [displayName]).
  *
- * Implementations are managed by the [CurrencyService] and should not be created
- * manually.
+ * Currencies are registered network-wide and looked up through
+ * [dev.slne.surf.core.api.transaction.SurfTransactionApi] (`findCurrency`, `defaultCurrency`,
+ * `currencies`); they are never created by plugins.
  */
 @ApiStatus.NonExtendable
-@OptIn(InternalTransactionApi::class)
 interface Currency : ComponentLike {
     /**
      * The unique technical name of this currency.
@@ -39,7 +38,7 @@ interface Currency : ComponentLike {
     /**
      * Whether this currency is the default currency of the system.
      *
-     * The default currency is returned by [default].
+     * The default currency is `SurfTransactionApi.defaultCurrency`.
      */
     val defaultCurrency: Boolean
 
@@ -129,35 +128,5 @@ interface Currency : ComponentLike {
          * The maximum allowed length of a currency symbol.
          */
         const val CURRENCY_SYMBOL_MAX_LENGTH = 16
-
-        /**
-         * Returns the system's default currency.
-         */
-        fun default(): Currency = CurrencyService.defaultCurrency
-
-        /**
-         * Returns all registered currencies, including disabled ones.
-         */
-        fun all(): Set<Currency> = CurrencyService.currencies
-
-        /**
-         * Returns all registered currencies that are [enabled].
-         */
-        fun allEnabled(): Set<Currency> = CurrencyService.currencies
-            .filterTo(mutableSetOf()) { it.enabled }
-
-        /**
-         * Returns a currency by its [name], or `null` if none exists.
-         *
-         * @param name the technical name of the currency
-         */
-        fun byName(name: String): Currency? = CurrencyService.getCurrencyByName(name)
-
-        /**
-         * Shortcut operator for [byName].
-         *
-         * @param name the technical name of the currency
-         */
-        operator fun get(name: String): Currency? = byName(name)
     }
 }

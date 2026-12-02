@@ -41,10 +41,9 @@ dependencies {
 }
 ```
 
-Do not use surf-api's `withCoreCommon()` / `withCorePaper()` / `withCoreVelocity()` /
-`withCoreMinestom()`: they add `surf-core-api-<platform>:+`, so a plugin would move to a new major
-version of surf-core on its next build without anyone changing it. They also register the plugin
-dependency; without them, declare it yourself so surf-core is loaded before your plugin:
+surf-api's Gradle plugin no longer knows about surf-core (`withCore…()` was removed in
+surf-api-gradle-plugin 2.5.2). Declare the plugin dependency yourself so surf-core is loaded before
+your plugin:
 
 ```kotlin
 // Paper (import dev.slne.surf.api.gradle.util.registerRequired)
@@ -57,8 +56,6 @@ surfPaperPluginApi {
 // Minestom
 minestomPluginFile {
     pluginDependencies {
-        // surf-api's plugin pre-registers it disabled; replace it with an enabled entry
-        remove(getByName("surf-core-minestom"))
         register("surf-core-minestom")
     }
 }
@@ -66,8 +63,6 @@ minestomPluginFile {
 // Velocity
 velocityPluginFile {
     pluginDependencies {
-        // surf-api's plugin pre-registers it disabled; replace it with an enabled entry
-        remove(getByName("surf-core-velocity"))
         register("surf-core-velocity")
     }
 }

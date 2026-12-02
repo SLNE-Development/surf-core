@@ -5,12 +5,10 @@ Every repository of the SLNE-Development organisation that uses the surf-core 2.
 `dev.slne.surf.player.api.*`), and the migration PR for each. surf-core 3.0.0 is not compatible with
 either (see [command-migration.md](command-migration.md), "API changes for dependent plugins").
 
-**Why every consumer needs a PR before the release:** surf-api's `withCoreCommon()` /
-`withCorePaper()` / `withCoreVelocity()` / `withCoreMinestom()` add
-`dev.slne.surf.core:surf-core-api-<platform>:+`, so each of these builds picks 3.0.0 on its next
-build after 3.0.0 is published and fails to compile. From now on consumers do not use
-`withCore…()` any more and pin surf-core in their own version catalog instead (see below and
-the [README](../README.md#installation)).
+**Why every consumer needs a PR before the release:** the old code does not compile against
+3.0.0, and surf-api-gradle-plugin 2.5.2 (resolved with `+`) removed `withCore…()`, so every
+branch that still calls it fails to build. Consumers pin surf-core in their own version catalog
+instead (see below and the [README](../README.md#installation)).
 
 ## How the PRs are built
 
@@ -29,11 +27,9 @@ the [README](../README.md#installation)).
   `compileOnly(libs.surf.core.api.<platform>)` (plus `testImplementation` where the module has
   tests) and the plugin dependency: Paper `surfPaperPluginApi { serverDependencies {
   registerRequired("surf-core-paper") } }`, Velocity `velocityPluginFile { pluginDependencies {
-  remove(getByName("surf-core-velocity")); register("surf-core-velocity") } }`, Minestom the same
-  in `minestomPluginFile` with `surf-core-minestom`. On Velocity and Minestom surf-api's Gradle
-  plugin always registers that entry, disabled unless `withCore…()` is used, and its `enabled`
-  flag is `internal`: a plain `register(…)` fails with "a Dependency with that name already
-  exists", so the placeholder is removed and registered again (enabled, required).
+  register("surf-core-velocity") } }`, Minestom the same in `minestomPluginFile` with
+  `surf-core-minestom`. This needs surf-api-gradle-plugin 2.5.2 or newer; older versions
+  pre-registered a disabled surf-core entry, so a plain `register(…)` failed there.
 - `surf-player-api` dependencies and `surf-player-paper|minestom|velocity` plugin dependencies are
   removed: everything is in `surf-core-<platform>`, which the module now declares as a required
   dependency itself. `isPluginEnabled("surf-player-paper")` checks now ask for `surf-core-paper`.
@@ -129,7 +125,7 @@ change.
 | Repo | Why it showed up | Why nothing changes |
 |---|---|---|
 | surf-ban-bypass, surf-anticheat, surf-seasonal-events | `surfCoreApi { … }` blocks | That is surf-api's `dev.slne.surf.api.gradle.core` extension (the platform-independent surf-api), not surf-core; no `withCore…()`, no `dev.slne.surf.core` imports. |
-| surf-api | `SurfCoreModules` (`surf-core-api-common/paper/velocity/minestom`), `withCore…()` | Defines `withCore…()`; the artifact names are unchanged in 3.0, so the Gradle plugin needs no change. It keeps `+`, which is why every consumer pins 3.0.0. |
+| surf-api | `SurfCoreModules` (`surf-core-api-common/paper/velocity/minestom`), `withCore…()` | Removed in surf-api-gradle-plugin 2.5.2 ([SLNE-Development/surf-api#490](https://github.com/SLNE-Development/surf-api/pull/490)); surf-api no longer knows about surf-core. |
 | surf-discord | Redis request `DiscordMemberShipRequest` answered for surf-core | Handled by its own PR [SLNE-Development/surf-discord#125](https://github.com/SLNE-Development/surf-discord/pull/125) (class moved to surf-core's package). |
 | surf-skills `surf-skill-microservice` | relocation string `dev.slne.surf.core.libs.database` | Only a shading target name, unrelated to the API (the `surf-skill-core-paper` module is a consumer, see above). |
 

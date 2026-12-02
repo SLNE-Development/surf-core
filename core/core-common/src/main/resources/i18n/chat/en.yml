@@ -30,18 +30,18 @@ chat.state.disabled: 'disabled'
 
 # /surfcore chat status|toggle|servers
 chat.admin.status: '<info-prefix/><info>The chat on this server is currently </info><var>{state}</var><info>.</info>'
-chat.admin.toggle-already: '<error-prefix/><error>The chat on this server is already {state}.</error>'
-chat.admin.toggle-notify: '<info-prefix/><var>{player}</var><info> has {state} the chat on the server </info><var>{server}</var><info>.</info>'
-chat.admin.toggled: '<success-prefix/><success>The chat on this server has been {state}.</success>'
+chat.admin.toggle-already: '<error-prefix/><error>The chat on this server is already </error><var>{state}</var><error>.</error>'
+chat.admin.toggle-notify: '<info-prefix/><var>{player}</var><info> has </info><var>{state}</var><info> the chat on the server </info><var>{server}</var><info>.</info>'
+chat.admin.toggled: '<success-prefix/><success>The chat on this server has been </success><var>{state}</var><success>.</success>'
 chat.admin.servers-title: '<primary><bold><smallcaps>Chat on the servers</smallcaps></bold></primary>'
 
 # /ignore
 chat.ignore.self: '<error-prefix/><error>You cannot ignore yourself.</error>'
-chat.ignore.already: '<error-prefix/><error>You already ignore {player}.</error>'
-chat.ignore.exempt: '<error-prefix/><error>You cannot ignore {player}.</error>'
-chat.ignore.failed: '<error-prefix/><error>{player} could not be ignored. Please try again.</error>'
+chat.ignore.already: '<error-prefix/><error>You already ignore </error><var>{player}</var><error>.</error>'
+chat.ignore.exempt: '<error-prefix/><error>You cannot ignore </error><var>{player}</var><error>.</error>'
+chat.ignore.failed: '<error-prefix/><var>{player}</var><error> could not be ignored. Please try again.</error>'
 chat.ignore.added: '<success-prefix/><success>You now ignore </success><var>{player}</var><success>.</success>'
-chat.ignore.not-ignored: '<error-prefix/><error>You do not ignore {player}.</error>'
+chat.ignore.not-ignored: '<error-prefix/><error>You do not ignore </error><var>{player}</var><error>.</error>'
 chat.ignore.removed: '<success-prefix/><success>You no longer ignore </success><var>{player}</var><success>.</success>'
 chat.ignore.list-empty: '<info-prefix/><info>You are not ignoring anyone at the moment.</info>'
 chat.ignore.list-title: '<primary><bold><smallcaps>Ignored players</smallcaps></bold></primary>'
@@ -49,16 +49,16 @@ chat.ignore.list-title: '<primary><bold><smallcaps>Ignored players</smallcaps></
 # /surfcore chat spy
 chat.spy.self: '<error-prefix/><error>You cannot spy on yourself.</error>'
 chat.spy.team-member: '<error-prefix/><error>You cannot spy on team members.</error>'
-chat.spy.already: '<error-prefix/><error>You are already reading the private messages of {player}.</error>'
+chat.spy.already: '<error-prefix/><error>You are already reading the private messages of </error><var>{player}</var><error>.</error>'
 chat.spy.added: '<success-prefix/><success>You are now reading the private messages of </success><var>{player}</var><success>.</success>'
-chat.spy.not-spying: '<error-prefix/><error>You are not reading the private messages of {player}.</error>'
+chat.spy.not-spying: '<error-prefix/><error>You are not reading the private messages of </error><var>{player}</var><error>.</error>'
 chat.spy.removed: '<success-prefix/><success>You are no longer reading the private messages of </success><var>{player}</var><success>.</success>'
 chat.spy.none: '<error-prefix/><error>You are not reading anyone''s private messages.</error>'
 chat.spy.cleared: '<success-prefix/><success>You are no longer reading anyone''s private messages.</success>'
 
 # /surfcore chat slowchat
 chat.slowchat.info: '<info-prefix/><info>The slow chat is currently </info><var>{state}</var><info>.</info>'
-chat.slowchat.already: '<error-prefix/><error>The slow chat is already {state}.</error>'
+chat.slowchat.already: '<error-prefix/><error>The slow chat is already </error><var>{state}</var><error>.</error>'
 chat.slowchat.notify: '<info-prefix/><info>The slow chat has been </info><var>{state}</var><info> by </info><var>{player}</var><info>.</info>'
 chat.slowchat.toggled: '<success-prefix/><success>The slow chat has been </success><var>{state}</var><success>.</success>'
 chat.slowchat.announce-enabled: "<info-prefix/><spacer>------------------------------</spacer>\n<info-prefix/>\n<info-prefix/><info><smallcaps>The slow chat has been enabled,</smallcaps></info>\n<info-prefix/><var><bold><smallcaps>you can only send one message </smallcaps></bold></var>\n<info-prefix/><var><bold><smallcaps>every {seconds} seconds.</smallcaps></bold></var>\n<info-prefix/>\n<info-prefix/><spacer>------------------------------</spacer>"

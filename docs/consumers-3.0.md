@@ -29,8 +29,11 @@ the [README](../README.md#installation)).
   `compileOnly(libs.surf.core.api.<platform>)` (plus `testImplementation` where the module has
   tests) and the plugin dependency: Paper `surfPaperPluginApi { serverDependencies {
   registerRequired("surf-core-paper") } }`, Velocity `velocityPluginFile { pluginDependencies {
-  register("surf-core-velocity") } }`, Minestom `minestomPluginFile { pluginDependencies {
-  register("surf-core-minestom") } }`.
+  remove(getByName("surf-core-velocity")); register("surf-core-velocity") } }`, Minestom the same
+  in `minestomPluginFile` with `surf-core-minestom`. On Velocity and Minestom surf-api's Gradle
+  plugin always registers that entry, disabled unless `withCore…()` is used, and its `enabled`
+  flag is `internal`: a plain `register(…)` fails with "a Dependency with that name already
+  exists", so the placeholder is removed and registered again (enabled, required).
 - `surf-player-api` dependencies and `surf-player-paper|minestom|velocity` plugin dependencies are
   removed: everything is in `surf-core-<platform>`, which the module now declares as a required
   dependency itself. `isPluginEnabled("surf-player-paper")` checks now ask for `surf-core-paper`.

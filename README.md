@@ -57,6 +57,8 @@ surfPaperPluginApi {
 // Minestom
 minestomPluginFile {
     pluginDependencies {
+        // surf-api's plugin pre-registers it disabled; replace it with an enabled entry
+        remove(getByName("surf-core-minestom"))
         register("surf-core-minestom")
     }
 }
@@ -64,6 +66,8 @@ minestomPluginFile {
 // Velocity
 velocityPluginFile {
     pluginDependencies {
+        // surf-api's plugin pre-registers it disabled; replace it with an enabled entry
+        remove(getByName("surf-core-velocity"))
         register("surf-core-velocity")
     }
 }

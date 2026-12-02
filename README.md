@@ -16,23 +16,37 @@ platform module (`surf-core-api-paper`, `-velocity`, `-minestom`).
 
 ## Installation
 
-surf-api's Gradle plugin adds the API with `withCore…()`; without it:
+Pin the surf-core version in your project's version catalog, `gradle/libs.versions.toml`, and
+list the modules you need (the platform modules include `surf-core-api-common`):
+
+```toml
+[versions]
+surf-core = "3.0.0"
+
+[libraries]
+surf-core-api-common = { module = "dev.slne.surf.core:surf-core-api-common", version.ref = "surf-core" }
+surf-core-api-paper = { module = "dev.slne.surf.core:surf-core-api-paper", version.ref = "surf-core" }
+surf-core-api-velocity = { module = "dev.slne.surf.core:surf-core-api-velocity", version.ref = "surf-core" }
+surf-core-api-minestom = { module = "dev.slne.surf.core:surf-core-api-minestom", version.ref = "surf-core" }
+```
 
 ```kotlin
 repositories {
-    maven("https://reposilite.slne.dev/releases")
+    maven("https://reposilite.slne.dev/releases") // surf-api's Gradle plugin already adds it
 }
 
 dependencies {
-    compileOnly("dev.slne.surf.core:surf-core-api-common:<version>")
-    compileOnly("dev.slne.surf.core:surf-core-api-paper:<version>") // or -velocity, -minestom
+    compileOnly(libs.surf.core.api.paper) // or common, velocity, minestom
+    testImplementation(libs.surf.core.api.paper) // only if the module's tests need it
 }
 ```
 
-Declare a dependency on the plugin of your platform so it is loaded before yours:
+surf-api's Gradle plugin no longer knows about surf-core (`withCore…()` was removed in
+surf-api-gradle-plugin 2.5.2). Declare the plugin dependency yourself so surf-core is loaded before
+your plugin:
 
 ```kotlin
-// Paper
+// Paper (import dev.slne.surf.api.gradle.util.registerRequired)
 surfPaperPluginApi {
     serverDependencies {
         registerRequired("surf-core-paper")

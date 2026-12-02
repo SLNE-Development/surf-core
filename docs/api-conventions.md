@@ -44,6 +44,11 @@ interface SurfClanApi {
 | tab            | `SurfTabApi`            | `TabCapability`            |
 | transaction    | — (see below)           | `TransactionCapability`    |
 | vanish         | `SurfVanishApi`         | `VanishCapability`         |
+| i18n           | `SurfTranslationsApi`   | — (texts are per receiver) |
+
+**i18n** has no capability: a text depends on the receiver's language, not on a player's data,
+and is rendered for an `Audience`, a `UUID` or a language (`SurfTranslationsApi`, also
+`SurfCoreApi.translate` / `sendTranslated` / `language` / `registerTranslations` as shortcuts).
 
 **Documented exception: transaction.** The imported surf-transaction API keeps its own shape
 (`TransactionUser`, `Currency.byName(...)`/`Currency.default()`, `TransactionService`,

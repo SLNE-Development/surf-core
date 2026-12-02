@@ -24,7 +24,7 @@ Translator: player language → German → the key itself
 - **Defaults** ship in the jar. On start the microservice inserts every key that is missing and
   refreshes texts nobody edited (`edited = false`) whose default changed. A text edited with
   `/surfcore i18n set` (or by a web interface, which must set `edited = true`) is never
-  overwritten.
+  overwritten. Other plugins add their own namespaces with the same rules (§9).
 - **Clients** (Paper, Minestom, Velocity; feature `i18n`, loaded right after `core`) load the
   defaults of the jar, then `plugins/<plugin>/cache/translations.json`, then everything from the
   microservice (which rewrites the cache). Without a microservice a server starts with the cache
@@ -194,6 +194,8 @@ SurfTranslations.translator.raw(key, language)          // plain text without re
 - Editing the table directly (web interface): set `edited = true`, `updated_at = now()`, then
   publish `{"type":"translation","language":"<language>","keys":["<key>", …]}` on
   `surf-core:changes`.
+- Plugin keys (§9) are edited the same way; `set` accepts every key that surf-core ships or that a
+  plugin seeded into the table.
 
 ## 8. Checklist per feature
 
@@ -203,3 +205,148 @@ SurfTranslations.translator.raw(key, language)          // plain text without re
 - [ ] help titles/descriptions and admin descriptions are keys
 - [ ] `./gradlew :surf-core-core-common:test` (key parity) and the feature's tests green
 - [ ] in game: the messages read the same in German as before, and in English with an English client
+
+## 9. Texts of other plugins
+
+Since 3.0.1 any plugin on a surf-core server (Paper, Minestom, Velocity) ships its texts the same
+way: same files, same format (§4), rendered in each receiver's language, stored in the table
+`translations`, editable live with `/surfcore i18n set`.
+
+### 9.1 What a plugin does
+
+**Resources** — one folder per namespace, one file per language, flat full keys:
+
+```
+src/main/resources/i18n/lobby/de.yml     lobby.welcome: '<info-prefix/><info>Willkommen, </info>{player}<info>!</info>'
+src/main/resources/i18n/lobby/en.yml     lobby.welcome: '<info-prefix/><info>Welcome, </info>{player}<info>!</info>'
+```
+
+- The **namespace** is the folder name and the first part of every key (`lobby.welcome`):
+  lowercase letters, digits and `-`, at most 64 characters. surf-core's own namespaces
+  (`common`, `friends`, `i18n`, … — the folders of `core/core-common/src/main/resources/i18n`)
+  are refused. A plugin may have several namespaces (`lobby`, `cosmetics`), one folder each.
+- **No Gradle changes are needed**: the namespace names the folder, so there is no
+  `i18n/index.txt` to generate. (An index could not work anyway where plugins share surf-core's
+  class loader, as on Minestom: two `i18n/index.txt` on one class path hide each other.)
+
+**Registration** — in `onLoad` (or anywhere later), once per namespace:
+
+```kotlin
+when (val result = SurfTranslationsApi.registerTranslations("lobby", javaClass.classLoader)) {
+    is TranslationRegistration.Registered ->
+        result.warnings.forEach { logger.warn("Translation problem: $it") }
+    else -> logger.error("Translations of lobby not registered: $result")
+}
+```
+
+`SurfCoreApi.registerTranslations(…)` is the same call. It reads
+`i18n/<namespace>/<language>.yml` from the given class loader (use the plugin's own), makes the
+texts available on this server at once, and seeds them into the microservice in the background.
+Calling it again (a plugin reload) replaces the namespace's texts. The result is sealed:
+`Registered(keys, warnings)`, `InvalidNamespace`, `ReservedNamespace`, `NoTexts`,
+`InvalidFiles(problems)` (YAML broken or keys outside the namespace). Warnings (a missing
+language, a key in only one language, a malformed text, different placeholders) do not stop the
+registration; the test helper below turns them into failures before release.
+
+**Rendering** — `dev.slne.surf.core.api.i18n.SurfTranslationsApi` (or the `SurfCoreApi` shortcuts):
+
+```kotlin
+SurfCoreApi.translate(player, "lobby.welcome", "player" to player.name())      // Component
+SurfCoreApi.sendTranslated(player, "lobby.welcome", "player" to player.name())
+val language = SurfCoreApi.language(player)                                    // "de" / "en"
+
+SurfTranslationsApi.translate(language, "lobby.menu.title")                     // explicit language (menus, lore)
+SurfTranslationsApi.translate(uuid, "lobby.reward.offline", "count" to 3)       // by UUID (offline → German
+                                                                                //  unless the setting is known)
+SurfTranslationsApi.sendTranslated(audience, "en", "lobby.broadcast")           // one language for a group
+
+// buttons: translate the button as its own key and pass it as a Component placeholder
+SurfTranslationsApi.translate(language, "lobby.offer",
+    "button" to SurfTranslationsApi.translate(language, "lobby.offer-button")
+        .clickEvent(ClickEvent.runCommand("/lobby accept")))
+```
+
+Placeholders behave as in §4/§5: a `Component` is inserted unchanged (click and hover events
+kept), a `Number` is formatted and drives plurals, anything else is text. A key without a text
+renders as the key itself.
+
+**Test helper** — the check surf-core runs on its own files (`TranslationFilesTest`), published as
+`dev.slne.surf.core:surf-core-i18n`:
+
+```kotlin
+// build.gradle.kts
+dependencies {
+    testImplementation("dev.slne.surf.core:surf-core-i18n:3.0.1")
+}
+```
+
+```kotlin
+class TranslationFilesTest {
+    @Test
+    fun `translation files are valid`() {
+        assertEquals(emptyList<String>(), TranslationFiles.problems(listOf("lobby", "cosmetics"), javaClass.classLoader))
+    }
+}
+```
+
+`TranslationFiles.problems` (package `dev.slne.surf.core.i18n`) returns one line per problem:
+invalid namespace, a missing language file, a file that is no YAML map, a key not starting with
+`<namespace>.`, a key missing in a language, a malformed text, placeholders that differ from the
+German text. It needs surf-api (snakeyaml, adventure) on the test runtime class path, which the
+surf-api Gradle plugin only adds as `compileOnly`; if the test fails with `NoClassDefFoundError`,
+add what this repo does:
+
+```kotlin
+sourceSets.test {
+    runtimeClasspath += sourceSets.main.get().compileClasspath
+}
+```
+
+### 9.2 How it works
+
+```
+plugin.onLoad: registerTranslations("lobby", classLoader)
+   │  reads i18n/lobby/{de,en}.yml, checks namespace + key prefix
+   ▼
+SurfTranslations (this server): defaults = surf-core jar + every registered namespace
+   │  bundle = defaults overlaid with the table's texts  → renders at once
+   │  in the background (once surf-core's i18n feature has loaded):
+   ▼
+RPC seedDefaults(namespace, language → key → text) ──▶ microservice
+   │  same rules as surf-core's own seeding: insert missing keys, refresh unedited texts,
+   │  never touch edited = true; publishes a `translation` change for every key it changed
+   ▼
+the server reloads the namespace's keys; every other server reloads the announced keys
+```
+
+- **Why an RPC and not a `source` column.** The microservice never sees plugin jars, so the
+  defaults have to come from the servers that load them; seeding them through the RPC reuses the
+  existing rules and the existing table unchanged (no migration, no second code path for
+  "plugin" rows). A `source` column would only label rows, and the label is already in the key:
+  the namespace is the part before the first `.`, for surf-core and plugins alike.
+- Every server that registers a namespace seeds it on each start (idempotent). During a rolling
+  update with two plugin versions, the last server to start decides the unedited texts; edited
+  texts are never touched.
+- `/surfcore i18n set` (RPC `setTranslation`) accepts a key that surf-core ships or that exists in
+  the table, so plugin keys can be edited as soon as one server seeded them; the change bus
+  (`surf-core:changes`, `translation`) reloads them on every server, including servers without
+  the plugin (harmless: they never render those keys). The proxy suggests plugin keys of backend
+  plugins too, because it loads every text of the table.
+- Without a microservice a plugin's texts still work from its jar; seeding is retried on the next
+  start.
+- Keys a plugin removes stay in the table (as for surf-core); they are unused.
+
+### 9.3 Contract for the web interface
+
+- **Namespace grouping**: the namespace of a row is the part of `key` before the first `.`
+  (`split_part(key, '.', 1)` in PostgreSQL). surf-core's namespaces are the folders of
+  `core/core-common/src/main/resources/i18n` (listed in `i18n/index.txt` of the surf-core jar);
+  every other namespace belongs to a plugin.
+  ```sql
+  select split_part(key, '.', 1) as namespace, count(*) filter (where edited) as edited, count(*) as texts
+  from "surf-core".translations group by 1 order by 1;
+  ```
+- **Editing** is unchanged (§7): set `text`, `edited = true`, `updated_at = now()`, then publish
+  `{"type":"translation","language":"<language>","keys":["<key>"]}` on `surf-core:changes`.
+- Keys must keep their namespace; the web interface should only offer the keys that exist in the
+  table (it cannot add new ones: a key without a default in a jar is never rendered).

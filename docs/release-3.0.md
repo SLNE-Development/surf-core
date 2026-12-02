@@ -9,7 +9,7 @@ the live network itself is [deployment-checklist.md](deployment-checklist.md).
 This repository (GitHub `SLNE-Development/surf-player`, to be renamed `surf-core`) merged
 surf-player (formerly surf-social), surf-core 2.x and seven plugins (surf-essentials,
 surf-maintenance, surf-premium, surf-commandcontrol, surf-whitelist, surf-bitmap-provider,
-surf-deathmessages) into one Gradle build, `dev.slne.surf.core:*` 3.0.0
+surf-deathmessages), and later surf-transaction, into one Gradle build, `dev.slne.surf.core:*` 3.0.0
 ([surf-core-merge-plan.md](surf-core-merge-plan.md), §12 phases, §13 consequences):
 
 - one plugin per platform (`surf-core-paper`, `-velocity`, `-minestom`), one microservice, the
@@ -81,7 +81,9 @@ the organisation has it, and because the launcher (see below) looks up releases 
    `git remote set-url origin https://github.com/SLNE-Development/surf-core.git`. Its tags
    (`v1.0.x` from surf-player) stay; this repository continues with `v3.0.0`.
 3. **Archive the seven repositories** surf-essentials, surf-maintenance, surf-premium,
-   surf-commandcontrol, surf-whitelist, surf-bitmap-provider and surf-deathmessages. Before
+   surf-commandcontrol, surf-whitelist, surf-bitmap-provider and surf-deathmessages, plus
+   **surf-transaction** (close its open PR #30 `feat/surf-core-3` first: superseded by the
+   merge). Before
    archiving, add one line to each README: "Merged into SLNE-Development/surf-core 3.0, see
    docs/command-migration.md there." Keep their tags and releases (old servers and rollbacks may
    need the jars).
@@ -158,7 +160,12 @@ partly) and are the focus of the production-copy start:
 - **Config migration with production files**: every feature's YAML migration ran only with test
   configs; the not-migrated features (maintenance, premium, essentials restart) need manual values.
 - **Schema overrides and data migrations against production data**: `SURF_CORE_SCHEMA_*`, the
-  clan invite opt-out migration, the deathmessages data in the microservice schema.
+  clan invite opt-out migration, the deathmessages data in the microservice schema, the
+  transaction tables in schema `surf-transaction` (names match surf-web's schema file, but the
+  microservice never ran against the production database).
+- **Transaction in game**: `/balance`, `/pay` (confirmation dialog), `/surfcore transaction …`,
+  payment notifications across servers, the PlaceholderAPI expansion and a Tebex deposit were not
+  tried on a running network.
 - **Secrets from the environment**: Twitch (content creator), OpenAI (AI moderation), the
   Minecraft auth token (`/link`) and the Discord bot token were never set to real values.
 - **GlitchTip**: delivery to the real instance, the offline cache and the plugin attribution of

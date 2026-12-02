@@ -334,6 +334,26 @@ announces an edit. Tables in surf-core's schema (`SURF_CORE_SCHEMA_CORE`, defaul
 
 Before 3.0 the Paper plugin opened its own database connection; now only the microservice does.
 
+## transaction
+
+Tables in `SURF_CORE_SCHEMA_TRANSACTION` (default `surf-transaction`, the schema of the former
+surf-transaction microservice; surf-web reads it too): `accounts`, `account_members`, `currencies`,
+`transactions`, `transaction_data`.
+
+| Kind | Name | Purpose |
+|---|---|---|
+| RPC | `TransactionRpcService` | `createTransaction`, `createTransfer`, `balance`, `externalDeposit` (idempotent per reference), the pending reservations (`beginTransaction`, commit, rollback, …) |
+| RPC | `AccountRpcService` | accounts and members (`findOrCreateDefault`, `findById`, `create`, `delete`, `addMember`, `removeMember`, …) |
+| RPC | `CurrencyRpcService` | `findAllAndCreateDefault`, `create`, `makeDefault`, `setEnabled`, `setTransferable` |
+| Redis event | `BalanceChangedEvent` | invalidates the balance cache of the given accounts on every server |
+| Redis event | `CurrencyCreatedEvent`, `ChangedDefaultCurrencyEvent`, `CurrencyEnabledChangedEvent`, `CurrencyTransferableChangedEvent` | keep every server's currency registry current |
+| Redis event | `PaymentReceivedEvent`, `AdminTransactionEvent` | notify the receiving player on whichever server they are |
+| Redis cache | `coreRedisKey("transaction", "default-account")` | player UUID → default account, 10 minutes |
+
+The microservice expires overdue pending reservations every 90 seconds. The Redis events moved
+from `dev.slne.surf.transaction.paper.redis.events.*` to
+`dev.slne.surf.core.core.client.transaction.redis.events.*`.
+
 ## join, maintenance, discord-link
 
 See [join-requirements.md](join-requirements.md) for the flow.

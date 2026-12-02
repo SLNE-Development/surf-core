@@ -6,7 +6,8 @@ This is the single runbook for the cutover. surf-core 3.0 replaces, in one step:
 - surf-player (the former surf-social: chat, clan, friends, shrieker, tab, nametag, content creator,
   settings, profile, vanish, playtime, queue, minimap companion, connection) and its microservice,
 - surf-essentials, surf-maintenance, surf-premium, surf-commandcontrol, surf-whitelist
-  (surf-freebuild-whitelist), surf-bitmap-provider and surf-deathmessages.
+  (surf-freebuild-whitelist), surf-bitmap-provider and surf-deathmessages,
+- surf-transaction (plugins and its own microservice; feature `transaction`).
 
 If the network still runs the 14 separate plugins that surf-player replaced (surf-chat, surf-clan,
 …), the steps for them are included below; they are marked *(pre-surf-player networks)*.
@@ -24,6 +25,10 @@ Follow the sections in order. Everything that changes behaviour after the switch
       shrieker, settings, playtime) and the schema of surf-deathmessages' own database connection
       (`plugins/surf-death-messages/…` database config). The new microservice needs the same
       values, see §4.
+- [ ] Note the `SURF_DATABASE_SCHEMA` of the old **surf-transaction microservice** (usually
+      `surf-transaction`; surf-web reads the same schema). It becomes `SURF_CORE_SCHEMA_TRANSACTION`, §4.
+- [ ] Write down every Tebex package command that runs `transaction admin deposit …`: they change
+      to `surfcore transaction deposit …` (§12).
 - [ ] Note the old `surf-player-microservice` environment (`SURF_PLAYER_SCHEMA_*`,
       `SURF_PLAYER_FRIEND_REQUEST_*`): the variables are renamed, see §4.
 - [ ] Collect every secret that currently sits in a config file, they move to environment
@@ -45,7 +50,8 @@ Follow the sections in order. Everything that changes behaviour after the switch
 
 - [ ] Stop every Paper, Minestom and Velocity server, then the old microservices.
 - [ ] Back up the database (all schemas: `surf-core`, `surf-chat`, `surf-clan`, `surf-friends`,
-      `surf-shrieker`, `surf-settings`, `surf-playtime`, the deathmessages schema and `public`).
+      `surf-shrieker`, `surf-settings`, `surf-playtime`, the deathmessages schema,
+      `surf-transaction` and `public`).
 - [ ] Back up the LuckPerms data (`/lp export` or a database dump).
 - [ ] Back up the `plugins/` folders of every server (old configs are migrated from them, §7).
 - [ ] Note the current maintenance state if the network was in maintenance: it lives in Redis
@@ -75,7 +81,7 @@ Follow the sections in order. Everything that changes behaviour after the switch
 
 - [ ] Stop and remove the old microservices: **surf-core 2.x's own microservice**,
       `surf-player-microservice` *(and, pre-surf-player: chat, clan, friends, shrieker, settings,
-      playtime, social)*.
+      playtime, social)* and the **surf-transaction microservice**.
 - [ ] Deploy one `surf-core-microservice` (image `ghcr.io/slne-development/surf-core-microservice`).
       It hosts surf-core's player registry and histories, every feature's RPC services, the config
       store, the translations, the commandcontrol groups and the deathmessages storage.
@@ -87,10 +93,12 @@ Follow the sections in order. Everything that changes behaviour after the switch
         `surf-core:changes` ([change-events.md](change-events.md)), so it needs the same Redis as
         the servers.
 - [ ] Schema overrides: set `SURF_CORE_SCHEMA_CORE`, `_CHAT`, `_CLAN`, `_FRIENDS`, `_SHRIEKER`,
-      `_SETTINGS`, `_PLAYTIME`, `_DEATHMESSAGES` to the old values noted in §1 if they differ from
-      the defaults (`surf-core` for surf-core's tables `surf_players`, `surf_player_*_history`,
-      `config_entries`, `translations`, `command_control_groups`; `surf-chat`, `surf-clan`,
-      `surf-friends`, `surf-shrieker`, `surf-settings`, `surf-playtime`, `surf-death-messages`).
+      `_SETTINGS`, `_PLAYTIME`, `_DEATHMESSAGES`, `_TRANSACTION` to the old values noted in §1 if
+      they differ from the defaults (`surf-core` for surf-core's tables `surf_players`,
+      `surf_player_*_history`, `config_entries`, `translations`, `command_control_groups`;
+      `surf-chat`, `surf-clan`, `surf-friends`, `surf-shrieker`, `surf-settings`, `surf-playtime`,
+      `surf-death-messages`, `surf-transaction` for `accounts`, `account_members`, `currencies`,
+      `transactions`, `transaction_data`).
       Otherwise the features start on empty schemas. Names must be lowercase without `.` or `"`.
       These were `SURF_PLAYER_SCHEMA_*` before; the old names are not read any more.
 - [ ] Optional: friend request cooldowns via `SURF_CORE_FRIEND_REQUEST_DECLINE_COOLDOWN` (24h),
@@ -118,6 +126,8 @@ On **every** server and proxy:
         `surf-premium-velocity-*`, `surf-commandcontrol-*` (paper and velocity),
         `surf-freebuild-whitelist-*`, `surf-bitmap-provider-*` (paper, velocity, minestom and the
         placeholders expansion), `surf-death-messages-*`,
+      - surf-transaction: `surf-transaction-paper-*`, `-velocity-*`, `-minestom-*` (the Minestom
+        Pterodactyl egg downloads it, see surf-minestom-lobby),
       - *(pre-surf-player)* `surf-chat-*`, `surf-clan-*`, `surf-friends-*`, `surf-shrieker-*`,
         `surf-tab-*`, `surf-nametag-*`, `surf-content-creator-*`, `surf-settings-*`,
         `surf-profile-*`, `surf-vanish-*`, `surf-playtime-*`, `surf-queue-*`,
@@ -274,9 +284,14 @@ changed. The complete old → new mapping is in [command-migration.md](command-m
       `surf.core.friends.cooldown.bypass`, `surf.core.maintenance.bypass`,
       `surf.core.commandcontrol.bypass`, …). Team ranks that use `/surfcore essentials …` tools
       also need `surf.core.admin` (to see `/surfcore`) plus the specific action nodes.
+- [ ] Transaction: `/balance` and `/pay` are below `surf.core.command.*`. Grant
+      `surf.core.team.balance.others` to the ranks that had `surf.transaction.command.balance.other`.
+      Admins who add/remove/deposit need the action node **and** `surf.core.transaction.currency.<name>`
+      per currency (was `surf.transaction.command.transaction.admin.<name>`), e.g.
+      `surf.core.transaction.currency.funken`. The console has every node, so Tebex needs nothing.
 - [ ] Admin ranks: `surf.core.admin` and `surf.core.admin.*`.
 - [ ] Spot-check in game: a default player can run `/msg`, `/friend`, `/clan`, `/settings`,
-      `/premium`; a team member sees `/surfcore` only with the actions they hold.
+      `/premium`, `/balance`, `/pay`; a team member sees `/surfcore` only with the actions they hold.
 
 ## 10. Checks after the start
 
@@ -326,6 +341,14 @@ changed. The complete old → new mapping is in [command-migration.md](command-m
       surf-seasonal-events, surf-punish, surf-parkour, surf-jumppad, surf-anticheat and every plugin
       using `withCore…()`. Every removed or renamed API member and its replacement is listed in
       [command-migration.md, "API changes for dependent plugins"](command-migration.md#api-changes-for-dependent-plugins).
+- [ ] **Tebex**: change every package command from
+      `transaction admin deposit {id} <currency> <amount> <reference>` to
+      `surfcore transaction deposit {id} <currency> <amount> <reference>` (same arguments; see
+      [transaction-funken-currency.md](transaction-funken-currency.md)). References credited before
+      the switch stay credited (same table), so re-runs of old purchases stay idempotent.
+- [ ] Users of the surf-transaction API (spawn-trader, surf-freebuild, surf-premium-shop,
+      surf-protect, surf-shop, the lobby) need the import change of
+      [consumers-3.0.md](consumers-3.0.md#consumers-of-the-surf-transaction-api).
 - [ ] surf-discord must be on the version that knows the moved discord-link request classes
       (`dev.slne.surf.core.core.common.discordlink.*`, SLNE-Development/surf-discord#125).
 - [ ] Deploy the updated consumer plugins together with surf-core 3.0 (same downtime).

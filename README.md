@@ -3,13 +3,13 @@
 The core of the SLNE network: player registry and sessions, servers and transfers, chat, friends,
 clans, tab list, nametags, profiles, settings, vanish, playtime, queue, minimap integration,
 content creators, account linking, essentials, maintenance, premium, commandcontrol, discord-link,
-deathmessages and bitmap text, shipped as one plugin per platform (Paper, Minestom, Velocity) and
+deathmessages, bitmap text and transactions (currencies, balances, `/pay`), shipped as one plugin per platform (Paper, Minestom, Velocity) and
 one microservice. Configuration and translations live in the database, errors go to
 Sentry/GlitchTip.
 
 surf-core 3.0 merged the former surf-player monorepo, surf-core 2.x and the plugins
 surf-essentials, surf-maintenance, surf-premium, surf-commandcontrol, surf-whitelist,
-surf-bitmap-provider and surf-deathmessages. Upgrading: [docs/release-3.0.md](docs/release-3.0.md).
+surf-bitmap-provider, surf-deathmessages and surf-transaction. Upgrading: [docs/release-3.0.md](docs/release-3.0.md).
 
 Other plugins integrate through the platform-independent API `surf-core-api-common` plus one
 platform module (`surf-core-api-paper`, `-velocity`, `-minestom`).
@@ -105,6 +105,7 @@ functions (servers, proxies, online players, events).
 | Minimap           | `SurfMinimapApi`        | `MinimapCapability`        | ✓     | ✓        |          |
 | Content creators  | `SurfContentCreatorApi` | `ContentCreatorCapability` | ✓     | ✓        |          |
 | Account links     | `SurfConnectionApi`     | `ConnectionCapability`     | ✓     | ✓        | ✓        |
+| Transactions      | `TransactionUser`, `Currency` (own shape) | `TransactionCapability` | ✓ | ✓  | ✓        |
 
 Calling a feature that the running platform does not provide fails when its service is resolved.
 Features can be switched off per server (see [docs/config-store.md](docs/config-store.md)); the
@@ -291,6 +292,20 @@ val player = SurfCoreApi.player(uuid)
 player.discordConnection()
 player.twitchConnection()
 ```
+
+### Transactions
+
+```kotlin
+val user = SurfCoreApi.player(uuid).transactionUser // or TransactionUser.byUuid(uuid)
+
+user.deposit(BigDecimal("100"), Currency.default())
+val balance = user.balance(Currency.default())
+```
+
+The former surf-transaction API, kept as it was apart from the package
+(`dev.slne.surf.core.api.transaction`): accounts, currencies, transfers and durable pending
+reservations. Details in [docs/imported/surf-transaction.md](docs/imported/surf-transaction.md);
+the Tebex deposit command in [docs/transaction-funken-currency.md](docs/transaction-funken-currency.md).
 
 ### Join requirements
 

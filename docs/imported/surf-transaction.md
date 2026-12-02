@@ -1,5 +1,12 @@
 # surf-transaction
 
+> **Merged into surf-core 3.0** as feature `transaction`. This is the README of the former
+> repository, kept for the API description. Since 3.0: the API lives in `surf-core-api-common`,
+> package `dev.slne.surf.core.api.transaction` (the `surf-transaction-api` artifact below is no
+> longer published); the plugins are part of `surf-core-paper|velocity|minestom`; the
+> microservice part runs in `surf-core-microservice`; commands and permissions are mapped in
+> [../command-migration.md](../command-migration.md).
+
 **surf-transaction** is a modular transaction system for the Surf ecosystem.
 It provides a structured API for managing accounts, currencies, and transactions and is designed for
 asynchronous use in plugins and modules.

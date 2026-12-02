@@ -35,7 +35,8 @@ the old surf-core / surf-player commands, and classes copied into `dev.slne.surf
 
 Not consumers (skipped): this repo (surf-player), the old surf-core repo and the seven merged plugin
 repos (surf-essentials, surf-maintenance, surf-premium, surf-commandcontrol, surf-whitelist,
-surf-bitmap-provider, surf-deathmessages) are archived after the merge.
+surf-bitmap-provider, surf-deathmessages) are archived after the merge; surf-transaction, merged
+later, is archived too (its API users are listed separately below).
 
 ## Consumers
 
@@ -55,7 +56,7 @@ call sites or behaviour to re-check.
 | surf-freebuild | `version/26.1` | surf-player-api playtime (`isPlayerAfk`, `AfkStateChangeEvent`); soft dep `surf-player-paper` | S | [surf-freebuild#32](https://github.com/SLNE-Development/surf-freebuild/pull/32) | builds |
 | surf-anti-afk-autoclick | `master` | `surf-player-api:1.0.4` playtime, required dep `surf-player-paper` (no `withCore…()`) | S | [surf-anti-afk-autoclick#3](https://github.com/SLNE-Development/surf-anti-afk-autoclick/pull/3) | builds |
 | surf-trophy | `version/26.1` | offline-player argument (Paper, Minestom) | S | [surf-trophy#12](https://github.com/SLNE-Development/surf-trophy/pull/12) | builds |
-| surf-transaction | `version/26.1` | offline-player argument (Minestom) | S | [surf-transaction#30](https://github.com/SLNE-Development/surf-transaction/pull/30) | builds |
+| surf-transaction | `version/26.1` | offline-player argument (Minestom) | S | [surf-transaction#30](https://github.com/SLNE-Development/surf-transaction/pull/30) | superseded: surf-transaction is merged into surf-core 3.0 (feature `transaction`); #30 can be closed once that lands |
 | surf-punish | `version/26.1` | offline-player argument (Minestom) | S | [surf-punish#21](https://github.com/SLNE-Development/surf-punish/pull/21) | builds |
 | surf-unstuck | `version/26.1` | Paper `toSurfPlayer()` (removed) | S | [surf-unstuck#10](https://github.com/SLNE-Development/surf-unstuck/pull/10) | builds |
 | surf-polar-paper | `version/26.3` | explicit `surf-core-api-paper:2.5.6`, optional `SurfCoreApi.getCurrentServerName()` | S | [surf-polar-paper#6](https://github.com/SLNE-Development/surf-polar-paper/pull/6) | builds, tests pass |
@@ -81,6 +82,33 @@ Rollout notes from the PRs:
 - **Building with mavenLocal:** an init script that adds `mavenLocal()` to `allprojects` breaks
   builds with `buildSrc` / `build-logic` (surf-event, surf-odyssey), because a project repository
   there overrides the settings repositories; skip those builds in the init script.
+
+## Consumers of the surf-transaction API
+
+surf-transaction is merged into surf-core 3.0 as feature `transaction`
+([surf-core-merge-plan.md](surf-core-merge-plan.md) §3). Its API moves from
+`dev.slne.surf.transaction.api.*` (artifact `dev.slne.surf.transaction:surf-transaction-api`) to
+`dev.slne.surf.core.api.transaction.*` in `surf-core-api-common`; the plugins
+`surf-transaction-paper|velocity|minestom` are gone. Every user of it needs a migration PR
+(imports, dependency, plugin dependency `surf-transaction-paper` → `surf-core-paper`); **none is
+opened yet**. Found with `gh search code "dev.slne.surf.transaction" --owner SLNE-Development` and
+`gh search code "surf-transaction" …` (default branches only):
+
+| Repo | What it uses |
+|---|---|
+| spawn-trader | `surf-transaction-api` dependency; `TraderTradeService.kt` (balances, withdrawals) |
+| surf-freebuild | `surf-transaction-api` dependency, plugin dependency in `PaperMain.kt`; `TransactionHook.kt`, Halloween `ShopView.kt` |
+| surf-premium-shop | `surf-transaction-api` in the version catalog; furniture buy views (`FurnitureItemBuyView.kt`, `FurnitureItemView.kt`) |
+| surf-protect | `surf-transaction-api` dependency; protection selling/renaming (`ProtectionUser.kt`, `ProtectionSellConfirmView.kt`, `ProtectionRenameDialog.kt`, `ProtectionConfig.kt`, `Messages.kt`) |
+| surf-shop | `surf-transaction-api` in `surf-shop-core-paper` and `surf-shop-paper`; `ShopPriceRules.kt` |
+| surf-minestom-lobby | Pterodactyl egg installs `dev.slne.surf.transaction:surf-transaction-minestom`; drop it (it is part of `surf-core-minestom`) |
+| surf-web | reads schema `surf-transaction` directly (`packages/database/src/schema/transactions.ts`); **no change**: schema and table names stay (`SURF_CORE_SCHEMA_TRANSACTION`, default `surf-transaction`) |
+| surf-gitbook | `surf-core/betrieb/README.md` mentions surf-transaction; docs only |
+
+surf-player's own use (paycheck payouts, `PayCheckPayout.kt`) is part of this repository and
+already migrated. The lobby cosmetics (Funken, [transaction-funken-currency.md](transaction-funken-currency.md))
+use the API on a non-default branch, so the search does not list them; they need the same import
+change.
 
 ## Not consumers (false positives of earlier searches)
 

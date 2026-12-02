@@ -15,6 +15,7 @@ updated (the LuckPerms migration script, kept outside this repository, implement
 | surf-commandcontrol | commandcontrol (Paper) |
 | surf-whitelist (surf-freebuild-whitelist) | discord-link (Paper) |
 | surf-deathmessages | Team commands (`/death`); Deathmessages nodes |
+| surf-transaction | Player commands (`/balance`, `/pay`); admin commands (`/surfcore transaction …`); Transaction nodes; API section surf-transaction |
 
 **surf-player 2.x nodes:** every `surf.player.<rest>` node became `surf.core.<rest>` without other
 changes (`surf.player.command.friend.add` → `surf.core.command.friend.add`,
@@ -92,6 +93,8 @@ is `[priority]`.
 | – | `/settings help` |
 | `/link [code]`, `/unlink` (Velocity) | unchanged |
 | `/nick <name>`, `/nick #unnick` (Paper) | removed (nick feature removed) |
+| `/balance [currency [player]]`, `/bal`, `/konto`, `/money` (former surf-transaction) | unchanged |
+| `/pay <player> <amount>`, `/bezahlen`, `/überweisen` (former surf-transaction) | unchanged (bounds now from config `transaction`: `payMinimum`, `payMaximum`) |
 
 ### Team commands
 
@@ -148,6 +151,16 @@ Paper and Minestom: `/surfcore`; Velocity: `/surfcorevelocity`. (surf-player 2.x
 | `/vanish reload` | `/surfcore vanish reload` |
 | `/surfsocial reload` (Velocity) | `/surfcorevelocity connection reload` |
 | `/link lookup <player>` (Velocity) | `/surfcorevelocity connection lookup <player>` |
+| `/transaction admin add <player> <currency> <amount>` | `/surfcore transaction add <player> <currency> <amount>` |
+| `/transaction admin remove <player> <currency> <amount>` | `/surfcore transaction remove <player> <currency> <amount>` |
+| `/transaction admin deposit <uuid> <currency> <amount> <reference>` (Tebex) | `/surfcore transaction deposit <uuid> <currency> <amount> <reference>` |
+| `/currency admin create <name> <scale> <symbol> <minimumAmount> <displayName> <symbolDisplay>` | `/surfcore transaction currency create …` (same arguments) |
+| `/currency admin list` | `/surfcore transaction currency list` |
+| `/currency admin makeDefault <currency>` | `/surfcore transaction currency default <currency>` |
+| `/currency admin enable\|disable <currency>` | `/surfcore transaction currency enable\|disable <currency>` |
+| `/currency admin lockTransfers\|unlockTransfers <currency>` | `/surfcore transaction currency lock\|unlock <currency>` |
+| – | `/surfcore transaction reload` (new: reloads config `transaction`) |
+| `/account …` (declared, never registered) | removed |
 | – | `/surfcore config get\|set\|reset\|export\|import …` (Velocity: `/surfcorevelocity config …`), see [config-store.md](config-store.md) |
 | – | `/surfcore i18n reload\|set …` (Velocity: `/surfcorevelocity i18n …`), see [translations.md](translations.md) |
 | – | `/surfcore join requirements`, `/surfcore join maxplayers <amount> [server]` (Velocity: `/surfcorevelocity join requirements`), see [join-requirements.md](join-requirements.md) |
@@ -474,6 +487,27 @@ The network actions keep their nodes (`surf.core.command.networklist`, `…netwo
 | `surf.deathmessages.command.findById` | `surf.core.team.death.info`, `surf.core.team.death.inventory` |
 | `surf.deathmessages.interaction.takeitems` | `surf.core.deathmessages.takeitems` (declared; the inventory view is read-only) |
 
+### Transaction (Paper, Minestom)
+
+| Old node | New node |
+|---|---|
+| `surf.transaction.command.balance` | `surf.core.command.balance` |
+| `surf.transaction.command.balance.other` | `surf.core.team.balance.others` |
+| `surf.transaction.command.pay` | `surf.core.command.pay` |
+| `surf.transaction.command.transaction`, `….transaction.admin` | removed (the subcommands need `surf.core.admin` to see `/surfcore`) |
+| `surf.transaction.command.transaction.admin.add` | `surf.core.admin.transaction.add` |
+| `surf.transaction.command.transaction.admin.remove` | `surf.core.admin.transaction.remove` |
+| `surf.transaction.command.transaction.admin.deposit` | `surf.core.admin.transaction.deposit` |
+| `surf.transaction.command.transaction.admin.<currency>` | `surf.core.transaction.currency.<currency>` (still required for add/remove/deposit in that currency) |
+| `surf.transaction.command.currency`, `….currency.admin` | `surf.core.admin.transaction.currency` (also lets the holder see and use disabled currencies, as `….currency.admin` did) |
+| `surf.transaction.command.currency.admin.create` | `surf.core.admin.transaction.currency.create` |
+| `surf.transaction.command.currency.admin.list` | `surf.core.admin.transaction.currency.list` |
+| `surf.transaction.command.currency.admin.make-default` | `surf.core.admin.transaction.currency.default` |
+| `surf.transaction.command.currency.admin.enable` / `.disable` | `surf.core.admin.transaction.currency.enable` / `.disable` |
+| `surf.transaction.command.currency.admin.lock-transfers` / `.unlock-transfers` | `surf.core.admin.transaction.currency.lock` / `.unlock` |
+| – | `surf.core.admin.transaction.reload` |
+| `surf.transaction.command.account.*` | removed (`/account` was never registered) |
+
 ### commandcontrol (Paper)
 
 Groups live in the database now ([commandcontrol.md](commandcontrol.md)); each server's
@@ -613,6 +647,7 @@ below is a hard break.
 | surf-social | `dev.slne.surf.social.api.*` | `dev.slne.surf.core.api.connection.*` |
 | surf-tab | `dev.slne.surf.tab.api.*` | `dev.slne.surf.core.api.tab.*` |
 | surf-vanish | `dev.slne.surf.vanish.api.*` | `dev.slne.surf.core.api.vanish.*` |
+| surf-transaction | `dev.slne.surf.transaction.api.*` | `dev.slne.surf.core.api.transaction.*` |
 
 ### General rules
 
@@ -793,6 +828,20 @@ vanished player (higher is listed first).
 | `SurfVanishApi.onlineVanishedPlayersUuid()` | `SurfVanishApi.onlineVanishedPlayers()` |
 | `PlayerVanishEvent` / `PlayerReappearEvent` (Bukkit `Event`, `player`, `handlerList`) | same names in `api.vanish.event`, now `SurfSyncEvent(playerUuid)`; listen with `@SurfEventHandler`; use `Bukkit.getPlayer(event.playerUuid)` instead of `event.player` |
 | `PlayerNickEvent`, `PlayerUnNickEvent` | removed — the nick feature was dropped |
+
+### surf-transaction
+
+The API keeps its shape (a documented exception in [api-conventions.md](api-conventions.md)):
+only the package changes, plus these points.
+
+| Old API | Replacement |
+|---|---|
+| dependency `dev.slne.surf.transaction:surf-transaction-api` | `surf-core-api-common` (already on the classpath of every surf-core consumer) |
+| `@OptIn(InternalTransactionApi::class)` (`dev.slne.surf.transaction.api.util`) | same annotation in `dev.slne.surf.core.api.transaction.util` |
+| `TransactionUser.byUuid(uuid)` | unchanged; also `surfPlayer.transactionUser` (`TransactionCapability`) |
+| plugin dependency `surf-transaction-paper` / `-velocity` / `-minestom` | depend on `surf-core` instead; the API works only where feature `transaction` is switched on (`requiredFeatureService`) |
+| Redis events `dev.slne.surf.transaction.paper.redis.events.*` (internal) | `dev.slne.surf.core.core.client.transaction.redis.events.*`; every server must run 3.0 at once |
+| PlaceholderAPI `%surf-transaction_…%` | unchanged |
 
 ### surf-core 3.0: one player type (surf-core and surf-player)
 

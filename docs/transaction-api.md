@@ -99,6 +99,28 @@ use `SurfTransactionApi.deposit(account, …)`).
 Imports of the removed types (`…transaction.user.*`, `…transaction.account.AccountAccess`,
 `…transaction.transactional.Transactional`) go away; everything else keeps its package.
 
+## Also in 3.0.1: `CorePlayerInfoProvider` removed
+
+`dev.slne.surf.core.api.paper.CorePlayerInfoProvider` was a static holder (`setInstance` /
+`getServerInfo`) with a nested `ServerInfo(serverName, serverDisplayName, serverRegion)`. It broke
+§1 and §4, and none of its data needs a new type or capability:
+
+- server name and display name are the player's current server, which `PresenceCapability`
+  already exposes;
+- the region was the Bukkit world environment of a player on *this* Paper server (the provider
+  returned `null` for every other player), a platform fact that §4 keeps out of the API.
+
+| 3.0.0                                                     | 3.0.1                                                                     |
+|-----------------------------------------------------------|---------------------------------------------------------------------------|
+| `CorePlayerInfoProvider.getServerInfo(uuid)`              | `SurfPlayer(uuid).currentServer` (`PresenceCapability`) / `SurfPresenceApi.currentServer(uuid)` |
+| `serverInfo.serverName`                                   | `currentServer?.name` / `SurfPresenceApi.currentServerName(uuid)`         |
+| `serverInfo.serverDisplayName`                            | `currentServer?.displayName`                                              |
+| `serverInfo.serverRegion` (`"Overworld"`/`"Nether"`/`"End"`) | Paper: `Bukkit.getPlayer(uuid)?.world?.environment`                    |
+| `CorePlayerInfoProvider.setInstance(…)`, `DefaultCorePlayerInfoProvider` | removed (nothing to wire)                                  |
+
+No code in the SLNE-Development org called it (crownclash has an unrelated class of the same
+name); the surf-gitbook page `surf-core/entwickler/plattform-apis.md` still documents it.
+
 ## Implementation
 
 - `SurfTransactionApiImpl` (`core.client.transaction.api`, `@AutoService(SurfTransactionApi::class)`)

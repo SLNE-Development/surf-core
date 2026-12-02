@@ -6,6 +6,7 @@ import dev.slne.surf.player.api.tab.event.TabEntryRenderEvent
 import dev.slne.surf.player.core.client.contentcreator.LiveTagRenderer
 import dev.slne.surf.player.core.client.playtime.afk.AfkService
 import dev.slne.surf.player.core.client.tab.hook.ClanHook
+import dev.slne.surf.player.core.client.tab.hook.FriendsHook
 import dev.slne.surf.player.core.client.tab.hook.LuckPermsHook
 import dev.slne.surf.player.core.client.tab.platform.TabPlayer
 import dev.slne.surf.player.core.client.tab.platform.TabPlatform
@@ -16,6 +17,7 @@ import kotlinx.coroutines.withTimeout
 import net.kyori.adventure.text.Component
 import net.kyori.adventure.text.TextComponent
 import net.kyori.adventure.text.format.TextColor
+import net.kyori.adventure.text.format.TextDecoration
 import java.util.*
 import java.util.concurrent.ConcurrentHashMap
 import kotlin.time.Duration.Companion.seconds
@@ -165,32 +167,89 @@ class TabEntries {
         }
 
         if (!event.decorate) {
-            show(player, event.name, event.order)
+            show(player, event.name, event.order, event.name.bold())
             return
         }
 
-        show(player, decorate(event.name, uuid, clan = null), event.order)
+        val unclanned = decorate(event.name, uuid, clan = null)
+        show(player, unclanned.name, event.order, unclanned.friendName)
 
         resolveClan(uuid)?.let { clan ->
-            show(player, decorate(event.name, uuid, clan), event.order)
+            val clanned = decorate(event.name, uuid, clan)
+            show(player, clanned.name, event.order, clanned.friendName)
         }
     }
 
-    private suspend fun show(player: TabPlayer, name: Component, order: Int) {
-        val next = ShownEntry(player.audience, name, order)
+    private suspend fun show(player: TabPlayer, name: Component, order: Int, friendName: Component) {
+        val next = ShownEntry(player.audience, name, order, friendName)
 
         if (shown.put(player.uuid, next)?.sameAs(next) == true) return
 
-        player.showTabEntry(name, order)
+        player.showTabOrder(order)
+
+        for (viewer in TabPlatform.onlinePlayers()) {
+            showTo(viewer, player, next)
+        }
     }
 
-    private fun decorate(name: Component, uuid: UUID, clan: Component?) = buildText {
-        append(part("vanish", uuid, Component.empty()) { vanishTag(uuid) })
-        append(name)
-        clan?.let { append(it) }
-        append(part("live", uuid, Component.empty()) { liveTag(uuid) })
-        append(part("afk", uuid, Component.empty()) { afkTag(uuid) })
+    /**
+     * Shows [entry] of [target] to [viewer]: the bold [ShownEntry.friendName] if the viewer
+     * highlights [target] as a friend, otherwise [ShownEntry.name]. Nothing is sent to viewers who
+     * do not have [target] in their tab list.
+     *
+     * The name is never broadcast, so each viewer gets exactly one packet and no intermediate name.
+     */
+    private suspend fun showTo(viewer: TabPlayer, target: TabPlayer, entry: ShownEntry) {
+        if (!viewer.canSee(target)) return
+
+        val name = if (FriendsHook.highlights(viewer.uuid, target.uuid)) {
+            entry.friendName
+        } else {
+            entry.name
+        }
+
+        part("tab entry", target.uuid, Unit) { viewer.showTabEntryOf(target, name) }
     }
+
+    /**
+     * Shows every online player's entry as last rendered to the player identified by [viewerUuid].
+     *
+     * Needed whenever what the viewer sees changes outside of a re-render of the shown player: the
+     * viewer joined, toggled the highlighting or gained or lost a friend.
+     */
+    fun refreshViewer(viewerUuid: UUID) {
+        if (!started) return
+
+        TabPlatform.launch {
+            val viewer = TabPlatform.player(viewerUuid) ?: return@launch
+
+            for (target in TabPlatform.onlinePlayers()) {
+                val entry = shown[target.uuid] ?: continue
+
+                showTo(viewer, target, entry)
+            }
+        }
+    }
+
+    private class Decorated(val name: Component, val friendName: Component)
+
+    private fun decorate(name: Component, uuid: UUID, clan: Component?): Decorated {
+        val vanish = part("vanish", uuid, Component.empty()) { vanishTag(uuid) }
+        val live = part("live", uuid, Component.empty()) { liveTag(uuid) }
+        val afk = part("afk", uuid, Component.empty()) { afkTag(uuid) }
+
+        fun build(name: Component) = buildText {
+            append(vanish)
+            append(name)
+            clan?.let { append(it) }
+            append(live)
+            append(afk)
+        }
+
+        return Decorated(build(name), build(name.bold()))
+    }
+
+    private fun Component.bold() = decorate(TextDecoration.BOLD)
 
     private suspend fun resolveClan(uuid: UUID): Component? = try {
         withTimeout(clanLookupTimeout) {

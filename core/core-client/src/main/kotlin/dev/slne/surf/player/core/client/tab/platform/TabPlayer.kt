@@ -18,7 +18,20 @@ interface TabPlayer : TabViewer {
     suspend fun baseNameSnapshot(): Component
 
     /**
-     * Shows [name] as this player's tablist entry, sorted by [order] where a higher order comes first.
+     * Sorts this player's tablist entry by [order] for everyone, where a higher order comes first.
+     * The name is not touched: it is chosen per viewer through [showTabEntryOf].
      */
-    suspend fun showTabEntry(name: Component, order: Int)
+    suspend fun showTabOrder(order: Int)
+
+    /**
+     * Whether this player has [target] in their tab list, which a vanished [target] is not for
+     * viewers who may not see them.
+     */
+    fun canSee(target: TabPlayer): Boolean
+
+    /**
+     * Shows [name] as the tablist entry of [target] to this player only, until the next call for
+     * [target] reaches this player.
+     */
+    suspend fun showTabEntryOf(target: TabPlayer, name: Component)
 }

@@ -4,6 +4,7 @@ import dev.slne.surf.api.core.event.SurfEventBus
 import dev.slne.surf.player.core.client.tab.config.TablistConfigFile
 import dev.slne.surf.player.core.client.tab.hook.ClanHook
 import dev.slne.surf.player.core.client.tab.hook.ContentCreatorHook
+import dev.slne.surf.player.core.client.tab.hook.FriendsHook
 import dev.slne.surf.player.core.client.tab.hook.LuckPermsHook
 import dev.slne.surf.player.core.client.tab.listener.AfkListener
 import dev.slne.surf.player.core.client.tab.redis.TabRedisLoader
@@ -26,6 +27,7 @@ object TabMinestomFeature : MinestomPlayerFeature {
         subscribeToLuckPermsUserChanges(LuckPermsHook::updatePlayerInTablist)
         ClanHook.createListeners()
         ContentCreatorHook.registerListener()
+        FriendsHook.createListeners()
     }
 
     override suspend fun onEnable() {

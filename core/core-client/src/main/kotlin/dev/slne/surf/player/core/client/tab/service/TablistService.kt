@@ -136,6 +136,7 @@ object TablistService {
             additions.invalidatePlayer(viewer)
             additions.invalidateAll(TablistUpdateReason.PLAYER_COUNT)
             entries.updateEntry(viewer.uuid)
+            entries.refreshViewer(viewer.uuid)
         }
         recountWhenSettled()
     }
@@ -305,6 +306,14 @@ object TablistService {
      * @param uuid the UUID of the player whose entry should be updated
      */
     fun updateEntry(uuid: UUID) = entries.updateEntry(uuid)
+
+    /**
+     * Re-applies the friend highlighting in the tab list of the player identified by [viewerUuid].
+     * Ignored if they are not on this server.
+     *
+     * @param viewerUuid the UUID of the player whose tab list should be refreshed
+     */
+    fun refreshFriendHighlights(viewerUuid: UUID) = entries.refreshViewer(viewerUuid)
 
     /**
      * Broadcasts an entry update request for the player identified by [uuid] across the network.

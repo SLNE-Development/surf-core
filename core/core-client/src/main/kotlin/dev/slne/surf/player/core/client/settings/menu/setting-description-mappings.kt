@@ -79,6 +79,12 @@ val settingKeyMappings = mapOf(
         Key.key("amethyst_shard"),
         SettingCategory.FRIENDS,
     ),
+    SettingKeys.FRIEND_HIGHLIGHT_BOLD to SettingKeyDisplay(
+        "Freunde hervorheben",
+        "Hebt die Namen deiner Freunde in der Tab-Liste hervor",
+        Key.key("book"),
+        SettingCategory.FRIENDS,
+    ),
     SettingKeys.LOBBY_SCROLL_SOUND to SettingKeyDisplay(
         "Scroll-Sound",
         "Spielt einen Sound beim Scrollen in der Lobby ab",

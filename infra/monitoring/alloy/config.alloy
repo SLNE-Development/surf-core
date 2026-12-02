@@ -5,8 +5,11 @@
 //
 // Which containers: ALLOY_CONTAINER_REGEX, matched against the container name without the
 // leading slash (default below). Every stream is labelled with the container name, the compose
-// service and project, and stack="surf-core-infra"; a `level=...` or `"level":"..."` in the line
-// becomes the `level` label.
+// service and project, the host (ALLOY_HOST, e.g. ovh01) and stack="surf-core-infra"; a
+// `level=...` or `"level":"..."` in the line becomes the `level` label.
+//
+// The same file runs on the other hosts as an agent (agent/compose.yml): there LOKI_URL points
+// to the monitoring host's Loki instead of the stack-internal http://loki:3100.
 
 discovery.docker "containers" {
 	host             = "unix:///var/run/docker.sock"
@@ -42,7 +45,7 @@ discovery.relabel "containers" {
 loki.source.docker "containers" {
 	host       = "unix:///var/run/docker.sock"
 	targets    = discovery.relabel.containers.output
-	labels     = {stack = "surf-core-infra"}
+	labels     = {stack = "surf-core-infra", host = coalesce(sys.env("ALLOY_HOST"), constants.hostname)}
 	forward_to = [loki.process.level.receiver]
 }
 
@@ -61,6 +64,6 @@ loki.process "level" {
 
 loki.write "loki" {
 	endpoint {
-		url = "http://loki:3100/loki/api/v1/push"
+		url = coalesce(sys.env("LOKI_URL"), "http://loki:3100") + "/loki/api/v1/push"
 	}
 }

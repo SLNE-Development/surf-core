@@ -21,12 +21,12 @@
 #   - Alloy ships the container output of the infrastructure on this host (Postgres, Redis,
 #     RabbitMQ, this stack) to Loki; the game servers push their own logs.
 #
-# Prometheus cannot read environment variables in its configuration. Its entrypoint writes the
-# token to /tmp/metrics-token (read through credentials_file) and renders prometheus.yml into
-# /tmp/prometheus.yml with the microservice target and the network name filled in. Alertmanager
-# writes the Discord webhook to /tmp/discord-webhook-url (webhook_url_file) the same way, so no
-# secret is in a file of this repository. Loki and Alloy read their settings from the
-# environment directly (-config.expand-env, sys.env).
+# Prometheus and Alertmanager cannot read environment variables in their configuration. Their
+# entrypoints (scripts/) write the token and the Discord webhook to files under /tmp and render
+# prometheus.yml, so no secret is in a file of this repository. Loki and Alloy read their
+# settings from the environment directly (-config.expand-env, sys.env).
+#
+# For Coolify use compose.coolify.yml (same services, routed through Coolify's proxy).
 
 x-environment: &environment
   TZ: ${TZ:-Europe/Berlin}
@@ -45,17 +45,9 @@ services:
       METRICS_TOKEN: ${SURF_CORE_METRICS_TOKEN:?set in .env}
       MICROSERVICE_TARGET: ${SURF_CORE_MICROSERVICE_METRICS_TARGET:?set in .env}
       NETWORK: ${SURF_CORE_NETWORK:-surf}
-    entrypoint: ["/bin/sh", "-c"]
-    command:
-      - |
-        set -e
-        umask 077
-        printf '%s' "$$METRICS_TOKEN" > /tmp/metrics-token
-        sed -e "s|__SURF_CORE_MICROSERVICE_METRICS_TARGET__|$$MICROSERVICE_TARGET|g" \
-            -e "s|__SURF_CORE_NETWORK__|$$NETWORK|g" \
-            /etc/prometheus/prometheus.yml > /tmp/prometheus.yml
-        exec /bin/prometheus --config.file=/tmp/prometheus.yml --storage.tsdb.path=/prometheus "--storage.tsdb.retention.time=$$PROMETHEUS_RETENTION"
+    entrypoint: ["/bin/sh", "/scripts/prometheus-entrypoint.sh"]
     volumes:
+      - ./scripts:/scripts:ro
       - ./prometheus:/etc/prometheus:ro
       - prometheus-data:/prometheus
     ports:
@@ -101,13 +93,9 @@ services:
     environment:
       <<: *environment
       DISCORD_WEBHOOK_URL: ${ALERTMANAGER_DISCORD_WEBHOOK_URL:?set in .env}
-    entrypoint: ["/bin/sh", "-c"]
-    command:
-      - |
-        umask 077
-        printf '%s' "$$DISCORD_WEBHOOK_URL" > /tmp/discord-webhook-url
-        exec /bin/alertmanager --config.file=/etc/alertmanager/alertmanager.yml --storage.path=/alertmanager
+    entrypoint: ["/bin/sh", "/scripts/alertmanager-entrypoint.sh"]
     volumes:
+      - ./scripts:/scripts:ro
       - ./alertmanager/alertmanager.yml:/etc/alertmanager/alertmanager.yml:ro
       - alertmanager-data:/alertmanager
     healthcheck:
@@ -170,6 +158,8 @@ services:
       <<: *environment
       # Container names (without the leading slash) whose output is shipped to Loki.
       ALLOY_CONTAINER_REGEX: ${ALLOY_CONTAINER_REGEX:-.*(postgres|redis|rabbitmq|prometheus|loki|alertmanager|grafana|alloy).*}
+      # `host` label of the shipped streams (the name of this machine, e.g. ovh01).
+      ALLOY_HOST: ${ALLOY_HOST:-monitoring}
     command:
       - run
       - --server.http.listen-addr=0.0.0.0:12345

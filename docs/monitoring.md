@@ -51,6 +51,9 @@ Configuration files (all mounted read-only):
 | Path | What |
 |---|---|
 | `compose.yml`, `.env.example` | services, every variable |
+| `compose.coolify.yml` | the same stack for Coolify (see "Coolify") |
+| `scripts/` | entrypoints of Prometheus and Alertmanager (secrets to files, config template) |
+| `agent/compose.yml` | optional Alloy agent for the infrastructure containers of the other hosts |
 | `prometheus/prometheus.yml` | scrape jobs (a template, see below) |
 | `prometheus/rules/surf-core.yml` | alerts on the surf-core processes |
 | `prometheus/rules/monitoring.yml` | alerts on the monitoring stack itself |
@@ -74,10 +77,11 @@ Configuration files (all mounted read-only):
 | `GRAFANA_PUBLIC_URL`, `GRAFANA_ADMIN_USER`, `GRAFANA_ADMIN_PASSWORD` | Grafana's external URL and admin account |
 | `PROMETHEUS_PUBLISH`, `LOKI_PUBLISH`, `GRAFANA_PUBLISH` | `host:port` the services are published on, default `127.0.0.1:…` |
 | `ALLOY_CONTAINER_REGEX` | container names whose output Alloy ships, default Postgres, Redis, RabbitMQ and the stack |
+| `ALLOY_HOST` | `host` label of the container logs Alloy ships, e.g. `ovh01` |
 | `TZ` | time zone, default `Europe/Berlin` |
 
 Secrets never appear in a configuration file. Prometheus and Alertmanager cannot read
-environment variables in their configuration, so (as in crownclash) their entrypoints write them
+environment variables in their configuration, so their entrypoints (`scripts/`) write them
 to files at start: the token to `/tmp/metrics-token` (`credentials_file`), the webhook to
 `/tmp/discord-webhook-url` (`webhook_url_file`). `prometheus/prometheus.yml` is a template: the
 entrypoint replaces `__SURF_CORE_MICROSERVICE_METRICS_TARGET__` and `__SURF_CORE_NETWORK__` and
@@ -97,6 +101,67 @@ Alloy with `sys.env`.
   reason for anyone else to reach them. If the microservice runs in another compose project on
   the same host, attach `prometheus` to that project's network in a compose override.
 - **Grafana** behind a reverse proxy with TLS on `GRAFANA_PUBLIC_URL`.
+
+### Coolify
+
+`compose.coolify.yml` is the stack for a Coolify server. Create an application from this
+repository with the build pack "Docker Compose", base directory `/infra/monitoring` and compose
+file `/compose.coolify.yml` (the repository is private: Coolify needs the GitHub App or a deploy
+key). Then:
+
+1. Domain of the `grafana` service: `https://grafana.<domain>:3000` (the `:3000` tells Coolify's
+   proxy the container port). Leave the other services without a domain: Prometheus, Alertmanager
+   and Loki have no authentication.
+2. Environment variables (Coolify lists the required ones after the first save):
+   `SURF_CORE_METRICS_TOKEN`, `SURF_CORE_MICROSERVICE_METRICS_TARGET`,
+   `ALERTMANAGER_DISCORD_WEBHOOK_URL`, `GRAFANA_PUBLIC_URL` (the domain from step 1, without the
+   port), `GRAFANA_ADMIN_PASSWORD` and `LOKI_PUBLISH` (the monitoring host's WARP address, see
+   below). Optional: everything else of the table above; `ALLOY_HOST` defaults to `ovh01`.
+3. Deploy. Prometheus and Alertmanager are not published; open them through Grafana (Explore,
+   Alerting, data sources `prometheus` and `alertmanager`).
+
+### Several hosts (Cloudflare WARP mesh, Pterodactyl)
+
+The stack runs once, on one host (ovh01); every other host reaches it over the WARP mesh, and
+it reaches them the same way. Nothing in surf-core assumes one host: every process pushes its
+logs to `SURF_CORE_LOKI_URL` and announces its own metrics address, Prometheus finds the servers
+through the microservice.
+
+- **Loki** is published on the monitoring host's WARP address only
+  (`LOKI_PUBLISH=<WARP address>:3100`), so it is reachable from the mesh and not from the
+  internet. Every process gets `SURF_CORE_LOKI_URL=http://<WARP address of ovh01>:3100`.
+- **Metrics on Pterodactyl (Wings)**: the process runs in a container, so
+  `InetAddress.getLocalHost()` is a container address Prometheus cannot reach. Per server:
+  1. Add an allocation on the node's WARP address (Nodes → Allocation, IP = WARP address of the
+     node, a free port) and assign it to the server as an additional allocation. Bound to the
+     WARP address, the port is not reachable from the internet.
+  2. Set `SURF_CORE_METRICS_PORT` to that port and `SURF_CORE_METRICS_ADDRESS` to
+     `<WARP address of the node>:<port>`.
+
+  The variables reach the process as egg variables (Pterodactyl passes every egg variable as an
+  environment variable): add `SURF_CORE_LOKI_URL`, `SURF_CORE_METRICS_PORT`,
+  `SURF_CORE_METRICS_ADDRESS`, `SURF_CORE_METRICS_TOKEN` (not user-viewable) and
+  `SURF_CORE_NETWORK` to the Paper, Velocity and Minestom eggs; token, Loki URL and network are
+  the same on every server.
+- **Microservice**: wherever it runs, `SURF_CORE_MICROSERVICE_METRICS_TARGET` of the stack is
+  `<WARP address of its host>:<its SURF_CORE_METRICS_PORT>`.
+- **Infrastructure logs** of the other hosts (Postgres, Redis, RabbitMQ there): run
+  `agent/compose.yml` on each of them with `LOKI_URL` and `ALLOY_HOST`. The streams carry the
+  `host` label. Pterodactyl's game containers are named after their uuid and do not match the
+  agent's default regex.
+
+Check the routing once before relying on it; containers reach the mesh through their host's NAT.
+From the monitoring host:
+
+```
+docker run --rm curlimages/curl -s -H "Authorization: Bearer <token>" http://<WARP address of a node>:<metrics port>/metrics
+```
+
+From a Wings node:
+
+```
+curl -s http://<WARP address of ovh01>:3100/ready
+```
 
 ## Variables of the surf-core processes
 

@@ -339,7 +339,9 @@ changed. The complete old → new mapping is in [command-migration.md](command-m
       surf-minimap-companion's users, surf-lobby, surf-stats, surf-sharding, surf-event,
       surf-minestom-lobby (download list), surf-skills, surf-ban-bypass, surf-transaction,
       surf-seasonal-events, surf-punish, surf-parkour, surf-jumppad, surf-anticheat and every plugin
-      using `withCore…()`. Every removed or renamed API member and its replacement is listed in
+      still using `withCore…()`. The migration PRs ([consumers-3.0.md](consumers-3.0.md)) drop
+      `withCore…()` and pin `surf-core` in each repo's `libs.versions.toml`; merge them after
+      3.0.0 is released. Every removed or renamed API member and its replacement is listed in
       [command-migration.md, "API changes for dependent plugins"](command-migration.md#api-changes-for-dependent-plugins).
 - [ ] **Tebex**: change every package command from
       `transaction admin deposit {id} <currency> <amount> <reference>` to

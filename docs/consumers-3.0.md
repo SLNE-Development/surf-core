@@ -8,7 +8,9 @@ either (see [command-migration.md](command-migration.md), "API changes for depen
 **Why every consumer needs a PR before the release:** surf-api's `withCoreCommon()` /
 `withCorePaper()` / `withCoreVelocity()` / `withCoreMinestom()` add
 `dev.slne.surf.core:surf-core-api-<platform>:+`, so each of these builds picks 3.0.0 on its next
-build after 3.0.0 is published and fails to compile.
+build after 3.0.0 is published and fails to compile. From now on consumers do not use
+`withCore…()` any more and pin surf-core in their own version catalog instead (see below and
+the [README](../README.md#installation)).
 
 ## How the PRs are built
 
@@ -16,13 +18,22 @@ build after 3.0.0 is published and fails to compile.
   3.0.0 is published**: until then the branches only build with this repo's `feat/surf-core`
   published to mavenLocal (`./gradlew publishToMavenLocal`, then the consumer with an init script
   that adds `mavenLocal()` for group `dev.slne.surf.core`; the init script is not committed).
-- Every PR pins the API: a resolution rule in the root `build.gradle.kts` forces
-  `dev.slne.surf.core:surf-core-api-*` to `3.0.0`, so the `+` of `withCore…()` cannot pick another
-  major later. Explicit coordinates (`surf-core-api-paper:2.5.6`, `surf-core-api-common:+`) are set
-  to `3.0.0`.
+- Every PR pins the API in the repo's `gradle/libs.versions.toml`:
+  `[versions] surf-core = "3.0.0"` plus one library per module it needs, e.g.
+  `surf-core-api-paper = { module = "dev.slne.surf.core:surf-core-api-paper", version.ref = "surf-core" }`
+  (also `-common`, `-velocity`, `-minestom`). Every `withCore…()` call (also in `buildSrc`
+  conventions) is removed, and so is any `resolutionStrategy` / `force` rule that pinned
+  `surf-core-api-*` (earlier revisions of these PRs used one). Explicit coordinates
+  (`surf-core-api-paper:2.5.6`, `surf-core-api-common:+`) move to the catalog too.
+- What `withCore…()` did is now written out in each module:
+  `compileOnly(libs.surf.core.api.<platform>)` (plus `testImplementation` where the module has
+  tests) and the plugin dependency: Paper `surfPaperPluginApi { serverDependencies {
+  registerRequired("surf-core-paper") } }`, Velocity `velocityPluginFile { pluginDependencies {
+  register("surf-core-velocity") } }`, Minestom `minestomPluginFile { pluginDependencies {
+  register("surf-core-minestom") } }`.
 - `surf-player-api` dependencies and `surf-player-paper|minestom|velocity` plugin dependencies are
-  removed: everything is in `surf-core-<platform>`, which `withCore…()` already registers as a
-  required dependency. `isPluginEnabled("surf-player-paper")` checks now ask for `surf-core-paper`.
+  removed: everything is in `surf-core-<platform>`, which the module now declares as a required
+  dependency itself. `isPluginEnabled("surf-player-paper")` checks now ask for `surf-core-paper`.
 
 ## Survey
 

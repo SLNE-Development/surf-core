@@ -63,6 +63,8 @@ settings.setting.friend-request-notifications.name: 'Friend request notification
 settings.setting.friend-request-notifications.description: 'Notifications for new friend requests'
 settings.setting.friend-sounds.name: 'Friend sounds'
 settings.setting.friend-sounds.description: 'Plays sounds with notifications from friends'
+settings.setting.friend-highlight-bold.name: 'Highlight friends'
+settings.setting.friend-highlight-bold.description: 'Shows the names of your friends in bold in the tab list'
 settings.setting.lobby-scroll-sound.name: 'Scroll sound'
 settings.setting.lobby-scroll-sound.description: 'Plays a sound when scrolling in the lobby'
 settings.setting.show-nametags.name: 'Show nametags'

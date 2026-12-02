@@ -45,6 +45,10 @@ object SettingKeys {
     val FRIEND_SOUNDS =
         SettingKey.ofBoolean(key("friend", "sounds"), defaultValue = true)
 
+    /** Whether the player sees the names of their friends in bold in the tab list. */
+    val FRIEND_HIGHLIGHT_BOLD =
+        SettingKey.ofBoolean(key("friend", "highlight-bold"), defaultValue = true)
+
     // Nametag
 
     val SHOW_NAMETAGS = SettingKey.ofBoolean(key("nametag", "show-nametags"), defaultValue = true)

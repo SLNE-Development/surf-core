@@ -34,6 +34,7 @@ val settingKeyMappings = mapOf(
         SettingCategory.FRIENDS,
     ),
     SettingKeys.FRIEND_SOUNDS to SettingKeyDisplay("friend-sounds", Key.key("amethyst_shard"), SettingCategory.FRIENDS),
+    SettingKeys.FRIEND_HIGHLIGHT_BOLD to SettingKeyDisplay("friend-highlight-bold", Key.key("book"), SettingCategory.FRIENDS),
     SettingKeys.LOBBY_SCROLL_SOUND to SettingKeyDisplay("lobby-scroll-sound", Key.key("note_block"), SettingCategory.LOBBY),
     SettingKeys.SHOW_NAMETAGS to SettingKeyDisplay("show-nametags", Key.key("name_tag"), SettingCategory.GENERAL),
     SettingKeys.LANGUAGE_OVERRIDE to SettingKeyDisplay(

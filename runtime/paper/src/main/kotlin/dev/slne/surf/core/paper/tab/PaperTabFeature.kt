@@ -7,6 +7,7 @@ import dev.slne.surf.api.paper.util.getPrefixedName
 import dev.slne.surf.core.core.client.tab.config.TablistConfigFile
 import dev.slne.surf.core.core.client.tab.hook.ClanHook
 import dev.slne.surf.core.core.client.tab.hook.ContentCreatorHook
+import dev.slne.surf.core.core.client.tab.hook.FriendsHook
 import dev.slne.surf.core.core.client.tab.hook.LuckPermsHook
 import dev.slne.surf.core.core.client.tab.listener.AfkListener
 import dev.slne.surf.core.core.client.tab.redis.TabRedisLoader
@@ -48,6 +49,7 @@ object PaperTabFeature : PaperFeature {
         // Clans and content creators are bundled in the same plugin and enabled before tab.
         ClanHook.createListeners()
         ContentCreatorHook.registerListener()
+        FriendsHook.createListeners()
 
         SurfEventBus.registerListeners(VanishListener)
     }

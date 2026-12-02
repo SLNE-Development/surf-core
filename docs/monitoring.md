@@ -115,8 +115,13 @@ Alloy with `sys.env`.
 
 `compose.yml` is the stack for a Coolify server. Create a resource from this repository with the
 build pack "Docker Compose", base directory `/infra/monitoring` and compose file `/compose.yml`
-(the repository is private: Coolify needs the GitHub App or a deploy key). The file uses
-Coolify's magic variables:
+(the repository is private: Coolify needs the GitHub App or a deploy key). Turn on **Preserve
+Repository During Deployment** (General → Build): the services bind-mount their configuration
+files from this directory, and without the option Coolify keeps only the compose file on the
+server. Docker then creates empty directories in place of the missing files, and the start fails
+with "not a directory"; delete those directories under
+`/data/coolify/applications/<resource uuid>/` before redeploying. The file uses Coolify's magic
+variables:
 
 - `SERVICE_URL_GRAFANA_3000` and `SERVICE_URL_GLITCHTIP_8000` give `grafana` and `glitchtip` a
   domain. Coolify generates one (or takes the one you set under the service's Domains, e.g.

@@ -3,8 +3,10 @@
 # raw.compose.yml is the same monitoring stack for plain `docker compose` without Coolify.
 #
 # Coolify resource: this repository, build pack "Docker Compose", base directory
-# /infra/monitoring, compose file /compose.yml. The relative bind mounts resolve against the base
-# directory of Coolify's checkout.
+# /infra/monitoring, compose file /compose.yml, and "Preserve Repository During Deployment" ON
+# (General -> Build). Without it Coolify keeps only the compose file on the server, the bind
+# mounts below (./alertmanager/alertmanager.yml, ...) point at nothing and Docker creates empty
+# directories in their place ("not a directory" on the next start).
 #
 # Coolify conventions used here:
 #   - SERVICE_URL_<SERVICE>_<PORT> gives the service a domain: Coolify generates one (or takes the

@@ -1,12 +1,13 @@
 package dev.slne.surf.core.core.client.transaction.command
 
 import dev.slne.surf.api.core.util.logger
+import dev.slne.surf.core.api.player.SurfPlayer
+import dev.slne.surf.core.api.transaction.SurfTransactionApi
 import dev.slne.surf.core.api.transaction.TransactionResult
 import dev.slne.surf.core.api.transaction.currency.Currency
 import dev.slne.surf.core.api.transaction.currency.CurrencyDisabledException
 import dev.slne.surf.core.api.transaction.currency.CurrencyScale
 import dev.slne.surf.core.api.transaction.data.TransactionData
-import dev.slne.surf.core.api.transaction.user.TransactionUser
 import dev.slne.surf.core.core.client.SurfCoreClient
 import dev.slne.surf.core.core.client.command.CommandMessages
 import dev.slne.surf.core.core.client.command.CommandOutcome
@@ -73,7 +74,7 @@ object TransactionCommands {
         language: String
     ): CommandOutcome {
         val balance = try {
-            TransactionUser.byUuid(target).balance(currency, ignoreDisabled = seesDisabled)
+            SurfPlayer(target).balance(currency, ignoreDisabled = seesDisabled)
         } catch (_: CurrencyDisabledException) {
             return failure(TransactionMessages.disabled(language, currency))
         }
@@ -117,7 +118,7 @@ object TransactionCommands {
 
         val config = TransactionClient.config.value
         if (amount < config.payMinimum || amount > config.payMaximum) {
-            val currency = Currency.default()
+            val currency = SurfTransactionApi.defaultCurrency
             return fail(
                 language,
                 "transaction.pay.amount-out-of-range",
@@ -126,7 +127,7 @@ object TransactionCommands {
             )
         }
 
-        val currency = Currency.default()
+        val currency = SurfTransactionApi.defaultCurrency
         if (!currency.transferable) return failure(TransactionMessages.transfersLocked(language, currency))
 
         return null
@@ -140,7 +141,7 @@ object TransactionCommands {
         language,
         "transaction.pay.confirm-body",
         "receiver" to receiverName,
-        "amount" to Currency.default().format(amount)
+        "amount" to SurfTransactionApi.defaultCurrency.format(amount)
     )
 
     /** The notice shown when the payment failed or was cancelled. */
@@ -158,11 +159,11 @@ object TransactionCommands {
         amount: Double,
         language: String
     ): PayOutcome {
-        val currency = Currency.default()
-        val result = TransactionUser.byUuid(sender).transfer(
+        val currency = SurfTransactionApi.defaultCurrency
+        val result = SurfPlayer(sender).transfer(
             amount = amount.toBigDecimal(),
             currency = currency,
-            receiver = TransactionUser.byUuid(receiver).getDefaultAccount()
+            receiver = SurfPlayer(receiver).defaultAccount()
         )
 
         return when (result) {
@@ -230,7 +231,7 @@ object TransactionCommands {
             return fail(language, "transaction.admin.no-currency-permission", "currency" to currency.name)
         }
 
-        val user = TransactionUser.byUuid(target)
+        val user = SurfPlayer(target)
         val result = if (add) {
             user.deposit(
                 amount = amount.toBigDecimal(),
@@ -355,7 +356,7 @@ object TransactionCommands {
         symbolDisplay: Component,
         language: String
     ): CommandOutcome {
-        Currency.byName(name)?.let { existing ->
+        SurfTransactionApi.findCurrency(name)?.let { existing ->
             return fail(language, "transaction.currency.already-exists", "currency" to existing.asComponent())
         }
 
@@ -395,7 +396,7 @@ object TransactionCommands {
             }
         }
 
-        return reply(pagination.renderComponent(Currency.all()))
+        return reply(pagination.renderComponent(SurfTransactionApi.currencies))
     }
 
     suspend fun makeDefault(currency: Currency, language: String): CommandOutcome {
@@ -440,14 +441,14 @@ object TransactionCommands {
 
     /** The currencies a sender may name: disabled ones only for those who [seesDisabled]. */
     fun currencyNames(seesDisabled: Boolean): List<String> =
-        Currency.all().filter { seesDisabled || it.enabled }.map { it.name }
+        SurfTransactionApi.currencies.filter { seesDisabled || it.enabled }.map { it.name }
 
     /**
      * Resolves the currency [input] for a sender: the currency, or the failure message (unknown, or
      * disabled for senders who do not [seesDisabled]).
      */
     fun resolveCurrency(input: String, seesDisabled: Boolean, language: String): Pair<Currency?, Component?> {
-        val currency = Currency.byName(input)
+        val currency = SurfTransactionApi.findCurrency(input)
             ?: return null to translate(language, "transaction.currency.unknown", "currency" to input)
         if (!currency.enabled && !seesDisabled) return null to TransactionMessages.disabled(language, currency)
 

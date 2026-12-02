@@ -3,26 +3,20 @@ package dev.slne.surf.core.api.transaction.account
 import dev.slne.surf.core.api.transaction.account.Account.Companion.MAX_NAME_LENGTH
 import dev.slne.surf.core.api.transaction.account.Account.Companion.MIN_NAME_LENGTH
 import dev.slne.surf.core.api.transaction.account.member.AccountMemberOperations
-import dev.slne.surf.core.api.transaction.account.result.AccountCreationResult
-import dev.slne.surf.core.api.transaction.transactional.Transactional
-import dev.slne.surf.core.api.transaction.util.InternalTransactionApi
 import net.kyori.adventure.text.Component
 import org.jetbrains.annotations.ApiStatus
 import java.util.*
 
 /**
- * Represents an account within the transaction system.
+ * An account within the transaction system.
  *
- * An [Account] holds balances for one or more currencies and supports
- * transactional operations such as deposits, withdrawals, and transfers.
- * It also provides member management via [AccountMemberOperations].
- *
- * Accounts are managed by the [AccountService] and should be accessed
- * through the provided lookup and creation methods.
+ * An [Account] holds balances for one or more currencies and has members
+ * ([AccountMemberOperations]). Balances and bookings go through
+ * [dev.slne.surf.core.api.transaction.SurfTransactionApi]; accounts are looked up and created
+ * there as well.
  */
-@OptIn(InternalTransactionApi::class)
 @ApiStatus.NonExtendable
-interface Account : Transactional, AccountMemberOperations {
+interface Account : AccountMemberOperations {
 
     /**
      * The unique identifier of this account.
@@ -68,35 +62,5 @@ interface Account : Transactional, AccountMemberOperations {
          * The maximum allowed length of an account name.
          */
         const val MAX_NAME_LENGTH = 32
-
-
-        /**
-         * Returns an account by its unique [accountId], or `null` if none exists.
-         *
-         * @param accountId the account identifier
-         */
-        suspend fun byId(accountId: UUID): Account? =
-            AccountService.getAccountByAccountId(accountId)
-
-        /**
-         * Returns an account by its [name], or `null` if none exists.
-         *
-         * @param name the name of the account
-         */
-        suspend fun byName(name: String): Account? = AccountService.getAccountByName(name)
-
-        /**
-         * Creates a new account for the given [owner] with the specified [name].
-         *
-         * @param owner the UUID of the account owner
-         * @param name the name of the new account
-         *
-         * @return the result of the account creation attempt
-         */
-        suspend fun create(
-            owner: UUID,
-            name: String
-        ): AccountCreationResult = AccountService.createAccount(owner, name)
     }
-
 }

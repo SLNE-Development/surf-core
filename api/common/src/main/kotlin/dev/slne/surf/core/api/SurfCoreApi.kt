@@ -19,6 +19,7 @@ import dev.slne.surf.core.api.server.SurfProxyServer
 import dev.slne.surf.core.api.server.SurfServer
 import dev.slne.surf.core.api.settings.SurfSettingsApi
 import dev.slne.surf.core.api.tab.SurfTabApi
+import dev.slne.surf.core.api.transaction.SurfTransactionApi
 import dev.slne.surf.core.api.vanish.SurfVanishApi
 import it.unimi.dsi.fastutil.objects.ObjectSet
 import java.util.*
@@ -148,5 +149,8 @@ interface SurfCoreApi {
 
         /** Level IDs the minimap mods (Xaero, JourneyMap, VoxelMap) see (Paper and Minestom). */
         val minimap: SurfMinimapApi get() = SurfMinimapApi.INSTANCE
+
+        /** Currencies, accounts, balances and transactions. */
+        val transactions: SurfTransactionApi get() = SurfTransactionApi.INSTANCE
     }
 }

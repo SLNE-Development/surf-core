@@ -4,8 +4,9 @@ import dev.slne.surf.api.core.messages.Colors
 import dev.slne.surf.core.core.client.i18n.SurfTranslations
 import dev.slne.surf.core.core.client.playtime.config.playtimeConfig
 import dev.slne.surf.core.i18n.Languages
+import dev.slne.surf.core.api.player.SurfPlayer
+import dev.slne.surf.core.api.transaction.SurfTransactionApi
 import dev.slne.surf.core.api.transaction.currency.Currency
-import dev.slne.surf.core.api.transaction.user.TransactionUser
 import java.math.BigDecimal
 import java.text.DecimalFormat
 import java.text.DecimalFormatSymbols
@@ -20,11 +21,11 @@ import net.kyori.adventure.text.Component
 object PayCheckPayout {
     suspend fun give(playerUuid: UUID, audience: Audience) {
         val language = SurfTranslations.language(playerUuid)
-        val transactionUser = TransactionUser[playerUuid]
-        val currency = Currency.default()
+        val player = SurfPlayer(playerUuid)
+        val currency = SurfTransactionApi.defaultCurrency
         val maxBalance = playtimeConfig.paycheck.maxBalance.toBigDecimal()
 
-        if (transactionUser.balance(currency) >= maxBalance) {
+        if (player.balance(currency) >= maxBalance) {
             audience.sendMessage(
                 SurfTranslations.translate(
                     language,
@@ -36,7 +37,7 @@ object PayCheckPayout {
         }
 
         val amount = playtimeConfig.paycheck.amount.toBigDecimal()
-        val result = transactionUser.deposit(amount, currency)
+        val result = player.deposit(amount, currency)
 
         if (!result.success) {
             audience.sendMessage(
@@ -56,12 +57,12 @@ object PayCheckPayout {
 
     suspend fun giveEventCoinPayout(playerUuid: UUID, audience: Audience) {
         val language = SurfTranslations.language(playerUuid)
-        val transactionUser = TransactionUser[playerUuid]
-        val currency = Currency.byName(playtimeConfig.eventCoinPayout.currencyName)
+        val player = SurfPlayer(playerUuid)
+        val currency = SurfTransactionApi.findCurrency(playtimeConfig.eventCoinPayout.currencyName)
             ?: error("Event Coin Currency ${playtimeConfig.eventCoinPayout.currencyName} not found!")
         val maxBalance = playtimeConfig.eventCoinPayout.maxBalance?.toBigDecimal()
 
-        if (maxBalance != null && transactionUser.balance(currency) >= maxBalance) {
+        if (maxBalance != null && player.balance(currency) >= maxBalance) {
             audience.sendMessage(
                 SurfTranslations.translate(
                     language,
@@ -73,7 +74,7 @@ object PayCheckPayout {
         }
 
         val amount = playtimeConfig.eventCoinPayout.amount.toBigDecimal()
-        val result = transactionUser.deposit(amount, currency)
+        val result = player.deposit(amount, currency)
 
         if (!result.success) {
             audience.sendMessage(

@@ -3,7 +3,7 @@ package dev.slne.surf.core.core.common.transaction.account.member
 import dev.slne.surf.api.core.util.toObjectSet
 import dev.slne.surf.core.api.transaction.account.member.AccountMemberOperations
 import dev.slne.surf.core.api.transaction.account.member.results.AccountMemberResult
-import dev.slne.surf.core.core.common.transaction.account.CoreAccountService
+import dev.slne.surf.core.core.common.transaction.CoreTransactionApi
 import java.util.*
 import java.util.concurrent.atomic.AtomicReference
 
@@ -20,7 +20,7 @@ class AccountMemberOperationsImpl(
         executor: UUID,
         target: UUID
     ): AccountMemberResult {
-        val result = CoreAccountService.addMemberToAccount(accountId, executor, target)
+        val result = CoreTransactionApi.addAccountMember(accountId, executor, target)
         if (result == AccountMemberResult.SUCCESS) {
             memberSnapshot.updateAndGet { current ->
                 if (target in current) current else (current + target).toObjectSet()
@@ -33,7 +33,7 @@ class AccountMemberOperationsImpl(
         executor: UUID,
         target: UUID
     ): AccountMemberResult {
-        val result = CoreAccountService.removeMemberFromAccount(accountId, executor, target)
+        val result = CoreTransactionApi.removeAccountMember(accountId, executor, target)
         if (result == AccountMemberResult.SUCCESS) {
             memberSnapshot.updateAndGet { current ->
                 if (target in current) (current - target).toObjectSet() else current

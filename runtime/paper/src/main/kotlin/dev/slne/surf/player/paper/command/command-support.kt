@@ -23,6 +23,7 @@ import dev.slne.surf.player.core.client.command.runServiceAction
 import dev.slne.surf.player.core.client.command.runServiceCall
 import dev.slne.surf.player.paper.plugin
 import kotlinx.coroutines.CoroutineScope
+import net.kyori.adventure.text.Component
 import net.kyori.adventure.text.event.ClickCallback
 import net.kyori.adventure.text.event.ClickEvent
 import org.bukkit.command.CommandSender
@@ -33,10 +34,15 @@ import kotlin.time.Duration as KotlinDuration
 /**
  * Aborts the running command and shows [message] to its sender as an error.
  */
-fun failCommand(message: String): Nothing =
+fun failCommand(message: String): Nothing = failCommand(buildText { error(message) })
+
+/**
+ * Aborts the running command and shows [message] to its sender behind the error prefix.
+ */
+fun failCommand(message: Component): Nothing =
     throw CommandAPIPaper.failWithAdventureComponent(buildText {
         appendErrorPrefix()
-        error(message)
+        append(message)
     })
 
 /**

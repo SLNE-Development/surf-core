@@ -55,7 +55,10 @@ object ChatCommands {
         }?.let { return failure(it) }
 
         if (!IgnoreService.ignore(player, target)) {
-            return failure("$targetName konnte nicht ignoriert werden. Bitte versuche es erneut.")
+            return failure {
+                variableValue(targetName)
+                error(" konnte nicht ignoriert werden. Bitte versuche es erneut.")
+            }
         }
 
         return reply(buildText {
@@ -67,7 +70,13 @@ object ChatCommands {
     }
 
     suspend fun ignoreRemove(player: UUID, target: UUID, targetName: String): CommandOutcome {
-        if (!IgnoreService.unignore(player, target)) return failure("Du ignorierst $targetName nicht.")
+        if (!IgnoreService.unignore(player, target)) {
+            return failure {
+                error("Du ignorierst ")
+                variableValue(targetName)
+                error(" nicht.")
+            }
+        }
 
         return reply(buildText {
             appendSuccessPrefix()
@@ -131,7 +140,11 @@ object ChatCommands {
             return failure("Du kannst keine Teammitglieder ausspionieren.")
         }
         if (SpyService.isSpying(spy, target)) {
-            return failure("Du liest die privaten Nachrichten von $targetName bereits mit.")
+            return failure {
+                error("Du liest die privaten Nachrichten von ")
+                variableValue(targetName)
+                error(" bereits mit.")
+            }
         }
 
         SpyService.addPrivateMessageSpy(spy, target)
@@ -146,7 +159,11 @@ object ChatCommands {
 
     fun spyRemove(spy: UUID, target: UUID, targetName: String): CommandOutcome {
         if (!SpyService.isSpying(spy, target)) {
-            return failure("Du liest die privaten Nachrichten von $targetName nicht mit.")
+            return failure {
+                error("Du liest die privaten Nachrichten von ")
+                variableValue(targetName)
+                error(" nicht mit.")
+            }
         }
 
         SpyService.removePrivateMessageSpy(spy, target)
@@ -191,7 +208,11 @@ object ChatCommands {
         val target = enabled ?: !SlowChatService.isSlowChat()
 
         if (target == SlowChatService.isSlowChat()) {
-            return failure("Der Slowchat ist bereits ${stateText(target)}.")
+            return failure {
+                error("Der Slowchat ist bereits ")
+                variableValue(stateText(target))
+                error(".")
+            }
         }
 
         SlowChatService.setSlowChat(target)
@@ -239,7 +260,11 @@ object ChatCommands {
      */
     suspend fun chatToggle(enabled: Boolean, senderName: String, broadcast: (Component) -> Unit): CommandOutcome {
         if (FunctionalityService.getFunctionalities().localChatEnabled == enabled) {
-            return failure("Der Chat ist auf diesem Server bereits ${stateText(enabled)}.")
+            return failure {
+                error("Der Chat ist auf diesem Server bereits ")
+                variableValue(stateText(enabled))
+                error(".")
+            }
         }
 
         FunctionalityService.updateLocalFunctionalities { it.copy(localChatEnabled = enabled) }
@@ -249,12 +274,16 @@ object ChatCommands {
             variableValue(senderName)
             info(" hat den Chat auf dem Server ")
             variableValue(SurfCoreApi.getCurrentServerName())
-            info(" ${stateText(enabled)}.")
+            info(" ")
+            variableValue(stateText(enabled))
+            info(".")
         })
 
         return reply(buildText {
             appendSuccessPrefix()
-            success("Der Chat wurde auf diesem Server ${stateText(enabled)}.")
+            success("Der Chat wurde auf diesem Server ")
+            variableValue(stateText(enabled))
+            success(".")
         })
     }
 

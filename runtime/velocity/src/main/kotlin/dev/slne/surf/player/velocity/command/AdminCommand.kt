@@ -22,15 +22,21 @@ import dev.slne.surf.player.core.client.command.INTERACTIVE_RPC_TIMEOUT
 import dev.slne.surf.player.core.client.command.runServiceCall
 import dev.slne.surf.player.velocity.VelocityPlayerFeature
 import kotlinx.coroutines.CoroutineScope
+import net.kyori.adventure.text.Component
 import kotlin.time.Duration
 
 /**
  * Aborts the running command and shows [message] to its sender as an error.
  */
-fun failCommand(message: String): Nothing =
+fun failCommand(message: String): Nothing = failCommand(buildText { error(message) })
+
+/**
+ * Aborts the running command and shows [message] to its sender behind the error prefix.
+ */
+fun failCommand(message: Component): Nothing =
     throw CommandAPI.failWithMessage(VelocityBrigadierMessage.tooltip(buildText {
         appendErrorPrefix()
-        error(message)
+        append(message)
     }))
 
 /**

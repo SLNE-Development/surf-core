@@ -1,6 +1,8 @@
 package dev.slne.surf.player.core.client.chat.service
 
+import dev.slne.surf.api.core.messages.adventure.buildText
 import dev.slne.surf.player.core.client.chat.permission.ChatPermissions
+import net.kyori.adventure.text.Component
 import java.util.*
 
 /**
@@ -45,10 +47,18 @@ object IgnoreRules {
         targetName: String,
         alreadyIgnored: Boolean,
         targetExempt: () -> Boolean,
-    ): String? = when {
-        player == target -> "Du kannst dich nicht selbst ignorieren."
-        alreadyIgnored -> "Du ignorierst $targetName bereits."
-        targetExempt() -> "Du kannst $targetName nicht ignorieren."
+    ): Component? = when {
+        player == target -> buildText { error("Du kannst dich nicht selbst ignorieren.") }
+        alreadyIgnored -> buildText {
+            error("Du ignorierst ")
+            variableValue(targetName)
+            error(" bereits.")
+        }
+        targetExempt() -> buildText {
+            error("Du kannst ")
+            variableValue(targetName)
+            error(" nicht ignorieren.")
+        }
         else -> null
     }
 }

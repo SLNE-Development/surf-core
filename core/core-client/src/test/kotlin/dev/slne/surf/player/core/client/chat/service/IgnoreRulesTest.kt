@@ -1,5 +1,6 @@
 package dev.slne.surf.player.core.client.chat.service
 
+import dev.slne.surf.player.core.client.tab.service.plain
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertNull
@@ -30,7 +31,7 @@ class IgnoreRulesTest {
     fun `team members cannot be ignored`() {
         assertEquals(
             "Du kannst Keviro nicht ignorieren.",
-            IgnoreRules.ignoreRefusal(player, target, "Keviro", alreadyIgnored = false) { true }
+            IgnoreRules.ignoreRefusal(player, target, "Keviro", alreadyIgnored = false) { true }?.plain()
         )
     }
 
@@ -43,11 +44,11 @@ class IgnoreRulesTest {
     fun `ignoring yourself or twice is refused before the exemption is asked`() {
         assertEquals(
             "Du kannst dich nicht selbst ignorieren.",
-            IgnoreRules.ignoreRefusal(player, player, "Ich", alreadyIgnored = false) { error("must not be asked") }
+            IgnoreRules.ignoreRefusal(player, player, "Ich", alreadyIgnored = false) { error("must not be asked") }?.plain()
         )
         assertEquals(
             "Du ignorierst Keviro bereits.",
-            IgnoreRules.ignoreRefusal(player, target, "Keviro", alreadyIgnored = true) { error("must not be asked") }
+            IgnoreRules.ignoreRefusal(player, target, "Keviro", alreadyIgnored = true) { error("must not be asked") }?.plain()
         )
     }
 }

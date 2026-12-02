@@ -1,0 +1,176 @@
+package dev.slne.surf.core.api
+
+import dev.slne.surf.api.core.util.requiredService
+import dev.slne.surf.core.api.chat.SurfChatApi
+import dev.slne.surf.core.api.clan.SurfClanApi
+import dev.slne.surf.core.api.connection.SurfConnectionApi
+import dev.slne.surf.core.api.contentcreator.SurfContentCreatorApi
+import dev.slne.surf.core.api.event.SurfEvent
+import dev.slne.surf.core.api.friends.SurfFriendsApi
+import dev.slne.surf.core.api.i18n.SurfTranslationsApi
+import dev.slne.surf.core.api.i18n.TranslationRegistration
+import dev.slne.surf.core.api.minimap.SurfMinimapApi
+import dev.slne.surf.core.api.nametag.SurfNametagApi
+import dev.slne.surf.core.api.player.PlayerViewer
+import dev.slne.surf.core.api.player.SurfPlayer
+import dev.slne.surf.core.api.playtime.SurfPlaytimeApi
+import dev.slne.surf.core.api.profile.SurfProfileApi
+import dev.slne.surf.core.api.queue.SurfQueueApi
+import dev.slne.surf.core.api.server.CommonSurfServer
+import dev.slne.surf.core.api.server.SurfProxyServer
+import dev.slne.surf.core.api.server.SurfServer
+import dev.slne.surf.core.api.settings.SurfSettingsApi
+import dev.slne.surf.core.api.tab.SurfTabApi
+import dev.slne.surf.core.api.transaction.SurfTransactionApi
+import dev.slne.surf.core.api.vanish.SurfVanishApi
+import it.unimi.dsi.fastutil.objects.ObjectSet
+import java.util.*
+import kotlin.reflect.KClass
+import net.kyori.adventure.audience.Audience
+import net.kyori.adventure.text.Component
+
+private val api = requiredService<SurfCoreApi>()
+
+/**
+ * Single entry point of surf-core: players, servers, network events and every feature API.
+ *
+ * Players are [SurfPlayer] values, online or offline alike; see [player] and [onlinePlayers].
+ */
+interface SurfCoreApi {
+
+    // ---- Players ----------------------------------------------------------------------------
+
+    /** The player with the given [uuid], online or not. Free: nothing is looked up until asked. */
+    fun player(uuid: UUID): SurfPlayer = SurfPlayer(uuid)
+
+    /**
+     * The player called [name] (ignoring case): an online player first, then the network's player
+     * records (the last name each player joined with), then Mojang. `null` if nobody knows the name.
+     */
+    suspend fun player(name: String): SurfPlayer?
+
+    /** The player called [name] (ignoring case) if they are online in the network right now. */
+    fun onlinePlayer(name: String): SurfPlayer?
+
+    /** Every player online in the network, vanished ones included. */
+    fun onlinePlayers(): List<SurfPlayer>
+
+    /** The players online in the network that [viewer] may see (vanished players are left out). */
+    fun onlinePlayers(viewer: PlayerViewer): List<SurfPlayer> = onlinePlayers().filter { canSee(viewer, it) }
+
+    /**
+     * Whether [viewer] may learn that [player] is online: always, unless [player] is vanished and
+     * [viewer] is neither the player, nor has the bypass, nor a high enough vanish priority.
+     */
+    fun canSee(viewer: PlayerViewer, player: SurfPlayer): Boolean
+
+    /**
+     * Names of known players (online or not) starting with [prefix] (ignoring case), at most
+     * [limit]: for suggestions. Read from a cache refreshed every few minutes, never suspends.
+     */
+    fun knownPlayerNames(prefix: String, limit: Int = Int.MAX_VALUE): List<String>
+
+    // ---- Servers ----------------------------------------------------------------------------
+
+    fun getCurrentServerName(): String
+    fun getCurrentServerCategory(): String
+    fun getCurrentServerDisplayName(): String
+    fun getCurrentServer(): SurfServer
+    fun getCurrentProxy(): SurfProxyServer
+
+    fun getServerByName(name: String): SurfServer?
+    fun getCommonServerByName(name: String): CommonSurfServer?
+    fun getServerByCategory(category: String): ObjectSet<SurfServer>
+    fun getServerWithLeastPlayers(category: String): SurfServer?
+    fun getProxyServerByName(name: String): SurfProxyServer?
+    fun getServers(): ObjectSet<SurfServer>
+    fun getProxies(): ObjectSet<SurfProxyServer>
+    fun getCommonServers(): ObjectSet<CommonSurfServer>
+
+    /**
+     * Whether this server runs without a proxy in front (`standalone: true` in surf-core-paper's
+     * `config.yml`). Network actions that need the proxy (server switch, transfer, `/send`) are
+     * refused on a standalone server.
+     */
+    val isStandalone: Boolean get() = false
+
+    // ---- Texts ------------------------------------------------------------------------------
+
+    /**
+     * The text [key] rendered in the language of [audience] with [placeholders]: a surf-core key
+     * (e.g. `common.command.player-not-found`) or one a plugin registered with
+     * [registerTranslations]; the key itself where no text exists. Shortcut for
+     * [SurfTranslationsApi.translate], which also has variants for a language or a player's UUID.
+     */
+    fun translate(audience: Audience, key: String, vararg placeholders: Pair<String, Any?>): Component =
+        translations.translate(audience, key, *placeholders)
+
+    /** Sends [key] rendered in the language of [audience], see [translate]. */
+    fun sendTranslated(audience: Audience, key: String, vararg placeholders: Pair<String, Any?>) =
+        translations.sendTranslated(audience, key, *placeholders)
+
+    /** The language (`de`, `en`) of [audience], see [SurfTranslationsApi.language]. */
+    fun language(audience: Audience): String = translations.language(audience)
+
+    /**
+     * Registers a plugin's texts `i18n/<namespace>/<language>.yml` from [classLoader], see
+     * [SurfTranslationsApi.registerTranslations].
+     */
+    fun registerTranslations(namespace: String, classLoader: ClassLoader): TranslationRegistration =
+        translations.registerTranslations(namespace, classLoader)
+
+    // ---- Network events ---------------------------------------------------------------------
+
+    fun registerListener(listener: Any)
+    fun fireEvent(event: SurfEvent)
+    fun subscribe(eventClass: KClass<out SurfEvent>, handler: (SurfEvent) -> Unit)
+
+    companion object : SurfCoreApi by api {
+        val INSTANCE get() = api
+
+        /** Per-player settings such as chat pings or direct messages (Paper, Minestom and Velocity). */
+        val settings: SurfSettingsApi get() = SurfSettingsApi.INSTANCE
+
+        /** The profile menu of players (Paper and Minestom). */
+        val profile: SurfProfileApi get() = SurfProfileApi.INSTANCE
+
+        /** The queues of players waiting to join a server, one per server. */
+        val queue: SurfQueueApi get() = SurfQueueApi.INSTANCE
+
+        /** Chat processing, message history and ignore lists. */
+        val chat: SurfChatApi get() = SurfChatApi.INSTANCE
+
+        /** Playtime sessions, totals and afk state of players (Paper and Minestom). */
+        val playtime: SurfPlaytimeApi get() = SurfPlaytimeApi.INSTANCE
+
+        /** Tab list placeholders and entry updates. */
+        val tab: SurfTabApi get() = SurfTabApi.INSTANCE
+
+        /** Friendships and friend requests. */
+        val friends: SurfFriendsApi get() = SurfFriendsApi.INSTANCE
+
+        /** Player nametags above the head. */
+        val nametags: SurfNametagApi get() = SurfNametagApi.INSTANCE
+
+        /** Content creators and their live state (e.g. Twitch). */
+        val contentCreators: SurfContentCreatorApi get() = SurfContentCreatorApi.INSTANCE
+
+        /** Linked Discord/Twitch accounts of players. */
+        val connections: SurfConnectionApi get() = SurfConnectionApi.INSTANCE
+
+        /** Clans and their members and invites. */
+        val clans: SurfClanApi get() = SurfClanApi.INSTANCE
+
+        /** Vanished players in the network. */
+        val vanish: SurfVanishApi get() = SurfVanishApi.INSTANCE
+
+        /** Level IDs the minimap mods (Xaero, JourneyMap, VoxelMap) see (Paper and Minestom). */
+        val minimap: SurfMinimapApi get() = SurfMinimapApi.INSTANCE
+
+        /** The texts of surf-core and of plugins, in each player's language (Paper, Minestom and Velocity). */
+        val translations: SurfTranslationsApi get() = SurfTranslationsApi.INSTANCE
+
+        /** Currencies, accounts, balances and transactions. */
+        val transactions: SurfTransactionApi get() = SurfTransactionApi.INSTANCE
+    }
+}

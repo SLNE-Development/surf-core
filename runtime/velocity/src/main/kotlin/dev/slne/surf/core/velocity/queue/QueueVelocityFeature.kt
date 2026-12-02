@@ -1,0 +1,48 @@
+package dev.slne.surf.core.velocity.queue
+
+import dev.slne.surf.core.core.client.SurfCoreClient
+import dev.slne.surf.core.core.common.queue.QueueSystem
+import dev.slne.surf.core.core.common.queue.queue.tick.QueueScheduler
+import dev.slne.surf.core.velocity.VelocityFeature
+import dev.slne.surf.core.velocity.command.queueAdminActions
+import dev.slne.surf.core.velocity.plugin
+import dev.slne.surf.core.velocity.queue.config.VelocityQueueConfig
+import dev.slne.surf.core.velocity.queue.listener.QueuePlayerListener
+import dev.slne.surf.core.velocity.queue.listener.QueuePriorityListener
+import dev.slne.surf.core.velocity.queue.queue.VelocityQueueImpl
+
+/**
+ * The proxy side of the server queue (formerly the `surf-queue-velocity` plugin): shows queued
+ * players their position, keeps them queued across short disconnects and requeues them after a
+ * reconnect.
+ */
+object QueueVelocityFeature : VelocityFeature {
+    override val id = "queue"
+
+    override suspend fun onLoad() {
+        VelocityQueueConfig.init()
+
+        val queueScheduler =
+            QueueScheduler(workerCount = 2) // More queues, but the work is primarily only displaying the position in the action bar
+        QueueSystem.init(
+            redisApi = { SurfCoreClient.redisApi },
+            queueScheduler = queueScheduler,
+            queueFactory = { serverName -> VelocityQueueImpl(serverName, queueScheduler) },
+        )
+    }
+
+    override suspend fun onEnable() {
+        QueueSystem.enable()
+        QueueSystem.isLoaded = true
+
+        plugin.eventManager.register(plugin, QueuePlayerListener)
+        QueuePriorityListener.register()
+    }
+
+    override fun adminActions() = queueAdminActions()
+
+    override suspend fun onDisable() {
+        QueuePriorityListener.unregister()
+        QueueSystem.disable()
+    }
+}

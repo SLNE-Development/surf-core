@@ -1,0 +1,18 @@
+# The discord-link join gate (former surf-whitelist, docs/join-requirements.md).
+# Keys: discord-link.<area>.<name>.
+
+# /surfcore discord-link
+discord-link.admin.help.enable: 'Verlangt auf diesem Server einen verknüpften Discord Account'
+discord-link.admin.help.disable: 'Hebt die Discord-Verknüpfungspflicht auf diesem Server auf'
+discord-link.admin.help.membership: 'Verlangt zusätzlich die Mitgliedschaft auf unserem Discord Server'
+discord-link.admin.help.status: 'Zeigt, ob die Discord-Verknüpfung hier verlangt wird'
+discord-link.status.message: '<info-prefix/><info>Discord-Verknüpfung auf diesem Server: </info>{link}<info>, Discord-Mitgliedschaft: </info>{membership}<info>.</info>'
+discord-link.status.required: '<success>verlangt</success>'
+discord-link.status.not-required: '<error>nicht verlangt</error>'
+
+# Kick messages of the gate
+discord-link.kick.not-linked-title: '<error>DU HAST DEINEN DISCORD ACCOUNT NICHT VERKNÜPFT</error>'
+discord-link.kick.not-linked: '<spacer>Um auf diesem Server spielen zu können, musst du deinen Discord Account mit Minecraft verlinken. Weitere Informationen findest du unter https://auth.castcrafter.de/account?tabs=accounts</spacer>'
+discord-link.kick.not-member-title: '<error>DU BEFINDEST DICH NICHT AUF UNSEREM DISCORD SERVER</error>'
+discord-link.kick.not-member: '<spacer>Um auf diesem Server spielen zu können, musst du unserem Discord Server beitreten. https://discord.gg/castcrafter</spacer>'
+discord-link.kick.support: '<spacer>Sollte dies ein Fehler sein, kontaktiere bitte den Support.</spacer>'

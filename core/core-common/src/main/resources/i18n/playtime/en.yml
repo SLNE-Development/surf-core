@@ -1,0 +1,50 @@
+# Texts of the playtime feature (docs/translations.md). Keys: playtime.<area>.<name>.
+
+# /playtime [player] (/pt)
+playtime.overview.title-own: '<info-prefix/><info>Your playtime</info>'
+playtime.overview.title-other: '<info-prefix/><info>Playtime of </info><var>{player}</var>'
+playtime.overview.total: '<info-prefix/><key>Total</key><spacer>: </spacer><var>{playtime}</var>'
+playtime.overview.streak: '<info-prefix/><key>Login streak</key><spacer>: </spacer><var>{current, plural, one {# day} other {# days}} (best: {longest, plural, one {# day} other {# days}})</var>'
+playtime.overview.no-streak: '<info-prefix/><key>Login streak</key><spacer>: </spacer><var>No streak (best: {longest, plural, one {# day} other {# days}})</var>'
+playtime.overview.category: '<info-prefix/><spacer>- </spacer><key>{category}</key><spacer>: </spacer><var>{playtime}</var>'
+playtime.overview.server: '<info-prefix/>    <key>{server}</key><spacer>: </spacer><var>{playtime}</var>'
+
+# Login streak on join
+playtime.streak.created: '<info-prefix/><info>Your login streak was created anew and set to </info><var>{days, plural, one {# day} other {# days}}</var><info>.</info>'
+
+# AFK
+playtime.afk.now-afk: '<info-prefix/><info>You are now AFK.</info>'
+playtime.afk.no-longer-afk: '<info-prefix/><info>You are no longer AFK.</info>'
+
+# Paychecks
+playtime.paycheck.max-balance: '<error-prefix/><error>You cannot receive any more paychecks because you already have more than </error><var>{amount}</var><error>!</error>'
+playtime.paycheck.failed: '<error-prefix/><error>Paying out your paycheck failed: {result}. If this keeps happening, please contact the support.</error>'
+playtime.paycheck.received: '<info-prefix/><info>You received a paycheck of </info><var>{amount}</var><info>!</info>'
+playtime.event-payout.max-balance: '<error-prefix/><error>You cannot receive any more event paychecks because you already have more than </error><var>{amount}</var><error>!</error>'
+playtime.event-payout.failed: '<error-prefix/><error>Paying out your event coins failed: {result}. Please contact the support.</error>'
+# {amount} is a component (the amount, hovering shows the currency)
+playtime.event-payout.received: '<info-prefix/><info>You received an event paycheck of </info>{amount}<info>!</info>'
+
+# /surfcore playtime
+playtime.admin.help.reload: 'Reloads the playtime configuration'
+playtime.admin.help.recalculate: 'Recalculates the login streak of a player (without a player: of every player)'
+playtime.admin.help.pause: 'Manages streak pauses: create from to, delete id, list'
+playtime.admin.reloaded: '<success-prefix/><success>The configuration of </success><var>playtime</var><success> was reloaded (</success><var>{millis}ms</var><success>).</success>'
+
+# /surfcore playtime recalculate [player]
+playtime.recalculate.all-started: '<info-prefix/><info>Recalculating the login streaks of every player...</info>'
+playtime.recalculate.all-finished: '<success-prefix/><success>The login streaks of </success><var>{count, plural, one {# player} other {# players}}</var><success> were recalculated.</success>'
+playtime.recalculate.no-sessions: '<info-prefix/><info>No sessions were found for {player}.</info>'
+playtime.recalculate.finished: '<success-prefix/><success>The login streak of </success><var>{player}</var><success> was recalculated: </success><var>{current, plural, one {# day} other {# days}}</var><success> (best: </success><var>{longest, plural, one {# day} other {# days}}</var><success>).</success>'
+
+# /surfcore playtime pause create|delete|list
+# The pattern streak pause dates are written with (java.time.format.DateTimeFormatter)
+playtime.pause.date-pattern: 'yyyy-MM-dd'
+playtime.pause.invalid-date: '<error-prefix/><error>Invalid date. Allowed formats: 31.12.2026 or 2026-12-31.</error>'
+playtime.pause.end-before-start: '<error-prefix/><error>The end date must not be before the start date.</error>'
+playtime.pause.created: '<success-prefix/><success>The streak pause </success><var>#{id}</var><success> from </success><var>{from}</var><success> to </success><var>{to}</var><success> was added.</success>'
+playtime.pause.deleted: '<success-prefix/><success>The streak pause </success><var>#{id}</var><success> was deleted.</success>'
+playtime.pause.not-found: '<error-prefix/><error>There is no streak pause with the ID #{id}.</error>'
+playtime.pause.list-empty: '<info-prefix/><info>There are no streak pauses.</info>'
+playtime.pause.list-title: '<info-prefix/><info>Streak pauses:</info>'
+playtime.pause.list-entry: '<info-prefix/><spacer>- </spacer><key>#{id}</key><spacer>: </spacer><var>{from}</var><spacer> - </spacer><var>{to}</var>'

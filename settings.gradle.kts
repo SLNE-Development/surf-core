@@ -10,22 +10,40 @@ plugins {
     id("dev.slne.surf.api.gradle.settings") version "+"
 }
 
-rootProject.name = "surf-player"
+rootProject.name = "surf-core"
 
 /**
- * Projects keep their artifact names (`surf-player-*`) while living in short directories.
+ * Projects carry their artifact names (`surf-core-*`) while living in short directories.
  */
 fun module(name: String, directory: String) {
     include(name)
     project(name).projectDir = file(directory)
 }
 
-module(":surf-player-api", "api")
-module(":surf-player-core", "core")
-module(":surf-player-core:surf-player-core-common", "core/core-common")
-module(":surf-player-core:surf-player-core-client", "core/core-client")
-module(":surf-player-paper", "runtime/paper")
-module(":surf-player-minestom", "runtime/minestom")
-module(":surf-player-velocity", "runtime/velocity")
-module(":surf-player-microservice", "runtime/microservice")
-module(":surf-player-placeholder-expansion", "runtime/placeholder-expansion")
+// Published API (what surf-api's withCore…() pulls into other plugins)
+module(":surf-core-api-common", "api/common")
+module(":surf-core-api-paper", "api/paper")
+module(":surf-core-api-velocity", "api/velocity")
+module(":surf-core-api-minestom", "api/minestom")
+
+// Logs, metrics and error reporting, independent of surf-core (meant to move to surf-api, see
+// docs/monitoring.md). Published: its public API (dev.slne.surf.monitoring.api) is part of the
+// surf-core API other plugins compile against.
+module(":surf-core-monitoring", "monitoring")
+
+// The translation engine. Published: plugins check their own text files with it in their tests
+// (docs/translations.md, "Texts of other plugins").
+module(":surf-core-i18n", "i18n")
+
+// Shared implementation
+module(":surf-core-core-common", "core/core-common")
+module(":surf-core-core-client", "core/core-client")
+
+// Plugins, microservices and the launcher
+module(":surf-core-paper", "runtime/paper")
+module(":surf-core-minestom", "runtime/minestom")
+module(":surf-core-velocity", "runtime/velocity")
+module(":surf-core-microservice", "runtime/microservice")
+module(":surf-core-placeholder-expansion", "runtime/placeholder-expansion")
+module(":surf-core-launcher-api", "runtime/launcher-api")
+module(":surf-core-launcher-server", "runtime/launcher")

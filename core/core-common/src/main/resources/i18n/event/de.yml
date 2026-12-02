@@ -1,0 +1,5 @@
+# Network event notices (holders of surf.core.servernotify). Keys: event.<area>.<name>.
+# {prefix} is the coloured "» |" in front of each notice.
+event.server.starting: '{prefix}<info>Der Server </info><var>{server}</var><info> startet nun...</info>'
+event.server.online: '{prefix}<info>Der Server </info><var>{server}</var><info> ist nun online.</info>'
+event.server.stopping: '{prefix}<info>Der Server </info><var>{server}</var><info> stoppt nun...</info>'

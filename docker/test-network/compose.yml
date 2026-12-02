@@ -1,9 +1,9 @@
-# Local end-to-end test network for surf-player. See README.md in this directory.
+# Local end-to-end test network for surf-core. See README.md in this directory.
 #
 #   ./fetch-plugins.sh && docker compose up -d
 #
 # Credentials come from .env (copy .env.example). Everything here is for local testing only.
-name: surf-player-test
+name: surf-core-test
 
 x-surf-env: &surf-env
   # Docker Desktop's WSL2 kernel rejects io_uring_enter (EBADFD), and surf-rabbitmq picks
@@ -110,40 +110,26 @@ services:
   # ---------------------------------------------------------------------------------------------
   # Microservices
   # ---------------------------------------------------------------------------------------------
-  # surf-core: player registry ("surf-core".surf_players), needed by surf-core-* plugins and
-  # read by surf-player's clan module.
-  core-microservice:
-    image: eclipse-temurin:25-jre
-    working_dir: /app
-    command: ["java", "-XX:MaxRAMPercentage=75.0", "-XX:+ExitOnOutOfMemoryError", "-jar", "/opt/app.jar"]
-    environment:
-      <<: [*surf-env, *database-env]
-      SURF_DATABASE_SCHEMA: surf-core
-    volumes:
-      - ./plugins/microservice/surf-core-microservice.jar:/opt/app.jar:ro
-      - core-microservice-data:/app
-    depends_on: *infra-ready
-    restart: unless-stopped
-
-  player-microservice:
+  # The one surf-core microservice: player registry and history (schema "surf-core"), chat, clan,
+  # friends, playtime, settings, shrieker and connections, each in its own schema.
+  microservice:
     image: eclipse-temurin:25-jre
     working_dir: /app
     command: ["java", "-XX:MaxRAMPercentage=75.0", "-XX:+ExitOnOutOfMemoryError", "-jar", "/opt/app.jar"]
     environment:
       <<: [*surf-env, *database-env]
       SURF_DATABASE_SCHEMA: public
-      # Defaults of surf-player; listed so they are easy to change for a test.
       # Shortened for the test network (defaults: 24h / 30m / 30d / 7d) so the cooldown
       # escalation can be tested within minutes.
-      SURF_PLAYER_FRIEND_REQUEST_DECLINE_COOLDOWN: 2m
-      SURF_PLAYER_FRIEND_REQUEST_WITHDRAW_COOLDOWN: 1m
-      SURF_PLAYER_FRIEND_REQUEST_COOLDOWN_ESCALATION_WINDOW: 10m
-      SURF_PLAYER_FRIEND_REQUEST_MAX_COOLDOWN: 8m
+      SURF_CORE_FRIEND_REQUEST_DECLINE_COOLDOWN: 2m
+      SURF_CORE_FRIEND_REQUEST_WITHDRAW_COOLDOWN: 1m
+      SURF_CORE_FRIEND_REQUEST_COOLDOWN_ESCALATION_WINDOW: 10m
+      SURF_CORE_FRIEND_REQUEST_MAX_COOLDOWN: 8m
     volumes:
-      - ./plugins/microservice/surf-player-microservice.jar:/opt/app.jar:ro
-      - player-microservice-data:/app
+      - ./plugins/microservice/surf-core-microservice.jar:/opt/app.jar:ro
+      - microservice-data:/app
       # Editable on the host (gitignored), see README "Editing plugin configs".
-      - ./data/player-microservice/config:/app/config
+      - ./data/microservice/config:/app/config
     depends_on: *infra-ready
     restart: unless-stopped
 
@@ -168,39 +154,9 @@ services:
       - ./plugins/velocity:/plugins:ro
       - ./config/velocity:/config:ro
       - velocity-data:/server
-      - ./data/velocity/surf-player-velocity:/server/plugins/surf-player-velocity
+      - ./data/velocity/surf-core-velocity:/server/plugins/surf-core-velocity
     ports:
       - "${PROXY_PORT:-25565}:25565"
-    depends_on:
-      paper:
-        condition: service_started
-      minestom:
-        condition: service_started
-    restart: unless-stopped
-
-  # Second proxy for the headless test bots (docker/test-network/bots): OFFLINE mode on host port
-  # 25566, same backends, same forwarding secret and plugins as `velocity`. Only bound to
-  # 127.0.0.1 so no one else can join with an arbitrary name. Shares the surf-player-velocity
-  # config folder with the main proxy; its surf-core identity is `velocity-bots`.
-  velocity-bots:
-    image: itzg/mc-proxy:2026.11.2-java25
-    environment:
-      <<: [*surf-env, *luckperms-env]
-      LUCKPERMS_SERVER: velocity
-      TYPE: VELOCITY
-      VELOCITY_VERSION: ${VELOCITY_VERSION:-4.3.1}
-      MEMORY: 1G
-      ENABLE_RCON: "true"
-      RCON_PASSWORD: ${RCON_PASSWORD:?set in .env}
-      REPLACE_ENV_VARIABLES: "true"
-      VELOCITY_FORWARDING_SECRET: ${VELOCITY_FORWARDING_SECRET:?set in .env}
-    volumes:
-      - ./plugins/velocity:/plugins:ro
-      - ./config/velocity-bots:/config:ro
-      - velocity-bots-data:/server
-      - ./data/velocity/surf-player-velocity:/server/plugins/surf-player-velocity
-    ports:
-      - "127.0.0.1:${BOT_PROXY_PORT:-25566}:25565"
     depends_on:
       paper:
         condition: service_started
@@ -221,15 +177,6 @@ services:
       PAPER_BUILD: ${PAPER_BUILD:-259}
       MEMORY: 3G
       ONLINE_MODE: "FALSE"
-      # The headless test bots (offline proxy velocity-bots) have no Mojang chat-signing key;
-      # with enforce-secure-profile Paper rejects their chat ("chat.disabled.missingProfileKey").
-      # Real clients still sign their messages.
-      ENFORCE_SECURE_PROFILE: "FALSE"
-      # Bots have no physics and hover where they spawn; without this Paper kicks them with
-      # multiplayer.disconnect.flying after a few seconds in the air.
-      ALLOW_FLIGHT: "TRUE"
-      # Room for six parallel bot groups (18 bots) plus human testers.
-      MAX_PLAYERS: "100"
       MOTD: surf-player test (paper)
       VIEW_DISTANCE: "6"
       # /config is synced into /data (not /data/config) so it can hold plugins/ and config/.
@@ -240,12 +187,10 @@ services:
       - ./plugins/paper:/plugins:ro
       - ./config/paper:/config:ro
       - paper-data:/data
-      - ./data/paper/surf-player-paper:/data/plugins/surf-player-paper
+      - ./data/paper/surf-core-paper:/data/plugins/surf-core-paper
     depends_on:
       <<: *infra-ready
-      core-microservice:
-        condition: service_started
-      player-microservice:
+      microservice:
         condition: service_started
     restart: unless-stopped
 
@@ -267,12 +212,10 @@ services:
       - ./plugins/minestom-server/lobby.jar:/opt/lobby/lobby.jar:ro
       - ./plugins/minestom:/opt/plugins:ro
       - minestom-data:/server
-      - ./data/minestom/surf-player-minestom:/server/plugins/surf-player-minestom
+      - ./data/minestom/surf-core-minestom:/server/plugins/surf-core-minestom
     depends_on:
       <<: *infra-ready
-      core-microservice:
-        condition: service_started
-      player-microservice:
+      microservice:
         condition: service_started
     restart: unless-stopped
 
@@ -296,9 +239,7 @@ volumes:
   postgres-data:
   redis-data:
   rabbitmq-data:
-  core-microservice-data:
-  player-microservice-data:
+  microservice-data:
   velocity-data:
-  velocity-bots-data:
   paper-data:
   minestom-data:

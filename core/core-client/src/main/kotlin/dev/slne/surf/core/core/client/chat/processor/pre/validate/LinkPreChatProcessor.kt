@@ -1,0 +1,59 @@
+package dev.slne.surf.core.core.client.chat.processor.pre.validate
+
+import dev.slne.surf.core.api.chat.message.MessageContext
+import dev.slne.surf.core.api.chat.processor.PreChatProcessor
+import dev.slne.surf.core.core.client.chat.config.chatConfig
+import dev.slne.surf.core.core.client.chat.processor.ProcessorOrder
+import dev.slne.surf.core.core.client.chat.util.hasPermission
+import dev.slne.surf.core.core.client.chat.util.sendTranslated
+import dev.slne.surf.core.core.common.permission.CorePermissions
+import java.net.URI
+
+private val urlRegex = Regex(
+    "(?:\\w+://)?[\\w.-]+\\.[a-z]{2,}(?:/\\S*)?",
+    RegexOption.IGNORE_CASE
+)
+
+fun findDisallowedLink(message: String, allowedDomains: List<String>): String? {
+    var lowercasedDomains: Array<String>? = null
+
+    for (match in urlRegex.findAll(message)) {
+        val rawUrl = match.value
+        val url = if ("://" in rawUrl) rawUrl else "http://$rawUrl"
+
+        val domain = runCatching { URI(url).host }
+            .getOrNull()
+            ?.lowercase()
+            ?.removePrefix("www.")
+            ?: continue
+
+        val domains = lowercasedDomains
+            ?: Array(allowedDomains.size) { allowedDomains[it].lowercase() }
+                .also { lowercasedDomains = it }
+
+        if (domains.none { domain.endsWith(it) }) {
+            return rawUrl
+        }
+    }
+
+    return null
+}
+
+object LinkPreChatProcessor : PreChatProcessor {
+    override val order = ProcessorOrder.VALIDATE
+
+    override fun process(context: MessageContext): MessageContext {
+        val messageData = context.messageData
+
+        if (context.messageData.sender.hasPermission(CorePermissions.Chat.BYPASS_FILTER)) {
+            return context
+        }
+
+        if (findDisallowedLink(messageData.plainMessage, chatConfig.allowedDomains) != null) {
+            messageData.sender.sendTranslated(ChatRejectionMessages.DISALLOWED_LINK)
+            context.cancel()
+        }
+
+        return context
+    }
+}

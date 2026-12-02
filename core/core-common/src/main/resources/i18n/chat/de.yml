@@ -1,0 +1,128 @@
+# Texts of the chat feature (docs/translations.md). Keys: chat.<area>.<name>.
+
+# Command help (plain texts: no tags, no placeholders)
+chat.help.ignore.title: 'Ignorieren'
+chat.help.ignore.add: 'Ignoriert die Nachrichten eines Spielers'
+chat.help.ignore.remove: 'Ignoriert einen Spieler nicht mehr'
+chat.help.ignore.list: 'Zeigt die Spieler, die du ignorierst'
+chat.help.spy.title: 'Spionieren'
+chat.help.spy.add: 'Liest die privaten Nachrichten eines Spielers mit'
+chat.help.spy.remove: 'Liest die privaten Nachrichten eines Spielers nicht mehr mit'
+chat.help.spy.clear: 'Beendet das Mitlesen bei allen Spielern'
+chat.help.slowchat.title: 'Slowchat'
+chat.help.slowchat.info: 'Zeigt, ob der Slowchat aktiv ist'
+chat.help.slowchat.toggle: 'Schaltet den Slowchat an oder aus'
+
+# Actions of /surfcore chat (plain texts)
+chat.admin.help.reload: 'Lädt die Chat-Konfiguration neu'
+chat.admin.help.lookup: 'Durchsucht den Chatverlauf (Filter: /surfcore chat filters)'
+chat.admin.help.filters: 'Erklärt die Filter von lookup'
+chat.admin.help.status: 'Zeigt, ob der Chat auf diesem Server aktiv ist'
+chat.admin.help.toggle: 'Schaltet den Chat auf diesem Server an oder aus'
+chat.admin.help.servers: 'Zeigt den Chat-Status aller Server'
+chat.admin.help.spy: 'Liest die privaten Nachrichten von Spielern mit'
+chat.admin.help.slowchat: 'Zeigt oder schaltet den Slowchat'
+chat.admin.help.teamchat: 'Sendet eine Nachricht an alle Teammitglieder im Netzwerk'
+
+# A state inserted into other texts as {state} (plain texts)
+chat.state.enabled: 'aktiviert'
+chat.state.disabled: 'deaktiviert'
+
+# /surfcore chat status|toggle|servers
+chat.admin.status: '<info-prefix/><info>Der Chat ist auf diesem Server </info><var>{state}</var><info>.</info>'
+chat.admin.toggle-already: '<error-prefix/><error>Der Chat ist auf diesem Server bereits </error><var>{state}</var><error>.</error>'
+chat.admin.toggle-notify: '<info-prefix/><var>{player}</var><info> hat den Chat auf dem Server </info><var>{server}</var><info> </info><var>{state}</var><info>.</info>'
+chat.admin.toggled: '<success-prefix/><success>Der Chat wurde auf diesem Server </success><var>{state}</var><success>.</success>'
+chat.admin.servers-title: '<primary><bold><smallcaps>Chat auf den Servern</smallcaps></bold></primary>'
+
+# /ignore
+chat.ignore.self: '<error-prefix/><error>Du kannst dich nicht selbst ignorieren.</error>'
+chat.ignore.already: '<error-prefix/><error>Du ignorierst </error><var>{player}</var><error> bereits.</error>'
+chat.ignore.exempt: '<error-prefix/><error>Du kannst </error><var>{player}</var><error> nicht ignorieren.</error>'
+chat.ignore.failed: '<error-prefix/><var>{player}</var><error> konnte nicht ignoriert werden. Bitte versuche es erneut.</error>'
+chat.ignore.added: '<success-prefix/><success>Du ignorierst nun </success><var>{player}</var><success>.</success>'
+chat.ignore.not-ignored: '<error-prefix/><error>Du ignorierst </error><var>{player}</var><error> nicht.</error>'
+chat.ignore.removed: '<success-prefix/><success>Du ignorierst </success><var>{player}</var><success> nicht mehr.</success>'
+chat.ignore.list-empty: '<info-prefix/><info>Du ignorierst aktuell niemanden.</info>'
+chat.ignore.list-title: '<primary><bold><smallcaps>Ignorierte Spieler</smallcaps></bold></primary>'
+
+# /surfcore chat spy
+chat.spy.self: '<error-prefix/><error>Du kannst dich nicht selbst ausspionieren.</error>'
+chat.spy.team-member: '<error-prefix/><error>Du kannst keine Teammitglieder ausspionieren.</error>'
+chat.spy.already: '<error-prefix/><error>Du liest die privaten Nachrichten von </error><var>{player}</var><error> bereits mit.</error>'
+chat.spy.added: '<success-prefix/><success>Du liest nun die privaten Nachrichten von </success><var>{player}</var><success> mit.</success>'
+chat.spy.not-spying: '<error-prefix/><error>Du liest die privaten Nachrichten von </error><var>{player}</var><error> nicht mit.</error>'
+chat.spy.removed: '<success-prefix/><success>Du liest die privaten Nachrichten von </success><var>{player}</var><success> nicht mehr mit.</success>'
+chat.spy.none: '<error-prefix/><error>Du liest bei keinem Spieler mit.</error>'
+chat.spy.cleared: '<success-prefix/><success>Du liest bei keinem Spieler mehr mit.</success>'
+
+# /surfcore chat slowchat
+chat.slowchat.info: '<info-prefix/><info>Der Slowchat ist derzeit </info><var>{state}</var><info>.</info>'
+chat.slowchat.already: '<error-prefix/><error>Der Slowchat ist bereits </error><var>{state}</var><error>.</error>'
+chat.slowchat.notify: '<info-prefix/><info>Der Slowchat wurde von </info><var>{player}</var><info> </info><var>{state}</var><info>.</info>'
+chat.slowchat.toggled: '<success-prefix/><success>Der Slowchat wurde </success><var>{state}</var><success>.</success>'
+chat.slowchat.announce-enabled: "<info-prefix/><spacer>------------------------------</spacer>\n<info-prefix/>\n<info-prefix/><info><smallcaps>Der Slow Chat wurde aktiviert,</smallcaps></info>\n<info-prefix/><var><bold><smallcaps>du kannst nur alle {seconds} Sekunden </smallcaps></bold></var>\n<info-prefix/><var><bold><smallcaps>eine Nachricht senden.</smallcaps></bold></var>\n<info-prefix/>\n<info-prefix/><spacer>------------------------------</spacer>"
+chat.slowchat.announce-disabled: "<info-prefix/><spacer>------------------------------</spacer>\n<info-prefix/>\n<info-prefix/><info><smallcaps>Der Slow Chat wurde deaktiviert,</smallcaps></info>\n<info-prefix/><var><bold><smallcaps>du kannst wieder normal chatten.</smallcaps></bold></var>\n<info-prefix/>\n<info-prefix/><spacer>------------------------------</spacer>"
+chat.slowchat.wait: '<error-prefix/><error>Bitte warte einen Moment bevor du erneut eine Nachricht sendest.</error>'
+
+# /msg, /reply
+chat.msg.self: '<error-prefix/><error>Du kannst dir selbst keine privaten Nachrichten senden.</error>'
+chat.msg.no-reply-target: '<error-prefix/><error>Du hast noch keine privaten Nachrichten erhalten, auf die du antworten könntest.</error>'
+chat.msg.not-online: '<error-prefix/><error>Der Spieler ist nicht online.</error>'
+# The other side of a private message as shown in it (plain texts)
+chat.msg.you-receiver: 'Dir'
+chat.msg.you-sender: 'Du'
+
+# Chat messages: buttons, hovers and details
+chat.message.name-hover: '<info>Klicke, um {player} eine private Nachricht zu schreiben</info>'
+chat.message.teleport-hover: '<info>Klicke, um dich zu {player} zu teleportieren</info>'
+chat.message.link-hover: '<info>Klicke hier, um den Link zu öffnen.</info>'
+chat.message.delete-hover: '<error>Nachricht löschen</error>'
+chat.message.delete-failed: '<error-prefix/><error>Die Nachricht besitzt eine ungültige Signatur und konnte nicht gelöscht werden.</error>'
+chat.message.details: "<dark>></dark> <spacer>von</spacer> <var>{player}</var>\n<dark>></dark> <spacer>am</spacer> <var>{time}</var>\n<dark>></dark> <spacer>auf</spacer> <var>{server}</var>"
+chat.message.no-item: '<error-prefix/><error>Du hast kein Item in der Hand!</error>'
+chat.message.deleted-notify: '<info-prefix/><info>Es wurde eine Nachricht von </info><var>{player}</var><info> gelöscht: </info>{message}'
+chat.message.deleted-notify-by: '<info-prefix/><var>{deleter}</var><info> hat eine Nachricht von </info><var>{player}</var><info> gelöscht: </info>{message}'
+
+# Rejected chat messages
+chat.reject.link: '<error-prefix/><error>Deine Nachricht enthält einen unerlaubten Link!</error>'
+chat.reject.illegal-characters: '<error-prefix/><error>Deine Nachricht enthält unerlaubte Zeichen.</error>'
+chat.reject.empty: '<error-prefix/><error>Deine Nachricht darf nicht leer sein.</error>'
+chat.reject.too-many-caps: '<error-prefix/><error>Deine Nachricht enthält zu viele Großbuchstaben.</error>'
+chat.reject.auto-disabled: '<error-prefix/><error>Du kannst zurzeit nicht schreiben.</error>'
+chat.reject.chat-disabled: '<error-prefix/><error>Der Chat ist auf diesem Server derzeit deaktiviert.</error>'
+chat.reject.repeated: '<error-prefix/><error>Du darfst nicht zweimal hintereinander die gleiche Nachricht senden.</error>'
+chat.reject.too-fast: '<error-prefix/><error>Du sendest Nachrichten zu schnell. Bitte warte einen Moment.</error>'
+
+# AI moderation notice for the team
+chat.moderation.notice: '<info>Die Nachricht von </info><var>{player}</var><info> wurde von der KI-Moderation markiert: </info><spacer>({type}) </spacer>{message}'
+chat.moderation.delete-label: 'LÖSCHEN'
+chat.moderation.delete-hover: 'Klicke hier, um die Nachricht zu löschen'
+chat.moderation.delete-failed: '<error-prefix/><error>Die Nachricht konnte nicht gelöscht werden!</error>'
+
+# /surfcore chat lookup
+chat.lookup.searching: '<info-prefix/><info>Es wird nach Ergebnissen gesucht...</info>'
+chat.lookup.timeout: '<error-prefix/><error>Die Suche hat zu lange gedauert und wurde abgebrochen.</error>'
+chat.lookup.empty: '<info-prefix/><info>Es wurden keine Ergebnisse gefunden.</info>'
+chat.lookup.title: '<info><bold><smallcaps>Suchergebnisse</smallcaps></bold></info>'
+chat.lookup.deleted-hover: "<error>Gelöscht von {deleter}\nGelöscht am {time}</error>"
+chat.lookup.deleted-by-system: 'System'
+chat.lookup.unknown-sender: '#Unbekannt'
+chat.lookup.profile-hover: '<spacer>Klicke, um das Profil zu öffnen.</spacer>'
+chat.lookup.wrote: '<info>schrieb</info>'
+chat.lookup.server-hover: '<info>auf Server </info><var>{server}</var>'
+
+# /surfcore chat filters
+chat.filters.title: '<primary><bold><smallcaps>Lookup-Filter</smallcaps></bold></primary>'
+chat.filters.example: '<spacer>z. B. {example}</spacer>'
+chat.filters.type: 'Nachrichtentyp, z. B. TEAM, GLOBAL, DIRECT'
+chat.filters.range: 'Zeitraum bis jetzt: 10s, 10m, 5h, 1d, 7w'
+chat.filters.message: 'Text, den die Nachricht enthält (ohne Groß-/Kleinschreibung)'
+chat.filters.sender: 'Absender der Nachricht'
+chat.filters.receiver: 'Empfänger der Nachricht'
+chat.filters.server: 'Server, auf dem die Nachricht geschrieben wurde'
+chat.filters.deleted: 'Nur gelöschte (true) oder nicht gelöschte (false) Nachrichten'
+chat.filters.deleted-by: 'Spieler, der die Nachricht gelöscht hat'
+chat.filters.message-uuid: 'UUID der Nachricht'
+chat.filters.limit: 'Höchstzahl der Ergebnisse, neueste zuerst (Standard: 50)'
+chat.filters.page: 'Seite der Ergebnisse'

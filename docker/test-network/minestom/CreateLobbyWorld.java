@@ -18,7 +18,7 @@ import java.util.concurrent.CompletableFuture;
  * regenerate it after a Minecraft data version bump with (from docker/test-network):
  *
  * <pre>
- * docker run --rm -v surf-player-test_minestom-data:/server -v "$PWD/minestom:/work" -w /work \
+ * docker run --rm -v surf-core-test_minestom-data:/server -v "$PWD/minestom:/work" -w /work \
  *     eclipse-temurin:25-jdk sh -c \
  *     'java -cp "$(find /server/libraries -name "*.jar" ! -name "*-relocation-*" | tr "\n" ":")" \
  *      CreateLobbyWorld.java worlds/lobby.polar'

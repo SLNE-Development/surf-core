@@ -12,11 +12,14 @@ surfMicroservice {
 }
 
 surfPaperPluginApi {
-    mainClass("dev.slne.surf.player.paper.PlayerPaperPlugin")
+    mainClass("dev.slne.surf.core.paper.SurfCorePaperPlugin")
+    bootstrapper("dev.slne.surf.core.paper.SurfCorePaperBootstrap")
     foliaSupported(true)
     generateLibraryLoader(false)
 
-    withCorePaper()
+    // essentials listens to Canvas' async teleport/portal events when it runs on CanvasMC.
+    useCanvasMc()
+
     withSurfRedis()
 
     bootstrapDependencies {
@@ -28,21 +31,21 @@ surfPaperPluginApi {
         registerRequired("MiniPlaceholders")
         registerRequired("surf-rabbitmq-paper")
         registerRequired("surf-punish-paper")
-        registerSoft("surf-transaction-paper")
         registerSoft("PolarLoader")
     }
 
-    authors.addAll(listOf("red", "twisti", "Ammo"))
+    authors.addAll(listOf("red", "twisti", "Ammo", "mikey", "Jo_field"))
 }
 
 dependencies {
-    api(projects.surfPlayerCore.surfPlayerCoreClient)
+    api(projects.surfCoreCoreClient)
+    api(projects.surfCoreApiPaper)
+    implementation(projects.surfCoreLauncherApi)
     // The MiniPlaceholders clan expansion, registered by the plugin itself (PaperClanPlaceholders).
-    implementation(projects.surfPlayerPlaceholderExpansion)
+    implementation(projects.surfCorePlaceholderExpansion)
 
     compileOnly(libs.mini.placeholders)
     compileOnly(libs.luckperms.api)
 
     compileOnly(libs.polar)
-    compileOnly(libs.surf.transaction.api)
 }

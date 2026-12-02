@@ -1,0 +1,399 @@
+package dev.slne.surf.core.api.transaction
+
+import dev.slne.surf.api.core.util.objectSetOf
+import dev.slne.surf.core.api.feature.requiredFeatureService
+import dev.slne.surf.core.api.transaction.account.Account
+import dev.slne.surf.core.api.transaction.account.result.AccountCreationResult
+import dev.slne.surf.core.api.transaction.account.result.AccountDeleteResult
+import dev.slne.surf.core.api.transaction.currency.Currency
+import dev.slne.surf.core.api.transaction.currency.CurrencyDisabledException
+import dev.slne.surf.core.api.transaction.data.TransactionData
+import dev.slne.surf.core.api.transaction.transactional.PendingExecutionDecision
+import dev.slne.surf.core.api.transaction.transactional.PendingExecutionResult
+import dev.slne.surf.core.api.transaction.transactional.PendingRollbackPolicy
+import java.math.BigDecimal
+import java.util.*
+import kotlin.time.Duration
+
+private val instance = requiredFeatureService<SurfTransactionApi>("transaction")
+
+/**
+ * Entry point to currencies, accounts, balances and transactions.
+ *
+ * Everything about a single player (their default account, balance, deposits, withdrawals,
+ * transfers and pending reservations) is also available through [TransactionCapability].
+ *
+ * Immediate operations return [TransactionResult]; pending workflows return
+ * [PendingTransactionResult] or [PendingExecutionResult]. Pending creation and explicit lifecycle
+ * calls go over RabbitMQ RPC and propagate microservice or transport exceptions. A creation timeout
+ * is exposed as [PendingReservationTimeoutException] so its generated identifiers remain available
+ * for reconciliation. Once an automatic `withPending*` block has run, commit and rollback
+ * exceptions are retained in [PendingExecutionResult] so the external and financial outcomes can
+ * be reconciled together.
+ *
+ * ```kotlin
+ * val coins = SurfTransactionApi.defaultCurrency
+ * val result = SurfTransactionApi.deposit(account, initiator, 100.toBigDecimal(), coins)
+ * ```
+ */
+interface SurfTransactionApi {
+
+    // ---------------------------------------------------------------- currencies
+
+    /** The default currency of the network; it is always enabled. */
+    val defaultCurrency: Currency
+
+    /** All registered currencies, including disabled ones. */
+    val currencies: Set<Currency>
+
+    /** All registered currencies that are [Currency.enabled]. */
+    val enabledCurrencies: Set<Currency>
+
+    /** The currency with the technical [name] (case-insensitive), or `null`. */
+    fun findCurrency(name: String): Currency?
+
+    // ---------------------------------------------------------------- accounts
+
+    /** The account with the unique id [accountId], or `null`. */
+    suspend fun findAccount(accountId: UUID): Account?
+
+    /** The account called [name], or `null`. */
+    suspend fun findAccountByName(name: String): Account?
+
+    /** The default account of the player identified by [uuid]; it is created if it does not exist. */
+    suspend fun defaultAccount(uuid: UUID): Account
+
+    /** All accounts owned by the player identified by [owner]. */
+    suspend fun findAccountsByOwner(owner: UUID): Set<Account>
+
+    /** Creates an account called [name] owned by [owner]. */
+    suspend fun createAccount(owner: UUID, name: String): AccountCreationResult
+
+    /** Deletes [account]; default accounts cannot be deleted. */
+    suspend fun deleteAccount(account: Account): AccountDeleteResult
+
+    // ---------------------------------------------------------------- balances
+
+    /**
+     * The current balance of [account] in [currency].
+     *
+     * @param ignoreDisabled whether to query when [currency] is disabled instead of throwing
+     *   [CurrencyDisabledException]
+     */
+    suspend fun balance(
+        account: Account,
+        currency: Currency,
+        ignoreDisabled: Boolean = false
+    ): BigDecimal
+
+    /**
+     * The locally cached balance of the default account of the player identified by [uuid] in
+     * [currency], without suspending.
+     *
+     * The cached balance is re-queried from the database whenever a transaction changes it. If it
+     * is not cached yet, loading starts in the background and `null` is returned.
+     *
+     * @param ignoreDisabled whether to return the cached balance when [currency] is disabled
+     *   instead of `null`
+     */
+    fun cachedBalance(
+        uuid: UUID,
+        currency: Currency,
+        ignoreDisabled: Boolean = false
+    ): BigDecimal?
+
+    // ---------------------------------------------------------------- immediate transactions
+
+    /**
+     * Deposits [amount] of [currency] into [account].
+     *
+     * @param initiator the entity initiating the transaction
+     * @param ignoreMinimum whether the currency minimum amount should be ignored
+     * @param additionalData optional additional transaction metadata
+     * @param ignoreDisabled whether to proceed when [currency] is disabled instead of returning
+     *   [TransactionResult.CurrencyDisabled]
+     */
+    suspend fun deposit(
+        account: Account,
+        initiator: UUID,
+        amount: BigDecimal,
+        currency: Currency,
+        ignoreMinimum: Boolean = false,
+        vararg additionalData: TransactionData,
+        ignoreDisabled: Boolean = false
+    ): TransactionResult
+
+    /**
+     * Withdraws [amount] of [currency] from [account].
+     *
+     * @param initiator the entity initiating the transaction
+     * @param ignoreMinimum whether the currency minimum amount should be ignored
+     * @param additionalData optional additional transaction metadata
+     * @param ignoreDisabled whether to proceed when [currency] is disabled instead of returning
+     *   [TransactionResult.CurrencyDisabled]
+     */
+    suspend fun withdraw(
+        account: Account,
+        initiator: UUID,
+        amount: BigDecimal,
+        currency: Currency,
+        ignoreMinimum: Boolean = false,
+        vararg additionalData: TransactionData,
+        ignoreDisabled: Boolean = false
+    ): TransactionResult
+
+    /**
+     * Transfers [amount] of [currency] from [sender] to [receiver] as one transactional operation.
+     *
+     * Fails with [TransactionResult.TransfersLocked] when [Currency.transferable] is `false`.
+     *
+     * @param initiator the entity initiating the transaction
+     * @param ignoreSenderMinimum whether the sender's currency minimum should be ignored
+     * @param ignoreReceiverMinimum whether the receiver's currency minimum should be ignored
+     * @param additionalSenderData additional transaction metadata for the sender side
+     * @param additionalReceiverData additional transaction metadata for the receiver side
+     * @param ignoreDisabled whether to proceed when [currency] is disabled instead of returning
+     *   [TransactionResult.CurrencyDisabled]
+     */
+    suspend fun transfer(
+        initiator: UUID,
+        sender: Account,
+        amount: BigDecimal,
+        currency: Currency,
+        receiver: Account,
+        ignoreSenderMinimum: Boolean = false,
+        ignoreReceiverMinimum: Boolean = false,
+        additionalSenderData: Set<TransactionData> = objectSetOf(),
+        additionalReceiverData: Set<TransactionData> = objectSetOf(),
+        ignoreDisabled: Boolean = false
+    ): TransactionResult
+
+    // ---------------------------------------------------------------- pending reservations
+
+    /**
+     * Creates a durable pending deposit into [account] that does not become spendable until commit.
+     *
+     * @param initiator the entity initiating the reservation
+     * @param timeout the persistent reservation lifetime
+     * @param ignoreMinimum whether to ignore the configured minimum balance check
+     * @param additionalData immutable audit metadata
+     * @param ignoreDisabled whether to proceed when [currency] is disabled instead of returning
+     *   [PendingTransactionResult.CurrencyDisabled]
+     */
+    suspend fun beginDeposit(
+        account: Account,
+        initiator: UUID,
+        amount: BigDecimal,
+        currency: Currency,
+        timeout: Duration = PendingTransactions.DEFAULT_TIMEOUT,
+        ignoreMinimum: Boolean = false,
+        vararg additionalData: TransactionData,
+        ignoreDisabled: Boolean = false
+    ): PendingTransactionResult
+
+    /**
+     * Atomically creates a durable pending withdrawal from [account] and reserves the funds
+     * immediately.
+     *
+     * @param initiator the entity initiating the reservation
+     * @param timeout the persistent reservation lifetime
+     * @param ignoreMinimum whether to ignore the configured minimum balance check
+     * @param additionalData immutable audit metadata
+     * @param ignoreDisabled whether to proceed when [currency] is disabled instead of returning
+     *   [PendingTransactionResult.CurrencyDisabled]
+     */
+    suspend fun beginWithdrawal(
+        account: Account,
+        initiator: UUID,
+        amount: BigDecimal,
+        currency: Currency,
+        timeout: Duration = PendingTransactions.DEFAULT_TIMEOUT,
+        ignoreMinimum: Boolean = false,
+        vararg additionalData: TransactionData,
+        ignoreDisabled: Boolean = false
+    ): PendingTransactionResult
+
+    /**
+     * Atomically creates both sides of a durable pending transfer.
+     *
+     * The sender amount is reserved immediately while the receiver amount remains unavailable until
+     * commit. A rollback releases the sender reservation without crediting the receiver.
+     *
+     * @param initiator the entity initiating the reservation
+     * @param timeout the persistent reservation lifetime
+     * @param ignoreSenderMinimum whether to ignore the sender minimum balance check
+     * @param ignoreReceiverMinimum whether to ignore the receiver minimum balance check
+     * @param additionalSenderData sender-side audit metadata
+     * @param additionalReceiverData receiver-side audit metadata
+     * @param ignoreDisabled whether to proceed when [currency] is disabled instead of returning
+     *   [PendingTransactionResult.CurrencyDisabled]
+     */
+    suspend fun beginTransfer(
+        initiator: UUID,
+        sender: Account,
+        amount: BigDecimal,
+        currency: Currency,
+        receiver: Account,
+        timeout: Duration = PendingTransactions.DEFAULT_TIMEOUT,
+        ignoreSenderMinimum: Boolean = false,
+        ignoreReceiverMinimum: Boolean = false,
+        additionalSenderData: Set<TransactionData> = objectSetOf(),
+        additionalReceiverData: Set<TransactionData> = objectSetOf(),
+        ignoreDisabled: Boolean = false
+    ): PendingTransactionResult
+
+    /**
+     * Reserves a deposit into [account], executes [block] and commits on normal completion.
+     *
+     * [block] is never invoked when reservation fails. A non-fatal exception matched by
+     * [rollbackOn] triggers a rollback attempt. Unmatched exceptions, coroutine cancellation and
+     * fatal JVM errors preserve the pending reservation and are rethrown. A commit failure after
+     * [block] succeeds is returned and never followed by an automatic rollback. Use
+     * [withPendingDepositDecision] when normal return values can also represent failure.
+     *
+     * @param block external operation receiving the stable transaction identifier
+     */
+    suspend fun <T> withPendingDeposit(
+        account: Account,
+        initiator: UUID,
+        amount: BigDecimal,
+        currency: Currency,
+        timeout: Duration = PendingTransactions.DEFAULT_TIMEOUT,
+        ignoreMinimum: Boolean = false,
+        additionalData: Set<TransactionData> = objectSetOf(),
+        rollbackOn: PendingRollbackPolicy = PendingRollbackPolicy.Never,
+        ignoreDisabled: Boolean = false,
+        block: suspend (UUID) -> T
+    ): PendingExecutionResult<T>
+
+    /**
+     * Reserves a withdrawal from [account], executes [block] and commits on normal completion.
+     *
+     * Same lifecycle rules as [withPendingDeposit]. Use [withPendingWithdrawalDecision] when normal
+     * return values can also represent failure.
+     *
+     * @param block external operation receiving the stable transaction identifier
+     */
+    suspend fun <T> withPendingWithdrawal(
+        account: Account,
+        initiator: UUID,
+        amount: BigDecimal,
+        currency: Currency,
+        timeout: Duration = PendingTransactions.DEFAULT_TIMEOUT,
+        ignoreMinimum: Boolean = false,
+        additionalData: Set<TransactionData> = objectSetOf(),
+        rollbackOn: PendingRollbackPolicy = PendingRollbackPolicy.Never,
+        ignoreDisabled: Boolean = false,
+        block: suspend (UUID) -> T
+    ): PendingExecutionResult<T>
+
+    /**
+     * Reserves a transfer, executes [block] and commits both sides on normal completion.
+     *
+     * [block] receives the sender-side transaction identifier, which identifies the atomic
+     * lifecycle of both transfer sides. Same lifecycle rules as [withPendingDeposit].
+     *
+     * @param block external operation receiving the sender transaction identifier
+     */
+    suspend fun <T> withPendingTransfer(
+        initiator: UUID,
+        sender: Account,
+        amount: BigDecimal,
+        currency: Currency,
+        receiver: Account,
+        timeout: Duration = PendingTransactions.DEFAULT_TIMEOUT,
+        ignoreSenderMinimum: Boolean = false,
+        ignoreReceiverMinimum: Boolean = false,
+        additionalSenderData: Set<TransactionData> = objectSetOf(),
+        additionalReceiverData: Set<TransactionData> = objectSetOf(),
+        rollbackOn: PendingRollbackPolicy = PendingRollbackPolicy.Never,
+        ignoreDisabled: Boolean = false,
+        block: suspend (UUID) -> T
+    ): PendingExecutionResult<T>
+
+    /**
+     * Reserves a deposit into [account] and lets [block] select commit or rollback from its normal
+     * return value.
+     *
+     * Intended for external APIs that report success through values (a Boolean, status enum or
+     * sealed result) instead of throwing. The selected transition is executed exactly once.
+     * Exceptions follow [rollbackOn]; unmatched exceptions, cancellation and fatal JVM errors
+     * preserve the reservation and are rethrown.
+     */
+    suspend fun <T> withPendingDepositDecision(
+        account: Account,
+        initiator: UUID,
+        amount: BigDecimal,
+        currency: Currency,
+        timeout: Duration = PendingTransactions.DEFAULT_TIMEOUT,
+        ignoreMinimum: Boolean = false,
+        additionalData: Set<TransactionData> = objectSetOf(),
+        rollbackOn: PendingRollbackPolicy = PendingRollbackPolicy.Never,
+        ignoreDisabled: Boolean = false,
+        block: suspend (UUID) -> PendingExecutionDecision<T>
+    ): PendingExecutionResult<T>
+
+    /**
+     * Reserves a withdrawal from [account] and lets [block] select commit or rollback from its
+     * normal return value (see [withPendingDepositDecision]). For a Boolean-returning API the block
+     * can return `PendingExecutionDecision.fromBoolean(operation())`.
+     */
+    suspend fun <T> withPendingWithdrawalDecision(
+        account: Account,
+        initiator: UUID,
+        amount: BigDecimal,
+        currency: Currency,
+        timeout: Duration = PendingTransactions.DEFAULT_TIMEOUT,
+        ignoreMinimum: Boolean = false,
+        additionalData: Set<TransactionData> = objectSetOf(),
+        rollbackOn: PendingRollbackPolicy = PendingRollbackPolicy.Never,
+        ignoreDisabled: Boolean = false,
+        block: suspend (UUID) -> PendingExecutionDecision<T>
+    ): PendingExecutionResult<T>
+
+    /**
+     * Reserves a transfer and lets [block] select commit or rollback from its normal return value
+     * (see [withPendingDepositDecision]). [block] receives the sender-side transaction identifier.
+     */
+    suspend fun <T> withPendingTransferDecision(
+        initiator: UUID,
+        sender: Account,
+        amount: BigDecimal,
+        currency: Currency,
+        receiver: Account,
+        timeout: Duration = PendingTransactions.DEFAULT_TIMEOUT,
+        ignoreSenderMinimum: Boolean = false,
+        ignoreReceiverMinimum: Boolean = false,
+        additionalSenderData: Set<TransactionData> = objectSetOf(),
+        additionalReceiverData: Set<TransactionData> = objectSetOf(),
+        rollbackOn: PendingRollbackPolicy = PendingRollbackPolicy.Never,
+        ignoreDisabled: Boolean = false,
+        block: suspend (UUID) -> PendingExecutionDecision<T>
+    ): PendingExecutionResult<T>
+
+    // ---------------------------------------------------------------- transactions
+
+    /**
+     * The current snapshot of the transaction [identifier], or `null` when it is unknown.
+     *
+     * This is the reconciliation entry point when a caller retained an identifier across a process
+     * restart or received an indeterminate transport result.
+     */
+    suspend fun findTransaction(identifier: UUID): Transaction?
+
+    /**
+     * Commits the pending transaction [identifier]; for a transfer, both sides atomically.
+     * Repeating the call returns [TransactionCommitResult.AlreadyCommitted].
+     */
+    suspend fun commitTransaction(identifier: UUID): TransactionCommitResult
+
+    /**
+     * Rolls back the pending transaction [identifier] and releases its reservation; for a
+     * transfer, both sides atomically. The audit record is kept.
+     */
+    suspend fun rollbackTransaction(identifier: UUID): TransactionRollbackResult
+
+    companion object : SurfTransactionApi by instance {
+        val INSTANCE: SurfTransactionApi get() = instance
+    }
+}

@@ -1,0 +1,18 @@
+# The discord-link join gate (former surf-whitelist, docs/join-requirements.md).
+# Keys: discord-link.<area>.<name>.
+
+# /surfcore discord-link
+discord-link.admin.help.enable: 'Requires a linked Discord account on this server'
+discord-link.admin.help.disable: 'Lifts the Discord link requirement on this server'
+discord-link.admin.help.membership: 'Additionally requires membership on our Discord server'
+discord-link.admin.help.status: 'Shows whether a Discord link is required here'
+discord-link.status.message: '<info-prefix/><info>Discord link on this server: </info>{link}<info>, Discord membership: </info>{membership}<info>.</info>'
+discord-link.status.required: '<success>required</success>'
+discord-link.status.not-required: '<error>not required</error>'
+
+# Kick messages of the gate
+discord-link.kick.not-linked-title: '<error>YOU HAVE NOT LINKED YOUR DISCORD ACCOUNT</error>'
+discord-link.kick.not-linked: '<spacer>To play on this server, you have to link your Discord account with Minecraft. You can find more information at https://auth.castcrafter.de/account?tabs=accounts</spacer>'
+discord-link.kick.not-member-title: '<error>YOU ARE NOT ON OUR DISCORD SERVER</error>'
+discord-link.kick.not-member: '<spacer>To play on this server, you have to join our Discord server. https://discord.gg/castcrafter</spacer>'
+discord-link.kick.support: '<spacer>If you think this is a mistake, please contact the support.</spacer>'

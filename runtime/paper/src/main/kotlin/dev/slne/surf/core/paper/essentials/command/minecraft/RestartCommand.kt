@@ -1,0 +1,251 @@
+package dev.slne.surf.core.paper.essentials.command.minecraft
+
+import dev.jorel.commandapi.CommandAPICommand
+import dev.jorel.commandapi.kotlindsl.anyExecutor
+import dev.jorel.commandapi.kotlindsl.commandAPICommand
+import dev.jorel.commandapi.kotlindsl.subcommand
+import dev.slne.surf.api.core.font.toSmallCaps
+import dev.slne.surf.api.core.messages.adventure.sound
+import dev.slne.surf.api.paper.extensions.server
+import dev.slne.surf.api.paper.util.forEachPlayer
+import dev.slne.surf.core.core.client.i18n.language
+import dev.slne.surf.core.core.client.i18n.sendTranslated
+import dev.slne.surf.core.core.client.i18n.translate
+import dev.slne.surf.core.core.common.permission.CorePermissions
+import dev.slne.surf.core.paper.command.PaperAdminAction
+import dev.slne.surf.core.paper.essentials.command.argument.DurationArgument
+import dev.slne.surf.core.paper.essentials.command.argument.GreedyRestartReasonArgument
+import dev.slne.surf.core.paper.essentials.command.failTranslated
+import dev.slne.surf.core.paper.essentials.config.restartConfig
+import dev.slne.surf.core.paper.essentials.util.util.broadcastTranslated
+import dev.slne.surf.core.paper.essentials.util.util.countdown
+import dev.slne.surf.core.paper.plugin
+import io.papermc.paper.threadedregions.scheduler.ScheduledTask
+import java.time.Duration
+import java.util.UUID
+import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.TimeUnit
+import java.util.logging.Level
+import org.bukkit.Bukkit
+import org.bukkit.Sound
+import org.bukkit.World
+import org.bukkit.event.player.PlayerKickEvent
+
+private var restartTask: ScheduledTask? = null
+private var shutdownTask: ScheduledTask? = null
+@Volatile
+private var blockRestartJoins = false
+
+private val pendingShutdownKicks: MutableSet<UUID> = ConcurrentHashMap.newKeySet()
+
+/** Whether a `/restart` countdown runs or the restart shutdown has begun (the `restart` join gate). */
+fun isRestartJoinBlocked() = blockRestartJoins || restartTask != null
+
+/**
+ * `/surfcore essentials restart schedule [delay [reason]]`, `… restart cancel`. Below `/surfcore`
+ * the schedule form needs its own literal: CommandAPI appends nested subcommand literals after the
+ * parent's arguments, so optional arguments next to `cancel` would break `/surfcore`.
+ */
+fun restartAction() = PaperAdminAction(
+    "restart",
+    CorePermissions.Essentials.RESTART_COMMAND,
+    "essentials.admin.help.restart",
+    "schedule [delay [reason]] | cancel",
+) {
+    subcommand("schedule") { configureRestartSchedule() }
+    configureRestartCancel()
+}
+
+/** The shortcut `/restart [delay [reason]]`, `/restart cancel`. */
+fun restartCommand() = commandAPICommand("restart") {
+    withPermission(CorePermissions.Essentials.RESTART_COMMAND)
+    configureRestartCancel()
+    configureRestartSchedule()
+}
+
+private fun CommandAPICommand.configureRestartCancel() {
+    subcommand("cancel") {
+        anyExecutor { executor, _ ->
+            if (restartTask == null && shutdownTask == null) {
+                executor.failTranslated("essentials.restart.none-scheduled")
+            }
+
+            restartTask?.cancel()
+            restartTask = null
+            shutdownTask?.cancel()
+            shutdownTask = null
+            blockRestartJoins = false
+            pendingShutdownKicks.clear()
+
+            executor.sendTranslated("essentials.restart.cancelled")
+            broadcastTranslated("essentials.restart.cancelled-broadcast")
+        }
+    }
+}
+
+private fun CommandAPICommand.configureRestartSchedule() {
+    withOptionalArguments(DurationArgument("delay"), GreedyRestartReasonArgument("reason"))
+
+    anyExecutor { executor, args ->
+        val delay = args.getOptional("delay").orElse(null) as Duration?
+        val reason = args.getOptional("reason").orElse(null) as String?
+
+        if (delay == null) {
+            executor.sendTranslated("essentials.restart.restarting")
+
+            broadcastTranslated(
+                "essentials.restart.notify",
+                "player" to executor.name,
+                permission = CorePermissions.Essentials.RESTART_NOTIFY,
+            )
+
+            beginRestartShutdown()
+            return@anyExecutor
+        }
+
+        // `infinite` parses to a negative duration and is rejected here as well.
+        if (delay.seconds < 1) {
+            executor.failTranslated("essentials.restart.delay-too-short")
+        }
+
+        scheduleRestart(delay, reason)
+    }
+}
+
+private fun scheduleRestart(delay: Duration, reason: String?) {
+    var remaining = Duration.ofSeconds(delay.seconds)
+
+    restartTask?.cancel()
+    restartTask = Bukkit.getAsyncScheduler().runAtFixedRate(plugin, {
+        if (remaining.seconds <= 0) {
+            restartTask?.cancel()
+            restartTask = null
+
+            broadcastTranslated("essentials.restart.now")
+
+            beginRestartShutdown()
+            return@runAtFixedRate
+        }
+
+        if (shouldNotify(remaining, delay)) {
+            forEachPlayer {
+                val time = remaining.countdown(it.language())
+                if (reason != null) {
+                    it.sendTranslated(
+                        "essentials.restart.countdown-reason",
+                        "time" to time,
+                        "reason" to reason.toSmallCaps(),
+                    )
+                } else {
+                    it.sendTranslated("essentials.restart.countdown", "time" to time)
+                }
+
+                it.playSound(sound {
+                    type(Sound.BLOCK_NOTE_BLOCK_PLING)
+                }, net.kyori.adventure.sound.Sound.Emitter.self())
+            }
+        }
+
+        forEachPlayer {
+            it.sendActionBar(it.translate("essentials.restart.actionbar", "time" to remaining.countdown(it.language())))
+        }
+
+        remaining = remaining.minusSeconds(1)
+    }, 0L, 1L, TimeUnit.SECONDS)
+}
+
+private fun beginRestartShutdown() {
+    blockRestartJoins = true
+    pendingShutdownKicks.clear()
+
+    Bukkit.getGlobalRegionScheduler().run(plugin) {
+        saveAndKickOnlinePlayers()
+        saveServerState()
+
+        shutdownTask?.cancel()
+        shutdownTask = Bukkit.getGlobalRegionScheduler().runAtFixedRate(plugin, { task ->
+            val onlinePlayers = Bukkit.getOnlinePlayers()
+            if (onlinePlayers.isNotEmpty()) {
+                saveAndKickOnlinePlayers()
+                return@runAtFixedRate
+            }
+
+            saveServerState()
+            shutdownTask = null
+            task.cancel()
+            Bukkit.shutdown()
+        }, 1L, 1L)
+    }
+}
+
+private fun saveAndKickOnlinePlayers() {
+    Bukkit.getOnlinePlayers().forEach { player ->
+        val uniqueId = player.uniqueId
+
+        if (!pendingShutdownKicks.add(uniqueId)) {
+            return@forEach
+        }
+
+        val scheduler = player.scheduler.run(plugin, {
+            runCatching {
+                player.saveData()
+            }.onFailure { throwable ->
+                plugin.logger.log(
+                    Level.WARNING,
+                    "Could not save player data of ${player.name} before restart shutdown.",
+                    throwable
+                )
+            }
+
+            player.kick(player.translate("essentials.restart.kick"), PlayerKickEvent.Cause.RESTART_COMMAND)
+        }, { pendingShutdownKicks.remove(uniqueId) })
+
+        if (scheduler == null) {
+            pendingShutdownKicks.remove(uniqueId)
+        }
+    }
+}
+
+private fun saveServerState() {
+    val saveAllSucceeded = runCatching {
+        Bukkit.dispatchCommand(Bukkit.getConsoleSender(), "save-all")
+    }.onFailure { throwable ->
+        plugin.logger.log(Level.WARNING, "Could not execute save-all before restart shutdown.", throwable)
+    }.getOrDefault(false)
+
+    if (saveAllSucceeded) {
+        return
+    }
+
+    runCatching {
+        server.worlds.forEach(World::save)
+    }.onFailure { throwable ->
+        plugin.logger.log(Level.WARNING, "Could not save worlds before restart shutdown.", throwable)
+    }
+}
+
+private fun shouldNotify(remaining: Duration, total: Duration): Boolean {
+    if (remaining.isZero || remaining.isNegative) {
+        return false
+    }
+
+    if (remaining.seconds == total.seconds) {
+        return true
+    }
+
+    val remainingSeconds = remaining.seconds
+    val totalSeconds = total.seconds
+
+    val config = restartConfig
+    val thresholds = mutableSetOf<Long>()
+
+    var current = totalSeconds
+    while (current > config.halvingAboveSeconds) {
+        current /= 2
+        thresholds.add(current)
+    }
+
+    thresholds.addAll(config.countdownSteps.filter { it < totalSeconds })
+
+    return remainingSeconds in thresholds
+}

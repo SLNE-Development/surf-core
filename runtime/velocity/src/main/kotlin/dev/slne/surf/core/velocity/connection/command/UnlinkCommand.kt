@@ -1,0 +1,46 @@
+package dev.slne.surf.core.velocity.connection.command
+
+import dev.jorel.commandapi.kotlindsl.commandTree
+import dev.slne.surf.core.core.client.i18n.sendTranslated
+import dev.slne.surf.core.core.client.i18n.translate
+import dev.slne.surf.core.core.client.connection.service.SocialConnectionsService
+import dev.slne.surf.core.core.common.connection.rpc.UnlinkResult
+import dev.slne.surf.core.core.common.permission.CorePermissions
+import dev.slne.surf.core.velocity.command.failCommand
+import dev.slne.surf.core.velocity.command.playerExecutorSuspend
+import dev.slne.surf.core.velocity.connection.redis.DiscordRoleAction
+import dev.slne.surf.core.velocity.connection.redis.DiscordRolesPublisher
+import dev.slne.surf.core.velocity.plugin
+import kotlinx.coroutines.CancellationException
+
+fun unlinkCommand() = commandTree("unlink") {
+    withPermission(CorePermissions.Connection.COMMAND_UNLINK)
+
+    playerExecutorSuspend { player, _ ->
+        val result = SocialConnectionsService.unlinkMinecraftAccount(player.uniqueId)
+
+        if (result == UnlinkResult.NotLinked) failCommand(player.translate("connection.unlink.not-linked"))
+
+        require(result is UnlinkResult.Unlinked) {
+            "Unexpected result type: ${result::class.java.name}"
+        }
+
+        result.discordId?.let { revokeDiscordRoles(it) }
+
+        player.sendTranslated("connection.unlink.done")
+    }
+}
+
+/**
+ * Asks surf-discord to remove the roles of the Discord user [discordId]; a failure is logged since
+ * the account is unlinked either way.
+ */
+private suspend fun revokeDiscordRoles(discordId: Long) {
+    try {
+        DiscordRolesPublisher.publish(DiscordRoleAction.REMOVE, discordId)
+    } catch (cancellation: CancellationException) {
+        throw cancellation
+    } catch (exception: Exception) {
+        plugin.logger.error("Failed to publish the discord role removal for user $discordId", exception)
+    }
+}

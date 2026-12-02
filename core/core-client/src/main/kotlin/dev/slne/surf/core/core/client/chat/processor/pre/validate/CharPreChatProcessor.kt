@@ -1,0 +1,47 @@
+package dev.slne.surf.core.core.client.chat.processor.pre.validate
+
+import dev.slne.surf.core.api.chat.message.MessageContext
+import dev.slne.surf.core.api.chat.processor.PreChatProcessor
+import dev.slne.surf.core.core.client.chat.processor.ProcessorOrder
+import dev.slne.surf.core.core.client.chat.util.hasPermission
+import dev.slne.surf.core.core.client.chat.util.sendTranslated
+import dev.slne.surf.core.core.common.permission.CorePermissions
+import it.unimi.dsi.fastutil.chars.CharOpenHashSet
+
+private const val ADDITIONAL_VALID_CHARACTERS = "äöüÄÖÜß€@£¥|²³µ½¼¾«»¡¿°§´`^~¨"
+
+private val additionalValidCharacters = CharOpenHashSet(ADDITIONAL_VALID_CHARACTERS.toCharArray())
+
+private fun isValidCharacter(character: Char) =
+    character in ' '..'~' || additionalValidCharacters.contains(character)
+
+fun containsIllegalCharacters(message: String): Boolean {
+    for (index in message.indices) {
+        if (!isValidCharacter(message[index])) {
+            return true
+        }
+    }
+
+    return false
+}
+
+object CharPreChatProcessor : PreChatProcessor {
+    override val order = ProcessorOrder.VALIDATE
+
+    override fun process(context: MessageContext): MessageContext {
+        val messageData = context.messageData
+
+        if (context.messageData.sender.hasPermission(CorePermissions.Chat.BYPASS_FILTER)) {
+            return context
+        }
+
+        if (containsIllegalCharacters(messageData.plainMessage)) {
+            messageData.sender.sendTranslated(ChatRejectionMessages.ILLEGAL_CHARACTERS)
+
+            context.cancel()
+            return context
+        }
+
+        return context
+    }
+}

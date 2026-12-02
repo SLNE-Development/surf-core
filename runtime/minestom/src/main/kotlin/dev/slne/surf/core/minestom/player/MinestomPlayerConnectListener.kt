@@ -1,0 +1,169 @@
+package dev.slne.surf.core.minestom.player
+
+import dev.slne.surf.api.core.util.logger
+import dev.slne.surf.api.minestom.coroutine.minestomScope
+import dev.slne.surf.api.minestom.event.EventRegistrar
+import dev.slne.surf.api.minestom.extension.addListener
+import dev.slne.surf.api.minestom.permission.hasPermission
+import dev.slne.surf.api.minestom.player.event.AsyncPlayerCountEvent
+import dev.slne.surf.core.api.server.connection.SurfProxyServerConnectionResult
+import dev.slne.surf.core.api.feature.SurfFeatures
+import dev.slne.surf.core.api.join.JoinRequirements
+import dev.slne.surf.core.core.client.join.BackendJoinChecks
+import dev.slne.surf.core.core.common.CoreInstance
+import dev.slne.surf.core.core.client.i18n.language
+import dev.slne.surf.core.core.client.network.HubCommands
+import dev.slne.surf.core.core.common.permission.CorePermissions
+import dev.slne.surf.core.core.client.connection.ConnectionKickMessages
+import dev.slne.surf.monitoring.error.SurfErrorReporter
+import dev.slne.surf.core.core.common.player.PlayerSessionService
+import dev.slne.surf.core.core.common.transfer.PlayerProxyConnectionResultWatcher
+import dev.slne.surf.core.core.common.transfer.SendPlayerToProxyRequest
+import dev.slne.surf.core.minestom.MinestomFeature
+import java.util.*
+import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.Duration.Companion.seconds
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeout
+import net.minestom.server.entity.Player
+import net.minestom.server.event.Event
+import net.minestom.server.event.EventNode
+import net.minestom.server.event.player.AsyncPlayerConfigurationEvent
+import net.minestom.server.event.player.PlayerDisconnectEvent
+import net.minestom.server.event.player.PlayerSpawnEvent
+
+/**
+ * The core's view of players connecting to this server: verifies each player's network session
+ * while they are configured (kicking them if it cannot be verified), handles their first spawn
+ * (where-am-I message, proxy transfer response) and then hands the join, and later the quit, to
+ * every feature (see [dispatchTo]).
+ */
+object MinestomPlayerConnectListener : EventRegistrar {
+    private val log = logger()
+
+    /** The features that get [MinestomFeature.onPlayerJoin] and [MinestomFeature.onPlayerQuit]. */
+    @Volatile
+    private var features: List<MinestomFeature> = emptyList()
+
+    /** Hands every player join and quit to [features], in their order, after the core handled it. */
+    fun dispatchTo(features: List<MinestomFeature>) {
+        this.features = features
+    }
+
+    override fun register(node: EventNode<Event>) {
+        node.addListener<AsyncPlayerCountEvent>(::onPlayerCountCheck)
+        node.addListener<AsyncPlayerConfigurationEvent>(::onPlayerConfiguration)
+        node.addListener<PlayerSpawnEvent>(::onPlayerSpawn)
+        node.addListener<PlayerDisconnectEvent>(::onPlayerDisconnect)
+    }
+
+    /** The `max-players` join gate owns the player limit (see [JoinMinestomFeature]). */
+    private fun onPlayerCountCheck(event: AsyncPlayerCountEvent) {
+        event.allow()
+    }
+
+    private fun onPlayerConfiguration(event: AsyncPlayerConfigurationEvent) {
+        if (!event.isFirstConfig) {
+            return
+        }
+
+        val player = event.player
+        if (awaitSession(player.uuid)) {
+            // Join gates, for players the proxy did not check for this server.
+            if (!SurfFeatures.isEnabled(JoinRequirements.FEATURE)) return
+            val denial = runBlocking { BackendJoinChecks.checkArrival(player.uuid, player.username) }
+            if (denial != null) {
+                player.kick(denial.reason)
+            }
+            return
+        }
+
+        val errorCode = SurfErrorReporter.reportConnectionFailure(
+            player = player.uuid,
+            name = player.username,
+            staffMessage = "Player state could not be verified in Redis while connecting to a Minestom server.",
+        )
+
+        player.kick(ConnectionKickMessages.dataLoadFailure(player.language(), errorCode))
+    }
+
+    /**
+     * Waits (at most two seconds) until the local copy of the session map holds the session Redis
+     * has for the player identified by [uuid]; `false` if Redis has none or it never arrives.
+     */
+    private fun awaitSession(uuid: UUID): Boolean = runCatching {
+        runBlocking {
+            withTimeout(2.seconds) {
+                val remote = PlayerSessionService.findRemote(uuid) ?: return@withTimeout false
+
+                while (PlayerSessionService.find(uuid)?.sessionId != remote.sessionId) {
+                    delay(20.milliseconds)
+                }
+
+                true
+            }
+        }
+    }.getOrElse { throwable ->
+        log.atWarning()
+            .withCause(throwable)
+            .log("Failed to verify Redis player state for %s during Minestom configuration", uuid)
+
+        false
+    }
+
+    private fun onPlayerSpawn(event: PlayerSpawnEvent) {
+        if (!event.isFirstSpawn) return
+
+        val player = event.player
+        try {
+            handleFirstSpawn(player)
+        } catch (e: Exception) {
+            log.atSevere().withCause(e).log("Failed to handle the first spawn of %s", player.uuid)
+        }
+
+        forEachFeature("join") { it.onPlayerJoin(player) }
+    }
+
+    private fun handleFirstSpawn(player: Player) {
+        val session = PlayerSessionService.find(player.uuid) ?: return
+
+        if (player.hasPermission(CorePermissions.Hub.JOIN_WHERE_AM_I)) {
+            HubCommands.whereAmI(player, player.uuid, player.username)
+        }
+
+        if (!session.transferred) {
+            return
+        }
+
+        CoreInstance.redisApi.publishEvent(
+            SendPlayerToProxyRequest.Response(
+                session.uuid,
+                SurfProxyServerConnectionResult(SurfProxyServerConnectionResult.Status.SUCCESS),
+            )
+        )
+        minestomScope.launch {
+            PlayerProxyConnectionResultWatcher.cleanUp(session.uuid)
+        }
+    }
+
+    private fun onPlayerDisconnect(event: PlayerDisconnectEvent) {
+        forEachFeature("quit") { it.onPlayerQuit(event.player) }
+    }
+
+    /**
+     * Runs [action] for every feature; a failing feature does not keep the others from running.
+     */
+    private inline fun forEachFeature(event: String, action: (MinestomFeature) -> Unit) {
+        for (feature in features) {
+            try {
+                action(feature)
+            } catch (e: Exception) {
+                log.atSevere()
+                    .withCause(e)
+                    .log("Feature '%s' failed to handle a player %s", feature.id, event)
+            }
+        }
+    }
+}

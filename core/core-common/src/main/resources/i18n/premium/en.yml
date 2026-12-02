@@ -1,0 +1,16 @@
+# Texts of the premium feature (docs/translations.md). Keys: premium.<area>.<name>.
+
+# /premium [player]
+premium.status.own: "<dark><strikethrough>━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━</strikethrough></dark>\n<primary><bold> Active benefits</bold></primary>\n\n<spacer>   </spacer><key>Priority Queue</key><spacer>: </spacer>{priority-state}\n<spacer>   Time remaining: </spacer>{priority-remaining}\n\n<spacer>   </spacer><key>Premium</key><spacer>: </spacer>{premium-state}\n<spacer>   Time remaining: </spacer>{premium-remaining}\n\n<info> Extend your benefits at: </info>\n {shop}\n<dark><strikethrough>━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━</strikethrough></dark>"
+premium.status.other: "<dark><strikethrough>━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━</strikethrough></dark>\n<primary><bold> Active benefits</bold></primary><spacer> of </spacer><var>{player}</var>\n\n<spacer>   </spacer><key>Priority Queue</key><spacer>: </spacer>{priority-state}\n<spacer>   Time remaining: </spacer>{priority-remaining}\n\n<spacer>   </spacer><key>Premium</key><spacer>: </spacer>{premium-state}\n<spacer>   Time remaining: </spacer>{premium-remaining}\n\n<dark><strikethrough>━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━</strikethrough></dark>"
+premium.status.active: '<success>Active</success>'
+premium.status.inactive: '<error>Inactive</error>'
+premium.status.not-applicable: '<var>N/A</var>'
+premium.status.permanent: '<var>Permanent</var>'
+premium.status.unknown: '<var>-</var>'
+premium.status.player-not-found: '<error>Player </error><var>{player}</var><error> was not found.</error>'
+
+# Tebex purchase notice
+premium.purchase.thanks: "\n<success-prefix/><success><bold>Thank you for your support!</bold></success>\n<info-prefix/><info>The </info><var>{benefit}</var><info> has been credited to your account</info>\n"
+premium.purchase.benefit-premium: 'premium time'
+premium.purchase.benefit-priority: 'priority time'

@@ -1,0 +1,85 @@
+# Texts of the settings feature (docs/translations.md). Keys: settings.<area>.<name>.
+
+# /settings help
+settings.help.title: 'Settings'
+settings.help.open: 'Opens the settings menu'
+settings.help.toggle: 'Toggles a setting'
+settings.help.info: 'Shows the value of a setting'
+
+# /surfcore settings
+settings.admin.help.refresh: 'Reloads all settings'
+settings.admin.help.list: 'Shows every available setting'
+settings.admin.help.refresh-proxy: 'Reloads all settings on the proxy'
+
+# /settings toggle|info, /surfcore settings refresh|list
+settings.command.boolean-only: '<error-prefix/><error>Only on/off settings can be changed with the command.</error>'
+settings.command.not-found: '<error-prefix/><error>The setting was not found.</error>'
+settings.command.none: '<info-prefix/><info>There are no settings available.</info>'
+settings.command.changed: '<success-prefix/><success>The setting </success><var>{setting}</var><success> was set to </success><var>{value}</var><success>.</success>'
+settings.command.info: '<info-prefix/><info>The setting </info><var>{setting}</var><info> has the value </info><var>{value}</var><info>.</info>'
+settings.command.refreshed: '<success-prefix/><success>All settings were reloaded ({count} in {millis}ms)!</success>'
+settings.command.list: "<info-prefix/><info>Declared by this server: </info>{declared}\n<info-prefix/><info>From other servers: </info>{others}"
+settings.command.list-entry: '<var>{name}</var>'
+settings.command.list-empty: '<var>-</var>'
+
+# Settings menu
+settings.menu.title: 'Settings'
+settings.menu.category-title: 'Settings - {category}'
+settings.menu.back: '<error>Back</error>'
+settings.menu.unknown-setting: '<error><bold>Unknown setting</bold></error>'
+
+# Categories of the menu
+settings.category.chat.name: 'Chat'
+settings.category.chat.description: 'Messages and notifications in chat'
+settings.category.clan.name: 'Clan'
+settings.category.clan.description: 'Clan chat and clan invitations'
+settings.category.friends.name: 'Friends'
+settings.category.friends.description: 'Notifications and sounds of your friends'
+settings.category.lobby.name: 'Lobby'
+settings.category.lobby.description: 'Settings for the lobby'
+settings.category.general.name: 'General'
+settings.category.general.description: 'Display and connection settings'
+
+# Settings shown in the menu
+settings.setting.connection-messages.name: 'Connection messages'
+settings.setting.connection-messages.description: 'Shows messages when players join or leave the server'
+settings.setting.death-messages.name: 'Death messages'
+settings.setting.death-messages.description: 'Shows death messages in chat'
+settings.setting.advancement-messages.name: 'Advancement messages'
+settings.setting.advancement-messages.description: 'Sets which advancement messages you see in chat'
+settings.setting.direct-messages.name: 'Private messages'
+settings.setting.direct-messages.description: 'Notifications for private messages'
+settings.setting.chat-pings.name: 'Chat pings'
+settings.setting.chat-pings.description: 'Notifies you as soon as someone mentions you'
+settings.setting.clan-chat.name: 'Clan chat'
+settings.setting.clan-chat.description: 'Shows messages from the clan chat'
+settings.setting.clan-invites.name: 'Clan invitations'
+settings.setting.clan-invites.description: 'Notifications for invitations to clans'
+settings.setting.friend-notifications.name: 'Friend notifications'
+settings.setting.friend-notifications.description: 'Notifications about what your friends do'
+settings.setting.friend-requests.name: 'Accept friend requests'
+settings.setting.friend-requests.description: 'Lets other players send you friend requests'
+settings.setting.friend-request-notifications.name: 'Friend request notifications'
+settings.setting.friend-request-notifications.description: 'Notifications for new friend requests'
+settings.setting.friend-sounds.name: 'Friend sounds'
+settings.setting.friend-sounds.description: 'Plays sounds with notifications from friends'
+settings.setting.friend-highlight-bold.name: 'Highlight friends'
+settings.setting.friend-highlight-bold.description: 'Shows the names of your friends in bold in the tab list'
+settings.setting.lobby-scroll-sound.name: 'Scroll sound'
+settings.setting.lobby-scroll-sound.description: 'Plays a sound when scrolling in the lobby'
+settings.setting.show-nametags.name: 'Show nametags'
+settings.setting.show-nametags.description: 'Shows the nametags of other players'
+settings.setting.language.name: 'Sprache / Language'
+settings.setting.language.description: 'Language of the messages: automatic (the language of your client), German or English'
+settings.setting.auto-queue.name: 'Automatic return'
+settings.setting.auto-queue.description: 'Brings you back to your previous server automatically after a short connection loss'
+
+# Values a setting can take in the menu
+settings.option.enabled: 'Enabled'
+settings.option.disabled: 'Disabled'
+settings.option.advancements-all: 'All'
+settings.option.advancements-own: 'Only my own'
+settings.option.advancements-none: 'Off'
+settings.option.language-auto: 'Automatisch / Automatic'
+settings.option.language-de: 'Deutsch'
+settings.option.language-en: 'English'

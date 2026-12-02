@@ -3,13 +3,12 @@ plugins {
 }
 
 surfMinestomApi {
-    withCoreMinestom()
     withSurfRedis()
 }
 
 minestomPluginFile {
-    main = "dev.slne.surf.player.minestom.PlayerMinestomPlugin"
-    authors = listOf("red", "twisti")
+    main = "dev.slne.surf.core.minestom.SurfCoreMinestomPlugin"
+    authors = listOf("red", "twisti", "Ammo")
 
     pluginDependencies {
         register("surf-rabbitmq-minestom")
@@ -18,10 +17,10 @@ minestomPluginFile {
 }
 
 dependencies {
-    api(projects.surfPlayerCore.surfPlayerCoreClient)
+    api(projects.surfCoreCoreClient)
+    api(projects.surfCoreApiMinestom)
 
     compileOnly(libs.luckperms.api)
-    compileOnly(libs.surf.transaction.api)
 }
 
 // Lets Minestom's test environment connect players outside virtual threads (minimap tests).

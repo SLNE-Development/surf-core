@@ -1,0 +1,627 @@
+# Texts of the essentials feature (docs/translations.md). Keys: essentials.<area>.<name>.
+# Paper and Minestom share a key wherever they send the same message.
+
+# Shared by several commands
+essentials.common.players-only: '<error-prefix/><error>Only players can run this command.</error>'
+essentials.common.entities-only: '<error-prefix/><error>This command must be run by an entity.</error>'
+essentials.common.no-item-in-hand: '<error-prefix/><error>You must hold an item in your hand.</error>'
+essentials.common.targets.players: '<var>{count, plural, one {# player} other {# players}}</var>'
+essentials.common.targets.players-dative: '<var>{count, plural, one {# player} other {# players}}</var>'
+essentials.common.targets.entities: '<var>{count, plural, one {# entity} other {# entities}}</var>'
+essentials.common.not-living: '<error-prefix/><error>This entity is not a living being.</error>'
+
+# /heal
+essentials.admin.help.heal: 'Heals players and satisfies their hunger'
+essentials.heal.self: '<success-prefix/><success>You healed yourself.</success>'
+essentials.heal.target: '<success-prefix/><success>You have been healed.</success>'
+essentials.heal.summary: '<success-prefix/>{targets}<success> {count, plural, one {was} other {were}} healed.</success>'
+
+# /back
+essentials.back.no-location: '<error-prefix/><error>You have no last location.</error>'
+essentials.back.teleporting: '<info-prefix/><info>Teleporting you to your last location...</info>'
+essentials.back.teleported: '<success-prefix/><success>You have been teleported to your last location.</success>'
+
+# /broadcast
+essentials.broadcast.sent: '<success-prefix/><success>The message was sent to all players.</success>'
+
+# /echest
+essentials.echest.self: '<success-prefix/><success>You opened your ender chest.</success>'
+essentials.echest.other: '<success-prefix/><success>You opened the ender chest of </success><var>{player}</var><success>.</success>'
+
+# /surfcore essentials fillstack
+essentials.admin.help.fillstack: 'Fills up the stack in your hand'
+essentials.fillstack.filled: '<success-prefix/><success>The item was filled up.</success>'
+
+# /fly
+essentials.admin.help.fly: 'Toggles flying'
+essentials.fly.enabled: '<success-prefix/><success>You can fly now.</success>'
+essentials.fly.disabled: '<success-prefix/><success>You can no longer fly.</success>'
+essentials.fly.summary-enabled: '<success-prefix/>{targets}<success> {count, plural, one {can} other {can}} fly now.</success>'
+essentials.fly.summary-disabled: '<success-prefix/>{targets}<success> {count, plural, one {can} other {can}} no longer fly.</success>'
+
+# /surfcore essentials gmoffline
+essentials.admin.help.gmoffline: 'Changes the game mode of an offline player'
+essentials.gmoffline.changed: '<success-prefix/><success>The game mode of </success><var>{player}</var><success> was changed to </success>{gamemode}<success>.</success>'
+
+# /surfcore essentials god
+essentials.admin.help.god: 'Makes players invulnerable or vulnerable again'
+essentials.god.enabled: '<success-prefix/><success>You are now </success><var>invulnerable.</var>'
+essentials.god.disabled: '<success-prefix/><success>You are now </success><var>vulnerable.</var>'
+essentials.god.summary-enabled: '<success-prefix/>{targets}<success> {count, plural, one {is} other {are}} now </success><var>invulnerable.</var>'
+essentials.god.summary-disabled: '<success-prefix/>{targets}<success> {count, plural, one {is} other {are}} now </success><var>vulnerable.</var>'
+
+# /hat
+essentials.hat.locked-self: '<error-prefix/><error>You cannot change your hat!</error>'
+essentials.hat.locked-other: '<error-prefix/><var>{player}</var><error>''s hat cannot be changed!</error>'
+essentials.hat.removed-self: '<success-prefix/><success>You removed your hat.</success>'
+essentials.hat.set-self: '<success-prefix/><success>You put on your hat.</success>'
+essentials.hat.removed-executor: '<success-prefix/><var>{player}</var><success>''s hat was removed.</success>'
+essentials.hat.removed-target: '<success-prefix/><success>Your hat was removed.</success>'
+essentials.hat.set-executor: '<success-prefix/><var>{player}</var><success>''s hat was set.</success>'
+essentials.hat.set-target: '<success-prefix/><success>A hat was put on you.</success>'
+
+# /surfcore essentials hurt
+essentials.admin.help.hurt: 'Damages entities'
+essentials.hurt.no-damageable: '<error-prefix/><error>None of the targets can take damage.</error>'
+essentials.hurt.hurt: '<success-prefix/><success>You hit </success>{targets}<success> </success><var>{amount}x</var><success>.</success>'
+
+# /pinfo
+essentials.pinfo.unknown: 'Unknown'
+essentials.pinfo.details: "\n<info-prefix/><info>Player information for </info><var>{title}</var>\n<success-prefix/><key>Name</key><spacer>:</spacer> <var>{name}</var>\n<success-prefix/><key>UUID</key><spacer>:</spacer> <var>{uuid}</var>\n<success-prefix/><key>IP</key><spacer>:</spacer> <var>{ip}</var>\n<success-prefix/><key>Host</key><spacer>:</spacer> <var>{host}</var>\n<success-prefix/><key>Client</key><spacer>:</spacer> <var>{client}</var>\n<success-prefix/><key>Health</key><spacer>:</spacer> <var>{health}</var>\n<success-prefix/><key>Hunger</key><spacer>:</spacer> <var>{food}</var>\n<success-prefix/><key>Ping</key><spacer>:</spacer> <var>{ping}</var>\n<success-prefix/><key>Location</key><spacer>:</spacer> <var>World: {world}, X: {x}, Y: {y}, Z: {z}</var>\n<success-prefix/>{laby} {namemc} {teleport}"
+essentials.pinfo.laby-button: '<spacer>[</spacer><success>Laby.net profile</success><spacer>]</spacer>'
+essentials.pinfo.namemc-button: '<spacer>[</spacer><success>NameMC profile</success><spacer>]</spacer>'
+essentials.pinfo.teleport-button: '<spacer>[</spacer><success>Teleport</success><spacer>]</spacer>'
+essentials.pinfo.link-hover: "<info>Click to open this link:</info>\n<info>{link}</info>"
+
+# /surfcore essentials itemedit
+essentials.admin.help.itemedit: 'Edits the item in your hand'
+essentials.itemedit.displayname: '<success-prefix/><success>The name of the item was changed to </success>{name}<success>.</success>'
+essentials.itemedit.lore: '<success-prefix/><success>Lore line </success><var>{line}</var><success> of the item was changed to </success>{text}<success>.</success>'
+essentials.itemedit.enchant: '<success-prefix/><success>The enchantment </success><var>{enchantment}</var><success> with level </success><var>{level}</var><success> was added to the item.</success>'
+
+# /surfcore essentials knight
+essentials.admin.help.knight: 'Equips you as a knight'
+essentials.knight.helmet: '<var>Knight''s Helmet</var>'
+essentials.knight.chestplate: '<var>Knight''s Chestplate</var>'
+essentials.knight.leggings: '<var>Knight''s Leggings</var>'
+essentials.knight.boots: '<var>Knight''s Boots</var>'
+essentials.knight.sword: '<var>Knight''s Blade</var>'
+essentials.knight.equipped: '<success-prefix/><success>You are now a noble knight!</success>'
+
+# /surfcore essentials makespecial
+essentials.admin.help.makespecial: 'Marks the item in your hand as a special item'
+essentials.makespecial.marked: '<success-prefix/><success>The item was marked as a special item.</success>'
+
+# /ping
+essentials.ping.self: '<info-prefix/><info>Your ping is </info>{ping}<info>.</info>'
+essentials.ping.other: '<info-prefix/><var>{player}</var><info> has a ping of </info>{ping}<info>.</info>'
+
+# /surfcore essentials tpr
+essentials.admin.help.tpr: 'Teleports to a random player'
+essentials.tpr.no-player: '<error-prefix/><error>No player was found you could be teleported to.</error>'
+essentials.tpr.teleported: '<success-prefix/><success>You have been teleported to </success><var>{player}</var><success>.</success>'
+
+# /rename
+essentials.rename.too-long: '<error-prefix/><error>The name must not be longer than {max} characters.</error>'
+essentials.rename.renamed: '<success-prefix/><success>The item was renamed.</success>'
+
+# /surfcore essentials repair
+essentials.admin.help.repair: 'Repairs the item in your hand'
+essentials.repair.empty-hand-other: '<error-prefix/><error>The player must hold an item in their hand.</error>'
+essentials.repair.not-damaged-self: '<error-prefix/><error>The item in your hand is not damaged.</error>'
+essentials.repair.not-damaged-other: '<error-prefix/><error>The item in the player''s hand is not damaged.</error>'
+essentials.repair.none-damaged: '<error-prefix/><error>None of the players is holding a damaged item.</error>'
+essentials.repair.self: '<success-prefix/><success>The item was repaired.</success>'
+essentials.repair.target: '<success-prefix/><success>Your item was repaired.</success>'
+essentials.repair.summary: '<success-prefix/><success>The item of </success>{targets}<success> was repaired.</success>'
+
+# /surfcore essentials serializeitem
+essentials.admin.help.serializeitem: 'Serializes the item in your hand as Base64'
+essentials.serializeitem.serialized: '<success-prefix/><success>The item </success>{item}<success> was serialized into </success><var>{bytes}</var><success> bytes and encoded in Base64. </success>{copy}'
+essentials.serializeitem.copy-button: '<italic><spacer>copy...</spacer></italic>'
+
+# /sign
+essentials.sign.too-long: '<error-prefix/><error>The text must be at most </error><var>{max}</var><error> characters long (currently: </error><var>{length}</var><error>).</error>'
+essentials.sign.cooldown: '<error-prefix/><error>You can only sign an item every 30 minutes.</error>'
+essentials.sign.signed: '<success-prefix/><success>The item was signed.</success>'
+
+# /surfcore essentials skin
+essentials.admin.help.skin: 'Changes the skin or resets it'
+essentials.skin.reset-self-loading: '<info-prefix/><info>Resetting your skin data...</info>'
+essentials.skin.reset-self-failed: '<error-prefix/><error>Your skin data could not be reset.</error>'
+essentials.skin.reset-self: '<success-prefix/><success>Your skin data was reset successfully.</success>'
+essentials.skin.reset-other-loading: '<info-prefix/><info>Resetting the skin data of </info><var>{player}</var><info>...</info>'
+essentials.skin.reset-other-failed: '<error-prefix/><error>The skin data of </error><var>{player}</var><error> could not be reset.</error>'
+essentials.skin.reset-executor: '<success-prefix/><success>The skin data of </success><var>{player}</var><success> was reset.</success>'
+essentials.skin.reset-target: '<info-prefix/><info>Your skin data was reset.</info>'
+essentials.skin.set-self-loading: '<info-prefix/><info>Loading the skin data...</info>'
+essentials.skin.set-self-not-found: '<error-prefix/><error>The skin could not be found.</error>'
+essentials.skin.set-self: '<success-prefix/><success>Your skin was successfully changed to </success><var>{skin}</var><success>.</success>'
+essentials.skin.set-other-loading: '<info-prefix/><info>Loading the skin data of </info><var>{skin}</var><info>...</info>'
+essentials.skin.set-other-not-found: '<error-prefix/><error>The skin of </error><var>{skin}</var><error> could not be found.</error>'
+essentials.skin.set-executor: '<success-prefix/><success>The skin of </success><var>{player}</var><success> was changed.</success>'
+essentials.skin.set-target: '<info-prefix/><info>Your skin was changed to </info><var>{skin}</var><info>.</info>'
+
+# /spawn
+essentials.spawn.teleporting: '<info-prefix/><info>Teleporting you to spawn...</info>'
+essentials.spawn.teleported: '<success-prefix/><success>You have been teleported to spawn.</success>'
+essentials.spawn.teleporting-world: '<info-prefix/><info>Teleporting you to the spawn of world </info><var>{world}</var><info>...</info>'
+essentials.spawn.teleported-world: '<success-prefix/><success>You have been teleported to the spawn of world </success><var>{world}</var><success>.</success>'
+
+# /surfcore essentials spawner
+essentials.admin.help.spawner: 'Shows or changes a spawner'
+essentials.spawner.unknown-type: '<var>Unknown</var>'
+essentials.spawner.info: '<info-prefix/><info>Every </info><var>{delay}</var><info> ticks the spawner tries to spawn up to </info><var>{count}</var><info> entities of type </info>{type}<info> within a radius of </info><var>{range, plural, one {# block} other {# blocks}}</var><info> while a player is within </info><var>{player-range, plural, one {# block} other {# blocks}}</var><info>.</info>'
+essentials.spawner.min-above-max: '<error-prefix/><error>The minimum number of ticks must not exceed the maximum.</error>'
+essentials.spawner.delay: '<success-prefix/><success>The spawner now tries to spawn new monsters every </success><var>{min} to {max} ticks</var><success>.</success>'
+essentials.spawner.count: '<success-prefix/><success>The spawner now spawns </success><var>{amount, plural, one {# entity} other {# entities}}</var><success> per spawn attempt.</success>'
+essentials.spawner.type: '<success-prefix/><success>The spawner now spawns </success>{type}<success>.</success>'
+essentials.spawner.range: '<success-prefix/><success>The spawner now spawns entities within a radius of </success><var>{range, plural, one {# block} other {# blocks}}</var><success> and needs a player within a radius of </success><var>{player-range, plural, one {# block} other {# blocks}}</var><success>.</success>'
+essentials.spawner.no-spawner: '<error-prefix/><error>You must select a spawner.</error>'
+
+# /surfcore essentials speed
+essentials.admin.help.speed: 'Sets the walk and/or fly speed (0-10, empty = default)'
+essentials.speed.label-both: 'walk and fly speed'
+essentials.speed.label-walk: 'walk speed'
+essentials.speed.label-fly: 'fly speed'
+essentials.speed.reset: '<success-prefix/><success>Your {kind} was reset.</success>'
+essentials.speed.set: '<success-prefix/><success>Your {kind} was set to </success><var>{speed}</var><success>.</success>'
+essentials.speed.summary-reset: '<success-prefix/><success>You reset the {kind} of </success>{targets}<success>.</success>'
+essentials.speed.summary-set: '<success-prefix/><success>You set the {kind} of </success>{targets}<success> to </success><var>{speed}</var><success>.</success>'
+
+# /surfcore essentials strike
+essentials.admin.help.strike: 'Lets lightning strike players'
+essentials.strike.struck: '<success-prefix/><success>You let lightning strike </success><var>{count, plural, one {# player} other {# players}}</var><success>.</success>'
+
+# /suicide
+essentials.suicide.self: '<success-prefix/><success>You were tragically killed!</success>'
+essentials.suicide.target: '<success-prefix/><success>{sender} died tragically.</success>'
+essentials.suicide.summary: '<success-prefix/>{targets}<success> {count, plural, one {died} other {died}} tragically.</success>'
+
+# /surfcore essentials tpoffline
+essentials.admin.help.tpoffline: 'Teleports to offline players or moves them'
+essentials.tpoffline.toplayer-teleporting: '<info-prefix/><info>Teleporting </info><var>{player}</var><spacer> (offline)</spacer><info> to </info><var>{target}</var><info>...</info>'
+essentials.tpoffline.toplayer-teleported: '<success-prefix/><success>You teleported </success><var>{player}</var><spacer> (offline)</spacer><success> to </success><var>{target}</var><success>.</success>'
+essentials.tpoffline.tolocation-teleporting: '<info-prefix/><info>Teleporting </info><var>{player}</var><spacer> (offline)</spacer><info> to </info><var>{x} {y} {z}</var><info>...</info>'
+essentials.tpoffline.tolocation-teleported: '<success-prefix/><success>You teleported </success><var>{player}</var><spacer> (offline)</spacer><success> to </success><var>X: {x} Y: {y} Z: {z}</var><success>.</success>'
+essentials.tpoffline.to-teleporting: '<info-prefix/><info>Teleporting to </info><var>{player}</var><spacer> (offline)</spacer><info>...</info>'
+essentials.tpoffline.to-teleported: '<success-prefix/><success>You have been teleported to </success><var>{player}</var><spacer> (offline)</spacer><success>.</success>'
+
+# /surfcore essentials top
+essentials.admin.help.top: 'Teleports onto the highest block'
+essentials.top.teleported: '<success-prefix/><success>You have been teleported to the highest block.</success>'
+essentials.top.summary: '<success-prefix/>{targets}<success> {count, plural, one {was} other {were}} teleported to the highest block.</success>'
+
+# /surfcore essentials testsound
+essentials.admin.help.testsound: 'Plays a sound (custom resource pack sounds included)'
+essentials.testsound.played: '<success-prefix/><success>The sound </success><var>{sound}</var><success> was played successfully.</success>'
+
+# /surfcore essentials tool
+essentials.admin.help.tool: 'Repairs, upgrades or downgrades the item in your hand'
+essentials.tool.cannot-upgrade: '<error-prefix/><error>This item cannot be upgraded.</error>'
+essentials.tool.upgraded: '<success-prefix/><success>The item was upgraded.</success>'
+essentials.tool.cannot-downgrade: '<error-prefix/><error>This item cannot be downgraded.</error>'
+essentials.tool.downgraded: '<success-prefix/><success>The item was downgraded.</success>'
+
+# /trash
+essentials.trash.title: '<info><bold><smallcaps>Trash Can</smallcaps></bold></info>'
+essentials.trash.self: '<success-prefix/><success>You opened your trash can.</success>'
+essentials.trash.target: '<success-prefix/><success>Your trash can was opened by </success><var>{player}</var><success>.</success>'
+essentials.trash.executor: '<success-prefix/><success>You opened the trash can for </success><var>{player}</var><success>.</success>'
+
+# /anvil, /cartographytable, /grindstone, /loom, /smithingtable, /stonecutter, /workbench
+essentials.anvil.opened: '<success-prefix/><success>You opened an anvil.</success>'
+essentials.cartographytable.opened: '<success-prefix/><success>You opened a cartography table.</success>'
+essentials.grindstone.opened: '<success-prefix/><success>You opened a grindstone.</success>'
+essentials.loom.opened: '<success-prefix/><success>You opened a loom.</success>'
+essentials.smithingtable.opened: '<success-prefix/><success>You opened a smithing table.</success>'
+essentials.stonecutter.opened: '<success-prefix/><success>You opened a stonecutter.</success>'
+essentials.workbench.opened: '<success-prefix/><success>You opened a crafting table.</success>'
+
+# /effect
+essentials.effect.list-no-target: '<error-prefix/><error>Please specify a living entity whose effects should be shown.</error>'
+essentials.effect.not-living: '<error-prefix/><error>{entity} is not a living entity.</error>'
+essentials.effect.list-empty: '<error-prefix/><error>{entity} has no active effects.</error>'
+essentials.effect.list: '<info-prefix/><var>{entity}</var><info> currently has </info><var>{count}</var><info> active {count, plural, one {effect} other {effects}}: </info>{effects}'
+essentials.effect.clear-no-target: '<error-prefix/><error>Please specify the living entities whose effects should be removed.</error>'
+essentials.effect.clear-self-none: '<error-prefix/><error>You have no active effects.</error>'
+essentials.effect.clear-self: '<success-prefix/><success>You removed all your effects.</success>'
+essentials.effect.clear-none: '<error-prefix/><error>No effects could be removed.</error>'
+essentials.effect.clear-all: '<success-prefix/><success>You removed all effects from </success>{targets}<success>.</success>'
+essentials.effect.clear-effect-none: '<error-prefix/><error>None of the targets had this effect.</error>'
+essentials.effect.clear-effect: '<success-prefix/><success>You removed the effect </success>{effect}<success> from </success>{targets}<success>.</success>'
+essentials.effect.give-none: '<error-prefix/><error>The effect could not be given to any target.</error>'
+essentials.effect.give-level: '<success> (level </success><var>{level}</var><success>)</success>'
+essentials.effect.duration-infinite: '<var>infinite</var>'
+essentials.effect.duration-seconds: '<var>{seconds, plural, one {# second} other {# seconds}}</var>'
+essentials.effect.give: '<success-prefix/><success>You gave </success>{effect}{level}<success> for </success>{duration}<success> to </success>{targets}<success>.</success>'
+essentials.effect.targets: '<var>{count, plural, one {# target} other {# targets}}</var>'
+
+# /surfcore essentials world
+essentials.admin.help.world: 'Manages the worlds of this server'
+essentials.world.already-locked: '<error-prefix/><error>The world is already locked.</error>'
+essentials.world.locked: '<success-prefix/><success>The world </success><var>{world}</var><success> was locked.</success>'
+essentials.world.not-locked: '<error-prefix/><error>The world is not locked.</error>'
+essentials.world.unlocked: '<success-prefix/><success>The world </success><var>{world}</var><success> was unlocked.</success>'
+essentials.world.folia-unsupported: '<error-prefix/><error>This command is not supported on Folia servers.</error>'
+essentials.world.folia-non-canvas-unsupported: '<error-prefix/><error>This command is not supported on Folia servers without Canvas.</error>'
+essentials.world.teleporting: '<info-prefix/><info>Teleporting you to the world </info><var>{world}</var><info>...</info>'
+essentials.world.teleported: '<success-prefix/><success>You have been teleported to the world </success><var>{world}</var><success>.</success>'
+essentials.world.list-empty: '<error-prefix/><error>No worlds are loaded.</error>'
+essentials.world.list-title: '<primary><bold><smallcaps>Loaded Worlds</smallcaps></bold></primary>'
+essentials.world.list-entry: '<dark>></dark> <var>{world}</var> <spacer>(</spacer>{state}<spacer>)</spacer>'
+essentials.world.state-locked: '<error><smallcaps>Locked</smallcaps></error>'
+essentials.world.state-unlocked: '<success><smallcaps>Unlocked</smallcaps></success>'
+essentials.world.list-entry-hover: '<info>Click to teleport.</info>'
+essentials.world.no-longer-loaded: '<error-prefix/><error>The world {world} is no longer loaded.</error>'
+essentials.world.players-only: '<error-prefix/><error>You must be a player to be teleported.</error>'
+essentials.world.list: "<info-prefix/><info>There {count, plural, one {is} other {are}} </info><var>{count}</var><info> {count, plural, one {world} other {worlds}} loaded in total:</info>\n{worlds}"
+
+# Arguments (argument/)
+essentials.argument.criterion-not-found: '<error-prefix/><error>The criterion ''{criterion}'' does not exist in the advancement {advancement}.</error>'
+essentials.argument.invalid-duration: '<error-prefix/><error>Please enter a valid duration.</error>'
+essentials.argument.entity-type-hash: '<error-prefix/><error>The entity type must start with #.</error>'
+essentials.argument.entity-type-not-found: '<error-prefix/><error>The entity type was not found.</error>'
+essentials.argument.named-time-not-found: '<error-prefix/><error>The time was not found.</error>'
+essentials.argument.invalid-signed-time: '<error-prefix/><error>Invalid time. Allowed are e.g. <var>100</var>, <var>-5s</var> or <var>0.5d</var>.</error>'
+essentials.argument.world-clock-not-found: '<error-prefix/><error>The clock {clock} was not found.</error>'
+essentials.argument.timeline-not-found: '<error-prefix/><error>The timeline {timeline} was not found.</error>'
+essentials.argument.world-environment-not-found: '<error-prefix/><error>The world environment was not found.</error>'
+essentials.argument.world-folder-not-found: '<error-prefix/><error>The world folder was not found.</error>'
+essentials.argument.world-type-not-found: '<error-prefix/><error>The world type was not found.</error>'
+essentials.argument.world-not-found: '<error-prefix/><error>The world was not found.</error>'
+
+# /restart reason suggestions (argument/GreedyRestartReasonArgument)
+essentials.restart.reason-suggestion.maintenance: 'Maintenance is being carried out.'
+essentials.restart.reason-suggestion.update: 'The server is being updated.'
+essentials.restart.reason-suggestion.problems: 'Problems are being fixed.'
+essentials.restart.reason-suggestion.bugs: 'Bugs are being fixed.'
+
+# /advancement
+essentials.advancement.query-done: '<info-prefix/><info>The player <var>{player}</var> has fully completed the advancement <var>{advancement}</var>.</info>'
+essentials.advancement.query-not-started: '<info-prefix/><info>The player <var>{player}</var> has not started the advancement <var>{advancement}</var> yet.</info>'
+essentials.advancement.query-partial: '<info-prefix/><info>The player <var>{player}</var> has partially completed the advancement <var>{advancement}</var>.</info>'
+essentials.advancement.query-progress-hover: "<info>Progress: </info><var>{done}/{total} criteria completed</var>\n<info>Completed criteria: </info>{awarded}\n<info>Open criteria: </info>{remaining}"
+essentials.advancement.criterion-already-granted: '<info-prefix/><info>The criterion <var>{criterion}</var> was already met for all players.</info>'
+essentials.advancement.criterion-not-granted: '<info-prefix/><info>The criterion <var>{criterion}</var> was not met for any player.</info>'
+essentials.advancement.criterion-granted: '<success-prefix/><success>The criterion <var>{criterion}</var> was granted to </success>{targets}<success>.</success>'
+essentials.advancement.criterion-revoked: '<success-prefix/><success>The criterion <var>{criterion}</var> was revoked from </success>{targets}<success>.</success>'
+essentials.advancement.already-granted: '<info-prefix/><info>The players already have these advancements.</info>'
+essentials.advancement.none-granted: '<info-prefix/><info>The players have none of these advancements.</info>'
+essentials.advancement.granted: '<success-prefix/><success>Granted <var>{advancements}</var> {advancements, plural, one {advancement} other {advancements}} to </success>{targets}<success>.</success>'
+essentials.advancement.revoked: '<success-prefix/><success>Revoked <var>{advancements}</var> {advancements, plural, one {advancement} other {advancements}} from </success>{targets}<success>.</success>'
+
+# /attribute
+essentials.attribute.not-found: '<error-prefix/><error>The attribute {attribute} does not exist.</error>'
+essentials.attribute.not-living: '<error-prefix/><var>{target}</var><error> is not a living entity.</error>'
+essentials.attribute.missing: '<error-prefix/><var>{target}</var><error> does not have the attribute </error>{attribute}<error>.</error>'
+essentials.attribute.value: '<info-prefix/><info>The value of the attribute </info>{attribute}<info> of <var>{target}</var> is <var>{value}</var>.</info>'
+essentials.attribute.value-scaled: '<info-prefix/><info>The value of the attribute </info>{attribute}<info> of <var>{target}</var> is <var>{value}</var> (scaled: <var>{scaled}</var>).</info>'
+essentials.attribute.base-value: '<info-prefix/><info>The base value of the attribute </info>{attribute}<info> of <var>{target}</var> is <var>{value}</var>.</info>'
+essentials.attribute.base-value-scaled: '<info-prefix/><info>The base value of the attribute </info>{attribute}<info> of <var>{target}</var> is <var>{value}</var> (scaled: <var>{scaled}</var>).</info>'
+essentials.attribute.base-set: '<success-prefix/><success>The base value of the attribute </success>{attribute}<success> of <var>{target}</var> was set to <var>{value}</var>.</success>'
+essentials.attribute.modifier-exists: '<error-prefix/><error>The modifier <var>{id}</var> already exists on the attribute </error>{attribute}<error> of <var>{target}</var>.</error>'
+essentials.attribute.modifier-added: '<success-prefix/><success>The modifier <var>{id}</var> was added to the attribute </success>{attribute}<success> of <var>{target}</var>.</success>'
+essentials.attribute.modifier-removed: '<success-prefix/><success>The modifier <var>{id}</var> was removed from the attribute </success>{attribute}<success> of <var>{target}</var>.</success>'
+essentials.attribute.modifier-missing: '<error-prefix/><error>The modifier <var>{id}</var> does not exist on the attribute </error>{attribute}<error> of <var>{target}</var>.</error>'
+essentials.attribute.modifier-value: '<info-prefix/><info>The modifier <var>{id}</var> of the attribute </info>{attribute}<info> of <var>{target}</var> has the value <var>{value}</var>.</info>'
+essentials.attribute.modifier-value-scaled: '<info-prefix/><info>The modifier <var>{id}</var> of the attribute </info>{attribute}<info> of <var>{target}</var> has the value <var>{value}</var> (scaled: <var>{scaled}</var>).</info>'
+
+# /clear
+essentials.clear.no-target: '<error-prefix/><error>Without a target, only a player can run this command.</error>'
+essentials.clear.already-empty: '<error-prefix/><error>Your inventory is already empty.</error>'
+essentials.clear.cleared: '<success-prefix/><success>Your inventory has been cleared.</success>'
+essentials.clear.removed-target: '<success-prefix/><success><var>{amount}</var> {amount, plural, one {item was} other {items were}} removed from your inventory.</success>'
+essentials.clear.counted: '<info-prefix/><info>Found <var>{amount}</var> matching {amount, plural, one {item} other {items}} in the inventories of </info>{players}<info>.</info>'
+essentials.clear.cleared-others: '<success-prefix/><success>The inventory of </success>{players}<success> has been cleared.</success>'
+essentials.clear.removed: '<success-prefix/><success>Removed <var>{amount}</var> {amount, plural, one {item} other {items}} from <var>{inventories}</var> {inventories, plural, one {inventory} other {inventories}}.</success>'
+essentials.clear.already-empty-others: '<error-prefix/><error>The inventory of </error>{players}<error> was already empty.</error>'
+essentials.clear.no-matches: '<error-prefix/><error>No matching items were found in the inventories of </error>{players}<error>.</error>'
+
+# /damage
+essentials.damage.unknown-type: '<error-prefix/><error>Unknown damage type: {type}</error>'
+essentials.damage.not-damageable: '<error-prefix/><error>The target cannot take damage.</error>'
+essentials.damage.dealt: '<success-prefix/><success>You dealt <var>{amount}</var> damage to <var>{target}</var>.</success>'
+
+# /defaultgamemode
+essentials.defaultgamemode.current: '<info-prefix/><info>The default game mode is currently set to </info>{gamemode}<info>.</info>'
+essentials.defaultgamemode.already: '<error-prefix/><error>The default game mode is already set to </error>{gamemode}<error>.</error>'
+essentials.defaultgamemode.set: '<success-prefix/><success>You set the default game mode to </success>{gamemode}<success>.</success>'
+
+# /deop
+essentials.deop.not-op: '<error-prefix/><error>The player <var>{player}</var> is not an operator.</error>'
+essentials.deop.done: '<success-prefix/><var>{player}</var><success> is no longer an operator.</success>'
+essentials.deop.target: '<info-prefix/><info>You are no longer an operator.</info>'
+
+# /difficulty
+essentials.difficulty.query: '<info-prefix/><info>The difficulty of the world <var>{world}</var> is set to </info>{difficulty}<info>.</info>'
+essentials.difficulty.already-all: '<error-prefix/><error>The difficulty of all worlds is already set to </error>{difficulty}<error>.</error>'
+essentials.difficulty.set-all: '<success-prefix/><success>You set the difficulty of all worlds to </success>{difficulty}<success>.</success>'
+essentials.difficulty.already-world: '<error-prefix/><error>The difficulty of the world <var>{world}</var> is already set to </error>{difficulty}<error>.</error>'
+essentials.difficulty.set-world: '<success-prefix/><success>You set the difficulty of the world <var>{world}</var> to </success>{difficulty}<success>.</success>'
+
+# /enchantment
+essentials.enchantment.not-living: '<error-prefix/><var>{target}</var><error> cannot receive an enchantment.</error>'
+essentials.enchantment.no-item: '<error-prefix/><var>{target}</var><error> is not holding an item in the main hand.</error>'
+essentials.enchantment.failed: '<error-prefix/><error>The enchantment could not be given to any entity.</error>'
+essentials.enchantment.removed: '<success-prefix/><success>You removed </success>{enchantment}<success> from </success>{targets}<success>.</success>'
+essentials.enchantment.added: '<success-prefix/><success>You gave </success>{enchantment}<success> to </success>{targets}<success>.</success>'
+essentials.enchantment.added-level: '<success-prefix/><success>You gave </success>{enchantment}<success> at level <var>{level}</var> to </success>{targets}<success>.</success>'
+
+# /experience
+essentials.experience.query: '<success-prefix/><var>{target}</var><success> has <var>{levels}</var> experience {levels, plural, one {level} other {levels}} and <var>{points}</var> experience {points, plural, one {point} other {points}}.</success>'
+essentials.experience.query-levels: '<success-prefix/><var>{target}</var><success> has <var>{levels}</var> experience {levels, plural, one {level} other {levels}}.</success>'
+essentials.experience.query-points: '<success-prefix/><var>{target}</var><success> has <var>{points}</var> experience {points, plural, one {point} other {points}}.</success>'
+essentials.experience.added-levels: '<success-prefix/><success>You gave <var>{amount}</var> experience levels to </success>{targets}<success>.</success>'
+essentials.experience.added-points: '<success-prefix/><success>You gave <var>{amount}</var> experience points to </success>{targets}<success>.</success>'
+essentials.experience.removed-levels: '<success-prefix/><success>You removed <var>{amount}</var> experience levels from </success>{targets}<success>.</success>'
+essentials.experience.removed-points: '<success-prefix/><success>You removed <var>{amount}</var> experience points from </success>{targets}<success>.</success>'
+essentials.experience.points-too-high: '<error-prefix/><error>The experience points must be lower than the points needed for the next level.</error>'
+essentials.experience.set-levels: '<success-prefix/><success>You set the experience level to <var>{amount}</var> for </success>{targets}<success>.</success>'
+essentials.experience.set-points: '<success-prefix/><success>You set the experience points to <var>{amount}</var> for </success>{targets}<success>.</success>'
+
+# /function
+essentials.function.folia: '<error-prefix/><error>The function command is not supported on Folia servers.</error>'
+essentials.function.run: '<success-prefix/><success>The function <var>{function}</var> was run (<var>{commands}</var> {commands, plural, one {command} other {commands}}).</success>'
+essentials.function.run-many: '<success-prefix/><success><var>{functions}</var> functions from <var>{function}</var> were run (<var>{commands}</var> {commands, plural, one {command} other {commands}}).</success>'
+essentials.function.run-as: '<success-prefix/><success>The function <var>{function}</var> was run as <var>{entity}</var> (<var>{commands}</var> {commands, plural, one {command} other {commands}}).</success>'
+essentials.function.macro-failed: '<error-prefix/><error>The function <var>{function}</var> could not be run with macro arguments.</error>'
+essentials.function.macro-run: '<success-prefix/><success>The function <var>{function}</var> was run with macro arguments. Macro errors are shown in the console.</success>'
+
+# /gamemode
+essentials.gamemode.not-found: '<error-prefix/><error>The game mode was not found.</error>'
+essentials.gamemode.no-permission: '<error-prefix/><error>You do not have permission for this game mode.</error>'
+essentials.gamemode.self: '<success-prefix/><success>Your game mode was changed to </success>{gamemode}<success>.</success>'
+essentials.gamemode.summary: '<success-prefix/><success>The game mode of </success>{targets}<success> was changed to </success>{gamemode}<success>.</success>'
+essentials.gamemode.target: '<info-prefix/><info>Your game mode was changed to </info>{gamemode}<info>.</info>'
+
+# /gamerule
+essentials.gamerule.query: '<info-prefix/><info>The game rule </info>{rule}<info> is currently set to <var>{value}</var> in the world <var>{world}</var>.</info>'
+essentials.gamerule.set-all: '<success-prefix/><success>The game rule </success>{rule}<success> was set to <var>{value}</var> in all worlds.</success>'
+essentials.gamerule.set-world: '<success-prefix/><success>The game rule </success>{rule}<success> was set to <var>{value}</var> in the world <var>{world}</var>.</success>'
+
+# /give
+essentials.give.too-many: '<error-prefix/><error>At most <var>{max}</var> of </error>{item}<error> can be given.</error>'
+essentials.give.received: '<success-prefix/><success>You received <var>{amount}</var>x </success>{item}<success>.</success>'
+essentials.give.given: '<success-prefix/><success>You gave <var>{amount}</var>x </success>{item}<success> to </success>{targets}<success>.</success>'
+
+# /kill
+essentials.kill.self: '<success-prefix/><success>You were killed.</success>'
+essentials.kill.too-many: '<error-prefix/><error>You can kill at most {max} entities at once.</error><spacer> ({count})</spacer>'
+essentials.kill.killed-by: '<success-prefix/><success>You were killed by <var>{player}</var>.</success>'
+essentials.kill.killed: '<success-prefix/><success>You killed <var>{count}</var> {count, plural, one {entity} other {entities}}.</success>'
+essentials.kill.no-players: '<error-prefix/><error>You cannot kill players with this command. Use /kill @a instead.</error>'
+essentials.kill.killed-type: '<success-prefix/><success>You killed <var>{count}</var> {count, plural, one {entity} other {entities}} of type </success>{type}<success>.</success>'
+essentials.kill.killed-tag: '<success-prefix/><success>You killed <var>{count}</var> {count, plural, one {entity} other {entities}} from <var>{tag}</var>.</success>'
+essentials.kill.none-type: '<error-prefix/><error>No entities of type </error>{type}<error> were found.</error>'
+essentials.kill.none-tag: '<error-prefix/><error>No entities from <var>{tag}</var> were found.</error>'
+
+# Shared duration parts (restart countdown, weather)
+essentials.duration.seconds: '{count, plural, one {# second} other {# seconds}}'
+essentials.duration.milliseconds: '{count, plural, one {# millisecond} other {# milliseconds}}'
+essentials.duration.unlimited: 'Unlimited'
+
+# /list
+essentials.list.world-empty: '<error-prefix/><error>There are currently no players online in the world </error><var>{world}</var><error>.</error>'
+essentials.list.world: '<info-prefix/><info>There are currently </info><var>{count}</var><info> players online in the world </info><var>{world}</var><info>: </info>{players}'
+essentials.list.server-empty: '<info-prefix/><info>There are currently </info><var>{count}</var><info> of a max of </info><var>{max}</var><info> players online.</info>'
+essentials.list.server: '<info-prefix/><info>There are currently </info><var>{count}</var><info> of a max of </info><var>{max}</var><info> players online: </info>{players}'
+essentials.list.entry: '<var>{player}</var>'
+essentials.list.entry-uuid: '<var>{player} ({uuid})</var>'
+
+# /op
+essentials.op.already: '<error-prefix/><error>The player </error><var>{player}</var><error> is already an operator.</error>'
+essentials.op.success: '<success-prefix/><var>{player}</var><success> is now an operator.</success>'
+essentials.op.target: '<info-prefix/><info>You are now an operator.</info>'
+
+# /reload
+essentials.reload.reloading: '<info-prefix/><info>Reloading the server...</info>'
+essentials.reload.folia: '<error-prefix/><error><smallcaps>The server could not be reloaded completely because Folia is used.</smallcaps></error>'
+essentials.reload.done: "<success-prefix/><success>The server has been reloaded.</success>\n<error-prefix/><error><smallcaps>Please note that this is not a plugin reload, which is no longer supported. If plugins changed, please restart the server.</smallcaps></error>"
+
+# /restart
+essentials.admin.help.restart: 'Restarts the server, right away or after a delay'
+essentials.restart.none-scheduled: '<error-prefix/><error>No restart is scheduled.</error>'
+essentials.restart.cancelled: '<success-prefix/><success>The scheduled restart has been cancelled.</success>'
+essentials.restart.cancelled-broadcast: '<error-prefix/><error>The scheduled restart has been cancelled.</error>'
+essentials.restart.restarting: '<success-prefix/><success>You are restarting the server...</success>'
+essentials.restart.notify: '<success-prefix/><var>{player}</var><success> is restarting the server...</success>'
+essentials.restart.delay-too-short: '<error-prefix/><error>The delay must be at least 1 second.</error>'
+essentials.restart.now: '<success-prefix/><success>The server is restarting </success><var>now</var><success>...</success>'
+essentials.restart.countdown: '<success-prefix/><success>The server restarts in </success>{time}<success>...</success>'
+essentials.restart.countdown-reason: "<success-prefix/><success>The server restarts in </success>{time}<success>...</success>\n<info-prefix/><spacer>Reason: </spacer><info>{reason}</info>"
+essentials.restart.actionbar: '<success>Restart in </success>{time}'
+essentials.restart.kick: '<error>The server is restarting...</error>'
+essentials.restart.join-title: 'THE SERVER IS RESTARTING'
+essentials.restart.join-reason: '<var>The server is about to restart.</var>'
+essentials.restart.join-footer: '<spacer>Please try again after the restart.</spacer>'
+
+# /ride
+essentials.ride.entities-only: '<error-prefix/><error>This form of the command can only be run by an entity.</error>'
+essentials.ride.riding: '<success-prefix/><success>You are now riding </success><var>{vehicle}</var><success>.</success>'
+essentials.ride.mounted: '<success-prefix/><success>You put </success><var>{rider}</var><success> on </success><var>{vehicle}</var><success>.</success>'
+essentials.ride.not-riding: '<error-prefix/><var>{rider}</var><error> is not riding any vehicle.</error>'
+essentials.ride.dismounted: '<success-prefix/><var>{rider}</var><success> has been dismounted.</success>'
+essentials.ride.already-riding: '<error-prefix/><var>{rider}</var><error> is already riding </error><var>{vehicle}</var><error>.</error>'
+essentials.ride.already-riding-unknown: '<error-prefix/><var>{rider}</var><error> is already riding </error><var>a vehicle</var><error>.</error>'
+essentials.ride.vehicle-is-player: '<error-prefix/><error>Entities cannot be put on players.</error>'
+essentials.ride.loop: '<error-prefix/><error>An entity cannot be put on itself or one of its passengers.</error>'
+essentials.ride.wrong-dimension: '<error-prefix/><error>Entities in different dimensions cannot be put on each other.</error>'
+essentials.ride.mount-failed: '<error-prefix/><var>{rider}</var><error> cannot be put on </error><var>{vehicle}</var><error>.</error>'
+
+# /seed
+essentials.seed.message: '<info-prefix/><info>The seed of the world </info><var>{world}</var><info> is </info><var>{seed}</var><info>.</info>'
+essentials.seed.copy-hover: '<info><smallcaps>Click to copy the seed.</smallcaps></info>'
+
+# /setidletimeout
+essentials.setidletimeout.success: '<success-prefix/><success>The idle timeout has been set to </success><var>{minutes, plural, one {# minute} other {# minutes}}</var><success>.</success>'
+
+# /setworldspawn
+essentials.setworldspawn.invalid-position: '<error-prefix/><error>Invalid position for the world spawn.</error>'
+essentials.setworldspawn.success: '<success-prefix/><success>The world spawn of </success><var>{world}</var><success> has been changed.</success>'
+
+# /sound
+essentials.sound.no-player-source: '<error-prefix/><error>Without a target, only a player can run this command.</error>'
+essentials.sound.stopped-all: '<success-prefix/><success>All sounds have been stopped.</success>'
+essentials.sound.stopped: '<success-prefix/><success>The sounds of </success><var>{player}</var><success> have been stopped.</success>'
+essentials.sound.stopped-many: '<success-prefix/><success>The sounds of </success><var>{count} players</var><success> have been stopped.</success>'
+essentials.sound.too-far: '<error-prefix/><error>The sound is too far away to be heard.</error>'
+essentials.sound.played: '<success-prefix/><success>The sound has been played for </success>{targets}<success>.</success>'
+
+# /spectate
+essentials.spectate.not-spectating: '<error-prefix/><error>You are not spectating anyone.</error>'
+essentials.spectate.stopped: '<success-prefix/><success>You are no longer spectating </success><var>{target}</var><success>.</success>'
+essentials.spectate.self: '<error-prefix/><error>A player cannot spectate themselves.</error>'
+essentials.spectate.success: '<success-prefix/><var>{player}</var><success> is now spectating </success><var>{target}</var><success>.</success>'
+essentials.spectate.target: '<success-prefix/><success>You are now spectating </success><var>{target}</var><success>.</success>'
+essentials.spectate.no-player: '<error-prefix/><error>Please name the player who should spectate.</error>'
+
+# /stop
+essentials.stop.stopping: '<success-prefix/><success>The server is shutting down...</success>'
+essentials.stop.notify: '<success-prefix/><var>{player}</var><success> is shutting down the server...</success>'
+essentials.stop.kick: '<error>The server is shutting down...</error>'
+
+# /summon
+essentials.summon.not-summonable: '<error-prefix/><error>This entity type cannot be summoned.</error>'
+essentials.summon.invalid-position: '<error-prefix/><error>Invalid position for summoning.</error>'
+essentials.summon.success: '<success-prefix/><success>You summoned {count, plural, =1 {} other {# }}</success>{entity}<success>.</success>'
+
+# /teleport
+essentials.teleport.one-destination: '<error-prefix/><error>Only one entity is allowed as the destination.</error>'
+essentials.teleport.no-entity: '<error-prefix/><error>No entity was found.</error>'
+essentials.teleport.entities-only: '<error-prefix/><error>This command can only be run by an entity.</error>'
+essentials.teleport.too-many: '<error-prefix/><error>You can teleport at most {max} entities at once.</error>'
+essentials.teleport.invalid-position: '<error-prefix/><error>Invalid position for a teleport.</error>'
+essentials.teleport.teleported: '<success-prefix/><success>You have been teleported to </success><var>{destination}</var><success>.</success>'
+essentials.teleport.teleported-world: '<success-prefix/><success>You have been teleported to </success><var>{destination} in world {world}</var><success>.</success>'
+essentials.teleport.summary: '<success-prefix/>{targets}<success> {count, plural, one {was} other {were}} teleported to </success><var>{destination}</var><success>.</success>'
+
+# /time
+essentials.time.no-default-clock: '<error-prefix/><error>The world {world} has no default clock.</error>'
+essentials.time.set: '<success-prefix/><success>The time has been set to </success><var>{ticks} ticks</var><success>.</success>'
+essentials.time.no-marker: '<error-prefix/><error>The clock {clock} has no time marker {marker}.</error>'
+essentials.time.set-marker: '<success-prefix/><success>The time has been set to </success><var>{marker}</var><success>.</success>'
+essentials.time.added: '<success-prefix/><success>The time has been advanced by </success><var>{ticks} ticks</var><success>.</success>'
+essentials.time.rewound: '<success-prefix/><success>The time has been turned back by </success><var>{ticks} ticks</var><success>.</success>'
+essentials.time.already-paused: '<error-prefix/><error>The clock {clock} is already paused.</error>'
+essentials.time.already-running: '<error-prefix/><error>The clock {clock} is already running.</error>'
+essentials.time.paused: '<success-prefix/><success>The clock </success><var>{clock}</var><success> has been paused.</success>'
+essentials.time.resumed: '<success-prefix/><success>The clock </success><var>{clock}</var><success> is running again.</success>'
+essentials.time.rate-unchanged: '<error-prefix/><error>The clock {clock} already runs at the rate {rate}.</error>'
+essentials.time.rate: '<success-prefix/><success>The rate of the clock </success><var>{clock}</var><success> has been set to </success><var>{rate}</var><success>.</success>'
+essentials.time.query: '<info-prefix/><info>The </info><var>time</var><info> of the clock </info><var>{clock}</var><info> in the world </info><var>{world}</var><info> is </info><var>{ticks} ticks!</var>'
+essentials.time.query-gametime: '<info-prefix/><info>The </info><var>game time</var><info> in the world </info><var>{world}</var><info> is </info><var>{ticks} ticks!</var>'
+essentials.time.timeline-wrong-clock: '<error-prefix/><error>The timeline {timeline} does not belong to the clock {clock}.</error>'
+essentials.time.query-timeline: '<info-prefix/><info>The timeline </info><var>{timeline}</var><info> in the world </info><var>{world}</var><info> is at </info><var>{ticks} ticks!</var>'
+essentials.time.query-timeline-repetitions: '<info-prefix/><info>The timeline </info><var>{timeline}</var><info> in the world </info><var>{world}</var><info> has repeated </info><var>{count, plural, one {# time} other {# times}}</var><info>!</info>'
+essentials.time.marker.day: 'day'
+essentials.time.marker.noon: 'noon'
+essentials.time.marker.night: 'night'
+essentials.time.marker.midnight: 'midnight'
+essentials.time.marker.wake-up-from-sleep: 'wake-up'
+essentials.time.marker.roll-village-siege: 'village siege'
+
+# /weather
+essentials.weather.type.clear: 'clear'
+essentials.weather.type.rain: 'rain'
+essentials.weather.type.thunder: 'thunder'
+essentials.weather.query: '<info-prefix/><info>The weather in the world </info><var>{world}</var><info> is currently </info><var>{weather}</var><info>.</info>'
+essentials.weather.duration-too-short: '<error-prefix/><error>The duration must be at least 1 tick.</error>'
+essentials.weather.changed: '<success-prefix/><success>The weather in all worlds has been changed to </success><var>{weather}</var><success> for </success><var>{ticks} ticks (</var>{readable}<var>)</var><success>.</success>'
+essentials.weather.changed-infinite: '<success-prefix/><success>The weather in all worlds has been changed to </success><var>{weather}</var><success> for </success><var>an unlimited time</var><success>.</success>'
+
+# /whitelist
+essentials.whitelist.already-enabled: '<error-prefix/><error>The whitelist is already enabled.</error>'
+essentials.whitelist.not-enabled: '<error-prefix/><error>The whitelist is not enabled.</error>'
+essentials.whitelist.status-enabled: '<info-prefix/><info>The whitelist is currently </info><var>enabled</var><info>.</info>'
+essentials.whitelist.status-disabled: '<info-prefix/><info>The whitelist is currently </info><var>disabled</var><info>.</info>'
+essentials.whitelist.reloaded: '<success-prefix/><success>The whitelist has been reloaded.</success>'
+essentials.whitelist.already-listed: '<error-prefix/><error>The player is already on the whitelist.</error>'
+essentials.whitelist.added: '<success-prefix/><success>The player </success><var>{player}</var><success> has been added to the whitelist.</success>'
+essentials.whitelist.not-listed: '<error-prefix/><error>The player is not on the whitelist.</error>'
+essentials.whitelist.removed: '<success-prefix/><success>The player </success><var>{player}</var><success> has been removed from the whitelist.</success>'
+essentials.whitelist.enabled: '<success-prefix/><success>The whitelist has been enabled.</success>'
+essentials.whitelist.disabled: '<success-prefix/><success>The whitelist has been disabled.</success>'
+essentials.whitelist.loading: '<info-prefix/><info>Loading whitelist information...</info>'
+essentials.whitelist.empty: '<error-prefix/><error>There are no players on the whitelist.</error>'
+essentials.whitelist.title: '<primary><bold><smallcaps>Whitelist</smallcaps></bold></primary><spacer> ({count})</spacer>'
+essentials.whitelist.entry-online: '<var>{player}</var> <spacer>(</spacer><success>Online</success><spacer>)</spacer>'
+essentials.whitelist.entry-offline: '<var>{player}</var> <spacer>(</spacer><error>Offline</error><spacer>)</spacer>'
+
+# Sign lore (SignVisualHandler)
+essentials.sign-lore.signed-by: '<var>✦ </var><smallcaps>Signed by </smallcaps>{signer}<var> ✦</var>'
+essentials.sign-lore.signed-at: '<var>» </var><smallcaps>Signed on </smallcaps><var><bold>{date}</bold> «</var>'
+essentials.sign-lore.description: '<var>» </var><smallcaps>Description:</smallcaps>'
+
+# Listeners
+essentials.listener.portal-nether-locked: '<error-prefix/><error>The Nether is currently disabled.</error>'
+essentials.listener.portal-end-locked: '<error-prefix/><error>The End is currently disabled.</error>'
+essentials.listener.portal-locked: '<error-prefix/><error>You cannot use this portal!</error>'
+essentials.listener.portal-bypassed: '<success-prefix/><success>You bypassed the portal lock.</success>'
+essentials.listener.gamemode-switch-denied: '<error-prefix/><error>You do not have permission to switch to the game mode </error>{gamemode}<error>!</error>'
+essentials.listener.gamemode-switched: '<success-prefix/><success>You switched the game mode to </success>{gamemode}<success>.</success>'
+essentials.listener.special-item-date-pattern: 'yyyy-MM-dd ''at'' HH:mm'
+essentials.listener.special-item-found-by: '<info><bold>→</bold></info> <smallcaps>Found by </smallcaps><var><bold>{player}</bold></var>'
+essentials.listener.special-item-found-at: '<info><bold>→</bold></info> <smallcaps>Found on </smallcaps><var>{date}</var>'
+essentials.listener.special-item-announcement: '<success-prefix/><var>{player}</var><success> received </success>{item}<success>!</success>'
+essentials.listener.unknown-command: "<error-prefix/>{unknown}\n<error-prefix/><error><underlined>{command}</underlined></error>{here}"
+
+# World service and world folder names
+essentials.world-folder-name.invalid: '<error-prefix/><error>The world name may only contain letters, digits, _ and - and be at most {max} characters long.</error>'
+essentials.world-service.create-folia: '<error-prefix/><error>Creating worlds is not supported on Folia servers.</error>'
+essentials.world-service.already-exists: '<error-prefix/><error>The world already exists.</error>'
+essentials.world-service.creating: '<info-prefix/><info>Creating the world...</info>'
+essentials.world-service.create-failed: '<error-prefix/><error>The world could not be created.</error>'
+essentials.world-service.created: '<success-prefix/><success>The world </success><var>{world}</var><success> has been created.</success>'
+essentials.world-service.load-folia: '<error-prefix/><error>Loading worlds is not supported on Folia servers.</error>'
+essentials.world-service.not-found: '<error-prefix/><error>The world does not exist.</error>'
+essentials.world-service.already-loaded: '<error-prefix/><error>The world is already loaded.</error>'
+essentials.world-service.loading: '<info-prefix/><info>Loading the world...</info>'
+essentials.world-service.load-failed: '<error-prefix/><error>The world could not be loaded. ({code})</error>'
+essentials.world-service.loaded: '<success-prefix/><success>The world </success><var>{world}</var><success> has been loaded.</success>'
+essentials.world-service.no-overworld: '<error-prefix/><error>There is no overworld</error>'
+essentials.world-service.teleporting-players: '<info-prefix/><info>Teleporting players out of the world...</info>'
+essentials.world-service.unloading: '<info-prefix/><info>Unloading the world...</info>'
+essentials.world-service.unload-failed: '<error-prefix/><error>The world could not be unloaded.</error>'
+essentials.world-service.unloaded: '<success-prefix/><success>The world </success><var>{world}</var><success> has been unloaded.</success>'
+essentials.world-service.deleted: '<success-prefix/><success>The world </success><var>{world}</var><success> has been deleted.</success>'
+
+# /effect (Minestom: own effects)
+essentials.effect.list-self: '<info-prefix/><info>You currently have </info><var>{count}</var><info> active {count, plural, one {effect} other {effects}}: </info>{effects}'
+
+# /summon (Minestom)
+essentials.summon.no-world: '<error-prefix/><error>There is no world to summon in.</error>'
+
+# Arguments (Minestom essentials-arguments)
+essentials.argument.item-not-found: '<error-prefix/><error>The item {item} was not found.</error>'
+
+# Shared (Minestom: /time and /weather queries from the console)
+essentials.common.no-world: '<error-prefix/><error>Please run this command in a world.</error>'
+
+# /list (Minestom: no maximum player count)
+essentials.list.none-online: '<error-prefix/><error>There are currently no players online.</error>'
+essentials.list.online: '<info-prefix/><info>There {count, plural, one {is} other {are}} currently </info><var>{count}</var><info> {count, plural, one {player} other {players}} online: </info>{players}'
+
+# /time (Minestom: default clock of the instance)
+essentials.time.query-days: '<info-prefix/><info>The </info><var>time</var><info> in the world </info><var>{world}</var><info> is </info><var>{days, plural, one {# day} other {# days}}!</var>'
+essentials.time.query-time: '<info-prefix/><info>The </info><var>time</var><info> in the world </info><var>{world}</var><info> is </info><var>{ticks} ticks!</var>'
+essentials.time.query-daytime: '<info-prefix/><info>The </info><var>time of day</var><info> in the world </info><var>{world}</var><info> is </info><var>{ticks} ticks!</var>'
+essentials.time.time-paused: '<success-prefix/><success>Time has been paused.</success>'
+essentials.time.time-resumed: '<success-prefix/><success>Time is running again.</success>'
+essentials.time.time-rate: '<success-prefix/><success>Time now runs at the rate </success><var>{rate}</var><success>.</success>'
+
+# /weather (Minestom: per instance, optional duration)
+essentials.weather.changed-world: '<success-prefix/><success>The weather in the world </success><var>{world}</var><success> has been changed to </success><var>{weather}</var><success>.</success>'
+essentials.weather.changed-world-duration: '<success-prefix/><success>The weather in the world </success><var>{world}</var><success> has been changed to </success><var>{weather}</var><success> for </success>{duration}<success>.</success>'
+essentials.weather.changed-all: '<success-prefix/><success>The weather in all worlds has been changed to </success><var>{weather}</var><success>.</success>'
+essentials.weather.changed-all-duration: '<success-prefix/><success>The weather in all worlds has been changed to </success><var>{weather}</var><success> for </success>{duration}<success>.</success>'
+
+# /surfcore essentials speed (Minestom)
+essentials.speed.out-of-range: '<error-prefix/><error>The speed must be between 0 and 10.</error>'
+
+# /surfcore essentials top (Minestom)
+essentials.top.chunk-not-loaded: '<error-prefix/><error>The chunk is not loaded.</error>'
+essentials.top.no-block: '<error-prefix/><error>No block was found.</error>'
+
+# /spectate (Minestom)
+essentials.spectate.other-world: '<error-prefix/><error>The target is in another world.</error>'

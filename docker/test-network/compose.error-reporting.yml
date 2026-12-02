@@ -1,0 +1,26 @@
+# Error reporting test (docs/error-reporting.md): a fake Sentry endpoint and the DSN pointing at
+# it. Layered on top of compose.yml, with the dummy plugin copied into plugins/paper first:
+#
+#   ../../gradlew -p ../../test/error-dummy-plugin jar
+#   cp ../../test/error-dummy-plugin/build/libs/surf-error-dummy.jar plugins/paper/
+#   docker compose -f compose.yml -f compose.error-reporting.yml up -d paper error-capture
+#
+# Captured envelopes land in ./data/error-capture/envelopes.jsonl. To test GlitchTip itself,
+# point SURF_CORE_SENTRY_DSN at a project DSN of your GlitchTip instead.
+services:
+  error-capture:
+    image: python:3.13-alpine
+    command: ["python", "-u", "/capture.py"]
+    volumes:
+      - ./error-capture/capture.py:/capture.py:ro
+      - ./data/error-capture:/captures
+    restart: unless-stopped
+
+  paper:
+    environment:
+      SURF_CORE_SENTRY_DSN: http://testkey@error-capture:8000/1
+      SURF_CORE_SENTRY_ENVIRONMENT: test
+      # Retry cached events every 10 s instead of every minute.
+      SURF_CORE_SENTRY_RETRY_SECONDS: "10"
+      # SURF_CORE_SENTRY_DEBUG=true docker compose … up: the SDK's own diagnostics in the log.
+      SURF_CORE_SENTRY_DEBUG: ${SURF_CORE_SENTRY_DEBUG:-false}

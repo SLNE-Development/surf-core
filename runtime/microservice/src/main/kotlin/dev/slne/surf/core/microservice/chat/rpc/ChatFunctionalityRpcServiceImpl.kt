@@ -1,0 +1,17 @@
+package dev.slne.surf.core.microservice.chat.rpc
+
+import dev.slne.surf.core.api.chat.functionality.Functionalities
+import dev.slne.surf.core.core.common.chat.rpc.ChatFunctionalityRpcService
+import dev.slne.surf.core.microservice.chat.repository.functionality.FunctionalityRepository
+
+object ChatFunctionalityRpcServiceImpl : ChatFunctionalityRpcService {
+    override suspend fun findFunctionalities(serverName: String): Functionalities =
+        FunctionalityRepository.findByServerOrCreate(serverName)
+
+    override suspend fun findAllFunctionalities(): Map<String, Functionalities> =
+        FunctionalityRepository.findAll()
+
+    override suspend fun saveFunctionalities(serverName: String, functionalities: Functionalities) {
+        FunctionalityRepository.updateOrCreate(serverName, functionalities)
+    }
+}

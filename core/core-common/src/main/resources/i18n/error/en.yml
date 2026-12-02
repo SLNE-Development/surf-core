@@ -1,0 +1,3 @@
+# Texts of error reporting (docs/error-reporting.md, docs/translations.md). Keys: error.<area>.<name>.
+error.command.internal: '<error-prefix/><error>Internal error, code </error><var>{code}</var>'
+error.command.internal-hover: '<info>Tell the team this code so they can find the error.</info>'

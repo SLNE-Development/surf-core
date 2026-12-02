@@ -1,0 +1,63 @@
+# The former surf-maintenance (docs/join-requirements.md). Keys: maintenance.<area>.<name>.
+# Texts ending in -global are about the whole network, -server about the server {server}.
+# The MOTD and version text of the server list are not here: they are config values
+# (/surfcorevelocity config set maintenance …), shown without a player.
+
+# /surfcorevelocity maintenance
+maintenance.admin.help.enable: 'Aktiviert den globalen Wartungsmodus (optional nach einem Countdown)'
+maintenance.admin.help.disable: 'Deaktiviert den globalen Wartungsmodus'
+maintenance.admin.help.status: 'Zeigt den globalen Wartungsmodus'
+maintenance.admin.help.kick: 'Kickt alle Spieler ohne Bypass aus dem Netzwerk'
+maintenance.admin.help.cancel: 'Bricht den globalen Wartungs-Countdown ab'
+maintenance.admin.help.server: 'Wartungsmodus eines Servers'
+
+maintenance.argument.invalid-duration: '<error-prefix/><error>Bitte gebe eine gültige Dauer an. (z.B. 10s, 5m, 1h, 2d, 1w)</error>'
+maintenance.argument.server-not-found: '<error-prefix/><error>Der Server wurde nicht gefunden.</error>'
+
+maintenance.enable.server-gone: '<error-prefix/><error>Der Server {server} existiert nicht mehr.</error>'
+maintenance.enable.already-enabled-global: '<error-prefix/><error>Der globale Wartungsmodus ist bereits aktiviert.</error>'
+maintenance.enable.already-enabled-server: '<error-prefix/><error>Der Wartungsmodus für den Server {server} ist bereits aktiviert.</error>'
+maintenance.enable.enabled-global: '<success-prefix/><success>Der globale Wartungsmodus wurde aktiviert.</success>'
+maintenance.enable.enabled-server: '<success-prefix/><success>Der Wartungsmodus für den Server {server} wurde aktiviert.</success>'
+maintenance.enable.countdown-running-global: '<error-prefix/><error>Es läuft bereits ein Wartungs-Countdown.</error>'
+maintenance.enable.countdown-running-server: '<error-prefix/><error>Es läuft bereits ein Wartungs-Countdown für den Server {server}.</error>'
+maintenance.enable.countdown-started-global: '<success-prefix/><success>Der Wartungs-Countdown wurde für {time} gestartet.</success>'
+maintenance.enable.countdown-started-server: '<success-prefix/><success>Der Wartungs-Countdown für den Server {server} wurde für {time} gestartet.</success>'
+
+maintenance.disable.not-enabled-global: '<error-prefix/><error>Der globale Wartungsmodus ist nicht aktiviert.</error>'
+maintenance.disable.not-enabled-server: '<error-prefix/><error>Der Wartungsmodus für den Server {server} ist nicht aktiviert.</error>'
+maintenance.disable.disabled-global: '<success-prefix/><success>Der globale Wartungsmodus wurde deaktiviert.</success>'
+maintenance.disable.disabled-server: '<success-prefix/><success>Der Wartungsmodus für den Server {server} wurde deaktiviert.</success>'
+
+# {state} is maintenance.status.enabled or .disabled, {countdown} maintenance.status.countdown or nothing
+maintenance.status.global: '<info-prefix/><info>Der globale Wartungsmodus ist derzeit </info>{state}{countdown}<info>.</info>'
+maintenance.status.server: '<info-prefix/><info>Der Wartungsmodus für den Server {server} ist derzeit </info>{state}{countdown}<info>.</info>'
+maintenance.status.enabled: '<error>aktiviert</error>'
+maintenance.status.disabled: '<success>deaktiviert</success>'
+maintenance.status.countdown: '<info> (Countdown läuft)</info>'
+
+maintenance.kick.kicked-global: '<success-prefix/><success>Alle Spieler ohne Bypass-Berechtigung wurden gekickt.</success>'
+maintenance.kick.kicked-server: '<success-prefix/><success>Alle Spieler für den Server {server} ohne Bypass-Berechtigung wurden gekickt.</success>'
+
+maintenance.cancel.no-countdown-global: '<error-prefix/><error>Es läuft kein Wartungs-Countdown.</error>'
+maintenance.cancel.no-countdown-server: '<error-prefix/><error>Es läuft kein Wartungs-Countdown für den Server {server}.</error>'
+maintenance.cancel.cancelled-global: '<success-prefix/><success>Der Wartungs-Countdown wurde abgebrochen.</success>'
+maintenance.cancel.cancelled-server: '<success-prefix/><success>Der Wartungs-Countdown für den Server {server} wurde abgebrochen.</success>'
+
+# Broadcasts to every player of the network
+maintenance.broadcast.countdown-global: '<error><bold>⚠ WARTUNGSARBEITEN</bold></error> <dark>|</dark> Die Wartungsarbeiten starten in <var>{time}</var>.'
+maintenance.broadcast.countdown-server: '<error><bold>⚠ WARTUNGSARBEITEN</bold></error> <dark>|</dark> Die Wartungsarbeiten für den Server <var>{server}</var> starten in <var>{time}</var>.'
+maintenance.broadcast.cancelled-global: '<error><bold>⚠ WARTUNGSARBEITEN</bold></error> <dark>|</dark> Die Wartungsarbeiten wurden abgebrochen.'
+maintenance.broadcast.cancelled-server: '<error><bold>⚠ WARTUNGSARBEITEN</bold></error> <dark>|</dark> Der Wartungs-Countdown für den Server <var>{server}</var> wurde abgebrochen.'
+
+# Countdown durations, parts joined with a space ("1 Minute 30 Sekunden")
+maintenance.time.hours: '{count, plural, one {# Stunde} other {# Stunden}}'
+maintenance.time.minutes: '{count, plural, one {# Minute} other {# Minuten}}'
+maintenance.time.seconds: '{count, plural, one {# Sekunde} other {# Sekunden}}'
+
+# Disconnect messages (*.title: plain headline, written in capitals by surf-api)
+maintenance.disconnect.network-title: 'DER SERVER BEFINDET SICH IM WARTUNGSMODUS'
+maintenance.disconnect.network: "<var>Zurzeit werden Wartungen am Server durchgeführt.</var>\n<spacer>Weitere Informationen findest du in unserem Discord.</spacer>"
+maintenance.disconnect.network-started: "<var>Es werden nun Wartungen am Server durchgeführt.</var>\n<spacer>Weitere Informationen findest du in unserem Discord.</spacer>"
+maintenance.disconnect.server-title: 'SERVER IN WARTUNGSMODUS'
+maintenance.disconnect.server: "<var>Der Server {server} befindet sich im Wartungsmodus.</var>\n<spacer>Weitere Informationen findest du in unserem Discord.</spacer>"

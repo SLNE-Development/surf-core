@@ -1,0 +1,68 @@
+# The core: /surfcore core …, /surfcorevelocity core …, connection and shutdown messages
+# (docs/translations.md). Keys: core.<area>.<name>.
+core.admin.help.reload: 'Lädt die Server-Konfiguration (config.yml) neu'
+core.admin.help.clearplayercache: 'Leert die Spieler-Caches und synchronisiert alle Server neu'
+core.admin.help.testsend: 'Testet das Senden mit Rückmeldung auf einen Server oder Proxy'
+core.admin.help.version: 'Zeigt die Version von surf-core auf diesem Proxy'
+core.admin.help.statusmessages: 'Schaltet die Service-Statusnachrichten für dich an oder aus'
+core.admin.help.players: 'Zeigt alle Spieler im Netzwerk'
+core.admin.help.player: 'Sucht einen Spieler, zeigt seine Daten oder sendet ihm eine Nachricht'
+core.admin.help.services: 'Zeigt alle Server im Netzwerk'
+core.admin.help.service: 'Zeigt einen Server, fährt ihn herunter oder führt einen Befehl darauf aus'
+
+core.admin.reloaded: '<success-prefix/><success>Die Konfiguration wurde neu geladen.</success>'
+core.admin.player-cache-cleared: '<success-prefix/><success>Die Spieler-Caches wurden geleert.</success>'
+core.admin.player-resync: '<info-prefix/><info>Die Spieler werden nun auf allen Servern neu synchronisiert.</info>'
+
+core.version.running: '<info-prefix/><info>Dieser Proxy läuft mit </info><var>surf-core-velocity</var><info> Version </info><var>{version}</var><info> auf </info><var>{platform} {platform-version}</var><info> von </info><var>{vendor}</var><info>.</info>'
+core.version.launched: '<spacer> (und wurde vom Core-Launcher gestartet)</spacer>'
+
+core.status-messages.enabled: '<success-prefix/><success>Du erhältst nun wieder Service Statusnachrichten.</success>'
+core.status-messages.disabled: '<success-prefix/><success>Du erhältst nun keine Service Statusnachrichten mehr.</success>'
+
+core.players.empty: '<error-prefix/><error>Derzeit sind keine Spieler auf dem Netzwerk online.</error>'
+core.players.list: '<info-prefix/><info>Derzeit sind </info><var>{count}</var><info> Spieler auf dem Netzwerk online: </info>{players}'
+core.players.entry-hover: '<info>Online auf </info><var>{server} ({proxy})</var>'
+
+core.player.find: '<info-prefix/><info>Der Spieler </info><var>{player}</var><info> ist derzeit online auf </info><var>{server} ({proxy})</var><info>. </info>{teleport}'
+core.player.teleport-button: '<spacer>[TP]</spacer>'
+core.player.teleport-hover: '<info>Teleportiere dich zu {player}</info>'
+core.player.info: "<info-prefix/><spacer>*{line}</spacer><var>{player}</var><spacer>{line}*</spacer>\n<info-prefix/>\n<info-prefix/><info>UUID: </info><var>{uuid}</var>\n<info-prefix/><info>Letzter Name: </info><var>{name}</var>\n<info-prefix/><info>Aktueller Server: </info><var>{server}</var>\n<info-prefix/><info>Aktueller Proxy: </info><var>{proxy}</var>\n<info-prefix/><info>Erstmals gesehen: </info><var>{first-seen}</var>\n<info-prefix/><info>Verbindung transferiert: </info><var>{transferred}</var>\n<info-prefix/><info>Ip Adresse: </info><var>{ip}</var>\n<info-prefix/>\n<info-prefix/><spacer>*{footer}*</spacer>"
+core.player.yes: 'ja'
+core.player.no: 'nein'
+
+core.notify.message: '<info-prefix/>{prefix}{message}'
+core.notify.sent: '<info-prefix/><info>Die Nachricht wurde gesendet.</info>'
+core.notify.prefix-moderation: '<spacer>[</spacer><error>MODERATION</error><spacer>]</spacer> '
+core.notify.prefix-system: '<spacer>[</spacer><var>SYSTEM</var><spacer>]</spacer> '
+core.notify.prefix-warn: '<spacer>[</spacer><error><bold>WARNUNG</bold></error><spacer>]</spacer> '
+
+core.services.empty: '<error-prefix/><error>Derzeit sind keine Server auf dem Netzwerk online.</error>'
+core.services.list: '<info-prefix/><info>Derzeit sind </info><var>{count}</var><info> Server aktiv: </info>{services}'
+core.services.entry-hover: "<info>ID: </info><var>{id}</var>\n<info>Spieler: </info><var>{players}/{max}</var>"
+
+core.service.shutting-down: '<info-prefix/><info>Der Server </info><var>{server}</var><info> wird heruntergefahren...</info>'
+core.service.shutdown-success: '<success-prefix/><success>Der Server </success><var>{server}</var><success> wurde erfolgreich heruntergefahren.</success>'
+core.service.shutdown-failed: '<error-prefix/><error>Der Server </error><var>{server}</var><error> konnte nicht heruntergefahren werden.</error>'
+core.service.shutdown-confirm: '<info>Möchtest du wirklich den Server </info><var>{server}</var><info> herunterfahren? Es sind derzeit </info><var>{count}</var><info> Spieler online!</info>'
+core.service.shutdown-warning: 'Alle Spieler auf diesem Server verlieren ihre Verbindung.'
+core.service.info: "<info-prefix/><spacer>*{line}</spacer><var>{server}</var><spacer>{line}*</spacer>\n<info-prefix/>\n<info-prefix/><info>ID: </info><var>{id}</var>\n<info-prefix/><info>Interner Name: </info><var>{server}</var>\n<info-prefix/><info>Anzeigename: </info><var>{display-name}</var>\n<info-prefix/><info>Serverkategorie: </info><var>{category}</var>\n<info-prefix/><info>Servertyp: </info><var>{type}</var>\n<info-prefix/><info>Status: </info><var>{state}</var>\n<info-prefix/><info>Spieler: </info><var>{players}/{max}</var>\n<info-prefix/><info>Uptime: </info>{uptime}\n<info-prefix/>\n<info-prefix/><spacer>*{footer}*</spacer>"
+core.service.type-proxy: 'Proxy'
+core.service.type-backend: 'Backend'
+core.service.sudo-blocked: '<error-prefix/><error>Du darfst diesen Befehl nicht auf dem Server </error><var>{server}</var><error> ausführen.</error>'
+core.service.sudo-success: '<success-prefix/><success>Der Befehl wurde erfolgreich auf dem Server </success><var>{server}</var><success> ausgeführt.</success>'
+core.service.sudo-failed: '<error-prefix/><error>Der Befehl konnte nicht auf dem Server </error><var>{server}</var><error> ausgeführt werden.</error>'
+
+core.status.unreachable: '<error-prefix/><error>Der Server </error><var>{server}</var><error> hat derzeit Verbindungsprobleme!</error>'
+core.status.crashed: '<error-prefix/><error>Der Server </error><var>{server}</var><error> hat die Verbindung verloren! (CRASH?)</error>'
+core.status.repeated: '<error-prefix/><error>Der Server </error><var>{server}</var><error> hat derzeit Verbindungsprobleme! Check server logs. (x{count} {status})</error>'
+
+core.proxy.restart-notice: '<info-prefix/><error><bold>SYSTEM-NEUSTART</bold></error><spacer>: Derzeit werden Hintergrundsysteme neugestartet. Bitte habt Verständnis, sollten in diesem Zeitraum Probleme auftreten!</spacer>'
+core.proxy.shutdown-title: 'DER PROXY WIRD HERUNTERGEFAHREN.'
+core.proxy.no-other-proxy: '<spacer>Es wurde kein anderer Proxy Server gefunden, zu dem du wechseln könntest.</spacer>'
+core.proxy.stopping: '<var>Der Proxy wird heruntergefahren...</var>'
+core.proxy.reconnect-later: '<spacer>Bitte verbinde dich später erneut.</spacer>'
+
+core.shutdown.title: 'DER SERVER WIRD HERUNTERGEFAHREN.'
+core.shutdown.body: '<spacer>Der Server wurde gestoppt. Bitte versuche es später erneut.</spacer>'
+core.shutdown.body-reason: "<spacer>Der Server wurde gestoppt. Bitte versuche es später erneut.</spacer>\n<spacer>Grund: </spacer>{reason}"

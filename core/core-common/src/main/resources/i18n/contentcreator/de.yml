@@ -1,0 +1,9 @@
+# Texts of the contentcreator feature (docs/translations.md). Keys: contentcreator.<area>.<name>.
+
+# /surfcore contentcreator
+contentcreator.admin.help.reload: 'Lädt die Content-Creator-Konfiguration neu'
+contentcreator.admin.help.debug: 'Setzt deinen eigenen Twitch-Live-Status zum Testen'
+
+# /surfcore contentcreator debug <live|offline>
+contentcreator.debug.not-connected: '<error-prefix/><error>Du bist nicht mit Twitch verbunden.</error>'
+contentcreator.debug.state-changed: '<success-prefix/><success>Der Live-Status wurde erfolgreich auf {state} gesetzt.</success>'

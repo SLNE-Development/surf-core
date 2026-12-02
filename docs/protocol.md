@@ -1,6 +1,7 @@
 # Wire protocol
 
-surf-player talks over two connections, both named `surf-player`:
+surf-core talks over two connections, both named `surf-core` (one of each per process: every
+plugin and the microservice):
 
 - **RabbitMQ RPC** between the client plugins (Paper, Minestom, Velocity) and the single
   microservice. Every service is an `@RpcService` interface in
@@ -9,7 +10,7 @@ surf-player talks over two connections, both named `surf-player`:
   `core.client.<feature>.rpc/RpcServices.kt`. Requests time out after the configured
   `requestTimeoutSeconds` (default 60 s); chat history lookups additionally give up after 10 s.
   Commands wait at most 10 s (`INTERACTIVE_RPC_TIMEOUT`, core-client `command/ServiceCalls.kt`)
-  and then fail with "Der Dienst ist gerade nicht erreichbar. Bitte versuche es später erneut.";
+  and then fail with the translated `common.command.service-unavailable` message;
   the 60 s request timeout stays for background work such as playtime saves.
 - **Redis** (surf-redis) between the client plugins: events and requests for live cross-server
   messaging, synchronized structures and caches. The microservice does not use Redis.
@@ -21,6 +22,8 @@ stable:
 | Format                                                       | Consumer     |
 |--------------------------------------------------------------|--------------|
 | Redis stream `surf-discord:discord-roles:whitelisted-roles`  | surf-discord |
+| Redis request `DiscordMemberShipRequest` (class name)        | surf-discord |
+| Redis pub/sub channel `surf-core:changes`                    | web interfaces that edit config or translations |
 | Postgres table `public.account`                              | website      |
 
 ## Conventions
@@ -42,17 +45,45 @@ A client never calls an RPC method in a loop; batch methods exist instead
 (`createSettings`, `updateLoginStreak`).
 
 **Redis keys** of every raw Redisson structure, cache and sync structure are
-`surf-player:<feature>:<name>` (`playerRedisKey(feature, name)` in core-common), in kebab-case
+`surf-core:<feature>:<name>` (`coreRedisKey(feature, name)` in core-common), in kebab-case
 and without version suffixes. Events and requests are `@Serializable` classes in
 `core.client.<feature>.redis`; their names are their channel identity.
 
 surf-redis stores its sync structures (sync list, set, map, value) under keys of its own, which a
-caller cannot change: the id is given as `surf-player:<feature>:<name>` like every other key, and
+caller cannot change: the id is given as `surf-core:<feature>:<name>` like every other key, and
 surf-redis turns it into `surf-redis:sync:<list|set|map|value>:<id with ':' replaced by '_'>:<part>`
 (parts `stream`, `version` and, for maps, `snapshot`). The sync map
-`surf-player:vanish:vanished-players`, for example, lives in
-`surf-redis:sync:map:surf-player_vanish_vanished-players:stream`/`:version`. The tables below name
+`surf-core:vanish:vanished-players`, for example, lives in
+`surf-redis:sync:map:surf-core_vanish_vanished-players:stream`/`:version`. The tables below name
 the ids.
+
+## player, history, server, transfer (the core)
+
+RPC (`core.common.player.rpc`, microservice `microservice.player`, tables in schema
+`SURF_CORE_SCHEMA_CORE`, default `surf-core`):
+
+| Service             | Method                                   | Meaning                                                              |
+|---------------------|------------------------------------------|----------------------------------------------------------------------|
+| `PlayerRpcService`  | `findByUuid`, `findByName`               | the `PlayerRecord` (name, first/last seen, latest server/proxy)      |
+|                     | `findKnownNames`                         | last known name of every player (suggestion cache, every 5 min)      |
+|                     | `recordJoin(PlayerJoin)`                 | network join: upserts `surf_players`, adds name/IP/skin history entries that changed |
+|                     | `recordLeave(uuid, server, proxy)`       | network leave: last seen, latest server/proxy                        |
+| `HistoryRpcService` | `findNameHistory`, `findIpHistory`, `findTextureHistory` | the histories                                       |
+
+Redis:
+
+| Kind     | Id                                       | Content                                                                 |
+|----------|------------------------------------------|-------------------------------------------------------------------------|
+| sync map | `surf-core:player:players`               | uuid → `PlayerSession` of every online player (written by the proxy, or by a standalone Paper server) |
+| sync map | `surf-core:server:servers`               | name → `SurfServer`                                                     |
+| sync map | `surf-core:server:proxies`               | name → `SurfProxyServer`                                                |
+| sync map | `surf-core:player:authentication`        | Velocity login handshake data                                           |
+| sync map | `surf-core:player:last-server`           | Velocity: last backend per player                                       |
+| set cache| `surf-core:transfer:transferring-uuids`  | players in a proxy transfer, 15 s                                       |
+
+Events/requests: `SurfEventFireRedisEvent` (network events such as `SurfPlayerConnectEvent`),
+`SurfPlayerMessageRedisEvent` (`SurfPlayer.sendText`), `SendPlayerToServerRequest` /
+`SendPlayerToProxyRequest` (transfers), `ShutdownServerRequest`, `ExecuteCommandServerRequest`.
 
 ## chat
 
@@ -81,8 +112,8 @@ Redis:
 
 | Kind     | Name                                                                               | Purpose                                                                                       |
 |----------|------------------------------------------------------------------------------------|-----------------------------------------------------------------------------------------------|
-| map      | `surf-player:chat:reply-targets`                                                    | last direct message partner per player for `/reply`, 15 min TTL per entry                      |
-| sync set | `surf-player:chat:spies`                                                            | `SpyEntry(spy, observed)`: `/spy` network-wide; a spy's entries are removed when the spy leaves the network (`FriendConnectionRedisEvent` with `online = false`) or runs `/spy clear` |
+| map      | `surf-core:chat:reply-targets`                                                    | last direct message partner per player for `/reply`, 15 min TTL per entry                      |
+| sync set | `surf-core:chat:spies`                                                            | `SpyEntry(spy, observed)`: `/surfcore chat spy` network-wide; a spy's entries are removed when the spy leaves the network (`FriendConnectionRedisEvent` with `online = false`) or runs `/surfcore chat spy clear` |
 | event    | `PrivateMessageSpyRedisEvent(messageData, spies)`                                   | a delivered direct message (not blocked by a pre processor) for the spies of its sender or receiver; every server shows it to the spies it hosts |
 | event    | `TeamBroadcastRedisEvent(message, permission)`                                      | team chat messages and message deletion notices, shown on every server to players with permission |
 | event    | `AiModerationNoticeRedisEvent(messageData, action)`                                 | AI moderation flag; every server renders the notice for its team itself, so the delete button's click callback is registered where it is clicked |
@@ -127,7 +158,7 @@ Redis:
 
 | Kind            | Name                        | Purpose                                                                    |
 |-----------------|-----------------------------|----------------------------------------------------------------------------|
-| set cache       | `surf-player:clan:clans`    | `ClanImpl` by id, indexed by tag, uuid and member uuids; 15 min            |
+| set cache       | `surf-core:clan:clans`    | `ClanImpl` by id, indexed by tag, uuid and member uuids; 15 min            |
 
 Writes invalidate the affected cache entries; there are no clan events. Memberships
 (`findClanMember`) are read from the clan in this cache, so every server sees joins, leaves,
@@ -152,7 +183,7 @@ lookup reads the table.
 
 The content creator feature reads a player's Twitch link when they join a server and keeps it for
 that session; a link made while the player is online is picked up on their next server join, or at
-once by `/surfplayer contentcreator debug live|offline`, which reads it again for a player that has
+once by `/surfcore contentcreator debug live|offline`, which reads it again for a player that has
 none cached.
 
 Redis:
@@ -174,10 +205,10 @@ settings tables) and cooldowns.
 - `createFriendRequest(senderUuid, targetUuid, privileges): FriendRequestCreateResult` - checked in
   the order `Blocked` (ignore), `RequestsDisabled` (`friend:requests` off), `OnCooldown`.
   `FriendRequestPrivileges(ignoreExempt, cooldownBypass)` is set by the client from the sender's
-  permissions (`surf.player.chat.ignore.exempt`: the target ignoring the sender does not block;
-  `surf.player.friends.cooldown.bypass`: no cooldown); the microservice trusts it
+  permissions (`surf.core.chat.ignore.exempt`: the target ignoring the sender does not block;
+  `surf.core.friends.cooldown.bypass`: no cooldown); the microservice trusts it
 - `deleteFriendRequestCooldowns(senderUuid, targetUuid?): Int` - the sender's cooldowns, only the
-  one towards `targetUuid` if given (`/surfplayer friends cooldown clear`)
+  one towards `targetUuid` if given (`/surfcore friends cooldown clear`)
 - `revokeFriendRequest(senderUuid, targetUuid): FriendRequestRemoveResult`
 - `answerFriendRequest(senderUuid, targetUuid, state): FriendRequestAnswer` - `Accepted(friendships)`
   with both stored directions (clients add exactly these to the sync list, timestamps included) /
@@ -188,9 +219,9 @@ Redis:
 
 | Kind      | Name                                          | Purpose                                                                                       |
 |-----------|-----------------------------------------------|-----------------------------------------------------------------------------------------------|
-| sync list | `surf-player:friends:requests`                | every pending `FriendRequest`                                                                 |
-| sync list | `surf-player:friends:friendships`             | every `Friendship`                                                                            |
-| lock      | `surf-player:friends:reload-lock`             | serializes the reload of both lists from the microservice that every server does on startup  |
+| sync list | `surf-core:friends:requests`                | every pending `FriendRequest`                                                                 |
+| sync list | `surf-core:friends:friendships`             | every `Friendship`                                                                            |
+| lock      | `surf-core:friends:reload-lock`             | serializes the reload of both lists from the microservice that every server does on startup  |
 | event     | `FriendsRedisEvent(action, executorUuid, targetUuid)` | `REQUEST_SENT`, `REQUEST_REVOKED`, `REQUEST_ACCEPTED`, `REQUEST_DECLINED`, `FRIENDSHIP_REMOVED`; the servers hosting either player notify them |
 | event     | `FriendConnectionRedisEvent(playerUuid, online, serverName?)` | published by Velocity on a network join (first server connection, `serverName` = that server) and a network quit; server switches publish nothing. Every server notifies the friends it hosts; the server named `serverName` also greets the player |
 
@@ -222,15 +253,15 @@ No RPC. The queues live in Redis, one set of keys per target server:
 
 | Kind              | Name                                                    | Purpose                                         |
 |-------------------|---------------------------------------------------------|-------------------------------------------------|
-| scored sorted set | `surf-player:queue:servers:<server>:entries`            | queued players by priority score                |
-| map               | `surf-player:queue:servers:<server>:meta`               | `QueueEntry` per queued player                  |
-| map               | `surf-player:queue:servers:<server>:last-seen`          | last heartbeat per queued player                |
-| map               | `surf-player:queue:servers:<server>:retry-count`        | failed transfer attempts per player             |
-| bucket            | `surf-player:queue:servers:<server>:paused`             | whether the queue is paused                     |
-| bucket            | `surf-player:queue:servers:<server>:epoch-ms`           | creation time; its existence marks a queue, discovered by key scan every 30 s |
-| semaphore         | `surf-player:queue:servers:<server>:transfer-semaphore` | one transfer at a time                          |
-| semaphore         | `surf-player:queue:servers:<server>:cleanup-semaphore`  | one cleanup at a time                           |
-| map cache         | `surf-player:queue:reconnects`                          | server a disconnected player is re-queued for, with per-entry TTL (Velocity) |
+| scored sorted set | `surf-core:queue:servers:<server>:entries`            | queued players by priority score                |
+| map               | `surf-core:queue:servers:<server>:meta`               | `QueueEntry` per queued player                  |
+| map               | `surf-core:queue:servers:<server>:last-seen`          | last heartbeat per queued player                |
+| map               | `surf-core:queue:servers:<server>:retry-count`        | failed transfer attempts per player             |
+| bucket            | `surf-core:queue:servers:<server>:paused`             | whether the queue is paused                     |
+| bucket            | `surf-core:queue:servers:<server>:epoch-ms`           | creation time; its existence marks a queue, discovered by key scan every 30 s |
+| semaphore         | `surf-core:queue:servers:<server>:transfer-semaphore` | one transfer at a time                          |
+| semaphore         | `surf-core:queue:servers:<server>:cleanup-semaphore`  | one cleanup at a time                           |
+| map cache         | `surf-core:queue:reconnects`                          | server a disconnected player is re-queued for, with per-entry TTL (Velocity) |
 
 ## settings
 
@@ -250,7 +281,7 @@ without being cached. The microservice reads `friend:requests` directly from its
 |-------|--------------------------------------------------------------|---------------------------------------------------------------------------------------------|
 | event | `PlayerSettingChangedRedisEvent(playerUuid, settingName, value)` | published after every `savePlayerSetting`; every server and proxy that has the player's settings cached updates its cache |
 
-The listener (`SettingsRedisListener`) is subscribed by `SurfPlayerClient.load` on every platform.
+The listener (`SettingsRedisListener`) is subscribed by `SurfCoreClient.load` on every platform.
 
 ## tab
 
@@ -266,22 +297,78 @@ No RPC.
 
 | Kind     | Name                                    | Purpose                                                                                     |
 |----------|-----------------------------------------|---------------------------------------------------------------------------------------------|
-| sync map | `surf-player:vanish:vanished-players`   | vanished player UUID → vanish priority (`Int`); kept across server switches on purpose      |
+| sync map | `surf-core:vanish:vanished-players`   | vanished player UUID → vanish priority (`Int`); kept across server switches on purpose      |
 
-The map is created on every platform by `SurfPlayerClient.load` (`VanishedPlayers` in
+The map is created on every platform by `SurfCoreClient.load` (`VanishedPlayers` in
 core-client) and only changed by the Paper vanish feature: it stores a player when they vanish
 and removes them when they reappear. The value is the player's highest
-`surf.player.vanish.priority.<n>` (0 without any), refreshed when a vanished player joins a Paper
+`surf.core.vanish.priority.<n>` (0 without any), refreshed when a vanished player joins a Paper
 server. It replaces the former sync set of the same name, so every server of the network must run
 the same version.
 
 Who sees a vanished player is decided by one rule, `VanishSight.canSee` in core-client: the
-player themself, holders of `surf.player.vanish.bypass`, the console, and viewers whose own
-priority (highest `surf.player.vanish.priority.<n>`, 0 with `surf.player.team.vanish`, none
+player themself, holders of `surf.core.vanish.bypass`, the console, and viewers whose own
+priority (highest `surf.core.vanish.priority.<n>`, 0 with `surf.core.team.vanish`, none
 otherwise) is at least the stored priority. It applies on every platform to in-game visibility,
 tab list, maps, command suggestions and name lookups (`PlayerVisibility`), the friend list,
 friend online/offline notices and the friend count in the join greeting. Minestom and Velocity read
 the viewer's permission nodes from LuckPerms.
+
+## config, i18n, commandcontrol (stored in the microservice, announced on the change bus)
+
+All three are read from the microservice at start and reloaded when the change bus
+(`surf-core:changes`, plain Redis pub/sub with a JSON payload, [change-events.md](change-events.md))
+announces an edit. Tables in surf-core's schema (`SURF_CORE_SCHEMA_CORE`, default `surf-core`).
+
+| Feature | RPC service | Methods | Table |
+|---|---|---|---|
+| config ([config-store.md](config-store.md)) | `ConfigRpcService` | `entriesFor(server, category)`, `entriesOf(feature)`, `seedDefaults`, `set`, `setAll`, `reset` | `config_entries` |
+| i18n ([translations.md](translations.md)) | `TranslationsRpcService` | `findAllTranslations`, `findTranslations(language, keys)`, `setTranslation`, `announceReload` | `translations` |
+| commandcontrol ([commandcontrol.md](commandcontrol.md)) | `CommandControlRpcService` | `groupsFor(server, category)`, `allGroups`, `setGroup`, `deleteGroup`, `migrateLegacy`, `announceReload` | `command_control_groups` |
+
+## deathmessages
+
+| Service | Methods | Table |
+|---|---|---|
+| `DeathRpcService` | `saveDeath`, `findLastDeath`, `findHistory`, `findDeath`, `findRecent`, `deleteDeath` | `death_deaths` in `SURF_CORE_SCHEMA_DEATHMESSAGES` (default `surf-death-messages`) |
+
+Before 3.0 the Paper plugin opened its own database connection; now only the microservice does.
+
+## transaction
+
+Tables in `SURF_CORE_SCHEMA_TRANSACTION` (default `surf-transaction`, the schema of the former
+surf-transaction microservice; surf-web reads it too): `accounts`, `account_members`, `currencies`,
+`transactions`, `transaction_data`.
+
+| Kind | Name | Purpose |
+|---|---|---|
+| RPC | `TransactionRpcService` | `createTransaction`, `createTransfer`, `balance`, `externalDeposit` (idempotent per reference), the pending reservations (`beginTransaction`, commit, rollback, …) |
+| RPC | `AccountRpcService` | accounts and members (`findOrCreateDefault`, `findById`, `create`, `delete`, `addMember`, `removeMember`, …) |
+| RPC | `CurrencyRpcService` | `findAllAndCreateDefault`, `create`, `makeDefault`, `setEnabled`, `setTransferable` |
+| Redis event | `BalanceChangedEvent` | invalidates the balance cache of the given accounts on every server |
+| Redis event | `CurrencyCreatedEvent`, `ChangedDefaultCurrencyEvent`, `CurrencyEnabledChangedEvent`, `CurrencyTransferableChangedEvent` | keep every server's currency registry current |
+| Redis event | `PaymentReceivedEvent`, `AdminTransactionEvent` | notify the receiving player on whichever server they are |
+| Redis cache | `coreRedisKey("transaction", "default-account")` | player UUID → default account, 10 minutes |
+
+The microservice expires overdue pending reservations every 90 seconds. The Redis events moved
+from `dev.slne.surf.transaction.paper.redis.events.*` to
+`dev.slne.surf.core.core.client.transaction.redis.events.*`.
+
+## join, maintenance, discord-link
+
+See [join-requirements.md](join-requirements.md) for the flow.
+
+| Kind | Name | Purpose |
+|---|---|---|
+| request | `BackendJoinCheck.Request` / `.Response` (core-common `join`) | the proxy asks the target backend whether a player may join (with the player's language) |
+| sync value | `maintenance:global` | network-wide maintenance state (Velocity), 365 days TTL |
+| sync set | `maintenance:servers` | backends in maintenance (Velocity), 365 days TTL |
+| events | `MaintenanceKickRedisEvent`, `MaintenanceServerKickRedisEvent`, `MaintenanceMessageRedisEvent` | kicks and countdown messages across proxies |
+| request | `DiscordMemberShipRequest` / `DiscordMemberShipResponse` (core-common `discordlink`) | **external**, answered by surf-discord, which identifies it by class name: the package must stay `dev.slne.surf.core.core.common.discordlink` |
+
+The maintenance keys predate the `surf-core:<feature>:<name>` scheme and keep their names. Each
+proxy writes the state to its local `maintenance/config.yml` on shutdown and seeds Redis from it
+when Redis lost the state (flush, no persistence).
 
 ## Features without protocol
 

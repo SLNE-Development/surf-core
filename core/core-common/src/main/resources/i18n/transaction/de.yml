@@ -1,0 +1,77 @@
+# Texts of the transaction feature (docs/translations.md). Keys: transaction.<area>.<name>.
+
+# /surfcore transaction <action>
+transaction.admin.help.add: 'Schreibt einem Spieler Geld gut'
+transaction.admin.help.remove: 'Zieht einem Spieler Geld ab'
+transaction.admin.help.deposit: 'Schreibt einen externen Kauf genau einmal gut (Web-Shop)'
+transaction.admin.help.currency: 'Verwaltet die Währungen'
+transaction.admin.help.reload: 'Lädt die Konfiguration des Transaktions-Features neu'
+
+# Shared
+transaction.common.yes: '<success>Ja</success>'
+transaction.common.no: '<error>Nein</error>'
+transaction.common.admin-tag: '<dark>[</dark><key>Admin</key><dark>]</dark> '
+
+# /balance
+transaction.balance.own: '<info-prefix/><info>Dein Kontostand beträgt </info>{amount}<info>.</info>'
+transaction.balance.other: '<info-prefix/><info>Der Kontostand von </info><var>{player}</var><info> beträgt </info>{amount}<info>.</info>'
+transaction.balance.currency-hint: '<info-prefix/><info>Für den Kontostand einer bestimmten Währung nutze </info>{command}<info>.</info>'
+transaction.balance.currency-hint-command: '<var>/balance \<currency></var>'
+transaction.balance.currency-hint-hover: '<info>Klicke hier</info>'
+
+# Currencies
+transaction.currency.unknown: '<error-prefix/><error>Die Währung </error><var>{currency}</var><error> existiert nicht.</error>'
+transaction.currency.not-found: '<error-prefix/><error>Die Währung </error>{currency}<error> wurde nicht gefunden.</error>'
+transaction.currency.disabled: '<error-prefix/><error>Die Währung </error>{currency}<error> ist deaktiviert.</error>'
+transaction.currency.disabled-tag: ' <dark>(</dark><error>deaktiviert</error><dark>)</dark>'
+transaction.currency.transfers-locked: '<error-prefix/><error>Die Währung </error>{currency}<error> kann nicht an andere Spieler überwiesen werden.</error>'
+transaction.currency.already-exists: '<error-prefix/><error>Die Währung </error>{currency}<error> existiert bereits!</error>'
+transaction.currency.already-default: '<error-prefix/><error>Die Währung </error>{currency}<error> ist bereits die Standardwährung.</error>'
+transaction.currency.created: '<success-prefix/><success>Die Währung </success>{currency}<success> wurde erfolgreich erstellt.</success>'
+transaction.currency.default-exists: '<error-prefix/><error>Es existiert bereits eine Standardwährung!</error>'
+transaction.currency.invalid-name: '<error-prefix/><error>Der Name </error><var>{name}</var><error> ist ungültig!</error>'
+transaction.currency.invalid-symbol: '<error-prefix/><error>Das Symbol </error><var>{symbol}</var><error> ist ungültig!</error>'
+transaction.currency.default-changed: '<success-prefix/>{currency}<success> ist nun die Standardwährung.</success>'
+transaction.currency.default-disabled: '<error-prefix/><error>Die Währung </error>{currency}<error> ist deaktiviert und kann nicht die Standardwährung werden.</error>'
+transaction.currency.enabled: '<success-prefix/>{currency}<success> ist nun aktiviert.</success>'
+transaction.currency.disabled-now: '<success-prefix/>{currency}<success> ist nun deaktiviert.</success>'
+transaction.currency.default-cannot-disable: '<error-prefix/><error>Die Standardwährung </error>{currency}<error> kann nicht deaktiviert werden.</error>'
+transaction.currency.transfers-unlocked: '<success-prefix/>{currency}<success> kann nun zwischen Spielern überwiesen werden.</success>'
+transaction.currency.transfers-locked-now: '<success-prefix/>{currency}<success> kann nun nicht mehr zwischen Spielern überwiesen werden.</success>'
+transaction.currency.list-title: '<primary>Währungen</primary>'
+transaction.currency.list-entry: '<dark>—</dark> {currency} <dark>—</dark><key> Standard: </key>{default}<key> Aktiviert: </key>{enabled}<key> Überweisbar: </key>{transferable}'
+
+# /pay
+transaction.pay.self: '<error-prefix/><error>Du kannst dir kein Geld selbst überweisen!</error>'
+transaction.pay.amount-out-of-range: '<error-prefix/><error>Du kannst zwischen </error>{minimum}<error> und </error>{maximum}<error> überweisen.</error>'
+transaction.pay.confirm-title: '<primary>Überweisung überprüfen</primary>'
+transaction.pay.confirm-cancel: '<error>Abbrechen</error>'
+transaction.pay.confirm-confirm: '<success>Bestätigen</success>'
+transaction.pay.confirm-body: "<key>Empfänger: </key><var>{receiver}</var>\n<key>Betrag: </key>{amount}"
+transaction.pay.success-title: '<success>Überweisung erfolgreich</success>'
+transaction.pay.success-body: '<info>Du hast </info>{amount}<info> an </info><var>{receiver}</var><info> überwiesen.</info>'
+transaction.pay.failure-title: '<error>Überweisung fehlgeschlagen</error>'
+transaction.pay.failure-body: '<error>Bei der Überweisung ist ein Fehler aufgetreten.</error>'
+transaction.pay.insufficient-title: '<warning>Kontostand zu niedrig</warning>'
+transaction.pay.sender-insufficient: '<warning>Du hast nicht genügend </warning>{currency}<warning>.</warning>'
+transaction.pay.receiver-insufficient: '<var>{receiver}</var><warning> hat nicht genügend </warning>{currency}<warning>.</warning>'
+transaction.pay.received: '<info-prefix/><info>Du hast </info>{amount}<info> von </info><var>{sender}</var><info> erhalten.</info>'
+
+# /surfcore transaction add|remove
+transaction.admin.failure: '<error-prefix/><error>Es ist ein Fehler aufgetreten!</error>'
+transaction.admin.no-currency-permission: '<error-prefix/><error>Du hast keine Berechtigung, um Transaktionen in der Währung </error><var>{currency}</var><error> durchzuführen.</error>'
+transaction.admin.added: '<success-prefix/>{admin-tag}<success>Du hast </success>{amount}<success> an </success><var>{player}</var><success> gesendet!</success>'
+transaction.admin.removed: '<success-prefix/>{admin-tag}<success>Du hast </success>{amount}<success> von </success><var>{player}</var><success> abgezogen!</success>'
+transaction.admin.notify-added: '<info-prefix/>{admin-tag}<info>Du hast </info>{amount}<info> von </info><var>{sender}</var><info> erhalten!</info>'
+transaction.admin.notify-removed: '<info-prefix/>{admin-tag}<var>{sender}</var><info> hat dir </info>{amount}<info> abgezogen!</info>'
+
+# /surfcore transaction deposit
+transaction.deposit.credited: '<success-prefix/>{admin-tag}<success>Du hast </success>{amount}<success> an </success><var>{player}</var><success> gutgeschrieben (Referenz </success><var>{reference}</var><success>).</success>'
+transaction.deposit.already-credited: '<info-prefix/>{admin-tag}<info>Die Referenz </info><var>{reference}</var><info> wurde bereits gutgeschrieben. Es wurde nichts geändert.</info>'
+transaction.deposit.reference-conflict: '<error-prefix/>{admin-tag}<error>Die Referenz </error><var>{reference}</var><error> wurde bereits für eine andere Gutschrift (anderer Spieler, Betrag oder Währung) verwendet. Es wurde nichts geändert.</error>'
+transaction.deposit.invalid-uuid: '<error-prefix/><var>{input}</var><error> ist keine gültige UUID.</error>'
+transaction.deposit.invalid-reference: '<error-prefix/><error>Die Referenz </error><var>{input}</var><error> ist ungültig (1-{max} Zeichen, keine Leerzeichen).</error>'
+
+# An account name and its hover text
+transaction.account.name: '<var>{name}</var>'
+transaction.account.hover: "<key>Konto-ID: </key><var>{id}</var>\n<key>Besitzer: </key><var>{owner}</var>\n<key>Standardkonto: </key>{default}"

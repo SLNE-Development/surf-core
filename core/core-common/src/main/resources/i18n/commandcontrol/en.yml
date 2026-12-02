@@ -1,0 +1,31 @@
+# Texts of commandcontrol (docs/translations.md, docs/commandcontrol.md). Keys: commandcontrol.<area>.<name>.
+
+# /surfcore commandcontrol help
+commandcontrol.admin.help.list: 'Shows the command groups of this server or of a scope'
+commandcontrol.admin.help.set: 'Creates or replaces a command group'
+commandcontrol.admin.help.add: 'Adds commands to a command group'
+commandcontrol.admin.help.remove: 'Removes commands from a command group'
+commandcontrol.admin.help.delete: 'Deletes a command group'
+commandcontrol.admin.help.reload: 'Reloads the command groups on every server'
+
+# Listing
+commandcontrol.admin.list.title-server: '<info-prefix/><info>Command groups on </info><var>{server}</var><info>:</info>'
+commandcontrol.admin.list.title-scope: '<info-prefix/><info>Command groups in </info><var>{scope}</var><info>:</info>'
+commandcontrol.admin.list.entry: '<var>{name}</var> <spacer>({scope})</spacer> <info>{permission}:</info> {commands}'
+commandcontrol.admin.list.entry-disabled: '<var>{name}</var> <spacer>({scope})</spacer> <error>switched off</error>'
+commandcontrol.admin.list.everybody: 'everybody'
+commandcontrol.admin.list.empty: '<info-prefix/><info>No command groups.</info>'
+commandcontrol.admin.list.offline: '<warning-prefix/><warning>The microservice is not reachable, the groups come from the cache.</warning>'
+
+# Editing
+commandcontrol.admin.set.done: '<success-prefix/><success>The command group </success><var>{name}</var><success> in </success><var>{scope}</var><success> now allows </success>{commands}<success>.</success>'
+commandcontrol.admin.add.unknown-group: '<error-prefix/><error>There is no command group </error><var>{name}</var><error> here. Create it with </error><var>/surfcore commandcontrol set</var><error>.</error>'
+commandcontrol.admin.remove.not-in-scope: '<error-prefix/><error>There is no command group </error><var>{name}</var><error> in </error><var>{scope}</var><error>.</error>'
+commandcontrol.admin.delete.done: '<success-prefix/><success>The command group </success><var>{name}</var><success> in </success><var>{scope}</var><success> was deleted.</success>'
+commandcontrol.admin.reload.done: '<success-prefix/><success>Every server reloads its command groups.</success>'
+
+# Arguments
+commandcontrol.admin.argument.usage: '<error-prefix/><error>Usage: </error><var>{usage}</var>'
+commandcontrol.admin.argument.invalid-scope: '<error-prefix/><error>Invalid scope. Use </error><var>--server \<name></var><error>, </error><var>--category \<name></var><error> or </error><var>--global</var><error>.</error>'
+commandcontrol.admin.argument.invalid-name: '<error-prefix/><error>Invalid group name </error><var>{name}</var><error> (lowercase letters, digits, - and _).</error>'
+commandcontrol.admin.argument.invalid: '<error-prefix/><error>Invalid input: </error><var>{reason}</var>'

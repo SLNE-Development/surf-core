@@ -1,38 +1,41 @@
 # Command conventions
 
-Every command of surf-player follows these rules, on Paper, Minestom and Velocity alike.
+Every command of surf-core follows these rules, on Paper, Minestom and Velocity alike.
 
 ## 1. Three kinds of commands
 
 | Kind | Who | Where | Permission |
 |------|-----|-------|------------|
-| Player | every player | one root command per feature (`/friend`, `/clan`, …) plus a few short aliases | `surf.player.command.<feature>[.<sub>]` |
-| Team | staff in game (moderation tools used while playing) | own root command | `surf.player.team.<name>` |
-| Admin | administration, maintenance, debugging | **only** below `/surfplayer` | `surf.player.admin.<feature>.<action>` |
+| Player | every player | one root command per feature (`/friend`, `/clan`, …) plus a few short aliases | `surf.core.command.<feature>[.<sub>]` |
+| Team | staff in game (moderation tools used while playing) | own root command | `surf.core.team.<name>` |
+| Admin | administration, maintenance, debugging | **only** below `/surfcore` | `surf.core.admin.<feature>.<action>` |
 
 - **Admin** means: reloads, cache resets, recalculations, debug switches, server-wide toggles,
   lookups in stored data, deleting other people's data, pausing queues. All of it lives under one
-  command: `/surfplayer <feature> <action> [arguments]`. There are no other admin roots
+  command: `/surfcore <feature> <action> [arguments]`. There are no other admin roots
   (`/playtimeadmin`, `/surftab`, `/surfchat`, `/surfcontentcreator`, `/minimapcompanion`,
   `/squeue`, `/squeue-velocity`, `/surfsocial`, `/clan admin …` are gone).
-- **Team** commands are the moderation tools staff use while playing: `/vanish`, `/teamchat`
-  (`/tc`), `/spy`, `/slowchat`. They keep short top-level names.
+- **Team** commands are the moderation tools staff use while playing. Only these shortcuts stay
+  top level: `/vanish` (`/v`), `/teamchat` (`/tc`), `/fly`, `/heal`, `/restart`; each has a long
+  form below `/surfcore` (`/surfcore vanish toggle|spectate`, `/surfcore chat teamchat`, …). Every
+  other team tool lives below `/surfcore <feature>` only, e.g. `/surfcore chat spy …` and
+  `/surfcore chat slowchat …` (plan §3, "Where team and admin commands live").
 - **Player** commands are everything a normal player uses.
 
-## 2. `/surfplayer`
+## 2. `/surfcore`
 
-- `/surfplayer` alone lists the features the sender may administrate on this platform;
-  `/surfplayer <feature>` lists that feature's actions. A feature or action the sender lacks the
+- `/surfcore` alone lists the features the sender may administrate on this platform;
+  `/surfcore <feature>` lists that feature's actions. A feature or action the sender lacks the
   permission for is not shown and not suggested.
 - Each platform registers the subtrees of the features it hosts; a feature contributes its subtree
   through its runtime feature object.
-- Velocity uses **`/surfplayervelocity`** with the Velocity features (clan, connection, queue,
-  settings). A proxy command with the same name as a backend command could not be run in game,
+- Velocity uses **`/surfcorevelocity`** with the Velocity features (core, clan, config,
+  connection, i18n, join, maintenance, queue, settings). A proxy command with the same name as a backend command could not be run in game,
   because the backend's command would take precedence, so proxy commands never share a name with
   a Paper or Minestom command.
 - Actions that make sense without a player (reloads, recalculations, queue control) accept the
   console as sender.
-- Every feature with a config has `/surfplayer <feature> reload`.
+- Every feature with a config has `/surfcore <feature> reload`.
 
 ## 3. Player commands
 
@@ -45,21 +48,26 @@ Every command of surf-player follows these rules, on Paper, Minestom and Velocit
   (`/dm`, `/w`, `/whisper`, `/tell`, `/pm`), `/r`, `/cc` and `/clanchat` (= `/clan chat`),
   `/pt` (= `/playtime`). `/friend` has no short forms.
 - Arguments look the same everywhere: a player argument suggests players online in the network
-  (names, case-insensitive), a clan argument suggests clan tags, pages are `[seite]`.
-- Vanished players stay hidden: every player argument goes through `PlayerVisibility`
-  (core-client) and the platform's `player-arguments.kt` (`visiblePlayerArgument`,
-  `visibleOfflinePlayerArgument`, `visibleLocalPlayerArgument`). A vanished player is only
-  suggested to themself, to senders with `surf.player.vanish.bypass` and to the console; for
-  everybody else, typing their name behaves exactly as for an offline or unknown player. Never use
-  surf-core's `surfPlayerArgument`/`surfOfflinePlayerArgument` or entity selectors directly.
+  (names, case-insensitive), a clan argument suggests clan tags, pages are `[page]`.
+- Argument names are English everywhere (`<player>`, `[page]`, `<server>`, `[priority]`); on/off
+  arguments accept and suggest only `on` and `off`.
+- Vanished players stay hidden: every player argument is one of the vanish-aware arguments of
+  `surf-core-api-<platform>` (`playerArgument`, `offlinePlayerArgument`) or the platform's local
+  `visibleLocalPlayerArgument`, all deciding through `SurfCoreApi.canSee` (`PlayerVisibility` in
+  core-client). A vanished player is only suggested to themself, to senders with
+  `surf.core.vanish.bypass` (or a high enough vanish priority) and to the console; for everybody
+  else, typing their name behaves exactly as for an offline or unknown player. Never use entity
+  selectors or name lookups that bypass these arguments.
 - Destructive actions (`/clan delete`, `/clan leave`, `/friend remove`) ask for confirmation with a
   clickable button.
 
 ## 4. Messages
 
-- All player-facing messages are German, built with the surf-api message builder
-  (`appendSuccessPrefix` / `appendErrorPrefix` / `appendInfoPrefix` …) so prefix, colours and
-  tone are the same in every feature. Success uses the success prefix, failures the error prefix,
+- All player-facing messages are translation keys with a German and an English text
+  ([translations.md](translations.md)), shown in the player's language. Their prefixes and colours
+  are surf-api's (`<success-prefix/>` / `<error-prefix/>` / `<info-prefix/>`, `<var>` …, the same as
+  `appendSuccessPrefix` / `variableValue` … of the message builder), so prefix, colours and tone
+  are the same in every feature. Success uses the success prefix, failures the error prefix,
   neutral information the info prefix.
 - The same situation produces the same text in every feature: unknown player, no permission,
   player not online, missing argument, cooldown.
@@ -67,11 +75,48 @@ Every command of surf-player follows these rules, on Paper, Minestom and Velocit
 
 ## 5. Permissions
 
-`surf.player.command.<feature>[.<sub>]` for player commands, `surf.player.team.<name>` for team
-commands, `surf.player.admin.<feature>.<action>` for admin actions (`surf.player.admin` to see
-`/surfplayer` at all). Other permissions a feature checks (bypasses, extra visibility) are
-`surf.player.<feature>.<name>`. All permission nodes of a feature are declared in one
-`<Feature>Permissions` object.
+`surf.core.command.<feature>[.<sub>]` for player commands, `surf.core.team.<name>` for team
+commands, `surf.core.admin.<feature>.<action>` for admin actions (`surf.core.admin` to see
+`/surfcore` at all). Other permissions a feature checks (bypasses, extra visibility) are
+`surf.core.<feature>.<name>`. All permission nodes of a feature are declared in its group of
+`CorePermissions` (see below).
+
+### The permission registry
+
+Every node is declared through one registry in `core-common`
+(`dev.slne.surf.core.core.common.permission`), on every platform:
+
+```kotlin
+interface SurfPermissionRegistry {
+    fun create(node: String): String   // declares the node, returns it; idempotent
+    val nodes: Set<String>
+}
+
+object CorePermissions : SurfPermissionRegistry by permissionRegistry() {
+    object Chat {
+        val TEAM_TEAMCHAT = create("surf.core.team.teamchat")
+    }
+}
+
+withPermission(CorePermissions.Chat.TEAM_TEAMCHAT)
+```
+
+- **Adding a feature**: add a nested `object <Feature>` to `CorePermissions` with
+  `val X = create("…")` (not `const val`: only `create` declares the node). `CorePermissions.declareAll()`
+  initialises every nested object at start, so nothing else needs to be listed.
+- **Nodes known only at runtime** (config-defined groups, per-server nodes): call
+  `CorePermissions.create(node)` (or `SurfPermissions.create`) when they are read; they reach the
+  platforms the same way.
+- **Platforms** (attached by the core feature of each plugin): Paper registers every node as a
+  Bukkit `Permission` (`PaperPermissionRegistrar`); Velocity and Minestom check every node once
+  on LuckPerms' `default` group (`LuckPermsPermissionRegistrar`), which feeds LuckPerms' registry
+  of known permissions, so `/lp(v) … permission set` and the web editor suggest them.
+- **Moving a surf-api `PermissionRegistry` object over** (essentials, whitelist, deathmessages,
+  bitmap, …): replace `object X : PermissionRegistry()` by a nested group in `CorePermissions`,
+  keep the `create(...)` calls. Do not keep both: surf-api's `create` throws when the Bukkit
+  permission already exists. Plain string constants (maintenance, premium, commandcontrol) become
+  `val X = create("…")` the same way. Prefixes that are not nodes themselves (e.g.
+  `Vanish.VANISH_PRIORITY` for `surf.core.vanish.priority.<n>`) stay `const val`.
 
 The old → new mapping of every command and permission node is listed in
 [docs/command-migration.md](command-migration.md); LuckPerms groups on the live network must be

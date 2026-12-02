@@ -1,0 +1,32 @@
+# Texts of the connection feature (docs/translations.md). Keys: connection.<area>.<name>.
+# Covers /link, /unlink, /surfcorevelocity connection and the screens of a failed connection.
+
+# /link, /unlink
+connection.link.info: '<info-prefix/><info>Du kannst deine Konten unter </info>{page}<info> verknüpfen.</info>'
+connection.link.failed: '<error-prefix/><error>Es ist ein Fehler aufgetreten. Bitte versuche es später erneut.</error>'
+connection.link.verified: '<success-prefix/><success>Dein Minecraft Account wurde erfolgreich verifiziert.</success>'
+connection.unlink.not-linked: '<error-prefix/><error>Du hast keinen verknüpften Account.</error>'
+connection.unlink.done: '<success-prefix/><success>Dein Minecraft Account wurde entkoppelt.</success>'
+
+# /surfcorevelocity connection
+connection.admin.help.reload: 'Lädt die Connection-Konfiguration neu'
+connection.admin.help.lookup: 'Zeigt die verknüpften Twitch- und Discord-Konten eines Spielers'
+connection.lookup.none: '<info-prefix/><var>{player}</var><info> hat keine verknüpften Konten.</info><spacer> ({millis}ms)</spacer>'
+connection.lookup.linked: '<info-prefix/><var>{player}</var><info> ist mit </info>{accounts}<info> verknüpft.</info><spacer> ({millis}ms)</spacer>'
+connection.lookup.twitch: "<info>dem </info><var>Twitch-Konto '{name}'</var>"
+connection.lookup.discord: "<info>dem </info><var>Discord-Konto '{name}'</var>"
+
+# Disconnect screens when connecting fails (title plain text, body below it)
+connection.kick.data-title: 'DEINE SPIELERDATEN KONNTEN NICHT GELADEN WERDEN.'
+connection.kick.data-body: "<spacer>Fehlercode: </spacer>{code}\n<error>{reason}</error>\n\n\n<spacer>Beim Laden deiner Spielerdaten ist ein interner Fehler aufgetreten.</spacer>"
+connection.kick.connect-title: 'DEINE VERBINDUNG KONNTE NICHT HERGESTELLT WERDEN.'
+connection.kick.connect-body: "<spacer>Fehlercode: </spacer>{code}\n<error>{reason}</error>\n\n\n<spacer>Beim Herstellen der Verbindung ist ein interner Fehler aufgetreten.</spacer>"
+connection.kick.reason.data-unavailable: 'Interner Serverfehler. Die Spielerdaten sind gerade nicht erreichbar.'
+connection.kick.reason.login-timeout: 'Interner Serverfehler: Zeitüberschreitung beim Laden der Spielerdaten.'
+connection.kick.reason.target-server: 'Interner Serverfehler: Verbindung zum Zielserver fehlgeschlagen.'
+connection.kick.reason.initial-server: 'Interner Serverfehler: Beim Verbinden mit dem ersten Server konnten keine Daten empfangen werden.'
+
+# Joining through a blocked domain
+connection.domain.bypass-warning: '<warning-prefix/><error>Du verbindest dich über eine inoffizielle Methode, hast aber die Berechtigung zum Umgehen.</error>'
+connection.domain.kick-title: 'INOFFIZIELLE DOMAIN'
+connection.domain.kick-body: "<error>Bitte verbinde dich über die offizielle Domain.</error>\n<var>castcrafter.de</var>"

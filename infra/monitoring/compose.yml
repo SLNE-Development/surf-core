@@ -1,0 +1,186 @@
+# Monitoring of the surf-core network: Prometheus, Loki, Alertmanager, Grafana and Alloy as one
+# compose project (docs/monitoring.md). Modelled on crownclash's monitoring stack: same images,
+# configuration from this directory bind-mounted read-only, Grafana provisions its data sources
+# and the dashboards in grafana/dashboards.
+#
+#   cd infra/monitoring
+#   cp .env.example .env     # fill in every value
+#   docker compose up -d
+#
+# Relative paths are relative to this directory (the compose project directory).
+#
+# What talks to what:
+#   - The surf-core processes (Paper, Velocity, Minestom, the microservice) push their logs to
+#     Loki (/loki/api/v1/push), published on LOKI_PUBLISH. Loki has no authentication of its own:
+#     keep it reachable for the game servers only (firewall) or put a reverse proxy with basic
+#     auth in front (SURF_CORE_LOKI_USER / SURF_CORE_LOKI_PASSWORD on the servers).
+#   - Prometheus scrapes the microservice (SURF_CORE_MICROSERVICE_METRICS_TARGET) and every
+#     server the microservice lists in GET /monitoring/targets (HTTP service discovery), both with
+#     the bearer token SURF_CORE_METRICS_TOKEN.
+#   - Alertmanager posts alerts to the Discord webhook ALERTMANAGER_DISCORD_WEBHOOK_URL.
+#   - Alloy ships the container output of the infrastructure on this host (Postgres, Redis,
+#     RabbitMQ, this stack) to Loki; the game servers push their own logs.
+#
+# Prometheus and Alertmanager cannot read environment variables in their configuration. Their
+# entrypoints (scripts/) write the token and the Discord webhook to files under /tmp and render
+# prometheus.yml, so no secret is in a file of this repository. Loki and Alloy read their
+# settings from the environment directly (-config.expand-env, sys.env).
+#
+# For Coolify use compose.coolify.yml (same services, routed through Coolify's proxy).
+
+x-environment: &environment
+  TZ: ${TZ:-Europe/Berlin}
+
+services:
+  prometheus:
+    image: prom/prometheus:v3.15.1
+    restart: unless-stopped
+    networks:
+      - monitoring
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      <<: *environment
+      PROMETHEUS_RETENTION: ${PROMETHEUS_RETENTION:-30d}
+      METRICS_TOKEN: ${SURF_CORE_METRICS_TOKEN:?set in .env}
+      MICROSERVICE_TARGET: ${SURF_CORE_MICROSERVICE_METRICS_TARGET:?set in .env}
+      NETWORK: ${SURF_CORE_NETWORK:-surf}
+    entrypoint: ["/bin/sh", "/scripts/prometheus-entrypoint.sh"]
+    volumes:
+      - ./scripts:/scripts:ro
+      - ./prometheus:/etc/prometheus:ro
+      - prometheus-data:/prometheus
+    ports:
+      - "${PROMETHEUS_PUBLISH:-127.0.0.1:9090}:9090"
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:9090/-/ready"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+
+  # The image has no shell, so Loki has no health check (as in crownclash).
+  loki:
+    image: grafana/loki:3.7.9
+    restart: unless-stopped
+    networks:
+      - monitoring
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      <<: *environment
+      LOKI_RETENTION: ${LOKI_RETENTION:-720h}
+      LOKI_INGESTION_RATE_MB: ${LOKI_INGESTION_RATE_MB:-16}
+      LOKI_INGESTION_BURST_MB: ${LOKI_INGESTION_BURST_MB:-32}
+    command:
+      - -config.file=/etc/loki/loki.yml
+      - -config.expand-env=true
+    volumes:
+      - ./loki/loki.yml:/etc/loki/loki.yml:ro
+      - loki-data:/loki
+    ports:
+      # The push API for the game servers. Default: this host only (put a reverse proxy with
+      # basic auth in front). Set to 0.0.0.0:3100 only if a firewall limits it to the servers.
+      - "${LOKI_PUBLISH:-127.0.0.1:3100}:3100"
+
+  alertmanager:
+    image: prom/alertmanager:v0.34.2
+    restart: unless-stopped
+    networks:
+      - monitoring
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      <<: *environment
+      DISCORD_WEBHOOK_URL: ${ALERTMANAGER_DISCORD_WEBHOOK_URL:?set in .env}
+    entrypoint: ["/bin/sh", "/scripts/alertmanager-entrypoint.sh"]
+    volumes:
+      - ./scripts:/scripts:ro
+      - ./alertmanager/alertmanager.yml:/etc/alertmanager/alertmanager.yml:ro
+      - alertmanager-data:/alertmanager
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:9093/-/ready"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+
+  grafana:
+    image: grafana/grafana:13.2.5
+    restart: unless-stopped
+    networks:
+      - monitoring
+    security_opt:
+      - no-new-privileges:true
+    depends_on:
+      prometheus:
+        condition: service_healthy
+      loki:
+        condition: service_started
+      alertmanager:
+        condition: service_healthy
+    environment:
+      <<: *environment
+      GF_SERVER_ROOT_URL: ${GRAFANA_PUBLIC_URL:?set in .env}
+      GF_SECURITY_ADMIN_USER: ${GRAFANA_ADMIN_USER:?set in .env}
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:?set in .env}
+      GF_SECURITY_DISABLE_GRAVATAR: "true"
+      GF_USERS_ALLOW_SIGN_UP: "false"
+      GF_AUTH_ANONYMOUS_ENABLED: "false"
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+      GF_ANALYTICS_CHECK_FOR_UPDATES: "false"
+      GF_ANALYTICS_CHECK_FOR_PLUGIN_UPDATES: "false"
+      GF_NEWS_NEWS_FEED_ENABLED: "false"
+    volumes:
+      - ./grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./grafana/dashboards:/etc/grafana/dashboards:ro
+      - grafana-data:/var/lib/grafana
+    ports:
+      - "${GRAFANA_PUBLISH:-127.0.0.1:3000}:3000"
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:3000/api/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+
+  alloy:
+    image: grafana/alloy:v1.11.0
+    restart: unless-stopped
+    networks:
+      - monitoring
+    security_opt:
+      - no-new-privileges:true
+    depends_on:
+      loki:
+        condition: service_started
+    environment:
+      <<: *environment
+      # Container names (without the leading slash) whose output is shipped to Loki.
+      ALLOY_CONTAINER_REGEX: ${ALLOY_CONTAINER_REGEX:-.*(postgres|redis|rabbitmq|prometheus|loki|alertmanager|grafana|alloy).*}
+      # `host` label of the shipped streams (the name of this machine, e.g. ovh01).
+      ALLOY_HOST: ${ALLOY_HOST:-monitoring}
+    command:
+      - run
+      - --server.http.listen-addr=0.0.0.0:12345
+      - --storage.path=/var/lib/alloy/data
+      - --disable-reporting
+      - /etc/alloy/config.alloy
+    volumes:
+      - ./alloy/config.alloy:/etc/alloy/config.alloy:ro
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - alloy-data:/var/lib/alloy/data
+
+networks:
+  # Not internal: Prometheus reaches the game servers and the microservice over their host
+  # addresses, Alertmanager reaches Discord. If the microservice runs in another compose project
+  # on this host, attach prometheus to that project's network in a compose override instead of
+  # publishing its metrics port.
+  monitoring:
+
+volumes:
+  prometheus-data:
+  loki-data:
+  alertmanager-data:
+  grafana-data:
+  alloy-data:

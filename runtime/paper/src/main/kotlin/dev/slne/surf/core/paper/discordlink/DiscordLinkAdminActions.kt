@@ -54,7 +54,7 @@ fun discordLinkAdminActions() = listOf(
 
 private suspend fun CommandSender.setOnThisServer(path: String, value: Boolean) {
     val server = ConfigStore.identity.server
-    reply(ConfigCommands.set(PaperDiscordLinkFeature.name, "$path $value --server $server", name))
+    reply(ConfigCommands.set(language(), PaperDiscordLinkFeature.name, "$path $value --server $server", name))
 }
 
 private fun CommandSender.sendStatus() {

@@ -3,7 +3,10 @@ package dev.slne.surf.core.api.join
 import dev.slne.surf.api.core.messages.adventure.buildText
 import dev.slne.surf.api.core.util.logger
 import dev.slne.surf.core.api.feature.SurfFeatures
+import dev.slne.surf.core.api.i18n.SurfTranslationsApi
 import kotlinx.coroutines.CancellationException
+import net.kyori.adventure.text.Component
+import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer
 
 /**
  * The join gates of this server (each platform has its own: the proxy for network logins and
@@ -69,7 +72,7 @@ object JoinRequirements {
                     "Join requirement '%s' failed for %s (%s); refusing the join",
                     id, attempt.name, attempt.uuid
                 )
-                checkFailedMessage
+                checkFailedMessage(attempt)
             }
 
             if (reason != null) {
@@ -80,11 +83,42 @@ object JoinRequirements {
         return null
     }
 
-    private val checkFailedMessage = buildText {
-        appendDisconnectMessage("BEITRITT NICHT MÖGLICH", {
-            variableValue("Dein Beitritt konnte gerade nicht geprüft werden.")
-        }, {
-            spacer("Bitte versuche es in einigen Sekunden erneut.")
-        })
+    /**
+     * The refusal when a requirement threw (`join.check-failed.*`), in the player's language. The
+     * join must be refused even where the texts cannot be looked up (no translation service, as in
+     * plain API tests, or a broken lookup): then the German default text is used.
+     */
+    private fun checkFailedMessage(attempt: JoinAttempt): Component = try {
+        translatedCheckFailedMessage(attempt)
+    } catch (e: VirtualMachineError) {
+        throw e
+    } catch (e: Throwable) {
+        log.atWarning().withCause(e).log("Could not translate the join-check-failed message; using the German default")
+        disconnectMessage(
+            "BEITRITT NICHT MÖGLICH",
+            buildText { variableValue("Dein Beitritt konnte gerade nicht geprüft werden.") },
+            buildText { spacer("Bitte versuche es in einigen Sekunden erneut.") },
+        )
     }
+
+    private fun translatedCheckFailedMessage(attempt: JoinAttempt): Component {
+        val language = try {
+            SurfTranslationsApi.language(attempt.uuid)
+        } catch (e: Exception) {
+            FALLBACK_LANGUAGE
+        }
+        val title = PlainTextComponentSerializer.plainText()
+            .serialize(SurfTranslationsApi.translate(language, "join.check-failed.title"))
+        return disconnectMessage(
+            title,
+            SurfTranslationsApi.translate(language, "join.check-failed.reason"),
+            SurfTranslationsApi.translate(language, "join.check-failed.footer"),
+        )
+    }
+
+    private fun disconnectMessage(title: String, reason: Component, footer: Component) = buildText {
+        appendDisconnectMessage(title, { append(reason) }, { append(footer) })
+    }
+
+    private const val FALLBACK_LANGUAGE = "de"
 }

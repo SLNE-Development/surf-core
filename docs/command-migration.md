@@ -682,6 +682,8 @@ See [api-conventions.md](api-conventions.md) for the full rules.
 | `ChatProcessorRegistry` class + top-level `chatProcessorRegistry` | `SurfChatApi.registerChatProcessor(PreChatProcessor / PostChatProcessor)`; the registry is internal |
 | `MessageValidationResult.MessageValidationError` (nested) | top-level `chat.message.MessageValidationError` |
 | `MessageValidationError.DenylistedWord`, `.BadLink`, `.BadCharacters`, `.TooOften` | removed — these checks no longer exist (remaining: `EmptyContent`, `TooManyCaps`, `AutoDisabled`, `ChatDisabled`) |
+| `MessageValidationError.errorMessage` (German component) | `errorMessage(audience)` / `errorMessage(language)` or `SurfTranslationsApi.translate(language, error.translationKey)` (3.0.3; the property still works and renders the German text, now with the error prefix) |
+| `MessageValidationError.name` (German, e.g. "Zu viele Großbuchstaben") | `id` (stable, English: `empty-content`, `too-many-caps`, `auto-disabled`, `chat-disabled`); `name` is deprecated and returns `id` since 3.0.3 |
 | `MessageValidationResult.isSuccess()` | `!isFailure()` or `is MessageValidationResult.Success` |
 | `MessageValidationResult.getErrorOrNull()` | `(result as? MessageValidationResult.Failure)?.error` |
 | package `api.denylist` (`DenylistEntry`, `DenylistAction`, `DenylistActionType`) | removed — the denylist feature was dropped |

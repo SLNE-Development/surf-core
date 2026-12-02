@@ -166,8 +166,13 @@ SurfTranslations.translator.raw(key, language)          // plain text without re
 - **Paginated lists**: `translatedPagination(language) { title { append(translate(…)) }; rowRenderer { … } }`
   (page buttons translated) and check `unknownPageMessage(language, page, size)` first — surf-api's
   own "Unbekannte Seite" is German only.
-- **Confirmations**: `translatedConfirmation(language, question, warningText, click)` instead of
-  `CommandMessages.confirmation`.
+- **Confirmations**: `translatedConfirmation(language, question, warningText, click)` (the old
+  German-only `CommandMessages.confirmation` was removed in 3.0.3).
+- **API types with texts** stay language-neutral: they carry a translation key and render it for a
+  receiver, e.g. `MessageValidationError.translationKey` / `errorMessage(audience)` and
+  `ClanMemberRole.translationKey` (since 3.0.3). Their old German members (`errorMessage`
+  without arguments, `name`, `displayName`) are kept for plugins compiled against older versions;
+  `MessageValidationError.errorMessage` and `.name` are deprecated.
 - **Dates and durations**: `moment.formatDateTime(language)` (pattern in
   `common.time.date-time-pattern`), `duration.formatDuration(language)` (instead of
   `CommonComponents.formatTime`).

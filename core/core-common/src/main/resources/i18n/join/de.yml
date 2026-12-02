@@ -23,3 +23,8 @@ join.whitelist.footer: '<spacer>Sollte dies ein Fehler sein, kontaktiere bitte d
 # Gate: max-players
 join.max-players.title: 'DER SERVER IST VOLL'
 join.max-players.reason: '<var>Alle Plätze auf diesem Server sind belegt.</var>'
+
+# A requirement threw while checking (JoinRequirements in the API refuses the join)
+join.check-failed.title: 'BEITRITT NICHT MÖGLICH'
+join.check-failed.reason: '<var>Dein Beitritt konnte gerade nicht geprüft werden.</var>'
+join.check-failed.footer: '<spacer>Bitte versuche es in einigen Sekunden erneut.</spacer>'

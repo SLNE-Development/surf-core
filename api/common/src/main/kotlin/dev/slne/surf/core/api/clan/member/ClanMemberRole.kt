@@ -14,7 +14,9 @@ import net.kyori.adventure.text.ComponentLike
  * what actions members with that role can perform. Roles are ordered from lowest
  * to highest authority: [MEMBER], [OFFICER], [LEADER], [OWNER].
  *
- * @property displayName the localized display name of the role as an Adventure component
+ * @property displayName the German name of the role in its colour; for a player render
+ * [translationKey] in their language instead (`SurfTranslationsApi.translate(language, role.translationKey)`)
+ * and keep the colour of this component
  * @property permissions the set of permissions granted to this role
  */
 enum class ClanMemberRole(
@@ -63,6 +65,9 @@ enum class ClanMemberRole(
         ClanPermission.DISCORD,
         ClanPermission.OPTIONS_TAG_COLOR
     );
+
+    /** The surf-core text of the role's name (`clan.role.member`, …), plain text without colour. */
+    val translationKey: String get() = "clan.role.${name.lowercase()}"
 
     private val permissions = EnumSet.noneOf(ClanPermission::class.java).apply {
         addAll(permissions.toSet())

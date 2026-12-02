@@ -13,11 +13,6 @@ object ChatRejectionMessages {
     const val REPEATED = "chat.reject.repeated"
     const val TOO_FAST = "chat.reject.too-fast"
 
-    /** The key of the rejection for [error]; the texts of the API's errors are German only. */
-    fun validationFailed(error: MessageValidationError): String = when (error) {
-        is MessageValidationError.EmptyContent -> "chat.reject.empty"
-        is MessageValidationError.TooManyCaps -> "chat.reject.too-many-caps"
-        is MessageValidationError.AutoDisabled -> "chat.reject.auto-disabled"
-        is MessageValidationError.ChatDisabled -> "chat.reject.chat-disabled"
-    }
+    /** The key of the rejection for [error] (`chat.reject.*`, carried by the API's error). */
+    fun validationFailed(error: MessageValidationError): String = error.translationKey
 }

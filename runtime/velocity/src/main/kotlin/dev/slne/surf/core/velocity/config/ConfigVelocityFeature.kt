@@ -8,6 +8,7 @@ import dev.jorel.commandapi.kotlindsl.greedyStringArgument
 import dev.jorel.commandapi.kotlindsl.stringArgument
 import dev.slne.surf.core.core.client.command.CommandOutcome
 import dev.slne.surf.core.core.client.config.ConfigCommands
+import dev.slne.surf.core.core.client.i18n.language
 import dev.slne.surf.core.velocity.VelocityFeature
 import dev.slne.surf.core.velocity.command.VelocityAdminAction
 import dev.slne.surf.core.velocity.command.anyExecutorSuspend
@@ -26,13 +27,13 @@ object ConfigVelocityFeature : VelocityFeature {
         permission: String,
         description: String,
         arguments: String,
-        run: suspend (feature: String, arguments: String, author: String) -> CommandOutcome,
+        run: suspend (language: String, feature: String, arguments: String, author: String) -> CommandOutcome,
     ) = VelocityAdminAction(name, permission, description, "<feature> $arguments") {
         stringArgument("feature") {
             replaceSuggestions(ArgumentSuggestions.strings { ConfigCommands.features().toTypedArray() })
         }
         greedyStringArgument("arguments", optional = true)
-        anyExecutorSuspend { sender, args -> sender.reply(run(args.feature, args.rest, sender.author)) }
+        anyExecutorSuspend { sender, args -> sender.reply(run(sender.language(), args.feature, args.rest, sender.author)) }
     }
 
     private val CommandArguments.feature get() = get("feature") as String
@@ -40,10 +41,10 @@ object ConfigVelocityFeature : VelocityFeature {
     private val CommandSource.author get() = (this as? Player)?.username ?: "console"
 
     override fun adminActions() = listOf(
-        action("get", ConfigCommands.GET, "Zeigt einen Konfigurationswert und seine Einträge", "[pfad] [--server <s>|--category <c>]") { f, a, _ -> ConfigCommands.get(f, a) },
-        action("set", ConfigCommands.SET, "Setzt einen Konfigurationswert (JSON oder Text)", "<pfad> <wert> [--server <s>|--category <c>]", ConfigCommands::set),
-        action("reset", ConfigCommands.RESET, "Setzt einen Konfigurationswert zurück", "<pfad> [--server <s>|--category <c>]", ConfigCommands::reset),
-        action("export", ConfigCommands.EXPORT, "Exportiert die Konfiguration als YAML-Datei", "[--server <s>|--category <c>]") { f, a, _ -> ConfigCommands.export(f, a) },
-        action("import", ConfigCommands.IMPORT, "Importiert die exportierte YAML-Datei", "[--server <s>|--category <c>]", ConfigCommands::import),
+        action("get", ConfigCommands.GET, ConfigCommands.HELP_GET, "[path] [--server <s>|--category <c>]") { l, f, a, _ -> ConfigCommands.get(l, f, a) },
+        action("set", ConfigCommands.SET, ConfigCommands.HELP_SET, "<path> <value> [--server <s>|--category <c>]", ConfigCommands::set),
+        action("reset", ConfigCommands.RESET, ConfigCommands.HELP_RESET, "<path> [--server <s>|--category <c>]", ConfigCommands::reset),
+        action("export", ConfigCommands.EXPORT, ConfigCommands.HELP_EXPORT, "[--server <s>|--category <c>]") { l, f, a, _ -> ConfigCommands.export(l, f, a) },
+        action("import", ConfigCommands.IMPORT, ConfigCommands.HELP_IMPORT, "[--server <s>|--category <c>]", ConfigCommands::import),
     )
 }

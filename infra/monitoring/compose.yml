@@ -107,7 +107,8 @@ services:
       # Coolify: domain of this service, routed to port 3000.
       SERVICE_URL_GRAFANA_3000: /
       TZ: ${TZ:-Europe/Berlin}
-      GF_SERVER_ROOT_URL: ${SERVICE_URL_GRAFANA_3000}
+      # Public URL without the container port (SERVICE_URL_GRAFANA_3000 carries ":3000").
+      GF_SERVER_ROOT_URL: ${GRAFANA_ROOT_URL:-https://grafana.slne.dev}
       GF_SECURITY_ADMIN_USER: ${GRAFANA_ADMIN_USER:-admin}
       GF_SECURITY_ADMIN_PASSWORD: ${SERVICE_PASSWORD_GRAFANA}
       GF_SECURITY_DISABLE_GRAVATAR: "true"
@@ -170,7 +171,9 @@ services:
     environment:
       # Coolify: domain of this service, routed to port 8000.
       SERVICE_URL_GLITCHTIP_8000: /
-      GLITCHTIP_DOMAIN: ${SERVICE_URL_GLITCHTIP_8000}
+      # Public URL without the container port (SERVICE_URL_GLITCHTIP_8000 carries ":8000", which
+      # would end up in every DSN). Must match the domain set for this service in Coolify.
+      GLITCHTIP_DOMAIN: ${GLITCHTIP_DOMAIN:-https://glitchtip.slne.dev}
       SERVER_ROLE: all_in_one
       SECRET_KEY: ${SERVICE_BASE64_64_GLITCHTIPSECRET}
       DATABASE_URL: postgres://glitchtip:${SERVICE_PASSWORD_GLITCHTIPDB}@glitchtip-postgres:5432/glitchtip

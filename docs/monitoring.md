@@ -85,6 +85,7 @@ Configuration files (all mounted read-only):
 | `GLITCHTIP_EMAIL_URL`, `GLITCHTIP_FROM_EMAIL` | GlitchTip's mail, default `consolemail://` (mails only logged) / `glitchtip@localhost` |
 | `GLITCHTIP_ENABLE_USER_REGISTRATION`, `GLITCHTIP_ENABLE_ORGANIZATION_CREATION` | default `false` |
 | `GLITCHTIP_RETENTION_DAYS`, `GLITCHTIP_LOG_LEVEL` | default `90` / `WARNING` |
+| `GRAFANA_ROOT_URL`, `GLITCHTIP_DOMAIN` | `compose.yml`: public URLs (https, no port), default `https://grafana.slne.dev` / `https://glitchtip.slne.dev` |
 | `ALLOY_CONTAINER_REGEX` | container names whose output Alloy ships, default Postgres, Redis, RabbitMQ and the stack |
 | `ALLOY_HOST` | `host` label of the container logs Alloy ships, e.g. `ovh01` |
 | `TZ` | time zone, default `Europe/Berlin` |
@@ -125,8 +126,11 @@ variables:
 
 - `SERVICE_URL_GRAFANA_3000` and `SERVICE_URL_GLITCHTIP_8000` give `grafana` and `glitchtip` a
   domain. Coolify generates one (or takes the one you set under the service's Domains, e.g.
-  `https://grafana.example.com`), shows it and routes it to the container port. Grafana's root URL
-  and `GLITCHTIP_DOMAIN` follow it. Neither service publishes a port.
+  `https://grafana.example.com`), shows it and routes it to the container port. Neither service
+  publishes a port. The public URLs are set separately in `GRAFANA_ROOT_URL` and
+  `GLITCHTIP_DOMAIN` (defaults `https://grafana.slne.dev`, `https://glitchtip.slne.dev`):
+  Coolify's `SERVICE_URL_*` values carry the container port (`:8000`), which would end up in
+  every GlitchTip DSN and in Grafana's redirects. Keep them equal to the domains in Coolify.
 - Generated once and kept across deploys (Environment Variables): `SERVICE_PASSWORD_GRAFANA`
   (Grafana admin password, user `GRAFANA_ADMIN_USER`, default `admin`),
   `SERVICE_BASE64_64_GLITCHTIPSECRET` (GlitchTip `SECRET_KEY`), `SERVICE_PASSWORD_GLITCHTIPDB`.

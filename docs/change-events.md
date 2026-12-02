@@ -106,7 +106,9 @@ restart**. A feature is never loaded or unloaded at runtime.
 
 Texts of one language changed in the table `"surf-core".translations` (`docs/translations.md`).
 Published by the microservice after `/surfcore i18n set` (one key) and `/surfcore i18n reload`
-(one message per language without `keys`), and by anything that edits the table directly.
+(one message per language without `keys`), after seeding a plugin's defaults (`seedDefaults`,
+the inserted and refreshed keys per language, `docs/translations.md` §9), and by anything that
+edits the table directly.
 
 ```json
 {"type": "translation", "language": "de", "keys": ["friends.add.sent"]}
@@ -127,7 +129,7 @@ Published by the microservice after `/surfcore i18n set` (one key) and `/surfcor
 
 Receivers: every server (Paper, Minestom, Velocity) fetches the named texts of that language from
 the microservice and uses them for the next message; a key without a stored text falls back to the
-jar's default. Builder: `ChangeTypes.translation(language, keys)`.
+jar's default (surf-core's or a registered plugin's). Builder: `ChangeTypes.translation(language, keys)`.
 
 ### `commandcontrol`
 

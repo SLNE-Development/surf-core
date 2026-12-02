@@ -31,6 +31,10 @@ module(":surf-core-api-minestom", "api/minestom")
 // surf-core API other plugins compile against.
 module(":surf-core-monitoring", "monitoring")
 
+// The translation engine. Published: plugins check their own text files with it in their tests
+// (docs/translations.md, "Texts of other plugins").
+module(":surf-core-i18n", "i18n")
+
 // Shared implementation
 module(":surf-core-core-common", "core/core-common")
 module(":surf-core-core-client", "core/core-client")

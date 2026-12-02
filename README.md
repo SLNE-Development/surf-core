@@ -120,6 +120,7 @@ functions (servers, proxies, online players, events).
 | Content creators  | `SurfContentCreatorApi` | `ContentCreatorCapability` | ✓     | ✓        |          |
 | Account links     | `SurfConnectionApi`     | `ConnectionCapability`     | ✓     | ✓        | ✓        |
 | Transactions      | `TransactionUser`, `Currency` (own shape) | `TransactionCapability` | ✓ | ✓  | ✓        |
+| Texts (i18n)      | `SurfTranslationsApi`   | —                          | ✓     | ✓        | ✓        |
 
 Calling a feature that the running platform does not provide fails when its service is resolved.
 Features can be switched off per server (see [docs/config-store.md](docs/config-store.md)); the
@@ -321,6 +322,22 @@ The former surf-transaction API, kept as it was apart from the package
 reservations. Details in [docs/imported/surf-transaction.md](docs/imported/surf-transaction.md);
 the Tebex deposit command in [docs/transaction-funken-currency.md](docs/transaction-funken-currency.md).
 
+### Texts of your plugin (i18n)
+
+```kotlin
+override fun onLoad() {
+    SurfTranslationsApi.registerTranslations("lobby", javaClass.classLoader)   // i18n/lobby/{de,en}.yml
+}
+
+SurfCoreApi.sendTranslated(player, "lobby.welcome", "player" to player.name())
+val lore = SurfTranslationsApi.translate(SurfTranslationsApi.language(player), "lobby.menu.lore")
+```
+
+Plugins ship their texts like surf-core does: in each player's language, editable live with
+`/surfcore i18n set`, stored in the network's table. Files, rules and the test helper
+(`dev.slne.surf.core:surf-core-i18n`, `TranslationFiles.problems`) are in
+[docs/translations.md §9](docs/translations.md#9-texts-of-other-plugins).
+
 ### Join requirements
 
 ```kotlin
@@ -339,6 +356,7 @@ and the target backend both check; see [docs/join-requirements.md](docs/join-req
 | `api/common` | `surf-core-api-common` (published) | Platform-independent API |
 | `api/paper`, `api/velocity`, `api/minestom` | `surf-core-api-<platform>` (published) | Command arguments and platform conveniences |
 | `monitoring` | `surf-core-monitoring` | Error reporting, metrics and log shipping (`dev.slne.surf.monitoring`) |
+| `i18n` | `surf-core-i18n` (published) | Translation engine (`dev.slne.surf.core.i18n`); plugins check their text files with it in tests |
 | `core/core-common` | `surf-core-core-common` | Code shared by the plugins and the microservice |
 | `core/core-client` | `surf-core-core-client` | Platform-independent plugin logic |
 | `runtime/paper` | `surf-core-paper` | Paper plugin |

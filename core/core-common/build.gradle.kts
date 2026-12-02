@@ -15,8 +15,8 @@ surfMicroservice {
 
 dependencies {
     api(projects.surfCoreApiCommon)
-    // Plural rules and number formats of the translation texts (dev.slne.surf.core.i18n).
-    api(libs.icu4j)
+    // The translation engine (dev.slne.surf.core.i18n, docs/translations.md).
+    api(projects.surfCoreI18n)
 
     // Error reporting, logs and metrics (docs/monitoring.md); also reaches plugins through
     // surf-core-api-common for its public API.

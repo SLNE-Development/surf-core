@@ -7,6 +7,8 @@ import dev.slne.surf.core.api.connection.SurfConnectionApi
 import dev.slne.surf.core.api.contentcreator.SurfContentCreatorApi
 import dev.slne.surf.core.api.event.SurfEvent
 import dev.slne.surf.core.api.friends.SurfFriendsApi
+import dev.slne.surf.core.api.i18n.SurfTranslationsApi
+import dev.slne.surf.core.api.i18n.TranslationRegistration
 import dev.slne.surf.core.api.minimap.SurfMinimapApi
 import dev.slne.surf.core.api.nametag.SurfNametagApi
 import dev.slne.surf.core.api.player.PlayerViewer
@@ -95,12 +97,27 @@ interface SurfCoreApi {
     // ---- Texts ------------------------------------------------------------------------------
 
     /**
-     * The surf-core text [key] (e.g. `common.command.player-not-found`) rendered in the language of
-     * [audience] with [placeholders]; the key itself where no texts are loaded. Used by the command
-     * arguments of this API, whose errors read the same as surf-core's own.
+     * The text [key] rendered in the language of [audience] with [placeholders]: a surf-core key
+     * (e.g. `common.command.player-not-found`) or one a plugin registered with
+     * [registerTranslations]; the key itself where no text exists. Shortcut for
+     * [SurfTranslationsApi.translate], which also has variants for a language or a player's UUID.
      */
     fun translate(audience: Audience, key: String, vararg placeholders: Pair<String, Any?>): Component =
-        Component.text(key)
+        translations.translate(audience, key, *placeholders)
+
+    /** Sends [key] rendered in the language of [audience], see [translate]. */
+    fun sendTranslated(audience: Audience, key: String, vararg placeholders: Pair<String, Any?>) =
+        translations.sendTranslated(audience, key, *placeholders)
+
+    /** The language (`de`, `en`) of [audience], see [SurfTranslationsApi.language]. */
+    fun language(audience: Audience): String = translations.language(audience)
+
+    /**
+     * Registers a plugin's texts `i18n/<namespace>/<language>.yml` from [classLoader], see
+     * [SurfTranslationsApi.registerTranslations].
+     */
+    fun registerTranslations(namespace: String, classLoader: ClassLoader): TranslationRegistration =
+        translations.registerTranslations(namespace, classLoader)
 
     // ---- Network events ---------------------------------------------------------------------
 
@@ -149,6 +166,9 @@ interface SurfCoreApi {
 
         /** Level IDs the minimap mods (Xaero, JourneyMap, VoxelMap) see (Paper and Minestom). */
         val minimap: SurfMinimapApi get() = SurfMinimapApi.INSTANCE
+
+        /** The texts of surf-core and of plugins, in each player's language (Paper, Minestom and Velocity). */
+        val translations: SurfTranslationsApi get() = SurfTranslationsApi.INSTANCE
 
         /** Currencies, accounts, balances and transactions. */
         val transactions: SurfTransactionApi get() = SurfTransactionApi.INSTANCE

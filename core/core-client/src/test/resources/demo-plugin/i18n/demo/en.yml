@@ -1,0 +1,6 @@
+# The texts of a stand-in plugin (PluginTranslationsTest), loaded through its own class loader.
+demo.hello: '<info-prefix/><info>Hello </info>{player}<info>!</info>'
+demo.coins: '<info>You have <var>{count, plural, one {# coin} other {# coins}}</var>.</info>'
+demo.menu.title: 'Demo menu'
+demo.offer: '<info>Offer: </info>{button}'
+demo.offer-button: '<success>[Accept]</success>'

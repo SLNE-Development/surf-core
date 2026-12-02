@@ -1,0 +1,33 @@
+# The config store: /surfcore config … and /surfcorevelocity config … (docs/translations.md,
+# docs/config-store). Keys: config.<area>.<name>.
+config.admin.help.get: 'Zeigt einen Konfigurationswert und seine Einträge'
+config.admin.help.set: 'Setzt einen Konfigurationswert (JSON oder Text)'
+config.admin.help.reset: 'Setzt einen Konfigurationswert zurück'
+config.admin.help.export: 'Exportiert die Konfiguration als YAML-Datei'
+config.admin.help.import: 'Importiert die exportierte YAML-Datei'
+
+config.argument.scope-help: '<error-prefix/><error>Scope: --server \<name>, --category \<name> oder --global</error>'
+config.argument.invalid-path: '<error-prefix/><error>Ungültiger Pfad: {path}</error>'
+
+config.get.value: '<info-prefix/><info>Konfiguration </info><key>{path}</key><info> auf </info><var>{server}</var><info>: </info><var>{value}</var>'
+config.get.not-set: '(nicht gesetzt)'
+config.get.entry: '<info-prefix/><spacer>{scope} </spacer><key>{key}</key><spacer> = </spacer><var>{value}</var><spacer> ({author})</spacer>'
+config.get.more: '<info-prefix/><info>… und {count} weitere Einträge</info>'
+
+config.set.usage: '<error-prefix/><error>Benutzung: set \<feature> \<pfad> \<wert> [--server \<s>|--category \<c>]</error>'
+config.set.done: '<success-prefix/><key>{path}</key><success> ist in </success><var>{scope}</var><success> jetzt </success><var>{value}</var><success>.</success>'
+config.set.done-switch: '<success-prefix/><key>{path}</key><success> ist in </success><var>{scope}</var><success> jetzt </success><var>{value}</var><success>. Wirkt nach einem Neustart der betroffenen Server.</success>'
+
+config.reset.usage: '<error-prefix/><error>Benutzung: reset \<feature> \<pfad> [--server \<s>|--category \<c>]</error>'
+config.reset.done: '<success-prefix/><key>{path}</key><success> wurde in </success><var>{scope}</var><success> zurückgesetzt (</success><var>{count}</var><success> Einträge entfernt).</success>'
+
+config.export.done: '<success-prefix/><success>Exportiert nach </success><var>{file}</var><success> (</success><var>{scope}</var><success>). Bearbeite die Datei und lade sie mit </success><key>{command}</key><success>.</success>'
+
+config.import.missing-file: '<error-prefix/><error>{file} gibt es nicht. Erst exportieren.</error>'
+config.import.invalid-yaml: '<error-prefix/><error>{file} ist kein gültiges YAML: {error}</error>'
+config.import.unchanged: '<info-prefix/><info>Nichts geändert.</info>'
+config.import.done: '<success-prefix/><success>Importiert in </success><var>{scope}</var><success>: </success><var>{keys}</var>'
+
+config.validate.switch-boolean: '<error-prefix/><error>Feature-Schalter sind true oder false.</error>'
+config.validate.not-object: '<error-prefix/><error>{path} muss ein Objekt sein.</error>'
+config.validate.mismatch: '<error-prefix/><error>Der Wert passt nicht zu {path}: {error}</error>'

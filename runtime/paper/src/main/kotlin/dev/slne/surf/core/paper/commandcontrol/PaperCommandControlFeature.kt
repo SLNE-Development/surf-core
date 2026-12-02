@@ -17,6 +17,7 @@ import dev.slne.surf.core.paper.PaperFeature
 import dev.slne.surf.core.paper.commandcontrol.listeners.CommandListener
 import dev.slne.surf.core.paper.commandcontrol.listeners.CommandSuggestionListener
 import dev.slne.surf.core.paper.plugin
+import dev.slne.surf.core.i18n.Languages
 import java.nio.file.Path
 import kotlin.io.path.exists
 import kotlin.io.path.moveTo
@@ -118,7 +119,7 @@ object PaperCommandControlFeature : PaperFeature {
         try {
             val result = withTimeout(10.seconds) { CommandControlStore.service.migrateLegacy(server, legacy.groups) }
             if (legacy.allowSlashCommands) {
-                ConfigCommands.set(name, "allowSlashCommands true --server $server", "migration:$server")
+                ConfigCommands.set(Languages.FALLBACK, name, "allowSlashCommands true --server $server", "migration:$server")
             }
             file.moveTo(file.resolveSibling("${file.name}.migrated"), overwrite = true)
             CommandControlStore.reload()

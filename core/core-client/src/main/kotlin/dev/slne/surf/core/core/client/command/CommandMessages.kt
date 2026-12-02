@@ -1,11 +1,8 @@
 package dev.slne.surf.core.core.client.command
 
-import dev.slne.surf.api.core.messages.adventure.buildText
 import dev.slne.surf.core.core.client.i18n.SurfTranslations
 import dev.slne.surf.core.i18n.Languages
 import net.kyori.adventure.text.Component
-import net.kyori.adventure.text.event.ClickEvent
-import net.kyori.adventure.text.format.TextDecoration
 
 /**
  * The texts every command uses for the same situation, so that "unknown player", "player not
@@ -62,25 +59,4 @@ object CommandMessages {
                 language, "common.config.reload-failed-reason", "feature" to feature, "reason" to reason
             )
         }
-
-    /**
-     * Asks the sender to confirm a destructive action: [question] is followed by a button that
-     * runs [click]; [warning] is shown when hovering the button. German only; converted features
-     * use `translatedConfirmation`.
-     */
-    fun confirmation(question: Component, warning: String, click: ClickEvent<*>): Component = buildText {
-        appendWarningPrefix()
-        append(question)
-        appendSpace()
-        append {
-            error("[Bestätigen]", TextDecoration.BOLD)
-            hoverEvent(buildText {
-                error("Achtung: ", TextDecoration.BOLD)
-                error(warning)
-                appendNewline(2)
-                info("Klicke, um zu bestätigen.")
-            })
-            clickEvent(click)
-        }
-    }
 }

@@ -23,3 +23,8 @@ join.whitelist.footer: '<spacer>If you think this is a mistake, please contact t
 # Gate: max-players
 join.max-players.title: 'THE SERVER IS FULL'
 join.max-players.reason: '<var>All slots on this server are taken.</var>'
+
+# A requirement threw while checking (JoinRequirements in the API refuses the join)
+join.check-failed.title: 'CANNOT JOIN'
+join.check-failed.reason: '<var>Your join could not be checked right now.</var>'
+join.check-failed.footer: '<spacer>Please try again in a few seconds.</spacer>'

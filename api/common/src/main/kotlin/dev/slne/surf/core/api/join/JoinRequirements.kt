@@ -3,7 +3,10 @@ package dev.slne.surf.core.api.join
 import dev.slne.surf.api.core.messages.adventure.buildText
 import dev.slne.surf.api.core.util.logger
 import dev.slne.surf.core.api.feature.SurfFeatures
+import dev.slne.surf.core.api.i18n.SurfTranslationsApi
 import kotlinx.coroutines.CancellationException
+import net.kyori.adventure.text.Component
+import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer
 
 /**
  * The join gates of this server (each platform has its own: the proxy for network logins and
@@ -69,7 +72,7 @@ object JoinRequirements {
                     "Join requirement '%s' failed for %s (%s); refusing the join",
                     id, attempt.name, attempt.uuid
                 )
-                checkFailedMessage
+                checkFailedMessage(attempt)
             }
 
             if (reason != null) {
@@ -80,11 +83,23 @@ object JoinRequirements {
         return null
     }
 
-    private val checkFailedMessage = buildText {
-        appendDisconnectMessage("BEITRITT NICHT MÖGLICH", {
-            variableValue("Dein Beitritt konnte gerade nicht geprüft werden.")
-        }, {
-            spacer("Bitte versuche es in einigen Sekunden erneut.")
-        })
+    /** The refusal when a requirement threw (`join.check-failed.*`), in the player's language. */
+    private fun checkFailedMessage(attempt: JoinAttempt): Component {
+        val language = try {
+            SurfTranslationsApi.language(attempt.uuid)
+        } catch (e: Exception) {
+            FALLBACK_LANGUAGE
+        }
+        val title = PlainTextComponentSerializer.plainText()
+            .serialize(SurfTranslationsApi.translate(language, "join.check-failed.title"))
+        return buildText {
+            appendDisconnectMessage(title, {
+                append(SurfTranslationsApi.translate(language, "join.check-failed.reason"))
+            }, {
+                append(SurfTranslationsApi.translate(language, "join.check-failed.footer"))
+            })
+        }
     }
+
+    private const val FALLBACK_LANGUAGE = "de"
 }

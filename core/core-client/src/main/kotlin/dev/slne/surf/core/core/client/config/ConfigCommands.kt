@@ -3,8 +3,8 @@ package dev.slne.surf.core.core.client.config
 import dev.slne.surf.api.core.messages.adventure.buildText
 import dev.slne.surf.core.core.client.command.CommandOutcome
 import dev.slne.surf.core.core.client.command.failure
-import dev.slne.surf.core.core.client.command.notice
 import dev.slne.surf.core.core.client.command.reply
+import dev.slne.surf.core.core.client.i18n.SurfTranslations
 import dev.slne.surf.core.core.common.config.ConfigEntry
 import dev.slne.surf.core.core.common.config.ConfigScope
 import dev.slne.surf.core.core.common.config.ConfigTree
@@ -17,15 +17,24 @@ import kotlin.io.path.writeText
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
+import net.kyori.adventure.text.Component
 
 /**
  * `/surfcore config get|set|reset|export|import <feature> …`, the same on every platform.
  *
- * The platforms pass the feature and the rest of the command line ([arguments]); a trailing
- * `--server <s>` or `--category <c>` (or `--global`) picks the scope, default `global`.
+ * The platforms pass the sender's language, the feature and the rest of the command line
+ * ([arguments]); a trailing `--server <s>` or `--category <c>` (or `--global`) picks the scope,
+ * default `global`. Texts: `i18n/config/de.yml` and `en.yml` (keys `config.…`).
  */
 object ConfigCommands {
     const val FEATURE = "config"
+
+    /** Help keys of the admin actions (`/surfcore config <action>`). */
+    const val HELP_GET = "config.admin.help.get"
+    const val HELP_SET = "config.admin.help.set"
+    const val HELP_RESET = "config.admin.help.reset"
+    const val HELP_EXPORT = "config.admin.help.export"
+    const val HELP_IMPORT = "config.admin.help.import"
 
     val GET = CorePermissions.Config.ADMIN_GET
     val SET = CorePermissions.Config.ADMIN_SET
@@ -47,7 +56,7 @@ object ConfigCommands {
             scope = when (tokens[flag]) {
                 "--global" -> ConfigScope.Global.also { tokens.removeAt(flag) }
                 else -> {
-                    val name = tokens.getOrNull(flag + 1) ?: throw IllegalArgumentException("${tokens[flag]} braucht einen Namen")
+                    val name = tokens.getOrNull(flag + 1) ?: throw IllegalArgumentException("${tokens[flag]} needs a name")
                     val parsed = if (tokens[flag] == "--server") ConfigScope.Server(name) else ConfigScope.Category(name)
                     tokens.removeAt(flag + 1)
                     tokens.removeAt(flag)
@@ -65,10 +74,10 @@ object ConfigCommands {
     fun parseValue(text: String): JsonElement =
         runCatching { ConfigTree.parse(text) }.getOrNull() ?: JsonPrimitive(text)
 
-    suspend fun get(feature: String, arguments: String): CommandOutcome {
-        val args = parseOrFail(arguments) ?: return failure(SCOPE_HELP)
+    suspend fun get(language: String, feature: String, arguments: String): CommandOutcome {
+        val args = parseOrFail(arguments) ?: return failure(language, "config.argument.scope-help")
         val path = args.words.firstOrNull()
-        if (path != null && runCatching { ConfigTree.segments(path) }.isFailure) return failure("Ungültiger Pfad: $path")
+        if (path != null && !isValidPath(path)) return invalidPath(language, path)
 
         val effective = effectiveTree(feature)
         val value = if (path == null) effective else ConfigTree.get(effective, path)
@@ -77,114 +86,120 @@ object ConfigCommands {
             .sortedWith(compareBy({ ConfigScope.parse(it.scope)?.precedence ?: 9 }, { it.scope }, { it.key }))
 
         return reply(buildText {
-            appendInfoPrefix()
-            info("Konfiguration ")
-            variableKey(feature + (path?.let { ".$it" } ?: ""))
-            info(" auf ")
-            variableValue(ConfigStore.identity.server)
-            info(": ")
-            variableValue(value?.toString()?.let(::shorten) ?: "(nicht gesetzt)")
+            append(
+                SurfTranslations.translate(
+                    language, "config.get.value",
+                    "path" to feature + (path?.let { ".$it" } ?: ""),
+                    "server" to ConfigStore.identity.server,
+                    "value" to (value?.toString()?.let(::shorten)
+                        ?: SurfTranslations.translator.raw("config.get.not-set", language)),
+                )
+            )
             for (entry in entries.take(MAX_LISTED)) {
                 appendNewline()
-                appendInfoPrefix()
-                spacer("${entry.scope} ")
-                variableKey(entry.key)
-                spacer(" = ")
-                variableValue(shorten(entry.value))
-                spacer(" (${entry.updatedBy})")
+                append(
+                    SurfTranslations.translate(
+                        language, "config.get.entry",
+                        "scope" to entry.scope,
+                        "key" to entry.key,
+                        "value" to shorten(entry.value),
+                        "author" to entry.updatedBy,
+                    )
+                )
             }
             if (entries.size > MAX_LISTED) {
                 appendNewline()
-                appendInfoPrefix()
-                info("… und ${entries.size - MAX_LISTED} weitere Einträge")
+                append(SurfTranslations.translate(language, "config.get.more", "count" to entries.size - MAX_LISTED))
             }
         })
     }
 
-    suspend fun set(feature: String, arguments: String, author: String): CommandOutcome {
-        val args = parseOrFail(arguments) ?: return failure(SCOPE_HELP)
-        if (args.words.size < 2) return failure("Benutzung: set <feature> <pfad> <wert> [--server <s>|--category <c>]")
+    suspend fun set(language: String, feature: String, arguments: String, author: String): CommandOutcome {
+        val args = parseOrFail(arguments) ?: return failure(language, "config.argument.scope-help")
+        if (args.words.size < 2) return failure(language, "config.set.usage")
         val path = args.words.first()
-        if (runCatching { ConfigTree.segments(path) }.isFailure) return failure("Ungültiger Pfad: $path")
+        if (!isValidPath(path)) return invalidPath(language, path)
         val value = parseValue(args.rest.substringAfter(' '))
 
-        validateLocally(feature, path, value)?.let { return failure(it) }
+        validateLocally(language, feature, path, value)?.let { return failure(it) }
         ConfigStore.rpcService.set(feature, args.scope.key, path, value.toString(), author)
-        return reply(buildText {
-            appendSuccessPrefix()
-            variableKey("$feature.$path")
-            success(" ist in ")
-            variableValue(args.scope.key)
-            success(" jetzt ")
-            variableValue(shorten(value.toString()))
-            success(".")
-            if (feature == FEATURE_SWITCHES) success(" Wirkt nach einem Neustart der betroffenen Server.")
-        })
+        return reply(
+            SurfTranslations.translate(
+                language, if (feature == FEATURE_SWITCHES) "config.set.done-switch" else "config.set.done",
+                "path" to "$feature.$path",
+                "scope" to args.scope.key,
+                "value" to shorten(value.toString()),
+            )
+        )
     }
 
-    suspend fun reset(feature: String, arguments: String, author: String): CommandOutcome {
-        val args = parseOrFail(arguments) ?: return failure(SCOPE_HELP)
-        val path = args.words.firstOrNull() ?: return failure("Benutzung: reset <feature> <pfad> [--server <s>|--category <c>]")
-        if (runCatching { ConfigTree.segments(path) }.isFailure) return failure("Ungültiger Pfad: $path")
+    suspend fun reset(language: String, feature: String, arguments: String, author: String): CommandOutcome {
+        val args = parseOrFail(arguments) ?: return failure(language, "config.argument.scope-help")
+        val path = args.words.firstOrNull() ?: return failure(language, "config.reset.usage")
+        if (!isValidPath(path)) return invalidPath(language, path)
         val default = if (args.scope == ConfigScope.Global) defaultOf(feature, path) else null
         val removed = ConfigStore.rpcService.reset(feature, args.scope.key, path, default?.toString(), author)
-        return reply(buildText {
-            appendSuccessPrefix()
-            variableKey("$feature.$path")
-            success(" wurde in ")
-            variableValue(args.scope.key)
-            success(" zurückgesetzt (")
-            variableValue(removed.toString())
-            success(" Einträge entfernt).")
-        })
+        return reply(
+            SurfTranslations.translate(
+                language, "config.reset.done",
+                "path" to "$feature.$path",
+                "scope" to args.scope.key,
+                "count" to removed,
+            )
+        )
     }
 
     /** Writes the effective config of [feature] for the scope to `config-export/<feature>.yml`. */
-    suspend fun export(feature: String, arguments: String): CommandOutcome {
-        val args = parseOrFail(arguments) ?: return failure(SCOPE_HELP)
+    suspend fun export(language: String, feature: String, arguments: String): CommandOutcome {
+        val args = parseOrFail(arguments) ?: return failure(language, "config.argument.scope-help")
         val tree = treeAt(feature, args.scope, ConfigStore.rpcService.entriesOf(feature))
         val file = exportFile(feature)
         file.parent.createDirectories()
         file.writeText(ConfigYaml.toYaml(tree))
-        return reply(buildText {
-            appendSuccessPrefix()
-            success("Exportiert nach ")
-            variableValue(file.toString())
-            success(" (")
-            variableValue(args.scope.key)
-            success("). Bearbeite die Datei und lade sie mit ")
-            variableKey("/surfcore config import $feature ${scopeFlag(args.scope)}".trim())
-            success(".")
-        })
+        return reply(
+            SurfTranslations.translate(
+                language, "config.export.done",
+                "file" to file.toString(),
+                "scope" to args.scope.key,
+                "command" to "/surfcore config import $feature ${scopeFlag(args.scope)}".trim(),
+            )
+        )
     }
 
     /**
      * Reads `config-export/<feature>.yml` and sets every top-level key whose value differs from
      * the current effective value of the scope.
      */
-    suspend fun import(feature: String, arguments: String, author: String): CommandOutcome {
-        val args = parseOrFail(arguments) ?: return failure(SCOPE_HELP)
+    suspend fun import(language: String, feature: String, arguments: String, author: String): CommandOutcome {
+        val args = parseOrFail(arguments) ?: return failure(language, "config.argument.scope-help")
         val file = exportFile(feature)
-        if (!file.exists()) return failure("$file gibt es nicht. Erst exportieren.")
+        if (!file.exists()) return failure(language, "config.import.missing-file", "file" to file.toString())
         val imported = try {
             ConfigYaml.fromYaml(file.readText())
         } catch (e: Exception) {
-            return failure("$file ist kein gültiges YAML: ${e.message}")
+            return failure(language, "config.import.invalid-yaml", "file" to file.toString(), "error" to e.message.orEmpty())
         }
         val current = treeAt(feature, args.scope, ConfigStore.rpcService.entriesOf(feature))
         val changed = imported.filter { (key, value) -> current[key] != value }
-        if (changed.isEmpty()) return notice("Nichts geändert.")
-        for ((key, value) in changed) validateLocally(feature, key, value)?.let { return failure(it) }
+        if (changed.isEmpty()) return reply(SurfTranslations.translate(language, "config.import.unchanged"))
+        for ((key, value) in changed) validateLocally(language, feature, key, value)?.let { return failure(it) }
 
         ConfigStore.rpcService.setAll(feature, args.scope.key, changed.mapValues { (_, v) -> v.toString() }, author)
-        return reply(buildText {
-            appendSuccessPrefix()
-            success("Importiert in ")
-            variableValue(args.scope.key)
-            success(": ")
-            variableValue(changed.keys.joinToString(", "))
-        })
+        return reply(
+            SurfTranslations.translate(
+                language, "config.import.done",
+                "scope" to args.scope.key,
+                "keys" to changed.keys.joinToString(", "),
+            )
+        )
     }
+
+    private fun failure(language: String, key: String, vararg placeholders: Pair<String, Any?>): CommandOutcome =
+        failure(SurfTranslations.translate(language, key, *placeholders))
+
+    private fun isValidPath(path: String) = runCatching { ConfigTree.segments(path) }.isSuccess
+
+    private fun invalidPath(language: String, path: String) = failure(language, "config.argument.invalid-path", "path" to path)
 
     /** The effective config of [feature] on this server (defaults included when registered here). */
     private fun effectiveTree(feature: String): JsonObject {
@@ -222,12 +237,13 @@ object ConfigCommands {
 
     /**
      * Checks [value] at [path] against the config class when [feature] is registered here, so a
-     * typo does not reach every server. `null` when it fits (or cannot be checked here).
+     * typo does not reach every server. `null` when it fits (or cannot be checked here), otherwise
+     * the error message in [language].
      */
-    private fun validateLocally(feature: String, path: String, value: JsonElement): String? {
+    private fun validateLocally(language: String, feature: String, path: String, value: JsonElement): Component? {
         if (feature == FEATURE_SWITCHES) {
             return if (value is JsonPrimitive && !value.isString && value.content in setOf("true", "false")) null
-            else "Feature-Schalter sind true oder false."
+            else SurfTranslations.translate(language, "config.validate.switch-boolean")
         }
         for (config in ConfigStore.configsOf(feature)) {
             val section = config.section
@@ -238,14 +254,19 @@ object ConfigCommands {
                 else -> continue
             }
             val candidate = if (inner.isEmpty()) {
-                ConfigTree.merge(config.json, value as? JsonObject ?: return "$path muss ein Objekt sein.") as JsonObject
+                ConfigTree.merge(config.json, value as? JsonObject
+                    ?: return SurfTranslations.translate(language, "config.validate.not-object", "path" to path)) as JsonObject
             } else {
                 ConfigTree.with(config.json, inner, ConfigTree.merge(ConfigTree.get(config.json, inner), value))
             }
             try {
                 config.codec.decode(candidate)
             } catch (e: Exception) {
-                return "Der Wert passt nicht zu $feature.$path: ${e.message}"
+                return SurfTranslations.translate(
+                    language, "config.validate.mismatch",
+                    "path" to "$feature.$path",
+                    "error" to e.message.orEmpty(),
+                )
             } finally {
                 // Restore the effective-config file to the current value.
                 runCatching { config.codec.decode(config.json) }
@@ -267,5 +288,4 @@ object ConfigCommands {
     private fun shorten(text: String) = if (text.length > 120) text.take(117) + "..." else text
 
     private const val MAX_LISTED = 15
-    private const val SCOPE_HELP = "Scope: --server <name>, --category <name> oder --global"
 }

@@ -1,6 +1,5 @@
 package dev.slne.surf.core.core.client.transaction
 
-import com.google.auto.service.AutoService
 import dev.slne.surf.api.core.util.SerializableError
 import dev.slne.surf.core.api.transaction.PendingReservationTimeoutException
 import dev.slne.surf.core.api.transaction.PendingTransactionResult
@@ -8,16 +7,14 @@ import dev.slne.surf.core.api.transaction.Transaction
 import dev.slne.surf.core.api.transaction.TransactionCommitResult
 import dev.slne.surf.core.api.transaction.TransactionResult
 import dev.slne.surf.core.api.transaction.TransactionRollbackResult
-import dev.slne.surf.core.api.transaction.TransactionService
 import dev.slne.surf.core.api.transaction.account.Account
 import dev.slne.surf.core.api.transaction.currency.Currency
 import dev.slne.surf.core.api.transaction.currency.CurrencyDisabledException
 import dev.slne.surf.core.api.transaction.data.TransactionData
-import dev.slne.surf.core.api.transaction.user.TransactionUser
+import dev.slne.surf.core.core.client.transaction.account.ClientAccountService
 import dev.slne.surf.core.core.client.transaction.balance.BalanceCache
 import dev.slne.surf.core.core.client.transaction.currency.ClientCurrencyService
 import dev.slne.surf.core.core.client.transaction.rpc.transactionRpcService
-import dev.slne.surf.core.core.common.transaction.CoreTransactionService
 import dev.slne.surf.core.core.common.transaction.ExternalDepositResult
 import dev.slne.surf.core.core.common.transaction.ExternalDeposits
 import dev.slne.surf.core.core.common.transaction.TransactionImpl
@@ -29,20 +26,12 @@ import java.util.*
 import kotlin.time.Duration
 
 /**
- * The [TransactionService] of the clients, registered for the service loader. All state lives in
- * [ClientTransactionService], so the guarded API instance and the unguarded
- * `CoreTransactionService` companion share it.
- */
-@AutoService(TransactionService::class)
-class TransactionServiceImpl : CoreTransactionService by ClientTransactionService
-
-/**
  * Transactions as seen by a client: validated locally against the cached currencies, then executed
  * by the microservice over [transactionRpcService].
  */
-object ClientTransactionService : CoreTransactionService {
+object ClientTransactionService {
 
-    override suspend fun beginDeposit(
+    suspend fun beginDeposit(
         account: Account,
         initiator: UUID,
         amount: BigDecimal,
@@ -72,7 +61,7 @@ object ClientTransactionService : CoreTransactionService {
         }.also { BalanceCache.balancesChanged(it.transactions) }
     }
 
-    override suspend fun beginWithdrawal(
+    suspend fun beginWithdrawal(
         account: Account,
         initiator: UUID,
         amount: BigDecimal,
@@ -102,7 +91,7 @@ object ClientTransactionService : CoreTransactionService {
         }.also { BalanceCache.balancesChanged(it.transactions) }
     }
 
-    override suspend fun beginTransfer(
+    suspend fun beginTransfer(
         initiator: UUID,
         sender: Account,
         amount: BigDecimal,
@@ -143,7 +132,7 @@ object ClientTransactionService : CoreTransactionService {
         }.also { BalanceCache.balancesChanged(it.transactions) }
     }
 
-    override suspend fun deposit(
+    suspend fun deposit(
         account: Account,
         initiator: UUID,
         amount: BigDecimal,
@@ -169,7 +158,7 @@ object ClientTransactionService : CoreTransactionService {
             .also { BalanceCache.balancesChanged(it.transactions) }
     }
 
-    override suspend fun withdraw(
+    suspend fun withdraw(
         account: Account,
         initiator: UUID,
         amount: BigDecimal,
@@ -195,7 +184,7 @@ object ClientTransactionService : CoreTransactionService {
             .also { BalanceCache.balancesChanged(it.transactions) }
     }
 
-    override suspend fun transfer(
+    suspend fun transfer(
         initiator: UUID,
         sender: Account,
         amount: BigDecimal,
@@ -230,7 +219,7 @@ object ClientTransactionService : CoreTransactionService {
             .also { BalanceCache.balancesChanged(it.transactions) }
     }
 
-    override suspend fun balance(
+    suspend fun balance(
         account: Account,
         currency: Currency,
         ignoreDisabled: Boolean
@@ -275,7 +264,7 @@ object ClientTransactionService : CoreTransactionService {
             )
         }
 
-        val account = TransactionUser.byUuid(playerUuid).getDefaultAccount()
+        val account = ClientAccountService.getDefaultAccount(playerUuid)
         val result = transactionRpcService.externalDeposit(
             ExternalDepositRequest(
                 accountId = account.accountId,
@@ -292,13 +281,13 @@ object ClientTransactionService : CoreTransactionService {
         return result
     }
 
-    override suspend fun commit(identifier: UUID): TransactionCommitResult =
+    suspend fun commit(identifier: UUID): TransactionCommitResult =
         transactionRpcService.commit(identifier).also { BalanceCache.balancesChanged(it.transactions) }
 
-    override suspend fun rollback(identifier: UUID): TransactionRollbackResult =
+    suspend fun rollback(identifier: UUID): TransactionRollbackResult =
         transactionRpcService.rollback(identifier).also { BalanceCache.balancesChanged(it.transactions) }
 
-    override suspend fun find(identifier: UUID): Transaction? = transactionRpcService.find(identifier)
+    suspend fun find(identifier: UUID): Transaction? = transactionRpcService.find(identifier)
 
     private fun createTransaction(
         account: Account,

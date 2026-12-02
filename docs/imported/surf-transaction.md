@@ -5,7 +5,12 @@
 > package `dev.slne.surf.core.api.transaction` (the `surf-transaction-api` artifact below is no
 > longer published); the plugins are part of `surf-core-paper|velocity|minestom`; the
 > microservice part runs in `surf-core-microservice`; commands and permissions are mapped in
-> [../command-migration.md](../command-migration.md).
+> [../command-migration.md](../command-migration.md). **Since 3.0.1** `TransactionUser`,
+> `Currency.default()`/`byName()` and `Transaction.byIdentifier()` are gone: read
+> `TransactionUser.byUuid(uuid)` as `SurfPlayer(uuid)`, `Currency.default()` as
+> `SurfTransactionApi.defaultCurrency` and `Transaction.byIdentifier(id)` as
+> `SurfTransactionApi.findTransaction(id)` in the examples below; the full table is in
+> [../transaction-api.md](../transaction-api.md).
 
 **surf-transaction** is a modular transaction system for the Surf ecosystem.
 It provides a structured API for managing accounts, currencies, and transactions and is designed for

@@ -1,7 +1,7 @@
 package dev.slne.surf.core.paper.transaction.papi.placeholder
 
 import dev.slne.surf.api.paper.hook.papi.expansion.PapiPlaceholder
-import dev.slne.surf.core.api.transaction.currency.Currency
+import dev.slne.surf.core.api.transaction.SurfTransactionApi
 import org.bukkit.OfflinePlayer
 
 object CurrencyDisplayPlaceholder : PapiPlaceholder("currency-display") {
@@ -10,7 +10,7 @@ object CurrencyDisplayPlaceholder : PapiPlaceholder("currency-display") {
         args: List<String>
     ): String? {
         val currencyName = args.getOrNull(0) ?: return null
-        val currency = Currency.byName(currencyName) ?: return null
+        val currency = SurfTransactionApi.findCurrency(currencyName) ?: return null
         if (!currency.enabled) return ""
 
         return currency.symbol

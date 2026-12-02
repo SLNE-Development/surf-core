@@ -3,7 +3,6 @@ package dev.slne.surf.core.api.transaction
 import dev.slne.surf.core.api.transaction.account.Account
 import dev.slne.surf.core.api.transaction.currency.Currency
 import dev.slne.surf.core.api.transaction.data.TransactionData
-import dev.slne.surf.core.api.transaction.util.InternalTransactionApi
 import org.jetbrains.annotations.ApiStatus
 import org.jetbrains.annotations.Unmodifiable
 import java.math.BigDecimal
@@ -17,7 +16,6 @@ import java.util.*
  * [currency], including optional sender and receiver accounts, metadata, and
  * configuration flags.
  */
-@OptIn(InternalTransactionApi::class)
 @ApiStatus.NonExtendable
 interface Transaction {
 
@@ -128,18 +126,4 @@ interface Transaction {
      * @return the current transaction snapshot, or `null` if it no longer exists
      */
     suspend fun refresh(): Transaction?
-
-    companion object {
-        /**
-         * Loads a transaction by its stable public [identifier].
-         *
-         * This is the reconciliation entry point when a caller retained an identifier across a
-         * process restart or received an indeterminate transport result. Exceptions raised by the
-         * authoritative microservice or the RPC transport are propagated.
-         *
-         * @return the current transaction snapshot, or `null` when [identifier] is unknown
-         */
-        suspend fun byIdentifier(identifier: UUID): Transaction? =
-            TransactionService.find(identifier)
-    }
 }

@@ -208,7 +208,7 @@ SurfTranslations.translator.raw(key, language)          // plain text without re
 
 ## 9. Texts of other plugins
 
-Since 3.0.1 any plugin on a surf-core server (Paper, Minestom, Velocity) ships its texts the same
+Since 3.0.2 any plugin on a surf-core server (Paper, Minestom, Velocity) ships its texts the same
 way: same files, same format (§4), rendered in each receiver's language, stored in the table
 `translations`, editable live with `/surfcore i18n set`.
 
@@ -276,7 +276,7 @@ renders as the key itself.
 ```kotlin
 // build.gradle.kts
 dependencies {
-    testImplementation("dev.slne.surf.core:surf-core-i18n:3.0.1")
+    testImplementation("dev.slne.surf.core:surf-core-i18n:3.0.2")
 }
 ```
 

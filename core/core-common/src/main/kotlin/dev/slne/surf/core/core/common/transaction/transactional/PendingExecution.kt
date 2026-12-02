@@ -11,7 +11,7 @@ import dev.slne.surf.core.api.transaction.transactional.PendingRollbackPolicy
 import java.util.UUID
 import kotlin.coroutines.cancellation.CancellationException
 
-internal suspend fun <T> executePendingReservation(
+suspend fun <T> executePendingReservation(
     reservation: PendingTransactionResult,
     rollbackOn: PendingRollbackPolicy,
     block: suspend (UUID) -> T,
@@ -27,7 +27,7 @@ internal suspend fun <T> executePendingReservation(
     rollback = rollback
 )
 
-internal suspend fun <T> executePendingReservationDecision(
+suspend fun <T> executePendingReservationDecision(
     reservation: PendingTransactionResult,
     rollbackOn: PendingRollbackPolicy,
     block: suspend (UUID) -> PendingExecutionDecision<T>,

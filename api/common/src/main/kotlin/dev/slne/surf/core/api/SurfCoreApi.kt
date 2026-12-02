@@ -21,6 +21,7 @@ import dev.slne.surf.core.api.server.SurfProxyServer
 import dev.slne.surf.core.api.server.SurfServer
 import dev.slne.surf.core.api.settings.SurfSettingsApi
 import dev.slne.surf.core.api.tab.SurfTabApi
+import dev.slne.surf.core.api.transaction.SurfTransactionApi
 import dev.slne.surf.core.api.vanish.SurfVanishApi
 import it.unimi.dsi.fastutil.objects.ObjectSet
 import java.util.*
@@ -168,5 +169,8 @@ interface SurfCoreApi {
 
         /** The texts of surf-core and of plugins, in each player's language (Paper, Minestom and Velocity). */
         val translations: SurfTranslationsApi get() = SurfTranslationsApi.INSTANCE
+
+        /** Currencies, accounts, balances and transactions. */
+        val transactions: SurfTransactionApi get() = SurfTransactionApi.INSTANCE
     }
 }

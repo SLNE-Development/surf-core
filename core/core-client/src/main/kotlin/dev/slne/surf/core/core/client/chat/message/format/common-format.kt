@@ -48,7 +48,15 @@ fun deleteClick(messageData: MessageData): ClickEvent<*> {
             runServiceAction(clicked) {
                 if (!deleted.compareAndSet(false, true)) return@runServiceAction
 
-                if (!DeletionService.deleteMessage(messageData, deleter = clicked)) {
+                val removed = try {
+                    DeletionService.deleteMessage(messageData, deleter = clicked)
+                } catch (e: Throwable) {
+                    // Failed (e.g. Redis unreachable): the button must work again for everyone.
+                    deleted.set(false)
+                    throw e
+                }
+
+                if (!removed) {
                     clicked.sendTranslated("chat.message.delete-failed")
                 }
             }

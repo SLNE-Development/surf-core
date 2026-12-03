@@ -31,6 +31,13 @@ class LinkFilterTest {
         assertEquals("evilcastcrafter.de", blocked("evilcastcrafter.de"))
         assertEquals("castcrafter.de.evil.com", blocked("castcrafter.de.evil.com"))
         assertEquals("https://castcrafter.de@evil.com", blocked("https://castcrafter.de@evil.com"))
+        assertEquals("https://evil.com\\@castcrafter.de", blocked("https://evil.com\\@castcrafter.de"))
+    }
+
+    @Test
+    fun `links that are no valid URL are not clickable`() {
+        assertNull(ChatLinks.parse("castcrafter.de/a|b").url)
+        assertNull(ChatLinks.parse("https://castcrafter.de/a`b").url)
     }
 
     @Test

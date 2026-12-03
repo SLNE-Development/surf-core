@@ -41,12 +41,13 @@ object IgnoreService {
     suspend fun ignore(uuid: UUID, ignoredUUID: UUID): Boolean {
         val ignored = chatIgnoreRpcService.createIgnore(uuid, ignoredUUID)
         if (ignored) {
-            cache.asMap().compute(uuid) { _, ignoreList ->
-                if (ignoreList == null) {
-                    listOf(IgnoreListEntry(uuid, ignoredUUID, OffsetDateTime.now()))
-                } else {
-                    ignoreList + IgnoreListEntry(uuid, ignoredUUID, OffsetDateTime.now())
-                }
+            val updated = cache.asMap().computeIfPresent(uuid) { _, ignoreList ->
+                ignoreList + IgnoreListEntry(uuid, ignoredUUID, OffsetDateTime.now())
+            }
+
+            // No list loaded yet: a one-entry list would hide the rest of it, load the whole list.
+            if (updated == null && !tryLoad(uuid, connectTimeout)) {
+                reloadInBackground(uuid)
             }
 
             // The microservice already deleted these requests while storing the ignore.

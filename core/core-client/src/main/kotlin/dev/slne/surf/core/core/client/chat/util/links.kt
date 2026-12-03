@@ -1,5 +1,6 @@
 package dev.slne.surf.core.core.client.chat.util
 
+import java.net.URI
 import java.util.Locale
 
 /**
@@ -84,7 +85,10 @@ object ChatLinks {
         val scheme = schemeRegex.find(text)?.value
         val rest = if (scheme != null) text.substring(scheme.length) else text
 
-        val authorityEnd = rest.indexOfFirst { it == '/' || it == '?' || it == '#' }.let { if (it < 0) rest.length else it }
+        // A backslash ends the authority too: browsers read it as a slash, so in
+        // "https://evil.com\@castcrafter.de" the host is evil.com.
+        val authorityEnd = rest.indexOfFirst { it == '/' || it == '\\' || it == '?' || it == '#' }
+            .let { if (it < 0) rest.length else it }
         val authority = rest.substring(0, authorityEnd).substringAfterLast('@')
         val path = rest.substring(authorityEnd)
 
@@ -100,9 +104,17 @@ object ChatLinks {
             lowerScheme == null -> "https://$text"
             lowerScheme == "http://" || lowerScheme == "https://" -> text
             else -> null
-        }
+        }?.takeIf { isValidUrl(it) }
 
         return ChatLink(text, host, path, url)
+    }
+
+    /** Whether [url] is a URL a click event may open; links like `castcrafter.de/a|b` are not. */
+    private fun isValidUrl(url: String): Boolean = try {
+        URI(url).toURL()
+        true
+    } catch (_: Exception) {
+        false
     }
 }
 

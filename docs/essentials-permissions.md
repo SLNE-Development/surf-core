@@ -151,7 +151,7 @@ gets the stop/restart notifications). See [surf-core-merge-plan.md](surf-core-me
 | /serializeitem | `serializeitem.command` | `surf.core.admin.serializeitem` | — |
 | /world | `world.command` | `surf.core.admin.world` | — |
 | | `world.command.list` / `.join` / `.create` / `.delete` / `.load` / `.unload` / `.lock` / `.unlock` | `surf.core.admin.world.<same action>` | — |
-| | `world.bypass` (enter locked worlds) | `surf.core.essentials.world.bypass` | — |
+| | `world.bypass` (enter locked worlds by portal or any teleport) | `surf.core.essentials.world.bypass` | — |
 | /sendranks | `sendranks.command` | removed (plan §3) | — |
 
 Findings while collecting:

@@ -12,6 +12,7 @@ import dev.slne.surf.core.api.feature.SurfFeatures
 import dev.slne.surf.core.api.join.JoinRequirements
 import dev.slne.surf.core.paper.essentials.listener.CanvasListener
 import dev.slne.surf.core.paper.essentials.listener.RestartRequirement
+import dev.slne.surf.core.paper.essentials.listener.WorldLockListener
 import dev.slne.surf.core.paper.essentials.handler.LegacySignVisualHandler
 import dev.slne.surf.core.paper.essentials.service.EssentialsKeys
 import dev.slne.surf.core.paper.essentials.service.GodService
@@ -46,6 +47,8 @@ object PaperEssentialsFeature : PaperFeature {
 
         if (SurfApiPaper.isCanvasMc) {
             CanvasListener.register()
+        } else {
+            WorldLockListener.register()
         }
 
         if (SurfFeatures.isEnabled(JoinRequirements.FEATURE)) {

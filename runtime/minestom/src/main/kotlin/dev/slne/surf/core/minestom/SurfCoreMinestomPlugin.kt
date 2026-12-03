@@ -1,5 +1,7 @@
 package dev.slne.surf.core.minestom
 
+import dev.slne.surf.core.minestom.command.commandArgumentScope
+import kotlinx.coroutines.cancelChildren
 import dev.slne.surf.api.minestom.plugin.SurfMinestomPlugin
 import dev.slne.surf.core.core.client.SurfCoreClient
 import dev.slne.surf.core.core.client.config.ConfigStore
@@ -129,6 +131,7 @@ object SurfCoreMinestomPlugin : SurfMinestomPlugin() {
             for (feature in features.asReversed()) {
                 step("feature ${feature.id}") { feature.onDisable() }
             }
+            step("command argument lookups") { commandArgumentScope.coroutineContext.cancelChildren() }
             step("surf-core connections") { SurfCoreClient.disable() }
             step("error reporting") { MinestomErrorReporting.shutdown() }
         }

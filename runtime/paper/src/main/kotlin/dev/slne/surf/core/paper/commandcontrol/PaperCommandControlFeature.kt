@@ -1,5 +1,6 @@
 package dev.slne.surf.core.paper.commandcontrol
 
+import dev.slne.surf.core.core.common.util.rethrowIfCancelled
 import dev.slne.surf.api.core.util.logger
 import dev.slne.surf.api.paper.event.register
 import dev.slne.surf.api.paper.nms.NmsUseWithCaution
@@ -128,6 +129,7 @@ object PaperCommandControlFeature : PaperFeature {
                 file, result.global, result.server, result.unchanged
             )
         } catch (e: Exception) {
+            rethrowIfCancelled(e)
             log.atSevere().withCause(e).log("Migrating %s failed; it is tried again on the next start", file)
         }
     }

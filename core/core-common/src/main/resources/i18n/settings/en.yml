@@ -22,6 +22,10 @@ settings.command.list: "<info-prefix/><info>Declared by this server: </info>{dec
 settings.command.list-entry: '<var>{name}</var>'
 settings.command.list-empty: '<var>-</var>'
 
+# /language
+settings.command.language-changed: '<success-prefix/><success>Your language is now </success><var>{language}</var><success>.</success>'
+settings.command.language-auto: '<success-prefix/><success>Your language now follows the language of your client.</success>'
+
 # Settings menu
 settings.menu.title: 'Settings'
 settings.menu.category-title: 'Settings - {category}'

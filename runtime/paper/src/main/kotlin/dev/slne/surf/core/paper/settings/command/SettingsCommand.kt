@@ -1,5 +1,6 @@
 package dev.slne.surf.core.paper.settings.command
 
+import dev.jorel.commandapi.arguments.MultiLiteralArgument
 import dev.jorel.commandapi.kotlindsl.anyExecutor
 import dev.jorel.commandapi.kotlindsl.commandAPICommand
 import dev.jorel.commandapi.kotlindsl.getValue
@@ -9,6 +10,7 @@ import dev.slne.surf.api.paper.inventory.framework.open
 import dev.slne.surf.core.api.settings.setting.Setting
 import dev.slne.surf.core.core.client.i18n.language
 import dev.slne.surf.core.core.client.i18n.sendTranslated
+import dev.slne.surf.core.core.client.settings.command.LanguageCommand
 import dev.slne.surf.core.core.client.settings.command.SettingsCommandActions
 import dev.slne.surf.core.core.client.settings.command.SettingsCommandMessages
 import dev.slne.surf.core.core.client.settings.command.settingsCommandHelp
@@ -66,6 +68,19 @@ fun settingsCommand() = commandAPICommand("settings") {
                 )
             )
         }
+    }
+}
+
+/**
+ * `/language <deutsch|english|auto>` sets the language of the sender's texts.
+ */
+fun languageCommand() = commandAPICommand("language") {
+    withPermission(CorePermissions.Settings.COMMAND_LANGUAGE)
+    withArguments(MultiLiteralArgument(LanguageCommand.ARGUMENT, *LanguageCommand.LITERALS.keys.toTypedArray()))
+
+    playerExecutor { player, args ->
+        val override = LanguageCommand.parse(args[LanguageCommand.ARGUMENT] as String) ?: return@playerExecutor
+        player.sendMessage(LanguageCommand.set(player.uniqueId, player, override))
     }
 }
 

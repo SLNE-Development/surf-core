@@ -5,6 +5,7 @@ import dev.slne.surf.api.minestom.inventory.framework.register
 import dev.slne.surf.core.core.client.settings.loadSettings
 import dev.slne.surf.core.core.client.settings.service.SettingsService
 import dev.slne.surf.core.minestom.MinestomFeature
+import dev.slne.surf.core.minestom.settings.command.languageCommand
 import dev.slne.surf.core.minestom.settings.command.settingsAdminActions
 import dev.slne.surf.core.minestom.settings.command.settingsCommand
 import dev.slne.surf.core.minestom.settings.menu.settingsCategoryView
@@ -28,6 +29,7 @@ object SettingsMinestomFeature : MinestomFeature {
         loadSettings()
 
         settingsCommand()
+        languageCommand()
     }
 
     override fun adminActions() = settingsAdminActions()

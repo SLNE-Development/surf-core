@@ -32,5 +32,8 @@ connection.domain.kick-title: 'INOFFIZIELLE DOMAIN'
 connection.domain.kick-body: "<error>Bitte verbinde dich über die offizielle Domain.</error>\n<var>castcrafter.de</var>"
 
 # A transfer between proxies whose token could not be verified
+connection.duplicate.kick-title: 'VON EINEM ANDEREN ORT ANGEMELDET'
+connection.duplicate.kick-body: '<error>Du hast dich mit diesem Account erneut mit dem Netzwerk verbunden.</error>'
+
 connection.transfer.kick-title: 'WECHSEL NICHT BESTÄTIGT'
 connection.transfer.kick-body: "<error>Dein Wechsel auf diesen Proxy konnte nicht bestätigt werden.</error>\n<spacer>Bitte verbinde dich erneut über die offizielle Domain.</spacer>\n<var>castcrafter.de</var>"

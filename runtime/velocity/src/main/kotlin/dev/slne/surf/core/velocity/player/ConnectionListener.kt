@@ -196,19 +196,22 @@ object ConnectionListener {
     private suspend fun handleConnect(player: Player) {
         val playerUuid = player.uniqueId
         val textureProperty = player.gameProfile.properties.find { it.name == "textures" }
+        val transferred = AuthenticationListener.transfers.remove(playerUuid)
 
-        val session = PlayerSessionLifecycle.connect(
-            uuid = playerUuid,
-            name = player.username,
-            ipAddress = player.remoteAddress.address.hostAddress,
-            textureValue = textureProperty?.value,
-            textureSignature = textureProperty?.signature,
-            server = player.currentServer.getOrNull()?.serverInfo?.name,
-            proxy = SurfProxyServer.current().name,
-            transferred = AuthenticationListener.transfers.remove(playerUuid),
-        )
-
-        VelocityPlayerSessionRegistry.register(player, session)
+        DuplicateLoginGuard.guardLogin(playerUuid, transferred) {
+            PlayerSessionLifecycle.connect(
+                uuid = playerUuid,
+                name = player.username,
+                ipAddress = player.remoteAddress.address.hostAddress,
+                textureValue = textureProperty?.value,
+                textureSignature = textureProperty?.signature,
+                server = player.currentServer.getOrNull()?.serverInfo?.name,
+                proxy = SurfProxyServer.current().name,
+                transferred = transferred,
+                // Registered before it is stored: a login timeout while storing still finds and removes it.
+                beforeStore = { session -> VelocityPlayerSessionRegistry.register(player, session) },
+            )
+        }
     }
 
     private suspend fun handleSwitch(

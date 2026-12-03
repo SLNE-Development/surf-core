@@ -21,6 +21,7 @@ import dev.slne.surf.core.velocity.VelocityFeature
 import dev.slne.surf.core.velocity.core.config.VelocityCoreConfigManager
 import dev.slne.surf.core.velocity.friends.NetworkConnectionPublisher
 import dev.slne.surf.core.velocity.player.ConnectionListener
+import dev.slne.surf.core.velocity.player.DuplicateLoginGuard
 import dev.slne.surf.core.velocity.player.auth.AuthenticationListener
 import dev.slne.surf.core.velocity.player.auth.AuthenticationService
 import dev.slne.surf.core.velocity.player.surfPlayerSyncTask
@@ -71,6 +72,7 @@ object CoreVelocityFeature : VelocityFeature {
         redisApi.subscribeToEvents(VelocityRedisListener)
         redisApi.registerRequestHandler(SendPlayerToProxyHandler)
         redisApi.registerRequestHandler(SendPlayerToServerHandler)
+        DuplicateLoginGuard.register()
     }
 
     /** Reports the network join to every server (friends notices and greeting). */

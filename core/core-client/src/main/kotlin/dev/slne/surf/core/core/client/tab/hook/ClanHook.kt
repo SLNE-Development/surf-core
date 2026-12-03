@@ -1,6 +1,7 @@
 package dev.slne.surf.core.core.client.tab.hook
 
 import dev.slne.surf.core.api.clan.SurfClanApi
+import dev.slne.surf.core.api.clan.clan.Clan
 import dev.slne.surf.core.api.clan.clan.ClanView
 import dev.slne.surf.core.core.client.clan.onEveryClanChange
 import dev.slne.surf.core.core.client.tab.service.TablistService
@@ -13,7 +14,7 @@ object ClanHook {
      * clan's tag is not shown (too few active members and not whitelisted).
      */
     suspend fun getClanTag(playerUuid: UUID): Component? =
-        SurfClanApi.findClanByPlayer(playerUuid)?.renderClanTag(10)?.takeUnless { it == Component.empty() }
+        SurfClanApi.findClanByPlayer(playerUuid)?.renderClanTag(Clan.TAB_TAG_REQUIRED_ACTIVE_MEMBERS)?.takeUnless { it == Component.empty() }
 
     fun createListeners() {
         onEveryClanChange(::updateMembers)

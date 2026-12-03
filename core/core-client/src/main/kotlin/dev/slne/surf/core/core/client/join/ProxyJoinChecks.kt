@@ -15,8 +15,12 @@ import kotlinx.coroutines.CancellationException
 object ProxyJoinChecks {
     private val log = logger()
 
-    /** How long the proxy waits for the backend; without an answer the player is let through. */
-    private val TIMEOUT = 3.seconds
+    /**
+     * How long the proxy waits for the backend; without an answer the player is let through. Above
+     * the slowest requirement (`discord-link` gives the Discord bot 5 s), so a slow check is not
+     * mistaken for a dead backend. Every surf-core backend answers, also with `join` off.
+     */
+    private val TIMEOUT = 7.seconds
 
     /**
      * Asks the backend [server] to check the player. `null` when the backend allows them or does not

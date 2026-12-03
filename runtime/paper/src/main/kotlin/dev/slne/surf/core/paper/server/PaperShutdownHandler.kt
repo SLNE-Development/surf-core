@@ -7,21 +7,29 @@ import dev.slne.surf.core.api.server.SurfServer
 import dev.slne.surf.core.core.client.i18n.language
 import dev.slne.surf.core.core.client.player.ConnectionMessages
 import dev.slne.surf.core.core.common.server.remote.ServerShutdownHandler
+import com.github.shynixn.mccoroutine.folia.globalRegionDispatcher
+import dev.slne.surf.core.paper.plugin
+import kotlinx.coroutines.withContext
 import net.kyori.adventure.text.Component
 import org.bukkit.Bukkit
 
 @AutoService(ServerShutdownHandler::class)
 class PaperShutdownHandler : ServerShutdownHandler {
-    override fun shutdown(commonSurfServer: CommonSurfServer, reason: Component?): Boolean? {
+    override suspend fun shutdown(commonSurfServer: CommonSurfServer, reason: Component?): Boolean? {
         if (commonSurfServer.uuid != SurfServer.current().uuid) {
             return null
         }
 
-        forEachPlayer { player ->
-            player.kick(ConnectionMessages.serverShutdown(player.language(), reason))
-        }
+        // The request arrives on a surf-redis thread; Paper only kicks from the server thread
+        // ("Asynchronous player kick!"), which the global region is on Paper. Bukkit.shutdown()
+        // only marks the server as stopping, so the response still goes out afterwards.
+        withContext(plugin.globalRegionDispatcher) {
+            forEachPlayer { player ->
+                player.kick(ConnectionMessages.serverShutdown(player.language(), reason))
+            }
 
-        Bukkit.shutdown()
+            Bukkit.shutdown()
+        }
         return true
     }
 }

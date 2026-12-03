@@ -9,7 +9,7 @@ import net.kyori.adventure.text.Component
 
 @AutoService(ServerShutdownHandler::class)
 class VelocityShutdownHandler : ServerShutdownHandler {
-    override fun shutdown(commonSurfServer: CommonSurfServer, reason: Component?): Boolean? {
+    override suspend fun shutdown(commonSurfServer: CommonSurfServer, reason: Component?): Boolean? {
         if (commonSurfServer.uuid != SurfProxyServer.current().uuid) {
             return null
         }

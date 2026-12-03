@@ -76,6 +76,19 @@ Follow the sections in order. Everything that changes behaviour after the switch
       `surf-settings`, `surf-playtime`, old `surf-social`.
 - [ ] **Purge** the `surf-core` queue (it keeps its name, but now carries the RPC calls of every
       feature instead of surf-core 2.x's packets). Afterwards the only queue is `surf-core`.
+- [ ] **Lock Redis down.** Whoever can publish on Redis can send requests to every server, and
+      Redis holds the IP addresses of every online player (`surf-core:player:players`). Remote
+      console commands and shutdowns are signed (`SURF_CORE_REMOTE_COMMAND_SECRET`, §6), but
+      everything else on Redis is not. Infrastructure, outside this repository:
+  - Require a password on every Redis (`requirepass` or ACL users); the surf-redis config of
+    every process must carry it. Redis must not be reachable from outside the server network.
+  - Use ACL users: the servers and the microservice get full access; a web interface that edits
+    config or translations only needs `PUBLISH` on `surf-core:changes` (and read access to what
+    it shows), e.g. `ACL SETUSER web on >… resetchannels &surf-core:changes +publish`. It must
+    never get the server user.
+  - Enable TLS between the processes and Redis where the traffic leaves a single host.
+    surf-redis' `RedisConfig` has no TLS option yet (needs a surf-redis change); until then, keep
+    Redis on a private network or behind a TLS tunnel.
 
 ## 4. Microservice
 
@@ -194,8 +207,12 @@ Secrets are no longer read from config files and are never stored in the databas
 | `SURF_CORE_METRICS_TOKEN` | all | bearer token of `/metrics`, same value as in the stack's `.env`; without it the endpoint does not start |
 | `SURF_CORE_METRICS_ADDRESS` | all (optional) | address Prometheus reaches this process under, when it is not its own IP (NAT, Pterodactyl) |
 | `SURF_CORE_NETWORK` | all (optional) | `network` label, default `surf` |
+| `SURF_CORE_REMOTE_COMMAND_SECRET` | Paper, Velocity, Minestom | shared secret (at least 32 characters, e.g. `openssl rand -hex 32`, the same on every server and proxy) that signs remote console commands and shutdowns (`/surfcorevelocity core service … sudo\|shutdown`, `SurfServerService.executeCommand`/`shutdown`). Without it these are **off**: nothing is sent, and unsigned requests are rejected and logged ([protocol.md](protocol.md)) |
 
 - [ ] Set the variables above on every server.
+- [ ] Generate one `SURF_CORE_REMOTE_COMMAND_SECRET` and set it on every Paper, Minestom and
+      Velocity process. Anybody who can read it (or a server's environment) can run console
+      commands on every server: treat it like the Redis password.
 - [ ] Make sure the servers can reach GlitchTip; events of an outage wait in
       `plugins/surf-core-*/sentry-cache/` and are sent once it is reachable.
 

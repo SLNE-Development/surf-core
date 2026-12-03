@@ -24,22 +24,63 @@ import io.papermc.paper.threadedregions.scheduler.ScheduledTask
 import java.time.Duration
 import java.util.UUID
 import java.util.concurrent.ConcurrentHashMap
-import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicInteger
+import java.util.concurrent.atomic.AtomicLong
+import java.util.concurrent.atomic.AtomicReference
 import java.util.logging.Level
 import org.bukkit.Bukkit
 import org.bukkit.Sound
 import org.bukkit.World
 import org.bukkit.event.player.PlayerKickEvent
 
-private var restartTask: ScheduledTask? = null
-private var shutdownTask: ScheduledTask? = null
-@Volatile
-private var blockRestartJoins = false
+/**
+ * The phase of a `/restart`. Commands, the countdown, the shutdown loop and the join gate run on
+ * different threads, so the phase is one [AtomicReference] and every change is a compare-and-set.
+ */
+internal sealed interface RestartPhase {
+    data object Idle : RestartPhase
+
+    /** The countdown runs; [remainingSeconds] counts down once per second on the global region. */
+    class Countdown(val remainingSeconds: AtomicLong) : RestartPhase {
+        @Volatile
+        var task: ScheduledTask? = null
+    }
+
+    /** Players are kicked; the server shuts down once they are gone or after [MAX_SHUTDOWN_TICKS]. */
+    class ShuttingDown : RestartPhase {
+        val ticks = AtomicInteger()
+
+        @Volatile
+        var task: ScheduledTask? = null
+    }
+}
+
+/** The shutdown no longer waits for players after this many ticks (a plugin may cancel kicks). */
+internal const val MAX_SHUTDOWN_TICKS = 200
+
+/** Players whose kick did not take effect are kicked again this often (in ticks). */
+private const val KICK_RETRY_TICKS = 20
+
+private val restartPhase = AtomicReference<RestartPhase>(RestartPhase.Idle)
 
 private val pendingShutdownKicks: MutableSet<UUID> = ConcurrentHashMap.newKeySet()
 
-/** Whether a `/restart` countdown runs or the restart shutdown has begun (the `restart` join gate). */
-fun isRestartJoinBlocked() = blockRestartJoins || restartTask != null
+/**
+ * Whether joins are refused in [phase]: while shutting down, and during the last
+ * [joinBlockSeconds] of a countdown (not for the whole countdown, which may last hours).
+ */
+internal fun isJoinBlocked(phase: RestartPhase, joinBlockSeconds: Long): Boolean = when (phase) {
+    RestartPhase.Idle -> false
+    is RestartPhase.Countdown -> phase.remainingSeconds.get() <= joinBlockSeconds
+    is RestartPhase.ShuttingDown -> true
+}
+
+/** Whether the shutdown loop stops waiting: nobody is left, or the players stayed for too long. */
+internal fun shouldShutDown(playersOnline: Int, ticks: Int): Boolean =
+    playersOnline == 0 || ticks >= MAX_SHUTDOWN_TICKS
+
+/** Whether a `/restart` refuses joins now (the `restart` join gate). */
+fun isRestartJoinBlocked() = isJoinBlocked(restartPhase.get(), restartConfig.joinBlockSeconds)
 
 /**
  * `/surfcore essentials restart schedule [delay [reason]]`, `… restart cancel`. Below `/surfcore`
@@ -66,15 +107,11 @@ fun restartCommand() = commandAPICommand("restart") {
 private fun CommandAPICommand.configureRestartCancel() {
     subcommand("cancel") {
         anyExecutor { executor, _ ->
-            if (restartTask == null && shutdownTask == null) {
-                executor.failTranslated("essentials.restart.none-scheduled")
+            when (val phase = restartPhase.getAndSet(RestartPhase.Idle)) {
+                RestartPhase.Idle -> executor.failTranslated("essentials.restart.none-scheduled")
+                is RestartPhase.Countdown -> phase.task?.cancel()
+                is RestartPhase.ShuttingDown -> phase.task?.cancel()
             }
-
-            restartTask?.cancel()
-            restartTask = null
-            shutdownTask?.cancel()
-            shutdownTask = null
-            blockRestartJoins = false
             pendingShutdownKicks.clear()
 
             executor.sendTranslated("essentials.restart.cancelled")
@@ -89,6 +126,10 @@ private fun CommandAPICommand.configureRestartSchedule() {
     anyExecutor { executor, args ->
         val delay = args.getOptional("delay").orElse(null) as Duration?
         val reason = args.getOptional("reason").orElse(null) as String?
+
+        if (restartPhase.get() is RestartPhase.ShuttingDown) {
+            executor.failTranslated("essentials.restart.already-restarting")
+        }
 
         if (delay == null) {
             executor.sendTranslated("essentials.restart.restarting")
@@ -113,17 +154,26 @@ private fun CommandAPICommand.configureRestartSchedule() {
 }
 
 private fun scheduleRestart(delay: Duration, reason: String?) {
-    var remaining = Duration.ofSeconds(delay.seconds)
+    val countdown = RestartPhase.Countdown(AtomicLong(delay.seconds))
+    when (val previous = restartPhase.getAndSet(countdown)) {
+        is RestartPhase.Countdown -> previous.task?.cancel()
+        else -> Unit
+    }
 
-    restartTask?.cancel()
-    restartTask = Bukkit.getAsyncScheduler().runAtFixedRate(plugin, {
+    // On the global region: the countdown reads the online players and sends to all of them.
+    countdown.task = Bukkit.getGlobalRegionScheduler().runAtFixedRate(plugin, { task ->
+        if (restartPhase.get() !== countdown) {
+            task.cancel()
+            return@runAtFixedRate
+        }
+
+        val remaining = Duration.ofSeconds(countdown.remainingSeconds.get())
         if (remaining.seconds <= 0) {
-            restartTask?.cancel()
-            restartTask = null
-
-            broadcastTranslated("essentials.restart.now")
-
-            beginRestartShutdown()
+            task.cancel()
+            if (restartPhase.compareAndSet(countdown, RestartPhase.ShuttingDown())) {
+                broadcastTranslated("essentials.restart.now")
+                startShutdownLoop()
+            }
             return@runAtFixedRate
         }
 
@@ -150,28 +200,49 @@ private fun scheduleRestart(delay: Duration, reason: String?) {
             it.sendActionBar(it.translate("essentials.restart.actionbar", "time" to remaining.countdown(it.language())))
         }
 
-        remaining = remaining.minusSeconds(1)
-    }, 0L, 1L, TimeUnit.SECONDS)
+        countdown.remainingSeconds.decrementAndGet()
+    }, 1L, 20L)
 }
 
+/** Starts the restart shutdown right away (`/restart` without a delay), replacing a countdown. */
 private fun beginRestartShutdown() {
-    blockRestartJoins = true
+    when (val previous = restartPhase.getAndSet(RestartPhase.ShuttingDown())) {
+        is RestartPhase.Countdown -> previous.task?.cancel()
+        is RestartPhase.ShuttingDown -> previous.task?.cancel()
+        RestartPhase.Idle -> Unit
+    }
+    startShutdownLoop()
+}
+
+/**
+ * Saves once, then kicks every player each tick until nobody is left (or [MAX_SHUTDOWN_TICKS]
+ * passed) and shuts the server down, which saves again itself.
+ */
+private fun startShutdownLoop() {
+    val phase = restartPhase.get() as? RestartPhase.ShuttingDown ?: return
     pendingShutdownKicks.clear()
 
     Bukkit.getGlobalRegionScheduler().run(plugin) {
-        saveAndKickOnlinePlayers()
+        if (restartPhase.get() !== phase) return@run
         saveServerState()
 
-        shutdownTask?.cancel()
-        shutdownTask = Bukkit.getGlobalRegionScheduler().runAtFixedRate(plugin, { task ->
-            val onlinePlayers = Bukkit.getOnlinePlayers()
-            if (onlinePlayers.isNotEmpty()) {
+        phase.task = Bukkit.getGlobalRegionScheduler().runAtFixedRate(plugin, { task ->
+            if (restartPhase.get() !== phase) {
+                task.cancel()
+                return@runAtFixedRate
+            }
+
+            val ticks = phase.ticks.getAndIncrement()
+            val online = Bukkit.getOnlinePlayers()
+            if (!shouldShutDown(online.size, ticks)) {
+                if (ticks % KICK_RETRY_TICKS == 0) pendingShutdownKicks.clear()
                 saveAndKickOnlinePlayers()
                 return@runAtFixedRate
             }
 
-            saveServerState()
-            shutdownTask = null
+            if (online.isNotEmpty()) {
+                plugin.logger.warning("Restarting with ${online.size} players still online: their kick did not take effect.")
+            }
             task.cancel()
             Bukkit.shutdown()
         }, 1L, 1L)

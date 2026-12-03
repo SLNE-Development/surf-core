@@ -1,9 +1,9 @@
 package dev.slne.surf.core.core.client.chat.config
 
-import com.openai.core.LogLevel
 import dev.slne.surf.api.core.config.constraints.NotBlank
 import dev.slne.surf.api.core.config.constraints.PositiveNumber
 import dev.slne.surf.api.core.config.constraints.Range
+import dev.slne.surf.core.core.client.chat.ai.OpenAiLogLevel
 import dev.slne.surf.core.core.client.config.ConfigStore
 import dev.slne.surf.core.core.client.config.StoredConfig
 import java.nio.file.Path
@@ -21,8 +21,8 @@ data class AiModerationConfig(
     @Comment("The webhook URL used to send AI moderation alerts.")
     val webhookUrl: String = "",
 
-    @Comment("The log level for the OpenAI client. Set to OFF to disable logging. Available values: OFF, INFO, ERROR, DEBUG.")
-    val logLevel: LogLevel = LogLevel.OFF,
+    @Comment("The log level for the OpenAI client. Set to OFF to disable logging. Available values: OFF, ERROR, INFO, DEBUG (DEBUG logs the chat messages sent).")
+    val logLevel: OpenAiLogLevel = OpenAiLogLevel.OFF,
 
     @Comment("The avatar URL used for messages sent to the moderation webhook.")
     val webhookAvatarUrl: String = "https://i.imgur.com/4vEeYfH.png",

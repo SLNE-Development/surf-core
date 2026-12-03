@@ -30,9 +30,4 @@ dependencies {
     implementation(libs.xanthic.cache.caffeine3) {
         exclude(group = "com.github.ben-manes.caffeine")
     }
-    api(libs.openai) {
-        exclude(group = "org.apache.httpcomponents.client5")
-        exclude(group = "org.apache.httpcomponents.core5")
-        exclude(group = "org.jetbrains.kotlin")
-    }
 }

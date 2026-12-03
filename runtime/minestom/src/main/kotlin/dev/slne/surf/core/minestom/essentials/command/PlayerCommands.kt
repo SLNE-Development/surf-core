@@ -25,6 +25,7 @@ import dev.slne.surf.core.minestom.essentials.service.LastLocationService
 import dev.slne.surf.core.minestom.essentials.service.teleportTracked
 import dev.slne.surf.core.minestom.essentials.util.displayName
 import dev.slne.surf.core.minestom.essentials.util.failTranslated
+import dev.slne.surf.core.minestom.essentials.util.recordCooldown
 import dev.slne.surf.core.minestom.essentials.util.requireItemInHand
 import dev.slne.surf.core.minestom.essentials.util.senderName
 import dev.slne.surf.core.minestom.essentials.util.wrapWords
@@ -284,9 +285,7 @@ private fun sign(player: Player, text: String?) {
 
     player.sendTranslated("essentials.sign.signed")
 
-    val cooldown = SIGN_COOLDOWN.inWholeMilliseconds
-    signCooldowns.values.removeIf { now - it >= cooldown }
-    signCooldowns[player.uuid] = now
+    signCooldowns.recordCooldown(player.uuid, now, SIGN_COOLDOWN.inWholeMilliseconds)
 }
 
 private fun suicideCommand() = commandTree("suicide") {

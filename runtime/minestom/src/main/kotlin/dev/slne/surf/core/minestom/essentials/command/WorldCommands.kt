@@ -144,9 +144,9 @@ private fun Weather.type(): WeatherType = when {
 
 /**
  * Bumped on every `/weather` change, so an old timed change does not revert a newer one. Kept on the
- * instance itself, so it goes away with the instance.
+ * instance itself (transient, never saved), so it goes away with the instance.
  */
-private val WEATHER_GENERATION = Tag.Integer("surf_core_weather_generation").defaultValue(0)
+private val WEATHER_GENERATION = Tag.Transient<Int>("surf_core_weather_generation").defaultValue(0)
 
 /**
  * `/weather clear|rain|thunder [<duration>]` per instance. Minestom has no weather cycle: without a

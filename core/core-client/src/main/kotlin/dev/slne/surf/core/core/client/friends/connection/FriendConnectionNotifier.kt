@@ -15,7 +15,6 @@ import dev.slne.surf.core.core.client.i18n.SurfTranslations
 import dev.slne.surf.core.core.client.vanish.PlayerVisibility
 import dev.slne.surf.core.core.client.vanish.VanishedPlayers
 import dev.slne.surf.redis.event.OnRedisEvent
-import it.unimi.dsi.fastutil.objects.ObjectArrayList
 import java.util.*
 import java.util.concurrent.TimeUnit
 import net.kyori.adventure.key.Key
@@ -205,33 +204,13 @@ object FriendConnectionNotifier {
     /**
      * How many friend requests [uuid] has received.
      */
-    private fun countReceivedFriendRequests(uuid: UUID): Int {
-        val snapshot = FriendsClient.friendRequests.snapshot()
-        var count = 0
-
-        for (index in snapshot.indices) {
-            if (snapshot[index].targetUuid == uuid) count++
-        }
-
-        return count
-    }
+    private fun countReceivedFriendRequests(uuid: UUID): Int = FriendsClient.receivedRequestsOf(uuid).size
 
     /**
      * The friends of [uuid] that are connected to this server.
      */
     private fun friendsOnThisServer(uuid: UUID): List<UUID> {
-        val snapshot = FriendsClient.friendships.snapshot()
         val platform = FriendsPlatform.INSTANCE
-        val online = ObjectArrayList<UUID>()
-
-        for (index in snapshot.indices) {
-            val friendship = snapshot[index]
-            if (friendship.playerUuid != uuid) continue
-            if (!platform.isOnline(friendship.friendUuid)) continue
-
-            online.add(friendship.friendUuid)
-        }
-
-        return online
+        return FriendsClient.friendshipsOf(uuid).map { it.friendUuid }.filter(platform::isOnline)
     }
 }

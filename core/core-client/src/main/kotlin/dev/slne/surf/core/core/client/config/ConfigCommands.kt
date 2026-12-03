@@ -45,26 +45,43 @@ object ConfigCommands {
     /** The features to suggest: every config registered on this server plus the switches. */
     fun features(): List<String> = (ConfigStore.features() + FEATURE_SWITCHES).sorted()
 
-    /** The command line after the feature, split into words and the scope flag. */
-    data class Arguments(val words: List<String>, val scope: ConfigScope, val rest: String)
+    /**
+     * The command line after the feature: its [words] without the scope flag, the [scope], and
+     * [rest], the line without the flag exactly as typed (inner whitespace kept).
+     */
+    data class Arguments(
+        val words: List<String>,
+        val scope: ConfigScope,
+        val rest: String,
+        /** Whether the line ended in a scope flag (as opposed to the default global scope). */
+        val scopeGiven: Boolean = false,
+    ) {
+        /** The text after [path] (the first word) as typed, e.g. a value with several spaces. */
+        fun valueAfter(path: String): String = rest.removePrefix(path).removePrefix(" ")
+    }
 
+    /**
+     * Splits [arguments]. The scope flag is only read at the very end of the line (`--global`, or
+     * `--server <s>` / `--category <c>`), so a value that contains such a word stays intact.
+     */
     fun parse(arguments: String): Arguments {
-        val tokens = arguments.trim().split(' ').filter { it.isNotEmpty() }.toMutableList()
+        var line = arguments.trim()
+        val tokens = line.split(' ').filter { it.isNotEmpty() }
+        val last = tokens.lastOrNull()
+        val beforeLast = tokens.getOrNull(tokens.size - 2)
         var scope: ConfigScope = ConfigScope.Global
-        val flag = tokens.indexOfLast { it == "--server" || it == "--category" || it == "--global" }
-        if (flag >= 0) {
-            scope = when (tokens[flag]) {
-                "--global" -> ConfigScope.Global.also { tokens.removeAt(flag) }
-                else -> {
-                    val name = tokens.getOrNull(flag + 1) ?: throw IllegalArgumentException("${tokens[flag]} needs a name")
-                    val parsed = if (tokens[flag] == "--server") ConfigScope.Server(name) else ConfigScope.Category(name)
-                    tokens.removeAt(flag + 1)
-                    tokens.removeAt(flag)
-                    parsed
-                }
+        var scopeGiven = true
+        when {
+            last == "--global" -> line = line.removeSuffix(last)
+            beforeLast == "--server" || beforeLast == "--category" -> {
+                scope = if (beforeLast == "--server") ConfigScope.Server(last!!) else ConfigScope.Category(last!!)
+                line = line.removeSuffix(last).trimEnd().removeSuffix(beforeLast)
             }
+            last == "--server" || last == "--category" -> throw IllegalArgumentException("$last needs a name")
+            else -> scopeGiven = false
         }
-        return Arguments(tokens, scope, tokens.joinToString(" "))
+        line = line.trimEnd()
+        return Arguments(line.split(' ').filter { it.isNotEmpty() }, scope, line, scopeGiven)
     }
 
     /**
@@ -119,8 +136,11 @@ object ConfigCommands {
         if (args.words.size < 2) return failure(language, "config.set.usage")
         val path = args.words.first()
         if (!isValidPath(path)) return invalidPath(language, path)
-        val value = parseValue(args.rest.substringAfter(' '))
+        val value = parseValue(args.valueAfter(path))
 
+        // A typo in the feature name would write entries nobody reads: the feature must run here
+        // or have entries in the store (seeded by a server that runs it).
+        if (!isKnownFeature(feature)) return failure(language, "config.set.unknown-feature", "feature" to feature)
         validateLocally(language, feature, path, value)?.let { return failure(it) }
         ConfigStore.rpcService.set(feature, args.scope.key, path, value.toString(), author)
         return reply(
@@ -198,6 +218,9 @@ object ConfigCommands {
         failure(SurfTranslations.translate(language, key, *placeholders))
 
     private fun isValidPath(path: String) = runCatching { ConfigTree.segments(path) }.isSuccess
+
+    private suspend fun isKnownFeature(feature: String): Boolean =
+        feature in features() || ConfigStore.rpcService.entriesOf(feature).isNotEmpty()
 
     private fun invalidPath(language: String, path: String) = failure(language, "config.argument.invalid-path", "path" to path)
 

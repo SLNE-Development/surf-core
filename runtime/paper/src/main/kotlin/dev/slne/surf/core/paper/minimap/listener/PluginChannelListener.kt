@@ -27,6 +27,7 @@ object PluginChannelListener {
         for (channel in JourneyMapChannels.ANNOUNCED) {
             messenger.registerOutgoingPluginChannel(plugin, channel)
             messenger.registerIncomingPluginChannel(plugin, channel) { _, player, _ ->
+                if (!MapSyncService.mayAnswer(player.uniqueId, channel)) return@registerIncomingPluginChannel
                 player.scheduler.run(plugin, { MapSyncService.answer(PaperMinimapPlayer(player), channel) }, null)
             }
         }

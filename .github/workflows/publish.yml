@@ -228,10 +228,18 @@ jobs:
       - name: Make gradlew executable
         run: chmod +x ./gradlew
 
-      # Last step, and the only one that sees the reposilite credentials. The API modules are
-      # small plain jars, built from the same commit and the same pinned dependencies.
+      # Last step, and the only one that sees the reposilite credentials. Only the published
+      # projects (publishedProjects in build.gradle.kts): a plain `publish` would also build every
+      # plugin jar again. Same commit, same pinned dependencies as the job `build`.
       - name: Publish surf-core-api-* to reposilite
         env:
           SLNE_RELEASES_REPO_USERNAME: ${{ secrets.SLNE_RELEASES_REPO_USERNAME }}
           SLNE_RELEASES_REPO_PASSWORD: ${{ secrets.SLNE_RELEASES_REPO_PASSWORD }}
-        run: ./gradlew publish --no-scan --stacktrace
+        run: >-
+          ./gradlew --no-scan --stacktrace
+          :surf-core-api-common:publish
+          :surf-core-api-paper:publish
+          :surf-core-api-velocity:publish
+          :surf-core-api-minestom:publish
+          :surf-core-monitoring:publish
+          :surf-core-i18n:publish

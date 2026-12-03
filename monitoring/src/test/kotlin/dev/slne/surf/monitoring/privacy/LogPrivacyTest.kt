@@ -13,6 +13,9 @@ class LogPrivacyTest {
         )
         assertEquals("from <ip> and <ip>", LogPrivacy.redactAddresses("from 2001:db8::1 and fe80:0:0:0:0:0:0:1"))
         assertEquals("[12:34:56 INFO]: Paper 1.21.4 started", LogPrivacy.redactAddresses("[12:34:56 INFO]: Paper 1.21.4 started"))
+        for (text in listOf("a :: b", "Foo::bar", "x::int", "String::class", "use :: here", "::")) {
+            assertEquals(text, LogPrivacy.redactAddresses(text))
+        }
     }
 
     @Test

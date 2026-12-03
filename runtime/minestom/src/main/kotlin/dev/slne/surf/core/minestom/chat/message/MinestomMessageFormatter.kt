@@ -11,6 +11,7 @@ import dev.slne.surf.core.api.chat.message.MessageData
 import dev.slne.surf.core.api.settings.SurfSettingsApi
 import dev.slne.surf.core.api.settings.setting.SettingKeys
 import dev.slne.surf.core.core.client.chat.message.format.MentionRules
+import dev.slne.surf.core.core.client.chat.message.format.GlobalMessageClicks
 import dev.slne.surf.core.core.client.chat.message.format.appendDelete
 import dev.slne.surf.core.core.client.chat.message.format.appendName
 import dev.slne.surf.core.api.minestom.util.asPlayerViewer
@@ -51,7 +52,12 @@ object MinestomMessageFormatter {
         return pattern.matcher(plainMessage).find()
     }
 
-    fun formatGlobal(messageData: MessageData, viewer: UUID, highlightMentions: Boolean) = buildText {
+    fun formatGlobal(
+        messageData: MessageData,
+        viewer: UUID,
+        highlightMentions: Boolean,
+        clicks: GlobalMessageClicks,
+    ) = buildText {
         val senderPlayer = ConnectionManager.getOnlinePlayerByUuid(messageData.sender)
             ?: return Component.empty()
 
@@ -59,7 +65,7 @@ object MinestomMessageFormatter {
         val language = SurfTranslations.language(viewer)
 
         if (viewerPlayer != null && viewerPlayer.hasPermission(CorePermissions.Chat.DELETE_MESSAGE)) {
-            appendDelete(messageData, language)
+            appendDelete(clicks.delete, language)
         }
 
         appendName(
@@ -68,6 +74,7 @@ object MinestomMessageFormatter {
             luckPermsPrefix(senderPlayer.uuid),
             showTeleportButton = viewerPlayer != null && viewerPlayer.hasPermission(CorePermissions.Chat.TELEPORT),
             language,
+            clicks.teleportToSender,
         )
         darkSpacer(":")
         appendSpace()

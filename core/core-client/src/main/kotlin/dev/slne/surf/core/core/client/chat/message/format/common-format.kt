@@ -17,39 +17,82 @@ import dev.slne.surf.core.core.client.i18n.SurfTranslations
 import dev.slne.surf.core.core.client.i18n.sendTranslated
 import dev.slne.surf.core.core.common.permission.CorePermissions
 import dev.slne.surf.core.core.common.player.lastKnownNameOrUuid
+import java.time.Duration
 import java.util.*
+import java.util.concurrent.atomic.AtomicBoolean
 import net.kyori.adventure.text.Component
 import net.kyori.adventure.text.event.ClickCallback
 import net.kyori.adventure.text.event.ClickEvent
 import net.kyori.adventure.text.format.TextDecoration
 
-/** The `[✘]` button that deletes [messageData] everywhere, its hover in [language]. */
-fun SurfComponentBuilder.appendDelete(messageData: MessageData, language: String) = append(buildText {
-    darkSpacer("[")
-    error("✘")
-    darkSpacer("]")
-    darkSpacer(" ")
-    clickEvent(ClickEvent.callback { clicked ->
+/** How long the buttons of a chat message work; they are kept by the server until then. */
+private val BUTTON_LIFETIME: Duration = Duration.ofHours(1)
+
+private fun buttonOptions(): ClickCallback.Options =
+    ClickCallback.Options.builder().uses(ClickCallback.UNLIMITED_USES).lifetime(BUTTON_LIFETIME).build()
+
+/**
+ * The click action that deletes [messageData] everywhere. It checks
+ * [CorePermissions.Chat.DELETE_MESSAGE] when clicked and deletes the message once; build it once
+ * per message and share it among the viewers, see [GlobalMessageClicks].
+ */
+fun deleteClick(messageData: MessageData): ClickEvent<*> {
+    val deleted = AtomicBoolean()
+
+    return ClickEvent.callback({ clicked ->
+        val uuid = clicked.uuidOrNull() ?: return@callback
+        if (!ChatPlatform.hasPermission(uuid, CorePermissions.Chat.DELETE_MESSAGE)) return@callback
+        if (deleted.get()) return@callback
+
         ChatPlatform.launchAsync {
             runServiceAction(clicked) {
-                val deleted = DeletionService.deleteMessage(
-                    messageData,
-                    deleter = clicked,
-                )
+                if (!deleted.compareAndSet(false, true)) return@runServiceAction
 
-                if (!deleted) {
+                if (!DeletionService.deleteMessage(messageData, deleter = clicked)) {
                     clicked.sendTranslated("chat.message.delete-failed")
                 }
             }
         }
-    })
+    }, buttonOptions())
+}
+
+/**
+ * The click action that teleports the clicking player to [target]; it checks
+ * [CorePermissions.Chat.TELEPORT] when clicked. Build it once per message and share it among the
+ * viewers, see [GlobalMessageClicks].
+ */
+fun teleportClick(target: UUID): ClickEvent<*> = ClickEvent.callback({ clicked ->
+    val who = clicked.uuidOrNull() ?: return@callback
+    if (!ChatPlatform.hasPermission(who, CorePermissions.Chat.TELEPORT)) return@callback
+
+    ChatPlatform.teleportToPlayer(who, target)
+}, buttonOptions())
+
+/**
+ * The click actions of one global chat message, created once per message and shared by the copies
+ * of all viewers: one callback per message instead of one per message and viewer, each checking
+ * the permission when clicked.
+ */
+class GlobalMessageClicks(messageData: MessageData) {
+    val delete: ClickEvent<*> by lazy { deleteClick(messageData) }
+    val teleportToSender: ClickEvent<*> by lazy { teleportClick(messageData.sender) }
+}
+
+/** The `[✘]` button that deletes the message ([click], see [deleteClick]); its hover is in [language]. */
+fun SurfComponentBuilder.appendDelete(click: ClickEvent<*>, language: String) = append(buildText {
+    darkSpacer("[")
+    error("✘")
+    darkSpacer("]")
+    darkSpacer(" ")
+    clickEvent(click)
     hoverEvent(SurfTranslations.translate(language, "chat.message.delete-hover"))
 })
 
 /**
  * The name of a chat message's sender: clicking it suggests `/msg <name> ` to everyone. Viewers
  * with [CorePermissions.Chat.TELEPORT] ([showTeleportButton]) additionally get a `[TP]` button in front
- * of the name that teleports them to the sender. The hovers are in [language], the viewer's.
+ * of the name that teleports them to the sender ([teleport], by default a new [teleportClick]). The
+ * hovers are in [language], the viewer's.
  */
 fun SurfComponentBuilder.appendName(
     name: String,
@@ -57,9 +100,10 @@ fun SurfComponentBuilder.appendName(
     prefix: String,
     showTeleportButton: Boolean,
     language: String,
+    teleport: ClickEvent<*>? = null,
 ) = append {
     if (showTeleportButton) {
-        appendTeleport(name, senderUuid, language, ClickCallback.Options.builder().uses(Int.MAX_VALUE).build())
+        appendTeleport(name, senderUuid, language, teleport ?: teleportClick(senderUuid))
     }
 
     append(nameComponent(name, prefix, language))
@@ -84,23 +128,20 @@ fun buildConnectionMessage(name: String, prefix: String, joined: Boolean): Compo
 }
 
 /**
- * The `[TP]` button that teleports the clicking player to the player [uuid] (called [name]); its
- * hover is in [language].
+ * The `[TP]` button that teleports the clicking player to the player [uuid] (called [name]) with
+ * [click] (by default a new [teleportClick]); its hover is in [language].
  */
 fun SurfComponentBuilder.appendTeleport(
     name: String,
     uuid: UUID,
     language: String,
-    options: ClickCallback.Options = ClickCallback.Options.builder().build()
+    click: ClickEvent<*> = teleportClick(uuid),
 ) = append {
     darkSpacer("[")
     info("TP")
     darkSpacer("]")
     darkSpacer(" ")
-    clickEvent(ClickEvent.callback({ clicked ->
-        val who = clicked.uuidOrNull() ?: return@callback
-        ChatPlatform.teleportToPlayer(who, uuid)
-    }, options))
+    clickEvent(click)
     hoverEvent(SurfTranslations.translate(language, "chat.message.teleport-hover", "player" to name))
 }
 

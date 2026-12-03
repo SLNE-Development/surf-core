@@ -9,10 +9,8 @@ import dev.slne.surf.core.paper.essentials.service.lastLocationService
 fun backCommand() = commandTree("back") {
     withPermission(CorePermissions.Essentials.BACK_COMMAND)
     playerExecutor { player, _ ->
-        val lastLocation = lastLocationService.getLatestLocation(player.uniqueId) ?: run {
-            player.sendTranslated("essentials.back.no-location")
-            return@playerExecutor
-        }
+        val lastLocation = lastLocationService.getLatestLocation(player.uniqueId)
+            ?: player.failTranslated("essentials.back.no-location")
 
         player.sendTranslated("essentials.back.teleporting")
 

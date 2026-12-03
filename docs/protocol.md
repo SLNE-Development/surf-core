@@ -236,8 +236,9 @@ RPC: `ConnectionRpcService` (reads and writes `public.account`)
 `public.account` (Auth.js): every row is `("userId", provider, "providerAccountId")`; the rows of
 one website user share `"userId"` (any text, not necessarily a uuid). The `minecraft` row holds the
 player's uuid (matched with or without dashes, in either case), the `discord` and `twitch` rows hold
-the **numeric** account id of that platform; the display name is fetched from Discord / ivr.fi by
-that id (cached 30 min, the id itself when the lookup fails). A non-numeric id is ignored with a
+the **numeric** account id of that platform; the name is fetched from Discord (display name) /
+ivr.fi (the Twitch **login**, which clients use as the channel name) by that id, cached 30 min; when
+the lookup fails the answer carries the id itself and nothing is cached. A non-numeric id is ignored with a
 warning in the microservice log. Nothing is cached between the database and the clients: every
 lookup reads the table. The microservice never creates or alters the table; if it does not exist
 at startup, every player counts as not linked (logged once at startup).

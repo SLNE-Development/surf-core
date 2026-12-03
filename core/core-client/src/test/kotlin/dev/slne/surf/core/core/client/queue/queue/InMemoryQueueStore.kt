@@ -20,6 +20,9 @@ class InMemoryQueueStore : QueueEntryStore {
     override suspend fun topValues(count: Int): Collection<UUID> = entries.keys.take(count)
     override suspend fun getMeta(uuid: UUID): QueueEntry? = entries[uuid]
 
+    override suspend fun getMetas(uuids: Collection<UUID>): Map<UUID, QueueEntry> =
+        uuids.mapNotNull { uuid -> entries[uuid]?.let { uuid to it } }.toMap()
+
     override suspend fun dequeue(uuid: UUID): Boolean {
         lastSeen.remove(uuid)
         retryCounts.remove(uuid)

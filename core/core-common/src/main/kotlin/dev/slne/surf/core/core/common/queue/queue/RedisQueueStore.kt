@@ -116,6 +116,9 @@ class RedisQueueStore(private val keys: RedisQueueKeys) : QueueEntryStore {
 
     override suspend fun getMeta(uuid: UUID): QueueEntry? = metaMap.getAsync(uuid).await()
 
+    override suspend fun getMetas(uuids: Collection<UUID>): Map<UUID, QueueEntry> =
+        if (uuids.isEmpty()) emptyMap() else metaMap.getAllAsync(uuids.toSet()).await()
+
     override suspend fun removeAllFor(uuid: UUID) {
         batchRemove(uuid)
     }

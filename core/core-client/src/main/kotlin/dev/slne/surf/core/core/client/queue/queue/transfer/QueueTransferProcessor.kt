@@ -118,12 +118,14 @@ class QueueTransferProcessor(
 
         // In-flight and skipped entries keep their place at the head of the queue and are passed over.
         val candidates = store.topValues(maxTransfers * 3 + inFlight.size + skippedUntil.size)
+            .filter { it !in inFlight && !skippedUntil.containsKey(it) }
+        // One read for all candidates instead of one per candidate.
+        val metas = store.getMetas(candidates)
 
         for (uuid in candidates) {
             if (started >= maxTransfers) break
-            if (uuid in inFlight || skippedUntil.containsKey(uuid)) continue
 
-            val entry = store.getMeta(uuid)
+            val entry = metas[uuid]
             if (entry == null) {
                 store.removeAllFor(uuid)
                 continue

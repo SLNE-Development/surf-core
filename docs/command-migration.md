@@ -30,14 +30,47 @@ is `[priority]`.
 
 ## What to do on the live network
 
-1. Grant every player command to the default group (Bukkit treats unknown nodes as op-only, so
-   players need them explicitly):
+1. Grant the default group its player commands **explicitly** (Bukkit treats unknown nodes as
+   op-only, so players need them). Do **not** grant the wildcard `surf.core.command.*`: the
+   essentials player root also holds the premium perks (`/anvil`, `/echest`, `/hat`, `/trash`,
+   `/rename`, `/sign`, the table commands), supporter nodes (`/back`, `/spawn <world>`, `/top`,
+   `/ping <player>`), the branches that act on other players (`echest.others`, `hat.others`,
+   `trash.others`, `suicide.others`, `top.others`, `ping.others`) and the network actions
+   (`networksend`, `networkbroadcast`, `info`, …). With the wildcard every player could open and
+   empty another player's ender chest or kill them with `/suicide <player>`.
 
    ```
-   lp group default permission set surf.core.command.* true
+   lp group default permission set surf.core.command.hub true
+   lp group default permission set surf.core.command.whereami true
+   lp group default permission set surf.core.command.msg true
+   lp group default permission set surf.core.command.reply true
+   lp group default permission set surf.core.command.ignore true
+   lp group default permission set surf.core.command.ignore.* true
+   lp group default permission set surf.core.command.friend true
+   lp group default permission set surf.core.command.friend.* true
+   lp group default permission set surf.core.command.clan true
+   lp group default permission set surf.core.command.clan.* true
+   lp group default permission set surf.core.command.settings true
+   lp group default permission set surf.core.command.settings.* true
+   lp group default permission set surf.core.command.link true
+   lp group default permission set surf.core.command.unlink true
+   lp group default permission set surf.core.command.playtime true
+   lp group default permission set surf.core.command.profile true
+   lp group default permission set surf.core.command.premium true
+   lp group default permission set surf.core.command.balance true
+   lp group default permission set surf.core.command.pay true
+   lp group default permission set surf.core.command.ping true
+   lp group default permission set surf.core.command.list true
    ```
 
-   Perks are deliberately **not** below `surf.core.command`: `surf.core.clan.color.*` and
+   A LuckPerms `x.*` does not match `x` itself, hence both lines for the commands with
+   subcommands. `/spawn` (`surf.core.command.spawn`) goes to the default group only on the servers
+   that had it before (keep the `server` context). The premium perks go to the premium group, the
+   supporter and event nodes to those groups, and every `.others` node only to team ranks; see the
+   *Groups* column of [essentials-permissions.md](essentials-permissions.md). Remove a wildcard
+   `surf.core.command.*` that an earlier run of this checklist granted.
+
+   Other perks are not below `surf.core.command` either: `surf.core.clan.color.*` and
    `surf.core.playtime.others` must still be granted to the ranks that had the old nodes.
    `/premium` is new below `surf.core.command` (`surf.core.command.premium`); before 3.0 it needed
    no permission.

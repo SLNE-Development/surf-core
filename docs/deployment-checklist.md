@@ -280,21 +280,32 @@ changed. The complete old → new mapping is in [command-migration.md](command-m
 
 - [ ] Run the LuckPerms migration script (kept outside this repository) for real, after the
       dry-run of §1 was reviewed. It replaces every old node by its new node(s).
-- [ ] Grant `surf.core.command.*` to the default group (player commands are not op-free
-      otherwise), including the new `surf.core.command.premium` (`/premium`).
+- [ ] Grant the default group the explicit list of player commands from
+      [command-migration.md](command-migration.md) ("What to do on the live network", step 1),
+      including the new `surf.core.command.premium` (`/premium`). **Never** grant the wildcard
+      `surf.core.command.*`: it also covers the premium perks and the branches that act on other
+      players (`/echest <player>`, `/suicide <player>`, `/hat <player>`, `/trash <player>`).
+      Check that no group below the team ranks has the wildcard
+      (`lp group default permission info`, `lp search surf.core.command.*`) and unset it there.
+- [ ] Premium group: the perk commands of [essentials-permissions.md](essentials-permissions.md)
+      (`surf.core.command.anvil`, `.cartographytable`, `.grindstone`, `.loom`, `.smithingtable`,
+      `.stonecutter`, `.workbench`, `.echest`, `.hat`, `.trash`, `.rename`, `.sign`), without
+      any `.others` node.
 - [ ] Team ranks: `surf.core.team.*` (or the single `surf.core.team.<name>` nodes) plus the
       bypasses they had before (`surf.core.chat.ignore.exempt`, `surf.core.vanish.bypass`,
       `surf.core.friends.cooldown.bypass`, `surf.core.maintenance.bypass`,
       `surf.core.commandcontrol.bypass`, …). Team ranks that use `/surfcore essentials …` tools
       also need `surf.core.admin` (to see `/surfcore`) plus the specific action nodes.
-- [ ] Transaction: `/balance` and `/pay` are below `surf.core.command.*`. Grant
+- [ ] Transaction: `/balance` and `/pay` (`surf.core.command.balance`, `.pay`) are part of the
+      default group's list. Grant
       `surf.core.team.balance.others` to the ranks that had `surf.transaction.command.balance.other`.
       Admins who add/remove/deposit need the action node **and** `surf.core.transaction.currency.<name>`
       per currency (was `surf.transaction.command.transaction.admin.<name>`), e.g.
       `surf.core.transaction.currency.funken`. The console has every node, so Tebex needs nothing.
 - [ ] Admin ranks: `surf.core.admin` and `surf.core.admin.*`.
 - [ ] Spot-check in game: a default player can run `/msg`, `/friend`, `/clan`, `/settings`,
-      `/premium`, `/balance`, `/pay`; a team member sees `/surfcore` only with the actions they hold.
+      `/premium`, `/balance`, `/pay`, but neither `/anvil` nor `/echest <player>` nor
+      `/suicide <player>`; a team member sees `/surfcore` only with the actions they hold.
 
 ## 10. Checks after the start
 

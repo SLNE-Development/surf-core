@@ -3,6 +3,7 @@ package dev.slne.surf.core.core.client.chat.message.format
 import dev.slne.surf.core.api.player.PlayerViewer
 import dev.slne.surf.core.core.client.vanish.PlayerVisibility
 import java.util.*
+import java.util.regex.Pattern
 
 /**
  * How one viewer's copy of a chat message treats a mentioned player.
@@ -23,6 +24,18 @@ data class MentionDecision(val highlight: Boolean, val ping: Boolean)
  *   the player is online cannot ping them.
  */
 object MentionRules {
+
+    /**
+     * The pattern that finds mentions of [names] in a chat message, with or without `@`, ignoring
+     * case; `null` without names. Only whole names match: "leben" mentions nobody called "Ben",
+     * "foo@Ben" nobody either.
+     */
+    fun mentionPattern(names: Collection<String>): Pattern? {
+        if (names.isEmpty()) return null
+
+        val alternatives = names.joinToString("|") { Pattern.quote(it) }
+        return Pattern.compile("(?<![\\w@])@?($alternatives)\\b", Pattern.CASE_INSENSITIVE)
+    }
 
     fun decide(
         viewer: UUID,

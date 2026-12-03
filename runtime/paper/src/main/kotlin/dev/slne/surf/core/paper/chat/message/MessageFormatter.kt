@@ -24,7 +24,6 @@ import dev.slne.surf.core.api.paper.util.asPlayerViewer
 import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap
 import java.util.*
 import java.util.concurrent.atomic.AtomicLong
-import java.util.regex.Pattern
 import net.kyori.adventure.text.Component
 import net.kyori.adventure.text.TextReplacementConfig
 import net.kyori.adventure.text.format.TextDecoration
@@ -158,24 +157,15 @@ object MessageFormatter {
 
         val players = server.onlinePlayers
         val playersByName = Object2ObjectOpenHashMap<String, Player>(players.size * 2)
-        val patternBuilder = StringBuilder(players.size * 24)
 
         for (player in players) {
             val name = player.name
             playersByName[name.lowercase()] = player
-
-            if (patternBuilder.isNotEmpty()) {
-                patternBuilder.append('|')
-            }
-            patternBuilder.append(Pattern.quote(name))
         }
 
         val rebuilt = MentionCache(
             generation,
-            if (players.isEmpty()) null else Pattern.compile(
-                "@?($patternBuilder)\\b",
-                Pattern.CASE_INSENSITIVE
-            ),
+            MentionRules.mentionPattern(playersByName.keys),
             playersByName
         )
 

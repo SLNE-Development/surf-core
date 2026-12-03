@@ -2,7 +2,6 @@ package dev.slne.surf.core.paper.join
 
 import dev.slne.surf.api.paper.event.register
 import dev.slne.surf.core.api.join.JoinRequirements
-import dev.slne.surf.core.core.client.join.BackendJoinChecks
 import dev.slne.surf.core.core.client.join.MaxPlayersRequirement
 import dev.slne.surf.core.paper.PaperFeature
 import org.bukkit.Bukkit
@@ -18,8 +17,6 @@ object PaperJoinFeature : PaperFeature {
     override val name = "join"
 
     override suspend fun onLoad() {
-        BackendJoinChecks.register()
-
         JoinRequirements.register(VanillaWhitelistRequirement.ID, VanillaWhitelistRequirement)
         JoinRequirements.register(
             MaxPlayersRequirement.ID,

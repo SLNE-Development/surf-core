@@ -1,5 +1,6 @@
 package dev.slne.surf.core.core.client
 
+import dev.slne.surf.core.core.client.join.BackendJoinChecks
 import dev.slne.surf.core.core.client.player.KnownPlayerNames
 import dev.slne.surf.core.core.client.settings.redis.SettingsRedisListener
 import dev.slne.surf.core.core.client.vanish.VanishedPlayers
@@ -77,6 +78,8 @@ object SurfCoreClient {
         redisApi.subscribeToEvents(SendPlayerToProxyListener)
         redisApi.registerRequestHandler(ShutdownServerRedisListener)
         redisApi.registerRequestHandler(ExecuteCommandRedisListener)
+        // Every backend answers the proxy's join checks, also where `join` is off (NET-20).
+        BackendJoinChecks.register(redisApi)
 
         // Shared maps: online players and servers (created by touching the services).
         PlayerSessionService.INSTANCE

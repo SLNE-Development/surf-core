@@ -42,10 +42,15 @@ they run on.
 | A player arrives on a backend the proxy did **not** check | the backend itself (Paper `AsyncPlayerPreLoginEvent`, Minestom first configuration) | the backend's |
 
 - The proxy asks the backend with `BackendJoinCheck.Request` on the shared Redis connection; only
-  the named backend answers. A backend that allows the player remembers that for 30 seconds, so it
-  does not check them again when they arrive.
-- Only surf-core backends (known to the server registry) are asked. If the backend does not answer
-  within 3 seconds the proxy lets the player through and the backend checks them on arrival.
+  the named backend answers. A backend that allows the player reserves a place for them for 10
+  seconds: `max-players` counts players on their way as online, and the backend does not check them
+  again when they arrive. The backend checks one request at a time, so two players cannot both get
+  the last place.
+- Only surf-core backends (known to the server registry) are asked. Every surf-core backend
+  answers, also with the feature `join` off (then "allowed" at once) and when its check fails (then
+  "allowed" without a reservation, so it checks the player itself on arrival). If the backend does
+  not answer within 7 seconds (above the 5 s `discord-link` gives the Discord bot) the proxy lets
+  the player through and the backend checks them on arrival.
 - Without a proxy in front (standalone build server) nobody asks, so the backend always checks.
 - A refused **switch** keeps the player on their server and shows them the reason in chat; a
   refused **initial server** disconnects them with the reason.

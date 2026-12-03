@@ -13,7 +13,9 @@ import dev.slne.surf.core.minestom.chat.command.registerChatCommands
 import dev.slne.surf.core.minestom.chat.listener.ChatConnectionHandler
 import dev.slne.surf.core.minestom.chat.listener.ChatEventListener
 import dev.slne.surf.core.minestom.chat.redis.listener.MinestomRedisEventListener
+import net.minestom.server.MinecraftServer
 import net.minestom.server.entity.Player
+import net.minestom.server.event.player.AsyncPlayerConfigurationEvent
 
 object ChatMinestomFeature : MinestomFeature {
     override val id = "chat"
@@ -29,6 +31,8 @@ object ChatMinestomFeature : MinestomFeature {
         redisApi.registerRequestHandler(MinestomRedisEventListener)
 
         ChatEventListener.register()
+        MinecraftServer.getGlobalEventHandler()
+            .addListener(AsyncPlayerConfigurationEvent::class.java, ChatConnectionHandler::onConfiguration)
 
         FunctionalityService.fetch(SurfCoreApi.getCurrentServerName())
     }

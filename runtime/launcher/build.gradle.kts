@@ -9,6 +9,8 @@ dependencies {
     // Same surf-redis as the servers and the microservice (gradle/libs.versions.toml).
     implementation(libs.surf.redis.standalone)
     implementation("org.kohsuke:github-api:1.330")
+    // SLF4J provider: library logs (Redisson, Netty) go to java.util.logging, see LauncherLogging.
+    implementation("org.slf4j:slf4j-jdk14:2.0.19")
 }
 
 tasks.jar {

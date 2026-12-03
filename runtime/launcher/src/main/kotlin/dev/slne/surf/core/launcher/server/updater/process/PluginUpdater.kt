@@ -10,6 +10,7 @@ import dev.slne.surf.core.launcher.server.updater.github.GitHubReleaseClient
 import dev.slne.surf.core.launcher.server.updater.github.LatestReleaseResult
 import dev.slne.surf.core.launcher.server.updater.install.PluginInstaller
 import dev.slne.surf.core.launcher.server.updater.version.Version
+import java.nio.file.Files
 import java.nio.file.Path
 import java.util.concurrent.ConcurrentLinkedQueue
 import kotlin.time.TimeSource
@@ -22,7 +23,8 @@ object PluginUpdater {
     private val githubToken by lazy {
         resolveGitHubToken(
             environmentToken = System.getenv(GITHUB_TOKEN_ENVIRONMENT_VARIABLE),
-            configuredToken = CoreLauncher.config.personalAccessToken
+            tokenFile = System.getenv(GITHUB_TOKEN_FILE_ENVIRONMENT_VARIABLE),
+            warning = { message -> githubLog(message) }
         )
     }
     private val githubClient by lazy { GitHubReleaseClient(githubToken) }
@@ -52,6 +54,19 @@ object PluginUpdater {
 
     val hasConfiguredToken: Boolean
         get() = githubToken != null
+
+    /**
+     * `personal-access-token` in `core-launcher-config.yml` is no longer read: the file lies in the
+     * server folder (panel file manager, SFTP, backups). Must run before the config is loaded.
+     */
+    fun warnAboutLegacyTokenInConfig(configFile: Path = Path.of("core-launcher-config.yml")) {
+        if (hasLegacyTokenInConfig(configFile)) {
+            githubLog(
+                "personal-access-token in $configFile is ignored and will be dropped from the file; " +
+                        "set $GITHUB_TOKEN_ENVIRONMENT_VARIABLE or $GITHUB_TOKEN_FILE_ENVIRONMENT_VARIABLE instead"
+            )
+        }
+    }
 
     suspend fun start() {
         val started = TimeSource.Monotonic.markNow()
@@ -198,11 +213,43 @@ object PluginUpdater {
 
     private val CORE_REPOSITORY = GitHubRepositoryCoordinates(GITHUB_ORGANIZATION, "surf-core")
     private const val GITHUB_TOKEN_ENVIRONMENT_VARIABLE = "SURF_GITHUB_TOKEN"
+    private const val GITHUB_TOKEN_FILE_ENVIRONMENT_VARIABLE = "SURF_GITHUB_TOKEN_FILE"
     private const val UPDATER_COMPONENT = "(Updater)"
     private const val GITHUB_COMPONENT = "(GitHub)"
     private const val SCANNER_COMPONENT = "(Scanner)"
 }
 
-internal fun resolveGitHubToken(environmentToken: String?, configuredToken: String?): String? =
-    environmentToken?.trim()?.takeIf(String::isNotEmpty)
-        ?: configuredToken?.trim()?.takeIf(String::isNotEmpty)
+/**
+ * The GitHub token: `SURF_GITHUB_TOKEN`, else the content of the file named by
+ * `SURF_GITHUB_TOKEN_FILE` (keep it outside the server folder, mode 0600). `null` means
+ * unauthenticated requests, which work for public repositories.
+ */
+internal fun resolveGitHubToken(
+    environmentToken: String?,
+    tokenFile: String?,
+    warning: (String) -> Unit = {}
+): String? {
+    environmentToken?.trim()?.takeIf(String::isNotEmpty)?.let { return it }
+
+    val path = tokenFile?.trim()?.takeIf(String::isNotEmpty)?.let(Path::of) ?: return null
+    return try {
+        Files.readString(path).trim().takeIf(String::isNotEmpty)
+            ?: null.also { warning("GitHub token file $path is empty") }
+    } catch (exception: Exception) {
+        warning("Could not read the GitHub token file $path: ${exception.message ?: exception::class.simpleName}")
+        null
+    }
+}
+
+internal fun hasLegacyTokenInConfig(configFile: Path): Boolean {
+    if (!Files.isRegularFile(configFile)) {
+        return false
+    }
+    return runCatching {
+        Files.readAllLines(configFile).any { line ->
+            val trimmed = line.trim()
+            (trimmed.startsWith("personal-access-token:") || trimmed.startsWith("personalAccessToken:")) &&
+                    trimmed.substringAfter(':').trim().trim('"', '\'').isNotEmpty()
+        }
+    }.getOrDefault(false)
+}

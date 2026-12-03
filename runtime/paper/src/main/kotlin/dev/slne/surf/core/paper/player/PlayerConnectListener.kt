@@ -12,6 +12,7 @@ import dev.slne.surf.core.core.client.i18n.language
 import dev.slne.surf.core.core.client.network.HubCommands
 import dev.slne.surf.core.core.common.permission.CorePermissions
 import dev.slne.surf.core.core.common.player.PlayerSessionService
+import dev.slne.surf.core.core.common.util.runCatchingCancellable
 import dev.slne.surf.monitoring.error.SurfErrorReporter
 import dev.slne.surf.core.core.common.transfer.PlayerProxyConnectionResultWatcher
 import dev.slne.surf.core.core.common.transfer.SendPlayerToProxyRequest
@@ -28,6 +29,7 @@ import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
+import kotlinx.coroutines.withTimeoutOrNull
 import org.bukkit.Bukkit
 import org.bukkit.event.EventHandler
 import org.bukkit.event.EventPriority
@@ -176,6 +178,43 @@ object PlayerConnectListener : Listener {
         plugin.launch {
             PlayerSessionLifecycle.disconnect(session)
         }
+    }
+
+    /**
+     * Standalone only, on shutdown: closes the sessions of the players still online. Paper
+     * disables plugins before it removes the players, so [onStandaloneConnectionClose] never runs
+     * for them.
+     */
+    suspend fun closeStandaloneSessions() {
+        if (!isStandaloneServer) return
+        closeStandaloneSessions(Bukkit.getOnlinePlayers().map { it.uniqueId }, "still online at shutdown")
+    }
+
+    /**
+     * Standalone only, on start: closes the sessions that name this server although nobody can be
+     * connected yet (left behind by a crash).
+     */
+    suspend fun closeStaleStandaloneSessions() {
+        if (!isStandaloneServer) return
+        val server = SurfServer.current().name
+        val stale = PlayerSessionService.sessions
+            .filter { it.currentServerName == server && it.currentProxyName == null }
+            .map { it.uuid }
+        closeStandaloneSessions(stale, "left behind by the previous run")
+    }
+
+    private suspend fun closeStandaloneSessions(players: Collection<UUID>, why: String) {
+        if (players.isEmpty()) return
+        val closed = withTimeoutOrNull(STANDALONE_SESSION_TIMEOUT) {
+            players.count { uuid ->
+                val session = PlayerSessionService.find(uuid) ?: return@count false
+                runCatchingCancellable { PlayerSessionLifecycle.disconnect(session) }.getOrElse { e ->
+                    plugin.componentLogger.warn("Failed to close the session of $uuid", e)
+                    false
+                }
+            }
+        }
+        plugin.componentLogger.info("Closed ${closed ?: "some (timed out)"} of ${players.size} player sessions $why")
     }
 
     /**

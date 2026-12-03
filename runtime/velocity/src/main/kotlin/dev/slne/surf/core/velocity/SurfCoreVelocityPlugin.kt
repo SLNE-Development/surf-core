@@ -30,8 +30,8 @@ import dev.slne.surf.core.velocity.premium.PremiumVelocityFeature
 import dev.slne.surf.core.velocity.queue.QueueVelocityFeature
 import dev.slne.surf.core.velocity.settings.SettingsVelocityFeature
 import dev.slne.surf.core.velocity.transaction.TransactionVelocityFeature
+import dev.slne.surf.core.core.common.util.runShutdownSteps
 import java.nio.file.Path
-import kotlinx.coroutines.CancellationException
 import org.slf4j.Logger
 
 val plugin get() = SurfCoreVelocityPlugin.instance
@@ -87,50 +87,59 @@ class SurfCoreVelocityPlugin @Inject constructor(
     suspend fun onProxyInitialization(event: ProxyInitializeEvent) {
         eventManager.register(this, VelocityErrorReporting.Listener)
 
-        // The one RabbitMQ/Redis connection of surf-core, shared by every feature, see
-        // SurfCoreClient.
-        SurfCoreClient.load(dataPath)
-        SurfCoreClient.connectRabbit()
+        var enabling = false
+        try {
+            // The one RabbitMQ/Redis connection of surf-core, shared by every feature, see
+            // SurfCoreClient.
+            SurfCoreClient.load(dataPath)
+            SurfCoreClient.connectRabbit()
 
-        // The config store decides which features run here (from its cache file when the
-        // microservice is not reachable yet), so it starts before any feature loads.
-        ConfigStore.start(ConfigIdentity(surfServerConfig.serverName, surfServerConfig.serverCategory), dataPath)
-        val decision = FeatureSwitches.load(allFeatures.map { it.descriptor }, dataPath)
-        features = allFeatures.filter { it.id in decision.enabled }
+            // The config store decides which features run here (from its cache file when the
+            // microservice is not reachable yet), so it starts before any feature loads.
+            ConfigStore.start(ConfigIdentity(surfServerConfig.serverName, surfServerConfig.serverCategory), dataPath)
+            val decision = FeatureSwitches.load(allFeatures.map { it.descriptor }, dataPath)
+            features = allFeatures.filter { it.id in decision.enabled }
 
-        // Features register everything Redis needs here, before Redis is frozen.
-        for (feature in features) {
-            feature.onLoad()
+            // Features register everything Redis needs here, before Redis is frozen.
+            for (feature in features) {
+                feature.onLoad()
+            }
+
+            SurfCoreClient.connectRedis()
+
+            // The core (first feature) registers this proxy in its onEnable, before any other
+            // feature enables, and dispatches network joins and quits to the enabled features.
+            CoreVelocityFeature.useFeatures(features)
+            enabling = true
+            for (feature in features) {
+                feature.onEnable()
+            }
+
+            SurfCoreClient.start(container.scope)
+
+            VelocityAdminCommand.register(features)
+
+            // Last: only now may the network send players here.
+            CoreVelocityFeature.markRunning()
+        } catch (e: Exception) {
+            // Velocity logs a failing event handler and keeps running; a proxy without surf-core
+            // (no join gates, not in the registry) must not accept players. The shutdown event
+            // disables what was enabled and closes the connections.
+            if (!enabling) features = emptyList()
+            logger.error("surf-core failed to start; shutting the proxy down", e)
+            proxy.shutdown()
         }
-
-        SurfCoreClient.connectRedis()
-
-        // The core (first feature) registers this proxy in its onEnable, before any other
-        // feature enables, and dispatches network joins and quits to the enabled features.
-        CoreVelocityFeature.useFeatures(features)
-        for (feature in features) {
-            feature.onEnable()
-        }
-
-        SurfCoreClient.start(container.scope)
-
-        VelocityAdminCommand.register(features)
     }
 
     @Subscribe
     suspend fun onProxyShutdown(event: ProxyShutdownEvent) {
-        for (feature in features.asReversed()) {
-            try {
-                feature.onDisable()
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: Exception) {
-                logger.error("Failed to disable feature '${feature.id}'", e)
+        runShutdownSteps {
+            for (feature in features.asReversed()) {
+                step("feature ${feature.id}") { feature.onDisable() }
             }
+            step("surf-core connections") { SurfCoreClient.disable() }
+            step("error reporting") { VelocityErrorReporting.shutdown() }
         }
-
-        SurfCoreClient.disable()
-        VelocityErrorReporting.shutdown()
     }
 
     companion object {

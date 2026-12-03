@@ -20,6 +20,12 @@ interface SurfServerService {
     fun removeServer(server: CommonSurfServer)
     fun changeState(commonSurfServer: CommonSurfServer, state: SurfServerState)
 
+    /** [removeServer], returning once Redis has the change (for the shutdown path). */
+    suspend fun removeServerAndAwait(server: CommonSurfServer)
+
+    /** [changeState], returning once Redis has the change (for the shutdown path). */
+    suspend fun changeStateAndAwait(commonSurfServer: CommonSurfServer, state: SurfServerState)
+
     suspend fun shutdown(commonSurfServer: CommonSurfServer, reason: Component?): Boolean
     suspend fun executeCommand(commonSurfServer: CommonSurfServer, command: String): Boolean
 

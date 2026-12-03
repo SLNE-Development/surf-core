@@ -1,6 +1,5 @@
 package dev.slne.surf.core.minestom
 
-import dev.slne.surf.api.minestom.coroutine.minestomScope
 import dev.slne.surf.api.minestom.plugin.SurfMinestomPlugin
 import dev.slne.surf.core.core.client.SurfCoreClient
 import dev.slne.surf.core.core.client.config.ConfigStore
@@ -28,7 +27,7 @@ import dev.slne.surf.core.minestom.queue.QueueMinestomFeature
 import dev.slne.surf.core.minestom.settings.SettingsMinestomFeature
 import dev.slne.surf.core.minestom.tab.TabMinestomFeature
 import dev.slne.surf.core.minestom.transaction.TransactionMinestomFeature
-import kotlinx.coroutines.CancellationException
+import dev.slne.surf.core.core.common.util.runShutdownSteps
 
 /**
  * The single Minestom plugin of surf-core. It hosts every feature and drives their lifecycle in
@@ -59,8 +58,8 @@ object SurfCoreMinestomPlugin : SurfMinestomPlugin() {
         MinestomMonitoringFeature,
     )
 
-    /** The features running on this server, see [FeatureSwitches]. */
-    private lateinit var features: List<MinestomFeature>
+    /** The features running on this server, see [FeatureSwitches]. Empty until decided. */
+    private var features: List<MinestomFeature> = emptyList()
 
     override suspend fun onLoad() {
         // First, so everything from here on (including other plugins) is captured.
@@ -68,6 +67,25 @@ object SurfCoreMinestomPlugin : SurfMinestomPlugin() {
         // Logs to Loki and the metrics endpoint, named after this server's config.yml.
         MinestomMonitoringFeature.install()
 
+        try {
+            load()
+        } catch (e: Exception) {
+            // surf-api does not call onDisable after a failed load, and closes this plugin's class
+            // loader: give back everything that was opened so far, then let surf-api report it.
+            logger.error("surf-core failed to load; closing what it opened", e)
+            features = emptyList()
+            runShutdownSteps {
+                if (SurfCoreClient.isRedisConnected) {
+                    step("unregister server") { CoreMinestomFeature.onDisable() }
+                }
+                step("surf-core connections") { SurfCoreClient.disable() }
+                step("error reporting") { MinestomErrorReporting.shutdown() }
+            }
+            throw e
+        }
+    }
+
+    private suspend fun load() {
         // The one RabbitMQ/Redis connection every feature shares, see SurfCoreClient.
         SurfCoreClient.load(dataDirectory)
         SurfCoreClient.connectRabbit()
@@ -85,10 +103,11 @@ object SurfCoreMinestomPlugin : SurfMinestomPlugin() {
 
         SurfCoreClient.connectRedis()
 
-        // Registered right after connecting and still while loading: other plugins (e.g. the
-        // lobby) may rely on this server existing in the network once surf-core has loaded.
+        // Registered (as starting) right after connecting and still while loading: other plugins
+        // (e.g. the lobby) may rely on this server existing in the network once surf-core has loaded.
         CoreMinestomFeature.registerServer()
-        SurfCoreClient.start(minestomScope)
+        // The plugin scope ends with this plugin (the server-wide minestomScope does not).
+        SurfCoreClient.start(scope)
 
         // The core verifies each player's session first, then hands joins and quits to every feature.
         MinestomPlayerConnectListener.dispatchTo(features)
@@ -100,20 +119,18 @@ object SurfCoreMinestomPlugin : SurfMinestomPlugin() {
         }
 
         MinestomAdminCommand.register(features)
+
+        // Last: only now may the network send players here.
+        CoreMinestomFeature.markRunning()
     }
 
     override suspend fun onDisable() {
-        for (feature in features.asReversed()) {
-            try {
-                feature.onDisable()
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: Exception) {
-                logger.error("Failed to disable feature '${feature.id}'", e)
+        runShutdownSteps {
+            for (feature in features.asReversed()) {
+                step("feature ${feature.id}") { feature.onDisable() }
             }
+            step("surf-core connections") { SurfCoreClient.disable() }
+            step("error reporting") { MinestomErrorReporting.shutdown() }
         }
-
-        SurfCoreClient.disable()
-        MinestomErrorReporting.shutdown()
     }
 }

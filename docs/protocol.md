@@ -85,6 +85,18 @@ Events/requests: `SurfEventFireRedisEvent` (network events such as `SurfPlayerCo
 `SurfPlayerMessageRedisEvent` (`SurfPlayer.sendText`), `SendPlayerToServerRequest` /
 `SendPlayerToProxyRequest` (transfers), `ShutdownServerRequest`, `ExecuteCommandServerRequest`.
 
+Registry lifecycle, the same on Paper, Minestom and Velocity (`ServerLifecycle` in core-client):
+a server or proxy enters `surf-core:server:servers` / `:proxies` as `STARTING` right after Redis
+is connected (still while loading, so plugins loading after surf-core find it), becomes
+`RUNNING` only after its *last* feature is enabled, and on shutdown publishes the stopping event,
+sets `STOPPING` and removes itself, each write awaited for at most 3 s before Redis closes. The
+start and online events (`SurfServerStartEvent`, `SurfServerOnlineEvent`) are fired by the server
+itself unless the surf-core launcher started it (system property `LAUNCHED_BY_CORE`), which
+fires them instead. If surf-core fails to start, Paper and Velocity shut down (they must not take
+players without it); Minestom closes what it opened and leaves the decision to surf-api.
+surf-core does not support being disabled and enabled again in the same process (`/reload`,
+plugin managers): its connections and stores are closed for good on disable.
+
 ## chat
 
 RPC:

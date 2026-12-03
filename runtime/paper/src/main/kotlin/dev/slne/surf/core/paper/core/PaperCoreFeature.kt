@@ -47,7 +47,7 @@ object PaperCoreFeature : PaperFeature {
 
         SurfServerService.changeState(SurfServer.current(), SurfServerState.RUNNING)
 
-        if (System.getProperty(LauncherConstants.PROPERTY_LAUNCHED_BY_CORE) == null) {
+        if (!LauncherConstants.isLaunchedByCore()) {
             SurfEventBus.fire(SurfServerOnlineEvent(surfServerConfig.serverName))
         }
 

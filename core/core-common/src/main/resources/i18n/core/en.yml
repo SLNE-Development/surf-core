@@ -55,6 +55,7 @@ core.service.sudo-failed: '<error-prefix/><error>The command could not be run on
 
 core.status.unreachable: '<error-prefix/><error>The server </error><var>{server}</var><error> has connection problems right now!</error>'
 core.status.crashed: '<error-prefix/><error>The server </error><var>{server}</var><error> lost its connection! (CRASH?)</error>'
+core.status.reachable: '<success-prefix/><success>The server </success><var>{server}</var><success> is reachable again.</success>'
 core.status.repeated: '<error-prefix/><error>The server </error><var>{server}</var><error> has connection problems right now! Check server logs. (x{count} {status})</error>'
 
 core.proxy.restart-notice: '<info-prefix/><error><bold>SYSTEM RESTART</bold></error><spacer>: Background systems are being restarted right now. Please bear with us if problems occur during this time!</spacer>'

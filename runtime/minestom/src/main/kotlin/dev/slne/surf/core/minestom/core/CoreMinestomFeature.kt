@@ -11,6 +11,7 @@ import dev.slne.surf.core.core.client.permission.LuckPermsPermissionRegistrar
 import dev.slne.surf.core.core.common.event.SurfEventBus
 import dev.slne.surf.core.core.common.server.SurfServerService
 import dev.slne.surf.core.core.common.server.config.SurfServerConfiguration
+import dev.slne.surf.core.launcher.api.LauncherConstants
 import dev.slne.surf.core.minestom.MinestomFeature
 import dev.slne.surf.core.minestom.SurfCoreMinestomPlugin
 import dev.slne.surf.core.minestom.event.MinestomSurfServerEventListener
@@ -61,10 +62,16 @@ object CoreMinestomFeature : MinestomFeature {
             startedAt = OffsetDateTime.now(),
         )
 
-        SurfEventBus.fire(SurfServerStartEvent(server.name))
+        // Under the launcher, the launcher announces start and online itself.
+        val launchedByCore = LauncherConstants.isLaunchedByCore()
+        if (!launchedByCore) {
+            SurfEventBus.fire(SurfServerStartEvent(server.name))
+        }
         SurfServerService.addServer(server)
 
-        SurfEventBus.fire(SurfServerOnlineEvent(server.name))
+        if (!launchedByCore) {
+            SurfEventBus.fire(SurfServerOnlineEvent(server.name))
+        }
         SurfServerService.changeState(server, SurfServerState.RUNNING)
     }
 

@@ -93,7 +93,7 @@ object CoreVelocityFeature : VelocityFeature {
             )
         )
 
-        if (System.getProperty(LauncherConstants.PROPERTY_LAUNCHED_BY_CORE) == null) {
+        if (!LauncherConstants.isLaunchedByCore()) {
             SurfEventBus.fire(SurfServerStartEvent(surfServerConfig.serverName))
         }
 
@@ -105,7 +105,10 @@ object CoreVelocityFeature : VelocityFeature {
         permissionRegistration = LuckPermsPermissionRegistrar.attach()
         registerProxy()
 
-        SurfEventBus.fire(SurfServerOnlineEvent(surfServerConfig.serverName))
+        // Under the launcher, the launcher announces start and online itself.
+        if (!LauncherConstants.isLaunchedByCore()) {
+            SurfEventBus.fire(SurfServerOnlineEvent(surfServerConfig.serverName))
+        }
         plugin.eventManager.register(plugin, AuthenticationListener)
         plugin.eventManager.register(plugin, VelocityServerListener)
         plugin.eventManager.registerSuspend(plugin, ConnectionListener)

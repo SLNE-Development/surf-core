@@ -49,7 +49,7 @@ object PaperCoreBootstrap {
             startedAt = OffsetDateTime.now()
         )
 
-        if (System.getProperty(LauncherConstants.PROPERTY_LAUNCHED_BY_CORE) == null) {
+        if (!LauncherConstants.isLaunchedByCore()) {
             SurfEventBus.fire(SurfServerStartEvent(surfServerConfig.serverName))
         }
 

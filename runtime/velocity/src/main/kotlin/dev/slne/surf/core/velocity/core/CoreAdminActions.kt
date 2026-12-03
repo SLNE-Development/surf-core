@@ -64,7 +64,7 @@ fun coreAdminActions(): List<VelocityAdminAction> = listOf(
             )
 
             source.sendMessage(
-                if (System.getProperty(LauncherConstants.PROPERTY_LAUNCHED_BY_CORE) != null) {
+                if (LauncherConstants.isLaunchedByCore()) {
                     message.append(source.translate("core.version.launched"))
                 } else {
                     message

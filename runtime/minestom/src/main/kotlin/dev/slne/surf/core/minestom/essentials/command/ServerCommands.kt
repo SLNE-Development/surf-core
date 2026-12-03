@@ -21,6 +21,7 @@ import dev.slne.surf.core.minestom.essentials.util.failTranslated
 import dev.slne.surf.core.minestom.essentials.util.senderName
 import dev.slne.surf.core.minestom.essentials.util.shouldAnnounceRestart
 import java.time.Duration
+import kotlin.system.exitProcess
 import net.kyori.adventure.sound.Sound
 import net.kyori.adventure.text.Component
 import net.minestom.server.MinecraftServer
@@ -41,7 +42,7 @@ internal fun Duration.countdown(language: String): Component {
     }
 }
 
-/** `/stop`: notifies the holders of the stop notification, kicks everybody and stops Minestom. */
+/** `/stop`: notifies the holders of the stop notification, kicks everybody and ends the process. */
 fun stopCommand() = commandTree("stop") {
     withPermission(CorePermissions.Essentials.STOP_COMMAND)
     anyExecutor { sender, _ ->
@@ -56,11 +57,20 @@ fun stopCommand() = commandTree("stop") {
     }
 }
 
-/** Kicks every player with [kickKey] in their language and stops the server. */
+/**
+ * Kicks every player with [kickKey] in their language and ends the process.
+ *
+ * Stopping Minestom alone is not enough: threads that are not daemons, such as the OkHttp
+ * dispatchers of HTTP clients, keep the JVM running. Exiting runs the shutdown hook of the surf
+ * api, which stops the server and flushes the logs. The exit runs on its own thread, because the
+ * hook waits for the tick thread.
+ */
 private fun shutdown(kickKey: String) {
     MinecraftServer.getConnectionManager().onlinePlayers.forEach { it.kick(it.translate(kickKey)) }
     // Let the kicks go out before the server stops.
-    MinecraftServer.getSchedulerManager().scheduleNextTick { MinecraftServer.stopCleanly() }
+    MinecraftServer.getSchedulerManager().scheduleNextTick {
+        Thread({ exitProcess(0) }, "surf-core-shutdown").start()
+    }
 }
 
 /**

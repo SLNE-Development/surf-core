@@ -1,5 +1,6 @@
 package dev.slne.surf.core.core.client.config
 
+import dev.slne.surf.core.core.client.command.CommandOutcome
 import dev.slne.surf.core.core.client.tab.config.TablistConfig
 import dev.slne.surf.core.core.common.config.ConfigEntry
 import dev.slne.surf.core.core.common.config.ConfigIdentity
@@ -188,6 +189,46 @@ class ConfigStoreTest {
 
         ConfigStore.syncOnce()
         assertEquals("missed", tab.value.header)
+    }
+
+    @Test
+    fun `an unreadable cache starts offline with the defaults and the retry loads later`() = runBlocking {
+        val cache = folder.resolve("cache").also { it.toFile().mkdirs() }.resolve("config.json")
+        cache.writeText("{ not json")
+        val rpc = FakeConfigRpc()
+        rpc.entries += ConfigEntry("tab", "global", "footer", "\"store footer\"", 1, "admin")
+        rpc.reachable = false
+        ConfigStore.rpcOverride = rpc
+        ConfigStore.start(ConfigIdentity("lobby01", "lobby"), folder, timeout = 100.milliseconds)
+        assertFalse(ConfigStore.online)
+        val tab = ConfigStore.register<TablistConfig>("tab")
+        assertEquals(TablistConfig().footer, tab.value.footer)
+
+        rpc.reachable = true
+        ConfigStore.syncOnce()
+        assertTrue(ConfigStore.online)
+        assertEquals("store footer", tab.value.footer)
+    }
+
+    @Test
+    fun `config set refuses a feature that neither runs here nor has entries`() = runBlocking {
+        val rpc = FakeConfigRpc()
+        rpc.entries += ConfigEntry("elsewhere", "global", "header", "\"x\"", 1, "admin")
+        ConfigStore.rpcOverride = rpc
+        ConfigStore.start(ConfigIdentity("lobby01", "lobby"), folder)
+
+        val typo = ConfigCommands.set("en", "tabb", "header hi", "admin")
+        assertTrue(typo is CommandOutcome.Failure)
+        assertTrue(rpc.entries.none { it.feature == "tabb" })
+
+        // Runs on another server only: it has entries in the store.
+        val elsewhere = ConfigCommands.set("en", "elsewhere", "header hi  there --server lobby02", "admin")
+        assertTrue(elsewhere is CommandOutcome.Reply, elsewhere.toString())
+        assertEquals("\"hi  there\"", rpc.entries.single { it.scope == "server:lobby02" }.value)
+
+        // The feature switches are always known.
+        val switch = ConfigCommands.set("en", FEATURE_SWITCHES, "tab false --server lobby01", "admin")
+        assertTrue(switch is CommandOutcome.Reply, switch.toString())
     }
 
     @Test

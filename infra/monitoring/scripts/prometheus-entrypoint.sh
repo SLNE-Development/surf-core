@@ -1,5 +1,5 @@
 #!/bin/sh
-# Entrypoint of the prometheus service (compose.yml and compose.coolify.yml).
+# Entrypoint of the prometheus service (compose.yml and raw.compose.yml).
 #
 # Prometheus cannot read environment variables in its configuration, so this script writes the
 # bearer token to /tmp/metrics-token (read through credentials_file) and renders the template

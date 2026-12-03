@@ -1,33 +1,41 @@
 package dev.slne.surf.core.paper.monitoring
 
+import com.destroystokyo.paper.event.server.PaperServerListPingEvent
+import com.destroystokyo.paper.event.server.ServerTickEndEvent
 import dev.slne.surf.core.core.client.monitoring.MonitoringClient
 import dev.slne.surf.core.core.common.monitoring.CoreMonitoring
-import dev.slne.surf.monitoring.metrics.SurfMetrics
 import dev.slne.surf.core.paper.PaperFeature
 import dev.slne.surf.core.paper.core.surfServerConfig
 import dev.slne.surf.core.paper.essentials.util.util.isFolia
 import dev.slne.surf.core.paper.plugin
+import dev.slne.surf.monitoring.metrics.SurfMetrics
 import io.micrometer.core.instrument.Tags
 import io.papermc.paper.threadedregions.scheduler.ScheduledTask
-import java.util.UUID
+import java.util.*
 import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.TimeUnit
 import org.bukkit.Bukkit
 import org.bukkit.entity.Player
 import org.bukkit.event.EventHandler
 import org.bukkit.event.EventPriority
 import org.bukkit.event.HandlerList
 import org.bukkit.event.Listener
-import com.destroystokyo.paper.event.server.PaperServerListPingEvent
+import org.bukkit.event.entity.CreatureSpawnEvent
 import org.bukkit.event.entity.PlayerDeathEvent
 import org.bukkit.event.player.AsyncPlayerPreLoginEvent
 import org.bukkit.event.player.PlayerCommandPreprocessEvent
 import org.bukkit.event.player.PlayerJoinEvent
+import org.bukkit.event.player.PlayerKickEvent
 import org.bukkit.event.player.PlayerQuitEvent
+import org.bukkit.event.server.ServerCommandEvent
+import org.bukkit.event.world.ChunkLoadEvent
 
 /**
- * Monitoring on Paper (docs/monitoring.md): logs to Loki and `/metrics` with players, TPS, MSPT
- * and per-world chunks, entities and players. [install] runs in the bootstrap phase; the feature
- * (switchable as `monitoring`) applies the config store's tunables and announces the target.
+ * Monitoring on Paper and Folia (docs/monitoring.md): logs to Loki and `/metrics` with players,
+ * TPS, tick times, per-world chunks, entities, tile entities and players, server events (logins,
+ * kicks, deaths, commands, spawns, chunk loads) and the plugins. [install] runs in the bootstrap
+ * phase; the feature (switchable as `monitoring`) applies the config store's tunables and announces
+ * the target.
  */
 object PaperMonitoringFeature : PaperFeature {
     override val name = CoreMonitoring.FEATURE
@@ -35,7 +43,12 @@ object PaperMonitoringFeature : PaperFeature {
     /** How often the worlds are sampled (on the global region, never from the scrape thread). */
     private const val WORLD_SAMPLE_TICKS = 300L
 
-    private class WorldSample(@Volatile var chunks: Int = 0, @Volatile var entities: Int = 0, @Volatile var players: Int = 0)
+    private class WorldSample(
+        @Volatile var chunks: Int = 0,
+        @Volatile var entities: Int = 0,
+        @Volatile var tileEntities: Int = 0,
+        @Volatile var players: Int = 0,
+    )
 
     private val worlds = ConcurrentHashMap<String, WorldSample>()
     private var worldTask: ScheduledTask? = null
@@ -46,6 +59,9 @@ object PaperMonitoringFeature : PaperFeature {
     private val regionTps = RegionTpsSampler()
     private val playerBeats = ConcurrentHashMap<UUID, ScheduledTask>()
     private var globalBeat: ScheduledTask? = null
+
+    private val spawns = SurfMetrics.counterFamily("entity.spawns", "reason")
+    private val chunkLoads = SurfMetrics.counterFamily("world.chunk.loads", "kind")
 
     /** Starts monitoring right after the core bootstrap read the server's name. */
     fun install() {
@@ -64,10 +80,18 @@ object PaperMonitoringFeature : PaperFeature {
             plugins = { Bukkit.getPluginManager().plugins.count { it.isEnabled } },
             pings = { Bukkit.getOnlinePlayers().map { it.ping } },
         )
+        SurfMetrics.serverInfo(if (folia) "folia" else "paper", runCatching { Bukkit.getMinecraftVersion() }.getOrDefault("unknown"))
+        SurfMetrics.gauge("paper.view.distance") { Bukkit.getViewDistance() }
+        SurfMetrics.gauge("paper.simulation.distance") { Bukkit.getSimulationDistance() }
+        SurfMetrics.gauge("worlds.loaded") { Bukkit.getWorlds().size }
         Bukkit.getPluginManager().registerEvents(MetricsListener, plugin)
         if (MonitoringClient.config.worldMetrics) {
             worldTask = Bukkit.getGlobalRegionScheduler().runAtFixedRate(plugin, { sampleWorlds() }, 20L, WORLD_SAMPLE_TICKS)
         }
+        // Plugins enable after surf-core: read the list once the server has started.
+        Bukkit.getGlobalRegionScheduler().runDelayed(plugin, {
+            SurfMetrics.pluginInfo(Bukkit.getPluginManager().plugins.filter { it.isEnabled }.associate { it.name to it.pluginMeta.version })
+        }, 1L)
     }
 
     override suspend fun onDisable() {
@@ -78,12 +102,19 @@ object PaperMonitoringFeature : PaperFeature {
         playerBeats.keys.toList().forEach(::untrackRegion)
         regionTps.forget(GLOBAL_REGION)
         HandlerList.unregisterAll(MetricsListener)
+        HandlerList.unregisterAll(TickListener)
         MonitoringClient.disable()
     }
 
     private object MetricsListener : Listener {
         @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
-        fun onCommand(event: PlayerCommandPreprocessEvent) = EssentialsCommandMetrics.commandRan(event.message)
+        fun onCommand(event: PlayerCommandPreprocessEvent) {
+            SurfMetrics.commandRan("player")
+            EssentialsCommandMetrics.commandRan(event.message)
+        }
+
+        @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+        fun onConsoleCommand(event: ServerCommandEvent) = SurfMetrics.commandRan("console")
 
         @EventHandler(priority = EventPriority.MONITOR)
         fun onPreLogin(event: AsyncPlayerPreLoginEvent) = SurfMetrics.playerLogin(
@@ -94,7 +125,25 @@ object PaperMonitoringFeature : PaperFeature {
         fun onServerListPing(event: PaperServerListPingEvent) = SurfMetrics.serverListPinged()
 
         @EventHandler(priority = EventPriority.MONITOR)
-        fun onDeath(event: PlayerDeathEvent) = SurfMetrics.counter("player.deaths").increment()
+        fun onDeath(event: PlayerDeathEvent) = SurfMetrics.playerDied()
+
+        @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+        fun onKick(event: PlayerKickEvent) = SurfMetrics.playerKicked(event.cause.name.lowercase())
+
+        @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+        fun onSpawn(event: CreatureSpawnEvent) = spawns.increment(event.spawnReason.name.lowercase())
+
+        @EventHandler(priority = EventPriority.MONITOR)
+        fun onChunkLoad(event: ChunkLoadEvent) = chunkLoads.increment(if (event.isNewChunk) "generated" else "loaded")
+    }
+
+    /** Paper only: every tick's duration into `surf_core_paper_tick_seconds` (Folia fires no tick events). */
+    private object TickListener : Listener {
+        private val tickTimer by lazy { SurfMetrics.timer("paper.tick", buckets = SurfMetrics.TICK_BUCKETS) }
+
+        @EventHandler(priority = EventPriority.MONITOR)
+        fun onTickEnd(event: ServerTickEndEvent) =
+            tickTimer.record((event.tickDuration * 1_000_000).toLong(), TimeUnit.NANOSECONDS)
     }
 
     override fun onPlayerJoin(event: PlayerJoinEvent) {
@@ -118,6 +167,7 @@ object PaperMonitoringFeature : PaperFeature {
         }
         SurfMetrics.gauge("paper.tps", Tags.of("window", "now")) { regionTps.lowest() }
         SurfMetrics.gauge("paper.folia") { 1 }
+        SurfMetrics.gauge("folia.tracked.regions") { regionTps.tracked() }
         var lastSample = System.nanoTime()
         globalBeat = Bukkit.getGlobalRegionScheduler().runAtFixedRate(plugin, {
             regionTps.beat(GLOBAL_REGION)
@@ -154,6 +204,8 @@ object PaperMonitoringFeature : PaperFeature {
         SurfMetrics.gauge("paper.mspt", Tags.of("stat", "avg")) { tickStats()?.average }
         SurfMetrics.gauge("paper.mspt", Tags.of("stat", "p95")) { tickStats()?.p95 }
         SurfMetrics.gauge("paper.mspt", Tags.of("stat", "max")) { tickStats()?.max }
+        SurfMetrics.gauge("paper.scheduler.pending.tasks") { runCatching { Bukkit.getScheduler().pendingTasks.size }.getOrNull() }
+        Bukkit.getPluginManager().registerEvents(TickListener, plugin)
     }
 
     private fun tickStats(): TickStats? = runCatching { TickStats.of(Bukkit.getServer().tickTimes) }.getOrNull()
@@ -165,14 +217,14 @@ object PaperMonitoringFeature : PaperFeature {
                     val tags = Tags.of("world", name)
                     SurfMetrics.gauge("world.chunks.loaded", tags) { holder.chunks }
                     SurfMetrics.gauge("world.entities", tags) { holder.entities }
+                    SurfMetrics.gauge("world.tile.entities", tags) { holder.tileEntities }
                     SurfMetrics.gauge("world.players", tags) { holder.players }
                 }
             }
-            runCatching {
-                sample.chunks = world.chunkCount
-                sample.entities = world.entityCount
-                sample.players = world.playerCount
-            }
+            runCatching { sample.chunks = world.chunkCount }
+            runCatching { sample.entities = world.entityCount }
+            runCatching { sample.tileEntities = world.tileEntityCount }
+            runCatching { sample.players = world.playerCount }
         }
     }
 }

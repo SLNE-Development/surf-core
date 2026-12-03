@@ -127,3 +127,205 @@ groups:
         annotations:
           summary: "Server {{ $labels.server }} drops log lines"
           description: "{{ $labels.server }} ({{ $labels.network }}) dropped {{ $value | printf \"%.0f\" }} log lines in 5 minutes: Loki is unreachable or rejects its pushes, and the buffer is full."
+
+  - name: surf-core-ticks
+    rules:
+      - alert: SurfCoreSlowPaperTicks
+        expr: |
+          histogram_quantile(0.95,
+            sum by (le, network, server) (rate(surf_core_paper_tick_seconds_bucket[5m]))
+          ) > 0.05
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Server {{ $labels.server }} needs {{ $value | humanizeDuration }} per tick (p95)"
+          description: "The 95th percentile tick time of the Paper server {{ $labels.server }} ({{ $labels.network }}) has been above the 50 ms budget for 10 minutes. See \"Server (Paper)\" for worlds, entities and chunk generation."
+
+      - alert: SurfCoreFoliaRegionStalled
+        expr: min by (network, server) (surf_core_paper_tps{window="now"}) < 10 and on (network, server) surf_core_paper_folia == 1
+        for: 3m
+        labels:
+          severity: warning
+        annotations:
+          summary: "A region on {{ $labels.server }} runs at {{ $value | printf \"%.1f\" }} TPS"
+          description: "The slowest region of the Folia server {{ $labels.server }} ({{ $labels.network }}) has been below 10 TPS for 3 minutes; the players in it lag."
+
+  - name: surf-core-data
+    rules:
+      - alert: SurfCoreDatabaseUnreachable
+        expr: min by (network, server) (surf_core_probe_up{platform="microservice", target="database"}) == 0
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Microservice {{ $labels.server }} cannot query the database"
+          description: "The database probe of the microservice ({{ $labels.network }}) has failed for 2 minutes. RPC calls that read or write the database fail."
+
+      - alert: SurfCoreDatabaseSlow
+        expr: max by (network, server) (surf_core_probe_latency_seconds{platform="microservice", target="database"}) > 0.5
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "The database answers in {{ $value | humanizeDuration }}"
+          description: "A trivial query of the microservice of {{ $labels.network }} has taken longer than 500 ms for 10 minutes."
+
+      - alert: SurfCoreDatabasePoolExhausted
+        expr: max by (network, server) (surf_core_db_pool_connections{state="pending"}) > 0
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Requests wait for a database connection on {{ $labels.server }}"
+          description: "{{ $value }} requests of the microservice ({{ $labels.network }}) have waited for a free connection of the R2DBC pool for 5 minutes: the pool is too small or queries hang."
+
+      - alert: SurfCoreRedisSlow
+        expr: max by (network, server) (surf_core_probe_latency_seconds{target="redis"}) > 0.1
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Redis answers {{ $labels.server }} in {{ $value | humanizeDuration }}"
+          description: "A single Redis read of {{ $labels.server }} ({{ $labels.network }}) has taken longer than 100 ms for 10 minutes."
+
+      - alert: SurfCoreRedisUnreachable
+        expr: min by (network, server) (surf_core_probe_up{target="redis"}) == 0
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Server {{ $labels.server }} cannot reach Redis"
+          description: "The Redis probe of {{ $labels.server }} ({{ $labels.network }}) has failed for 2 minutes: sessions, vanish and network events do not work there."
+
+  - name: surf-core-proxy
+    rules:
+      - alert: SurfCoreBackendUnreachable
+        expr: |
+          min by (network, server, backend) (surf_core_proxy_backend_up) == 0
+          and on (network, server, backend)
+          max by (network, server, backend) (max_over_time(surf_core_proxy_backend_up[1d])) == 1
+        for: 3m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Proxy {{ $labels.server }} cannot ping backend {{ $labels.backend }}"
+          description: "The status ping of {{ $labels.backend }} from {{ $labels.server }} ({{ $labels.network }}) has failed for 3 minutes; it answered within the last day. Backends that are offline on purpose stop alerting after a day."
+
+      - alert: SurfCoreProxyNearlyFull
+        expr: sum by (network, server) (surf_core_players_online{platform="velocity"}) / sum by (network, server) (surf_core_players_max{platform="velocity"} > 0) > 0.9
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Proxy {{ $labels.server }} uses {{ $value | humanizePercentage }} of its slots"
+          description: "{{ $labels.server }} ({{ $labels.network }}) has used more than 90% of its player slots for 10 minutes."
+
+      - alert: SurfCoreLoginsFailing
+        expr: |
+          (
+            sum by (network, server) (rate(surf_core_player_logins_total{platform="velocity", result!="allowed"}[10m]))
+            /
+            sum by (network, server) (rate(surf_core_player_logins_total{platform="velocity"}[10m]))
+          ) > 0.5
+          and
+          sum by (network, server) (rate(surf_core_player_logins_total{platform="velocity"}[10m])) > 0.05
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "{{ $value | humanizePercentage }} of the logins on {{ $labels.server }} fail"
+          description: "More than half of the login attempts on the proxy {{ $labels.server }} ({{ $labels.network }}) have been denied for 10 minutes (authentication, a ban wave, a broken join requirement)."
+
+      - alert: SurfCoreTimeoutKickWave
+        expr: sum by (network, server) (increase(surf_core_player_kicks_total{cause="timeout"}[5m])) > 10
+        for: 0m
+        labels:
+          severity: warning
+        annotations:
+          summary: "{{ $value | printf \"%.0f\" }} players timed out on {{ $labels.server }} in 5 minutes"
+          description: "Many players of {{ $labels.server }} ({{ $labels.network }}) lost their connection at once: a network problem or a server that stalled."
+
+      - alert: SurfCorePlayersVanished
+        expr: |
+          max by (network) (surf_core_network_players_online) == 0
+          and
+          max by (network) (max_over_time(surf_core_network_players_online[1h] offset 1w)) > 20
+        for: 15m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Nobody is online in {{ $labels.network }}"
+          description: "The network has had no players for 15 minutes, although more than 20 were online at this time last week. Check the proxies, DNS and the login path."
+
+  - name: surf-core-resources
+    rules:
+      - alert: SurfCoreHeapNearlyFull
+        expr: |
+          sum by (network, server) (jvm_memory_used_bytes{area="heap"})
+            / sum by (network, server) (jvm_memory_max_bytes{area="heap"} > 0) > 0.9
+        for: 15m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Heap of {{ $labels.server }} is {{ $value | humanizePercentage }} full"
+          description: "The heap of {{ $labels.server }} ({{ $labels.network }}) has been more than 90% full for 15 minutes; GC pauses grow and an OutOfMemoryError gets close."
+
+      - alert: SurfCoreGcOverhead
+        expr: max by (network, server) (jvm_gc_overhead) > 0.1
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "{{ $labels.server }} spends {{ $value | humanizePercentage }} of its time in GC"
+          description: "More than 10% of the time of {{ $labels.server }} ({{ $labels.network }}) has gone to garbage collection for 10 minutes."
+
+      - alert: SurfCoreMemoryNearContainerLimit
+        expr: |
+          max by (network, server) (surf_core_process_memory_rss_bytes)
+            / max by (network, server) (surf_core_container_memory_limit_bytes) > 0.92
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "{{ $labels.server }} uses {{ $value | humanizePercentage }} of its container memory"
+          description: "The resident memory of {{ $labels.server }} ({{ $labels.network }}) has been above 92% of its container limit for 10 minutes; the OOM killer may end it. Lower -Xmx or raise the limit."
+
+      - alert: SurfCoreCpuThrottled
+        expr: sum by (network, server) (rate(surf_core_container_cpu_throttled_seconds_total[5m])) > 0.25
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "CPU limit throttles {{ $labels.server }}"
+          description: "The container of {{ $labels.server }} ({{ $labels.network }}) has been held back by its CPU limit for {{ $value | printf \"%.2f\" }} s per second over 10 minutes; ticks get slow."
+
+      - alert: SurfCoreDeadlockedThreads
+        expr: max by (network, server) (jvm_threads_deadlocked) > 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "{{ $value }} threads of {{ $labels.server }} are deadlocked"
+          description: "The JVM of {{ $labels.server }} ({{ $labels.network }}) reports deadlocked threads. Take a thread dump (jstack) before restarting it."
+
+      - alert: SurfCoreDiskFillingUp
+        expr: |
+          min by (network, server) (predict_linear(disk_free_bytes[6h], 24 * 3600)) < 0
+          and
+          min by (network, server) (disk_free_bytes / disk_total_bytes) < 0.2
+        for: 30m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Disk of {{ $labels.server }} is full within a day"
+          description: "At the rate of the last 6 hours the working directory of {{ $labels.server }} ({{ $labels.network }}) runs out of space within 24 hours."
+
+      - alert: SurfCoreDiskAlmostFull
+        expr: min by (network, server) (disk_free_bytes / disk_total_bytes) < 0.05
+        for: 5m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Disk of {{ $labels.server }} has {{ $value | humanizePercentage }} left"
+          description: "Less than 5% of the disk under the working directory of {{ $labels.server }} ({{ $labels.network }}) is free: worlds, logs and the database may fail to write."

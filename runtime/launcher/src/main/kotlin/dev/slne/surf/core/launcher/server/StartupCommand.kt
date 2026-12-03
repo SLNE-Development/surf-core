@@ -19,7 +19,12 @@ object StartupCommand {
 
     data class Result(val command: List<String>, val unresolvedPlaceholders: Set<String>)
 
-    fun build(command: String, arguments: List<String>, environment: Map<String, String>): Result {
+    fun build(
+        command: String,
+        arguments: List<String>,
+        environment: Map<String, String>,
+        marker: Boolean = true
+    ): Result {
         val unresolved = linkedSetOf<String>()
         val parts = (arguments.takeIf { it.isNotEmpty() } ?: tokenize(command))
             .map { part ->
@@ -38,16 +43,23 @@ object StartupCommand {
         }
 
         val flag = "-D${LauncherConstants.PROPERTY_LAUNCHED_BY_CORE}"
-        if (isJavaExecutable(parts.first()) && parts.none { it == flag || it.startsWith("$flag=") }) {
+        if (marker && isJavaExecutable(parts.first()) && parts.none { it == flag || it.startsWith("$flag=") }) {
             parts.add(1, flag)
         }
 
         return Result(parts, unresolved)
     }
 
-    /** Applies the launch marker and strips the launcher's own secrets from the server's environment. */
-    fun prepareEnvironment(environment: MutableMap<String, String>) {
-        environment[LauncherConstants.ENV_LAUNCHED_BY_CORE] = "true"
+    /**
+     * Applies the launch marker (only if the launcher can announce the server, [marker]) and strips
+     * the launcher's own secrets from the server's environment.
+     */
+    fun prepareEnvironment(environment: MutableMap<String, String>, marker: Boolean = true) {
+        if (marker) {
+            environment[LauncherConstants.ENV_LAUNCHED_BY_CORE] = "true"
+        } else {
+            environment.remove(LauncherConstants.ENV_LAUNCHED_BY_CORE)
+        }
         LAUNCHER_ONLY_VARIABLES.forEach(environment::remove)
     }
 

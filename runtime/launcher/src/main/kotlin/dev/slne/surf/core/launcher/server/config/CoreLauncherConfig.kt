@@ -24,8 +24,8 @@ data class CoreLauncherConfig(
     @param:Comment("Server platform: auto, paper, velocity or minestom. auto looks at the plugins folder.")
     val platform: String = "auto",
     @param:Comment(
-        "Text of the console line that marks the server as started (case-insensitive, first match only). " +
-                "Empty: the platform's own \"Done (…s)!\" line; on every platform the first answered status ping counts too."
+        "Text of a console line that marks the server as started (case-insensitive, first match only), in addition " +
+                "to the platform's own \"Done (…s)!\" line; on every platform the first answered status ping counts too."
     )
     val startedMessage: String = "",
     @param:Comment("Seconds the server gets to stop after the launcher received a stop signal, before it is killed.")

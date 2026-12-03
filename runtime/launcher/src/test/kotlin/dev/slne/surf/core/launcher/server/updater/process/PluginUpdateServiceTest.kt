@@ -143,5 +143,19 @@ class PluginUpdateServiceTest {
         assertTrue(fetchedTags.isEmpty())
     }
 
+    @Test
+    fun `a staged update that is no longer the target is dropped`() = runBlocking {
+        publish("v3.0.10", "surf-core-paper-3.0.10-all.jar" to TestJars.paper(source.resolve("a.jar"), "surf-core-paper", "3.0.10"))
+        val plugin = installed("surf-core-paper", "3.0.9")
+        service(latestTag = "v3.0.10").update(listOf(plugin), null)
+
+        // The network pins the installed version (rollback of the rollout): nothing may be installed.
+        val pinned = UpdateManifest.parse("plugins:\n  surf-core-paper: 3.0.9\n")
+        val result = service().update(listOf(plugin), pinned).single()
+        assertInstanceOf(PluginUpdateResult.UpToDate::class.java, result)
+        assertTrue(StagedUpdates(plugins).applyAll().isEmpty())
+        assertTrue(Files.isRegularFile(plugin.jarPath))
+    }
+
     private fun v(value: String) = checkNotNull(Version.parse(value))
 }

@@ -21,9 +21,9 @@ import java.util.concurrent.atomic.AtomicBoolean
 import kotlin.concurrent.thread
 import kotlin.system.exitProcess
 import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.*
-import kotlinx.coroutines.flow.MutableStateFlow
 
 private val secondDateTimeFormatter = DateTimeFormatter.ofPattern("dd-MM-yyyy HH:mm:ss")
 
@@ -48,8 +48,14 @@ object CoreLauncher {
         private set
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    private var consoleJob: Job? = null
+    private val updateChecksStarted = AtomicBoolean(false)
 
-    val serverOnline = MutableStateFlow(false)
+    /** Whether the launcher announces start/online (and the plugin therefore stays silent). */
+    @Volatile
+    private var announcesLifecycle = true
+
+    private val UPDATE_FALLBACK_DELAY = 2.minutes
 
     private val startupErrorCounts = ConcurrentHashMap<String, Int>()
     private val errorLineRegex = Regex("""\[[^]]*ERROR[^]]*]:\s*(?:\[([^]]+)])?""")
@@ -102,6 +108,10 @@ object CoreLauncher {
         }
 
         val exitCode = runInterruptible(Dispatchers.IO) { process.waitFor() }
+        if (!stopRequested.get()) {
+            // Print the server's last lines (e.g. a crash's stack trace) before exiting.
+            withTimeoutOrNull(5.seconds) { consoleJob?.join() }
+        }
         reportExit(exitCode)
         cleanup()
         return exitCode
@@ -124,8 +134,24 @@ object CoreLauncher {
 
         launcherLog("Starting Minecraft Server...")
 
+        val pingTarget = pingTarget()
+        val patterns = startedPatterns()
+        // Without a way to tell "online", the plugin keeps announcing the server itself.
+        announcesLifecycle = patterns.isNotEmpty() || pingTarget != null
+        if (!announcesLifecycle) {
+            launcherLog(
+                "No started-message, platform default or ping port: the server announces its own " +
+                        "start/online events; updates are checked ${UPDATE_FALLBACK_DELAY} after the start"
+            )
+        }
+
         val environment = System.getenv()
-        val startup = StartupCommand.build(config.serverStartupCommand, config.serverStartupArguments, environment)
+        val startup = StartupCommand.build(
+            config.serverStartupCommand,
+            config.serverStartupArguments,
+            environment,
+            marker = announcesLifecycle
+        )
         if (startup.unresolvedPlaceholders.isNotEmpty()) {
             launcherLog(
                 "Unknown environment variables in the startup command: " +
@@ -137,21 +163,33 @@ object CoreLauncher {
             .redirectInput(ProcessBuilder.Redirect.INHERIT)
             .redirectOutput(ProcessBuilder.Redirect.PIPE)
             .redirectError(ProcessBuilder.Redirect.INHERIT)
-        StartupCommand.prepareEnvironment(processBuilder.environment())
+        StartupCommand.prepareEnvironment(processBuilder.environment(), marker = announcesLifecycle)
 
         val process = processBuilder.start()
         serverProcess = process
+        if (stopRequested.get()) {
+            // A stop signal arrived while the server was being started.
+            process.destroy()
+        }
 
         launcherLog("Server process started")
 
-        scope.launch {
-            serverName()?.let { name ->
-                notifier.publish(SurfEventFireRedisEvent(SurfServerStartEvent(serverName = name)))
+        if (announcesLifecycle) {
+            scope.launch {
+                serverName()?.let { name ->
+                    notifier.publish(SurfEventFireRedisEvent(SurfServerStartEvent(serverName = name)))
+                }
             }
         }
 
-        scope.launch { readConsole(process) }
-        startPinger(process)
+        consoleJob = scope.launch { readConsole(process, patterns) }
+        pingTarget?.let { (host, port) -> startPinger(process, host, port) }
+
+        // Update checks must not depend on the online detection: start them anyway after a while.
+        scope.launch {
+            delay(UPDATE_FALLBACK_DELAY)
+            startUpdateChecks()
+        }
 
         process
     }
@@ -171,16 +209,14 @@ object CoreLauncher {
         }
     }
 
-    private fun startedPattern(): Regex? {
-        val configured = config.startedMessage.trim()
-        if (configured.isNotEmpty()) {
-            return Regex(Regex.escape(configured), RegexOption.IGNORE_CASE)
-        }
-        return platform?.defaultStartedPattern
-    }
+    /** The configured text and the platform's own started line; either one marks the server online. */
+    private fun startedPatterns(): List<Regex> = listOfNotNull(
+        config.startedMessage.trim().takeIf(String::isNotEmpty)
+            ?.let { Regex(Regex.escape(it), RegexOption.IGNORE_CASE) },
+        platform?.defaultStartedPattern
+    )
 
-    private fun readConsole(process: Process) {
-        val pattern = startedPattern()
+    private fun readConsole(process: Process, patterns: List<Regex>) {
         process.inputStream.bufferedReader().forEachLine { line ->
             println(line)
 
@@ -192,29 +228,33 @@ object CoreLauncher {
                 startupErrorCounts.merge(plugin, 1, Int::plus)
             }
 
-            if (pattern != null && pattern.containsMatchIn(line)) {
+            if (patterns.any { it.containsMatchIn(line) }) {
                 scope.launch { markOnline("console") }
             }
         }
     }
 
-    private fun startPinger(process: Process) {
+    private fun pingTarget(): Pair<String, Int>? {
         val pingConfig = config.ping
         if (!pingConfig.enabled) {
-            return
+            return null
         }
 
         val port = pingConfig.port.takeIf { it > 0 }
             ?: System.getenv("SERVER_PORT")?.trim()?.toIntOrNull()
         if (port == null) {
             launcherLog("No ping port (ping.port or SERVER_PORT); the reachability check is off")
-            return
+            return null
         }
 
         val host = pingConfig.host.trim().takeIf(String::isNotEmpty)
             ?: System.getenv("SERVER_IP")?.trim()?.takeUnless { it.isEmpty() || it == "0.0.0.0" }
             ?: "127.0.0.1"
+        return host to port
+    }
 
+    private fun startPinger(process: Process, host: String, port: Int) {
+        val pingConfig = config.ping
         val pinger = MinecraftServerPinger(
             host = host,
             port = port,
@@ -248,17 +288,16 @@ object CoreLauncher {
             return
         }
 
-        serverOnline.value = true
         launcherLog("Server is now online (detected by $source).")
         printStartupErrorReport()
 
-        serverName()?.let { name ->
-            notifier.publish(SurfEventFireRedisEvent(SurfServerOnlineEvent(serverName = name)))
+        if (announcesLifecycle) {
+            serverName()?.let { name ->
+                notifier.publish(SurfEventFireRedisEvent(SurfServerOnlineEvent(serverName = name)))
+            }
         }
 
-        if (config.autoUpdateSurfPlugins) {
-            PluginUpdater.startBackgroundChecks(scope)
-        }
+        startUpdateChecks()
 
         scope.launch {
             try {
@@ -274,6 +313,12 @@ object CoreLauncher {
                     exception.printStackTrace()
                 }
             }
+        }
+    }
+
+    private fun startUpdateChecks() {
+        if (config.autoUpdateSurfPlugins && updateChecksStarted.compareAndSet(false, true)) {
+            PluginUpdater.startBackgroundChecks(scope)
         }
     }
 

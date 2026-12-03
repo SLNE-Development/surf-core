@@ -102,6 +102,28 @@ class StagedUpdates(
         return runCatching { mapper.readValue<StagedUpdate>(journal.toFile()) }.getOrNull()
     }
 
+    /**
+     * Drops the staged update of [pluginId] unless it is [keep]: the update decision changed (pin
+     * moved, rollback, release withdrawn), so the next start must not install it. Returns whether
+     * something was dropped.
+     */
+    fun discardUnless(pluginId: String, keep: Version?): Boolean {
+        val entry = staged(pluginId)
+        val journal = journalPath(pluginId)
+        if (entry == null) {
+            if (Files.exists(journal)) {
+                Files.deleteIfExists(journal)
+                return true
+            }
+            return false
+        }
+        if (keep != null && Version.parse(entry.version) == keep) {
+            return false
+        }
+        discard(entry, journal)
+        return true
+    }
+
     suspend fun stage(
         request: StagingRequest,
         asset: ReleaseAsset,

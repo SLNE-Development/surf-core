@@ -3,6 +3,7 @@ package dev.slne.surf.core.paper.chat.processor.pre
 import dev.slne.surf.core.api.chat.message.MessageContext
 import dev.slne.surf.core.api.chat.message.MessageType
 import dev.slne.surf.core.api.chat.processor.PreChatProcessor
+import dev.slne.surf.core.core.client.chat.message.format.GlobalMessageClicks
 import dev.slne.surf.core.core.client.chat.processor.ProcessorOrder
 import dev.slne.surf.core.paper.chat.message.MessageFormatter
 
@@ -15,8 +16,11 @@ object FormatPreChatProcessor : PreChatProcessor {
         if (data.type == MessageType.GLOBAL) {
             val hasMention = MessageFormatter.hasMention(data.plainMessage)
 
+            // Once per message: the buttons are shared by the copies of all viewers.
+            val clicks = GlobalMessageClicks(data)
+
             context.render = { viewerUuid, _ ->
-                MessageFormatter.formatGlobal(data, viewerUuid, hasMention)
+                MessageFormatter.formatGlobal(data, viewerUuid, hasMention, clicks)
             }
         }
 

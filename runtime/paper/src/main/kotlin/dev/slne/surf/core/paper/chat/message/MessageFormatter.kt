@@ -11,6 +11,7 @@ import dev.slne.surf.core.api.settings.SurfSettingsApi
 import dev.slne.surf.core.api.settings.setting.SettingKeys
 import dev.slne.surf.core.core.client.chat.config.chatConfig
 import dev.slne.surf.core.core.client.chat.message.format.MentionRules
+import dev.slne.surf.core.core.client.chat.message.format.GlobalMessageClicks
 import dev.slne.surf.core.core.client.chat.message.format.appendDelete
 import dev.slne.surf.core.core.client.chat.util.formatTime
 import dev.slne.surf.core.core.client.chat.util.updateLinks
@@ -57,19 +58,25 @@ object MessageFormatter {
         return pattern.matcher(plainMessage).find()
     }
 
-    fun formatGlobal(messageData: MessageData, viewer: UUID, highlightMentions: Boolean) = buildText {
+    fun formatGlobal(
+        messageData: MessageData,
+        viewer: UUID,
+        highlightMentions: Boolean,
+        clicks: GlobalMessageClicks,
+    ) = buildText {
         val senderPlayer = server.getPlayer(messageData.sender) ?: return Component.empty()
         val viewerPlayer = server.getPlayer(viewer)
         val language = SurfTranslations.language(viewer)
 
         if (viewerPlayer != null && viewerPlayer.hasPermission(CorePermissions.Chat.DELETE_MESSAGE)) {
-            appendDelete(messageData, language)
+            appendDelete(clicks.delete, language)
         }
 
         appendName(
             senderPlayer,
             showTeleportButton = viewerPlayer != null && viewerPlayer.hasPermission(CorePermissions.Chat.TELEPORT),
             language,
+            clicks.teleportToSender,
         )
         darkSpacer(":")
         appendSpace()

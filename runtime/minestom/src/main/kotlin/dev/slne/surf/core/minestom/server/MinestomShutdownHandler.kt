@@ -8,20 +8,26 @@ import dev.slne.surf.core.api.server.SurfServer
 import dev.slne.surf.core.core.client.i18n.language
 import dev.slne.surf.core.core.client.player.ConnectionMessages
 import dev.slne.surf.core.core.common.server.remote.ServerShutdownHandler
+import dev.slne.surf.api.minestom.coroutine.MinestomDispatchers
+import kotlinx.coroutines.withContext
 import net.kyori.adventure.text.Component
 
 @AutoService(ServerShutdownHandler::class)
 class MinestomShutdownHandler : ServerShutdownHandler {
-    override fun shutdown(commonSurfServer: CommonSurfServer, reason: Component?): Boolean? {
+    override suspend fun shutdown(commonSurfServer: CommonSurfServer, reason: Component?): Boolean? {
         if (commonSurfServer.uuid != SurfServer.current().uuid) {
             return null
         }
 
-        ConnectionManager.onlinePlayers.forEach { player ->
-            player.kick(ConnectionMessages.serverShutdown(player.language(), reason))
-        }
+        // The request arrives on a surf-redis thread; kick and stop from the server thread, as
+        // the remote command executor does.
+        withContext(MinestomDispatchers.Main) {
+            ConnectionManager.onlinePlayers.forEach { player ->
+                player.kick(ConnectionMessages.serverShutdown(player.language(), reason))
+            }
 
-        CommandManager.executeServerCommand("stop")
+            CommandManager.executeServerCommand("stop")
+        }
         return true
     }
 }

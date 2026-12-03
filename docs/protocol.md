@@ -110,6 +110,14 @@ Events/requests: `SurfEventFireRedisEvent` (network events such as `SurfPlayerCo
 `SurfPlayerMessageRedisEvent` (`SurfPlayer.sendText`), `SendPlayerToServerRequest` /
 `SendPlayerToProxyRequest` (transfers), `ShutdownServerRequest`, `ExecuteCommandServerRequest`.
 
+`ShutdownServerRequest` and `ExecuteCommandServerRequest` run as the console of the target, so
+they carry a `RemoteSignature(issuedAt, nonce, mac)`: HMAC-SHA256 with the shared secret
+`SURF_CORE_REMOTE_COMMAND_SECRET` over the kind (`shutdown` / `execute-command`), the target's
+UUID, the payload (the command line, or the plain text of the shutdown reason), `issuedAt` and
+`nonce` (each length-prefixed). The target rejects (and logs) requests without a valid signature,
+older or newer than 30 s, or with a nonce it already accepted (`RemoteRequestAuth` in
+core-common). Without the secret nothing is sent or accepted.
+
 Registry lifecycle, the same on Paper, Minestom and Velocity (`ServerLifecycle` in core-client):
 a server or proxy enters `surf-core:server:servers` / `:proxies` as `STARTING` right after Redis
 is connected (still while loading, so plugins loading after surf-core find it), becomes

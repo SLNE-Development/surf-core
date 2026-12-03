@@ -1,5 +1,7 @@
 package dev.slne.surf.core.velocity.core
 
+import com.velocitypowered.api.proxy.Player
+import dev.slne.surf.api.core.util.logger
 import com.github.shynixn.mccoroutine.velocity.launch
 import com.velocitypowered.api.command.CommandSource
 import com.velocitypowered.api.proxy.ConsoleCommandSource
@@ -39,12 +41,10 @@ import kotlin.time.toKotlinDuration
 import net.kyori.adventure.text.Component
 import net.kyori.adventure.text.event.ClickEvent
 
+private val sudoLog = logger()
+
 /** Width of the `*----name----*` frame of the player and service info. */
 private const val FRAME_WIDTH = 30
-
-/** Commands that may not be run on a backend through `service <service> sudo`. */
-private val blockedCommands =
-    listOf("lp", "lpv", "luckperms", "perm", "permission", "permissions", "luckpermsvelocity")
 
 /**
  * The actions of `/surfcorevelocity core`, the former Velocity `/core` command: the version, the
@@ -150,6 +150,8 @@ fun coreAdminActions(): List<VelocityAdminAction> = listOf(
             }
         }
         subcommand("sudo") {
+            // Runs anything as the backend's console: its own node on top of `service`.
+            withPermission(CorePermissions.Core.ADMIN_SERVICE_SUDO)
             surfServerArgument("service")
             textArgument("command")
             playerExecutorSuspend { player, args ->
@@ -338,11 +340,14 @@ private suspend fun performShutdown(source: CommandSource, service: CommonSurfSe
 }
 
 private suspend fun sudo(source: CommandSource, service: CommonSurfServer, command: String) {
-    if (blockedCommands.any { command.startsWith(it, ignoreCase = true) }) {
+    val sender = (source as? Player)?.username ?: "console"
+    blockedSudoCommand(command)?.let { blocked ->
+        sudoLog.atWarning().log("%s tried to run '%s' on %s (blocked: %s)", sender, command, service.name, blocked)
         source.sendTranslated("core.service.sudo-blocked", "server" to service.name)
         return
     }
 
+    sudoLog.atInfo().log("%s runs '%s' as console on %s", sender, command, service.name)
     val ran = SurfServerService.executeCommand(service, command)
     source.sendTranslated(if (ran) "core.service.sudo-success" else "core.service.sudo-failed", "server" to service.name)
 }

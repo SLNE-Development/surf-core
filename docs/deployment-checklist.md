@@ -77,6 +77,18 @@ Follow the sections in order. Everything that changes behaviour after the switch
 - [ ] **Purge** the `surf-core` queue (it keeps its name, but now carries the RPC calls of every
       feature instead of surf-core 2.x's packets). Afterwards the only queue is `surf-core`.
 
+- [ ] **Network and credentials.** RabbitMQ, Redis and PostgreSQL connections are not encrypted
+      (the surf libraries have no TLS option) and the microservice trusts every RPC caller
+      ([protocol.md](protocol.md)). They carry IP addresses, private messages, chat logs and
+      account balances, so:
+      - give RabbitMQ, Redis and PostgreSQL their own users with strong passwords; never the
+        library defaults (`guest`/`guest` for RabbitMQ, `root`/`1234` for the database) and
+        never a password-less Redis;
+      - reach the three only over the private network (WARP/WireGuard); none of their ports
+        may be reachable from the internet;
+      - only surf-core processes and admins get the RabbitMQ credentials: whoever has them can
+        call every RPC (transactions, IP history, deletions).
+
 ## 4. Microservice
 
 - [ ] Stop and remove the old microservices: **surf-core 2.x's own microservice**,
@@ -107,6 +119,14 @@ Follow the sections in order. Everything that changes behaviour after the switch
 - [ ] Error reporting: `SURF_CORE_SENTRY_DSN`, optional `SURF_CORE_SENTRY_ENVIRONMENT`
       (default `production`) and `SURF_CORE_SERVER_NAME` (default: `microservice`), see §6.
 - [ ] Configure the Discord bot token in `config/social.properties` of the microservice.
+- [ ] Size the database pool for the RPC load. The microservice handles up to
+      `SURF_RABBITMQ_SERVER_PREFETCH_COUNT` (default **128**) RPC calls at once, but the
+      surf-database-r2dbc pool defaults to **10** connections with a 10 s acquire timeout
+      (`SURF_DATABASE_POOL_MAX_ACQUIRE_TIME_MILLIS`); a call that waits longer fails. Since one
+      microservice now serves every feature, set `SURF_DATABASE_POOL_MAX_SIZE` to about 30-40 and
+      `SURF_RABBITMQ_SERVER_PREFETCH_COUNT` to the same order (e.g. 40), and keep
+      `max_connections` of PostgreSQL above the sum of all pools on that database. Watch the
+      pool metrics ([monitoring.md](monitoring.md)) after the switch.
 - [ ] Start the microservice **before any server** and wait for it to be ready. On its first start
       it creates the new tables (`config_entries`, `translations`, `command_control_groups`, the
       deathmessages table in its schema), seeds the default translations (de, en) and the default

@@ -16,7 +16,6 @@ import java.nio.file.Path
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 import java.util.concurrent.ConcurrentHashMap
-import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicBoolean
 import kotlin.concurrent.thread
 import kotlin.system.exitProcess
@@ -351,17 +350,11 @@ object CoreLauncher {
         stopRequested.set(true)
         launcherLog("Shutting down launcher/server...")
 
-        val process = serverProcess
-        if (process != null && process.isAlive) {
-            runCatching {
-                process.destroy()
-                val timeout = config.stopTimeoutSeconds.coerceAtLeast(1)
-                if (!process.waitFor(timeout, TimeUnit.SECONDS)) {
-                    launcherLog("Server did not stop within $timeout seconds, killing it")
-                    process.destroyForcibly()
-                    process.waitFor(10, TimeUnit.SECONDS)
-                }
-            }.onFailure { launcherLog("Stopping the server failed: ${it.message ?: it::class.simpleName}") }
+        try {
+            val timeout = runCatching { config.stopTimeoutSeconds }.getOrDefault(45L)
+            ServerStopper.stop(serverProcess, timeout, ::launcherLog)
+        } catch (exception: Exception) {
+            launcherLog("Stopping the server failed: ${exception.message ?: exception::class.simpleName}")
         }
 
         cleanup()

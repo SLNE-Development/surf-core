@@ -1,6 +1,7 @@
 package dev.slne.surf.core.core.client.profile.menu.friends
 
 import java.util.*
+import kotlin.time.Duration.Companion.seconds
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertTrue
@@ -10,7 +11,8 @@ import kotlinx.coroutines.runBlocking
 
 class OneLoadPerPlayerTest {
 
-    private val loads = OneLoadPerPlayer()
+    private var now = 0L
+    private val loads = OneLoadPerPlayer(maxAge = 30.seconds, nanoTime = { now })
     private val player = UUID.randomUUID()
 
     /** Keeps launched blocks until [runPending] runs them, like a dispatcher that has not got to them yet. */
@@ -59,5 +61,15 @@ class OneLoadPerPlayerTest {
         loads.launch(player, later) {}
 
         assertTrue(loads.launch(UUID.randomUUID(), later) {})
+    }
+
+    @Test
+    fun `a load that never finishes stops blocking the player after a while`() {
+        loads.launch(player, later) {}
+        pending.clear() // dropped, as when the player's scheduler retires after a quit
+
+        assertFalse(loads.launch(player, later) {})
+        now += 30.seconds.inWholeNanoseconds
+        assertTrue(loads.launch(player, later) {})
     }
 }

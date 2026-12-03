@@ -11,7 +11,6 @@ surf-redis = "1.12.1"
 surf-rabbitmq = "1.6.10"
 surf-database-r2dbc = "2.3.5"
 surf-punish = "1.4.0"
-placeholder-api = "2.11.6"
 mini-placeholders = "3.1.0"
 luckperms-api = "5.5"
 openai = "4.42.0"
@@ -27,9 +26,7 @@ surf-api-gradle-plugin = { module = "dev.slne.surf.api:surf-api-gradle-plugin", 
 surf-microservice-gradle-plugin = { module = "dev.slne.surf.microservice:surf-microservice-gradle-plugin", version.ref = "surf-microservice" }
 surf-redis-standalone = { module = "dev.slne.surf.redis:surf-redis-standalone", version.ref = "surf-redis" }
 surf-punish-api-common = { module = "dev.slne.surf.punish:surf-punish-api-common", version.ref = "surf-punish" }
-placeholder-api = { module = "me.clip:placeholderapi", version.ref = "placeholder-api" }
 mini-placeholders = { module = "io.github.miniplaceholders:miniplaceholders-api", version.ref = "mini-placeholders" }
-mini-placeholders-kotlin = { module = "io.github.miniplaceholders:miniplaceholders-kotlin-ext", version.ref = "mini-placeholders" }
 luckperms-api = { module = "net.luckperms:api", version.ref = "luckperms-api" }
 openai = { module = "com.openai:openai-java", version.ref = "openai" }
 twitch4j = { module = "com.github.twitch4j:twitch4j", version.ref = "twitch4j" }

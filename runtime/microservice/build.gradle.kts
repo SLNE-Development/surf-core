@@ -46,8 +46,3 @@ tasks.register<Sync>("prepareMicroserviceImageContext") {
     from(tasks.named("generateMicroserviceCommandClientSource"))
     into(layout.buildDirectory.dir("docker-context"))
 }
-
-sourceSets.test {
-    compileClasspath += sourceSets.main.get().compileClasspath
-    runtimeClasspath += sourceSets.main.get().compileClasspath
-}

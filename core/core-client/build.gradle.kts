@@ -36,8 +36,3 @@ dependencies {
         exclude(group = "org.jetbrains.kotlin")
     }
 }
-
-sourceSets.test {
-    compileClasspath += sourceSets.main.get().compileClasspath
-    runtimeClasspath += sourceSets.main.get().compileClasspath
-}

@@ -95,19 +95,40 @@ subprojects {
         relocate("org.LatencyUtils", "dev.slne.surf.core.libs.latencyutils")
     }
 
-    afterEvaluate {
-        plugins.withType<PublishingPlugin> {
-            configure<PublishingExtension> {
-                repositories {
-                    slneReleases()
-                }
+    plugins.withType<PublishingPlugin> {
+        configure<PublishingExtension> {
+            repositories {
+                slneReleases()
             }
         }
+    }
 
-        if (path !in publishedProjects) {
-            tasks.withType<PublishToMavenRepository>().configureEach {
-                enabled = false
-            }
+    if (path !in publishedProjects) {
+        tasks.withType<PublishToMavenRepository>().configureEach {
+            enabled = false
+        }
+    }
+}
+
+/**
+ * Projects whose tests compile and run against the `compileOnly` dependencies of their main code
+ * (the server provides them at runtime, the tests need them on the classpath).
+ */
+val testsSeeCompileOnlyProjects = setOf(
+    ":surf-core-api-common",
+    ":surf-core-monitoring",
+    ":surf-core-i18n",
+    ":surf-core-core-common",
+    ":surf-core-core-client",
+    ":surf-core-microservice",
+)
+
+configure(subprojects.filter { it.path in testsSeeCompileOnlyProjects }) {
+    plugins.withId("java") {
+        val sourceSets = extensions.getByType<SourceSetContainer>()
+        sourceSets.named("test") {
+            compileClasspath += sourceSets.getByName("main").compileClasspath
+            runtimeClasspath += sourceSets.getByName("main").compileClasspath
         }
     }
 }

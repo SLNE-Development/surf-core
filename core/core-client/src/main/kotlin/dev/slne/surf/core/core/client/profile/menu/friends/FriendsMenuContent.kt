@@ -19,6 +19,9 @@ import dev.slne.surf.core.core.client.profile.menu.own.localColored
 import dev.slne.surf.core.core.client.vanish.PlayerVisibility
 import java.time.OffsetDateTime
 import java.util.*
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
 import net.kyori.adventure.audience.Audience
 import net.kyori.adventure.text.Component
 import net.kyori.adventure.text.Component.empty
@@ -88,59 +91,78 @@ object FriendsMenuContent {
      * The friends of [player], online ones first and each group sorted by name. Friends who are
      * vanished and whom [player] may not see (see [PlayerVisibility.canSee]) are listed as offline,
      * exactly like in `/friend list`.
+     *
+     * The names and first logins of all friends are looked up in parallel, not one friend after the
+     * other.
      */
-    suspend fun friends(player: UUID): List<FriendMenuEntry> {
+    suspend fun friends(player: UUID): List<FriendMenuEntry> = coroutineScope {
         val viewer = FriendsPlatform.INSTANCE.viewer(player)
         val language = SurfTranslations.language(player)
         val unknownServer = SurfTranslations.translator.raw("profile.friends.unknown", language)
 
         val entries = SurfFriendsApi.friendships(player).map { friendship ->
-            val friendUuid = friendship.friendUuid
-            val visibleFriend = viewer?.let { PlayerVisibility.network.findOnlinePlayer(it, friendUuid) }
+            async {
+                val friendUuid = friendship.friendUuid
+                val visibleFriend = viewer?.let { PlayerVisibility.network.findOnlinePlayer(it, friendUuid) }
+                val name = async { resolveUsername(friendUuid) }
+                val firstSeen = async { SurfPlayer(friendUuid).firstSeen() }
 
-            FriendMenuEntry(
-                uuid = friendUuid,
-                // Never leave a friend out because their name is unknown to the lookup service.
-                name = resolveUsername(friendUuid) ?: friendUuid.toString(),
-                online = visibleFriend != null,
-                server = visibleFriend?.let { it.currentServer?.displayName ?: unknownServer },
-                friendsSince = friendship.createdAt,
-                firstSeen = SurfPlayer(friendUuid).firstSeen(),
-                language = language,
-            )
-        }
-
-        return entries.sortedWith(compareByDescending<FriendMenuEntry> { it.online }.thenBy { it.name.lowercase() })
-    }
-
-    /** The pending friend requests [player] received, newest first. */
-    suspend fun requests(player: UUID): List<FriendRequestMenuEntry> {
-        val language = SurfTranslations.language(player)
-        return SurfFriendsApi.receivedFriendRequests(player)
-            .sortedByDescending { it.createdAt }
-            .map {
-                FriendRequestMenuEntry(
-                    senderUuid = it.senderUuid,
-                    name = resolveUsername(it.senderUuid) ?: it.senderUuid.toString(),
-                    createdAt = it.createdAt,
+                FriendMenuEntry(
+                    uuid = friendUuid,
+                    // Never leave a friend out because their name is unknown to the lookup service.
+                    name = name.await() ?: friendUuid.toString(),
+                    online = visibleFriend != null,
+                    server = visibleFriend?.let { it.currentServer?.displayName ?: unknownServer },
+                    friendsSince = friendship.createdAt,
+                    firstSeen = firstSeen.await(),
                     language = language,
                 )
             }
+        }.awaitAll()
+
+        entries.sortedWith(compareByDescending<FriendMenuEntry> { it.online }.thenBy { it.name.lowercase() })
+    }
+
+    /** How many pending friend requests [player] received, without looking up their senders. */
+    fun receivedRequestCount(player: UUID): Int = SurfFriendsApi.receivedFriendRequests(player).size
+
+    /** How many pending friend requests [player] sent, without looking up their targets. */
+    fun sentRequestCount(player: UUID): Int = SurfFriendsApi.sentFriendRequests(player).size
+
+    /** The pending friend requests [player] received, newest first. */
+    suspend fun requests(player: UUID): List<FriendRequestMenuEntry> = coroutineScope {
+        val language = SurfTranslations.language(player)
+        SurfFriendsApi.receivedFriendRequests(player)
+            .sortedByDescending { it.createdAt }
+            .map {
+                async {
+                    FriendRequestMenuEntry(
+                        senderUuid = it.senderUuid,
+                        name = resolveUsername(it.senderUuid) ?: it.senderUuid.toString(),
+                        createdAt = it.createdAt,
+                        language = language,
+                    )
+                }
+            }
+            .awaitAll()
     }
 
     /** The pending friend requests [player] sent, newest first. */
-    suspend fun sentRequests(player: UUID): List<SentFriendRequestMenuEntry> {
+    suspend fun sentRequests(player: UUID): List<SentFriendRequestMenuEntry> = coroutineScope {
         val language = SurfTranslations.language(player)
-        return SurfFriendsApi.sentFriendRequests(player)
+        SurfFriendsApi.sentFriendRequests(player)
             .sortedByDescending { it.createdAt }
             .map {
-                SentFriendRequestMenuEntry(
-                    targetUuid = it.targetUuid,
-                    name = resolveUsername(it.targetUuid) ?: it.targetUuid.toString(),
-                    createdAt = it.createdAt,
-                    language = language,
-                )
+                async {
+                    SentFriendRequestMenuEntry(
+                        targetUuid = it.targetUuid,
+                        name = resolveUsername(it.targetUuid) ?: it.targetUuid.toString(),
+                        createdAt = it.createdAt,
+                        language = language,
+                    )
+                }
             }
+            .awaitAll()
     }
 
     /**

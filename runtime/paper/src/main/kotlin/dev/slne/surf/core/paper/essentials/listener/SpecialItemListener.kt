@@ -16,12 +16,18 @@ import net.kyori.adventure.text.format.TextDecoration
 import org.bukkit.Sound
 import org.bukkit.entity.Player
 import org.bukkit.event.EventHandler
+import org.bukkit.event.EventPriority
 import org.bukkit.event.Listener
 import org.bukkit.event.entity.EntityPickupItemEvent
 import org.bukkit.inventory.meta.ItemMeta
 
 object SpecialItemListener : Listener {
-    @EventHandler
+    /**
+     * Only an item that is really picked up was found: a pickup another plugin cancelled (region
+     * protection, event rules) marks and announces nothing. HIGHEST, the last priority that may
+     * still change the item.
+     */
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     fun onPickup(event: EntityPickupItemEvent) {
         val player = event.entity as? Player ?: return
         val itemStack = event.item.itemStack

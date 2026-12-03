@@ -21,11 +21,19 @@ object LogPrivacy {
         "login", "l", "log", "register", "reg", "changepassword", "changepw",
     )
 
+    /**
+     * The private commands in use (the config's `privateCommands`, set by
+     * `MonitoringRuntime.configure`); the default of the functions below.
+     */
+    @Volatile
+    var privateCommands: Set<String> = DEFAULT_PRIVATE_COMMANDS
+
     private val ipv4 = Regex("""(?<![\d.])(?:\d{1,3}\.){3}\d{1,3}(?![\d.])""")
 
-    // full form (8 groups) or a compressed form with `::`; times like 12:34:56 do not match
+    // full form (8 groups) or a compressed form with `::` and a group before it; not inside a
+    // word (`Foo::bar`, `x::int`), times like 12:34:56 do not match
     private val ipv6 = Regex(
-        """(?<![0-9A-Fa-f:])(?:(?:[0-9A-Fa-f]{1,4}:){7}[0-9A-Fa-f]{1,4}|(?:[0-9A-Fa-f]{1,4}:){0,6}[0-9A-Fa-f]{0,4}::(?:[0-9A-Fa-f]{1,4}:){0,6}[0-9A-Fa-f]{0,4})(?![0-9A-Fa-f:])"""
+        """(?<![0-9A-Za-z_:])(?:(?:[0-9A-Fa-f]{1,4}:){7}[0-9A-Fa-f]{1,4}|(?:[0-9A-Fa-f]{1,4}:){1,6}:(?:[0-9A-Fa-f]{1,4}(?::[0-9A-Fa-f]{1,4}){0,5})?)(?![0-9A-Za-z_:])"""
     )
 
     /** Texts after which a log line carries a command line (Paper's command log, command failures). */
@@ -34,14 +42,15 @@ object LogPrivacy {
     /** [text] with every IPv4 and IPv6 address replaced by [ADDRESS]. */
     fun redactAddresses(text: String): String {
         if (text.none { it == '.' || it == ':' }) return text
-        return ipv6.replace(ipv4.replace(text, ADDRESS), ADDRESS)
+        // an address has a digit somewhere; `dead::beef` style words are left alone
+        return ipv6.replace(ipv4.replace(text, ADDRESS)) { if (it.value.any(Char::isDigit)) ADDRESS else it.value }
     }
 
     /**
      * A command line (`/msg Notch hi`, with or without `/`) without the arguments of the
      * [privateCommands] (labels matched without namespace and case) and without IP addresses.
      */
-    fun commandLine(line: String, privateCommands: Set<String> = DEFAULT_PRIVATE_COMMANDS): String {
+    fun commandLine(line: String, privateCommands: Set<String> = this.privateCommands): String {
         val trimmed = line.trimStart()
         val label = trimmed.substringBefore(' ')
         val bare = label.removePrefix("/").substringAfter(':').lowercase(Locale.ROOT)
@@ -53,7 +62,7 @@ object LogPrivacy {
      * A log line as shipped: the command of an "issued server command" or command failure line
      * through [commandLine], every IP address replaced.
      */
-    fun logLine(message: String, privateCommands: Set<String> = DEFAULT_PRIVATE_COMMANDS): String {
+    fun logLine(message: String, privateCommands: Set<String> = this.privateCommands): String {
         for (marker in COMMAND_MARKERS) {
             val at = message.indexOf(marker)
             if (at < 0) continue

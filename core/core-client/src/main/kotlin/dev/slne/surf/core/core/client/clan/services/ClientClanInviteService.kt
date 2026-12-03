@@ -55,7 +55,7 @@ object ClientClanInviteService {
 
     /** Accepts [invite]. */
     suspend fun acceptInvite(invite: ClanInviteImpl): ClanInviteAcceptResult {
-        return when (val acceptance = clanInviteRpcService.acceptInvite(invite.id, invite.invited, invite.invitedBy)) {
+        return when (val acceptance = clanInviteRpcService.acceptInvite(invite.id, invite.invited)) {
             is ClanInviteAcceptance.Accepted -> {
                 ClientClanService.invalidateCachedClanByID(invite.clanID)
                 ClientClanService.invalidateCachedClanByMember(invite.invited)

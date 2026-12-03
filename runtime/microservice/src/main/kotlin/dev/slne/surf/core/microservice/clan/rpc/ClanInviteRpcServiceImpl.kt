@@ -8,17 +8,8 @@ import dev.slne.surf.core.microservice.clan.db.repository.ClanInviteRepository
 import java.util.*
 
 object ClanInviteRpcServiceImpl : ClanInviteRpcService {
-    override suspend fun acceptInvite(
-        inviteId: ULong,
-        invitee: UUID,
-        invitedBy: UUID
-    ): ClanInviteAcceptance {
-        return ClanInviteRepository.acceptInvite(
-            inviteID = inviteId,
-            invitee = invitee,
-            invitedBy = invitedBy
-        )
-    }
+    override suspend fun acceptInvite(inviteId: ULong, invitee: UUID): ClanInviteAcceptance =
+        ClanInviteRepository.acceptInvite(inviteID = inviteId, invitee = invitee)
 
     override suspend fun createInvite(
         clanId: ULong,

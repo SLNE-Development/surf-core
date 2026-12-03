@@ -33,7 +33,11 @@ interface SurfFriendsApi {
     /** The friends of the player identified by [uuid] that are online anywhere in the network. */
     fun onlineFriendUuids(uuid: UUID): @UnmodifiableView ObjectSet<UUID>
 
-    /** Sends a friend request from the player identified by [uuid] to [target]. */
+    /**
+     * Sends a friend request from the player identified by [uuid] to [target].
+     *
+     * @throws IllegalArgumentException if [uuid] and [target] are the same player
+     */
     suspend fun sendFriendRequest(uuid: UUID, target: UUID): FriendRequestCreateResult
 
     /** Revokes the friend request the player identified by [uuid] sent to [target]. */

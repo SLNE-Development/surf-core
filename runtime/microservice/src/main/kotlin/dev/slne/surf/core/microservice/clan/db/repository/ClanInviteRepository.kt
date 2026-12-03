@@ -74,25 +74,37 @@ object ClanInviteRepository {
         } > 0
     }
 
+    /**
+     * Makes [invitee] a member of the clan that invited them with [inviteID] and deletes the invite.
+     *
+     * The invite row is locked first (`SELECT … FOR UPDATE`), so a concurrent accept or revoke of the
+     * same invite waits and then finds it gone. The membership is inserted with ON CONFLICT DO
+     * NOTHING: when [invitee] joined another clan at the same moment, the unique index on the member
+     * uuid answers [ClanInviteAcceptance.AlreadyInClan] instead of aborting the transaction, and the
+     * invite is kept. Who added the member is taken from the invite row, not from the caller.
+     */
     suspend fun acceptInvite(
         inviteID: ULong,
         invitee: UUID,
-        invitedBy: UUID
     ): ClanInviteAcceptance = suspendTransaction {
         if (ClanMemberRepository.isInAnyClan(invitee)) {
             return@suspendTransaction ClanInviteAcceptance.AlreadyInClan
         }
 
-        val deletedRow = ClanInvitesTable.deleteReturning {
-            ClanInvitesTable.id eq inviteID and (ClanInvitesTable.invited eq invitee)
-        }.singleOrNull() ?: return@suspendTransaction ClanInviteAcceptance.InviteNotFound
+        val inviteRow = ClanInvitesTable
+            .selectAll()
+            .where { ClanInvitesTable.id eq inviteID and (ClanInvitesTable.invited eq invitee) }
+            .forUpdate()
+            .singleOrNull() ?: return@suspendTransaction ClanInviteAcceptance.InviteNotFound
 
-        val clanId = deletedRow[ClanInvitesTable.clanId]
-        ClanMembersTable.insert {
+        val clanId = inviteRow[ClanInvitesTable.clanId]
+        ClanMembersTable.insertReturning(ignoreErrors = true) {
             it[uuid] = invitee
-            it[addedBy] = invitedBy
+            it[addedBy] = inviteRow[ClanInvitesTable.invitedBy]
             it[this.clanId] = clanId
-        }
+        }.singleOrNull() ?: return@suspendTransaction ClanInviteAcceptance.AlreadyInClan
+
+        ClanInvitesTable.deleteWhere { ClanInvitesTable.id eq inviteID }
 
         val clan = ClanRepository.findClanByID(clanId.value) ?: error("Clan ${clanId.value} vanished while accepting an invite")
         ClanInviteAcceptance.Accepted(clan)

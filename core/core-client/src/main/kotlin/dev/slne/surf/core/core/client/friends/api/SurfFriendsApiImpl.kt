@@ -121,6 +121,8 @@ class SurfFriendsApiImpl : SurfFriendsApi {
     }
 
     override suspend fun sendFriendRequest(uuid: UUID, target: UUID): FriendRequestCreateResult {
+        require(uuid != target) { "A player cannot send themselves a friend request" }
+
         val snapshot = friendRequestSnapshot()
         var alreadySent = false
         var alreadyReceived = false
@@ -181,11 +183,12 @@ class SurfFriendsApiImpl : SurfFriendsApi {
 
         val result = friendsRpcService.revokeFriendRequest(senderUuid = uuid, targetUuid = target)
 
+        // Also when the microservice had none: the list kept a request the database no longer has.
+        FriendsClient.removeFriendRequest(senderUuid = uuid, targetUuid = target)
+
         if (result !is FriendRequestRemoveResult.Success) {
             return result
         }
-
-        FriendsClient.removeFriendRequest(senderUuid = uuid, targetUuid = target)
 
         publish(FriendsAction.REQUEST_REVOKED, uuid, target)
 
@@ -203,11 +206,19 @@ class SurfFriendsApiImpl : SurfFriendsApi {
             state = FriendRequestState.ACCEPT
         )
 
+        // Also on NotFound: the list kept a request the database no longer has.
         FriendsClient.removeFriendRequest(senderUuid = sender, targetUuid = uuid)
 
+        if (answer !is FriendRequestAnswer.Accepted) {
+            return FriendRequestStateResult.NoFriendRequest(sender)
+        }
+
+        // The microservice removed a request in the other direction as well.
+        FriendsClient.removeFriendRequest(senderUuid = uuid, targetUuid = sender)
+
         // The friendships exactly as the microservice stored them, timestamps included.
-        if (answer is FriendRequestAnswer.Accepted) {
-            for (friendship in answer.friendships) {
+        for (friendship in answer.friendships) {
+            if (!FriendsClient.hasFriendshipCommitted(friendship.playerUuid, friendship.friendUuid)) {
                 FriendsClient.addFriendship(friendship)
             }
         }
@@ -222,13 +233,18 @@ class SurfFriendsApiImpl : SurfFriendsApi {
             return FriendRequestStateResult.NoFriendRequest(sender)
         }
 
-        friendsRpcService.answerFriendRequest(
+        val answer = friendsRpcService.answerFriendRequest(
             senderUuid = sender,
             targetUuid = uuid,
             state = FriendRequestState.DECLINE
         )
 
+        // Also on NotFound: the list kept a request the database no longer has.
         FriendsClient.removeFriendRequest(senderUuid = sender, targetUuid = uuid)
+
+        if (answer != FriendRequestAnswer.Declined) {
+            return FriendRequestStateResult.NoFriendRequest(sender)
+        }
 
         publish(FriendsAction.REQUEST_DECLINED, uuid, sender)
 
@@ -242,11 +258,12 @@ class SurfFriendsApiImpl : SurfFriendsApi {
 
         val result = friendsRpcService.deleteFriendship(senderUuid = uuid, targetUuid = friend)
 
+        // Also on NotFriends: the list kept a friendship the database no longer has.
+        FriendsClient.removeFriendshipsBetween(uuid, friend)
+
         if (result !is FriendshipRemoveResult.Success) {
             return result
         }
-
-        FriendsClient.removeFriendshipsBetween(uuid, friend)
 
         publish(FriendsAction.FRIENDSHIP_REMOVED, uuid, friend)
 

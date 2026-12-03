@@ -18,7 +18,6 @@ import dev.slne.surf.database.libs.org.jetbrains.exposed.v1.r2dbc.transactions.s
 import java.time.OffsetDateTime
 import java.util.*
 import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.single
 import kotlinx.coroutines.flow.singleOrNull
 import kotlinx.coroutines.flow.toList
 import net.kyori.adventure.text.format.ShadowColor
@@ -138,12 +137,17 @@ object ClanRepository {
             return@suspendTransaction ClanCreationResult.ClanAlreadyExists
         }
 
-        val ownerRow = ClanMembersTable.insertReturning {
+        // ON CONFLICT DO NOTHING for the same reason: the owner may have joined another clan since
+        // the check above. The clan row inserted a moment ago is removed again in that case.
+        val ownerRow = ClanMembersTable.insertReturning(ignoreErrors = true) {
             it[this.uuid] = owner
             it[this.addedBy] = owner
             it[this.role] = ClanMemberRole.OWNER
             it[this.clanId] = clanRow[ClansTable.id]
-        }.single()
+        }.singleOrNull() ?: run {
+            ClansTable.deleteWhere { ClansTable.id eq clanRow[ClansTable.id] }
+            return@suspendTransaction ClanCreationResult.OwnerIsAlreadyInClan
+        }
 
         val ownerMember = ClanMemberRepository.memberFromRow(ownerRow)
         ClanCreationResult.Success(clanFromRow(clanRow, setOf(ownerMember)))

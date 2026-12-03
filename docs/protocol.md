@@ -141,8 +141,11 @@ RPC:
   - `updateClanDiscordInvite(clanId, discordInvite): Boolean`
   - `updateClanTagColor(clanId, foreground, background, shadow): Boolean`
 - `ClanInviteRpcService`
-  - `acceptInvite(inviteId, invitee, invitedBy): ClanInviteAcceptance` -
-    `Accepted(clan)` / `AlreadyInClan` / `InviteNotFound`; the joined clan is returned directly
+  - `acceptInvite(inviteId, invitee): ClanInviteAcceptance` -
+    `Accepted(clan)` / `AlreadyInClan` / `InviteNotFound`; the joined clan is returned directly.
+    The invite row is locked while the membership is inserted with `ON CONFLICT DO NOTHING`, so
+    concurrent accepts end in `AlreadyInClan`/`InviteNotFound` instead of an exception; the member's
+    `added_by` is the inviter stored in the invite
   - `createInvite(clanId, invitee, invitedBy): ClanInviteResult` - the client checks the
     invitee's setting `clan:invites` (`InvitationsDisabled`) before calling
   - `deleteInvite(clanId, invitee): Boolean`
@@ -196,24 +199,31 @@ Redis:
 
 RPC: `FriendsRpcService`. Clients check the preconditions against the synchronized lists (asking
 Redis when the local view lacks the entry, since the event about a request can arrive before the
-list change) and commit a new request or friendship to Redis before publishing its event; the
-microservice checks ignores, the target's setting `friend:requests` (read in-process from the
-settings tables) and cooldowns.
+list change) and commit a new request or friendship to Redis before publishing its event. The
+microservice checks the preconditions again in one transaction per call (two servers acting at
+once can both pass the client check), plus ignores, the target's setting `friend:requests` (read
+in-process from the settings tables) and cooldowns, and answers every expected failure with a
+sealed result. A client that gets "not found" back removes the stale entry from its list.
 
 - `findAllFriendRequests(): List<FriendRequest>`
 - `findAllFriendships(): List<Friendship>` - stored once per direction
 - `createFriendRequest(senderUuid, targetUuid, privileges): FriendRequestCreateResult` - checked in
-  the order `Blocked` (ignore), `RequestsDisabled` (`friend:requests` off), `OnCooldown`.
+  the order `AlreadyFriends`, `AlreadyReceivedFriendRequest`, `Blocked` (ignore), `RequestsDisabled`
+  (`friend:requests` off), `OnCooldown`, `AlreadySentFriendRequest` (insert with
+  `ON CONFLICT DO NOTHING`); sender and target must differ.
   `FriendRequestPrivileges(ignoreExempt, cooldownBypass)` is set by the client from the sender's
   permissions (`surf.core.chat.ignore.exempt`: the target ignoring the sender does not block;
   `surf.core.friends.cooldown.bypass`: no cooldown); the microservice trusts it
 - `deleteFriendRequestCooldowns(senderUuid, targetUuid?): Int` - the sender's cooldowns, only the
   one towards `targetUuid` if given (`/surfcore friends cooldown clear`)
-- `revokeFriendRequest(senderUuid, targetUuid): FriendRequestRemoveResult`
+- `revokeFriendRequest(senderUuid, targetUuid): FriendRequestRemoveResult` - `Success` /
+  `NotSentFriendRequest`
 - `answerFriendRequest(senderUuid, targetUuid, state): FriendRequestAnswer` - `Accepted(friendships)`
-  with both stored directions (clients add exactly these to the sync list, timestamps included) /
-  `Declined`
-- `deleteFriendship(senderUuid, targetUuid): FriendshipRemoveResult` - both directions
+  with both stored directions (clients add exactly these to the sync list, timestamps included; a
+  request in the other direction is removed too) / `Declined` / `NotFound` (nothing changed: the
+  request was already answered or withdrawn)
+- `deleteFriendship(senderUuid, targetUuid): FriendshipRemoveResult` - both directions; `Success` /
+  `NotFriends`
 
 Redis:
 

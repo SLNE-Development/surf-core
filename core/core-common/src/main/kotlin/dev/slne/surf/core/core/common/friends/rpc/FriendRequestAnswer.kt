@@ -18,4 +18,12 @@ sealed interface FriendRequestAnswer {
     /** The request was declined. */
     @Serializable
     data object Declined : FriendRequestAnswer
+
+    /**
+     * There was no such request (already answered, withdrawn, or never stored): nothing changed.
+     * The microservice decides this atomically, so a withdrawal racing an acceptance never ends in
+     * a friendship.
+     */
+    @Serializable
+    data object NotFound : FriendRequestAnswer
 }

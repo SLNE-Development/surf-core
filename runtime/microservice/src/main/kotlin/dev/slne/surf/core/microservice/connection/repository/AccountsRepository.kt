@@ -43,6 +43,14 @@ object AccountsRepository {
 
     private val json = Json { ignoreUnknownKeys = true }
 
+    /**
+     * Whether the website's [AccountsTable] exists, checked at startup by
+     * [dev.slne.surf.core.microservice.connection.ConnectionMicroserviceModule]. Without it every
+     * player counts as not linked.
+     */
+    @Volatile
+    var tableAvailable = true
+
     private val discordNameCache = Caffeine.newBuilder()
         .maximumSize(10_000)
         .expireAfterWrite(30, TimeUnit.MINUTES)
@@ -71,6 +79,13 @@ object AccountsRepository {
      * linked to the same user, so the caller can update it.
      */
     suspend fun unlinkMinecraftAccount(
+        minecraftUuid: UUID
+    ): UnlinkResult {
+        if (!tableAvailable) return UnlinkResult.NotLinked
+        return unlinkLinkedMinecraftAccount(minecraftUuid)
+    }
+
+    private suspend fun unlinkLinkedMinecraftAccount(
         minecraftUuid: UUID
     ): UnlinkResult = suspendTransaction {
         val deletedMinecraftAccount = AccountsTable
@@ -102,7 +117,7 @@ object AccountsRepository {
     private suspend fun findLinkedProviderAccountId(
         provider: String,
         minecraftUuid: UUID
-    ): Long? = suspendTransaction {
+    ): Long? = if (!tableAvailable) null else suspendTransaction {
         val accountId = AccountsTable
             .select(AccountsTable.providerAccountId)
             .where(linkedAccountCondition(provider, minecraftUuid))

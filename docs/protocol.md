@@ -179,7 +179,8 @@ player's uuid (matched with or without dashes, in either case), the `discord` an
 the **numeric** account id of that platform; the display name is fetched from Discord / ivr.fi by
 that id (cached 30 min, the id itself when the lookup fails). A non-numeric id is ignored with a
 warning in the microservice log. Nothing is cached between the database and the clients: every
-lookup reads the table.
+lookup reads the table. The microservice never creates or alters the table; if it does not exist
+at startup, every player counts as not linked (logged once at startup).
 
 The content creator feature reads a player's Twitch link when they join a server and keeps it for
 that session; a link made while the player is online is picked up on their next server join, or at

@@ -227,6 +227,11 @@ player.setNametagVisibility(NametagVisibility.NEVER)
 player.resetNametagVisibility()
 ```
 
+Nametags are per-viewer scoreboard teams with one player each, so only `ALWAYS` and `NEVER` (and
+the collision rules `ALWAYS`/`NEVER`) make a difference; the team-relative values collapse to them.
+A player that another plugin puts into a real scoreboard team conflicts with the nametag team: the
+client keeps a name in one team only, so the team packet sent last wins.
+
 ### Vanish
 
 ```kotlin

@@ -16,7 +16,7 @@ class NametagViewsTest {
     /** A viewer that records the team packets it is sent. */
     private class Viewer(override val name: String) : NametagPlayer {
         override val uuid: UUID = UUID.randomUUID()
-        override val isOnline = true
+        override var isOnline = true
         val packets = mutableListOf<String>()
 
         override fun showNametag(teamName: String, nametag: Nametag, config: NametagConfig) {
@@ -100,5 +100,14 @@ class NametagViewsTest {
         views.show(viewer, team, nametag("[A]"), config, 1)
 
         assertEquals(listOf("CREATE $team [A]", "CREATE $team [A]"), viewer.packets)
+    }
+
+    @Test
+    fun `nothing is sent to or remembered for a viewer who left`() {
+        viewer.isOnline = false
+
+        assertFalse(views.show(viewer, team, nametag("[A]"), config, 1))
+        assertFalse(views.holds(viewer.uuid, team), "a rejoin would otherwise never get the team")
+        assertTrue(viewer.packets.isEmpty())
     }
 }

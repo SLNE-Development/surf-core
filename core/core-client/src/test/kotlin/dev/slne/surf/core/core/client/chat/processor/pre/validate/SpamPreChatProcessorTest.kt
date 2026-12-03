@@ -38,69 +38,81 @@ class SpamPreChatProcessorTest {
     private val sender = UUID.randomUUID()
     private val guard = SpamGuard(intervalMillis = { 3_000 }, amount = { 3 }, repeatMemory = 10.minutes, now = { time })
 
+    /** [SpamGuard.check], and [SpamGuard.record] if the message passes, as the pipeline does when nothing else blocks it. */
+    private fun send(sender: UUID, message: String): SpamVerdict =
+        guard.check(sender, message).also { if (it == SpamVerdict.ALLOWED) guard.record(sender, message) }
+
+    @Test
+    fun `a checked message that was not sent counts for nothing`() {
+        repeat(5) { assertEquals(SpamVerdict.ALLOWED, guard.check(sender, "hallo")) }
+
+        assertEquals(SpamVerdict.ALLOWED, send(sender, "hallo"))
+        assertEquals(SpamVerdict.REPEATED, guard.check(sender, "hallo"))
+    }
+
     @Test
     fun `different messages within the limit are allowed`() {
-        assertEquals(SpamVerdict.ALLOWED, guard.check(sender, "a"))
-        assertEquals(SpamVerdict.ALLOWED, guard.check(sender, "b"))
-        assertEquals(SpamVerdict.ALLOWED, guard.check(sender, "c"))
-        assertEquals(SpamVerdict.TOO_FAST, guard.check(sender, "d"))
+        assertEquals(SpamVerdict.ALLOWED, send(sender, "a"))
+        assertEquals(SpamVerdict.ALLOWED, send(sender, "b"))
+        assertEquals(SpamVerdict.ALLOWED, send(sender, "c"))
+        assertEquals(SpamVerdict.TOO_FAST, send(sender, "d"))
     }
 
     @Test
     fun `spamming the same message only ever reports the repeat`() {
-        assertEquals(SpamVerdict.ALLOWED, guard.check(sender, "hallo"))
+        assertEquals(SpamVerdict.ALLOWED, send(sender, "hallo"))
 
         repeat(10) {
             time += 10
-            assertEquals(SpamVerdict.REPEATED, guard.check(sender, "HALLO"), "attempt $it")
+            assertEquals(SpamVerdict.REPEATED, send(sender, "HALLO"), "attempt $it")
         }
     }
 
     @Test
     fun `blocked repeats do not count towards the rate limit`() {
-        assertEquals(SpamVerdict.ALLOWED, guard.check(sender, "a"))
-        repeat(5) { guard.check(sender, "a") }
+        assertEquals(SpamVerdict.ALLOWED, send(sender, "a"))
+        repeat(5) { send(sender, "a") }
 
-        assertEquals(SpamVerdict.ALLOWED, guard.check(sender, "b"))
-        assertEquals(SpamVerdict.ALLOWED, guard.check(sender, "c"))
-        assertEquals(SpamVerdict.TOO_FAST, guard.check(sender, "d"))
+        assertEquals(SpamVerdict.ALLOWED, send(sender, "b"))
+        assertEquals(SpamVerdict.ALLOWED, send(sender, "c"))
+        assertEquals(SpamVerdict.TOO_FAST, send(sender, "d"))
     }
 
     @Test
     fun `a message blocked for the rate limit is no repeat afterwards`() {
-        guard.check(sender, "a")
-        guard.check(sender, "b")
-        guard.check(sender, "c")
-        assertEquals(SpamVerdict.TOO_FAST, guard.check(sender, "d"))
+        send(sender, "a")
+        send(sender, "b")
+        send(sender, "c")
+        assertEquals(SpamVerdict.TOO_FAST, send(sender, "d"))
 
         time += 3_000
-        assertEquals(SpamVerdict.ALLOWED, guard.check(sender, "d"))
+        assertEquals(SpamVerdict.ALLOWED, send(sender, "d"))
     }
 
     @Test
     fun `the rate limit resets after the interval`() {
-        guard.check(sender, "a")
-        guard.check(sender, "b")
-        guard.check(sender, "c")
-        assertEquals(SpamVerdict.TOO_FAST, guard.check(sender, "d"))
+        send(sender, "a")
+        send(sender, "b")
+        send(sender, "c")
+        assertEquals(SpamVerdict.TOO_FAST, send(sender, "d"))
 
         time += 3_000
-        assertEquals(SpamVerdict.ALLOWED, guard.check(sender, "e"))
+        assertEquals(SpamVerdict.ALLOWED, send(sender, "e"))
     }
 
     @Test
     fun `the repeat is forgotten after the repeat memory`() {
-        guard.check(sender, "hallo")
+        send(sender, "hallo")
         time += 10.minutes.inWholeMilliseconds
 
-        assertEquals(SpamVerdict.ALLOWED, guard.check(sender, "hallo"))
+        assertEquals(SpamVerdict.ALLOWED, send(sender, "hallo"))
     }
 
     @Test
     fun `senders are tracked separately`() {
         val other = UUID.randomUUID()
-        guard.check(sender, "hallo")
+        send(sender, "hallo")
 
-        assertEquals(SpamVerdict.ALLOWED, guard.check(other, "hallo"))
+        assertEquals(SpamVerdict.ALLOWED, send(other, "hallo"))
     }
 }

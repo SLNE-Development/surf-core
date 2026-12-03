@@ -2,8 +2,8 @@ package dev.slne.surf.core.core.client.chat.processor.pre.validate
 
 import com.github.benmanes.caffeine.cache.Caffeine
 import dev.slne.surf.core.api.chat.message.MessageContext
-import dev.slne.surf.core.api.chat.processor.PreChatProcessor
 import dev.slne.surf.core.core.client.chat.config.chatConfig
+import dev.slne.surf.core.core.client.chat.processor.CommittingPreChatProcessor
 import dev.slne.surf.core.core.client.chat.processor.ProcessorOrder
 import dev.slne.surf.core.core.client.chat.util.hasPermission
 import dev.slne.surf.core.core.client.chat.util.sendTranslated
@@ -35,9 +35,11 @@ enum class SpamVerdict {
 /**
  * The spam protection's memory of what every sender sent.
  *
- * Only allowed messages count: a blocked message neither counts towards the rate limit nor
- * becomes the "last message" a repeat is compared to. A repeat is checked first, so spamming the
- * same message only ever produces the repeat notice, one per attempt.
+ * Only sent messages count: [check] only decides, [record] remembers a message once it was sent,
+ * i.e. once no check of the chat pipeline blocked it (see [CommittingPreChatProcessor]). A blocked
+ * message neither counts towards the rate limit nor becomes the "last message" a repeat is
+ * compared to. A repeat is checked first, so spamming the same message only ever produces the
+ * repeat notice, one per attempt.
  *
  * @param intervalMillis the length of one rate limit interval; it starts with the first counted
  * message
@@ -61,33 +63,29 @@ class SpamGuard(
         .expireAfterAccess(repeatMemory.toJavaDuration())
         .build<UUID, State>()
 
-    /** Decides whether [sender] may send [message] and, if so, remembers it. */
+    /** Forgets what is outdated at [time]: the last message after [repeatMemory], the count after an interval. */
+    private fun State.expire(time: Long) {
+        if (lastMessage != null && time - lastSentAt >= repeatMemory.inWholeMilliseconds) {
+            lastMessage = null
+        }
+
+        if (time - windowStart >= intervalMillis()) {
+            windowStart = time
+            count = 0
+        }
+    }
+
+    /** Decides whether [sender] may send [message]; remembers nothing, see [record]. */
     fun check(sender: UUID, message: String): SpamVerdict {
-        var verdict = SpamVerdict.ALLOWED
+        var verdict = if (exceedsRateLimit(1, amount())) SpamVerdict.TOO_FAST else SpamVerdict.ALLOWED
 
-        states.asMap().compute(sender) { _, existing ->
-            val time = now()
-            val state = existing ?: State(time)
-
-            if (state.lastMessage != null && time - state.lastSentAt >= repeatMemory.inWholeMilliseconds) {
-                state.lastMessage = null
-            }
-
-            if (time - state.windowStart >= intervalMillis()) {
-                state.windowStart = time
-                state.count = 0
-            }
+        states.asMap().computeIfPresent(sender) { _, state ->
+            state.expire(now())
 
             verdict = when {
                 isRepeatOf(state.lastMessage, message) -> SpamVerdict.REPEATED
                 exceedsRateLimit(state.count + 1, amount()) -> SpamVerdict.TOO_FAST
-                else -> {
-                    if (state.count == 0) state.windowStart = time
-                    state.count++
-                    state.lastMessage = message
-                    state.lastSentAt = time
-                    SpamVerdict.ALLOWED
-                }
+                else -> SpamVerdict.ALLOWED
             }
 
             state
@@ -95,9 +93,29 @@ class SpamGuard(
 
         return verdict
     }
+
+    /** Remembers that [sender] sent [message]: it counts towards the rate limit and is the new last message. */
+    fun record(sender: UUID, message: String) {
+        states.asMap().compute(sender) { _, existing ->
+            val time = now()
+            val state = existing ?: State(time)
+            state.expire(time)
+
+            if (state.count == 0) state.windowStart = time
+            state.count++
+            state.lastMessage = message
+            state.lastSentAt = time
+
+            state
+        }
+    }
 }
 
-object SpamPreChatProcessor : PreChatProcessor {
+/**
+ * Blocks repeated messages and messages beyond the rate limit. A message only counts once the
+ * whole pipeline let it pass, see [commit].
+ */
+object SpamPreChatProcessor : CommittingPreChatProcessor {
     override val order = ProcessorOrder.VALIDATE
 
     private val guard = SpamGuard(
@@ -123,5 +141,16 @@ object SpamPreChatProcessor : PreChatProcessor {
         context.cancel()
 
         return context
+    }
+
+    override fun commit(context: MessageContext) {
+        val messageData = context.messageData
+        val sender = messageData.sender
+
+        if (sender.hasPermission(CorePermissions.Chat.BYPASS_FILTER)) {
+            return
+        }
+
+        guard.record(sender, messageData.plainMessage)
     }
 }

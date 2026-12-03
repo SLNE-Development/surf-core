@@ -28,3 +28,38 @@ class MessageValidatorTest {
         assertFalse(hasTooManyCapsInARow("hallo welt", maxInRow = 5))
     }
 }
+
+class ValidateMessageTest {
+    private fun validate(
+        message: String = "hallo",
+        bypassesFilter: Boolean = false,
+        autoDisabled: Boolean = false,
+        localChatEnabled: Boolean = true,
+        bypassesDisabledChat: Boolean = false,
+    ) = validateMessage(
+        dev.slne.surf.core.api.chat.message.MessageType.GLOBAL,
+        message,
+        maxUppercaseCharsInRow = 5,
+        bypassesFilter = bypassesFilter,
+        autoDisabled = { autoDisabled },
+        localChatEnabled = localChatEnabled,
+        bypassesDisabledChat = { bypassesDisabledChat },
+    )
+
+    @Test
+    fun `the filter bypass does not bypass the disabled chat`() {
+        assertTrue(validate(bypassesFilter = true, localChatEnabled = false).isFailure())
+        assertFalse(validate(bypassesFilter = true, localChatEnabled = false, bypassesDisabledChat = true).isFailure())
+    }
+
+    @Test
+    fun `the filter bypass does not bypass the auto disabling`() {
+        assertTrue(validate(bypassesFilter = true, autoDisabled = true).isFailure())
+    }
+
+    @Test
+    fun `the filter bypass skips the content checks`() {
+        assertTrue(validate(message = "HALLOOOO").isFailure())
+        assertFalse(validate(message = "HALLOOOO", bypassesFilter = true).isFailure())
+    }
+}

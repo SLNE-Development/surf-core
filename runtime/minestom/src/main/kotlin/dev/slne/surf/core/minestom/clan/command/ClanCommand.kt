@@ -1,5 +1,6 @@
 package dev.slne.surf.core.minestom.clan.command
 
+import dev.slne.surf.core.core.client.chat.platform.ChatPlatform
 import dev.slne.surf.api.minestom.command.CommandAPICommand
 import dev.slne.surf.api.minestom.command.argument.GreedyStringArgument
 import dev.slne.surf.api.minestom.command.dsl.commandAPICommand
@@ -280,8 +281,12 @@ private fun clanChatCommand(name: String): CommandAPICommand = subcommand(name) 
             type = MessageType("CLAN_CHAT")
         )
 
-        SurfChatApi.logMessage(messageData)
-        SurfChatApi.passAutoMod(messageData)
+        // In the background: the command must not wait for the history and OpenAI. The history
+        // entry comes first, the AI moderation marks it deleted.
+        ChatPlatform.launchAsync {
+            SurfChatApi.logMessage(messageData)
+            SurfChatApi.passAutoMod(messageData)
+        }
     }
 }
 

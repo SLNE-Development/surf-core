@@ -24,7 +24,10 @@ Translator: player language → German → the key itself
 - **Defaults** ship in the jar. On start the microservice inserts every key that is missing and
   refreshes texts nobody edited (`edited = false`) whose default changed. A text edited with
   `/surfcore i18n set` (or by a web interface, which must set `edited = true`) is never
-  overwritten. Other plugins add their own namespaces with the same rules (§9).
+  overwritten. Other plugins add their own namespaces with the same rules (§9). Once the change
+  bus is connected the microservice announces what this seeding changed (one `translation` change
+  per language, without `keys` above 200 keys), so running servers pick up new and corrected texts
+  without a restart.
 - **Clients** (Paper, Minestom, Velocity; feature `i18n`, loaded right after `core`) load the
   defaults of the jar, then `plugins/<plugin>/cache/translations.json`, then everything from the
   microservice (which rewrites the cache). Without a microservice a server starts with the cache

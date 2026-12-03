@@ -64,6 +64,7 @@ allprojects {
  * as jars/images. Other plugins pin these artifacts in their version catalogs (README,
  * "Installation"); surf-api's Gradle plugin no longer adds them (`withCore…()` is gone since 2.5.2).
  */
+// Keep in step with the publish step of .github/workflows/publish.yml.
 val publishedProjects = setOf(
     ":surf-core-api-common",
     ":surf-core-api-paper",

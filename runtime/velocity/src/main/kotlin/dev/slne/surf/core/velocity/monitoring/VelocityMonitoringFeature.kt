@@ -2,7 +2,10 @@ package dev.slne.surf.core.velocity.monitoring
 
 import com.velocitypowered.api.event.PostOrder
 import com.velocitypowered.api.event.Subscribe
+import com.velocitypowered.api.event.connection.LoginEvent
+import com.velocitypowered.api.event.player.KickedFromServerEvent
 import com.velocitypowered.api.event.player.ServerConnectedEvent
+import com.velocitypowered.api.event.proxy.ProxyPingEvent
 import com.velocitypowered.api.proxy.Player
 import dev.slne.surf.core.core.client.monitoring.MonitoringClient
 import dev.slne.surf.core.core.common.monitoring.CoreMonitoring
@@ -35,6 +38,11 @@ object VelocityMonitoringFeature : VelocityFeature {
         val proxy = plugin.proxy
         MonitoringClient.enable { proxy.allPlayers.map { it.uniqueId } }
         proxy.allServers.forEach { trackBackend(it.serverInfo.name) }
+        SurfMetrics.serverBasics(
+            maxPlayers = { proxy.configuration.showMaxPlayers },
+            plugins = { proxy.pluginManager.plugins.size },
+            pings = { proxy.allPlayers.map { it.ping } },
+        )
         plugin.eventManager.register(plugin, Listener)
         // The proxy runs the queues; backends would only repeat the same series.
         MonitoringClient.startQueueSampler()
@@ -64,5 +72,15 @@ object VelocityMonitoringFeature : VelocityFeature {
                 SurfMetrics.counter("proxy.server.switches", Tags.of("backend", backend)).increment()
             }
         }
+
+        @Subscribe(order = PostOrder.LAST)
+        fun onLogin(event: LoginEvent) = SurfMetrics.playerLogin(if (event.result.isAllowed) "allowed" else "denied")
+
+        @Subscribe(order = PostOrder.LAST)
+        fun onPing(event: ProxyPingEvent) = SurfMetrics.serverListPinged()
+
+        @Subscribe(order = PostOrder.LAST)
+        fun onKicked(event: KickedFromServerEvent) =
+            SurfMetrics.counter("proxy.backend.kicks", Tags.of("backend", event.server.serverInfo.name)).increment()
     }
 }

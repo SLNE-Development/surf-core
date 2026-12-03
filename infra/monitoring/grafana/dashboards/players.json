@@ -1,0 +1,165 @@
+{
+  "uid": "surf-core-players",
+  "title": "Players",
+  "description": "Network-wide player numbers: online, peaks, logins, denials, latency, server switches and categories.",
+  "tags": ["surf-core"],
+  "timezone": "Europe/Berlin",
+  "editable": false,
+  "graphTooltip": 1,
+  "refresh": "30s",
+  "schemaVersion": 41,
+  "version": 1,
+  "time": { "from": "now-24h", "to": "now" },
+  "annotations": { "list": [] },
+  "links": [
+    { "title": "surf-core", "type": "dashboards", "tags": ["surf-core"], "asDropdown": true, "includeVars": true, "keepTime": true }
+  ],
+  "templating": {
+    "list": [
+      {
+        "name": "network", "label": "Network", "type": "query",
+        "datasource": { "type": "prometheus", "uid": "prometheus" },
+        "definition": "label_values(up, network)",
+        "query": { "query": "label_values(up, network)", "refId": "PrometheusVariableQueryEditor-VariableQuery" },
+        "refresh": 2, "sort": 1, "multi": false, "includeAll": false, "current": {}
+      }
+    ]
+  },
+  "panels": [
+    {
+      "id": 1, "type": "stat", "title": "Online now",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "gridPos": { "x": 0, "y": 0, "w": 4, "h": 5 },
+      "targets": [ { "expr": "sum(surf_core_network_players_online{network=\"$network\"})", "refId": "A" } ],
+      "fieldConfig": { "defaults": { "unit": "short", "thresholds": { "mode": "absolute", "steps": [ { "color": "blue", "value": null } ] } }, "overrides": [] },
+      "options": { "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false }, "colorMode": "value", "graphMode": "area", "textMode": "value" }
+    },
+    {
+      "id": 2, "type": "stat", "title": "Peak in range",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "gridPos": { "x": 4, "y": 0, "w": 4, "h": 5 },
+      "targets": [ { "expr": "max_over_time(sum(surf_core_network_players_online{network=\"$network\"})[$__range:1m])", "refId": "A", "instant": true } ],
+      "fieldConfig": { "defaults": { "unit": "short", "thresholds": { "mode": "absolute", "steps": [ { "color": "purple", "value": null } ] } }, "overrides": [] },
+      "options": { "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false }, "colorMode": "value", "graphMode": "none", "textMode": "value" }
+    },
+    {
+      "id": 3, "type": "stat", "title": "Unique players today",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "gridPos": { "x": 8, "y": 0, "w": 4, "h": 5 },
+      "targets": [ { "expr": "max(surf_core_unique_players_today{network=\"$network\"})", "refId": "A", "instant": true } ],
+      "fieldConfig": { "defaults": { "unit": "short", "thresholds": { "mode": "absolute", "steps": [ { "color": "green", "value": null } ] } }, "overrides": [] },
+      "options": { "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false }, "colorMode": "value", "graphMode": "none", "textMode": "value" }
+    },
+    {
+      "id": 4, "type": "stat", "title": "Logins in range",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "gridPos": { "x": 12, "y": 0, "w": 4, "h": 5 },
+      "targets": [ { "expr": "sum(increase(surf_core_player_joins_total{network=\"$network\", platform=\"velocity\"}[$__range]))", "refId": "A", "instant": true } ],
+      "fieldConfig": { "defaults": { "unit": "short", "decimals": 0, "thresholds": { "mode": "absolute", "steps": [ { "color": "text", "value": null } ] } }, "overrides": [] },
+      "options": { "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false }, "colorMode": "value", "graphMode": "none", "textMode": "value" }
+    },
+    {
+      "id": 5, "type": "stat", "title": "Average ping (proxies)",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "gridPos": { "x": 16, "y": 0, "w": 4, "h": 5 },
+      "targets": [ { "expr": "avg(surf_core_player_ping_milliseconds{network=\"$network\", platform=\"velocity\", stat=\"avg\"})", "refId": "A" } ],
+      "fieldConfig": { "defaults": { "unit": "ms", "decimals": 0, "thresholds": { "mode": "absolute", "steps": [ { "color": "green", "value": null }, { "color": "orange", "value": 100 }, { "color": "red", "value": 200 } ] } }, "overrides": [] },
+      "options": { "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false }, "colorMode": "value", "graphMode": "area", "textMode": "value" }
+    },
+    {
+      "id": 6, "type": "stat", "title": "Denied joins in range",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "gridPos": { "x": 20, "y": 0, "w": 4, "h": 5 },
+      "targets": [ { "expr": "sum(increase(surf_core_join_denials_total{network=\"$network\"}[$__range])) + sum(increase(surf_core_player_logins_total{network=\"$network\", result!=\"allowed\"}[$__range]) or vector(0))", "refId": "A", "instant": true } ],
+      "fieldConfig": { "defaults": { "unit": "short", "decimals": 0, "thresholds": { "mode": "absolute", "steps": [ { "color": "green", "value": null }, { "color": "orange", "value": 1 } ] } }, "overrides": [] },
+      "options": { "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false }, "colorMode": "value", "graphMode": "none", "textMode": "value" }
+    },
+    {
+      "id": 7, "type": "timeseries", "title": "Online by category",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "gridPos": { "x": 0, "y": 5, "w": 12, "h": 9 },
+      "targets": [
+        { "expr": "sum by (category) (surf_core_players_online{network=\"$network\", platform=~\"paper|minestom\"})", "legendFormat": "{{category}}", "refId": "A" },
+        { "expr": "sum(surf_core_network_players_online{network=\"$network\"})", "legendFormat": "network", "refId": "B" }
+      ],
+      "fieldConfig": {
+        "defaults": { "unit": "short", "min": 0, "custom": { "fillOpacity": 30, "stacking": { "mode": "normal", "group": "A" } } },
+        "overrides": [ { "matcher": { "id": "byFrameRefID", "options": "B" }, "properties": [ { "id": "custom.stacking", "value": { "mode": "none", "group": "B" } }, { "id": "custom.fillOpacity", "value": 0 }, { "id": "custom.lineStyle", "value": { "fill": "dash", "dash": [10, 10] } } ] } ]
+      },
+      "options": { "legend": { "displayMode": "table", "placement": "right", "showLegend": true, "calcs": ["lastNotNull", "max"] }, "tooltip": { "mode": "multi", "sort": "desc" } }
+    },
+    {
+      "id": 8, "type": "timeseries", "title": "Online by server",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "gridPos": { "x": 12, "y": 5, "w": 12, "h": 9 },
+      "targets": [ { "expr": "sum by (server) (surf_core_players_online{network=\"$network\", platform=~\"paper|minestom\"})", "legendFormat": "{{server}}", "refId": "A" } ],
+      "fieldConfig": { "defaults": { "unit": "short", "min": 0, "custom": { "fillOpacity": 30, "stacking": { "mode": "normal", "group": "A" } } }, "overrides": [] },
+      "options": { "legend": { "displayMode": "table", "placement": "right", "showLegend": true, "calcs": ["lastNotNull", "max"] }, "tooltip": { "mode": "multi", "sort": "desc" } }
+    },
+    {
+      "id": 9, "type": "timeseries", "title": "Logins and logouts per minute (proxies)",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "gridPos": { "x": 0, "y": 14, "w": 12, "h": 8 },
+      "targets": [
+        { "expr": "sum(rate(surf_core_player_joins_total{network=\"$network\", platform=\"velocity\"}[$__rate_interval])) * 60", "legendFormat": "logins", "refId": "A" },
+        { "expr": "-sum(rate(surf_core_player_quits_total{network=\"$network\", platform=\"velocity\"}[$__rate_interval])) * 60", "legendFormat": "logouts", "refId": "B" }
+      ],
+      "fieldConfig": { "defaults": { "unit": "short", "custom": { "drawStyle": "bars", "fillOpacity": 70 } }, "overrides": [] },
+      "options": { "legend": { "displayMode": "list", "placement": "bottom", "showLegend": true }, "tooltip": { "mode": "multi", "sort": "desc" } }
+    },
+    {
+      "id": 10, "type": "timeseries", "title": "Login results per minute",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "gridPos": { "x": 12, "y": 14, "w": 12, "h": 8 },
+      "targets": [ { "expr": "sum by (platform, result) (rate(surf_core_player_logins_total{network=\"$network\"}[$__rate_interval])) * 60", "legendFormat": "{{platform}} {{result}}", "refId": "A" } ],
+      "fieldConfig": { "defaults": { "unit": "short", "min": 0, "custom": { "fillOpacity": 20 } }, "overrides": [] },
+      "options": { "legend": { "displayMode": "list", "placement": "bottom", "showLegend": true }, "tooltip": { "mode": "multi", "sort": "desc" } }
+    },
+    {
+      "id": 11, "type": "timeseries", "title": "Player ping",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "gridPos": { "x": 0, "y": 22, "w": 12, "h": 8 },
+      "targets": [
+        { "expr": "max by (server) (surf_core_player_ping_milliseconds{network=\"$network\", platform=\"velocity\", stat=\"avg\"})", "legendFormat": "{{server}} avg", "refId": "A" },
+        { "expr": "max by (server) (surf_core_player_ping_milliseconds{network=\"$network\", platform=\"velocity\", stat=\"max\"})", "legendFormat": "{{server}} max", "refId": "B" }
+      ],
+      "fieldConfig": {
+        "defaults": { "unit": "ms", "min": 0, "custom": { "fillOpacity": 0 } },
+        "overrides": [ { "matcher": { "id": "byFrameRefID", "options": "B" }, "properties": [ { "id": "custom.lineStyle", "value": { "fill": "dash", "dash": [10, 10] } } ] } ]
+      },
+      "options": { "legend": { "displayMode": "list", "placement": "bottom", "showLegend": true }, "tooltip": { "mode": "multi", "sort": "desc" } }
+    },
+    {
+      "id": 12, "type": "timeseries", "title": "Server switches per minute by target",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "gridPos": { "x": 12, "y": 22, "w": 12, "h": 8 },
+      "targets": [ { "expr": "sum by (backend) (rate(surf_core_proxy_server_switches_total{network=\"$network\"}[$__rate_interval])) * 60", "legendFormat": "{{backend}}", "refId": "A" } ],
+      "fieldConfig": { "defaults": { "unit": "short", "min": 0, "custom": { "fillOpacity": 20, "stacking": { "mode": "normal", "group": "A" } } }, "overrides": [] },
+      "options": { "legend": { "displayMode": "list", "placement": "bottom", "showLegend": true }, "tooltip": { "mode": "multi", "sort": "desc" } }
+    },
+    {
+      "id": 13, "type": "bargauge", "title": "Denied joins by requirement (range)",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "gridPos": { "x": 0, "y": 30, "w": 8, "h": 8 },
+      "targets": [ { "expr": "sort_desc(sum by (requirement) (increase(surf_core_join_denials_total{network=\"$network\"}[$__range])) > 0)", "legendFormat": "{{requirement}}", "refId": "A", "instant": true } ],
+      "fieldConfig": { "defaults": { "unit": "short", "decimals": 0, "min": 0, "thresholds": { "mode": "absolute", "steps": [ { "color": "orange", "value": null } ] } }, "overrides": [] },
+      "options": { "orientation": "horizontal", "displayMode": "gradient", "showUnfilled": true, "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false } }
+    },
+    {
+      "id": 14, "type": "bargauge", "title": "Players per backend now",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "gridPos": { "x": 8, "y": 30, "w": 8, "h": 8 },
+      "targets": [ { "expr": "sort_desc(sum by (backend) (surf_core_proxy_backend_players{network=\"$network\"}))", "legendFormat": "{{backend}}", "refId": "A", "instant": true } ],
+      "fieldConfig": { "defaults": { "unit": "short", "min": 0, "thresholds": { "mode": "absolute", "steps": [ { "color": "blue", "value": null } ] } }, "overrides": [] },
+      "options": { "orientation": "horizontal", "displayMode": "gradient", "showUnfilled": true, "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false } }
+    },
+    {
+      "id": 15, "type": "bargauge", "title": "Kicks from backends (range)",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "gridPos": { "x": 16, "y": 30, "w": 8, "h": 8 },
+      "targets": [ { "expr": "sort_desc(sum by (backend) (increase(surf_core_proxy_backend_kicks_total{network=\"$network\"}[$__range])) > 0)", "legendFormat": "{{backend}}", "refId": "A", "instant": true } ],
+      "fieldConfig": { "defaults": { "unit": "short", "decimals": 0, "min": 0, "thresholds": { "mode": "absolute", "steps": [ { "color": "red", "value": null } ] } }, "overrides": [] },
+      "options": { "orientation": "horizontal", "displayMode": "gradient", "showUnfilled": true, "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false } }
+    }
+  ]
+}

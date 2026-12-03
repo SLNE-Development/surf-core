@@ -3,6 +3,7 @@ package dev.slne.surf.core.api.bitmap.provider.providers
 import dev.slne.surf.api.core.util.mutableObject2ObjectMapOf
 import dev.slne.surf.core.api.bitmap.provider.CharProvider
 import dev.slne.surf.core.api.bitmap.provider.Provider
+import dev.slne.surf.core.api.bitmap.utils.Spacing
 
 /**
  * UtilityProvider is a singleton implementation of the [Provider] interface that maps a predefined set
@@ -31,8 +32,9 @@ data object UtilityProvider : Provider {
     val circumflex = CharProvider('ꑆ', 4)
     val colon = CharProvider('ꑇ', 2)
     val comma = CharProvider('ꑉ', 3)
-    val curlyBracketOpen = CharProvider('ꑊ', 4)
-    val curlyBracketClose = CharProvider('ꑋ', 4)
+    // bitmaps.yml: curly_bracket_open.png is U+A44B, curly_bracket_close.png U+A44A.
+    val curlyBracketOpen = CharProvider('ꑋ', 4)
+    val curlyBracketClose = CharProvider('ꑊ', 4)
     val degree = CharProvider('ꑌ', 4)
     val dollar = CharProvider('ꑍ', 8)
     val dot = CharProvider('ꑔ', 2)
@@ -53,6 +55,12 @@ data object UtilityProvider : Provider {
     val tilde = CharProvider('ꑣ', 5)
     val slash = CharProvider('ꐭ', 6)
     val backslash = CharProvider('ꐮ', 6)
+
+    /**
+     * A space: no glyph, a positive space of four pixels (the width of a space in the default font), so the
+     * background behind it is exactly as wide as the gap in the text.
+     */
+    val space = CharProvider(Spacing.POSITIVE_SPACE_FOUR.char, 4)
 
     private val charMap = mutableObject2ObjectMapOf(
         '+' to plus,
@@ -90,6 +98,7 @@ data object UtilityProvider : Provider {
         '~' to tilde,
         '/' to slash,
         '\\' to backslash,
+        ' ' to space,
     )
 
     override fun findChar(input: Char): CharProvider? = charMap[input]

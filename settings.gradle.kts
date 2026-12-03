@@ -21,7 +21,7 @@ fun module(name: String, directory: String) {
     project(name).projectDir = file(directory)
 }
 
-// Published API (what surf-api's withCore…() pulls into other plugins)
+// Published API; other plugins pin surf-core-api-* in their own version catalogs (README, "Installation")
 module(":surf-core-api-common", "api/common")
 module(":surf-core-api-paper", "api/paper")
 module(":surf-core-api-velocity", "api/velocity")

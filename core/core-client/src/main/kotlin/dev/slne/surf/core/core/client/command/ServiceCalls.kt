@@ -27,7 +27,7 @@ val INTERACTIVE_RPC_TIMEOUT: Duration = 10.seconds
  * The microservice (or RabbitMQ) did not answer within the time an interactive call may wait.
  */
 class ServiceUnavailableException(cause: Throwable?) :
-    RuntimeException("The surf-player microservice is not reachable", cause)
+    RuntimeException("The surf-core microservice is not reachable", cause)
 
 /**
  * Whether this failure means the microservice or RabbitMQ could not be reached: a request that
@@ -65,7 +65,7 @@ suspend fun <T> runServiceCall(
         e
     }
 
-    log.atWarning().log("surf-player microservice not reachable: %s", failure.toString())
+    log.atWarning().log("surf-core microservice not reachable: %s", failure.toString())
     onUnavailable(failure)
 }
 

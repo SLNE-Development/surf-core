@@ -10,9 +10,9 @@ import org.spongepowered.configurate.objectmapping.meta.Comment
  */
 @ConfigSerializable
 data class XaeroConfig(
-    @param:Comment("Options enforced on Xaero's Minimap, by Xaero's option ID (for example display_radar: false). docs/minimap/xaero-options.md in the surf-player repository lists them all.")
+    @param:Comment("Options enforced on Xaero's Minimap, by Xaero's option ID (for example display_radar: false). docs/minimap/xaero-options.md in the surf-core repository lists them all.")
     val minimap: Map<String, ConfigurationNode> = emptyMap(),
 
-    @param:Comment("Options enforced on Xaero's World Map, by Xaero's option ID (for example cave_mode_allowed: false). docs/minimap/xaero-options.md in the surf-player repository lists them all.")
+    @param:Comment("Options enforced on Xaero's World Map, by Xaero's option ID (for example cave_mode_allowed: false). docs/minimap/xaero-options.md in the surf-core repository lists them all.")
     val worldMap: Map<String, ConfigurationNode> = emptyMap(),
 )

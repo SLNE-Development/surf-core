@@ -61,7 +61,8 @@ allprojects {
 
 /**
  * Only the public API is published to reposilite; plugins, the launcher and the microservices ship
- * as jars/images. The artifact names are the ones surf-api's `withCore…()` adds to other plugins.
+ * as jars/images. Other plugins pin these artifacts in their version catalogs (README,
+ * "Installation"); surf-api's Gradle plugin no longer adds them (`withCore…()` is gone since 2.5.2).
  */
 val publishedProjects = setOf(
     ":surf-core-api-common",

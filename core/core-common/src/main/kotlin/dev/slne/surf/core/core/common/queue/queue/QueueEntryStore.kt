@@ -13,6 +13,9 @@ interface QueueEntryStore {
 
     suspend fun getMeta(uuid: UUID): QueueEntry?
 
+    /** The metas of [uuids] in one round trip; UUIDs without meta are missing from the map. */
+    suspend fun getMetas(uuids: Collection<UUID>): Map<UUID, QueueEntry>
+
     /** Removes [uuid] with its meta, last-seen marker and retry count; `true` if it was queued. */
     suspend fun dequeue(uuid: UUID): Boolean
 

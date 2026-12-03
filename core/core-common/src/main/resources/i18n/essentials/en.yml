@@ -158,6 +158,7 @@ essentials.spawner.count: '<success-prefix/><success>The spawner now spawns </su
 essentials.spawner.type: '<success-prefix/><success>The spawner now spawns </success>{type}<success>.</success>'
 essentials.spawner.range: '<success-prefix/><success>The spawner now spawns entities within a radius of </success><var>{range, plural, one {# block} other {# blocks}}</var><success> and needs a player within a radius of </success><var>{player-range, plural, one {# block} other {# blocks}}</var><success>.</success>'
 essentials.spawner.no-spawner: '<error-prefix/><error>You must select a spawner.</error>'
+essentials.spawner.failed: '<error-prefix/><error>The spawner could not be changed: </error><var>{reason}</var>'
 
 # /surfcore essentials speed
 essentials.admin.help.speed: 'Sets the walk and/or fly speed (0-10, empty = default)'

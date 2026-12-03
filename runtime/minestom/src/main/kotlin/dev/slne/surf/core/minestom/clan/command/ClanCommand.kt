@@ -257,7 +257,7 @@ private fun clanChatCommand(name: String): CommandAPICommand = subcommand(name) 
         val clan = SurfClanApi.findClanByPlayer(player.uuid)
             ?: failCommand(player.translate("clan.common.not-in-clan"))
         val message: SignedMessage by args
-        sendClanChat(player.uuid, player.username, clan, message)?.let { player.sendMessage(it) }
+        sendClanChat(player.uuid, player.username, clan, message)
     }
 }
 

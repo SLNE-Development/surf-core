@@ -4,6 +4,7 @@ import dev.slne.surf.api.core.minimessage.miniMessage
 import dev.slne.surf.core.core.client.tab.platform.TabViewer
 import dev.slne.surf.core.core.client.tab.service.TablistRenderer
 import dev.slne.surf.core.core.client.tab.service.TablistValues
+import dev.slne.surf.core.core.client.util.OptionalDependencies
 import io.github.miniplaceholders.api.MiniPlaceholders
 import net.kyori.adventure.text.Component
 import net.kyori.adventure.text.minimessage.tag.Tag.selfClosingInserting
@@ -11,15 +12,18 @@ import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver
 import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver.resolver
 
 /**
- * Everything MiniPlaceholders contributes.
+ * Everything MiniPlaceholders contributes; nothing on a server without MiniPlaceholders.
  */
-private val miniPlaceholders = resolver(
-    MiniPlaceholders.globalPlaceholders(),
-    MiniPlaceholders.audiencePlaceholders(),
-    MiniPlaceholders.relationalPlaceholders(),
-    MiniPlaceholders.relationalGlobalPlaceholders(),
-    MiniPlaceholders.audienceGlobalPlaceholders()
-)
+private val miniPlaceholders: TagResolver by lazy {
+    if (!OptionalDependencies.miniPlaceholders) return@lazy TagResolver.empty()
+    resolver(
+        MiniPlaceholders.globalPlaceholders(),
+        MiniPlaceholders.audiencePlaceholders(),
+        MiniPlaceholders.relationalPlaceholders(),
+        MiniPlaceholders.relationalGlobalPlaceholders(),
+        MiniPlaceholders.audienceGlobalPlaceholders()
+    )
+}
 
 /**
  * Every known placeholder the update snapshotted, filled in as [values] read them, plus everything

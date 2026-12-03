@@ -103,6 +103,7 @@ chat.moderation.delete-failed: '<error-prefix/><error>The message could not be d
 # /surfcore chat lookup
 chat.lookup.searching: '<info-prefix/><info>Searching for results...</info>'
 chat.lookup.timeout: '<error-prefix/><error>The search took too long and was cancelled.</error>'
+chat.lookup.invalid-filter: '<error-prefix/><error>The value </error><var>{value}</var><error> is not valid for </error><var>{filter}</var><error>.</error>'
 chat.lookup.empty: '<info-prefix/><info>No results were found.</info>'
 chat.lookup.title: '<info><bold><smallcaps>Search results</smallcaps></bold></info>'
 chat.lookup.deleted-hover: "<error>Deleted by {deleter}\nDeleted at {time}</error>"

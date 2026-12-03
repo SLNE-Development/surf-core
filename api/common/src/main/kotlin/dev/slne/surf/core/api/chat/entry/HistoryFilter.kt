@@ -16,11 +16,15 @@ data class HistoryFilter(
     val server: String?,
     val deleted: Boolean?,
     val deletedBy: SerializableUUID?,
+    /** The most entries returned, newest first; the microservice caps it at [MAX_LIMIT]. */
     val limit: Int = 100,
     /** Only messages whose text contains this, ignoring case. */
     val message: String? = null,
 ) {
     companion object {
+        /** The most entries one lookup returns, whatever [limit] asks for. */
+        const val MAX_LIMIT = 500
+
         fun empty() = HistoryFilter(
             null, null, null, null, null, null, null, null, 50
         )

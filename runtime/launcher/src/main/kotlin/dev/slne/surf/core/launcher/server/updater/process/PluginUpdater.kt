@@ -76,7 +76,8 @@ object PluginUpdater {
             fetchReleaseByTag = githubClient::releaseByTag,
             downloadAsset = githubClient::downloadAsset,
             serverPlatform = CoreLauncher.platform,
-            allowMajorUpdates = CoreLauncher.config.updates.allowMajorUpdates
+            allowMajorUpdates = CoreLauncher.config.updates.allowMajorUpdates,
+            onStaleDropped = { pluginId -> updaterLog("Dropped the staged update of $pluginId (no longer the target version)") }
         )
     }
 

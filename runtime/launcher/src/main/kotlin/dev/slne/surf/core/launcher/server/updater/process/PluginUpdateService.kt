@@ -77,7 +77,8 @@ class PluginUpdateService(
     private val downloadAsset: suspend (ReleaseAsset, Path) -> Unit,
     private val serverPlatform: ServerPlatform?,
     private val allowMajorUpdates: Boolean = false,
-    maxConcurrency: Int = DEFAULT_MAX_CONCURRENCY
+    maxConcurrency: Int = DEFAULT_MAX_CONCURRENCY,
+    private val onStaleDropped: (String) -> Unit = {}
 ) {
     private val concurrency = Semaphore(maxConcurrency)
 
@@ -161,9 +162,17 @@ class PluginUpdateService(
         )
 
         when (val decision = LatestDecision.decide(current, latest, allowMajorUpdates)) {
-            LatestDecision.UpToDate -> return PluginUpdateResult.UpToDate(plugin.name, current.normalized)
-            is LatestDecision.Skip -> return PluginUpdateResult.Skipped(plugin.name, decision.reason, decision.message)
-            LatestDecision.Update -> Unit
+            LatestDecision.UpToDate -> {
+                dropStale(plugin.name, null)
+                return PluginUpdateResult.UpToDate(plugin.name, current.normalized)
+            }
+
+            is LatestDecision.Skip -> {
+                dropStale(plugin.name, null)
+                return PluginUpdateResult.Skipped(plugin.name, decision.reason, decision.message)
+            }
+
+            LatestDecision.Update -> dropStale(plugin.name, latest)
         }
 
         return stage(
@@ -225,9 +234,11 @@ class PluginUpdateService(
         if (plugin != null) {
             val current = Version.parse(plugin.currentVersion)
             if (current != null && current == entry.version) {
+                dropStale(entry.pluginId, null)
                 return PluginUpdateResult.UpToDate(entry.pluginId, current.normalized)
             }
         }
+        dropStale(entry.pluginId, entry.version)
 
         val target = PluginRepositoryMappings.resolve(entry.pluginId, plugin?.sourceUrl)
         val repository = entry.repository ?: target?.repository
@@ -305,6 +316,13 @@ class PluginUpdateService(
             stagedVersion = staged.version,
             jarName = staged.jarName
         )
+    }
+
+    /** A staged jar for any other version than [keep] must not be installed on the next start. */
+    private fun dropStale(pluginId: String, keep: Version?) {
+        if (staging.discardUnless(pluginId, keep)) {
+            onStaleDropped(pluginId)
+        }
     }
 
     private fun releaseFailure(pluginId: String, result: LatestReleaseResult): PluginUpdateResult = when (result) {

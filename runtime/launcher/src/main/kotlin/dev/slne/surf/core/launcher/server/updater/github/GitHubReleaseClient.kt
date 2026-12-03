@@ -19,6 +19,8 @@ import java.nio.file.Path
 import java.nio.file.StandardOpenOption
 import java.time.Duration
 import kotlin.time.toKotlinDuration
+import java.util.concurrent.CompletableFuture
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.TimeoutCancellationException
 import kotlinx.coroutines.future.await
 import kotlinx.coroutines.withTimeout
@@ -55,6 +57,17 @@ class GitHubAssetDownloadException(
         @Serial
         private const val serialVersionUID: Long = 8731427226239280476L
     }
+}
+
+/**
+ * Awaits the HTTP exchange; on cancellation or timeout aborts it with `cancel(true)`, so the JDK
+ * client stops reading the body (a plain `await()` only cancels without interrupting).
+ */
+internal suspend fun <T> CompletableFuture<T>.awaitAborting(): T = try {
+    await()
+} catch (exception: CancellationException) {
+    cancel(true)
+    throw exception
 }
 
 /** Parses the release JSON of the GitHub REST API (`/releases/latest`, `/releases/tags/{tag}`). */
@@ -139,7 +152,7 @@ class GitHubReleaseClient(
 
         val response = try {
             withTimeout(requestTimeout.toKotlinDuration()) {
-                httpClient.sendAsync(request, HttpResponse.BodyHandlers.ofByteArray()).await()
+                httpClient.sendAsync(request, HttpResponse.BodyHandlers.ofByteArray()).awaitAborting()
             }
         } catch (exception: TimeoutCancellationException) {
             return LatestReleaseResult.Failed(repository, "fetch $what", null, "timed out after ${requestTimeout.seconds}s", null)
@@ -214,7 +227,7 @@ class GitHubReleaseClient(
                             } else {
                                 BodySubscribers.ofByteArray()
                             }
-                        }).await()
+                        }).awaitAborting()
                     } catch (exception: IOException) {
                         throw GitHubAssetDownloadException(null, asset.name, null, "request failed: ${conciseMessage(exception)}", exception)
                     }

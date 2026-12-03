@@ -21,9 +21,13 @@ to the server (stdin is inherited).
    `-DLAUNCHED_BY_CORE`. The variables `SURF_GITHUB_TOKEN` and `SURF_GITHUB_TOKEN_FILE` are removed
    from its environment.
 3. Connect to Redis in the background (see [Notifications](#notifications)).
-4. The server counts as online at the first console line matching `started-message` (default:
-   the platform's `Done (…s)!` line on Paper and Velocity) or at the first answered status ping,
-   whichever comes first. Only then does the update check run.
+4. The server counts as online at the first console line matching `started-message` or the
+   platform's `Done (…s)!` line (Paper and Velocity), or at the first answered status ping,
+   whichever comes first. The update check runs then, at the latest two minutes after the start.
+
+If the launcher has no way to tell "online" (no `started-message`, no platform line as on
+Minestom, and no ping port), it does not set the launch marker: the plugin then announces start
+and online itself, and the launcher publishes neither.
 
 Stopping:
 
@@ -42,7 +46,7 @@ The file is created with defaults on the first start. Keys:
 | `server-startup-command` | `java -jar server.jar --nogui` | Command line, split like a shell does: quotes group (also inside a word, `-Dkey="a b"`), `\` escapes. `${NAME}` is replaced with the environment variable `NAME`, e.g. `-Xmx${SERVER_MEMORY}M`. |
 | `server-startup-arguments` | `[]` | The command as a YAML list; wins over `server-startup-command` when not empty. |
 | `platform` | `auto` | `paper`, `velocity`, `minestom`, or `auto` (looks at `plugins/surf-core-*`, `plugins/surf-redis-*`, then the jars' descriptors). |
-| `started-message` | empty | Text of the console line that marks the server as started (case-insensitive, used once). Empty: the platform default. |
+| `started-message` | empty | Text of a console line that marks the server as started (case-insensitive, used once), in addition to the platform's own line. |
 | `stop-timeout-seconds` | `45` | Time the server gets to stop after SIGTERM to the launcher. |
 | `ping.enabled` | `true` | Status pings for UNREACHABLE/REACHABLE. |
 | `ping.host` | empty | Empty: `SERVER_IP` (unless `0.0.0.0`), else `127.0.0.1`. |

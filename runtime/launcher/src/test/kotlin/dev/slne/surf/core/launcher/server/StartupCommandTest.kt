@@ -42,6 +42,16 @@ class StartupCommandTest {
     }
 
     @Test
+    fun `without lifecycle announcements no marker is set`() {
+        val result = StartupCommand.build("java -jar s.jar", emptyList(), emptyMap(), marker = false)
+        assertEquals(listOf("java", "-jar", "s.jar"), result.command)
+
+        val environment = mutableMapOf(LauncherConstants.ENV_LAUNCHED_BY_CORE to "true")
+        StartupCommand.prepareEnvironment(environment, marker = false)
+        assertFalse(LauncherConstants.ENV_LAUNCHED_BY_CORE in environment)
+    }
+
+    @Test
     fun `an existing marker is not added twice`() {
         val result = StartupCommand.build("java $flag -jar s.jar", emptyList(), emptyMap())
         assertEquals(1, result.command.count { it == flag })

@@ -1,18 +1,23 @@
 # Enforceable VoxelMap options
 
-Every option below can go under `options` in `minimap/voxelmap.yml` in the surf-player plugin folder (for example
-`plugins/surf-core-paper/minimap/voxelmap.yml`), keyed by VoxelMap's own name. Enforced options apply
-as on a server with VoxelMap's server part installed. Options left out keep VoxelMap's default, which allows
-everything. After editing the file, run `/surfcore minimap reload`.
+Every option below is set under `voxelmap.options` in the config, keyed by VoxelMap's own name, for example
+`/surfcore config set minimap voxelmap.options.cavesAllowed false`. Enforced options apply as on a server with
+VoxelMap's server part installed. Options left out keep VoxelMap's default, which allows everything.
+
+The options live in the config store ([../config-store.md](../config-store.md)), feature `minimap`, not in files on
+the server: the former `minimap/*.yml` files were migrated once and renamed to `*.migrated`; a new file there is never
+read. Set an option with `/surfcore config set minimap <path> <value>`, for one server with `--server <name>` at the
+end (or `--category <name>`). The change reaches every server at runtime and every player is synced again;
+`/surfcore minimap reload` is only needed after the database was edited without publishing a change.
 
 Ported from the surf-minimap-companion documentation. Taken from VoxelMap Updated 1.16.13 for Minecraft 26.3.
 
-surf-player sends every option on every sync, with VoxelMap's default for the ones left out, so a player coming from
+surf-core sends every option on every sync, with VoxelMap's default for the ones left out, so a player coming from
 another server through the proxy does not keep that server's restrictions. While `disable-maps` in
-`minimap/config.yml` is on, every `true`/`false` option is sent as `false`.
+`config.disable-maps` is on, every `true`/`false` option is sent as `false`.
 
-`serverIdentity` and `worldName` are set by surf-player and cannot be set here: `serverIdentity` would move the
-player's map data on their computer, and the world name comes from the world ID surf-player sends for each world.
+`serverIdentity` and `worldName` are set by surf-core and cannot be set here: `serverIdentity` would move the
+player's map data on their computer, and the world name comes from the world ID surf-core sends for each world.
 Options VoxelMap does not know are skipped with a warning, since VoxelMap ignores them.
 
 | Option | Accepted values | VoxelMap default | Effect |

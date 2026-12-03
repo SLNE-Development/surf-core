@@ -1,13 +1,18 @@
 # Enforceable JourneyMap options
 
-Every option below can go under `options` in `minimap/journeymap.yml` in the surf-player plugin folder (for example
-`plugins/surf-core-paper/minimap/journeymap.yml`), keyed by JourneyMap's own field name. Enforced
-options override what the player may do, as on a server with JourneyMap's server addon installed. Options left out
-keep JourneyMap's default. After editing the file, run `/surfcore minimap reload`.
+Every option below is set under `journeymap.options` in the config, keyed by JourneyMap's own field name, for
+example `/surfcore config set minimap journeymap.options.caveMapping NONE`. Enforced options override what the player
+may do, as on a server with JourneyMap's server addon installed. Options left out keep JourneyMap's default.
+
+The options live in the config store ([../config-store.md](../config-store.md)), feature `minimap`, not in files on
+the server: the former `minimap/*.yml` files were migrated once and renamed to `*.migrated`; a new file there is never
+read. Set an option with `/surfcore config set minimap <path> <value>`, for one server with `--server <name>` at the
+end (or `--category <name>`). The change reaches every server at runtime and every player is synced again;
+`/surfcore minimap reload` is only needed after the database was edited without publishing a change.
 
 Ported from the surf-minimap-companion documentation. Taken from JourneyMap 6.0.10 for Minecraft 26.3.
 
-surf-player sets `journeymapEnabled` (from `disable-maps` in `minimap/config.yml`) and `worldPlayerRadar` (from the
+surf-core sets `journeymapEnabled` (from `config.disable-maps`) and `worldPlayerRadar` (from the
 tracker switches) itself; they cannot be set here. `OPS` is not accepted for the options that take `ALL` or `NONE`,
 since it would need settings per player.
 
@@ -38,4 +43,4 @@ since it would need settings per player.
 | `allowDeathPoints` | `true`, `false` | `true` | Death points; `false` also deletes the player's existing ones |
 | `showInGameBeacons` | `true`, `false` | `true` | Waypoint beacons in the world |
 | `globalWaypointsOnly` | `true`, `false` | `false` | Only global waypoints |
-| `teleport` | `NONE`, `ALL`, `OPS`, `WAYPOINT_ONLY`, `GLOBAL_ONLY` | `OPS` | Teleporting from the map; `OPS` means nobody, since surf-player never makes a player a JourneyMap admin |
+| `teleport` | `NONE`, `ALL`, `OPS`, `WAYPOINT_ONLY`, `GLOBAL_ONLY` | `OPS` | Teleporting from the map; `OPS` means nobody, since surf-core never makes a player a JourneyMap admin |

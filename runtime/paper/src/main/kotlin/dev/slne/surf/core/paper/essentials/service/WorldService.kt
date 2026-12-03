@@ -26,23 +26,24 @@ import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.withContext
 import org.bukkit.Bukkit
 import org.bukkit.GameRules
-import org.bukkit.NamespacedKey
 import org.bukkit.World
 import org.bukkit.WorldCreator
 import org.bukkit.command.CommandSender
-import org.bukkit.persistence.PersistentDataType
 
 object WorldService {
-    private val accessKey = NamespacedKey(plugin, "world_access")
-
     fun isLocked(world: World): Boolean =
-        world.persistentDataContainer.getOrDefault(accessKey, PersistentDataType.BOOLEAN, false)
+        EssentialsKeys.WORLD.get(world.persistentDataContainer, EssentialsKeys.WORLD_ACCESS) ?: false
 
     fun lock(world: World) =
-        world.persistentDataContainer.set(accessKey, PersistentDataType.BOOLEAN, true)
+        EssentialsKeys.WORLD.set(world.persistentDataContainer, EssentialsKeys.WORLD_ACCESS, true)
 
     fun unlock(world: World) =
-        world.persistentDataContainer.set(accessKey, PersistentDataType.BOOLEAN, false)
+        EssentialsKeys.WORLD.set(world.persistentDataContainer, EssentialsKeys.WORLD_ACCESS, false)
+
+    /** Moves a lock written by surf-core 3.0.x to the current key (see [EssentialsKeys]). */
+    fun migrateKeys(world: World) {
+        EssentialsKeys.WORLD.migrate(world.persistentDataContainer)
+    }
 
     fun create(
         sender: CommandSender,

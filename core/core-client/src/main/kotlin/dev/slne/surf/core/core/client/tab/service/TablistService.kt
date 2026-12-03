@@ -36,7 +36,8 @@ private val PLAYER_LIST_SETTLE = 500.milliseconds
  * Header and footer content is rendered from the configured templates and applied only when the
  * rendered result changes. Templates may reference built-in [BuiltinPlaceholder]s as well as
  * placeholders registered by other plugins. Known placeholders are invalidated according to their
- * [UpdateCondition], allowing templates to be re-rendered only when relevant data may have changed.
+ * [UpdateCondition], which decides when an update starts. An update captures the values of every
+ * placeholder the templates contain (see [captureValues]), whatever their condition.
  *
  * Player entries are managed separately by [TabEntries].
  */

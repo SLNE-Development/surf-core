@@ -215,7 +215,8 @@ SurfCoreApi.player(uuid).broadcastTabEntryUpdate()
 
 Registered placeholders are available as `<online_staff>` in tab list templates. Use
 `UpdateCondition.OnDemand` with `SurfTabApi.invalidate(...)` for values that only change on known
-events. `TabEntryRenderEvent` lets you change a player's tab list name and order.
+events. The condition only decides when an update starts: every update reads every placeholder in
+the templates, so `value()` must be cheap. `TabEntryRenderEvent` lets you change a player's tab list name and order.
 
 ### Nametags
 

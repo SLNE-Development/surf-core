@@ -1,5 +1,6 @@
 package dev.slne.surf.core.velocity.premium.command
 
+import kotlinx.coroutines.future.await
 import com.velocitypowered.api.proxy.Player
 import dev.jorel.commandapi.CommandTree
 import dev.jorel.commandapi.arguments.ArgumentSuggestions
@@ -44,7 +45,7 @@ private fun CommandTree.configureShopCommand() {
 
         playerExecutorSuspend { player, args ->
             val targetName = args.getUnchecked<String>(PLAYER_ARGUMENT) ?: return@playerExecutorSuspend
-            val targetUniqueId = LuckPermsAccess.luckperms.userManager.lookupUniqueId(targetName).join()
+            val targetUniqueId = LuckPermsAccess.luckperms.userManager.lookupUniqueId(targetName).await()
 
             if (targetUniqueId == null) {
                 player.sendTranslated("premium.status.player-not-found", "player" to targetName)

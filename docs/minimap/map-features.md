@@ -48,3 +48,12 @@ set to `true` or `false` overrides the mod sections; `per-mod`, the default, lea
 
 Xaero's entity radar categories, which would hold the players and mobs on its radar, cannot be enforced by
 surf-core.
+
+## Level IDs
+
+Each world gets a level ID the map mods keep its maps apart by: a hash of `config.server-id` and the world's UUID
+(Paper) or its dimension name (Minestom), unless `config.world-ids` fixes one. Behind the proxy every server has the
+same address, so the level ID is all that separates them. Minestom instances have no world UUID: give every Minestom
+server its own `config.server-id` (`/surfcore config set minimap config.server-id <id> --server <name>`), otherwise
+servers and instances with the same dimension share their maps. Several instances with the same dimension on one
+Minestom server still share one level ID. Changing `server-id` or the hash moves players' existing maps.

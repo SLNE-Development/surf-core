@@ -200,9 +200,13 @@ object ClanRepository {
         clanWithMembersFromRows(rows)
     }
 
+    /**
+     * Whether a clan is called [name], regardless of case: "Wolves" and "wolves" would be told apart
+     * nowhere a player sees them, and invites are looked up by name ignoring case.
+     */
     private suspend fun isNameTaken(name: String): Boolean = ClansTable
         .select(ClansTable.id)
-        .where { ClansTable.name eq name }
+        .where { ClansTable.name.lowerCase() eq name.lowercase() }
         .limit(1)
         .singleOrNull() != null
 

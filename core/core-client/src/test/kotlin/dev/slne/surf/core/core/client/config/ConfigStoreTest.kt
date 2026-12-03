@@ -191,6 +191,22 @@ class ConfigStoreTest {
     }
 
     @Test
+    fun `config command lines keep the value as typed and read the scope flag only at the end`() {
+        val spaced = ConfigCommands.parse("header Hallo  Welt --server lobby01")
+        assertEquals("Hallo  Welt", spaced.valueAfter("header"))
+        assertEquals("server:lobby01", spaced.scope.key)
+
+        // A flag inside the value is part of the value.
+        val inside = ConfigCommands.parse("help use --global for everything")
+        assertEquals("global", inside.scope.key)
+        assertEquals("use --global for everything", inside.valueAfter("help"))
+
+        assertEquals("category:lobby", ConfigCommands.parse("header x --category lobby").scope.key)
+        assertEquals("x", ConfigCommands.parse("header x --global").valueAfter("header"))
+        assertEquals(listOf("header", "x"), ConfigCommands.parse("header   x").words)
+    }
+
+    @Test
     fun `changed features compares per feature and ignores order`() {
         val a = ConfigEntry("tab", "global", "header", "1")
         val b = ConfigEntry("chat", "global", "enabled", "true")

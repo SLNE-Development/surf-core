@@ -80,12 +80,13 @@ For `feature = 'features'` publish `{"type":"features","scope":…}` instead.
 
 `/surfcore config …` (Paper, Minestom), `/surfcorevelocity config …` (Velocity); permission
 `surf.core.admin.config.<action>`. Scope flag at the end: `--server <name>`, `--category <name>`,
-`--global` (default).
+`--global` (default). Only the end of the line is read as a flag, so a value may contain `--global`;
+the value is taken as typed, spaces included.
 
 | Command | Does |
 |---|---|
 | `get <feature> [path] [scope]` | effective value on this server and every entry touching the path |
-| `set <feature> <path> <value> [scope]` | value as JSON, or text if it is not valid JSON (`set tab header <red>Hi`); checked against the config class when the feature runs on this server |
+| `set <feature> <path> <value> [scope]` | value as JSON, or text if it is not valid JSON (`set tab header <red>Hi`); checked against the config class when the feature runs on this server; a feature that neither runs here nor has entries in the store is refused (typo guard) |
 | `reset <feature> <path> [scope]` | removes the entry (and deeper ones) in that scope; in `global` a top-level key is written back with the default |
 | `export <feature> [scope]` | writes what a server in that scope sees to `plugins/surf-core-*/config-export/<feature>.yml` |
 | `import <feature> [scope]` | reads that file and sets every top-level key that differs in that scope |

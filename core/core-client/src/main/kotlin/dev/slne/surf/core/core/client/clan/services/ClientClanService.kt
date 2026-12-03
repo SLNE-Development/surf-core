@@ -133,35 +133,8 @@ object ClientClanService {
         return clanRpcService.findClansByMemberCount()
     }
 
-    fun validateClanNameAndTag(
-        name: String,
-        tag: String
-    ): ClanValidationResult {
-        if (name.length < Clan.MIN_NAME_LENGTH || name.length > Clan.MAX_NAME_LENGTH) {
-            return ClanValidationResult.NameOutOfRange(Clan.MIN_NAME_LENGTH, Clan.MAX_NAME_LENGTH)
-        }
-
-        if (tag.length < Clan.MIN_TAG_LENGTH || tag.length > Clan.MAX_TAG_LENGTH) {
-            return ClanValidationResult.TagOutOfRange(Clan.MIN_TAG_LENGTH, Clan.MAX_TAG_LENGTH)
-        }
-
-        val charValidations = Char2BooleanOpenHashMap(tag.length)
-        var allCharsValid = true
-        for (char in tag) {
-            val valid = char.isLetterOrDigit()
-            charValidations[char] = valid
-            allCharsValid = allCharsValid && valid
-        }
-        if (!allCharsValid) {
-            return ClanValidationResult.InvalidTagCharacters(charValidations)
-        }
-
-        if (!ClanTagRules.isValid(tag)) {
-            return ClanValidationResult.TagViolation
-        }
-
-        return ClanValidationResult.Valid
-    }
+    fun validateClanNameAndTag(name: String, tag: String): ClanValidationResult =
+        validateClanName(name, tag)
 
     suspend fun createClan(properties: ClanCreateBuilder): ClanCreationResult {
         val nameTagValidation = validateClanNameAndTag(properties.name, properties.tag)
@@ -333,3 +306,36 @@ internal fun filterTagSuggestions(bucketTags: List<String>, normalizedInput: Str
         .filter { it.startsWith(normalizedInput) }
         .take(limit.coerceIn(1, 100))
         .toList()
+
+/**
+ * Checks [name] and [tag] for creating a clan. The tag is checked in the form it is stored in
+ * ([ClanTagRules.normalize]): uppercasing can change its length (`ß` becomes `SS`), so checking the
+ * raw input would let a tag through that is stored too long.
+ */
+internal fun validateClanName(name: String, tag: String): ClanValidationResult {
+    if (name.length < Clan.MIN_NAME_LENGTH || name.length > Clan.MAX_NAME_LENGTH) {
+        return ClanValidationResult.NameOutOfRange(Clan.MIN_NAME_LENGTH, Clan.MAX_NAME_LENGTH)
+    }
+
+    val normalizedTag = ClanTagRules.normalize(tag)
+    if (normalizedTag.length < Clan.MIN_TAG_LENGTH || normalizedTag.length > Clan.MAX_TAG_LENGTH) {
+        return ClanValidationResult.TagOutOfRange(Clan.MIN_TAG_LENGTH, Clan.MAX_TAG_LENGTH)
+    }
+
+    val charValidations = Char2BooleanOpenHashMap(normalizedTag.length)
+    var allCharsValid = true
+    for (char in normalizedTag) {
+        val valid = char.isLetterOrDigit()
+        charValidations[char] = valid
+        allCharsValid = allCharsValid && valid
+    }
+    if (!allCharsValid) {
+        return ClanValidationResult.InvalidTagCharacters(charValidations)
+    }
+
+    if (!ClanTagRules.isValid(normalizedTag)) {
+        return ClanValidationResult.TagViolation
+    }
+
+    return ClanValidationResult.Valid
+}

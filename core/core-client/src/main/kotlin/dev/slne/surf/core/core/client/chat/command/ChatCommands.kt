@@ -330,6 +330,9 @@ object ChatCommands {
         val filter = when (val parsed = query?.parseFilters(resolvePlayer)) {
             null -> HistoryFilter.empty()
             is ParsedLookupFilters.UnknownPlayer -> return fail(language, "common.command.player-not-found")
+            is ParsedLookupFilters.Invalid -> return fail(
+                language, "chat.lookup.invalid-filter", "filter" to parsed.key, "value" to parsed.value,
+            )
             is ParsedLookupFilters.Valid -> parsed.filter
         }
         val page = query?.get("--page")?.toIntOrNull() ?: 1

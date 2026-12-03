@@ -159,7 +159,7 @@ services:
   # plus background worker; migrations run at start), PostgreSQL and Valkey. The surf-core
   # processes send to it through SURF_CORE_SENTRY_DSN (Project settings -> Client keys).
   glitchtip:
-    image: glitchtip/glitchtip:6
+    image: glitchtip/glitchtip:6.2.6
     restart: unless-stopped
     security_opt:
       - no-new-privileges:true
@@ -195,7 +195,7 @@ services:
       - glitchtip-uploads:/code/uploads
 
   glitchtip-postgres:
-    image: postgres:18
+    image: postgres:18.7
     restart: unless-stopped
     security_opt:
       - no-new-privileges:true
@@ -214,7 +214,7 @@ services:
       start_period: 20s
 
   glitchtip-valkey:
-    image: valkey/valkey:9
+    image: valkey/valkey:9.2.1
     restart: unless-stopped
     security_opt:
       - no-new-privileges:true

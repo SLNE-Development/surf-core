@@ -83,3 +83,27 @@ class MentionRulesTest {
         )
     }
 }
+
+class MentionPatternTest {
+    private val pattern = MentionRules.mentionPattern(listOf("ben", "max"))!!
+
+    private fun mentions(message: String): List<String> {
+        val matcher = pattern.matcher(message)
+        return buildList { while (matcher.find()) add(matcher.group()) }
+    }
+
+    @Test
+    fun `whole names are mentions, with or without at`() {
+        org.junit.jupiter.api.Assertions.assertEquals(listOf("Ben", "@max"), mentions("hallo Ben und @max!"))
+    }
+
+    @Test
+    fun `names inside words are no mentions`() {
+        org.junit.jupiter.api.Assertions.assertEquals(emptyList<String>(), mentions("leben geben Klimax foo@Ben Benny"))
+    }
+
+    @Test
+    fun `nobody online means no pattern`() {
+        org.junit.jupiter.api.Assertions.assertNull(MentionRules.mentionPattern(emptyList()))
+    }
+}

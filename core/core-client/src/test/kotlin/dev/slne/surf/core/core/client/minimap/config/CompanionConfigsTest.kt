@@ -14,11 +14,16 @@ import kotlin.test.assertIs
 import kotlin.test.assertSame
 import kotlin.test.assertTrue
 import kotlinx.coroutines.runBlocking
+import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
 import org.spongepowered.configurate.BasicConfigurationNode
 
 class CompanionConfigsTest {
+    @AfterEach
+    fun reset() {
+        ConfigStore.resetForTests()
+    }
 
     @Test
     fun `settings parse the xaero config and report its warnings`() {

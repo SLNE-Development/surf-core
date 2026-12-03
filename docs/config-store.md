@@ -57,7 +57,14 @@ For `feature = 'features'` publish `{"type":"features","scope":…}` instead.
 - **Start**: after RabbitMQ is connected and before any feature loads, the plugin loads every
   entry that applies to it (`ConfigRpcService.entriesFor`, 10 s timeout) and writes them to
   `plugins/surf-core-*/cache/config.json`. If the microservice is unreachable it starts from that
-  file (or from the defaults if there is none) and keeps retrying every 30 s.
+  file (or from the defaults if there is none) and retries the full load every 30 s. Only a full
+  load ends the retry (a single feature reloaded by a change message does not); then it seeds the
+  defaults, migrates legacy files that were used locally meanwhile and re-applies every config.
+- **Resync**: change messages can be lost (pub/sub, Redis reconnects, the window between the
+  first load and the subscription). Once the change bus is connected and then every 60 s the
+  server compares its entries with the store and re-applies every feature that differs (logged as
+  "was out of date (missed change message)"). The bus makes changes fast; the resync makes them
+  certain.
 - **Effective config**: `plugins/surf-core-*/cache/effective/<feature>[.<section>].json` shows what
   the server currently uses (written by the codec; read-only for humans).
 - **Change**: a `config` message for a scope that applies reloads that feature's entries and
@@ -83,10 +90,17 @@ Entries of feature `features`: key = feature name, value `true`/`false`, usually
 category: `/surfcore config set features tab false --server lobby01`.
 
 - Decided once at start-up (from the cache when the microservice is not reachable yet); a change
-  takes effect on the next restart (the server logs it).
+  takes effect on the next restart (the server logs it). When the start had no store and no cache
+  (every feature at its default), the switches are checked again once the store answers; a
+  difference is logged as SEVERE ("Restart the server to apply them") and counted in
+  `surf_core_feature_switches_outdated_total`.
 - A switched-off feature loads nothing (no commands, listeners, tasks, configs). Its API throws
   `FeatureDisabledException("tab is disabled on lobby01")`; `SurfFeatures.isEnabled("tab")` lets
   plugins check first.
+- Exceptions: two parts of `settings` and `vanish` run on every platform regardless of the
+  switches, because other features and the proxy read them: the settings cache sync
+  (`SettingsRedisListener`) and the list of vanished players (`VanishedPlayers`), both registered
+  by `SurfCoreClient.load`.
 - A feature whose dependency is off refuses to start, with a log line naming the dependency
   (`FeatureDependencies` in core-client).
 - `core` and `config` cannot be switched off. Every other feature defaults to on (discord-link's

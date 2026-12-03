@@ -388,6 +388,7 @@ Velocity and the microservice.
 | `surf_core_db_query_failures_total` | counter | `query` | microservice | failed counts |
 | `surf_core_change_events_total` | counter | `type` | all | change-bus events |
 | `surf_core_config_reloads_total` | counter | `feature` | all | config reloads |
+| `surf_core_feature_switches_outdated_total` | counter | | all | the feature switches in the store differ from the ones the server started with (started without the store, or a missed switch change); the server needs a restart |
 | `surf_core_translation_reloads_total` | counter | | all | translation reloads |
 | `surf_core_errors_captured_total` | counter | `plugin`, `capture` | all | errors captured by error reporting |
 | `surf_core_log_lines_shipped_total`, `surf_core_log_lines_dropped_total` | counter | | all | log lines pushed / dropped |

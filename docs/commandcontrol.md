@@ -48,7 +48,8 @@ each requiring that command's own permission node. So a fresh network shows ever
 the surf-core commands their LuckPerms group grants (`surf.core.command.*` for the default group)
 and nothing else. Seeded rows that nobody edited (`updated_by = default`) follow changed defaults
 of newer versions; edited rows are never touched. Deleting a default group globally keeps it as an
-edited row without commands, so it is not seeded again.
+edited row without commands, so it is not seeded again. Groups seeding inserted or refreshed are announced as one `commandcontrol`
+change (scope `global`) once the change bus is connected, so running servers reload them.
 
 ## On the servers
 

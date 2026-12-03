@@ -1,5 +1,7 @@
 package dev.slne.surf.core.core.client.clan
 
+import dev.slne.surf.core.core.client.SurfCoreClient
+import dev.slne.surf.core.core.client.clan.redis.ClanChanges
 import dev.slne.surf.core.core.client.clan.services.ClientClanService
 import dev.slne.surf.core.core.client.config.ConfigStore
 import dev.slne.surf.core.core.client.config.StoredConfig
@@ -18,12 +20,13 @@ object ClanClient {
 
     /**
      * Registers the clan config in the config store (migrating the former `config.yml` in
-     * [dataPath] once) and creates the clan caches. Must run before the shared Redis connection
-     * is established.
+     * [dataPath] once), creates the clan caches and subscribes to the network-wide clan changes
+     * ([ClanChanges]). Must run before the shared Redis connection is established.
      */
     suspend fun load(dataPath: Path) {
         config = ConfigStore.register(FEATURE, legacyFile = dataPath.resolve("config.yml"))
         ClanConfig.use { config.value }
         ClientClanService.init()
+        SurfCoreClient.redisApi.subscribeToEvents(ClanChanges)
     }
 }

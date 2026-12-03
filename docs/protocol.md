@@ -162,10 +162,13 @@ Redis:
 | Kind            | Name                        | Purpose                                                                    |
 |-----------------|-----------------------------|----------------------------------------------------------------------------|
 | set cache       | `surf-core:clan:clans`    | `ClanImpl` by id, indexed by tag, uuid and member uuids; 15 min            |
+| event           | `ClanChangedRedisEvent(players)` | published after a clan was created, deleted, gained or lost a member (also by accepting an invite) or changed its tag colour; `players` are all affected players, removed and former members included. Every server forgets that they were clanless and re-renders their nametag and tab entry |
 
-Writes invalidate the affected cache entries; there are no clan events. Memberships
-(`findClanMember`) are read from the clan in this cache, so every server sees joins, leaves,
-kicks, role changes and deletions at once. The table `clan.clan_players` (column
+Writes invalidate the affected cache entries. Memberships (`findClanMember`) are read from the clan
+in this cache, so every server reads joins, leaves, kicks, role changes and deletions at once; the
+nametag and tab list follow through `ClanChangedRedisEvent`. A player found in no clan is
+remembered per server for at most a minute (forgotten at once by that event), so clanless players
+cost no RPC per render. The `SurfClanApi` listeners stay local to the server that made the change. The table `clan.clan_players` (column
 `accepts_clan_invites`) is no longer used; it is kept only so existing databases need no migration.
 
 ## connection

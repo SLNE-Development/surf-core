@@ -10,3 +10,4 @@ bitmap.translate.copy-hover: '<spacer>Click to copy to clipboard.</spacer>'
 
 # /surfcore bitmap head
 bitmap.head.player-not-found: '<error-prefix/><error>Player </error><var>{player}</var><error> not found.</error>'
+bitmap.head.failed: '<error-prefix/><error>The head of </error><var>{player}</var><error> could not be loaded. Try again later.</error>'

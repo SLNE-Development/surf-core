@@ -1,9 +1,11 @@
 package dev.slne.surf.core.api.bitmap.head.image
 
 import dev.slne.surf.core.api.bitmap.head.*
+import dev.slne.surf.core.api.bitmap.head.texture.HTTP_TIMEOUT_MILLIS
 import java.awt.Color
 import java.awt.Image
 import java.awt.image.BufferedImage
+import java.io.IOException
 import java.net.URL
 import javax.imageio.ImageIO
 import kotlinx.coroutines.Dispatchers
@@ -51,13 +53,20 @@ fun convertImageToBufferedImage(image: Image): BufferedImage {
     }
 }
 
+/**
+ * Downloads the image at [url] on [Dispatchers.IO].
+ *
+ * @throws IOException if it cannot be downloaded within the timeouts or is no image
+ */
 suspend fun getImageFromUrl(url: URL): Image = withContext(Dispatchers.IO) {
     val connection = url.openConnection()
 
+    connection.connectTimeout = HTTP_TIMEOUT_MILLIS
+    connection.readTimeout = HTTP_TIMEOUT_MILLIS
     connection.addRequestProperty("User-Agent", "Mozilla/5.0")
     connection.connect()
 
     connection.getInputStream().use {
-        return@withContext ImageIO.read(it)
+        ImageIO.read(it) ?: throw IOException("$url is not an image")
     }
 }

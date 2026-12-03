@@ -374,6 +374,7 @@ essentials.gamemode.no-permission: '<error-prefix/><error>Du hast keine Berechti
 essentials.gamemode.self: '<success-prefix/><success>Dein Spielmodus wurde zu </success>{gamemode}<success> geändert.</success>'
 essentials.gamemode.summary: '<success-prefix/><success>Der Spielmodus von </success>{targets}<success> wurde zu </success>{gamemode}<success> geändert.</success>'
 essentials.gamemode.target: '<info-prefix/><info>Dein Spielmodus wurde zu </info>{gamemode}<info> geändert.</info>'
+essentials.gamemode.unchanged: '<error-prefix/><error>Der Spielmodus konnte nicht geändert werden.</error>'
 
 # /gamerule
 essentials.gamerule.query: '<info-prefix/><info>Die Spielregel </info>{rule}<info> ist aktuell auf <var>{value}</var> für die Welt <var>{world}</var> gesetzt.</info>'

@@ -9,6 +9,7 @@ import dev.slne.surf.core.core.client.i18n.sendTranslated
 import dev.slne.surf.core.core.client.i18n.translate
 import dev.slne.surf.core.core.common.permission.CorePermissions
 import dev.slne.surf.core.paper.essentials.command.argument.advancementCriterionArgument
+import dev.slne.surf.core.paper.essentials.command.forEachOwned
 import dev.slne.surf.core.paper.essentials.command.targetPlaceholders
 import net.kyori.adventure.text.Component
 import org.bukkit.Bukkit
@@ -95,32 +96,13 @@ fun advancementCommand() = commandTree("advancement") {
                 anyExecutor { executor, args ->
                     val target: Player by args
                     val advancement: Advancement by args
-                    val progress = target.getAdvancementProgress(advancement)
-                    val placeholders = arrayOf<Pair<String, Any?>>(
-                        "player" to target.name,
-                        "advancement" to advancement.key.toString(),
-                    )
-
-                    if (progress.isDone) {
-                        executor.sendTranslated("essentials.advancement.query-done", *placeholders)
-                        return@anyExecutor
+                    executor.forEachOwned(listOf(target), {
+                        val progress = it.getAdvancementProgress(advancement)
+                        progress.awardedCriteria.toList() to progress.remainingCriteria.toList()
+                    }) { results ->
+                        val (awarded, remaining) = results.singleOrNull()?.second ?: return@forEachOwned
+                        sendQuery(executor, target, advancement, awarded, remaining)
                     }
-
-                    if (progress.awardedCriteria.isEmpty()) {
-                        executor.sendTranslated("essentials.advancement.query-not-started", *placeholders)
-                        return@anyExecutor
-                    }
-
-                    val hover = executor.translate(
-                        "essentials.advancement.query-progress-hover",
-                        "done" to progress.awardedCriteria.size,
-                        "total" to progress.awardedCriteria.size + progress.remainingCriteria.size,
-                        "awarded" to progress.awardedCriteria.joinToComponent { Component.text(it, Colors.VARIABLE_VALUE) },
-                        "remaining" to progress.remainingCriteria.joinToComponent { Component.text(it, Colors.VARIABLE_VALUE) },
-                    )
-                    executor.sendMessage(
-                        executor.translate("essentials.advancement.query-partial", *placeholders).hoverEvent(hover)
-                    )
                 }
             }
         }
@@ -142,29 +124,30 @@ private fun Argument<*>.criterionExecutor(action: AdvancementAction) {
         val advancement: Advancement by args
         val criterion: String by args
 
-        val changed = targets.filter {
+        executor.forEachOwned(targets, {
             val progress = it.getAdvancementProgress(advancement)
             when (action) {
                 AdvancementAction.GRANT -> progress.awardCriteria(criterion)
                 AdvancementAction.REVOKE -> progress.revokeCriteria(criterion)
             }
-        }
+        }) { results ->
+            val changed = results.filter { it.second }.map { it.first }
+            if (changed.isEmpty()) {
+                executor.sendTranslated(
+                    if (action == AdvancementAction.GRANT) "essentials.advancement.criterion-already-granted"
+                    else "essentials.advancement.criterion-not-granted",
+                    "criterion" to criterion,
+                )
+                return@forEachOwned
+            }
 
-        if (changed.isEmpty()) {
             executor.sendTranslated(
-                if (action == AdvancementAction.GRANT) "essentials.advancement.criterion-already-granted"
-                else "essentials.advancement.criterion-not-granted",
+                if (action == AdvancementAction.GRANT) "essentials.advancement.criterion-granted"
+                else "essentials.advancement.criterion-revoked",
+                *targetPlaceholders(executor.language(), changed),
                 "criterion" to criterion,
             )
-            return@anyExecutor
         }
-
-        executor.sendTranslated(
-            if (action == AdvancementAction.GRANT) "essentials.advancement.criterion-granted"
-            else "essentials.advancement.criterion-revoked",
-            *targetPlaceholders(executor.language(), changed),
-            "criterion" to criterion,
-        )
     }
 }
 
@@ -178,31 +161,40 @@ private fun applyAdvancements(
     targets: Collection<Player>,
     advancements: List<Advancement>,
 ) {
-    val changedPlayers = mutableListOf<Player>()
-    var changedAdvancements = 0
-
-    for (player in targets) {
-        var playerChanged = false
-        for (advancement in advancements) {
-            val progress = player.getAdvancementProgress(advancement)
-            val criteria = when (action) {
-                AdvancementAction.GRANT -> progress.remainingCriteria
-                AdvancementAction.REVOKE -> progress.awardedCriteria
-            }.toList()
-            if (criteria.isEmpty()) continue
-
-            criteria.forEach {
-                when (action) {
-                    AdvancementAction.GRANT -> progress.awardCriteria(it)
-                    AdvancementAction.REVOKE -> progress.revokeCriteria(it)
-                }
-            }
-            changedAdvancements++
-            playerChanged = true
-        }
-        if (playerChanged) changedPlayers += player
+    executor.forEachOwned(targets, { player -> applyAdvancements(player, action, advancements) }) { results ->
+        val changedPlayers = results.filter { it.second > 0 }.map { it.first }
+        sendAdvancementSummary(executor, action, changedPlayers, results.sumOf { it.second })
     }
+}
 
+/** Grants or revokes [advancements] for [player] on its thread; returns how many changed. */
+private fun applyAdvancements(player: Player, action: AdvancementAction, advancements: List<Advancement>): Int {
+    var changedAdvancements = 0
+    for (advancement in advancements) {
+        val progress = player.getAdvancementProgress(advancement)
+        val criteria = when (action) {
+            AdvancementAction.GRANT -> progress.remainingCriteria
+            AdvancementAction.REVOKE -> progress.awardedCriteria
+        }.toList()
+        if (criteria.isEmpty()) continue
+
+        criteria.forEach {
+            when (action) {
+                AdvancementAction.GRANT -> progress.awardCriteria(it)
+                AdvancementAction.REVOKE -> progress.revokeCriteria(it)
+            }
+        }
+        changedAdvancements++
+    }
+    return changedAdvancements
+}
+
+private fun sendAdvancementSummary(
+    executor: CommandSender,
+    action: AdvancementAction,
+    changedPlayers: List<Player>,
+    changedAdvancements: Int,
+) {
     if (changedPlayers.isEmpty()) {
         executor.sendTranslated(
             if (action == AdvancementAction.GRANT) "essentials.advancement.already-granted"
@@ -215,5 +207,39 @@ private fun applyAdvancements(
         if (action == AdvancementAction.GRANT) "essentials.advancement.granted" else "essentials.advancement.revoked",
         *targetPlaceholders(executor.language(), changedPlayers),
         "advancements" to changedAdvancements,
+    )
+}
+
+private fun sendQuery(
+    executor: CommandSender,
+    target: Player,
+    advancement: Advancement,
+    awarded: List<String>,
+    remaining: List<String>,
+) {
+    val placeholders = arrayOf<Pair<String, Any?>>(
+        "player" to target.name,
+        "advancement" to advancement.key.toString(),
+    )
+
+    if (remaining.isEmpty()) {
+        executor.sendTranslated("essentials.advancement.query-done", *placeholders)
+        return
+    }
+
+    if (awarded.isEmpty()) {
+        executor.sendTranslated("essentials.advancement.query-not-started", *placeholders)
+        return
+    }
+
+    val hover = executor.translate(
+        "essentials.advancement.query-progress-hover",
+        "done" to awarded.size,
+        "total" to awarded.size + remaining.size,
+        "awarded" to awarded.joinToComponent { Component.text(it, Colors.VARIABLE_VALUE) },
+        "remaining" to remaining.joinToComponent { Component.text(it, Colors.VARIABLE_VALUE) },
+    )
+    executor.sendMessage(
+        executor.translate("essentials.advancement.query-partial", *placeholders).hoverEvent(hover)
     )
 }

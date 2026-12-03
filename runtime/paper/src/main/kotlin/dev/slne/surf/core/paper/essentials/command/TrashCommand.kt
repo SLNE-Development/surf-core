@@ -27,15 +27,16 @@ fun trashCommand() = commandTree("trash") {
         anyExecutor { executor, args ->
             val player: Player by args
 
-            player.openInventory(Bukkit.createInventory(player, 54, player.translate("essentials.trash.title")))
+            player.runOwned {
+                it.openInventory(Bukkit.createInventory(it, 54, it.translate("essentials.trash.title")))
+                it.playSound(sound {
+                    source(Sound.Source.UI)
+                    type(org.bukkit.Sound.BLOCK_BARREL_OPEN)
+                }, Sound.Emitter.self())
+            }
 
             player.sendTranslated("essentials.trash.target", "player" to executor.name)
             executor.sendTranslated("essentials.trash.executor", "player" to player.name)
-
-            player.playSound(sound {
-                source(Sound.Source.UI)
-                type(org.bukkit.Sound.BLOCK_BARREL_OPEN)
-            }, Sound.Emitter.self())
         }
     }
 }

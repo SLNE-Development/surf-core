@@ -1,5 +1,6 @@
 package dev.slne.surf.core.paper.essentials.command.minecraft
 
+import dev.slne.surf.core.paper.essentials.command.runGlobal
 import dev.jorel.commandapi.kotlindsl.*
 import dev.slne.surf.api.core.messages.Colors
 import dev.slne.surf.core.core.client.i18n.sendTranslated
@@ -35,7 +36,7 @@ fun difficultyCommand() = commandTree("difficulty") {
                 return@anyExecutor
             }
 
-            worlds.forEach { it.difficulty = difficulty }
+            runGlobal { worlds.forEach { it.difficulty = difficulty } }
             executor.sendTranslated("essentials.difficulty.set-all", "difficulty" to difficultyComponent(difficulty))
         }
 
@@ -53,7 +54,7 @@ fun difficultyCommand() = commandTree("difficulty") {
                     return@anyExecutor
                 }
 
-                world.difficulty = difficulty
+                runGlobal { world.difficulty = difficulty }
 
                 executor.sendTranslated(
                     "essentials.difficulty.set-world",

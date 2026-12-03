@@ -14,8 +14,14 @@ fun echestCommand() = commandTree("echest") {
         withPermission(CorePermissions.Essentials.ECHEST_COMMAND_OTHERS)
         playerExecutor { executor, args ->
             val player: Player by args
-            executor.openInventory(player.enderChest)
-            executor.sendTranslated("essentials.echest.other", "player" to player.name)
+            // The ender chest is read on the target's thread, the window opens on the executor's.
+            player.runOwned { target ->
+                val enderChest = target.enderChest
+                executor.runOwned {
+                    it.openInventory(enderChest)
+                    it.sendTranslated("essentials.echest.other", "player" to target.name)
+                }
+            }
         }
     }
 }

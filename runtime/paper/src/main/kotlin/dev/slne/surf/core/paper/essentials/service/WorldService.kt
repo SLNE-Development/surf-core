@@ -137,7 +137,7 @@ object WorldService {
 
         val semaphore = Semaphore(64)
         coroutineScope {
-            world.players.forEach {
+            playersIn(world).forEach {
                 launch {
                     semaphore.withPermit {
                         it.teleportAsync(overworldSpawn).await()
@@ -171,7 +171,7 @@ object WorldService {
 
         val semaphore = Semaphore(64)
         coroutineScope {
-            world.players.forEach { player ->
+            playersIn(world).forEach { player ->
                 launch {
                     semaphore.withPermit {
                         player.teleportAsync(spawnLocation).await()
@@ -203,4 +203,7 @@ object WorldService {
             sender.sendTranslated("essentials.world-service.deleted", "world" to world.name)
         }
     }
+
+    /** The players in [world], without its player list (which belongs to other threads on Folia). */
+    private fun playersIn(world: World) = Bukkit.getOnlinePlayers().filter { it.world == world }
 }

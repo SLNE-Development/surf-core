@@ -187,17 +187,39 @@ object TablistService {
 
         require(name == name.lowercase()) { "Placeholder tag names are lower case, '$name' is not" }
         require(name !in builtins) { "'$name' is a placeholder the tablist fills in itself" }
+
+        // Checked before anything is registered, so a rejected placeholder leaves nothing behind.
+        val onEvents = UpdateCondition.flatten(placeholder.updates)
+            .filterIsInstance<UpdateCondition.OnEvent<*>>()
+        for (condition in onEvents) {
+            require(isSurfEventType(condition.type)) {
+                "${condition.type.name} is neither a sync nor an async surf event"
+            }
+        }
+
         require(registered.putIfAbsent(name, placeholder) == null) {
             "A placeholder named '$name' is already registered"
         }
 
-        eventTriggers[name] = UpdateCondition.flatten(placeholder.updates)
-            .filterIsInstance<UpdateCondition.OnEvent<*>>()
-            .map { condition -> installTrigger(condition) { invalidate(setOf(placeholder)) } }
+        val installed = ArrayList<Any>(onEvents.size)
+        try {
+            for (condition in onEvents) {
+                installed += installTrigger(condition) { invalidate(setOf(placeholder)) }
+            }
+        } catch (throwable: Throwable) {
+            installed.forEach(SurfEventBus::unregisterListeners)
+            registered.remove(name, placeholder)
+            throw throwable
+        }
+        eventTriggers[name] = installed
 
         placeholderVersion.incrementAndGet()
         refreshHeaderFooter()
     }
+
+    private fun isSurfEventType(type: Class<*>) =
+        SurfSyncEvent::class.java.isAssignableFrom(type) ||
+                SurfAsyncEvent::class.java.isAssignableFrom(type)
 
     /**
      * Unregisters a previously registered [placeholder].
@@ -295,7 +317,7 @@ object TablistService {
                 )
             }
 
-            else -> error("${type.name} is neither a sync nor an async surf event")
+            else -> throw IllegalArgumentException("${type.name} is neither a sync nor an async surf event")
         }
     }
 

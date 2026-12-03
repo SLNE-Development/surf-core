@@ -39,9 +39,14 @@ class LauncherNotifier(
     private var redisApi: RedisApi? = null
     private var connectJob: Job? = null
 
+    /** While no surf-redis folder exists there is nothing to wait for. */
+    @Volatile
+    private var waitingForConfig = true
+
     fun connectInBackground(scope: CoroutineScope) {
         connectJob = scope.launch {
             val configPath = awaitRedisConfigPath()
+            waitingForConfig = false
             try {
                 val api = runInterruptible {
                     val redisInstance = StandaloneRedisInstance("surf-core-launcher", configPath)
@@ -65,9 +70,16 @@ class LauncherNotifier(
         }
     }
 
-    /** Publishes [event] if Redis is (or within [wait] becomes) connected; never throws. */
+    /**
+     * Publishes [event] if Redis is connected, or becomes connected within [wait] while a connection
+     * attempt is running; never throws.
+     */
     suspend fun publish(event: RedisEvent, wait: Duration = DEFAULT_WAIT): Boolean {
-        val api = withTimeoutOrNull(wait) { connected.await() } ?: return false
+        val api = if (waitingForConfig && !connected.isCompleted) {
+            null
+        } else {
+            withTimeoutOrNull(wait) { connected.await() }
+        } ?: return false
 
         return try {
             api.publishEvent(event)

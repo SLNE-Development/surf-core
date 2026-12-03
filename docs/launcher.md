@@ -64,7 +64,7 @@ The file is created with defaults on the first start. Keys:
 - The server identity. The launcher reads `server-name` from the surf-core plugin's
   `plugins/surf-core-<platform>/config.yml`, the same file the plugin registers the server with.
   As long as that file is missing or the name is `unknown`, the launcher publishes nothing.
-- The GitHub token. `personal-access-token` (older launchers) is ignored with a warning; the file
+- The GitHub token. `personal-access-token` (older launchers) is ignored with a warning (remove it from the file); the file
   lies in the server folder (panel file manager, SFTP, backups).
 
 ## Environment

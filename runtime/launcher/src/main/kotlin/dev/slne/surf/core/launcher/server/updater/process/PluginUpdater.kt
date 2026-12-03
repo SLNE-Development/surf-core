@@ -211,7 +211,7 @@ object PluginUpdater {
     fun warnAboutLegacyTokenInConfig(configFile: Path = Path.of("core-launcher-config.yml")) {
         if (hasLegacyTokenInConfig(configFile)) {
             githubLog(
-                "personal-access-token in $configFile is ignored and will be dropped from the file; " +
+                "personal-access-token in $configFile is ignored; remove it from the file and " +
                         "set $GITHUB_TOKEN_ENVIRONMENT_VARIABLE or $GITHUB_TOKEN_FILE_ENVIRONMENT_VARIABLE instead"
             )
         }

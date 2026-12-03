@@ -1,6 +1,6 @@
 package dev.slne.surf.core.paper.deathmessages.listeners
 
-import com.github.shynixn.mccoroutine.folia.launch
+import dev.slne.surf.core.paper.coroutine.launchIo
 import dev.slne.surf.api.core.messages.Colors
 import dev.slne.surf.api.paper.event.common.death.PlayerDeathMessageEvent
 import dev.slne.surf.api.paper.util.forEachPlayer
@@ -112,7 +112,7 @@ object PlayerDeathListener : Listener {
         // a deep copy on the event thread: the live stacks are dropped (or cleared) right after the event
         val inventory = player.inventory.contents.map { it?.clone() }.toTypedArray()
 
-        plugin.launch {
+        plugin.launchIo {
             val death = Death(
                 playerUuid = uuid,
                 deathUuid = DeathRepository.createDeathUuid(),

@@ -1,6 +1,6 @@
 package dev.slne.surf.core.paper.vanish.listener
 
-import com.github.shynixn.mccoroutine.folia.launch
+import dev.slne.surf.core.paper.vanish.service.vanishLane
 import dev.slne.surf.core.core.client.i18n.sendTranslated
 import dev.slne.surf.api.paper.glow.SurfGlowingApi
 import dev.slne.surf.api.paper.util.forEachPlayerInRegion
@@ -48,7 +48,7 @@ object ConnectionListener : Listener {
                 SurfGlowingApi.makeGlowing(currentPlayer, player, VANISH_GLOW_COLOR)
             }
 
-            plugin.launch {
+            vanishLane.launch(plugin) {
                 forEachPlayerInRegion(plugin, { onlinePlayer ->
                     if (onlinePlayer.uniqueId == player.uniqueId) {
                         return@forEachPlayerInRegion

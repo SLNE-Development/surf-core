@@ -1,6 +1,6 @@
 package dev.slne.surf.core.paper.player
 
-import com.github.shynixn.mccoroutine.folia.launch
+import dev.slne.surf.core.paper.coroutine.launchIo
 import dev.slne.surf.api.core.messages.adventure.uuid
 import dev.slne.surf.api.core.messages.adventure.uuidOrNull
 import dev.slne.surf.core.api.server.SurfServer
@@ -139,7 +139,7 @@ object PlayerConnectListener : Listener {
             )
         )
 
-        plugin.launch {
+        plugin.launchIo {
             PlayerProxyConnectionResultWatcher.cleanUp(uuid)
         }
     }
@@ -175,7 +175,7 @@ object PlayerConnectListener : Listener {
         if (!isStandaloneServer) return
         val session = PlayerSessionService.find(event.playerUniqueId) ?: return
 
-        plugin.launch {
+        plugin.launchIo {
             PlayerSessionLifecycle.disconnect(session)
         }
     }

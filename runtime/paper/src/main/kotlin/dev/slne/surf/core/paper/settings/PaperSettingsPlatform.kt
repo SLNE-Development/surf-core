@@ -1,6 +1,6 @@
 package dev.slne.surf.core.paper.settings
 
-import com.github.shynixn.mccoroutine.folia.launch
+import dev.slne.surf.core.paper.coroutine.launchIo
 import com.google.auto.service.AutoService
 import dev.slne.surf.core.core.client.settings.platform.SettingsPlatform
 import dev.slne.surf.core.paper.plugin
@@ -17,6 +17,6 @@ class PaperSettingsPlatform : SettingsPlatform, Services.Fallback {
     }
 
     override fun launchAsync(block: suspend CoroutineScope.() -> Unit) {
-        plugin.launch { block() }
+        plugin.launchIo { block() }
     }
 }

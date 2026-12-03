@@ -21,6 +21,9 @@ dependencies {
     // Error reporting, logs and metrics (docs/monitoring.md); also reaches plugins through
     // surf-core-api-common for its public API.
     api(projects.surfCoreMonitoring)
+    // surf-core's own meters use Micrometer types with SurfMetrics (Tags); core-common is not
+    // published, so this reaches only surf-core's modules.
+    api(libs.micrometer.core)
 
     // LuckpermsPriorityResolver (queue priority); the server provides LuckPerms.
     compileOnly(libs.luckperms.api)

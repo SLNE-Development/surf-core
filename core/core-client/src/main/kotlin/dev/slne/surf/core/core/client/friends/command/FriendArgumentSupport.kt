@@ -1,6 +1,8 @@
 package dev.slne.surf.core.core.client.friends.command
 
 import dev.slne.surf.core.api.player.SurfPlayer
+import dev.slne.surf.core.core.client.friends.util.commandArguments
+import dev.slne.surf.core.core.client.friends.util.matchPlayer
 import dev.slne.surf.core.core.client.friends.util.resolveUsername
 import java.util.*
 
@@ -22,61 +24,43 @@ const val NO_RECEIVED_FRIEND_REQUEST_KEY = "friends.argument.no-received-request
 const val NO_SENT_FRIEND_REQUEST_KEY = "friends.argument.no-sent-request"
 
 /**
- * The friend of [player] named [input], matched regardless of case.
+ * The friend of [player] named [input] (a name, regardless of case, or a UUID).
  */
-suspend fun findFriend(player: UUID, input: String): SurfPlayer? {
-    for (friendship in SurfPlayer(player).friendships) {
-        if (resolveUsername(friendship.friendUuid).equals(input, ignoreCase = true)) {
-            return SurfPlayer(friendship.friendUuid)
-        }
-    }
-    return null
-}
+suspend fun findFriend(player: UUID, input: String): SurfPlayer? =
+    matchPlayer(SurfPlayer(player).friendships.map { it.friendUuid }, input, ::resolveUsername)?.let(::SurfPlayer)
 
 /**
- * The names of the friends of [player].
+ * The names of the friends of [player] (the UUID where a name is unknown).
  */
 suspend fun friendNames(player: UUID): List<String> =
-    SurfPlayer(player).friendships.mapNotNull { friendship ->
-        resolveUsername(friendship.friendUuid)
-    }
+    commandArguments(SurfPlayer(player).friendships.map { it.friendUuid })
 
 /**
- * The player named [input] who has sent [player] a friend request, matched regardless of case.
+ * The player named [input] (a name, regardless of case, or a UUID) who has sent [player] a friend
+ * request.
  */
-suspend fun findReceivedFriendRequestSender(player: UUID, input: String): SurfPlayer? {
-    for (request in SurfPlayer(player).receivedFriendRequests) {
-        if (resolveUsername(request.senderUuid).equals(input, ignoreCase = true)) {
-            return SurfPlayer(request.senderUuid)
-        }
-    }
-    return null
-}
+suspend fun findReceivedFriendRequestSender(player: UUID, input: String): SurfPlayer? =
+    matchPlayer(SurfPlayer(player).receivedFriendRequests.map { it.senderUuid }, input, ::resolveUsername)
+        ?.let(::SurfPlayer)
 
 /**
- * The names of the players who have sent [player] a friend request.
+ * The names of the players who have sent [player] a friend request (the UUID where a name is
+ * unknown).
  */
 suspend fun receivedFriendRequestNames(player: UUID): List<String> =
-    SurfPlayer(player).receivedFriendRequests.mapNotNull { request ->
-        resolveUsername(request.senderUuid)
-    }
+    commandArguments(SurfPlayer(player).receivedFriendRequests.map { it.senderUuid })
 
 /**
- * The player named [input] whom [player] has sent a friend request to, matched regardless of case.
+ * The player named [input] (a name, regardless of case, or a UUID) whom [player] has sent a friend
+ * request to.
  */
-suspend fun findSentFriendRequestTarget(player: UUID, input: String): SurfPlayer? {
-    for (request in SurfPlayer(player).sentFriendRequests) {
-        if (resolveUsername(request.targetUuid).equals(input, ignoreCase = true)) {
-            return SurfPlayer(request.targetUuid)
-        }
-    }
-    return null
-}
+suspend fun findSentFriendRequestTarget(player: UUID, input: String): SurfPlayer? =
+    matchPlayer(SurfPlayer(player).sentFriendRequests.map { it.targetUuid }, input, ::resolveUsername)
+        ?.let(::SurfPlayer)
 
 /**
- * The names of the players whom [player] has sent a friend request to.
+ * The names of the players whom [player] has sent a friend request to (the UUID where a name is
+ * unknown).
  */
 suspend fun sentFriendRequestNames(player: UUID): List<String> =
-    SurfPlayer(player).sentFriendRequests.mapNotNull { request ->
-        resolveUsername(request.targetUuid)
-    }
+    commandArguments(SurfPlayer(player).sentFriendRequests.map { it.targetUuid })

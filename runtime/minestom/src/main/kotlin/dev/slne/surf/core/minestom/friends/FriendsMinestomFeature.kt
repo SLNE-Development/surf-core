@@ -25,4 +25,8 @@ object FriendsMinestomFeature : MinestomFeature {
     override fun onPlayerJoin(player: Player) {
         FriendConnectionNotifier.onJoinedThisServer(player.uuid)
     }
+
+    override fun onPlayerQuit(player: Player) {
+        FriendConnectionNotifier.onQuitThisServer(player.uuid)
+    }
 }

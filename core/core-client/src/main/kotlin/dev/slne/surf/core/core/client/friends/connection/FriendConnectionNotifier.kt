@@ -63,6 +63,15 @@ object FriendConnectionNotifier {
         if (recordGreeting(uuid, joinedHere = true)) FriendsPlatform.INSTANCE.launch { greet(uuid) }
     }
 
+    /**
+     * Forgets the half-recorded greeting of [uuid] when they leave this server. A server switch to
+     * this server records only the local join (the proxy publishes nothing for switches); left
+     * behind, it would pair with a later network join and greet before the player is here.
+     */
+    fun onQuitThisServer(uuid: UUID) {
+        pendingGreetings.invalidate(uuid)
+    }
+
     @OnRedisEvent
     fun onFriendConnection(event: FriendConnectionRedisEvent) {
         val uuid = event.playerUuid
@@ -93,7 +102,7 @@ object FriendConnectionNotifier {
      * Records one half of the greeting handshake atomically; `true` once both halves are there,
      * which happens exactly once per network join.
      */
-    private fun recordGreeting(uuid: UUID, joinedHere: Boolean): Boolean {
+    internal fun recordGreeting(uuid: UUID, joinedHere: Boolean): Boolean {
         var complete = false
 
         pendingGreetings.asMap().compute(uuid) { _, state ->

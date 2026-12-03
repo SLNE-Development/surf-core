@@ -93,7 +93,7 @@ object AiModerationPostChatProcessor : PostChatProcessor {
         } catch (e: Exception) {
             log.atWarning().withCause(e).log("Failed to classify message %s", messageData.messageUuid)
             return
-        }
+        } ?: return // OpenAI is considered unavailable for now
 
         if (classification.action == ModerationClassificationAction.NONE) {
             return

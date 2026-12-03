@@ -1,5 +1,6 @@
 package dev.slne.surf.core.paper.clan.command
 
+import dev.slne.surf.core.core.client.chat.platform.ChatPlatform
 import dev.jorel.commandapi.CommandAPICommand
 import dev.jorel.commandapi.arguments.ArgumentSuggestions
 import dev.jorel.commandapi.kotlindsl.anyExecutor
@@ -274,8 +275,12 @@ private fun clanChatCommand(name: String) = CommandAPICommand(name).apply {
             type = MessageType("CLAN_CHAT")
         )
 
-        SurfChatApi.logMessage(messageData)
-        SurfChatApi.passAutoMod(messageData)
+        // In the background: the command must not wait for the history and OpenAI. The history
+        // entry comes first, the AI moderation marks it deleted.
+        ChatPlatform.launchAsync {
+            SurfChatApi.logMessage(messageData)
+            SurfChatApi.passAutoMod(messageData)
+        }
     }
 }
 

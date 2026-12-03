@@ -13,7 +13,7 @@ import dev.slne.surf.core.api.settings.setting.SettingKeys
 import dev.slne.surf.core.core.client.SurfCoreClient
 import dev.slne.surf.core.core.client.chat.message.format.formatIncomingPm
 import dev.slne.surf.core.core.client.chat.message.format.formatOutgoingPm
-import dev.slne.surf.core.core.client.chat.processor.runPostProcessors
+import dev.slne.surf.core.core.client.chat.processor.launchPostProcessors
 import dev.slne.surf.core.core.client.chat.processor.runPreProcessors
 import dev.slne.surf.core.core.client.chat.redis.rpc.SendDirectMessageHandledRedisResponse
 import dev.slne.surf.core.core.client.chat.redis.rpc.SendDirectMessageRedisRequest
@@ -47,13 +47,12 @@ object DirectMessageSender {
             sender.sendMessage(undeliverableMessage(SurfTranslations.language(sender.uniqueId)))
         } else {
             deliver(sender, message, messageData, targetUuid)
-        }
-
-        runPostProcessors(MessageContext(messageData, preProcessed.isCancelled, mutableObjectSetOf()))
-
-        if (!preProcessed.isCancelled) {
+            // Right after the delivery: /r must not depend on the post processors (OpenAI, ...).
             rememberReplyTargets(sender.uniqueId, targetUuid)
         }
+
+        // In the background: the command must not wait for the history, OpenAI and the spies.
+        launchPostProcessors(MessageContext(messageData, preProcessed.isCancelled, mutableObjectSetOf()))
     }
 
     /**

@@ -17,7 +17,7 @@ import dev.slne.surf.core.core.client.SurfCoreClient.redisApi
 import dev.slne.surf.core.core.client.chat.message.format.formatIncomingPm
 import dev.slne.surf.core.core.client.chat.message.format.formatOutgoingPm
 import dev.slne.surf.core.core.client.chat.platform.ChatPlatform
-import dev.slne.surf.core.core.client.chat.processor.runPostProcessors
+import dev.slne.surf.core.core.client.chat.processor.launchPostProcessors
 import dev.slne.surf.core.core.client.chat.processor.runPreProcessors
 import dev.slne.surf.core.core.client.chat.redis.rpc.SendDirectMessageHandledRedisResponse
 import dev.slne.surf.core.core.client.chat.redis.rpc.SendDirectMessageRedisRequest
@@ -75,22 +75,16 @@ object DirectMessageService {
             } else {
                 sendPmOnDifferentServer(sender, messageData, message)
             }
-        }
 
-        runPostProcessors(
-            MessageContext(
-                messageData,
-                result.isCancelled,
-                mutableObjectSetOf()
-            )
-        )
-
-        if (!result.isCancelled) {
+            // Right after the delivery: /r must not depend on the post processors (OpenAI, ...).
             coroutineScope {
                 launch { ReplyCache.setLastTarget(sender.uuid, targetUuid) }
                 launch { ReplyCache.setLastTarget(targetUuid, sender.uuid) }
             }
         }
+
+        // In the background: the command must not wait for the history, OpenAI and the spies.
+        launchPostProcessors(MessageContext(messageData, result.isCancelled, mutableObjectSetOf()))
     }
 
     private suspend fun sendPmOnSameServer(

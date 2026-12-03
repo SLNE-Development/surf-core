@@ -15,11 +15,19 @@ import dev.slne.surf.core.core.common.chat.aimoderation.ModerationClassification
 import dev.slne.surf.core.core.common.chat.aimoderation.ModerationClassificationResult
 import it.unimi.dsi.fastutil.objects.Object2DoubleMap
 import it.unimi.dsi.fastutil.objects.Object2DoubleOpenHashMap
+import kotlin.coroutines.cancellation.CancellationException
 import kotlin.time.Duration.Companion.hours
+import kotlin.time.Duration.Companion.minutes
 import kotlin.time.toJavaDuration
 import kotlinx.coroutines.future.await
 
 object OpenAiService {
+    private val REQUEST_TIMEOUT: java.time.Duration = java.time.Duration.ofSeconds(5)
+    private const val MAX_RETRIES = 1
+
+    /** Stops asking OpenAI for a minute after five failed classifications in a row. */
+    private val breaker = CircuitBreaker(failureThreshold = 5, openFor = 1.minutes)
+
     /** What a client was built with; it is rebuilt when the key or the log level changes. */
     private data class ClientSettings(val apiKey: String, val logLevel: LogLevel)
 
@@ -30,9 +38,12 @@ object OpenAiService {
         val settings = ClientSettings(openAiApiKey, aiModerationConfig.logLevel)
         current?.let { (builtWith, client) -> if (builtWith == settings) return client }
 
+        // Without these the client waits up to 10 minutes per request and retries twice.
         val client = OpenAIOkHttpClientAsync.builder()
             .apiKey(settings.apiKey)
             .logLevel(settings.logLevel)
+            .timeout(REQUEST_TIMEOUT)
+            .maxRetries(MAX_RETRIES)
             .build()
         current = settings to client
         return client
@@ -46,18 +57,35 @@ object OpenAiService {
             fetchCategoryScores(it)
         }
 
+    /**
+     * Classifies [message] of [messageType]; `null` while OpenAI is considered unavailable after
+     * repeated failures (see [CircuitBreaker]), so an outage neither piles up requests nor logs a
+     * stack trace per message.
+     *
+     * @throws Exception if the request to OpenAI fails
+     */
     suspend fun classifyChatMessage(
         message: String,
         messageType: String
-    ): ModerationClassificationResult {
+    ): ModerationClassificationResult? {
         val config = aiModerationConfig
-        val categoryScores = scoreCache.get(
-            ModerationInput(
-                model = config.model,
-                message = message,
-                messageType = messageType
-            )
-        )
+        val input = ModerationInput(model = config.model, message = message, messageType = messageType)
+
+        val cached = scoreCache.getIfPresent(input)
+        val categoryScores = if (cached != null) {
+            cached
+        } else {
+            if (!breaker.allowsRequest()) return null
+
+            try {
+                scoreCache.get(input).also { breaker.recordSuccess() }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                breaker.recordFailure()
+                throw e
+            }
+        }
 
         val flaggedScores = Object2DoubleOpenHashMap<ModerationCategory>()
         for (category in ModerationCategory.entries) {

@@ -1,5 +1,6 @@
 package dev.slne.surf.core.paper.chat.listener
 
+import com.github.benmanes.caffeine.cache.Caffeine
 import com.github.shynixn.mccoroutine.folia.launch
 import dev.slne.surf.api.core.messages.adventure.uuidOrNull
 import dev.slne.surf.core.api.SurfCoreApi
@@ -15,9 +16,15 @@ import java.time.OffsetDateTime
 import java.util.*
 import kotlinx.coroutines.runBlocking
 import org.bukkit.event.EventHandler
+import org.bukkit.event.EventPriority
 import org.bukkit.event.Listener
 
 object AsyncChatListener : Listener {
+    /** The pre processed messages of the chat events still being handled, until [onAsyncChatMonitor]. */
+    private val pending = Caffeine.newBuilder()
+        .weakKeys()
+        .build<AsyncChatEvent, MessageData>()
+
     @EventHandler
     fun onAsyncChat(event: AsyncChatEvent) {
         val signedMessage = event.signedMessage()
@@ -32,21 +39,33 @@ object AsyncChatListener : Listener {
             MessageType.GLOBAL
         )
 
-        // The event must be modified before this handler returns, so pre-processing blocks.
+        // The event must be modified before this handler returns, so pre-processing blocks. An
+        // event another plugin already cancelled is not processed at all.
         val result = runBlocking {
             runPreProcessors(MessageContext(data, event.isCancelled, event.viewers()))
         }
 
         if (result.isCancelled) {
             event.isCancelled = true
+        } else {
+            event.renderer { _, _, _, viewer ->
+                viewer.uuidOrNull()?.let { result.render(it, viewer) } ?: event.message()
+            }
         }
 
-        event.renderer { _, _, _, viewer ->
-            viewer.uuidOrNull()?.let { result.render(it, viewer) } ?: event.message()
-        }
+        pending.put(event, result.messageData)
+    }
 
-        val processedData = result.messageData
-        val postContext = MessageContext(processedData, result.isCancelled, event.viewers())
+    /**
+     * Starts the post processing once every other plugin had its say, with the final cancel state:
+     * a message another plugin cancels after [onAsyncChat] was never shown and is neither logged
+     * nor moderated.
+     */
+    @EventHandler(priority = EventPriority.MONITOR)
+    fun onAsyncChatMonitor(event: AsyncChatEvent) {
+        val processedData = pending.asMap().remove(event) ?: return
+        val signedMessage = event.signedMessage()
+        val postContext = MessageContext(processedData, event.isCancelled, event.viewers())
 
         plugin.launch {
             runPostProcessors(postContext)

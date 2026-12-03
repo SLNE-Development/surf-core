@@ -305,8 +305,8 @@ fixed buckets (`_seconds_bucket`, `_seconds_count`, `_seconds_sum`, `_seconds_ma
 | `surf_core_join_denials_total` | counter | `requirement` | proxy, servers | joins denied by a `JoinRequirement` |
 | `surf_core_network_players_online` | gauge | | microservice | network total, from the sessions in Redis |
 | `surf_core_unique_players_today` | gauge | | microservice | distinct players today |
-| `surf_core_paper_tps` | gauge | `window` = `1m`, `5m`, `15m` | Paper | ticks per second |
-| `surf_core_paper_mspt` | gauge | `stat` = `avg`, `p95`, `max` | Paper | milliseconds per tick, last 100 ticks |
+| `surf_core_paper_tps` | gauge | `window` = `1m`, `5m`, `15m` | Paper | ticks per second; on Folia of the slowest region (global region and every player's region, sampled once per second) |
+| `surf_core_paper_mspt` | gauge | `stat` = `avg`, `p95`, `max` | Paper | milliseconds per tick, last 100 ticks; not on Folia (the API has no region tick times) |
 | `surf_core_world_chunks_loaded`, `surf_core_world_entities`, `surf_core_world_players` | gauge | `world` | Paper | per world (`worldMetrics`) |
 | `surf_core_minestom_tick_seconds` | timer | | Minestom | tick duration |
 | `surf_core_minestom_tick_last_milliseconds` | gauge | | Minestom | duration of the last tick |

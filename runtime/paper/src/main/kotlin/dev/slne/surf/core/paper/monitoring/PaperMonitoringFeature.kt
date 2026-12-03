@@ -5,11 +5,14 @@ import dev.slne.surf.core.core.common.monitoring.CoreMonitoring
 import dev.slne.surf.monitoring.metrics.SurfMetrics
 import dev.slne.surf.core.paper.PaperFeature
 import dev.slne.surf.core.paper.core.surfServerConfig
+import dev.slne.surf.core.paper.essentials.util.util.isFolia
 import dev.slne.surf.core.paper.plugin
 import io.micrometer.core.instrument.Tags
 import io.papermc.paper.threadedregions.scheduler.ScheduledTask
+import java.util.UUID
 import java.util.concurrent.ConcurrentHashMap
 import org.bukkit.Bukkit
+import org.bukkit.entity.Player
 import org.bukkit.event.EventHandler
 import org.bukkit.event.EventPriority
 import org.bukkit.event.HandlerList
@@ -34,6 +37,13 @@ object PaperMonitoringFeature : PaperFeature {
     private val worlds = ConcurrentHashMap<String, WorldSample>()
     private var worldTask: ScheduledTask? = null
 
+    private val TPS_WINDOWS = listOf("1m", "5m", "15m")
+    private const val GLOBAL_REGION = "global"
+    private val folia by lazy { Bukkit.getServer().isFolia() }
+    private val regionTps = RegionTpsSampler()
+    private val playerBeats = ConcurrentHashMap<UUID, ScheduledTask>()
+    private var globalBeat: ScheduledTask? = null
+
     /** Starts monitoring right after the core bootstrap read the server's name. */
     fun install() {
         CoreMonitoring.install("paper", surfServerConfig.serverName, surfServerConfig.serverCategory)
@@ -55,6 +65,10 @@ object PaperMonitoringFeature : PaperFeature {
     override suspend fun onDisable() {
         worldTask?.cancel()
         worldTask = null
+        globalBeat?.cancel()
+        globalBeat = null
+        playerBeats.keys.toList().forEach(::untrackRegion)
+        regionTps.forget(GLOBAL_REGION)
         HandlerList.unregisterAll(CommandListener)
         MonitoringClient.disable()
     }
@@ -64,11 +78,54 @@ object PaperMonitoringFeature : PaperFeature {
         fun onCommand(event: PlayerCommandPreprocessEvent) = EssentialsCommandMetrics.commandRan(event.message)
     }
 
-    override fun onPlayerJoin(event: PlayerJoinEvent) = SurfMetrics.playerJoined()
-    override fun onPlayerQuit(event: PlayerQuitEvent) = SurfMetrics.playerQuit()
+    override fun onPlayerJoin(event: PlayerJoinEvent) {
+        SurfMetrics.playerJoined()
+        if (globalBeat != null) trackRegion(event.player)
+    }
+
+    override fun onPlayerQuit(event: PlayerQuitEvent) {
+        SurfMetrics.playerQuit()
+        untrackRegion(event.player.uniqueId)
+    }
 
     private fun registerPerformance() {
-        listOf("1m", "5m", "15m").forEachIndexed { index, window ->
+        if (folia) registerRegionTps() else registerServerTps()
+    }
+
+    /** Folia: TPS of the slowest region, no MSPT (the API exposes no region tick times). */
+    private fun registerRegionTps() {
+        TPS_WINDOWS.forEachIndexed { index, window ->
+            SurfMetrics.gauge("paper.tps", Tags.of("window", window)) { regionTps.average(index) }
+        }
+        var lastSample = System.nanoTime()
+        globalBeat = Bukkit.getGlobalRegionScheduler().runAtFixedRate(plugin, {
+            regionTps.beat(GLOBAL_REGION)
+            val now = System.nanoTime()
+            regionTps.sample((now - lastSample) / 1_000_000_000.0)
+            lastSample = now
+        }, RegionTpsSampler.BEAT_TICKS, RegionTpsSampler.BEAT_TICKS)
+        Bukkit.getOnlinePlayers().forEach(::trackRegion)
+    }
+
+    /** Beats on the player's own region for as long as the player is on this server. */
+    private fun trackRegion(player: Player) {
+        val id = player.uniqueId
+        player.scheduler.runAtFixedRate(
+            plugin,
+            { regionTps.beat(id) },
+            { regionTps.forget(id) },
+            RegionTpsSampler.BEAT_TICKS,
+            RegionTpsSampler.BEAT_TICKS,
+        )?.let { playerBeats.put(id, it)?.cancel() }
+    }
+
+    private fun untrackRegion(id: UUID) {
+        playerBeats.remove(id)?.cancel()
+        regionTps.forget(id)
+    }
+
+    private fun registerServerTps() {
+        TPS_WINDOWS.forEachIndexed { index, window ->
             SurfMetrics.gauge("paper.tps", Tags.of("window", window)) {
                 runCatching { Bukkit.getTPS()[index].coerceAtMost(20.0) }.getOrNull()
             }

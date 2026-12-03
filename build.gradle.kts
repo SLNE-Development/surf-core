@@ -112,6 +112,29 @@ subprojects {
 }
 
 /**
+ * The plugin jars (Paper, Velocity, Minestom) also carry twitch4j's dependency tree. Its common
+ * libraries are relocated so they cannot meet another plugin's or the server's copy (classloader
+ * order would decide, NoSuchMethodError/LinkageError at runtime). Only packages the jar contains
+ * completely are listed: relocation also rewrites references to classes the platform provides,
+ * which is why org.apache.commons (partly provided by the server) and org.slf4j stay as they are.
+ */
+val pluginJarRelocations = mapOf(
+    "com.fasterxml.jackson" to "dev.slne.surf.core.libs.jackson",
+    "okhttp3" to "dev.slne.surf.core.libs.okhttp3",
+    "okio" to "dev.slne.surf.core.libs.okio",
+    "rx" to "dev.slne.surf.core.libs.rx",
+    "com.netflix" to "dev.slne.surf.core.libs.netflix",
+    "feign" to "dev.slne.surf.core.libs.feign",
+    "com.apollographql" to "dev.slne.surf.core.libs.apollographql",
+)
+
+configure(subprojects.filter { it.path in setOf(":surf-core-paper", ":surf-core-velocity", ":surf-core-minestom") }) {
+    tasks.withType<com.github.jengelman.gradle.plugins.shadow.tasks.ShadowJar>().configureEach {
+        pluginJarRelocations.forEach { (from, to) -> relocate(from, to) }
+    }
+}
+
+/**
  * Projects whose tests compile and run against the `compileOnly` dependencies of their main code
  * (the server provides them at runtime, the tests need them on the classpath).
  */

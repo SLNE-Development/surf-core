@@ -79,11 +79,14 @@ Redis:
 | sync map | `surf-core:server:proxies`               | name → `SurfProxyServer`                                                |
 | map cache| `surf-core:player:transfer-tokens`       | Velocity: hash of a proxy transfer's one-time token, 30 s per entry    |
 | map cache| `surf-core:player:transfer-last-server`  | Velocity: backend of a player in a proxy transfer, 30 s per entry      |
+| bucket   | `surf-core:player:login-lock:<uuid>`     | Velocity: serializes the logins of one account across proxies, 5 s     |
 | set cache| `surf-core:transfer:transferring-uuids`  | players in a proxy transfer, 15 s                                       |
 
 Events/requests: `SurfEventFireRedisEvent` (network events such as `SurfPlayerConnectEvent`),
 `SurfPlayerMessageRedisEvent` (`SurfPlayer.sendText`), `SendPlayerToServerRequest` /
-`SendPlayerToProxyRequest` (transfers), `ShutdownServerRequest`, `ExecuteCommandServerRequest`.
+`SendPlayerToProxyRequest` (transfers), `ShutdownServerRequest`, `ExecuteCommandServerRequest`,
+`DuplicateLoginGuard.EvictRequest` (Velocity: the proxy owning an account's session drops that
+connection when the account logs in through another proxy).
 
 ## chat
 

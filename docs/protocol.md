@@ -19,7 +19,13 @@ plugin and the microservice):
   targets from it ([monitoring.md](monitoring.md)); it subscribes to no feature events.
 
 The whole protocol is internal and may change in any release; the network is restarted as a
-whole and Redis may be flushed. Only two formats are consumed by external systems and must stay
+whole and Redis may be flushed. Nothing enforces that, so every client checks it once after
+connecting: `CoreInfoRpcService.protocolVersion()` (core-common `protocol`) returns the
+microservice's `CoreProtocol.VERSION`, and a client with a different version logs the mismatch as
+an error and reports it to GlitchTip (it keeps running). Bump `CoreProtocol.VERSION` with every
+change an older counterpart cannot handle: a removed or renamed RPC method, field or enum value, a
+new enum value or sealed subclass in a response, a changed meaning. Payloads are CBOR with
+`ignoreUnknownKeys`, so additive changes (a new field with a default, a new method) need no bump. Only two formats are consumed by external systems and must stay
 stable:
 
 | Format                                                       | Consumer     |

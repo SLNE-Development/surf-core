@@ -4,6 +4,7 @@ import com.google.auto.service.AutoService
 import dev.slne.surf.core.core.common.CORE_CONNECTION_NAME
 import dev.slne.surf.core.core.common.CoreSerializerModule
 import dev.slne.surf.core.core.common.change.Changes
+import dev.slne.surf.core.core.common.protocol.CoreInfoRpcService
 import dev.slne.surf.core.microservice.chat.ChatMicroserviceModule
 import dev.slne.surf.core.microservice.clan.ClanMicroserviceModule
 import dev.slne.surf.core.microservice.commandcontrol.CommandControlMicroserviceModule
@@ -19,6 +20,7 @@ import dev.slne.surf.core.microservice.i18n.TranslationsMicroserviceModule
 import dev.slne.surf.core.microservice.monitoring.MicroserviceMonitoring
 import dev.slne.surf.core.microservice.player.PlayerMicroserviceModule
 import dev.slne.surf.core.microservice.playtime.PlaytimeMicroserviceModule
+import dev.slne.surf.core.microservice.protocol.CoreInfoRpcServiceImpl
 import dev.slne.surf.core.microservice.settings.SettingsMicroserviceModule
 import dev.slne.surf.core.microservice.shrieker.ShriekerMicroserviceModule
 import dev.slne.surf.core.microservice.transaction.TransactionMicroserviceModule
@@ -98,6 +100,7 @@ class CoreMicroservice : Microservice() {
         Changes.connect(redisApi)
         MicroserviceMonitoring.start(redisApi, databaseApi)
 
+        rabbitApi.registerRpcService<CoreInfoRpcService>(CoreInfoRpcServiceImpl)
         modules.forEach { it.registerRpcServices(rabbitApi) }
 
         rabbitApi.freezeAndConnect()

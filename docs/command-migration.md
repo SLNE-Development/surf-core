@@ -541,7 +541,8 @@ line each; everything not listed behaves as before.
   left alone, and `PlayerJoinMessageEvent`/`PlayerQuitMessageEvent` and the chat MOTD only follow a
   public announcement (connection messages enabled, player not vanished, event not cancelled).
   Vanished players and disabled connection messages produce no message for anyone. Minestom sends
-  the MOTD on every join, as before.
+  the MOTD on every join, as before, and a quit message only for players who spawned (its
+  disconnect event also covers players who leave or are kicked during configuration).
 - MiniPlaceholders is required on Paper (surf-chat had a plain-MiniMessage fallback); see the
   deployment checklist.
 

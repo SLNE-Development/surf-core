@@ -8,6 +8,7 @@ import dev.slne.surf.core.api.settings.SurfSettingsApi
 import dev.slne.surf.core.api.settings.setting.SettingKeys
 import dev.slne.surf.core.core.client.chat.config.chatConfig
 import dev.slne.surf.core.core.client.chat.message.ConnectionMessageRecipients
+import dev.slne.surf.core.core.client.chat.message.JoinedPlayers
 import dev.slne.surf.core.core.client.chat.message.format.buildConnectionMessage
 import dev.slne.surf.core.core.client.chat.platform.ChatPlatform
 import dev.slne.surf.core.core.client.chat.service.IgnoreService
@@ -23,10 +24,14 @@ import net.minestom.server.entity.Player
  * Handles the chat side of players joining and leaving the server.
  */
 object ChatConnectionHandler {
+    /** The players who spawned here, the only ones who get a quit message. */
+    private val joinedPlayers = JoinedPlayers()
+
     fun onJoin(player: Player) {
         MinestomMessageFormatter.invalidateMentionCache()
 
         val uuid = player.uuid
+        joinedPlayers.joined(uuid)
         ChatPlatform.launchAsync { IgnoreService.loadIgnoreList(uuid) }
 
         sendConnectionMessage(player, connectionMessage(player, joined = true))
@@ -43,7 +48,11 @@ object ChatConnectionHandler {
 
         val uuid = player.uuid
 
-        sendConnectionMessage(player, connectionMessage(player, joined = false))
+        // Minestom also reports players who disconnect (or are kicked) while being configured,
+        // before they ever spawned: they get no quit message, as they got no join message.
+        if (joinedPlayers.left(uuid)) {
+            sendConnectionMessage(player, connectionMessage(player, joined = false))
+        }
 
         ChatPlatform.launchAsync {
             IgnoreService.cleanup(uuid)

@@ -11,6 +11,7 @@ import dev.slne.surf.core.core.common.commandcontrol.CommandGroup
 import dev.slne.surf.core.core.common.commandcontrol.CommandGroups
 import dev.slne.surf.core.core.common.commandcontrol.rpc.CommandControlRpcService
 import dev.slne.surf.core.core.common.config.ConfigIdentity
+import dev.slne.surf.core.core.common.util.rethrowIfCancelled
 import dev.slne.surf.monitoring.error.SurfErrorReporter
 import java.nio.file.Path
 import java.util.concurrent.CopyOnWriteArrayList
@@ -126,6 +127,7 @@ object CommandControlStore {
         val loaded = try {
             withTimeout(timeout) { service.groupsFor(identity.server, identity.category) }
         } catch (e: Exception) {
+            rethrowIfCancelled(e)
             log.atWarning().log("commandcontrol groups not reachable (%s)", e.toString())
             return@withLock false
         }

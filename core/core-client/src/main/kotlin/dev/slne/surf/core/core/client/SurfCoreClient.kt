@@ -1,5 +1,6 @@
 package dev.slne.surf.core.core.client
 
+import dev.slne.surf.core.core.client.i18n.SurfTranslations
 import dev.slne.surf.core.core.client.config.ConfigStore
 import dev.slne.surf.core.core.client.player.KnownPlayerNames
 import dev.slne.surf.core.core.client.protocol.ProtocolVersionCheck
@@ -171,6 +172,7 @@ object SurfCoreClient {
 
         runShutdownSteps {
             step("config store") { ConfigStore.stop() }
+            step("translation seeds") { SurfTranslations.stop() }
             step("change bus") { Changes.close() }
             step("redis") {
                 if (redisConnection != Connection.NEW) {

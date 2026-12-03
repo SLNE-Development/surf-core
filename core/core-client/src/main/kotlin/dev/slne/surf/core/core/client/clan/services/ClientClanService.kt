@@ -21,6 +21,7 @@ import dev.slne.surf.core.core.common.clan.member.ClanMemberImpl
 import it.unimi.dsi.fastutil.chars.Char2BooleanOpenHashMap
 import java.util.*
 import kotlin.time.Duration.Companion.minutes
+import kotlin.time.Duration.Companion.seconds
 
 /**
  * Clans as seen by a client: cached in Redis and loaded from the microservice.
@@ -43,6 +44,13 @@ object ClientClanService {
 
     /** Players found in no clan, so their next lookups need no RPC; see [ClanlessCache]. */
     private val clanless = ClanlessCache(ttl = 1.minutes)
+
+    private val CLAN_LIST_CACHE_TTL = 30.seconds
+
+    private val clanListCache = Caffeine.newBuilder()
+        .maximumSize(1)
+        .expireAfterWrite(CLAN_LIST_CACHE_TTL)
+        .asLoadingCache<Unit, List<ClanImpl>> { clanRpcService.findClansByMemberCount().toList() }
 
     private val listeners = ListenerRegistry<ClanListener>()
 
@@ -77,6 +85,7 @@ object ClientClanService {
     suspend fun invalidateCaches() {
         cache.invalidateAll()
         clanless.clear()
+        invalidateClanList()
         invalidateTagSuggestions()
     }
 
@@ -129,8 +138,16 @@ object ClientClanService {
         }
     }
 
-    suspend fun fetchAllClansWithoutMembersSortByMemberCount(): Collection<ClanImpl> {
-        return clanRpcService.findClansByMemberCount()
+    /**
+     * Every clan without its members, most active members first, for `/clan list`. Kept for
+     * [CLAN_LIST_CACHE_TTL], so paging through the list (or many players opening it) costs one
+     * RPC instead of one per call; clans created or deleted on this server drop it at once.
+     */
+    suspend fun fetchAllClansWithoutMembersSortByMemberCount(): Collection<ClanImpl> =
+        clanListCache.get(Unit)
+
+    private fun invalidateClanList() {
+        clanListCache.underlying().synchronous().invalidateAll()
     }
 
     fun validateClanNameAndTag(name: String, tag: String): ClanValidationResult =
@@ -155,6 +172,7 @@ object ClientClanService {
 
         if (result is ClanCreationResult.Success) {
             invalidateTagSuggestions()
+            invalidateClanList()
             ClanChanges.publish(result.clan.members.map { it.uuid })
             callClanCreatedListeners(result.clan)
         }
@@ -273,6 +291,7 @@ object ClientClanService {
                 invalidateCachedClanByMember(member.uuid)
             }
             invalidateTagSuggestions()
+            invalidateClanList()
             ClanChanges.publish(clan.members.map { it.uuid })
             callClanDeletedListeners(clan)
         }

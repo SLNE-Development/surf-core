@@ -83,7 +83,8 @@ object MonitoringClient {
 
     /**
      * Samples the length of every queue every [QUEUE_SAMPLE_SECONDS] (`surf_core_queue_length`).
-     * Started by the proxy only, which runs the queues, so each queue has one series.
+     * Started by proxies only: the lengths are read from Redis and the same on every node, so the
+     * backends (which own the queues and run their transfers) would only repeat them.
      */
     fun startQueueSampler() {
         queueSampler?.cancel()

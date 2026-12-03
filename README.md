@@ -355,7 +355,7 @@ and the target backend both check; see [docs/join-requirements.md](docs/join-req
 |-----------|----------|---------|
 | `api/common` | `surf-core-api-common` (published) | Platform-independent API |
 | `api/paper`, `api/velocity`, `api/minestom` | `surf-core-api-<platform>` (published) | Command arguments and platform conveniences |
-| `monitoring` | `surf-core-monitoring` | Error reporting, metrics and log shipping (`dev.slne.surf.monitoring`) |
+| `monitoring` | `surf-core-monitoring` (published) | Error reporting, metrics and log shipping (`dev.slne.surf.monitoring`) |
 | `i18n` | `surf-core-i18n` (published) | Translation engine (`dev.slne.surf.core.i18n`); plugins check their text files with it in tests |
 | `core/core-common` | `surf-core-core-common` | Code shared by the plugins and the microservice |
 | `core/core-client` | `surf-core-core-client` | Platform-independent plugin logic |
@@ -367,6 +367,7 @@ and the target backend both check; see [docs/join-requirements.md](docs/join-req
 | `runtime/launcher`, `runtime/launcher-api` | `surf-core-launcher-server`, `surf-core-launcher-api` | Server launcher |
 | `infra/monitoring` | – | Monitoring stack (Prometheus, Loki, Grafana, Alertmanager, Alloy) |
 | `docker/test-network` | – | Local test network (see its README) |
+| `test/error-dummy-plugin` | `surf-error-dummy` | Standalone Paper plugin that throws on purpose, for the error reporting test ([error-reporting.md](docs/error-reporting.md)); not part of the root build |
 
 ## Documentation
 
@@ -390,6 +391,26 @@ and the target backend both check; see [docs/join-requirements.md](docs/join-req
 ./gradlew build
 ```
 
-Requires Java 25. CI: `.github/workflows/build.yml` builds and tests every pull request and every
-push to `feat/**`; `.github/workflows/publish.yml` publishes only from `version/*` branches and
-`v*` tags.
+Requires Java 25. `build` runs the tests and builds the release jars (`runtime/*/build/libs/*-all.jar`);
+after every release `shadowJar` (Paper, Velocity, Minestom, microservice) the task `verifyReleaseJar`
+checks that the jar contains every service file and RPC descriptor KSP generates for it (KSP has
+produced jars without them). Parallel project execution is off in `gradle.properties` for the same
+reason. CI and local builds run the same checks.
+
+The microservice image packs the verified jar:
+
+```shell
+./gradlew :surf-core-microservice:prepareMicroserviceImageContext
+docker build -f runtime/microservice/Dockerfile runtime/microservice/build/docker-context
+```
+
+House libraries (surf-api and its Gradle plugin, surf-redis, surf-rabbitmq, surf-database-r2dbc,
+surf-microservice, surf-punish) are pinned in `gradle/libs.versions.toml`, also where the surf
+Gradle plugins add them with `+`; a dynamic house-library version without a pin fails the build.
+To update one, change its version there (for surf-api-gradle-plugin also the settings plugin in
+`settings.gradle.kts`) and check `./gradlew buildEnvironment` and `dependencies`.
+
+CI: `.github/workflows/build.yml` builds and tests every pull request and every push to
+`feat/**`; `.github/workflows/publish.yml` publishes only from `version/*` branches and `v*` tags.
+It builds once and releases exactly those jars and that image, and refuses a version whose tag
+already points at another commit: raise `version=` in `gradle.properties` with every release.

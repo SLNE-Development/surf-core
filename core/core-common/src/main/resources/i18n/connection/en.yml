@@ -5,6 +5,8 @@
 connection.link.info: '<info-prefix/><info>You can link your accounts at </info>{page}<info>.</info>'
 connection.link.failed: '<error-prefix/><error>Something went wrong. Please try again later.</error>'
 connection.link.verified: '<success-prefix/><success>Your Minecraft account was verified successfully.</success>'
+connection.link.invalid-code: '<error-prefix/><error>The code is invalid or has expired. Create a new code on the website.</error>'
+connection.link.rate-limited: '<error-prefix/><error>Too many attempts. Please wait a minute.</error>'
 connection.unlink.not-linked: '<error-prefix/><error>You have no linked account.</error>'
 connection.unlink.done: '<success-prefix/><success>Your Minecraft account was unlinked.</success>'
 

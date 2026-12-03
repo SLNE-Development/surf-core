@@ -29,6 +29,8 @@ import io.ktor.http.*
 import java.util.*
 import kotlin.system.measureTimeMillis
 import kotlin.time.Duration.Companion.seconds
+import dev.slne.surf.api.core.util.logger
+import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.withTimeoutOrNull
@@ -55,11 +57,15 @@ fun linkCommand() = commandTree("link") {
         playerExecutorSuspend { player, arguments ->
             val code: String by arguments
 
-            if (!respondMinecraftAuth(player.uniqueId, code)) {
-                failCommand(player.translate("connection.link.failed"))
+            if (!linkAttempts.tryAcquire(player.uniqueId)) {
+                failCommand(player.translate("connection.link.rate-limited"))
             }
 
-            player.sendTranslated("connection.link.verified")
+            when (respondMinecraftAuth(player.uniqueId, player.username, code)) {
+                LinkResult.VERIFIED -> player.sendTranslated("connection.link.verified")
+                LinkResult.REJECTED -> failCommand(player.translate("connection.link.invalid-code"))
+                LinkResult.UNAVAILABLE -> failCommand(player.translate("connection.link.failed"))
+            }
         }
     }
 }
@@ -119,9 +125,28 @@ private suspend fun linkedAccounts(playerUuid: UUID, language: String): List<Com
     )
 }
 
-private suspend fun respondMinecraftAuth(playerUuid: UUID, code: String): Boolean =
-    withTimeoutOrNull(5.seconds) {
-        runCatching {
+private val log = logger()
+
+/** Attempts per player on this proxy; reset after a minute. */
+private val linkAttempts = LinkAttempts()
+
+private enum class LinkResult {
+    VERIFIED,
+
+    /** The auth service refused the code (4xx): wrong or expired. */
+    REJECTED,
+
+    /** The auth service could not be asked or failed (timeout, 5xx, 401/403 = our token). */
+    UNAVAILABLE,
+}
+
+/**
+ * Confirms [code] for [playerUuid] at the auth service. Failures are logged with status or cause,
+ * never with the code or the token.
+ */
+private suspend fun respondMinecraftAuth(playerUuid: UUID, playerName: String, code: String): LinkResult {
+    val status = try {
+        withTimeoutOrNull(5.seconds) {
             httpClient.post {
                 url(config.minecraftLinkEndpoint)
                 contentType(ContentType.Application.Json)
@@ -129,9 +154,38 @@ private suspend fun respondMinecraftAuth(playerUuid: UUID, code: String): Boolea
                 userAgent("surf-core-velocity/LinkCommand")
 
                 setBody(MinecraftLinkRequest(playerUuid.toString(), code))
-            }.status.isSuccess()
-        }.getOrDefault(false)
-    } ?: false
+            }.status
+        }
+    } catch (e: CancellationException) {
+        throw e
+    } catch (e: Exception) {
+        log.atWarning().withCause(e).log("Link request of %s could not be sent", playerName)
+        return LinkResult.UNAVAILABLE
+    }
+
+    return when {
+        status == null -> {
+            log.atWarning().log("Link request of %s timed out", playerName)
+            LinkResult.UNAVAILABLE
+        }
+
+        status.isSuccess() -> LinkResult.VERIFIED
+        status == HttpStatusCode.Unauthorized || status == HttpStatusCode.Forbidden -> {
+            log.atSevere().log("The auth service refused our token (%s); check the minecraft auth token", status)
+            LinkResult.UNAVAILABLE
+        }
+
+        status.value in 400..499 -> {
+            log.atInfo().log("Link code of %s refused (%s)", playerName, status)
+            LinkResult.REJECTED
+        }
+
+        else -> {
+            log.atWarning().log("Link request of %s failed (%s)", playerName, status)
+            LinkResult.UNAVAILABLE
+        }
+    }
+}
 
 @Serializable
 private data class MinecraftLinkRequest(

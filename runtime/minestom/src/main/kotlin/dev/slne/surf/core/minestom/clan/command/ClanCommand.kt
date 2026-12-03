@@ -3,6 +3,7 @@ package dev.slne.surf.core.minestom.clan.command
 import dev.slne.surf.api.minestom.command.CommandAPICommand
 import dev.slne.surf.api.minestom.command.argument.GreedyStringArgument
 import dev.slne.surf.api.minestom.command.dsl.commandAPICommand
+import dev.slne.surf.api.minestom.command.dsl.greedyStringArgument
 import dev.slne.surf.api.minestom.command.dsl.signedMessageArgument
 import dev.slne.surf.api.minestom.command.dsl.stringArgument
 import dev.slne.surf.api.minestom.command.dsl.subcommand
@@ -12,14 +13,18 @@ import dev.slne.surf.core.api.chat.message.MessageData
 import dev.slne.surf.core.api.chat.message.MessageType
 import dev.slne.surf.core.api.clan.SurfClanApi
 import dev.slne.surf.core.api.clan.clan.ClanTagColor
+import dev.slne.surf.core.api.clan.member.ClanMemberRole
 import dev.slne.surf.core.api.clan.clan.ClanTagColorUpdate
 import dev.slne.surf.core.api.player.SurfPlayer
 import dev.slne.surf.core.api.server.SurfServer
 import dev.slne.surf.core.core.client.clan.chat.formatClanChatMessage
 import dev.slne.surf.core.core.client.clan.chat.sendClanChatMessage
 import dev.slne.surf.core.core.client.clan.command.ClanArgumentNames
+import dev.slne.surf.core.core.client.clan.command.ClanAdminActor
+import dev.slne.surf.core.core.client.clan.command.ClanAdminCommands
 import dev.slne.surf.core.core.client.clan.command.ClanCommands
 import dev.slne.surf.core.core.client.clan.command.DISCORD_LINK_SUGGESTIONS
+import dev.slne.surf.core.core.client.clan.command.REMOVE_DISCORD_LINK
 import dev.slne.surf.core.core.client.clan.command.RoleChange
 import dev.slne.surf.core.core.client.clan.command.clanCommandHelp
 import dev.slne.surf.core.core.client.clan.command.handleDisbandClick
@@ -48,12 +53,15 @@ import net.kyori.adventure.chat.SignedMessage
 import net.kyori.adventure.text.Component
 import net.kyori.adventure.text.format.ShadowColor
 import net.kyori.adventure.text.format.TextColor
+import net.minestom.server.command.CommandSender
 import net.minestom.server.entity.Player
 
 private const val PLAYER = ClanArgumentNames.PLAYER
 private const val MEMBER = ClanArgumentNames.MEMBER
 private const val CLAN = ClanArgumentNames.CLAN
 private const val COLOR = ClanArgumentNames.COLOR
+private const val ROLE = "role"
+private const val TEXT = "text"
 
 /**
  * `/clan` with every subcommand, plus the shortcut `/cc`.
@@ -301,4 +309,114 @@ fun clanAdminActions() = listOf(
             sender.reply(ClanCommands.adminDelete(args.clan(CLAN, sender), sender.language()))
         }
     },
+    MinestomAdminAction(
+        "setrole", CorePermissions.Clan.ADMIN_SET_ROLE, "clan.admin.help.setrole", "<clan> <player> <role>"
+    ) {
+        withArguments(ClanByTagArgument(CLAN), ClanMemberNameArgument(PLAYER, CLAN), ClanRoleArgument(ROLE))
+        anyExecutorSuspend { sender, args ->
+            val clan = args.clan(CLAN, sender)
+            val player: String by args
+            val role: ClanMemberRole by args
+            sender.reply(ClanAdminCommands.setRole(sender.clanAdminActor(), clan, player, role, sender.language()))
+        }
+    },
+    MinestomAdminAction(
+        "transferowner", CorePermissions.Clan.ADMIN_TRANSFER_OWNER, "clan.admin.help.transferowner", "<clan> <player>"
+    ) {
+        withArguments(ClanByTagArgument(CLAN), ClanMemberNameArgument(PLAYER, CLAN))
+        anyExecutorSuspend { sender, args ->
+            val clan = args.clan(CLAN, sender)
+            val player: String by args
+            sender.reply(ClanAdminCommands.transferOwner(sender.clanAdminActor(), clan, player, sender.language()))
+        }
+    },
+    MinestomAdminAction("kick", CorePermissions.Clan.ADMIN_KICK, "clan.admin.help.kick", "<clan> <player>") {
+        withArguments(ClanByTagArgument(CLAN), ClanMemberNameArgument(PLAYER, CLAN))
+        anyExecutorSuspend { sender, args ->
+            val clan = args.clan(CLAN, sender)
+            val player: String by args
+            sender.reply(ClanAdminCommands.kick(sender.clanAdminActor(), clan, player, sender.language()))
+        }
+    },
+    MinestomAdminAction("add", CorePermissions.Clan.ADMIN_ADD, "clan.admin.help.add", "<clan> <player> [role]") {
+        withArguments(ClanByTagArgument(CLAN))
+        offlinePlayerArgument(PLAYER)
+        withOptionalArguments(ClanRoleArgument(ROLE))
+        anyExecutorSuspend { sender, args ->
+            val clan = args.clan(CLAN, sender)
+            val target = args.get<Deferred<SurfPlayer?>>(PLAYER).await()
+                ?: failCommand(sender.translate("common.command.player-not-found"))
+            val role = args.getOptional<ClanMemberRole>(ROLE) ?: ClanMemberRole.MEMBER
+            sender.reply(
+                ClanAdminCommands.add(
+                    sender.clanAdminActor(), clan, target.uuid, target.lastKnownNameOrUuid(), role, sender.language()
+                )
+            )
+        }
+    },
+    MinestomAdminAction(
+        "description", CorePermissions.Clan.ADMIN_DESCRIPTION, "clan.admin.help.description", "<set|clear> <clan> [text]"
+    ) {
+        withSubcommand(subcommand("set") {
+            withArguments(ClanByTagArgument(CLAN))
+            greedyStringArgument(TEXT)
+            anyExecutorSuspend { sender, args ->
+                val clan = args.clan(CLAN, sender)
+                val text: String by args
+                sender.reply(ClanAdminCommands.setDescription(sender.clanAdminActor(), clan, text, sender.language()))
+            }
+        })
+        withSubcommand(subcommand("clear") {
+            withArguments(ClanByTagArgument(CLAN))
+            anyExecutorSuspend { sender, args ->
+                val clan = args.clan(CLAN, sender)
+                sender.reply(ClanAdminCommands.setDescription(sender.clanAdminActor(), clan, null, sender.language()))
+            }
+        })
+    },
+    MinestomAdminAction(
+        "discord", CorePermissions.Clan.ADMIN_DISCORD, "clan.admin.help.discord", "<set|clear> <clan> [link]"
+    ) {
+        withSubcommand(subcommand("set") {
+            withArguments(
+                ClanByTagArgument(CLAN),
+                GreedyStringArgument(ClanArgumentNames.LINK)
+                    .replaceSuggestions(ArgumentSuggestions.strings(DISCORD_LINK_SUGGESTIONS - REMOVE_DISCORD_LINK)),
+            )
+            anyExecutorSuspend { sender, args ->
+                val clan = args.clan(CLAN, sender)
+                val link: String by args
+                sender.reply(ClanAdminCommands.setDiscord(sender.clanAdminActor(), clan, link, sender.language()))
+            }
+        })
+        withSubcommand(subcommand("clear") {
+            withArguments(ClanByTagArgument(CLAN))
+            anyExecutorSuspend { sender, args ->
+                val clan = args.clan(CLAN, sender)
+                sender.reply(ClanAdminCommands.setDiscord(sender.clanAdminActor(), clan, null, sender.language()))
+            }
+        })
+    },
+    MinestomAdminAction("invites", CorePermissions.Clan.ADMIN_INVITES, "clan.admin.help.invites", "<clan>") {
+        withArguments(ClanByTagArgument(CLAN))
+        anyExecutorSuspend { sender, args ->
+            sender.reply(ClanAdminCommands.invites(args.clan(CLAN, sender), sender.language()))
+        }
+    },
+    MinestomAdminAction(
+        "revokeinvite", CorePermissions.Clan.ADMIN_REVOKE_INVITE, "clan.admin.help.revokeinvite", "<clan> <player>"
+    ) {
+        withArguments(ClanByTagArgument(CLAN), ClanInviteeNameArgument(PLAYER, CLAN))
+        anyExecutorSuspend { sender, args ->
+            val clan = args.clan(CLAN, sender)
+            val player: String by args
+            sender.reply(ClanAdminCommands.revokeInvite(sender.clanAdminActor(), clan, player, sender.language()))
+        }
+    },
 )
+
+/** The sender as the actor of a clan admin action, without a uuid for the console. */
+private fun CommandSender.clanAdminActor() = when (this) {
+    is Player -> ClanAdminActor(username, uuid)
+    else -> ClanAdminActor("Console", null)
+}

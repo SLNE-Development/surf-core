@@ -20,6 +20,7 @@ import dev.slne.surf.core.api.clan.clan.ClanTagColor
 import dev.slne.surf.core.api.clan.clan.ClanTagColorUpdate
 import dev.slne.surf.core.api.clan.invite.ClanInvite
 import dev.slne.surf.core.api.clan.member.ClanMember
+import dev.slne.surf.core.api.clan.member.ClanMemberRole
 import dev.slne.surf.core.api.paper.command.argument.offlinePlayerArgument
 import dev.slne.surf.core.api.paper.util.asPlayerViewer
 import dev.slne.surf.core.api.player.SurfPlayer
@@ -27,8 +28,11 @@ import dev.slne.surf.core.core.common.player.lastKnownNameOrUuid
 import dev.slne.surf.core.api.server.SurfServer
 import dev.slne.surf.core.core.client.clan.chat.formatClanChatMessage
 import dev.slne.surf.core.core.client.clan.chat.sendClanChatMessage
+import dev.slne.surf.core.core.client.clan.command.ClanAdminActor
+import dev.slne.surf.core.core.client.clan.command.ClanAdminCommands
 import dev.slne.surf.core.core.client.clan.command.ClanCommands
 import dev.slne.surf.core.core.client.clan.command.DISCORD_LINK_SUGGESTIONS
+import dev.slne.surf.core.core.client.clan.command.REMOVE_DISCORD_LINK
 import dev.slne.surf.core.core.client.clan.command.RoleChange
 import dev.slne.surf.core.core.client.clan.command.clanCommandHelp
 import dev.slne.surf.core.core.client.clan.command.handleDisbandClick
@@ -55,6 +59,7 @@ import net.kyori.adventure.chat.SignedMessage
 import net.kyori.adventure.text.Component
 import net.kyori.adventure.text.format.ShadowColor
 import net.kyori.adventure.text.format.TextColor
+import org.bukkit.command.CommandSender
 import org.bukkit.entity.Player
 
 private const val PLAYER = ClanArgumentNames.PLAYER
@@ -62,6 +67,8 @@ private const val MEMBER = ClanArgumentNames.MEMBER
 private const val CLAN = ClanArgumentNames.CLAN
 private const val COLOR = ClanArgumentNames.COLOR
 private const val MESSAGE = ClanArgumentNames.MESSAGE
+private const val ROLE = "role"
+private const val TEXT = "text"
 
 /**
  * `/clan` with every subcommand, plus the shortcut `/cc`.
@@ -293,4 +300,116 @@ fun clanAdminActions() = listOf(
         withArguments(ClanByTagArgument(CLAN))
         anyExecutorSuspend { sender, args -> sender.reply(ClanCommands.adminDelete(args.awaiting<Clan>(CLAN), sender.language())) }
     },
+    PaperAdminAction(
+        "setrole", CorePermissions.Clan.ADMIN_SET_ROLE, "clan.admin.help.setrole", "<clan> <player> <role>"
+    ) {
+        withArguments(ClanByTagArgument(CLAN), ClanMemberNameArgument(PLAYER, CLAN), ClanRoleArgument(ROLE))
+        anyExecutorSuspend { sender, args ->
+            val player: String by args
+            val role: ClanMemberRole by args
+            sender.reply(
+                ClanAdminCommands.setRole(sender.clanAdminActor(), args.awaiting(CLAN), player, role, sender.language())
+            )
+        }
+    },
+    PaperAdminAction(
+        "transferowner", CorePermissions.Clan.ADMIN_TRANSFER_OWNER, "clan.admin.help.transferowner", "<clan> <player>"
+    ) {
+        withArguments(ClanByTagArgument(CLAN), ClanMemberNameArgument(PLAYER, CLAN))
+        anyExecutorSuspend { sender, args ->
+            val player: String by args
+            sender.reply(
+                ClanAdminCommands.transferOwner(sender.clanAdminActor(), args.awaiting(CLAN), player, sender.language())
+            )
+        }
+    },
+    PaperAdminAction("kick", CorePermissions.Clan.ADMIN_KICK, "clan.admin.help.kick", "<clan> <player>") {
+        withArguments(ClanByTagArgument(CLAN), ClanMemberNameArgument(PLAYER, CLAN))
+        anyExecutorSuspend { sender, args ->
+            val player: String by args
+            sender.reply(ClanAdminCommands.kick(sender.clanAdminActor(), args.awaiting(CLAN), player, sender.language()))
+        }
+    },
+    PaperAdminAction("add", CorePermissions.Clan.ADMIN_ADD, "clan.admin.help.add", "<clan> <player> [role]") {
+        withArguments(ClanByTagArgument(CLAN))
+        offlinePlayerArgument(PLAYER)
+        withOptionalArguments(ClanRoleArgument(ROLE))
+        anyExecutorSuspend { sender, args ->
+            val target = args.awaitingOrNull<SurfPlayer?>(PLAYER)
+                ?: failCommand(sender.translate("common.command.player-not-found"))
+            val role = args.getOrDefault(ROLE, ClanMemberRole.MEMBER) as ClanMemberRole
+            sender.reply(
+                ClanAdminCommands.add(
+                    sender.clanAdminActor(), args.awaiting(CLAN), target.uuid, target.lastKnownNameOrUuid(), role,
+                    sender.language()
+                )
+            )
+        }
+    },
+    PaperAdminAction(
+        "description", CorePermissions.Clan.ADMIN_DESCRIPTION, "clan.admin.help.description", "<set|clear> <clan> [text]"
+    ) {
+        subcommand("set") {
+            withArguments(ClanByTagArgument(CLAN))
+            greedyStringArgument(TEXT)
+            anyExecutorSuspend { sender, args ->
+                val text: String by args
+                sender.reply(
+                    ClanAdminCommands.setDescription(sender.clanAdminActor(), args.awaiting(CLAN), text, sender.language())
+                )
+            }
+        }
+        subcommand("clear") {
+            withArguments(ClanByTagArgument(CLAN))
+            anyExecutorSuspend { sender, args ->
+                sender.reply(
+                    ClanAdminCommands.setDescription(sender.clanAdminActor(), args.awaiting(CLAN), null, sender.language())
+                )
+            }
+        }
+    },
+    PaperAdminAction(
+        "discord", CorePermissions.Clan.ADMIN_DISCORD, "clan.admin.help.discord", "<set|clear> <clan> [link]"
+    ) {
+        subcommand("set") {
+            withArguments(ClanByTagArgument(CLAN))
+            greedyStringArgument(ClanArgumentNames.LINK) {
+                includeSuggestions(ArgumentSuggestions.strings(DISCORD_LINK_SUGGESTIONS - REMOVE_DISCORD_LINK))
+            }
+            anyExecutorSuspend { sender, args ->
+                val link: String by args
+                sender.reply(
+                    ClanAdminCommands.setDiscord(sender.clanAdminActor(), args.awaiting(CLAN), link, sender.language())
+                )
+            }
+        }
+        subcommand("clear") {
+            withArguments(ClanByTagArgument(CLAN))
+            anyExecutorSuspend { sender, args ->
+                sender.reply(
+                    ClanAdminCommands.setDiscord(sender.clanAdminActor(), args.awaiting(CLAN), null, sender.language())
+                )
+            }
+        }
+    },
+    PaperAdminAction("invites", CorePermissions.Clan.ADMIN_INVITES, "clan.admin.help.invites", "<clan>") {
+        withArguments(ClanByTagArgument(CLAN))
+        anyExecutorSuspend { sender, args ->
+            sender.reply(ClanAdminCommands.invites(args.awaiting(CLAN), sender.language()))
+        }
+    },
+    PaperAdminAction(
+        "revokeinvite", CorePermissions.Clan.ADMIN_REVOKE_INVITE, "clan.admin.help.revokeinvite", "<clan> <player>"
+    ) {
+        withArguments(ClanByTagArgument(CLAN), ClanInviteeNameArgument(PLAYER, CLAN))
+        anyExecutorSuspend { sender, args ->
+            val player: String by args
+            sender.reply(
+                ClanAdminCommands.revokeInvite(sender.clanAdminActor(), args.awaiting(CLAN), player, sender.language())
+            )
+        }
+    },
 )
+
+/** The sender as the actor of a clan admin action, without a uuid for the console. */
+private fun CommandSender.clanAdminActor() = ClanAdminActor(name, (this as? Player)?.uniqueId)

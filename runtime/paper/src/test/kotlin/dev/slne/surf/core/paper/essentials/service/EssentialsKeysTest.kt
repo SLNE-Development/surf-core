@@ -11,9 +11,7 @@ import dev.slne.surf.core.paper.essentials.service.EssentialsKeys.SPECIAL_ANNOUN
 import dev.slne.surf.core.paper.essentials.service.EssentialsKeys.SPECIAL_ITEM
 import dev.slne.surf.core.paper.essentials.service.EssentialsKeys.WORLD
 import dev.slne.surf.core.paper.essentials.service.EssentialsKeys.WORLD_ACCESS
-import java.lang.reflect.Proxy
 import org.bukkit.NamespacedKey
-import org.bukkit.persistence.PersistentDataContainer
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertNull
@@ -22,19 +20,7 @@ import org.junit.jupiter.api.Test
 
 class EssentialsKeysTest {
 
-    /** A container backed by [values]: only `has`, `get`, `set` and `remove` are used by the keys. */
-    private fun container(values: MutableMap<NamespacedKey, Any> = mutableMapOf()): PersistentDataContainer =
-        Proxy.newProxyInstance(javaClass.classLoader, arrayOf(PersistentDataContainer::class.java)) { _, method, args ->
-            when (method.name) {
-                "has" -> values.containsKey(args[0])
-                "get" -> values[args[0]]
-                "set" -> values.put(args[0] as NamespacedKey, args[2]).let { null }
-                "remove" -> values.remove(args[0]).let { null }
-                "isEmpty" -> values.isEmpty()
-                "getKeys" -> values.keys.toSet()
-                else -> throw UnsupportedOperationException(method.name)
-            }
-        } as PersistentDataContainer
+    private fun container(values: MutableMap<NamespacedKey, Any> = mutableMapOf()) = fakeContainer(values)
 
     @Test
     fun `keys use the namespace of the former plugin`() {

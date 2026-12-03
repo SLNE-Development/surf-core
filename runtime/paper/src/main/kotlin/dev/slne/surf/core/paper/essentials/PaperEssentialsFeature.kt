@@ -14,6 +14,8 @@ import dev.slne.surf.core.paper.essentials.listener.CanvasListener
 import dev.slne.surf.core.paper.essentials.listener.RestartRequirement
 import dev.slne.surf.core.paper.essentials.handler.LegacySignVisualHandler
 import dev.slne.surf.core.paper.essentials.service.EssentialsKeys
+import dev.slne.surf.core.paper.essentials.service.GodService
+import dev.slne.surf.core.paper.essentials.service.SpectateService
 import dev.slne.surf.core.paper.essentials.service.WorldService
 import dev.slne.surf.core.paper.monitoring.EssentialsCommandMetrics
 import dev.slne.surf.core.paper.plugin
@@ -55,15 +57,17 @@ object PaperEssentialsFeature : PaperFeature {
 
     /**
      * Moves the essentials data surf-core 3.0.x wrote under `surf-core-paper:*` on the player and
-     * the items in their inventory and ender chest (see [EssentialsKeys]). Runs on the player's
-     * thread, before [dev.slne.surf.core.paper.essentials.listener.FlyCorrectionListener] reads it
-     * (which falls back to the legacy key anyway).
+     * the items in their inventory and ender chest (see [EssentialsKeys]), takes `/god` away from
+     * a player who lost its permission and ends a `/spectate` the player left during. Runs on the
+     * player's thread.
      */
     override fun onPlayerJoin(event: PlayerJoinEvent) {
         val player = event.player
         EssentialsKeys.FLY.migrate(player.persistentDataContainer)
         migrateItems(player.inventory)
         migrateItems(player.enderChest)
+        GodService.checkPermission(player)
+        SpectateService.restore(player)
     }
 
     private fun migrateItems(inventory: Inventory) {

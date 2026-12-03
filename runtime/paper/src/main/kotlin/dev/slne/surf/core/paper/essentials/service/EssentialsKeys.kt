@@ -31,6 +31,15 @@ object EssentialsKeys {
     val SIGNED_TEXT = EssentialsKey("signed_text", PersistentDataType.STRING)
     val SIGNED_AT = EssentialsKey("signed_at", PersistentDataType.LONG)
 
+    // New in this version (no legacy data exists, the groups only keep the access uniform).
+    /** Set by `/god`; the invulnerability itself is stored by Bukkit. */
+    val GOD = EssentialsKey("god", PersistentDataType.BOOLEAN)
+
+    /** The game mode a player had before `/spectate <target>` switched them to spectator. */
+    val SPECTATE_PREVIOUS_GAME_MODE = EssentialsKey("spectate_previous_game_mode", PersistentDataType.STRING)
+    val GOD_STATE = KeyGroup(legacyWins = true, GOD)
+    val SPECTATE = KeyGroup(legacyWins = true, SPECTATE_PREVIOUS_GAME_MODE)
+
     // 3.0.x wrote these with the legacy namespace only, so a legacy value is newer than a
     // `surf-essentials` one left by the old plugin.
     val FLY = KeyGroup(legacyWins = true, FLYING)

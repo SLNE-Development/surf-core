@@ -5,6 +5,7 @@ import dev.jorel.commandapi.kotlindsl.entitySelectorArgumentManyPlayers
 import dev.slne.surf.core.core.client.i18n.sendTranslated
 import dev.slne.surf.core.core.common.permission.CorePermissions
 import dev.slne.surf.core.paper.command.PaperAdminAction
+import dev.slne.surf.core.paper.essentials.service.GodService
 
 /** `/surfcore essentials god [players]` */
 fun godAction() = PaperAdminAction(
@@ -24,7 +25,7 @@ fun godAction() = PaperAdminAction(
         val invulnerable = !players.first().isInvulnerable
 
         for (player in players) {
-            player.runOwned { it.isInvulnerable = invulnerable }
+            player.runOwned { GodService.setGod(it, invulnerable) }
 
             player.sendTranslated(if (invulnerable) "essentials.god.enabled" else "essentials.god.disabled")
         }

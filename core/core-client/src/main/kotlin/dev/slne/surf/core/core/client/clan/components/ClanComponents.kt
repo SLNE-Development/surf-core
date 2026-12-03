@@ -5,6 +5,7 @@ import dev.slne.surf.api.core.messages.CommonComponents
 import dev.slne.surf.api.core.messages.adventure.buildText
 import dev.slne.surf.core.api.clan.clan.Clan.Companion.DISCORD_LINK_REQUIRED_MEMBERS
 import dev.slne.surf.core.api.clan.member.ClanMemberRole
+import dev.slne.surf.core.core.client.clan.command.normalizeDiscordInvite
 import dev.slne.surf.core.core.client.i18n.SurfTranslations
 import dev.slne.surf.core.core.client.i18n.formatDateTime
 import dev.slne.surf.core.core.client.util.usernameOrUuid
@@ -76,7 +77,7 @@ object ClanComponents {
 
     /** Opens the clan's own Discord invite, or the network's Discord where it has none. */
     private fun discordClickEvent(clan: ClanImpl) =
-        clan.discordInvite?.let { ClickEvent.openUrl(it) } ?: CommonComponents.DISCORD_LINK.clickEvent()
+        clan.discordInvite?.let { ClickEvent.openUrl(normalizeDiscordInvite(it)) } ?: CommonComponents.DISCORD_LINK.clickEvent()
 }
 
 /** The name of this role in [language], in the role's colour. */

@@ -1,33 +1,31 @@
 package dev.slne.surf.core.launcher.server.updater.process
 
 import dev.slne.surf.core.launcher.server.updater.GitHubRepositoryCoordinates
-import dev.slne.surf.core.launcher.server.updater.UpdatablePlugin
-import java.nio.file.Path
 
 sealed interface PluginUpdateResult {
-    val plugin: UpdatablePlugin
+    val pluginId: String
 
     data class UpToDate(
-        override val plugin: UpdatablePlugin,
-        val latestVersion: String
+        override val pluginId: String,
+        val version: String
     ) : PluginUpdateResult
 
-    data class Updated(
-        override val plugin: UpdatablePlugin,
-        val previousVersion: String,
-        val installedVersion: String,
-        val installedPath: Path,
-        val backupPath: Path?
+    /** Downloaded, verified and staged; installed on the next start. */
+    data class Staged(
+        override val pluginId: String,
+        val previousVersion: String?,
+        val stagedVersion: String,
+        val jarName: String
     ) : PluginUpdateResult
 
     data class Skipped(
-        override val plugin: UpdatablePlugin,
+        override val pluginId: String,
         val reason: SkipReason,
         val message: String
     ) : PluginUpdateResult
 
     data class Failed(
-        override val plugin: UpdatablePlugin,
+        override val pluginId: String,
         val repository: GitHubRepositoryCoordinates?,
         val operation: String,
         val message: String,
@@ -39,17 +37,20 @@ sealed interface PluginUpdateResult {
 }
 
 enum class SkipReason {
-    COOLDOWN,
-    DUPLICATE_PLUGIN_ID,
+    ALREADY_STAGED,
     MALFORMED_CURRENT_VERSION,
     MALFORMED_RELEASE_VERSION,
     NO_PUBLISHED_RELEASE,
-    NO_MATCHING_ASSET
+    NO_MATCHING_ASSET,
+    NO_REPOSITORY,
+    OTHER_MINECRAFT_LINE,
+    MAJOR_UPDATE,
+    NOT_IN_MANIFEST
 }
 
 data class PluginUpdateSummary(
     val checkedPluginCount: Int,
-    val updatedCount: Int,
+    val stagedCount: Int,
     val upToDateCount: Int,
     val skippedCount: Int,
     val failedCount: Int,
@@ -62,7 +63,7 @@ data class PluginUpdateSummary(
             durationMs: Long
         ) = PluginUpdateSummary(
             checkedPluginCount = checkedPluginCount,
-            updatedCount = results.count { it is PluginUpdateResult.Updated },
+            stagedCount = results.count { it is PluginUpdateResult.Staged },
             upToDateCount = results.count { it is PluginUpdateResult.UpToDate },
             skippedCount = results.count { it is PluginUpdateResult.Skipped },
             failedCount = results.count { it is PluginUpdateResult.Failed },

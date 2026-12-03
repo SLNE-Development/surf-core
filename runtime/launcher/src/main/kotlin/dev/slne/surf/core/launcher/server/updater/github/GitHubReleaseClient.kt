@@ -1,38 +1,40 @@
 package dev.slne.surf.core.launcher.server.updater.github
 
+import com.fasterxml.jackson.databind.JsonNode
+import com.fasterxml.jackson.databind.ObjectMapper
 import dev.slne.surf.core.launcher.server.updater.GitHubRepositoryCoordinates
 import dev.slne.surf.core.launcher.server.updater.asset.ReleaseAsset
 import java.io.IOException
-import java.io.InputStream
 import java.io.Serial
 import java.net.URI
+import java.net.URLEncoder
 import java.net.http.HttpClient
+import java.net.http.HttpHeaders
 import java.net.http.HttpRequest
 import java.net.http.HttpResponse
-import java.nio.file.Files
+import java.net.http.HttpResponse.BodySubscribers
+import java.nio.channels.FileChannel
+import java.nio.charset.StandardCharsets
 import java.nio.file.Path
 import java.nio.file.StandardOpenOption
 import java.time.Duration
-import kotlin.coroutines.coroutineContext
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.ensureActive
-import kotlinx.coroutines.runInterruptible
-import kotlinx.coroutines.withContext
-import org.kohsuke.github.*
+import kotlin.time.toKotlinDuration
+import kotlinx.coroutines.TimeoutCancellationException
+import kotlinx.coroutines.future.await
+import kotlinx.coroutines.withTimeout
 
-class LatestGitHubRelease(
-    val repository: GHRepository,
-    val release: GHRelease,
+data class GitHubRelease(
     val tagName: String,
+    val htmlUrl: String?,
     val assets: List<ReleaseAsset>
 )
 
 sealed interface LatestReleaseResult {
-    data class Found(val value: LatestGitHubRelease) : LatestReleaseResult
-    data class RepositoryUnavailable(val repository: GitHubRepositoryCoordinates) :
-        LatestReleaseResult
+    data class Found(val value: GitHubRelease) : LatestReleaseResult
 
-    data class NoPublishedRelease(val repository: GitHubRepositoryCoordinates) : LatestReleaseResult
+    /** 404: the repository does not exist, is not visible to the token, or has no such release. */
+    data class NotFound(val repository: GitHubRepositoryCoordinates, val what: String) : LatestReleaseResult
+
     data class Failed(
         val repository: GitHubRepositoryCoordinates,
         val operation: String,
@@ -55,209 +57,207 @@ class GitHubAssetDownloadException(
     }
 }
 
-class GitHubReleaseClient(token: String?) {
-    private val normalizedToken = token?.trim()?.takeIf(String::isNotEmpty)
-    private val github: GitHub = GitHubBuilder()
-        .apply {
-            if (normalizedToken != null) {
-                withOAuthToken(normalizedToken)
-            }
-        }
-        .build()
+/** Parses the release JSON of the GitHub REST API (`/releases/latest`, `/releases/tags/{tag}`). */
+object ReleaseJson {
+    private val mapper = ObjectMapper()
 
-    private val downloadClient = HttpClient.newBuilder()
-        .connectTimeout(CONNECT_TIMEOUT)
-        .followRedirects(HttpClient.Redirect.NEVER)
-        .build()
+    fun parse(body: ByteArray): GitHubRelease = parse(mapper.readTree(body))
+
+    fun parse(node: JsonNode): GitHubRelease {
+        val tagName = node.path("tag_name").asText("").takeIf(String::isNotBlank)
+            ?: throw IOException("release JSON has no tag_name")
+        val assets = node.path("assets").map { asset ->
+            ReleaseAsset(
+                id = asset.path("id").asLong(),
+                name = asset.path("name").asText(),
+                size = asset.path("size").asLong(0).takeIf { it > 0 },
+                apiUri = URI(asset.path("url").asText()),
+                sha256 = parseDigest(asset.path("digest").asText(""))
+            )
+        }
+        return GitHubRelease(
+            tagName = tagName,
+            htmlUrl = node.path("html_url").asText("").takeIf(String::isNotBlank),
+            assets = assets
+        )
+    }
+
+    /** `sha256:<64 hex>` -> lower-case hex; anything else (absent, other algorithm) -> `null`. */
+    fun parseDigest(digest: String): String? {
+        val value = digest.trim()
+        if (!value.startsWith("sha256:", ignoreCase = true)) {
+            return null
+        }
+        return value.substringAfter(':').lowercase().takeIf { it.matches(Regex("[0-9a-f]{64}")) }
+    }
+}
+
+/**
+ * A small GitHub release client on the JDK HTTP client:
+ *
+ * - one request per release lookup (`/releases/latest` already lists the assets with size and
+ *   `digest`), conditional with the ETag from [cache] (a `304` does not count against the rate
+ *   limit);
+ * - every request is bounded: connect timeout, [requestTimeout] per API call, [downloadTimeout]
+ *   per download including the body; rate limits fail the call instead of sleeping;
+ * - downloads follow redirects by hand, only over https, and send the token only to the API host.
+ */
+class GitHubReleaseClient(
+    token: String?,
+    private val cache: ReleaseCache? = null,
+    private val requestTimeout: Duration = Duration.ofSeconds(20),
+    private val downloadTimeout: Duration = Duration.ofMinutes(5),
+    private val apiBase: URI = URI("https://api.github.com"),
+    private val httpClient: HttpClient = defaultHttpClient()
+) {
+    private val normalizedToken = token?.trim()?.takeIf(String::isNotEmpty)
 
     val isAuthenticated: Boolean
         get() = normalizedToken != null
 
-    suspend fun fetchLatestRelease(
-        repository: GitHubRepositoryCoordinates
-    ): LatestReleaseResult = runInterruptible(Dispatchers.IO) {
-        val githubRepository = try {
-            github.getRepository(repository.fullName)
-        } catch (_: GHFileNotFoundException) {
-            return@runInterruptible LatestReleaseResult.RepositoryUnavailable(repository)
-        } catch (exception: IOException) {
-            return@runInterruptible failure(repository, "resolve repository", exception)
-        }
+    suspend fun latestRelease(repository: GitHubRepositoryCoordinates): LatestReleaseResult =
+        fetchRelease(repository, "releases/latest", "latest release")
 
-        val release = try {
-            githubRepository.latestRelease
-        } catch (_: GHFileNotFoundException) {
-            return@runInterruptible LatestReleaseResult.NoPublishedRelease(repository)
-        } catch (exception: IOException) {
-            return@runInterruptible failure(repository, "fetch latest release", exception)
-        } ?: return@runInterruptible LatestReleaseResult.NoPublishedRelease(repository)
-
-        val assets = try {
-            release.listAssets()
-                .toList()
-                .map { asset ->
-                    ReleaseAsset(
-                        id = asset.id,
-                        name = asset.name,
-                        size = asset.size.takeIf { it > 0 },
-                        apiUri = asset.url.toURI()
-                    )
-                }
-        } catch (exception: Exception) {
-            return@runInterruptible failure(repository, "read release assets", exception)
-        }
-
-        LatestReleaseResult.Found(
-            LatestGitHubRelease(
-                repository = githubRepository,
-                release = release,
-                tagName = release.tagName,
-                assets = assets
-            )
+    suspend fun releaseByTag(repository: GitHubRepositoryCoordinates, tag: String): LatestReleaseResult =
+        fetchRelease(
+            repository,
+            "releases/tags/" + URLEncoder.encode(tag, StandardCharsets.UTF_8).replace("+", "%20"),
+            "release $tag"
         )
-    }
 
-    suspend fun downloadAsset(asset: ReleaseAsset, target: Path) = withContext(Dispatchers.IO) {
-        var uri = asset.apiUri
-        val apiAuthority = URI(github.apiUrl).authority
-        if (!uri.authority.equals(apiAuthority, ignoreCase = true)) {
-            throw GitHubAssetDownloadException(
-                status = null,
-                assetName = asset.name,
-                rateLimit = null,
-                message = "asset API URL does not belong to the configured GitHub API"
+    private suspend fun fetchRelease(
+        repository: GitHubRepositoryCoordinates,
+        path: String,
+        what: String
+    ): LatestReleaseResult {
+        val uri = apiBase.resolve("/repos/${repository.owner}/${repository.name}/$path")
+        val cached = cache?.get(uri.toString())
+        val request = apiRequest(uri)
+            .header("Accept", "application/vnd.github+json")
+            .apply { cached?.etag?.let { header("If-None-Match", it) } }
+            .build()
+
+        val response = try {
+            withTimeout(requestTimeout.toKotlinDuration()) {
+                httpClient.sendAsync(request, HttpResponse.BodyHandlers.ofByteArray()).await()
+            }
+        } catch (exception: TimeoutCancellationException) {
+            return LatestReleaseResult.Failed(repository, "fetch $what", null, "timed out after ${requestTimeout.seconds}s", null)
+        } catch (exception: IOException) {
+            return LatestReleaseResult.Failed(repository, "fetch $what", null, conciseMessage(exception), null)
+        }
+
+        val body = when (response.statusCode()) {
+            200 -> response.body().also { body ->
+                response.headers().firstValue("ETag").orElse(null)?.let { etag ->
+                    cache?.put(uri.toString(), etag, body)
+                }
+            }
+
+            304 -> cached?.body ?: return LatestReleaseResult.Failed(
+                repository, "fetch $what", 304, "304 without a cached response", response.headers().rateLimit()
+            )
+
+            404 -> return LatestReleaseResult.NotFound(repository, what)
+            else -> return LatestReleaseResult.Failed(
+                repository = repository,
+                operation = "fetch $what",
+                status = response.statusCode(),
+                message = readConciseError(response.body()),
+                rateLimit = response.headers().rateLimit()
             )
         }
 
-        repeat(MAX_REDIRECTS + 1) { redirectCount ->
-            coroutineContext.ensureActive()
-            requireSecureUri(uri, asset.name)
-
-            val request = HttpRequest.newBuilder(uri)
-                .GET()
-                .timeout(REQUEST_TIMEOUT)
-                .header("Accept", "application/octet-stream")
-                .header("User-Agent", USER_AGENT)
-                .header("X-GitHub-Api-Version", GITHUB_API_VERSION)
-                .apply {
-                    if (normalizedToken != null && uri.authority.equals(
-                            apiAuthority,
-                            ignoreCase = true
-                        )
-                    ) {
-                        header("Authorization", "Bearer $normalizedToken")
-                    }
-                }
-                .build()
-
-            val response = try {
-                runInterruptible(Dispatchers.IO) {
-                    downloadClient.send(request, HttpResponse.BodyHandlers.ofInputStream())
-                }
-            } catch (exception: IOException) {
-                throw GitHubAssetDownloadException(
-                    status = null,
-                    assetName = asset.name,
-                    rateLimit = null,
-                    message = "request failed: ${conciseMessage(exception)}",
-                    cause = exception
-                )
-            }
-
-            when (response.statusCode()) {
-                200 -> {
-                    response.body().use { input -> streamToFile(input, target) }
-                    return@withContext
-                }
-
-                in REDIRECT_STATUSES -> {
-                    response.body().close()
-                    if (redirectCount == MAX_REDIRECTS) {
-                        throw GitHubAssetDownloadException(
-                            status = response.statusCode(),
-                            assetName = asset.name,
-                            rateLimit = response.rateLimitDescription(),
-                            message = "too many redirects"
-                        )
-                    }
-                    val location = response.headers().firstValue("Location").orElse(null)
-                        ?: throw GitHubAssetDownloadException(
-                            status = response.statusCode(),
-                            assetName = asset.name,
-                            rateLimit = response.rateLimitDescription(),
-                            message = "redirect response did not include a Location header"
-                        )
-                    uri = uri.resolve(location)
-                }
-
-                else -> {
-                    val responseMessage = response.body().use(::readConciseError)
-                    throw GitHubAssetDownloadException(
-                        status = response.statusCode(),
-                        assetName = asset.name,
-                        rateLimit = response.rateLimitDescription(),
-                        message = responseMessage
-                    )
-                }
-            }
-        }
-
-        error("Unreachable redirect loop")
-    }
-
-    private suspend fun streamToFile(input: InputStream, target: Path) {
-        withContext(Dispatchers.IO) {
-            Files.newOutputStream(
-                target,
-                StandardOpenOption.WRITE,
-                StandardOpenOption.TRUNCATE_EXISTING
-            ).use { output ->
-                val buffer = ByteArray(DEFAULT_BUFFER_SIZE)
-                while (true) {
-                    coroutineContext.ensureActive()
-                    val count = input.read(buffer)
-                    if (count < 0) {
-                        break
-                    }
-                    output.write(buffer, 0, count)
-                }
-            }
+        return try {
+            LatestReleaseResult.Found(ReleaseJson.parse(body))
+        } catch (exception: Exception) {
+            LatestReleaseResult.Failed(repository, "read $what", 200, conciseMessage(exception), null)
         }
     }
 
-    private fun failure(
-        repository: GitHubRepositoryCoordinates,
-        operation: String,
-        exception: Exception
-    ) = LatestReleaseResult.Failed(
-        repository = repository,
-        operation = operation,
-        status = (exception as? HttpException)?.responseCode,
-        message = conciseMessage(exception),
-        rateLimit = lastKnownRateLimit()
-    )
-
-    @Suppress("DEPRECATION")
-    private fun lastKnownRateLimit(): String? = github.lastRateLimit().core
-        .takeIf { it.limit > 0 }
-        ?.let { rateLimit ->
-            "remaining=${rateLimit.remaining}/${rateLimit.limit}, reset=${rateLimit.resetEpochSeconds}"
+    /** Downloads [asset] into [target] (created or truncated) and forces it to disk. */
+    suspend fun downloadAsset(asset: ReleaseAsset, target: Path) {
+        var uri = asset.apiUri
+        val apiAuthority = apiBase.authority
+        if (!uri.authority.equals(apiAuthority, ignoreCase = true)) {
+            throw GitHubAssetDownloadException(null, asset.name, null, "asset API URL does not belong to the configured GitHub API")
         }
 
-    private fun HttpResponse<*>.rateLimitDescription(): String? {
-        val remaining = headers().firstValue("X-RateLimit-Remaining").orElse(null) ?: return null
-        val reset = headers().firstValue("X-RateLimit-Reset").orElse("unknown")
-        return "remaining=$remaining, reset=$reset"
+        try {
+            withTimeout(downloadTimeout.toKotlinDuration()) {
+                repeat(MAX_REDIRECTS + 1) { redirectCount ->
+                    requireSecureUri(uri, asset.name)
+                    val request = HttpRequest.newBuilder(uri)
+                        .GET()
+                        .timeout(requestTimeout)
+                        .header("Accept", "application/octet-stream")
+                        .header("User-Agent", USER_AGENT)
+                        .header("X-GitHub-Api-Version", GITHUB_API_VERSION)
+                        .apply {
+                            if (normalizedToken != null && uri.authority.equals(apiAuthority, ignoreCase = true)) {
+                                header("Authorization", "Bearer $normalizedToken")
+                            }
+                        }
+                        .build()
+
+                    val response = try {
+                        httpClient.sendAsync(request, HttpResponse.BodyHandler<ByteArray> { info ->
+                            if (info.statusCode() == 200) {
+                                BodySubscribers.mapping(
+                                    BodySubscribers.ofFile(
+                                        target,
+                                        StandardOpenOption.CREATE,
+                                        StandardOpenOption.WRITE,
+                                        StandardOpenOption.TRUNCATE_EXISTING
+                                    )
+                                ) { ByteArray(0) }
+                            } else {
+                                BodySubscribers.ofByteArray()
+                            }
+                        }).await()
+                    } catch (exception: IOException) {
+                        throw GitHubAssetDownloadException(null, asset.name, null, "request failed: ${conciseMessage(exception)}", exception)
+                    }
+
+                    when (response.statusCode()) {
+                        200 -> {
+                            FileChannel.open(target, StandardOpenOption.WRITE).use { it.force(true) }
+                            return@withTimeout
+                        }
+
+                        in REDIRECT_STATUSES -> {
+                            if (redirectCount == MAX_REDIRECTS) {
+                                throw GitHubAssetDownloadException(response.statusCode(), asset.name, response.headers().rateLimit(), "too many redirects")
+                            }
+                            val location = response.headers().firstValue("Location").orElse(null)
+                                ?: throw GitHubAssetDownloadException(
+                                    response.statusCode(), asset.name, response.headers().rateLimit(),
+                                    "redirect response did not include a Location header"
+                                )
+                            uri = uri.resolve(location)
+                        }
+
+                        else -> throw GitHubAssetDownloadException(
+                            response.statusCode(), asset.name, response.headers().rateLimit(), readConciseError(response.body())
+                        )
+                    }
+                }
+            }
+        } catch (exception: TimeoutCancellationException) {
+            throw GitHubAssetDownloadException(null, asset.name, null, "download timed out after ${downloadTimeout.seconds}s", exception)
+        }
     }
+
+    private fun apiRequest(uri: URI): HttpRequest.Builder = HttpRequest.newBuilder(uri)
+        .GET()
+        .timeout(requestTimeout)
+        .header("User-Agent", USER_AGENT)
+        .header("X-GitHub-Api-Version", GITHUB_API_VERSION)
+        .apply { normalizedToken?.let { header("Authorization", "Bearer $it") } }
 
     private fun requireSecureUri(uri: URI, assetName: String) {
         if (!uri.scheme.equals("https", ignoreCase = true) || uri.host.isNullOrBlank()) {
-            throw GitHubAssetDownloadException(
-                status = null,
-                assetName = assetName,
-                rateLimit = null,
-                message = "refused insecure or invalid redirect target"
-            )
+            throw GitHubAssetDownloadException(null, assetName, null, "refused insecure or invalid redirect target")
         }
     }
 
@@ -266,12 +266,21 @@ class GitHubReleaseClient(token: String?) {
         private const val GITHUB_API_VERSION = "2022-11-28"
         private const val MAX_REDIRECTS = 5
         private const val MAX_ERROR_BYTES = 4096
-        private val CONNECT_TIMEOUT = Duration.ofSeconds(10)
-        private val REQUEST_TIMEOUT = Duration.ofSeconds(20)
         private val REDIRECT_STATUSES = setOf(301, 302, 303, 307, 308)
 
-        private fun readConciseError(input: InputStream): String {
-            val content = input.readNBytes(MAX_ERROR_BYTES)
+        fun defaultHttpClient(): HttpClient = HttpClient.newBuilder()
+            .connectTimeout(Duration.ofSeconds(10))
+            .followRedirects(HttpClient.Redirect.NEVER)
+            .build()
+
+        private fun HttpHeaders.rateLimit(): String? {
+            val remaining = firstValue("X-RateLimit-Remaining").orElse(null) ?: return null
+            val reset = firstValue("X-RateLimit-Reset").orElse("unknown")
+            return "remaining=$remaining, reset=$reset"
+        }
+
+        private fun readConciseError(body: ByteArray): String {
+            val content = body.copyOf(minOf(body.size, MAX_ERROR_BYTES))
                 .toString(Charsets.UTF_8)
                 .replace(Regex("\\s+"), " ")
                 .trim()
@@ -282,7 +291,7 @@ class GitHubReleaseClient(token: String?) {
             }
         }
 
-        private fun conciseMessage(exception: Throwable): String = exception.message
+        internal fun conciseMessage(exception: Throwable): String = exception.message
             ?.replace(Regex("\\s+"), " ")
             ?.trim()
             ?.take(500)

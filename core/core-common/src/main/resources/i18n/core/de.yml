@@ -1,7 +1,7 @@
 # The core: /surfcore core …, /surfcorevelocity core …, connection and shutdown messages
 # (docs/translations.md). Keys: core.<area>.<name>.
 core.admin.help.reload: 'Lädt die Server-Konfiguration (config.yml) neu'
-core.admin.help.clearplayercache: 'Leert die Spieler-Caches und synchronisiert alle Server neu'
+core.admin.help.clearplayercache: 'Synchronisiert die Spieler-Sitzungen auf allen Proxys neu'
 core.admin.help.testsend: 'Testet das Senden mit Rückmeldung auf einen Server oder Proxy'
 core.admin.help.version: 'Zeigt die Version von surf-core auf diesem Proxy'
 core.admin.help.statusmessages: 'Schaltet die Service-Statusnachrichten für dich an oder aus'
@@ -11,7 +11,6 @@ core.admin.help.services: 'Zeigt alle Server im Netzwerk'
 core.admin.help.service: 'Zeigt einen Server, fährt ihn herunter oder führt einen Befehl darauf aus'
 
 core.admin.reloaded: '<success-prefix/><success>Die Konfiguration wurde neu geladen.</success>'
-core.admin.player-cache-cleared: '<success-prefix/><success>Die Spieler-Caches wurden geleert.</success>'
 core.admin.player-resync: '<info-prefix/><info>Die Spieler werden nun auf allen Servern neu synchronisiert.</info>'
 
 core.version.running: '<info-prefix/><info>Dieser Proxy läuft mit </info><var>surf-core-velocity</var><info> Version </info><var>{version}</var><info> auf </info><var>{platform} {platform-version}</var><info> von </info><var>{vendor}</var><info>.</info>'

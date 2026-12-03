@@ -21,8 +21,9 @@ fun trashCommand() = commandTree("trash") {
             type(org.bukkit.Sound.BLOCK_BARREL_OPEN)
         }, Sound.Emitter.self())
     }
-    withPermission(CorePermissions.Essentials.TRASH_COMMAND_OTHERS)
     entitySelectorArgumentOnePlayer("player") {
+        // Only the <player> branch needs the others node; on the tree it would replace the base node.
+        withPermission(CorePermissions.Essentials.TRASH_COMMAND_OTHERS)
         anyExecutor { executor, args ->
             val player: Player by args
 

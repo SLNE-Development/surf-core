@@ -77,8 +77,8 @@ Redis:
 | sync map | `surf-core:player:players`               | uuid → `PlayerSession` of every online player (written by the proxy, or by a standalone Paper server) |
 | sync map | `surf-core:server:servers`               | name → `SurfServer`                                                     |
 | sync map | `surf-core:server:proxies`               | name → `SurfProxyServer`                                                |
-| sync map | `surf-core:player:authentication`        | Velocity login handshake data                                           |
-| sync map | `surf-core:player:last-server`           | Velocity: last backend per player                                       |
+| map cache| `surf-core:player:transfer-tokens`       | Velocity: hash of a proxy transfer's one-time token, 30 s per entry    |
+| map cache| `surf-core:player:transfer-last-server`  | Velocity: backend of a player in a proxy transfer, 30 s per entry      |
 | set cache| `surf-core:transfer:transferring-uuids`  | players in a proxy transfer, 15 s                                       |
 
 Events/requests: `SurfEventFireRedisEvent` (network events such as `SurfPlayerConnectEvent`),

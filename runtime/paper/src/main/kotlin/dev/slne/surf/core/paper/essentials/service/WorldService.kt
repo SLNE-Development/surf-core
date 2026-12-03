@@ -14,13 +14,17 @@ import dev.slne.surf.core.paper.essentials.util.world.isValidWorldFolderName
 import dev.slne.surf.core.paper.essentials.util.world.unloadCanvasWorld
 import dev.slne.surf.core.paper.plugin
 import io.canvasmc.canvas.WorldUnloadResult
+import java.io.IOException
+import java.util.logging.Level
 import kotlin.io.path.ExperimentalPathApi
 import kotlin.io.path.deleteRecursively
 import kotlin.io.path.exists
 import kotlin.io.path.isDirectory
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.future.await
-import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.withContext
@@ -45,6 +49,7 @@ object WorldService {
         EssentialsKeys.WORLD.migrate(world.persistentDataContainer)
     }
 
+    /** Creates a world (Paper only; the command refuses on Folia). Fails the command on errors. */
     fun create(
         sender: CommandSender,
         name: String,
@@ -54,20 +59,11 @@ object WorldService {
         hardcore: Boolean?,
         seed: Long?,
     ) {
-        if (Bukkit.getServer().isFolia()) {
-            sender.sendTranslated("essentials.world-service.create-folia")
-            return
-        }
-
+        if (Bukkit.getServer().isFolia()) sender.failTranslated("essentials.world-service.create-folia")
         if (!isValidWorldFolderName(name)) {
-            sender.sendTranslated(INVALID_WORLD_FOLDER_NAME_KEY, invalidWorldFolderNamePlaceholder)
-            return
+            sender.failTranslated(INVALID_WORLD_FOLDER_NAME_KEY, invalidWorldFolderNamePlaceholder)
         }
-
-        if (Bukkit.getWorld(name) != null) {
-            sender.sendTranslated("essentials.world-service.already-exists")
-            return
-        }
+        if (Bukkit.getWorld(name) != null) sender.failTranslated("essentials.world-service.already-exists")
 
         val creator = WorldCreator(name)
 
@@ -76,134 +72,110 @@ object WorldService {
         generateStructures?.let { creator.generateStructures(it) }
         hardcore?.let { creator.hardcore(it) }
         seed?.let { creator.seed(it) }
+        // The creator is read by createWorld(): the generator must be set before.
+        if (type == WorldTypeArgument.WorldType.VOID) creator.generator(VoidWorldGenerator)
 
         sender.sendTranslated("essentials.world-service.creating")
 
-        val world = creator.createWorld() ?: run {
-            sender.sendTranslated("essentials.world-service.create-failed")
-            return
-        }
+        val world = creator.createWorld() ?: sender.failTranslated("essentials.world-service.create-failed")
 
         world.setGameRule(GameRules.LOCATOR_BAR, false)
         world.setGameRule(GameRules.ADVANCE_TIME, false)
         world.setGameRule(GameRules.ADVANCE_WEATHER, false)
 
-        if (type == WorldTypeArgument.WorldType.VOID) {
-            creator.generator(VoidWorldGenerator)
-            VoidWorldGenerator.addGeneratorToBukkitYml(name)
-        }
+        // Later starts load the world with the generator named in bukkit.yml.
+        if (type == WorldTypeArgument.WorldType.VOID) VoidWorldGenerator.addGeneratorToBukkitYml(name)
 
         sender.sendTranslated("essentials.world-service.created", "world" to world.name)
     }
 
+    /** Loads the world in [name] (Paper only). Fails the command on errors. */
     fun load(sender: CommandSender, name: String) {
-        if (Bukkit.getServer().isFolia()) {
-            sender.sendTranslated("essentials.world-service.load-folia")
-            return
-        }
+        if (Bukkit.getServer().isFolia()) sender.failTranslated("essentials.world-service.load-folia")
 
         val file = worldPath.resolve(name)
-        if (!file.exists() || !file.isDirectory) {
-            sender.sendTranslated("essentials.world-service.not-found")
-            return
-        }
-
-        if (Bukkit.getWorld(name) != null) {
-            sender.sendTranslated("essentials.world-service.already-loaded")
-            return
-        }
+        if (!file.exists() || !file.isDirectory) sender.failTranslated("essentials.world-service.not-found")
+        if (Bukkit.getWorld(name) != null) sender.failTranslated("essentials.world-service.already-loaded")
 
         sender.sendTranslated("essentials.world-service.loading")
 
-        val world = runCatching {
-            WorldCreator(name).createWorld() ?: run {
-                sender.sendTranslated("essentials.world-service.load-failed", "code" to "LOAD_ERR_NULL")
-                return
-            }
-        }.getOrNull() ?: run {
-            sender.sendTranslated("essentials.world-service.load-failed", "code" to "LOAD_ERR_CATCH")
-            return
-        }
+        val world = runCatching { WorldCreator(name).createWorld() }
+            .getOrElse { sender.failTranslated("essentials.world-service.load-failed", "code" to "LOAD_ERR_CATCH") }
+            ?: sender.failTranslated("essentials.world-service.load-failed", "code" to "LOAD_ERR_NULL")
 
         sender.sendTranslated("essentials.world-service.loaded", "world" to world.name)
     }
 
-    suspend fun unload(sender: CommandSender, world: World) {
-        val overworld = Bukkit.getWorlds().firstOrNull()
-            ?: sender.failTranslated("essentials.world-service.no-overworld")
-        val overworldSpawn = withContext(plugin.globalRegionDispatcher) { overworld.spawnLocation }
-
-        sender.sendTranslated("essentials.world-service.teleporting-players")
-
-        val semaphore = Semaphore(64)
-        coroutineScope {
-            playersIn(world).forEach {
-                launch {
-                    semaphore.withPermit {
-                        it.teleportAsync(overworldSpawn).await()
-                    }
-                }
-            }
-        }
-
-        sender.sendTranslated("essentials.world-service.unloading")
-
-        val result: Boolean = if (SurfApiPaper.isCanvasMc) {
-            val result = world.unloadCanvasWorld()
-            result == WorldUnloadResult.SUCCESS
-        } else {
-            @Suppress("removal", "DEPRECATION")
-            Bukkit.unloadWorld(world, true)
-        }
-
-        if (!result) {
-            sender.sendTranslated("essentials.world-service.unload-failed")
-        } else {
-            sender.sendTranslated("essentials.world-service.unloaded", "world" to world.name)
-        }
+    /** Whether [world] is the main world or its nether or end, which the server cannot do without. */
+    fun isMainWorld(world: World): Boolean {
+        val main = Bukkit.getWorlds().firstOrNull() ?: return false
+        return isMainWorldName(world.name, main.name)
     }
 
+    suspend fun unload(sender: CommandSender, world: World) {
+        if (isMainWorld(world)) sender.failTranslated("essentials.world-service.main-world")
+        evacuate(sender, world)
+
+        sender.sendTranslated("essentials.world-service.unloading")
+        if (!unloadWorld(world)) sender.failTranslated("essentials.world-service.unload-failed")
+
+        sender.sendTranslated("essentials.world-service.unloaded", "world" to world.name)
+    }
+
+    /**
+     * Unloads [world] and deletes its folder. The command asks for a confirmation first and never
+     * reaches this for the main worlds; the files are deleted off the server thread.
+     */
     @OptIn(ExperimentalPathApi::class)
     suspend fun delete(sender: CommandSender, world: World) {
+        if (isMainWorld(world)) sender.failTranslated("essentials.world-service.main-world")
+        val path = world.worldPath
+        val name = world.name
+        if (!path.exists() || !path.isDirectory()) sender.failTranslated("essentials.world-service.not-found")
+
+        evacuate(sender, world)
+        if (!unloadWorld(world)) sender.failTranslated("essentials.world-service.unload-failed")
+
+        try {
+            withContext(Dispatchers.IO) { path.deleteRecursively() }
+        } catch (e: IOException) {
+            plugin.logger.log(Level.WARNING, "Could not delete the folder of the world $name", e)
+            sender.failTranslated("essentials.world-service.delete-failed", "world" to name)
+        }
+        VoidWorldGenerator.removeGeneratorFromBukkitYml(name)
+
+        sender.sendTranslated("essentials.world-service.deleted", "world" to name)
+    }
+
+    /** Teleports every player out of [world] to the spawn of the main world; fails if one stays. */
+    private suspend fun evacuate(sender: CommandSender, world: World) {
         val overworld = Bukkit.getWorlds().firstOrNull()
             ?: sender.failTranslated("essentials.world-service.no-overworld")
         val spawnLocation = withContext(plugin.globalRegionDispatcher) { overworld.spawnLocation }
 
-        val semaphore = Semaphore(64)
-        coroutineScope {
-            playersIn(world).forEach { player ->
-                launch {
-                    semaphore.withPermit {
-                        player.teleportAsync(spawnLocation).await()
-                    }
-                }
-            }
-        }
+        sender.sendTranslated("essentials.world-service.teleporting-players")
 
-        val result = if (SurfApiPaper.isCanvasMc) {
-            val result = world.unloadCanvasWorld()
-            result == WorldUnloadResult.SUCCESS
+        val semaphore = Semaphore(64)
+        val moved = coroutineScope {
+            playersIn(world).map { player ->
+                async { semaphore.withPermit { player.teleportAsync(spawnLocation).await() } }
+            }.awaitAll()
+        }
+        if (moved.any { !it }) sender.failTranslated("essentials.world-service.players-remaining")
+    }
+
+    private suspend fun unloadWorld(world: World): Boolean =
+        if (SurfApiPaper.isCanvasMc) {
+            world.unloadCanvasWorld() == WorldUnloadResult.SUCCESS
         } else {
             @Suppress("removal", "DEPRECATION")
             Bukkit.unloadWorld(world, true)
         }
 
-        if (!result) {
-            sender.sendTranslated("essentials.world-service.unload-failed")
-        } else {
-            val path = world.worldPath
-            if (!path.exists() || !path.isDirectory()) {
-                sender.sendTranslated("essentials.world-service.not-found")
-                return
-            }
-
-            path.deleteRecursively()
-            VoidWorldGenerator.removeGeneratorFromBukkitYml(world.name)
-
-            sender.sendTranslated("essentials.world-service.deleted", "world" to world.name)
-        }
-    }
-
     /** The players in [world], without its player list (which belongs to other threads on Folia). */
     private fun playersIn(world: World) = Bukkit.getOnlinePlayers().filter { it.world == world }
 }
+
+/** Whether [name] is the world [main] or its nether or end (Bukkit names them `<main>_nether`, `<main>_the_end`). */
+internal fun isMainWorldName(name: String, main: String): Boolean =
+    name == main || name == "${main}_nether" || name == "${main}_the_end"

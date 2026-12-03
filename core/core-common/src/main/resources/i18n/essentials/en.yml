@@ -245,6 +245,7 @@ essentials.world.already-locked: '<error-prefix/><error>The world is already loc
 essentials.world.locked: '<success-prefix/><success>The world </success><var>{world}</var><success> was locked.</success>'
 essentials.world.not-locked: '<error-prefix/><error>The world is not locked.</error>'
 essentials.world.unlocked: '<success-prefix/><success>The world </success><var>{world}</var><success> was unlocked.</success>'
+essentials.world.delete-confirm: '<warning-prefix/><warning>The world </warning><var>{world}</var><warning> will be deleted permanently. To confirm: </warning>{command}'
 essentials.world.folia-unsupported: '<error-prefix/><error>This command is not supported on Folia servers.</error>'
 essentials.world.folia-non-canvas-unsupported: '<error-prefix/><error>This command is not supported on Folia servers without Canvas.</error>'
 essentials.world.teleporting: '<info-prefix/><info>Teleporting you to the world </info><var>{world}</var><info>...</info>'
@@ -589,6 +590,9 @@ essentials.world-service.unloading: '<info-prefix/><info>Unloading the world...<
 essentials.world-service.unload-failed: '<error-prefix/><error>The world could not be unloaded.</error>'
 essentials.world-service.unloaded: '<success-prefix/><success>The world </success><var>{world}</var><success> has been unloaded.</success>'
 essentials.world-service.deleted: '<success-prefix/><success>The world </success><var>{world}</var><success> has been deleted.</success>'
+essentials.world-service.main-world: '<error-prefix/><error>The main world and its nether and end cannot be unloaded or deleted.</error>'
+essentials.world-service.players-remaining: '<error-prefix/><error>Not every player could be teleported out of the world.</error>'
+essentials.world-service.delete-failed: '<error-prefix/><error>The world </error><var>{world}</var><error> was unloaded, but its folder could not be deleted completely.</error>'
 
 # /effect (Minestom: own effects)
 essentials.effect.list-self: '<info-prefix/><info>You currently have </info><var>{count}</var><info> active {count, plural, one {effect} other {effects}}: </info>{effects}'

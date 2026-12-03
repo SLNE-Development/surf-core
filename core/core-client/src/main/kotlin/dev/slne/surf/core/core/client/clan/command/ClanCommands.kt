@@ -255,8 +255,9 @@ object ClanCommands {
         }
         if (!isValidDiscordInvite(link)) return fail(language, "clan.discord.invalid-link")
 
-        clan.setDiscordInvite(link)
-        return answer(language, "clan.discord.set", "link" to link)
+        val invite = normalizeDiscordInvite(link)
+        clan.setDiscordInvite(invite)
+        return answer(language, "clan.discord.set", "link" to invite)
     }
 
     suspend fun changeColor(player: UUID, update: ClanTagColorUpdate, language: String): CommandOutcome {

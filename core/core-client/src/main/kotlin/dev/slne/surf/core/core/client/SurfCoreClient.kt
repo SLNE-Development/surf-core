@@ -1,5 +1,6 @@
 package dev.slne.surf.core.core.client
 
+import dev.slne.surf.core.core.client.config.ConfigStore
 import dev.slne.surf.core.core.client.player.KnownPlayerNames
 import dev.slne.surf.core.core.client.protocol.ProtocolVersionCheck
 import dev.slne.surf.core.core.client.settings.redis.SettingsRedisListener
@@ -14,6 +15,7 @@ import dev.slne.surf.core.core.common.server.remote.ExecuteCommandRedisListener
 import dev.slne.surf.core.core.common.server.remote.ShutdownServerRedisListener
 import dev.slne.surf.core.core.common.transfer.SendPlayerToProxyListener
 import dev.slne.surf.core.core.common.transfer.SendPlayerToServerListener
+import dev.slne.surf.core.core.common.util.runShutdownSteps
 import dev.slne.surf.rabbitmq.api.ClientRabbitMQApi
 import dev.slne.surf.redis.RedisApi
 import java.nio.file.Path
@@ -36,7 +38,8 @@ import kotlinx.coroutines.withContext
  * 4. [connectRedis] once, after every feature has loaded and before any feature is enabled.
  * 5. [disable] once, after every feature has been disabled.
  *
- * [connectRabbit], [connectRedis] and [disable] are idempotent.
+ * [connectRabbit], [connectRedis] and [disable] are idempotent. A connect that failed is not
+ * retried: the platform plugin treats it as a failed start and calls [disable].
  */
 object SurfCoreClient {
     @Volatile
@@ -45,9 +48,27 @@ object SurfCoreClient {
     @Volatile
     private var redis: RedisApi? = null
 
-    private var rabbitConnected = false
-    private var redisConnected = false
+    /**
+     * Where a connection stands. [ATTEMPTED] stays after a failed connect: the connection is
+     * neither usable nor retried (surf-rabbitmq and surf-redis cannot connect a frozen API twice),
+     * but [disable] still closes whatever the attempt opened.
+     */
+    private enum class Connection { NEW, ATTEMPTED, CONNECTED }
+
+    @Volatile
+    private var rabbitConnection = Connection.NEW
+
+    @Volatile
+    private var redisConnection = Connection.NEW
+
+    @Volatile
     private var disabled = false
+
+    /** Whether RabbitMQ is connected (a failed [connectRabbit] leaves this `false`). */
+    val isRabbitConnected: Boolean get() = rabbitConnection == Connection.CONNECTED
+
+    /** Whether Redis is connected (a failed [connectRedis] leaves this `false`). */
+    val isRedisConnected: Boolean get() = redisConnection == Connection.CONNECTED
 
     val rabbitApi: ClientRabbitMQApi
         get() = rabbit ?: error("SurfCoreClient.load(dataPath) has not been called yet")
@@ -87,20 +108,40 @@ object SurfCoreClient {
         VanishedPlayers.register(redisApi)
     }
 
+    /**
+     * Connects RabbitMQ. Throws when the broker cannot be reached; a second call after a failure
+     * throws again instead of pretending to be connected.
+     */
     suspend fun connectRabbit() {
-        if (rabbitConnected) return
-        rabbitConnected = true
+        when (rabbitConnection) {
+            Connection.CONNECTED -> return
+            Connection.ATTEMPTED -> error("The RabbitMQ connection of surf-core failed before; restart the server")
+            Connection.NEW -> Unit
+        }
+        rabbitConnection = Connection.ATTEMPTED
         rabbitApi.freezeAndConnect()
+        rabbitConnection = Connection.CONNECTED
     }
 
+    /**
+     * Connects Redis and starts listening on the change bus. Throws when Redis cannot be reached;
+     * a second call after a failure throws again.
+     */
     suspend fun connectRedis() {
-        if (redisConnected) return
-        redisConnected = true
+        when (redisConnection) {
+            Connection.CONNECTED -> return
+            Connection.ATTEMPTED -> error("The Redis connection of surf-core failed before; restart the server")
+            Connection.NEW -> Unit
+        }
+        redisConnection = Connection.ATTEMPTED
         withContext(Dispatchers.IO) {
             redisApi.freezeAndConnect()
         }
+        redisConnection = Connection.CONNECTED
         // The change bus is a raw pub/sub channel, independent of the frozen surf-redis registry.
         Changes.connect(redisApi)
+        // Changes published between the config store's first load and this point were missed.
+        ConfigStore.resyncAfterConnect()
     }
 
     /** Convenience for [connectRabbit] followed by [connectRedis]. */
@@ -118,19 +159,27 @@ object SurfCoreClient {
         KnownPlayerNames.startPulling(scope)
     }
 
+    /**
+     * Closes everything [load] and the connect calls opened, also after a failed start. Every
+     * step runs even when an earlier one throws ([runShutdownSteps]). The process is expected to
+     * end afterwards: surf-core does not support being enabled again in the same class loader
+     * (`/reload`, plugin managers).
+     */
     suspend fun disable() {
         if (disabled) return
         disabled = true
 
-        if (redisConnected) {
-            Changes.disconnect()
-            withContext(Dispatchers.IO) {
-                redisApi.disconnect()
+        runShutdownSteps {
+            step("config store") { ConfigStore.stop() }
+            step("change bus") { Changes.close() }
+            step("redis") {
+                if (redisConnection != Connection.NEW) {
+                    withContext(Dispatchers.IO) { redis?.disconnect() }
+                }
             }
-        }
-
-        if (rabbitConnected) {
-            rabbitApi.disconnect()
+            step("rabbitmq") {
+                if (rabbitConnection != Connection.NEW) rabbit?.disconnect()
+            }
         }
     }
 }

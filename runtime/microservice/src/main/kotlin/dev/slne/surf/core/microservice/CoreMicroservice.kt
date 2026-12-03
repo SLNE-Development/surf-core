@@ -5,6 +5,7 @@ import dev.slne.surf.core.core.common.CORE_CONNECTION_NAME
 import dev.slne.surf.core.core.common.CoreSerializerModule
 import dev.slne.surf.core.core.common.change.Changes
 import dev.slne.surf.core.core.common.protocol.CoreInfoRpcService
+import dev.slne.surf.core.core.common.util.runShutdownSteps
 import dev.slne.surf.core.microservice.chat.ChatMicroserviceModule
 import dev.slne.surf.core.microservice.clan.ClanMicroserviceModule
 import dev.slne.surf.core.microservice.commandcontrol.CommandControlMicroserviceModule
@@ -109,15 +110,26 @@ class CoreMicroservice : Microservice() {
         modules.forEach { it.start() }
     }
 
+    /**
+     * Also called after a failed bootstrap (on connections that never opened). Every step runs
+     * even when an earlier one throws, so one failing module never leaves RabbitMQ, Redis or the
+     * database open.
+     */
     override suspend fun onDisable() {
-        modules.forEach { it.stop() }
-        MicroserviceMonitoring.rabbitConnected(false)
-        MicroserviceMonitoring.stop()
-        rabbitApi.disconnect()
-        Changes.disconnect()
-        withContext(Dispatchers.IO) { redisApi.disconnect() }
-        redisInstance.shutdown()
-        databaseApi.shutdown()
-        MicroserviceErrorReporting.shutdown()
+        runShutdownSteps {
+            for (module in modules) {
+                step("module ${module::class.simpleName}") { module.stop() }
+            }
+            step("monitoring") {
+                MicroserviceMonitoring.rabbitConnected(false)
+                MicroserviceMonitoring.stop()
+            }
+            step("rabbitmq") { rabbitApi.disconnect() }
+            step("change bus") { Changes.close() }
+            step("redis") { withContext(Dispatchers.IO) { redisApi.disconnect() } }
+            step("redis instance") { redisInstance.shutdown() }
+            step("database") { databaseApi.shutdown() }
+            step("error reporting") { MicroserviceErrorReporting.shutdown() }
+        }
     }
 }

@@ -130,9 +130,16 @@ Minestom keeps its `/nmaxplayers` until the network commands are swept (phase C)
   (`MaintenanceTexts`, server-list texts without a player, so they stay config values and are not
   translated); the maintenance **state** stays in Redis (`maintenance:global`,
   `maintenance:servers`) on surf-core's shared Redis connection (no connection of its own since
-  phase C), with `maintenance/config.yml` as the proxy's local copy: written on shutdown, it seeds
-  Redis when Redis lost the state (flush, no persistence), so a network in maintenance does not open
-  by accident. discord-link's `enabled`/`membershipRequired` are feature
+  phase C), with `maintenance/config.yml` as the proxy's local copy: written on every change (also
+  changes made on other proxies) and on shutdown, it seeds Redis only when Redis lost the state
+  (flush, no persistence; the marker `maintenance:initialized` tells that apart from "no server in
+  maintenance"), so a network in maintenance does not open by accident.
+- Countdowns are shared in Redis (`maintenance:countdowns`): `status`, `cancel` and `disable` work
+  on every proxy, each proxy announces them to its own players, the first proxy to claim a due
+  countdown switches maintenance on, and they survive a restart of the proxy that started them.
+  `enable` without a countdown kicks like the end of a countdown. Server maintenance moves the
+  players of that server to the first server of the proxy's try list that is not in maintenance;
+  only who cannot be moved is disconnected. discord-link's `enabled`/`membershipRequired` are feature
   `discord-link`. The join gates have no config of their own (the player limit is the server's).
 
 ## Deployment notes

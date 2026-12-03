@@ -319,7 +319,7 @@ to see the admin command at all. `/hub` (`/lobby`, `/l`) and `/whereami` stay pl
 | `/lastseen <player>` | `/surfcore network lastseen <player>` |
 | `/nbroadcast <message>` | `/surfcore network broadcast <message>` |
 | `/ntp <target>` | `/surfcore network teleport <player>` (Paper's `/tp` is network-wide as well) |
-| `/surfcore core reload` | unchanged |
+| `/surfcore core reload` | only checks `config.yml` and lists the changed fields: it is the server's identity and takes effect on the next restart |
 | `/surfcore core clearinternalplayercache` | `/surfcore core clearplayercache` (only asks the proxies to resynchronise; it no longer clears the network-wide session map) |
 | `/surfcore core testawaitingsend server\|proxy <ziel>` | `/surfcore core testsend server\|proxy <target>` |
 | `/core` (Velocity) | `/surfcorevelocity core version` |

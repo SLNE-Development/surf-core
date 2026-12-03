@@ -27,7 +27,11 @@ class VisibleLocalPlayerArgument(nodeName: String) :
     CustomArgument<Player, String>(StringArgument(nodeName), { info ->
         Bukkit.getPlayerExact(info.input)
             ?.takeIf { SurfCoreApi.canSee(info.sender.asPlayerViewer(), SurfPlayer(it.uniqueId)) }
-            ?: failCommand(info.sender.translate(CommandMessages.PLAYER_NOT_FOUND_KEY))
+            // CommandAPI only turns a CustomArgumentException into the message; anything else
+            // (failCommand's exception included) becomes its raw "Error in executing command".
+            ?: throw CustomArgument.CustomArgumentException.fromAdventureComponent(
+                info.sender.translate(CommandMessages.PLAYER_NOT_FOUND_KEY)
+            )
     }) {
     init {
         replaceSuggestions(ArgumentSuggestions.stringCollection { info ->

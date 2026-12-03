@@ -17,6 +17,15 @@ object CoreAdminCommands {
         audience.sendTranslated("core.admin.player-resync")
     }
 
-    /** Tells [audience] that the server configuration was read again. */
-    fun configReloaded(audience: Audience) = audience.sendTranslated("core.admin.reloaded")
+    /**
+     * `reload`: `config.yml` is this server's identity and only read at start, so this only tells
+     * [audience] which of its fields ([changed]) take effect with the next restart.
+     */
+    fun identityChecked(audience: Audience, changed: List<String>) {
+        if (changed.isEmpty()) {
+            audience.sendTranslated("core.admin.reload-unchanged")
+        } else {
+            audience.sendTranslated("core.admin.reload-restart-required", "fields" to changed.joinToString(", "))
+        }
+    }
 }

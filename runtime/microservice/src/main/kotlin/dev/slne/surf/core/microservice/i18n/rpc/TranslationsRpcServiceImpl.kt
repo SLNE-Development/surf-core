@@ -11,6 +11,7 @@ import dev.slne.surf.core.core.common.i18n.rpc.TranslationsRpcService
 import dev.slne.surf.core.i18n.Languages
 import dev.slne.surf.core.i18n.TranslationNamespaces
 import dev.slne.surf.core.i18n.text.TextParser
+import dev.slne.surf.core.microservice.i18n.TranslationsMicroserviceModule
 import dev.slne.surf.core.microservice.i18n.repository.TranslationRepository
 import dev.slne.surf.database.libs.org.jetbrains.exposed.v1.r2dbc.transactions.suspendTransaction
 
@@ -72,6 +73,7 @@ class TranslationsRpcServiceImpl(
         val skipped = (texts.keys - supported.keys).sorted().map { "language '$it' is not supported" }
 
         val result = suspendTransaction { TranslationRepository.seed(supported, namespace) }
+        TranslationsMicroserviceModule.warnDrifted(result.drifted)
         for ((language, keys) in result.changedKeys) Changes.publish(ChangeTypes.translation(language, keys))
 
         return TranslationSeedResult(TranslationSeedStatus.SEEDED, result.inserted, result.refreshed, skipped)

@@ -12,6 +12,7 @@ import java.util.*
 class MinestomTabPlayer(private val player: Player) : TabPlayer {
     override val uuid: UUID get() = player.uuid
     override val audience get() = player
+    override val username: String get() = player.username
 
     override fun baseName(): Component = prefixedName(player.uuid, player.username)
 

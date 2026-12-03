@@ -105,7 +105,7 @@ Follow the sections in order. Everything that changes behaviour after the switch
       `_WITHDRAW_COOLDOWN` (30m), `_COOLDOWN_ESCALATION_WINDOW` (30d), `_MAX_COOLDOWN` (7d)
       (formerly `SURF_PLAYER_FRIEND_REQUEST_*`).
 - [ ] Error reporting: `SURF_CORE_SENTRY_DSN`, optional `SURF_CORE_SENTRY_ENVIRONMENT`
-      (default `production`) and `SURF_CORE_SERVER_NAME` (default: the container's host name), see §6.
+      (default `production`) and `SURF_CORE_SERVER_NAME` (default: `microservice`), see §6.
 - [ ] Configure the Discord bot token in `config/social.properties` of the microservice.
 - [ ] Start the microservice **before any server** and wait for it to be ready. On its first start
       it creates the new tables (`config_entries`, `translations`, `command_control_groups`, the
@@ -182,7 +182,7 @@ Secrets are no longer read from config files and are never stored in the databas
 | `SURF_CORE_SENTRY_DSN` | Paper, Velocity, Minestom, microservice | GlitchTip DSN; without it errors are only logged ([error-reporting.md](error-reporting.md)) |
 | `SURF_CORE_SENTRY_ENVIRONMENT` | all (optional) | default `production` |
 | `SURF_CORE_SENTRY_DEBUG`, `SURF_CORE_SENTRY_RETRY_SECONDS` | all (optional) | SDK debug output, retry interval for cached events |
-| `SURF_CORE_SERVER_NAME` | microservice (optional) | server name in GlitchTip, default: host name |
+| `SURF_CORE_SERVER_NAME` | microservice (optional) | server name in GlitchTip and Loki, default: `microservice` |
 | `SURF_CORE_CONTENTCREATOR_TWITCH_CLIENT_ID`, `SURF_CORE_CONTENTCREATOR_TWITCH_CLIENT_SECRET` | Paper, Minestom | content creator live detection |
 | `SURF_CORE_CONNECTION_MINECRAFT_AUTH_TOKEN` | Velocity | `/link` |
 | `SURF_CORE_CHAT_OPENAI_API_KEY` | Paper, Minestom | chat AI moderation (only with `enabled: true` in the store) |

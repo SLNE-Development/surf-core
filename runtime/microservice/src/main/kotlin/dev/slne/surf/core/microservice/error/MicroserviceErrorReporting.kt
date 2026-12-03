@@ -5,7 +5,6 @@ import dev.slne.surf.core.core.common.monitoring.CoreMonitoring
 import dev.slne.surf.monitoring.error.ReportingRpcService
 import dev.slne.surf.monitoring.error.SurfErrorReporter
 import dev.slne.surf.rabbitmq.api.ServerRabbitMQApi
-import java.net.InetAddress
 import java.nio.file.Path
 
 /**
@@ -16,10 +15,14 @@ object MicroserviceErrorReporting {
     /** The name events of this microservice carry as `server`. */
     const val SERVER_NAME_ENV = "SURF_CORE_SERVER_NAME"
 
+    /**
+     * The default `server` of the microservice. Not the host name: that of a container changes on
+     * every deployment and would start new series in Prometheus and new streams in Loki.
+     */
+    private const val DEFAULT_SERVER_NAME = "microservice"
+
     fun install(dataDirectory: Path) {
-        val name = System.getenv(SERVER_NAME_ENV)?.takeUnless { it.isBlank() }
-            ?: runCatching { InetAddress.getLocalHost().hostName }.getOrNull()
-            ?: "microservice"
+        val name = System.getenv(SERVER_NAME_ENV)?.takeUnless { it.isBlank() } ?: DEFAULT_SERVER_NAME
         SurfErrorReporter.install(
             CoreMonitoring.errorSetup(
                 platform = "microservice",

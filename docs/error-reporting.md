@@ -11,7 +11,7 @@ tables in our database and no in-game error command (merge plan §10).
 |---|---|---|
 | `SURF_CORE_SENTRY_DSN` | every Paper, Velocity, Minestom server and the microservice | DSN of the GlitchTip project (*Project settings → Client keys*). **Not set: nothing is sent**, errors are only logged (with a code). |
 | `SURF_CORE_SENTRY_ENVIRONMENT` | same | `environment` of the events, default `production` (e.g. `staging`, `test`). |
-| `SURF_CORE_SERVER_NAME` | microservice | `server` tag of the microservice, default the host name. Plugins use their surf-core server name. |
+| `SURF_CORE_SERVER_NAME` | microservice | `server` tag of the microservice, default `microservice`. Plugins use their surf-core server name. |
 | `SURF_CORE_SENTRY_RETRY_SECONDS` | every server and the microservice | how often events cached during an outage are retried, default `60`. |
 | `SURF_CORE_SENTRY_DEBUG` | every server and the microservice | `true` prints the SDK's own diagnostics to stdout. |
 

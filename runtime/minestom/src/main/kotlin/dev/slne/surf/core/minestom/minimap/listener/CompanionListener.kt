@@ -37,6 +37,7 @@ object CompanionListener : EventRegistrar {
                 // JourneyMap's requests for its permissions, and the world ID JourneyMap and VoxelMap ask for.
                 if (event.identifier != WorldInfo.CHANNEL && !JourneyMapChannels.isJourneyMap(event.identifier)) return@addListener
                 val instance = player.instance ?: return@addListener
+                if (!MapSyncService.mayAnswer(player.uuid, event.identifier)) return@addListener
                 MapSyncService.answer(MinestomMinimapPlayer(player, instance), event.identifier)
                 return@addListener
             }

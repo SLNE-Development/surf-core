@@ -12,11 +12,16 @@ import kotlinx.serialization.Contextual
 import kotlinx.serialization.Serializable
 
 object SendPlayerToServerRequest {
+    /**
+     * @property quiet the caller reports a refusal itself (the queue), so the proxy does not tell
+     *   the player why a join gate refused the connection
+     */
     @Serializable
     data class Request(
         val player: SurfPlayer,
         val server: SurfServer,
-        val requestId: @Contextual UUID
+        val requestId: @Contextual UUID,
+        val quiet: Boolean = false,
     ) : RedisRequest()
 
     @Serializable
@@ -26,6 +31,6 @@ object SendPlayerToServerRequest {
     data class Response(val requestId: @Contextual UUID, val status: SurfServerConnectResult) :
         RedisEvent()
 
-    suspend fun createRequest(player: SurfPlayer, server: SurfServer, requestId: UUID) =
-        CoreInstance.redisApi.sendRequest<Acknowledged>(Request(player, server, requestId))
+    suspend fun createRequest(player: SurfPlayer, server: SurfServer, requestId: UUID, quiet: Boolean = false) =
+        CoreInstance.redisApi.sendRequest<Acknowledged>(Request(player, server, requestId, quiet))
 }

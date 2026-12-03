@@ -107,8 +107,6 @@ object QueuePlayerListener {
         }
 
         try {
-            event.player.sendTranslated("queue.reconnect.auto-queued", "server" to targetServer)
-
             val enqueued = SurfQueueApi
                 .queue(targetServer)
                 .enqueue(uuid)
@@ -116,6 +114,8 @@ object QueuePlayerListener {
             QueueReconnectStore.remove(uuid)
 
             if (enqueued) {
+                // Only once it is true.
+                event.player.sendTranslated("queue.reconnect.auto-queued", "server" to targetServer)
                 log.atInfo()
                     .log(
                         "Automatically queued %s for %s after reconnect",
@@ -140,6 +140,12 @@ object QueuePlayerListener {
         val uuid = event.player.uniqueId
 
         storeReconnectEntry(event)
+
+        // A failed login (e.g. a second login of a player who is online through another proxy) is
+        // no disconnect of the queued player.
+        if (event.loginStatus != DisconnectEvent.LoginStatus.SUCCESSFUL_LOGIN) {
+            return
+        }
 
         coroutineScope {
             for (queue in RedisQueueService.getAll()) {

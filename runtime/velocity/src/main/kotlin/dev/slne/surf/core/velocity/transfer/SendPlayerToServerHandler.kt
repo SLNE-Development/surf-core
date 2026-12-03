@@ -38,7 +38,7 @@ object SendPlayerToServerHandler {
                 CoreInstance.redisApi.publishEvent(
                     SendPlayerToServerRequest.Response(
                         request.requestId,
-                        player.connectAwaiting(server)
+                        player.connectAwaiting(server, quiet = request.quiet)
                     )
                 ).await()
             }
@@ -47,11 +47,26 @@ object SendPlayerToServerHandler {
 
 }
 
-suspend fun Player.connectAwaiting(server: RegisteredServer): SurfServerConnectResult = try {
-    createConnectionRequest(server)
-        .connect()
-        .await()
-        .convertResult()
+/**
+ * Connects this player to [server] and awaits the outcome. A connection refused by a join gate
+ * answers [SurfServerConnectResult.Status.CONNECTION_CANCELLED] with the gate's id
+ * ([SurfServerConnectResult.deniedBy]) and its reason, see [ServerConnectDenials].
+ *
+ * @param quiet the requester tells the player about a refusal itself
+ */
+suspend fun Player.connectAwaiting(server: RegisteredServer, quiet: Boolean = false): SurfServerConnectResult = try {
+    val (result, denial) = ServerConnectDenials.track(uniqueId, server.serverInfo.name, quiet) {
+        createConnectionRequest(server)
+            .connect()
+            .await()
+            .convertResult()
+    }
+
+    if (denial != null && result.status == SurfServerConnectResult.Status.CONNECTION_CANCELLED) {
+        SurfServerConnectResult(result.status, denial.reason, denial.requirementId)
+    } else {
+        result
+    }
 } catch (e: Exception) {
     if (e is CancellationException) throw e
     plugin.logger.warn("Failed to connect player $username to server ${server.serverInfo.name}", e)

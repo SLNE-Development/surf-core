@@ -22,6 +22,7 @@ import dev.slne.surf.core.i18n.Languages
 import dev.slne.surf.core.velocity.VelocityFeature
 import dev.slne.surf.core.velocity.command.VelocityAdminAction
 import dev.slne.surf.core.velocity.plugin
+import dev.slne.surf.core.velocity.transfer.ServerConnectDenials
 
 /**
  * The join gates on the proxy ([JoinRequirements]).
@@ -30,7 +31,9 @@ import dev.slne.surf.core.velocity.plugin
  * - Every server connection (initial server and switches): the proxy's requirements for the target
  *   (e.g. server maintenance), then the target backend's requirements (whitelist, discord-link,
  *   restart, max-players, …), asked over Redis. A refused switch keeps the player where they are and
- *   shows them the reason; a refused initial server disconnects them with it.
+ *   shows them the reason; a refused initial server disconnects them with it. A switch requested by
+ *   surf-core ([ServerConnectDenials]) answers the refusal to the requester; a quiet requester (the
+ *   queue) tells the player itself.
  *
  * Refusals are written in the player's language; the backend gets it with the check, since it does
  * not know the player yet.
@@ -67,9 +70,11 @@ object VelocityJoinFeature : VelocityFeature {
         log.atInfo().log("%s may not join %s (%s)", player.username, serverName, denial.requirementId)
 
         event.result = ServerPreConnectEvent.ServerResult.denied()
+        // A request of surf-core (e.g. the queue) gets the refusal as its result.
+        val requesterReports = ServerConnectDenials.recordDenial(player.uniqueId, serverName, denial)
         if (player.currentServer.isEmpty) {
             player.disconnect(denial.reason)
-        } else {
+        } else if (!requesterReports) {
             player.sendMessage(denial.reason)
         }
     }

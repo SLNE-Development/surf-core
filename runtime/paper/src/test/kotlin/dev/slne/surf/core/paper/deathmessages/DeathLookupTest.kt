@@ -50,7 +50,7 @@ class DeathLookupTest {
             worldUuid = world, server = "event01", limit = 9_999,
         )
 
-        val query = DeathLookupService.query(filter, local)
+        val query = DeathLookupService.query(filter, "event01", local)
 
         assertEquals("event01", query.server)
         assertEquals(local, query.legacyWorlds, "deaths without a server count as this server's in its worlds")
@@ -59,8 +59,13 @@ class DeathLookupTest {
         assertEquals(DeathQuery.MAX_LIMIT, query.limit)
         assertFalse(query.withItems)
 
-        val everywhere = DeathLookupService.query(filter.copy(server = null, worldUuid = null, radius = null), local)
+        val everywhere = DeathLookupService.query(filter.copy(server = null, worldUuid = null, radius = null), "event01", local)
         assertNull(everywhere.server)
         assertEquals(emptyList<UUID>(), everywhere.legacyWorlds)
+
+        // another server's search must not pick up this server's old deaths
+        val other = DeathLookupService.query(filter.copy(server = "lobby02", worldUuid = null, radius = null), "event01", local)
+        assertEquals("lobby02", other.server)
+        assertEquals(emptyList<UUID>(), other.legacyWorlds)
     }
 }

@@ -104,7 +104,7 @@ fun lookupCommand() = subcommand("lookup") {
 
         player.sendMessage(SurfTranslations.translate(language, "deathmessages.lookup.searching"))
 
-        val deaths = DeathLookupService.lookup(filter, server.worlds.map { it.uid })
+        val deaths = DeathLookupService.lookup(filter, ConfigStore.identity.server, server.worlds.map { it.uid })
         if (deaths.isEmpty()) failCommand(SurfTranslations.translate(language, "deathmessages.lookup.empty"))
         unknownPageMessage(language, page, deaths.size, RESULTS_PER_PAGE)?.let { failCommand(it) }
 

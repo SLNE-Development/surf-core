@@ -8,15 +8,19 @@ import java.util.*
 
 /** `/death lookup`: every filter runs in the database (no inventories are transferred). */
 object DeathLookupService {
-    /** The deaths of [filter]; [localWorlds] are the worlds of this server (for deaths without server). */
-    suspend fun lookup(filter: DeathLookupFilter, localWorlds: List<UUID>): List<Death> =
-        DeathRepository.findDeaths(query(filter, localWorlds))
+    /**
+     * The deaths of [filter] searched on [ownServer], whose worlds are [localWorlds] (deaths
+     * without a server in those count as its own).
+     */
+    suspend fun lookup(filter: DeathLookupFilter, ownServer: String, localWorlds: List<UUID>): List<Death> =
+        DeathRepository.findDeaths(query(filter, ownServer, localWorlds))
 
-    /** The database search of [filter]. */
-    fun query(filter: DeathLookupFilter, localWorlds: List<UUID>): DeathQuery = DeathQuery(
+    /** The database search of [filter], see [lookup]. */
+    fun query(filter: DeathLookupFilter, ownServer: String, localWorlds: List<UUID>): DeathQuery = DeathQuery(
         playerUuid = filter.playerUuid,
         server = filter.server,
-        legacyWorlds = if (filter.server == null) emptyList() else localWorlds,
+        // only this server's worlds are known here; old deaths of another server cannot be told apart
+        legacyWorlds = if (filter.server == ownServer) localWorlds else emptyList(),
         worldUuid = filter.worldUuid,
         after = filter.after,
         radius = filter.radius,

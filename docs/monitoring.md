@@ -585,6 +585,12 @@ surf-core's feature APIs, because the callers are third-party plugins.
 - **Your own log lines** already carry `plugin`. Fields put into the Log4j2 `ThreadContext`
   become metadata too.
 
+Only `dev.slne.surf.monitoring.api.*` is a stable API for other plugins. The rest of
+`surf-core-monitoring` (`SurfMetrics`, `SurfErrorReporter`, `io.sentry.*`, `io.micrometer.*`)
+is visible at compile time but relocated inside surf-core's runtime jars
+(`dev.slne.surf.core.libs.*`): a plugin calling it compiles and then fails at runtime with
+`NoSuchMethodError`/`NoClassDefFoundError`.
+
 ### Example: a fingerprint check
 
 ```kotlin

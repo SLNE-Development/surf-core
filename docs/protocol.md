@@ -283,7 +283,7 @@ Redis:
 | sync list | `surf-core:friends:friendships`             | every `Friendship`                                                                            |
 | lock      | `surf-core:friends:reload-lock`             | serializes the reload of both lists from the microservice that every server does on startup  |
 | event     | `FriendsRedisEvent(action, executorUuid, targetUuid)` | `REQUEST_SENT`, `REQUEST_REVOKED`, `REQUEST_ACCEPTED`, `REQUEST_DECLINED`, `FRIENDSHIP_REMOVED`; the servers hosting either player notify them |
-| event     | `FriendConnectionRedisEvent(playerUuid, online, serverName?)` | published by Velocity on a network join (first server connection, `serverName` = that server) and a network quit; server switches publish nothing. Every server notifies the friends it hosts; the server named `serverName` also greets the player |
+| event     | `FriendConnectionRedisEvent(playerUuid, online, serverName?)` | published by the Velocity core feature (also with friends switched off on the proxy, the chat needs it) on a network join (first server connection, `serverName` = that server) and a network quit; server switches publish nothing. Every server notifies the friends it hosts; the server named `serverName` also greets the player |
 
 Whether the target of `REQUEST_SENT` is notified is decided by the server hosting the target,
 the only one that has the target's settings cached. Likewise every server applies the friend

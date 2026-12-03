@@ -1,10 +1,5 @@
 package dev.slne.surf.core.minestom.clan.command
 
-import dev.slne.surf.core.core.client.chat.platform.ChatPlatform
-import dev.slne.surf.core.api.chat.message.MessageContext
-import dev.slne.surf.core.core.client.chat.processor.post.AiModerationPostChatProcessor
-import dev.slne.surf.core.core.client.chat.processor.post.LogPostChatProcessor
-import dev.slne.surf.core.core.client.chat.processor.runPostProcessors
 import dev.slne.surf.api.minestom.command.CommandAPICommand
 import dev.slne.surf.api.minestom.command.argument.GreedyStringArgument
 import dev.slne.surf.api.minestom.command.dsl.commandAPICommand
@@ -12,15 +7,11 @@ import dev.slne.surf.api.minestom.command.dsl.signedMessageArgument
 import dev.slne.surf.api.minestom.command.dsl.stringArgument
 import dev.slne.surf.api.minestom.command.dsl.subcommand
 import dev.slne.surf.api.minestom.command.suggestion.ArgumentSuggestions
-import dev.slne.surf.core.api.chat.message.MessageData
-import dev.slne.surf.core.api.chat.message.MessageType
 import dev.slne.surf.core.api.clan.SurfClanApi
 import dev.slne.surf.core.api.clan.clan.ClanTagColor
 import dev.slne.surf.core.api.clan.clan.ClanTagColorUpdate
 import dev.slne.surf.core.api.player.SurfPlayer
-import dev.slne.surf.core.api.server.SurfServer
-import dev.slne.surf.core.core.client.clan.chat.formatClanChatMessage
-import dev.slne.surf.core.core.client.clan.chat.sendClanChatMessage
+import dev.slne.surf.core.core.client.clan.chat.sendClanChat
 import dev.slne.surf.core.core.client.clan.command.ClanArgumentNames
 import dev.slne.surf.core.core.client.clan.command.ClanCommands
 import dev.slne.surf.core.core.client.clan.command.DISCORD_LINK_SUGGESTIONS
@@ -30,7 +21,6 @@ import dev.slne.surf.core.core.client.clan.command.handleDisbandClick
 import dev.slne.surf.core.core.client.clan.command.handleLeaveClick
 import dev.slne.surf.core.core.client.i18n.language
 import dev.slne.surf.core.core.client.i18n.translate
-import dev.slne.surf.core.core.client.util.prefixedName
 import dev.slne.surf.core.core.common.permission.CorePermissions
 import dev.slne.surf.core.core.common.player.lastKnownNameOrUuid
 import dev.slne.surf.core.api.minestom.command.argument.offlinePlayerArgument
@@ -45,11 +35,9 @@ import dev.slne.surf.core.minestom.command.pageArgument
 import dev.slne.surf.core.minestom.command.playerClickEvent
 import dev.slne.surf.core.minestom.command.playerExecutorSuspend
 import dev.slne.surf.core.minestom.command.reply
-import java.time.OffsetDateTime
 import java.util.*
 import kotlinx.coroutines.Deferred
 import net.kyori.adventure.chat.SignedMessage
-import net.kyori.adventure.text.Component
 import net.kyori.adventure.text.format.ShadowColor
 import net.kyori.adventure.text.format.TextColor
 import net.minestom.server.entity.Player
@@ -269,29 +257,7 @@ private fun clanChatCommand(name: String): CommandAPICommand = subcommand(name) 
         val clan = SurfClanApi.findClanByPlayer(player.uuid)
             ?: failCommand(player.translate("clan.common.not-in-clan"))
         val message: SignedMessage by args
-        val formatted = formatClanChatMessage(message.message(), prefixedName(player.uuid, player.username))
-
-        sendClanChatMessage(player.uuid, clan, message, formatted)
-
-        val messageData = MessageData(
-            message = Component.text(message.message()),
-            messageUuid = UUID.randomUUID(),
-            sender = player.uuid,
-            receiver = null,
-            sentAt = OffsetDateTime.now(),
-            server = SurfServer.current().name,
-            signature = message.signature(),
-            type = MessageType("CLAN_CHAT")
-        )
-
-        // In the background and isolated from each other: the command must not wait for the
-        // history and OpenAI. The history entry comes first, the AI moderation marks it deleted.
-        ChatPlatform.launchAsync {
-            runPostProcessors(
-                MessageContext(messageData, false, mutableSetOf()),
-                listOf(LogPostChatProcessor, AiModerationPostChatProcessor),
-            )
-        }
+        sendClanChat(player.uuid, player.username, clan, message)?.let { player.sendMessage(it) }
     }
 }
 

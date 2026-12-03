@@ -32,6 +32,13 @@ object FriendsClient {
     lateinit var friendships: SyncList<Friendship>
         private set
 
+    /**
+     * Whether this server holds the friends lists: the friends feature loaded them. Other features
+     * that touch friends (chat, tab) check this, so switching friends off does not break them.
+     */
+    val isLoaded: Boolean
+        get() = ::friendRequests.isInitialized && ::friendships.isInitialized
+
     /** How long a server may hold the reload lock before Redis releases it on its own. */
     private const val RELOAD_LOCK_LEASE_SECONDS = 60L
 

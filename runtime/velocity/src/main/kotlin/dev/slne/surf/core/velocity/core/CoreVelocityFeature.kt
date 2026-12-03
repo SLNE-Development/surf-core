@@ -1,6 +1,7 @@
 package dev.slne.surf.core.velocity.core
 
 import com.github.shynixn.mccoroutine.velocity.registerSuspend
+import com.velocitypowered.api.proxy.Player
 import dev.slne.surf.api.core.messages.adventure.buildText
 import dev.slne.surf.core.api.SurfCoreApi
 import dev.slne.surf.core.api.player.sendText
@@ -18,6 +19,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.withTimeoutOrNull
 import dev.slne.surf.core.velocity.VelocityFeature
 import dev.slne.surf.core.velocity.core.config.VelocityCoreConfigManager
+import dev.slne.surf.core.velocity.friends.NetworkConnectionPublisher
 import dev.slne.surf.core.velocity.player.ConnectionListener
 import dev.slne.surf.core.velocity.player.auth.AuthenticationListener
 import dev.slne.surf.core.velocity.player.auth.AuthenticationService
@@ -69,6 +71,16 @@ object CoreVelocityFeature : VelocityFeature {
         redisApi.subscribeToEvents(VelocityRedisListener)
         redisApi.registerRequestHandler(SendPlayerToProxyHandler)
         redisApi.registerRequestHandler(SendPlayerToServerHandler)
+    }
+
+    /** Reports the network join to every server (friends notices and greeting). */
+    override suspend fun onNetworkJoin(player: Player, serverName: String) {
+        NetworkConnectionPublisher.onNetworkJoin(player, serverName)
+    }
+
+    /** Reports the network quit to every server (friends notices, chat spies). */
+    override suspend fun onNetworkQuit(player: Player) {
+        NetworkConnectionPublisher.onNetworkQuit(player)
     }
 
     /**

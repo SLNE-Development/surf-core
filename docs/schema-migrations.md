@@ -107,6 +107,7 @@ old number as unknown (warning only) and applies the new one, which does nothing
 
 | Schema                            | Version | Change                                                                               |
 |-----------------------------------|---------|--------------------------------------------------------------------------------------|
+| `surf-core` (`CoreSchemas.core`)  | 1       | Indexes `(surf_player_uuid, last_seen DESC)` on the name, IP and skin histories; `surf_players (lower(name), last_seen DESC NULLS LAST)` |
 | `surf-transaction`                | 1       | `currencies.enabled` and `currencies.transferable` (formerly added on every start)   |
 
 ## Not covered

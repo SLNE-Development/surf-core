@@ -1,5 +1,6 @@
 package dev.slne.surf.core.microservice.db.migration
 
+import dev.slne.surf.core.microservice.player.table.PlayerMigrations
 import dev.slne.surf.core.microservice.transaction.db.TransactionMigrations
 
 /**
@@ -11,5 +12,6 @@ import dev.slne.surf.core.microservice.transaction.db.TransactionMigrations
  */
 object CoreMigrations {
     val all: List<SchemaMigration>
-        get() = TransactionMigrations.all
+        get() = PlayerMigrations.all +
+                TransactionMigrations.all
 }

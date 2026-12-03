@@ -432,12 +432,14 @@ See [join-requirements.md](join-requirements.md) for the flow.
 | request | `BackendJoinCheck.Request` / `.Response` (core-common `join`) | the proxy asks the target backend whether a player may join (with the player's language) |
 | sync value | `maintenance:global` | network-wide maintenance state (Velocity), 365 days TTL |
 | sync set | `maintenance:servers` | backends in maintenance (Velocity), 365 days TTL |
-| events | `MaintenanceKickRedisEvent`, `MaintenanceServerKickRedisEvent`, `MaintenanceMessageRedisEvent` | kicks and countdown messages across proxies |
+| sync value | `maintenance:initialized` | the maintenance state exists in Redis (tells a flush apart from "no server in maintenance"), 365 days TTL |
+| sync map | `maintenance:countdowns` | running countdowns, `*` (network) or server → start and due time, 365 days TTL |
+| events | `MaintenanceKickRedisEvent`, `MaintenanceServerKickRedisEvent`, `MaintenanceMessageRedisEvent` | kicks and cancelled countdowns across proxies (countdown messages: only from older proxies) |
 | request | `DiscordMemberShipRequest` / `DiscordMemberShipResponse` (core-common `discordlink`) | **external**, answered by surf-discord, which identifies it by class name: the package must stay `dev.slne.surf.core.core.common.discordlink` |
 
 The maintenance keys predate the `surf-core:<feature>:<name>` scheme and keep their names. Each
-proxy writes the state to its local `maintenance/config.yml` on shutdown and seeds Redis from it
-when Redis lost the state (flush, no persistence).
+proxy writes the state to its local `maintenance/config.yml` on every change and on shutdown and
+seeds Redis from it only when Redis lost the state (flush, no persistence).
 
 ## Features without protocol
 

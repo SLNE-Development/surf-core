@@ -8,8 +8,11 @@ import java.util.*
 /** Pending clan invites, stored by the microservice. */
 @RpcService
 interface ClanInviteRpcService {
-    /** Deletes the invite [inviteId] of [invitee] and adds them to its clan in one transaction. */
-    suspend fun acceptInvite(inviteId: ULong, invitee: UUID, invitedBy: UUID): ClanInviteAcceptance
+    /**
+     * Deletes the invite [inviteId] of [invitee] and adds them to its clan in one transaction; the
+     * member is recorded as added by whoever created the invite.
+     */
+    suspend fun acceptInvite(inviteId: ULong, invitee: UUID): ClanInviteAcceptance
 
     suspend fun createInvite(clanId: ULong, invitee: UUID, invitedBy: UUID): ClanInviteResult
 

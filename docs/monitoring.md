@@ -213,7 +213,7 @@ reporting) and secrets never go into the store.
 | `SURF_CORE_METRICS_TOKEN` | bearer token required on that port. **Fail closed: without a token the metrics endpoint does not start**, even with a port set |
 | `SURF_CORE_METRICS_ADDRESS` | `host:port` the server announces in the server registry for Prometheus; default the process's own IP address (`InetAddress.getLocalHost()`) plus the metrics port. Set it when Prometheus reaches the server under another address (NAT, Pterodactyl allocation, Docker port mapping) |
 | `SURF_CORE_NETWORK` | value of the `network` label on every metric and log line, default `surf`. Use one per network (e.g. `surf`, `surf-test`) when several share the stack |
-| `SURF_CORE_SERVER_NAME` | microservice only: its `server` label, default the host name (also used by error reporting) |
+| `SURF_CORE_SERVER_NAME` | microservice only: its `server` in logs and errors, default `microservice`. Prometheus always labels its series `server="microservice"`, so `up` and the metrics stay one row |
 
 On Pterodactyl, give every server an extra allocation for the metrics port, set
 `SURF_CORE_METRICS_PORT` to it and `SURF_CORE_METRICS_ADDRESS` to `<node address>:<allocation>`.

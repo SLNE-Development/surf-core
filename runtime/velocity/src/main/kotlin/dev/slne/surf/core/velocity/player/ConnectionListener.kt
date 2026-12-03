@@ -77,7 +77,11 @@ object ConnectionListener {
         val serverName = event.initialServer.getOrNull()
             ?.serverInfo
             ?.name
-            ?: error("Player has no initial server")
+        if (serverName == null) {
+            // Every server of the try list is down: Velocity tells the player there is none.
+            log.atWarning().log("No initial server for %s; none of the try list is available", event.player.username)
+            return
+        }
 
         handleInitialServer(event.player, serverName)
     }
@@ -117,6 +121,8 @@ object ConnectionListener {
             ?.name
 
         if (previousServer == null) {
+            // Velocity may have fallen back to another server than the one chosen as initial.
+            confirmInitialServer(event.player, toServer)
             dispatch("network join") { it.onNetworkJoin(event.player, toServer) }
             return
         }
@@ -177,6 +183,15 @@ object ConnectionListener {
             current,
             updated,
         )
+    }
+
+    /** Writes the server [player] actually reached first into their session, if it differs. */
+    private suspend fun confirmInitialServer(player: Player, server: String) {
+        val current = VelocityPlayerSessionRegistry[player] ?: return
+        if (current.currentServerName == server) return
+
+        val updated = PlayerSessionLifecycle.switchServer(current, server) ?: return
+        VelocityPlayerSessionRegistry.replace(player, current, updated)
     }
 
     private fun disconnectMissingPlayerSession(player: Player) {

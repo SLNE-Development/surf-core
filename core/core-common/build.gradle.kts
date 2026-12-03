@@ -21,6 +21,9 @@ dependencies {
     // Error reporting, logs and metrics (docs/monitoring.md); also reaches plugins through
     // surf-core-api-common for its public API.
     api(projects.surfCoreMonitoring)
+
+    // LuckpermsPriorityResolver (queue priority); the server provides LuckPerms.
+    compileOnly(libs.luckperms.api)
     testImplementation(libs.log4j.core)
 }
 
@@ -53,9 +56,4 @@ tasks.processResources {
     filesMatching("surf-core-build.properties") {
         expand("version" to version)
     }
-}
-
-sourceSets.test {
-    compileClasspath += sourceSets.main.get().compileClasspath
-    runtimeClasspath += sourceSets.main.get().compileClasspath
 }

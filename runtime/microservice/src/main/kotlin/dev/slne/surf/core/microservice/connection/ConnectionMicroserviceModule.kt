@@ -6,7 +6,8 @@ import dev.slne.surf.core.microservice.connection.config.SocialConfig
 import dev.slne.surf.core.microservice.connection.rpc.ConnectionRpcServiceImpl
 import dev.slne.surf.core.microservice.connection.table.AccountsTable
 import dev.slne.surf.core.microservice.error.registerReportedRpcService
-import dev.slne.surf.database.libs.org.jetbrains.exposed.v1.r2dbc.SchemaUtils
+import dev.slne.surf.api.core.util.logger
+import dev.slne.surf.database.libs.org.jetbrains.exposed.v1.r2dbc.exists
 import dev.slne.surf.rabbitmq.api.ServerRabbitMQApi
 import java.nio.file.Path
 
@@ -15,13 +16,24 @@ import java.nio.file.Path
  * microservice.
  */
 object ConnectionMicroserviceModule : MicroserviceModule {
+    private val log = logger()
+
     override fun loadConfig(dataPath: Path) {
         SocialConfig.load(dataPath)
     }
 
-    /** [AccountsTable] lives in the `public` schema owned by the website, so no schema is created. */
+    /**
+     * [AccountsTable] lives in the `public` schema owned by the website, so it is never created
+     * here (a partial copy would get in the way of the website's migrations). Without it the link
+     * lookups fail until the website has migrated this database.
+     */
     override suspend fun createTables() {
-        SchemaUtils.create(AccountsTable)
+        if (!AccountsTable.exists()) {
+            log.atSevere().log(
+                "Table %s is missing (wrong database, or the website has not migrated it yet); " +
+                    "account links cannot be looked up", AccountsTable.tableName
+            )
+        }
     }
 
     override fun registerRpcServices(rabbit: ServerRabbitMQApi) {

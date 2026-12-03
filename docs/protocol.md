@@ -132,7 +132,8 @@ RPC:
 - `ClanRpcService` (`update*`/`delete*` return `false` if the clan does not exist)
   - `createClan(name, tag, owner, tagForegroundColor, tagBackgroundColor, tagShadowColor, description, discordInvite): ClanCreationResult`
   - `deleteClan(clanId): Boolean`
-  - `findClansByMemberCount(): List<ClanImpl>` - without members, biggest first
+  - `findClansByMemberCount(): List<ClanImpl>` - without members (their `members` is empty and
+    `activeMemberCount` is 0), ordered by active members, most first; clients keep the list for 30 s
   - `findClanById(clanId)`, `findClanByMember(memberUuid)`, `findClanByTag(tag)`,
     `findClanByUuid(clanUuid)`: `ClanImpl?`
   - `findClanTagsByPrefix(prefix, limit): List<String>` - uppercase, alphabetical; a blank prefix

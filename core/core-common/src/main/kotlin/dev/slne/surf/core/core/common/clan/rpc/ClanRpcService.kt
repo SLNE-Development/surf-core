@@ -24,7 +24,10 @@ interface ClanRpcService {
 
     suspend fun deleteClan(clanId: ULong): Boolean
 
-    /** Every clan without its member list, the clan with the most members first. */
+    /**
+     * Every clan without its member list (so `members` is empty and `activeMemberCount` 0 on the
+     * results), the clan with the most active members first.
+     */
     suspend fun findClansByMemberCount(): List<ClanImpl>
     suspend fun findClanById(clanId: ULong): ClanImpl?
     suspend fun findClanByMember(memberUuid: UUID): ClanImpl?

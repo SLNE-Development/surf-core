@@ -7,7 +7,8 @@ pluginManagement {
 
 plugins {
     id("org.gradle.toolchains.foojay-resolver-convention") version "1.0.0"
-    id("dev.slne.surf.api.gradle.settings") version "+"
+    // Must equal `surf-api-gradle-plugin` in gradle/libs.versions.toml (this block cannot read it).
+    id("dev.slne.surf.api.gradle.settings") version "2.5.3"
 }
 
 rootProject.name = "surf-core"

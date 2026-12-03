@@ -18,7 +18,7 @@ dependencies {
 
     compileOnly(libs.luckperms.api)
     compileOnly(libs.mini.placeholders)
-    compileOnly("dev.slne.surf.punish:surf-punish-api-common:+")
+    compileOnly(libs.surf.punish.api.common)
 
     // Kotlin and Caffeine 3 are provided at runtime by surf-api; shading twitch4j's older copies
     // (Kotlin via okhttp, Caffeine 2 via its cache provider) would clash with them.

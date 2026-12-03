@@ -6,7 +6,8 @@ dependencies {
     api(projects.surfCoreLauncherApi)
     implementation(projects.surfCoreApiCommon)
     implementation("com.fasterxml.jackson.module:jackson-module-kotlin:2.17.2")
-    implementation("dev.slne.surf.redis:surf-redis-standalone:1.10.0")
+    // Same surf-redis as the servers and the microservice (gradle/libs.versions.toml).
+    implementation(libs.surf.redis.standalone)
     implementation("org.kohsuke:github-api:1.330")
 }
 

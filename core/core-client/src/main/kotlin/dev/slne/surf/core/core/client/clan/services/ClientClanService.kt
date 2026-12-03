@@ -10,6 +10,7 @@ import dev.slne.surf.core.api.clan.member.ClanMemberAddResult
 import dev.slne.surf.core.api.clan.member.ClanMemberRole
 import dev.slne.surf.core.core.client.SurfCoreClient
 import dev.slne.surf.core.core.client.clan.redis.ClanCaches
+import dev.slne.surf.core.core.client.clan.redis.ClanChanges
 import dev.slne.surf.core.core.client.clan.rpc.clanRpcService
 import dev.slne.surf.core.core.client.util.ListenerRegistry
 import dev.slne.surf.core.core.common.clan.clan.AbstractClanView
@@ -40,6 +41,9 @@ object ClientClanService {
             clanRpcService.findClanTagsByPrefix(bucketKey, 100)
         }
 
+    /** Players found in no clan, so their next lookups need no RPC; see [ClanlessCache]. */
+    private val clanless = ClanlessCache(ttl = 1.minutes)
+
     private val listeners = ListenerRegistry<ClanListener>()
 
     /** Creates the clan caches. Must run before the Redis connection is established. */
@@ -66,13 +70,19 @@ object ClientClanService {
         listeners.notify<ClanUpdatedListener> { it.onClanUpdated(clan) }
     }
 
-    private fun callClanMemberUpdatedListeners(clan: Clan, memberUuid: UUID, added: Boolean) {
+    internal fun callClanMemberUpdatedListeners(clan: Clan, memberUuid: UUID, added: Boolean) {
         listeners.notify<ClanUpdateMemberListener> { it.onClanMemberUpdated(clan, memberUuid, added) }
     }
 
     suspend fun invalidateCaches() {
         cache.invalidateAll()
+        clanless.clear()
         invalidateTagSuggestions()
+    }
+
+    /** Forgets that [players] were in no clan; called for every clan change that names them. */
+    fun forgetClanless(players: Collection<UUID>) {
+        clanless.forget(players)
     }
 
     /**
@@ -91,8 +101,12 @@ object ClientClanService {
         cache.removeById(id.toString())
     }
 
-    suspend fun findClanByPlayer(playerUuid: UUID): Clan? {
-        return cache.findCachedByIndexOrLoadNullable(ClanCacheIndexes.members, playerUuid) {
+    /**
+     * The clan of [playerUuid]. The clan cache only holds clans, so "in no clan" is remembered
+     * separately ([clanless]); otherwise every lookup of a clanless player would be an RPC.
+     */
+    suspend fun findClanByPlayer(playerUuid: UUID): Clan? = clanless.findOrLoad(playerUuid) {
+        cache.findCachedByIndexOrLoadNullable(ClanCacheIndexes.members, playerUuid) {
             clanRpcService.findClanByMember(playerUuid)
         }
     }
@@ -168,6 +182,7 @@ object ClientClanService {
 
         if (result is ClanCreationResult.Success) {
             invalidateTagSuggestions()
+            ClanChanges.publish(result.clan.members.map { it.uuid })
             callClanCreatedListeners(result.clan)
         }
 
@@ -219,6 +234,7 @@ object ClientClanService {
         if (updated) {
             invalidateCachedClanByID(clan.clanID)
             clan.clanTagColor = updatedTagColor
+            ClanChanges.publish(clan.members.map { it.uuid })
             callClanUpdatedListeners(clan)
         }
 
@@ -253,6 +269,7 @@ object ClientClanService {
         val result = ClientClanMemberService.addMember(clan.clanID, playerUuid, role, addedBy)
         if (result is ClanMemberAddResult.Success) {
             clan.addMemberLocally(result.member as ClanMemberImpl)
+            ClanChanges.publish(clan.members.map { it.uuid } + playerUuid)
             callClanMemberUpdatedListeners(clan, result.member.uuid, true)
         }
 
@@ -266,6 +283,8 @@ object ClientClanService {
         val result = ClientClanMemberService.removeMember(clan.clanID, playerUuid)
         if (result) {
             clan.removeMemberLocally(playerUuid)
+            // The removed player is no longer in clan.members, but their tag has to go as well.
+            ClanChanges.publish(clan.members.map { it.uuid } + playerUuid)
             callClanMemberUpdatedListeners(clan, playerUuid, false)
         }
 
@@ -277,7 +296,11 @@ object ClientClanService {
 
         if (deleted) {
             invalidateCachedClanByID(clan.clanID)
+            for (member in clan.members) {
+                invalidateCachedClanByMember(member.uuid)
+            }
             invalidateTagSuggestions()
+            ClanChanges.publish(clan.members.map { it.uuid })
             callClanDeletedListeners(clan)
         }
 

@@ -20,13 +20,19 @@ private val instance = requiredFeatureService<SurfClanApi>("clan")
  */
 interface SurfClanApi {
 
-    /** Registers [listener] to receive clan events. */
+    /**
+     * Registers [listener] to receive clan events.
+     *
+     * The events are fired on the server that made the change (through this API or a clan command)
+     * only; other servers are not notified. Joining by accepting an invite fires
+     * [dev.slne.surf.core.api.clan.clan.listener.ClanUpdateMemberListener] like adding a member.
+     */
     fun registerListener(listener: ClanListener)
 
     /** Unregisters a [listener] registered with [registerListener]. */
     fun unregisterListener(listener: ClanListener)
 
-    /** Registers [listener] to receive clan member events. */
+    /** Registers [listener] to receive clan member events, fired on the server that made the change only. */
     fun registerListener(listener: ClanMemberListener)
 
     /** Unregisters a [listener] registered with [registerListener]. */

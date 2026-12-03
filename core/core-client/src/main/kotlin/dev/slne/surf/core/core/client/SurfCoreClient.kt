@@ -20,6 +20,8 @@ import dev.slne.surf.core.core.common.util.runShutdownSteps
 import dev.slne.surf.rabbitmq.api.ClientRabbitMQApi
 import dev.slne.surf.redis.RedisApi
 import java.nio.file.Path
+import java.util.concurrent.atomic.AtomicBoolean
+import java.util.concurrent.atomic.AtomicReference
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -56,20 +58,16 @@ object SurfCoreClient {
      */
     private enum class Connection { NEW, ATTEMPTED, CONNECTED }
 
-    @Volatile
-    private var rabbitConnection = Connection.NEW
-
-    @Volatile
-    private var redisConnection = Connection.NEW
-
-    @Volatile
-    private var disabled = false
+    // Set from the platform's start and shutdown threads; each step runs at most once.
+    private val rabbitConnection = AtomicReference(Connection.NEW)
+    private val redisConnection = AtomicReference(Connection.NEW)
+    private val disabled = AtomicBoolean()
 
     /** Whether RabbitMQ is connected (a failed [connectRabbit] leaves this `false`). */
-    val isRabbitConnected: Boolean get() = rabbitConnection == Connection.CONNECTED
+    val isRabbitConnected: Boolean get() = rabbitConnection.get() == Connection.CONNECTED
 
     /** Whether Redis is connected (a failed [connectRedis] leaves this `false`). */
-    val isRedisConnected: Boolean get() = redisConnection == Connection.CONNECTED
+    val isRedisConnected: Boolean get() = redisConnection.get() == Connection.CONNECTED
 
     val rabbitApi: ClientRabbitMQApi
         get() = rabbit ?: error("SurfCoreClient.load(dataPath) has not been called yet")
@@ -114,14 +112,12 @@ object SurfCoreClient {
      * throws again instead of pretending to be connected.
      */
     suspend fun connectRabbit() {
-        when (rabbitConnection) {
-            Connection.CONNECTED -> return
-            Connection.ATTEMPTED -> error("The RabbitMQ connection of surf-core failed before; restart the server")
-            Connection.NEW -> Unit
+        if (!rabbitConnection.compareAndSet(Connection.NEW, Connection.ATTEMPTED)) {
+            if (rabbitConnection.get() == Connection.CONNECTED) return
+            error("The RabbitMQ connection of surf-core failed before (or is being made); restart the server")
         }
-        rabbitConnection = Connection.ATTEMPTED
         rabbitApi.freezeAndConnect()
-        rabbitConnection = Connection.CONNECTED
+        rabbitConnection.set(Connection.CONNECTED)
     }
 
     /**
@@ -129,16 +125,14 @@ object SurfCoreClient {
      * a second call after a failure throws again.
      */
     suspend fun connectRedis() {
-        when (redisConnection) {
-            Connection.CONNECTED -> return
-            Connection.ATTEMPTED -> error("The Redis connection of surf-core failed before; restart the server")
-            Connection.NEW -> Unit
+        if (!redisConnection.compareAndSet(Connection.NEW, Connection.ATTEMPTED)) {
+            if (redisConnection.get() == Connection.CONNECTED) return
+            error("The Redis connection of surf-core failed before (or is being made); restart the server")
         }
-        redisConnection = Connection.ATTEMPTED
         withContext(Dispatchers.IO) {
             redisApi.freezeAndConnect()
         }
-        redisConnection = Connection.CONNECTED
+        redisConnection.set(Connection.CONNECTED)
         // The change bus is a raw pub/sub channel, independent of the frozen surf-redis registry.
         Changes.connect(redisApi)
         // Changes published between the config store's first load and this point were missed.
@@ -167,20 +161,19 @@ object SurfCoreClient {
      * (`/reload`, plugin managers).
      */
     suspend fun disable() {
-        if (disabled) return
-        disabled = true
+        if (!disabled.compareAndSet(false, true)) return
 
         runShutdownSteps {
             step("config store") { ConfigStore.stop() }
             step("translation seeds") { SurfTranslations.stop() }
             step("change bus") { Changes.close() }
             step("redis") {
-                if (redisConnection != Connection.NEW) {
+                if (redisConnection.get() != Connection.NEW) {
                     withContext(Dispatchers.IO) { redis?.disconnect() }
                 }
             }
             step("rabbitmq") {
-                if (rabbitConnection != Connection.NEW) rabbit?.disconnect()
+                if (rabbitConnection.get() != Connection.NEW) rabbit?.disconnect()
             }
         }
     }

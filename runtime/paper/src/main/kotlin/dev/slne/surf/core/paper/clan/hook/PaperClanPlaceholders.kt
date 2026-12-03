@@ -18,13 +18,16 @@ import org.bukkit.event.Listener
  * `plugins/MiniPlaceholders/expansions`.
  */
 object PaperClanPlaceholders : Listener {
+    @Volatile
     private var expansion: Expansion? = null
 
+    @Synchronized
     fun registerExpansion() {
         if (expansion != null) return
         expansion = ClanExpansionProvider.provideExpansion().also { it.register() }
     }
 
+    @Synchronized
     fun unregisterExpansion() {
         expansion?.takeIf { it.registered() }?.unregister()
         expansion = null

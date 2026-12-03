@@ -315,6 +315,16 @@ object TablistService {
     fun refreshFriendHighlights(viewerUuid: UUID) = entries.refreshViewer(viewerUuid)
 
     /**
+     * Shows the last rendered entry of [targetUuid] to [viewerUuid] again, after the server resent
+     * that entry to the viewer with its own display name. Ignored if either is not on this server.
+     *
+     * @param viewerUuid the UUID of the player whose tab list should be corrected
+     * @param targetUuid the UUID of the player whose entry should be shown again
+     */
+    fun refreshEntryFor(viewerUuid: UUID, targetUuid: UUID) =
+        entries.refreshEntryFor(viewerUuid, targetUuid)
+
+    /**
      * Broadcasts an entry update request for the player identified by [uuid] across the network.
      *
      * The request is published through Redis and may be handled by every participating server.

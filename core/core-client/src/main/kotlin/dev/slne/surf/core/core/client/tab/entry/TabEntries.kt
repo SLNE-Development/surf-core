@@ -232,6 +232,24 @@ class TabEntries {
         }
     }
 
+    /**
+     * Shows the last rendered entry of [targetUuid] to [viewerUuid] again, for when the server has
+     * resent [targetUuid]'s tab list entry to that viewer with its own display name, for example
+     * after the viewer was allowed to see [targetUuid] again. A re-render would not help here: it
+     * produces the same entry and is suppressed as unchanged.
+     */
+    fun refreshEntryFor(viewerUuid: UUID, targetUuid: UUID) {
+        if (!started) return
+
+        TabPlatform.launch {
+            val viewer = TabPlatform.player(viewerUuid) ?: return@launch
+            val target = TabPlatform.player(targetUuid) ?: return@launch
+            val entry = shown[targetUuid] ?: return@launch
+
+            showTo(viewer, target, entry)
+        }
+    }
+
     private class Decorated(val name: Component, val friendName: Component)
 
     private fun decorate(name: Component, username: String, uuid: UUID, clan: Component?): Decorated {

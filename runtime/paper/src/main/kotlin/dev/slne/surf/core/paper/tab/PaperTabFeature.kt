@@ -63,7 +63,11 @@ object PaperTabFeature : PaperFeature {
     override fun onPlayerJoin(event: PlayerJoinEvent) {
         val player = event.player
         updateDisplayName(player)
-        TablistService.viewerJoined(PaperTabPlayer(player))
+
+        // Paper sends the tab list entries (with the server's display names) only after the join
+        // event, so names shown now would be overwritten: the joining player would see every name
+        // unformatted, in its team colour, until something resent them.
+        player.scheduler.run(plugin, { TablistService.viewerJoined(PaperTabPlayer(player)) }, null)
     }
 
     override fun onPlayerQuit(event: PlayerQuitEvent) {

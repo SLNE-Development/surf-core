@@ -145,6 +145,7 @@ gets the stop/restart notifications). See [surf-core-merge-plan.md](surf-core-me
 | | `itemedit.command.name` / `.lore` / `.enchant` | `surf.core.admin.itemedit.name` / `.lore` / `.enchant` | — |
 | /tool | `tool.command` | `surf.core.admin.tool` | — |
 | | `tool.command.upgrade` / `.downgrade` | `surf.core.admin.tool.upgrade` / `.downgrade` | — |
+| | `tool repair` (new: same as `/repair`; the Minestom `[player]` branch also needs `.repair.others`) | `surf.core.admin.tool` and `surf.core.admin.repair` | — |
 | /makespecial | `makespecial.command` | `surf.core.admin.makespecial` | — |
 | /knight | `knight.command` | `surf.core.admin.knight` | — |
 | /spawner | `spawner.command` | `surf.core.admin.spawner` | — |

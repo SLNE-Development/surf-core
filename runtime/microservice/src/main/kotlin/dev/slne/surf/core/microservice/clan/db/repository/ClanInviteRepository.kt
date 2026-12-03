@@ -74,10 +74,15 @@ object ClanInviteRepository {
         } > 0
     }
 
+    /**
+     * Accepts invite [inviteID] of [invitee]. The member's `added_by` is the inviter stored with
+     * the invite, not a value the caller claims; [claimedInvitedBy] is only kept for the RPC
+     * signature and ignored.
+     */
     suspend fun acceptInvite(
         inviteID: ULong,
         invitee: UUID,
-        invitedBy: UUID
+        @Suppress("UNUSED_PARAMETER") claimedInvitedBy: UUID
     ): ClanInviteAcceptance = suspendTransaction {
         if (ClanMemberRepository.isInAnyClan(invitee)) {
             return@suspendTransaction ClanInviteAcceptance.AlreadyInClan
@@ -90,7 +95,7 @@ object ClanInviteRepository {
         val clanId = deletedRow[ClanInvitesTable.clanId]
         ClanMembersTable.insert {
             it[uuid] = invitee
-            it[addedBy] = invitedBy
+            it[addedBy] = deletedRow[ClanInvitesTable.invitedBy]
             it[this.clanId] = clanId
         }
 

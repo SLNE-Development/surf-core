@@ -18,8 +18,10 @@ import java.util.logging.Logger
  *   oldest line is dropped and counted (`surf_core_log_lines_dropped_total`).
  * - A batch is sent when [LokiOptions.batchSize] lines are waiting or [LokiOptions.flushMillis]
  *   passed. A failed push puts the batch back in front (the buffer bound still applies) and waits
- *   with exponential backoff up to 30 seconds; Loki rejecting a batch (4xx other than 429) drops
- *   it instead of retrying forever.
+ *   with exponential backoff up to 30 seconds; new lines do not cut the backoff short. Loki being
+ *   unreachable, overloaded (429, 5xx) or refusing the credentials or URL (401, 403, 404) counts
+ *   as a failed push; Loki rejecting the batch itself (any other 4xx) drops it instead of retrying
+ *   forever. Warnings about refused pushes are logged at most once a minute.
  */
 class LokiShipper(
     private val identity: () -> MonitoringIdentity,
@@ -46,7 +48,14 @@ class LokiShipper(
     @Volatile
     private var running = false
     private var thread: Thread? = null
+
+    /** The current backoff after failed pushes, 0 while pushes succeed. Read by [offer]. */
+    @Volatile
     private var backoffMillis = 0L
+
+    /** When a refused push was last logged, and how many were not logged since. */
+    private var lastWarningMillis = 0L
+    private var suppressedWarnings = 0
 
     val buffered: Int get() = synchronized(lock) { buffer.size }
 
@@ -65,7 +74,8 @@ class LokiShipper(
         synchronized(lock) {
             buffer.addLast(line)
             trim()
-            if (buffer.size >= options.batchSize) lock.notifyAll()
+            // during a backoff a full batch must not wake the shipper early
+            if (backoffMillis == 0L && buffer.size >= options.batchSize) lock.notifyAll()
         }
     }
 
@@ -81,13 +91,21 @@ class LokiShipper(
     private fun run() {
         while (running) {
             val batch = synchronized(lock) {
-                val wait = if (backoffMillis > 0) backoffMillis else options.flushMillis
-                if (buffer.size < options.batchSize || backoffMillis > 0) {
-                    try {
-                        lock.wait(wait.coerceAtLeast(1))
-                    } catch (_: InterruptedException) {
-                        // stop() or shutdown: flush what is there below.
+                try {
+                    val backoff = backoffMillis
+                    if (backoff > 0) {
+                        // wait out the whole backoff, whatever wakes the lock meanwhile
+                        val until = System.nanoTime() + backoff * 1_000_000
+                        while (running) {
+                            val left = (until - System.nanoTime()) / 1_000_000
+                            if (left <= 0) break
+                            lock.wait(left)
+                        }
+                    } else if (buffer.size < options.batchSize) {
+                        lock.wait(options.flushMillis.coerceAtLeast(1))
                     }
+                } catch (_: InterruptedException) {
+                    // stop() or shutdown: flush what is there below.
                 }
                 take()
             }
@@ -134,13 +152,36 @@ class LokiShipper(
                 false
             }
 
+            // credentials or URL wrong: nothing wrong with the batch, keep it and back off
+            status == 401 || status == 403 || status == 404 -> {
+                SurfMetrics.logPushFailed()
+                warnLimited(
+                    "Loki refused the push (HTTP $status): check the Loki URL, user and password; " +
+                            "the lines are kept and pushed again"
+                )
+                false
+            }
+
             else -> {
                 SurfMetrics.logPushFailed()
                 SurfMetrics.logLinesDropped(batch.size)
-                log.warning("Loki rejected ${batch.size} log lines (HTTP $status), they are dropped")
+                warnLimited("Loki rejected ${batch.size} log lines (HTTP $status), they are dropped")
                 true
             }
         }
+    }
+
+    /** Logs [message] at most once per [WARNING_INTERVAL_MILLIS], with the number of warnings left out since. */
+    private fun warnLimited(message: String) {
+        val now = System.currentTimeMillis()
+        if (lastWarningMillis != 0L && now - lastWarningMillis < WARNING_INTERVAL_MILLIS) {
+            suppressedWarnings++
+            return
+        }
+        val suppressed = suppressedWarnings
+        lastWarningMillis = now
+        suppressedWarnings = 0
+        log.warning(if (suppressed > 0) "$message ($suppressed similar warnings left out)" else message)
     }
 
     /** Stops the thread and tries to push what is left once (at most [LokiOptions.batchSize] × 4 lines). */
@@ -163,6 +204,8 @@ class LokiShipper(
         // java.util.logging and ignored by the appender, so a Loki problem cannot feed itself.
         const val LOGGER_NAME = "surf-monitoring"
         internal val log: Logger = Logger.getLogger(LOGGER_NAME)
+
+        private const val WARNING_INTERVAL_MILLIS = 60_000L
 
         /** The real transport: an HTTP POST with gzip and optional basic auth. */
         fun http(url: String, user: String?, password: String?): Transport {

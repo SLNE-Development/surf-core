@@ -82,6 +82,53 @@ class LokiShipperTest {
     }
 
     @Test
+    fun `new lines do not cut the backoff short`() {
+        val calls = AtomicInteger()
+        val shipper = LokiShipper(
+            { identity },
+            { calls.incrementAndGet(); throw java.io.IOException("Loki down") },
+            LokiOptions(batchSize = 5, flushMillis = 100),
+        )
+        shipper.start()
+        try {
+            // a full batch is always waiting while lines keep coming in
+            val until = System.currentTimeMillis() + 1_500
+            var i = 0
+            while (System.currentTimeMillis() < until) {
+                shipper.offer(line("line ${i++}"))
+                Thread.sleep(5)
+            }
+            // first push, then backoff 1 s, then 2 s: at most two pushes in 1.5 s
+            assertTrue(calls.get() in 1..2, "pushes during the backoff: ${calls.get()}")
+        } finally {
+            shipper.stop()
+        }
+    }
+
+    @Test
+    fun `refused credentials keep the lines and push them again`() {
+        val bodies = CopyOnWriteArrayList<ByteArray>()
+        val calls = AtomicInteger()
+        val shipper = LokiShipper(
+            { identity },
+            { body ->
+                if (calls.incrementAndGet() == 1) return@LokiShipper 401
+                bodies += body
+                204
+            },
+            LokiOptions(batchSize = 3, flushMillis = 100),
+        )
+        shipper.start()
+        try {
+            repeat(3) { shipper.offer(line("line $it")) }
+            waitUntil { messages(bodies).size == 3 }
+            assertEquals((0 until 3).map { "line $it" }, messages(bodies))
+        } finally {
+            shipper.stop()
+        }
+    }
+
+    @Test
     fun `a rejected batch is dropped instead of retried forever`() {
         val calls = AtomicInteger()
         val shipper = LokiShipper({ identity }, { calls.incrementAndGet(); 400 }, LokiOptions(batchSize = 2, flushMillis = 100))

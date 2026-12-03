@@ -12,6 +12,7 @@ import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 
@@ -126,6 +127,30 @@ class LokiShipperTest {
         } finally {
             shipper.stop()
         }
+    }
+
+    @Test
+    fun `shipped lines carry no ip addresses or private messages`() {
+        val bodies = CopyOnWriteArrayList<ByteArray>()
+        val shipper = LokiShipper({ identity }, { body -> bodies += body; 204 }, LokiOptions(batchSize = 2, flushMillis = 100))
+        shipper.start()
+        try {
+            shipper.offer(line("Notch[/203.0.113.7:51234] logged in"))
+            shipper.offer(line("Notch issued server command: /msg Alex secret"))
+            waitUntil { messages(bodies).size == 2 }
+            assertEquals(listOf("Notch[/<ip>:51234] logged in", "Notch issued server command: /msg <redacted>"), messages(bodies))
+        } finally {
+            shipper.stop()
+        }
+    }
+
+    @Test
+    fun `excluded loggers match by name or prefix`() {
+        val options = LokiOptions(excludedLoggers = setOf("Chat", "com.example.")).sanitized()
+        assertTrue(options.excludes("Chat"))
+        assertTrue(options.excludes("com.example.chat.Logger"))
+        assertFalse(options.excludes("Chatter"))
+        assertFalse(options.excludes("Minecraft"))
     }
 
     @Test

@@ -16,6 +16,7 @@ import kotlinx.coroutines.TimeoutCancellationException
 import kotlinx.coroutines.withTimeout
 import net.kyori.adventure.text.Component
 import net.kyori.adventure.text.TextComponent
+import net.kyori.adventure.text.TextReplacementConfig
 import net.kyori.adventure.text.format.TextColor
 import net.kyori.adventure.text.format.TextDecoration
 import java.util.*
@@ -167,15 +168,15 @@ class TabEntries {
         }
 
         if (!event.decorate) {
-            show(player, event.name, event.order, event.name.bold())
+            show(player, event.name, event.order, event.name.boldUsername(player.username))
             return
         }
 
-        val unclanned = decorate(event.name, uuid, clan = null)
+        val unclanned = decorate(event.name, player.username, uuid, clan = null)
         show(player, unclanned.name, event.order, unclanned.friendName)
 
         resolveClan(uuid)?.let { clan ->
-            val clanned = decorate(event.name, uuid, clan)
+            val clanned = decorate(event.name, player.username, uuid, clan)
             show(player, clanned.name, event.order, clanned.friendName)
         }
     }
@@ -233,7 +234,7 @@ class TabEntries {
 
     private class Decorated(val name: Component, val friendName: Component)
 
-    private fun decorate(name: Component, uuid: UUID, clan: Component?): Decorated {
+    private fun decorate(name: Component, username: String, uuid: UUID, clan: Component?): Decorated {
         val vanish = part("vanish", uuid, Component.empty()) { vanishTag(uuid) }
         val live = part("live", uuid, Component.empty()) { liveTag(uuid) }
         val afk = part("afk", uuid, Component.empty()) { afkTag(uuid) }
@@ -246,10 +247,22 @@ class TabEntries {
             append(afk)
         }
 
-        return Decorated(build(name), build(name.bold()))
+        return Decorated(build(name), build(name.boldUsername(username)))
     }
 
-    private fun Component.bold() = decorate(TextDecoration.BOLD)
+    /**
+     * Marks only [username] in bold, never the whole name: rank prefixes are bitmap glyphs laid
+     * out with negative-space characters, and bold widens every glyph by a pixel, which stretches
+     * the prefix background and shifts its letters. If [username] is not one piece of text within
+     * the name, the name stays as it is.
+     */
+    private fun Component.boldUsername(username: String): Component = replaceText(
+        TextReplacementConfig.builder()
+            .matchLiteral(username)
+            .once()
+            .replacement { match: TextComponent.Builder -> match.decorate(TextDecoration.BOLD) }
+            .build()
+    )
 
     private suspend fun resolveClan(uuid: UUID): Component? = try {
         withTimeout(clanLookupTimeout) {

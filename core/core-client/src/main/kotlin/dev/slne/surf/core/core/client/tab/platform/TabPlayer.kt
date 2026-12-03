@@ -8,6 +8,11 @@ import net.kyori.adventure.text.Component
 interface TabPlayer : TabViewer {
 
     /**
+     * The player's account name, the part of [baseName] that friend highlighting marks in bold.
+     */
+    val username: String
+
+    /**
      * The name this player's tablist entry is built from.
      */
     fun baseName(): Component

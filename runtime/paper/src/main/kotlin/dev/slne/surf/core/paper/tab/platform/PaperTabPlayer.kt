@@ -14,6 +14,7 @@ import org.bukkit.entity.Player
 class PaperTabPlayer(private val player: Player) : TabPlayer {
     override val uuid get() = player.uniqueId
     override val audience get() = player
+    override val username: String get() = player.name
 
     /**
      * The player's display name, as surf-tab used it, so display names set by other plugins

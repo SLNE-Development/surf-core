@@ -1,12 +1,10 @@
 package dev.slne.surf.core.paper.chat.listener
 
 import com.destroystokyo.paper.event.player.PlayerConnectionCloseEvent
-import com.github.shynixn.mccoroutine.folia.launch
 import dev.slne.surf.api.paper.event.common.connection.PlayerQuitMessageEvent
 import dev.slne.surf.core.core.client.chat.message.ConnectionMessageMode
 import dev.slne.surf.core.core.client.chat.service.IgnoreService
 import dev.slne.surf.core.paper.chat.message.MessageFormatter
-import dev.slne.surf.core.paper.plugin
 import org.bukkit.event.EventHandler
 import org.bukkit.event.Listener
 import org.bukkit.event.player.PlayerQuitEvent
@@ -42,10 +40,9 @@ object DisconnectListener : Listener {
 
     @EventHandler
     fun onPlayerConnectionClose(event: PlayerConnectionCloseEvent) {
-        plugin.launch {
-            val uuid = event.playerUniqueId
-            IgnoreService.cleanup(uuid)
-            // Spying is network-wide and ends on a network quit, see ChatRedisListener.
-        }
+        // Right away, not delayed: a later connection of the same player may already have loaded
+        // the list again, and cleanup keeps the list of a player who is still online.
+        IgnoreService.cleanup(event.playerUniqueId)
+        // Spying is network-wide and ends on a network quit, see ChatRedisListener.
     }
 }

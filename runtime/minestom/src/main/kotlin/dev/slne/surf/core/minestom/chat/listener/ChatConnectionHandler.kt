@@ -9,7 +9,6 @@ import dev.slne.surf.core.api.settings.setting.SettingKeys
 import dev.slne.surf.core.core.client.chat.config.chatConfig
 import dev.slne.surf.core.core.client.chat.message.ConnectionMessageRecipients
 import dev.slne.surf.core.core.client.chat.message.format.buildConnectionMessage
-import dev.slne.surf.core.core.client.chat.platform.ChatPlatform
 import dev.slne.surf.core.core.client.chat.service.IgnoreService
 import dev.slne.surf.core.core.client.util.luckPermsPrefix
 import dev.slne.surf.core.core.client.vanish.VanishedPlayers
@@ -18,16 +17,25 @@ import dev.slne.surf.core.minestom.chat.message.MinestomMessageFormatter
 import net.kyori.adventure.text.Component
 import net.minestom.server.adventure.audience.Audiences
 import net.minestom.server.entity.Player
+import net.minestom.server.event.player.AsyncPlayerConfigurationEvent
+import kotlinx.coroutines.runBlocking
 
 /**
  * Handles the chat side of players joining and leaving the server.
  */
 object ChatConnectionHandler {
+    /**
+     * Loads the ignore list while [player] configures, before they can see any chat message; at
+     * most a few seconds, see [IgnoreService.loadOnConnect].
+     */
+    fun onConfiguration(event: AsyncPlayerConfigurationEvent) {
+        if (!event.isFirstConfig) return
+
+        runBlocking { IgnoreService.loadOnConnect(event.player.uuid) }
+    }
+
     fun onJoin(player: Player) {
         MinestomMessageFormatter.invalidateMentionCache()
-
-        val uuid = player.uuid
-        ChatPlatform.launchAsync { IgnoreService.loadIgnoreList(uuid) }
 
         sendConnectionMessage(player, connectionMessage(player, joined = true))
 
@@ -45,9 +53,8 @@ object ChatConnectionHandler {
 
         sendConnectionMessage(player, connectionMessage(player, joined = false))
 
-        ChatPlatform.launchAsync {
-            IgnoreService.cleanup(uuid)
-        }
+        // The quitting player is still listed as online while the quit is handled.
+        IgnoreService.cleanup(uuid, keepIfOnline = false)
     }
 
     private fun connectionMessage(player: Player, joined: Boolean): Component =

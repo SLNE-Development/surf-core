@@ -17,10 +17,11 @@ import org.bukkit.event.player.PlayerJoinEvent
 object ConnectListener : Listener {
     @EventHandler
     fun onAsyncPlayerConnectionConfigure(event: AsyncPlayerConnectionConfigureEvent) {
-        runBlocking {
-            val uuid = event.connection.profile.id ?: error("Player has no UUID")
-            IgnoreService.loadIgnoreList(uuid)
-        }
+        val uuid = event.connection.profile.id ?: return
+
+        // Bounded: a missing microservice delays the join by a few seconds at most, the list is
+        // then loaded in the background.
+        runBlocking { IgnoreService.loadOnConnect(uuid) }
     }
 
     /**

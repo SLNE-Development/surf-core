@@ -76,7 +76,7 @@ suspend fun <T> serviceCall(
 
 /**
  * surf-api's `anyExecutorSuspend` with the executor run as a [serviceCall]: every suspending
- * command of surf-player reports an unreachable microservice the same way, after [timeout].
+ * command of surf-core reports an unreachable microservice the same way, after [timeout].
  */
 fun BukkitExecutable<*>.anyExecutorSuspend(
     timeout: KotlinDuration? = INTERACTIVE_RPC_TIMEOUT,

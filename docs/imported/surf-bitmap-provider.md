@@ -28,3 +28,12 @@ texture is 14 pixels high), `hyphen.png` has no entry (the hyphen comes from the
 the textures are named `surf:bitmaps/…` while the folder is `bitmap/`, and three cells of
 `bitmap.png` (U+A43E to U+A440) are unused.
 
+
+## Heads
+
+`getHeadRowsByUuid` renders a player's head from their skin on Mojang's session server; accounts
+without a skin get the default skin. Heads are cached (up to 1000, for 30 minutes); requests to
+Mojang time out after five seconds. A failure (rate limit, unreachable or unreadable answer) is
+thrown as an `IOException` and not cached; `/surfcore bitmap head` reports it as
+`bitmap.head.failed`. The implementation still lives in the API module; moving the network code
+out of it belongs to the API rework.

@@ -148,7 +148,8 @@ RPC:
     concurrent accepts end in `AlreadyInClan`/`InviteNotFound` instead of an exception; the member's
     `added_by` is the inviter stored in the invite
   - `createInvite(clanId, invitee, invitedBy): ClanInviteResult` - the client checks the
-    invitee's setting `clan:invites` (`InvitationsDisabled`) before calling
+    invitee's setting `clan:invites` (`InvitationsDisabled`) before calling; the microservice
+    answers `InvitationsDisabled` as well when the invitee ignores the inviter
   - `deleteInvite(clanId, invitee): Boolean`
   - `findPendingInvitesOfClan(clanId): Set<ClanInviteImpl>`
   - `findPendingInvitesOfPlayer(invitee): List<ClanInviteImpl>`

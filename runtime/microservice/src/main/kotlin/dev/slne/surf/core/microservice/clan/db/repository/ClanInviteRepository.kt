@@ -3,6 +3,7 @@ package dev.slne.surf.core.microservice.clan.db.repository
 import dev.slne.surf.core.api.clan.invite.ClanInviteResult
 import dev.slne.surf.core.core.common.clan.invite.ClanInviteImpl
 import dev.slne.surf.core.core.common.clan.rpc.ClanInviteAcceptance
+import dev.slne.surf.core.microservice.chat.repository.ignore.IgnoreRepository
 import dev.slne.surf.core.microservice.clan.db.table.ClanInvitesTable
 import dev.slne.surf.core.microservice.clan.db.table.ClanMembersTable
 import dev.slne.surf.core.microservice.clan.db.table.ClansTable
@@ -54,6 +55,12 @@ object ClanInviteRepository {
     ): ClanInviteResult = suspendTransaction {
         // Whether the invitee accepts invites (setting `clan:invites`) is checked by the client.
         if (ClanMemberRepository.isInAnyClan(invitee)) return@suspendTransaction ClanInviteResult.AlreadyInClan
+
+        // An invitee who ignores the inviter gets no invites from them. Answered like disabled
+        // invites, so the inviter cannot tell that they are ignored (as for friend requests).
+        if (IgnoreRepository.isIgnoring(invitee, invitedBy)) {
+            return@suspendTransaction ClanInviteResult.InvitationsDisabled
+        }
 
         // ON CONFLICT DO NOTHING rather than catching the constraint violation: PostgreSQL aborts the
         // whole transaction on a failed statement, so catching one and returning normally makes the

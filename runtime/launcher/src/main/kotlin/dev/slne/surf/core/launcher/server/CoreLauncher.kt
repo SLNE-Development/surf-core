@@ -119,7 +119,7 @@ object CoreLauncher {
         notifier.connectInBackground(scope)
 
         if (config.autoUpdateSurfPlugins) {
-            runStartupUpdateCheck()
+            applyStagedUpdates()
         }
 
         launcherLog("Starting Minecraft Server...")
@@ -156,20 +156,13 @@ object CoreLauncher {
         process
     }
 
-    private suspend fun runStartupUpdateCheck() {
-        launcherLog("(Updater) Searching for plugin updates")
+    /** Start path: installs only what an earlier run staged; no network. */
+    private fun applyStagedUpdates() {
         try {
-            withTimeoutOrNull(20.seconds) {
-                PluginUpdater.start()
-                true
-            } ?: launcherLog(
-                "(Updater) Plugin update check timed out after 20 seconds; continuing with server startup"
-            )
-        } catch (exception: CancellationException) {
-            throw exception
+            PluginUpdater.applyStagedUpdates()
         } catch (exception: Exception) {
             launcherLog(
-                "(Updater) Plugin update check failed: " +
+                "(Updater) Installing staged updates failed: " +
                         "${exception.message ?: exception::class.simpleName}; continuing with server startup"
             )
             if (config.logGithubReleaseFetchFailures) {
@@ -261,6 +254,10 @@ object CoreLauncher {
 
         serverName()?.let { name ->
             notifier.publish(SurfEventFireRedisEvent(SurfServerOnlineEvent(serverName = name)))
+        }
+
+        if (config.autoUpdateSurfPlugins) {
+            PluginUpdater.startBackgroundChecks(scope)
         }
 
         scope.launch {

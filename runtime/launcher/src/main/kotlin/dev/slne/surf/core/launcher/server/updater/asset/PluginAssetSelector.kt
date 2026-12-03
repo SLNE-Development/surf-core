@@ -6,7 +6,9 @@ data class ReleaseAsset(
     val id: Long,
     val name: String,
     val size: Long?,
-    val apiUri: URI
+    val apiUri: URI,
+    /** Lower-case hex SHA-256 from the release API's `digest` field (`sha256:<hex>`), if present. */
+    val sha256: String? = null
 )
 
 sealed interface AssetSelectionResult {
@@ -26,11 +28,18 @@ object PluginAssetSelector {
         "api"
     )
 
+    /** Picks [explicitName] if given (from the update manifest), otherwise matches by prefix and tag. */
     fun select(
         assets: List<ReleaseAsset>,
         assetPrefix: String,
-        releaseTag: String
+        releaseTag: String,
+        explicitName: String? = null
     ): AssetSelectionResult {
+        if (explicitName != null) {
+            return selectUniqueExact(assets, listOf(explicitName))
+                ?: AssetSelectionResult.Missing(listOf(explicitName))
+        }
+
         val tag = releaseTag.trim()
         val normalizedTag = tag.removeSingleLeadingV().substringBefore('+')
         val versionTokens = listOf(normalizedTag, tag.substringBefore('+'))

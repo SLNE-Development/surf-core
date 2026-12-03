@@ -30,3 +30,7 @@ connection.kick.reason.initial-server: 'Interner Serverfehler: Beim Verbinden mi
 connection.domain.bypass-warning: '<warning-prefix/><error>Du verbindest dich über eine inoffizielle Methode, hast aber die Berechtigung zum Umgehen.</error>'
 connection.domain.kick-title: 'INOFFIZIELLE DOMAIN'
 connection.domain.kick-body: "<error>Bitte verbinde dich über die offizielle Domain.</error>\n<var>castcrafter.de</var>"
+
+# A transfer between proxies whose token could not be verified
+connection.transfer.kick-title: 'WECHSEL NICHT BESTÄTIGT'
+connection.transfer.kick-body: "<error>Dein Wechsel auf diesen Proxy konnte nicht bestätigt werden.</error>\n<spacer>Bitte verbinde dich erneut über die offizielle Domain.</spacer>\n<var>castcrafter.de</var>"

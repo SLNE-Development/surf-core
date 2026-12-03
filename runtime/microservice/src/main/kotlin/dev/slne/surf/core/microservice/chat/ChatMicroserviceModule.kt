@@ -14,6 +14,7 @@ import dev.slne.surf.core.microservice.chat.table.FunctionalityTable
 import dev.slne.surf.core.microservice.chat.table.HistoryTable
 import dev.slne.surf.core.microservice.chat.table.IgnoreListTable
 import dev.slne.surf.core.microservice.chat.table.ModerationsTable
+import dev.slne.surf.core.microservice.chat.table.dropLegacyIgnoreListForeignKeys
 import dev.slne.surf.core.microservice.createSchemaWithTables
 import dev.slne.surf.core.microservice.error.registerReportedRpcService
 import dev.slne.surf.rabbitmq.api.ServerRabbitMQApi
@@ -27,6 +28,7 @@ object ChatMicroserviceModule : MicroserviceModule {
             IgnoreListTable,
             ModerationsTable
         )
+        dropLegacyIgnoreListForeignKeys()
     }
 
     override fun registerRpcServices(rabbit: ServerRabbitMQApi) {

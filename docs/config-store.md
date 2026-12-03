@@ -26,6 +26,7 @@ A server named `lobby01` in category `lobby` sees, per feature:
 1. the defaults of the feature's config class (in the jar),
 2. every `global` entry, then every `category:lobby` entry, then every `server:lobby01` entry;
    within a scope shallower keys first, so `formats.vip` overrides a stored `formats` object.
+   Seeded defaults (global entries with `updated_by = default`, see below) are skipped.
 
 Objects are merged key by key, everything else is replaced. So a stored object still gets keys
 that were added to the defaults later.
@@ -35,6 +36,11 @@ that were added to the defaults later.
 Each server seeds the defaults of the configs it registers: one global entry per top-level key,
 `updated_by = default`. Entries still marked `default` follow changed defaults of newer jars;
 entries anyone edited are never touched by seeding.
+
+Seeded entries only *show* the defaults (in `get`, `export` and a web interface); they are not
+applied. Every server uses the defaults of its own jar, so during a rollout with two plugin
+versions the effective value of a key nobody edited depends on the server's version, not on which
+server started last. To apply a value network-wide, set it (any author other than `default`).
 
 ### Writing from outside (web interface)
 

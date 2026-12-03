@@ -65,6 +65,11 @@ object ConfigTree {
      * The effective config of [feature] for a server with [scopes]: [defaults], then every
      * matching entry, least specific scope first and, within a scope, shallower paths first.
      * Entries whose value is not valid JSON are skipped and reported through [onInvalid].
+     *
+     * Seeded defaults (global entries authored [ConfigEntry.DEFAULT_AUTHOR]) are skipped: they
+     * only show the defaults in the store, and each server applies the [defaults] of its own
+     * plugin version. Otherwise the last server to start (and seed) would decide the value of a
+     * key nobody edited, for every server, without anyone being told.
      */
     fun resolve(
         feature: String,
@@ -75,7 +80,7 @@ object ConfigTree {
     ): JsonObject {
         val precedence = scopes.associate { it.key to it.precedence }
         val applicable = entries
-            .filter { it.feature == feature && it.scope in precedence }
+            .filter { it.feature == feature && it.scope in precedence && !it.isSeededDefault }
             .sortedWith(compareBy({ precedence.getValue(it.scope) }, { it.key.count { c -> c == '.' } }, { it.key }))
 
         var result = defaults

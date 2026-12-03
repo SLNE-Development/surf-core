@@ -20,8 +20,7 @@ import dev.slne.surf.core.paper.command.playerExecutorSuspend
 fun coreAdminActions(): List<PaperAdminAction> = listOf(
     PaperAdminAction("reload", CorePermissions.Core.ADMIN_RELOAD, "core.admin.help.reload") {
         anyExecutor { sender, _ ->
-            PaperCoreBootstrap.surfServerConfiguration.reload()
-            CoreAdminCommands.configReloaded(sender)
+            CoreAdminCommands.identityChecked(sender, PaperCoreBootstrap.surfServerConfiguration.changesOnDisk())
         }
     },
 

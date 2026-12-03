@@ -234,7 +234,7 @@ Redis:
 |-----------|-----------------------------------------------|-----------------------------------------------------------------------------------------------|
 | sync list | `surf-core:friends:requests`                | every pending `FriendRequest`                                                                 |
 | sync list | `surf-core:friends:friendships`             | every `Friendship`                                                                            |
-| lock      | `surf-core:friends:reload-lock`             | serializes the reload of both lists from the microservice that every server does on startup  |
+| lock      | `surf-core:friends:reload-lock`             | serializes the reconciliation of both lists with the microservice that every server does on startup (no lease: Redisson's watchdog holds it while the server lives). The lists are never cleared: entries the database no longer has are removed, rows older than 30 s missing from the list are added |
 | event     | `FriendsRedisEvent(action, executorUuid, targetUuid)` | `REQUEST_SENT`, `REQUEST_REVOKED`, `REQUEST_ACCEPTED`, `REQUEST_DECLINED`, `FRIENDSHIP_REMOVED`; the servers hosting either player notify them |
 | event     | `FriendConnectionRedisEvent(playerUuid, online, serverName?)` | published by the Velocity core feature (also with friends switched off on the proxy, the chat needs it) on a network join (first server connection, `serverName` = that server) and a network quit; server switches publish nothing. Every server notifies the friends it hosts; the server named `serverName` also greets the player |
 

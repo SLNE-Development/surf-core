@@ -22,7 +22,6 @@ import dev.slne.surf.core.core.common.friends.rpc.FriendRequestAnswer
 import dev.slne.surf.core.core.common.friends.rpc.FriendRequestPrivileges
 import dev.slne.surf.core.core.common.friends.rpc.FriendRequestState
 import dev.slne.surf.core.core.common.permission.CorePermissions
-import it.unimi.dsi.fastutil.objects.ObjectArrayList
 import it.unimi.dsi.fastutil.objects.ObjectOpenHashSet
 import it.unimi.dsi.fastutil.objects.ObjectSet
 import java.util.*
@@ -31,120 +30,46 @@ import org.jetbrains.annotations.UnmodifiableView
 @AutoService(SurfFriendsApi::class)
 class SurfFriendsApiImpl : SurfFriendsApi {
 
-    override fun receivedFriendRequests(uuid: UUID): @UnmodifiableView ObjectSet<FriendRequest> {
-        val snapshot = friendRequestSnapshot()
-        val requests = ObjectOpenHashSet<FriendRequest>()
+    override fun receivedFriendRequests(uuid: UUID): @UnmodifiableView ObjectSet<FriendRequest> =
+        ObjectOpenHashSet(FriendsClient.receivedRequestsOf(uuid)).freeze()
 
-        for (index in snapshot.indices) {
-            val request = snapshot[index]
-            if (request.targetUuid == uuid) requests.add(request)
-        }
+    override fun sentFriendRequests(uuid: UUID): @UnmodifiableView ObjectSet<FriendRequest> =
+        ObjectOpenHashSet(FriendsClient.sentRequestsOf(uuid)).freeze()
 
-        return requests.freeze()
-    }
-
-    override fun sentFriendRequests(uuid: UUID): @UnmodifiableView ObjectSet<FriendRequest> {
-        val snapshot = friendRequestSnapshot()
-        val requests = ObjectOpenHashSet<FriendRequest>()
-
-        for (index in snapshot.indices) {
-            val request = snapshot[index]
-            if (request.senderUuid == uuid) requests.add(request)
-        }
-
-        return requests.freeze()
-    }
-
-    override fun friendships(uuid: UUID): @UnmodifiableView ObjectSet<Friendship> {
-        val snapshot = friendshipSnapshot()
-        val friendships = ObjectOpenHashSet<Friendship>()
-
-        for (index in snapshot.indices) {
-            val friendship = snapshot[index]
-            if (friendship.playerUuid == uuid) friendships.add(friendship)
-        }
-
-        return friendships.freeze()
-    }
+    override fun friendships(uuid: UUID): @UnmodifiableView ObjectSet<Friendship> =
+        ObjectOpenHashSet(FriendsClient.friendshipsOf(uuid)).freeze()
 
     override fun onlineFriendUuids(uuid: UUID): @UnmodifiableView ObjectSet<UUID> {
-        val snapshot = friendshipSnapshot()
         val online = ObjectOpenHashSet<UUID>()
 
-        for (index in snapshot.indices) {
-            val friendship = snapshot[index]
-            if (friendship.playerUuid != uuid) continue
-
+        for (friendship in FriendsClient.friendshipsOf(uuid)) {
             if (SurfCoreApi.player(friendship.friendUuid).isOnline) online.add(friendship.friendUuid)
         }
 
         return online.freeze()
     }
 
-    override fun hasReceivedFriendRequest(uuid: UUID, sender: UUID): Boolean {
-        val snapshot = friendRequestSnapshot()
+    override fun hasReceivedFriendRequest(uuid: UUID, sender: UUID): Boolean =
+        FriendsClient.receivedRequestsOf(uuid).any { it.senderUuid == sender }
 
-        for (index in snapshot.indices) {
-            val request = snapshot[index]
-            if (request.targetUuid == uuid && request.senderUuid == sender) return true
-        }
-
-        return false
-    }
-
-    override fun hasSentFriendRequest(uuid: UUID, target: UUID): Boolean {
-        val snapshot = friendRequestSnapshot()
-
-        for (index in snapshot.indices) {
-            val request = snapshot[index]
-            if (request.senderUuid == uuid && request.targetUuid == target) return true
-        }
-
-        return false
-    }
+    override fun hasSentFriendRequest(uuid: UUID, target: UUID): Boolean =
+        FriendsClient.sentRequestsOf(uuid).any { it.targetUuid == target }
 
     override fun hasFriendship(uuid: UUID, friend: UUID): Boolean {
         return findFriendship(uuid, friend) != null
     }
 
-    override fun findFriendship(uuid: UUID, friend: UUID): Friendship? {
-        val snapshot = friendshipSnapshot()
-
-        for (index in snapshot.indices) {
-            val friendship = snapshot[index]
-            if (friendship.playerUuid == uuid && friendship.friendUuid == friend) {
-                return friendship
-            }
-        }
-
-        return null
-    }
+    override fun findFriendship(uuid: UUID, friend: UUID): Friendship? =
+        FriendsClient.friendshipsOf(uuid).firstOrNull { it.friendUuid == friend }
 
     override suspend fun sendFriendRequest(uuid: UUID, target: UUID): FriendRequestCreateResult {
         require(uuid != target) { "A player cannot send themselves a friend request" }
 
-        val snapshot = friendRequestSnapshot()
-        var alreadySent = false
-        var alreadyReceived = false
-
-        for (index in snapshot.indices) {
-            val request = snapshot[index]
-
-            if (request.senderUuid == uuid && request.targetUuid == target) {
-                alreadySent = true
-                break
-            }
-
-            if (request.senderUuid == target && request.targetUuid == uuid) {
-                alreadyReceived = true
-            }
-        }
-
-        if (alreadySent) {
+        if (hasSentFriendRequest(uuid, target)) {
             return FriendRequestCreateResult.AlreadySentFriendRequest(target)
         }
 
-        if (alreadyReceived) {
+        if (hasReceivedFriendRequest(uuid, target)) {
             return FriendRequestCreateResult.AlreadyReceivedFriendRequest(target)
         }
 
@@ -282,10 +207,4 @@ class SurfFriendsApiImpl : SurfFriendsApi {
 
     override fun friendRequestNotificationsEnabled(uuid: UUID): Boolean =
         SurfSettingsApi.getSettingValue(uuid, SettingKeys.FRIEND_REQUEST_NOTIFICATIONS)
-
-    private fun friendRequestSnapshot(): ObjectArrayList<FriendRequest> =
-        FriendsClient.friendRequests.snapshot()
-
-    private fun friendshipSnapshot(): ObjectArrayList<Friendship> =
-        FriendsClient.friendships.snapshot()
 }

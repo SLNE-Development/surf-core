@@ -245,6 +245,7 @@ essentials.world.already-locked: '<error-prefix/><error>Die Welt ist bereits ges
 essentials.world.locked: '<success-prefix/><success>Die Welt </success><var>{world}</var><success> wurde gesperrt.</success>'
 essentials.world.not-locked: '<error-prefix/><error>Die Welt ist nicht gesperrt.</error>'
 essentials.world.unlocked: '<success-prefix/><success>Die Welt </success><var>{world}</var><success> wurde entsperrt.</success>'
+essentials.world.delete-confirm: '<warning-prefix/><warning>Die Welt </warning><var>{world}</var><warning> wird unwiderruflich gelöscht. Zum Bestätigen: </warning>{command}'
 essentials.world.folia-unsupported: '<error-prefix/><error>Dieser Befehl wird auf Folia-Servern nicht unterstützt.</error>'
 essentials.world.folia-non-canvas-unsupported: '<error-prefix/><error>Dieser Befehl wird auf Folia-Non-Canvas-Servern nicht unterstützt.</error>'
 essentials.world.teleporting: '<info-prefix/><info>Du wirst in die Welt </info><var>{world}</var><info> teleportiert...</info>'
@@ -589,6 +590,9 @@ essentials.world-service.unloading: '<info-prefix/><info>Die Welt wird entladen.
 essentials.world-service.unload-failed: '<error-prefix/><error>Die Welt konnte nicht entladen werden.</error>'
 essentials.world-service.unloaded: '<success-prefix/><success>Die Welt </success><var>{world}</var><success> wurde entladen.</success>'
 essentials.world-service.deleted: '<success-prefix/><success>Die Welt </success><var>{world}</var><success> wurde gelöscht.</success>'
+essentials.world-service.main-world: '<error-prefix/><error>Die Hauptwelt und ihr Nether und End können nicht entladen oder gelöscht werden.</error>'
+essentials.world-service.players-remaining: '<error-prefix/><error>Nicht alle Spieler konnten aus der Welt teleportiert werden.</error>'
+essentials.world-service.delete-failed: '<error-prefix/><error>Die Welt </error><var>{world}</var><error> wurde entladen, ihr Ordner konnte aber nicht vollständig gelöscht werden.</error>'
 
 # /effect (Minestom: own effects)
 essentials.effect.list-self: '<info-prefix/><info>Du hast aktuell </info><var>{count}</var><info> aktive Effekte: </info>{effects}'

@@ -45,8 +45,8 @@ Example: `/warp` only on the event servers, for everybody:
 On start the microservice seeds `CommandControlDefaults` (core-common) into `global`: one group
 per surf-core command (player commands, essentials player commands, team commands, `/surfcore`),
 each requiring that command's own permission node. So a fresh network shows every player exactly
-the surf-core commands their LuckPerms group grants (`surf.core.command.*` for the default group)
-and nothing else. Seeded rows that nobody edited (`updated_by = default`) follow changed defaults
+the surf-core commands their LuckPerms group grants (for the default group the explicit player
+command list of [command-migration.md](command-migration.md)) and nothing else. Seeded rows that nobody edited (`updated_by = default`) follow changed defaults
 of newer versions; edited rows are never touched. Deleting a default group globally keeps it as an
 edited row without commands, so it is not seeded again. Groups seeding inserted or refreshed are announced as one `commandcontrol`
 change (scope `global`) once the change bus is connected, so running servers reload them.

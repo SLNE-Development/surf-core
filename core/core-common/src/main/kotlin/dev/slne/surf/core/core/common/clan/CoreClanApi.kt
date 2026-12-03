@@ -1,5 +1,6 @@
 package dev.slne.surf.core.core.common.clan
 
+import dev.slne.surf.api.core.util.requiredService
 import dev.slne.surf.core.api.clan.SurfClanApi
 import dev.slne.surf.core.api.clan.clan.ClanTagColorUpdate
 import dev.slne.surf.core.api.clan.invite.ClanInviteAcceptResult
@@ -43,5 +44,10 @@ interface CoreClanApi : SurfClanApi {
 
     suspend fun changeRole(member: ClanMemberImpl, role: ClanMemberRole): Boolean
 
-    companion object : CoreClanApi by SurfClanApi.INSTANCE as CoreClanApi
+    /**
+     * The client implementation, unguarded: [SurfClanApi.INSTANCE] is a feature-guard proxy that
+     * cannot be cast to this interface. The implementation is a stateless delegate, so a second
+     * instance from the service loader is fine.
+     */
+    companion object : CoreClanApi by requiredService<SurfClanApi>() as CoreClanApi
 }

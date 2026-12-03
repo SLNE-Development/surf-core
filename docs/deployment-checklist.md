@@ -213,6 +213,7 @@ Secrets are no longer read from config files and are never stored in the databas
 | `SURF_CORE_METRICS_PORT` | all | port of `GET /metrics` (a free port / extra Pterodactyl allocation) |
 | `SURF_CORE_METRICS_TOKEN` | all | bearer token of `/metrics`, same value as in the stack's `.env`; without it the endpoint does not start |
 | `SURF_CORE_METRICS_ADDRESS` | all (optional) | address Prometheus reaches this process under, when it is not its own IP (NAT, Pterodactyl) |
+| `SURF_CORE_METRICS_BIND` | all (optional) | local address the metrics endpoint listens on (e.g. the WARP address), default all interfaces |
 | `SURF_CORE_NETWORK` | all (optional) | `network` label, default `surf` |
 
 - [ ] Set the variables above on every server.

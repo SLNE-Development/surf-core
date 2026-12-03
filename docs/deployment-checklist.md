@@ -43,7 +43,8 @@ Follow the sections in order. Everything that changes behaviour after the switch
 - [ ] Download the release artifacts of the same version: `surf-core-paper-*-all.jar`,
       `surf-core-velocity-*-all.jar`, `surf-core-minestom-*-all.jar`,
       `surf-core-placeholder-expansion-*-all.jar`, `surf-core-launcher-server-*-all.jar` (if the
-      launcher is used) and the image `ghcr.io/slne-development/surf-core-microservice:<version>`.
+      launcher is used, on Paper, Velocity or Minestom; see [launcher.md](launcher.md)) and the
+      image `ghcr.io/slne-development/surf-core-microservice:<version>`.
 - [ ] Announce the downtime; enable maintenance on the old network if wanted.
 
 ## 2. Shut down and back up
@@ -209,6 +210,9 @@ On **every** server and proxy:
       `halving-above-seconds`, `countdown-steps`). Keep a copy of those old files.
 - [ ] `plugins/surf-core-<platform>/config.yml` keeps the server identity (name, category, uuid)
       and `standalone`; the RabbitMQ/Redis/database connection and the launcher config stay files.
+      The launcher reads the server name from this file; its own `server-name`,
+      `server-display-name`, `server-category`, `server-uuid` and `personal-access-token` keys are
+      no longer used ([launcher.md](launcher.md)).
 
 ### Standalone servers (no proxy)
 
@@ -232,7 +236,8 @@ Secrets are no longer read from config files and are never stored in the databas
 | `SURF_CORE_CONNECTION_MINECRAFT_AUTH_TOKEN` | Velocity | `/link` |
 | `SURF_CORE_CHAT_OPENAI_API_KEY` | Paper, Minestom | chat AI moderation (only with `enabled: true` in the store; classifies the types in `message-types`, by default `GLOBAL` and `CLAN_CHAT`, private messages only when `DIRECT` is listed) |
 | `SURF_CORE_SCHEMA_*`, `SURF_CORE_FRIEND_REQUEST_*`, `SURF_CORE_DEATH_RETENTION`, `SURF_REDIS_*` | microservice | §4 |
-| `SURF_GITHUB_TOKEN` | launcher (optional) | GitHub token for the plugin updater |
+| `SURF_GITHUB_TOKEN` | launcher (optional) | GitHub token for the plugin updater ([launcher.md](launcher.md)); not passed on to the server |
+| `SURF_GITHUB_TOKEN_FILE` | launcher (optional) | file with the GitHub token, used when `SURF_GITHUB_TOKEN` is unset |
 | `SURF_CORE_LOKI_URL` | Paper, Velocity, Minestom, microservice | Loki push URL; log shipping is off when unset ([monitoring.md](monitoring.md)) |
 | `SURF_CORE_LOKI_USER`, `SURF_CORE_LOKI_PASSWORD` | all (optional) | basic auth for a Loki behind a reverse proxy |
 | `SURF_CORE_METRICS_PORT` | all | port of `GET /metrics` (a free port / extra Pterodactyl allocation) |

@@ -370,7 +370,7 @@ and the target backend both check; see [docs/join-requirements.md](docs/join-req
 | `runtime/velocity` | `surf-core-velocity` | Velocity plugin |
 | `runtime/microservice` | `surf-core-microservice` | Microservice (Docker image `ghcr.io/slne-development/surf-core-microservice`) |
 | `runtime/placeholder-expansion` | `surf-core-placeholder-expansion` | MiniPlaceholders expansion (Velocity) |
-| `runtime/launcher`, `runtime/launcher-api` | `surf-core-launcher-server`, `surf-core-launcher-api` | Server launcher |
+| `runtime/launcher`, `runtime/launcher-api` | `surf-core-launcher-server`, `surf-core-launcher-api` | Server launcher ([docs/launcher.md](docs/launcher.md)) |
 | `infra/monitoring` | – | Monitoring stack (Prometheus, Loki, Grafana, Alertmanager, Alloy) |
 | `docker/test-network` | – | Local test network (see its README) |
 | `test/error-dummy-plugin` | `surf-error-dummy` | Standalone Paper plugin that throws on purpose, for the error reporting test ([error-reporting.md](docs/error-reporting.md)); not part of the root build |
@@ -389,6 +389,7 @@ and the target backend both check; see [docs/join-requirements.md](docs/join-req
 | Join requirements, maintenance, discord-link | [join-requirements.md](docs/join-requirements.md) |
 | commandcontrol | [commandcontrol.md](docs/commandcontrol.md) |
 | Cutover runbook | [deployment-checklist.md](docs/deployment-checklist.md) |
+| Launcher (start wrapper, plugin updates, manifest) | [launcher.md](docs/launcher.md) |
 | Release 3.0 | [release-3.0.md](docs/release-3.0.md) |
 
 ## Building

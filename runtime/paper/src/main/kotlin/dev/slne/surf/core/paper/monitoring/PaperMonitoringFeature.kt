@@ -17,6 +17,9 @@ import org.bukkit.event.EventHandler
 import org.bukkit.event.EventPriority
 import org.bukkit.event.HandlerList
 import org.bukkit.event.Listener
+import com.destroystokyo.paper.event.server.PaperServerListPingEvent
+import org.bukkit.event.entity.PlayerDeathEvent
+import org.bukkit.event.player.AsyncPlayerPreLoginEvent
 import org.bukkit.event.player.PlayerCommandPreprocessEvent
 import org.bukkit.event.player.PlayerJoinEvent
 import org.bukkit.event.player.PlayerQuitEvent
@@ -56,7 +59,12 @@ object PaperMonitoringFeature : PaperFeature {
     override suspend fun onEnable() {
         MonitoringClient.enable { Bukkit.getOnlinePlayers().map { it.uniqueId } }
         registerPerformance()
-        Bukkit.getPluginManager().registerEvents(CommandListener, plugin)
+        SurfMetrics.serverBasics(
+            maxPlayers = { Bukkit.getMaxPlayers() },
+            plugins = { Bukkit.getPluginManager().plugins.count { it.isEnabled } },
+            pings = { Bukkit.getOnlinePlayers().map { it.ping } },
+        )
+        Bukkit.getPluginManager().registerEvents(MetricsListener, plugin)
         if (MonitoringClient.config.worldMetrics) {
             worldTask = Bukkit.getGlobalRegionScheduler().runAtFixedRate(plugin, { sampleWorlds() }, 20L, WORLD_SAMPLE_TICKS)
         }
@@ -69,13 +77,24 @@ object PaperMonitoringFeature : PaperFeature {
         globalBeat = null
         playerBeats.keys.toList().forEach(::untrackRegion)
         regionTps.forget(GLOBAL_REGION)
-        HandlerList.unregisterAll(CommandListener)
+        HandlerList.unregisterAll(MetricsListener)
         MonitoringClient.disable()
     }
 
-    private object CommandListener : Listener {
+    private object MetricsListener : Listener {
         @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
         fun onCommand(event: PlayerCommandPreprocessEvent) = EssentialsCommandMetrics.commandRan(event.message)
+
+        @EventHandler(priority = EventPriority.MONITOR)
+        fun onPreLogin(event: AsyncPlayerPreLoginEvent) = SurfMetrics.playerLogin(
+            if (event.loginResult == AsyncPlayerPreLoginEvent.Result.ALLOWED) "allowed" else event.loginResult.name.lowercase(),
+        )
+
+        @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+        fun onServerListPing(event: PaperServerListPingEvent) = SurfMetrics.serverListPinged()
+
+        @EventHandler(priority = EventPriority.MONITOR)
+        fun onDeath(event: PlayerDeathEvent) = SurfMetrics.counter("player.deaths").increment()
     }
 
     override fun onPlayerJoin(event: PlayerJoinEvent) {

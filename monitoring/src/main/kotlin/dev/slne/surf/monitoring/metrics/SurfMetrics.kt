@@ -122,6 +122,27 @@ object SurfMetrics {
     /** A join was refused by the join requirement [requirement] (its id). */
     fun joinDenied(requirement: String) = counter("join.denials", Tags.of("requirement", requirement)).increment()
 
+    /** A login attempt ended with [result] (`allowed` or a lower-case reason such as `kick_banned`). */
+    fun playerLogin(result: String) = counter("player.logins", Tags.of("result", result)).increment()
+
+    /** A server-list ping (the multiplayer screen) was answered. */
+    fun serverListPinged() = counter("server.list.pings").increment()
+
+    /**
+     * Server-wide gauges every platform has: the player slots, the enabled plugins and the
+     * latency of the online players (average and maximum in milliseconds, unknown pings skipped).
+     */
+    fun serverBasics(maxPlayers: () -> Number, plugins: () -> Number, pings: () -> List<Number>) {
+        gauge("players.max", value = maxPlayers)
+        gauge("server.plugins", value = plugins)
+        gauge("player.ping.milliseconds", Tags.of("stat", "avg")) {
+            pings().map { it.toDouble() }.filter { it >= 0 }.takeIf { it.isNotEmpty() }?.average()
+        }
+        gauge("player.ping.milliseconds", Tags.of("stat", "max")) {
+            pings().map { it.toDouble() }.filter { it >= 0 }.maxOrNull()
+        }
+    }
+
     // ---- errors and log shipping ---------------------------------------------------------------
 
     /** An error was captured by the error reporter (not a duplicate). */

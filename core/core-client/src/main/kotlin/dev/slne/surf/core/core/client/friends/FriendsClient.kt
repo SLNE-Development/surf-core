@@ -81,13 +81,30 @@ object FriendsClient {
     }
 
     /** The friendships of [player], seen from their side. */
-    fun friendshipsOf(player: UUID): List<Friendship> = friendshipsByPlayer[player]
+    fun friendshipsOf(player: UUID): List<Friendship> {
+        requireLoaded()
+        return friendshipsByPlayer[player]
+    }
 
     /** The pending requests [player] sent. */
-    fun sentRequestsOf(player: UUID): List<FriendRequest> = requestsBySender[player]
+    fun sentRequestsOf(player: UUID): List<FriendRequest> {
+        requireLoaded()
+        return requestsBySender[player]
+    }
 
     /** The pending requests [player] received. */
-    fun receivedRequestsOf(player: UUID): List<FriendRequest> = requestsByTarget[player]
+    fun receivedRequestsOf(player: UUID): List<FriendRequest> {
+        requireLoaded()
+        return requestsByTarget[player]
+    }
+
+    /**
+     * The proxy and servers with the friends feature switched off keep no friends lists; the
+     * friends API is not available there.
+     */
+    private fun requireLoaded() {
+        check(isLoaded) { "The friends lists are not loaded on this server (friends feature off, or a proxy)" }
+    }
 
     /**
      * Fetches the initial state. Requires the shared connections to be connected.
@@ -129,6 +146,7 @@ object FriendsClient {
     ) {
         // The list first, then the database: see planReconciliation.
         val listed = list.snapshotRemote()
+        invalidateViews()
         val stored = loadStored()
         val plan = planReconciliation(
             listed,
@@ -140,12 +158,14 @@ object FriendsClient {
 
         if (plan.remove.isNotEmpty()) {
             list.removeIfAndAwait { it in plan.remove }
+            invalidateViews()
         }
 
         if (plan.add.isEmpty()) return
 
         // Another server may have added some of them in the meantime.
         val listedNow = list.snapshotRemote().mapTo(HashSet(), key)
+        invalidateViews()
         val semaphore = Semaphore(PARALLEL_ADDS)
 
         coroutineScope {
@@ -154,6 +174,7 @@ object FriendsClient {
                 .map { async { semaphore.withPermit { list.addAndAwait(it) } } }
                 .awaitAll()
         }
+        invalidateViews()
     }
 
     private suspend fun withReloadLock(block: suspend () -> Unit) {
@@ -177,11 +198,13 @@ object FriendsClient {
      */
     suspend fun addFriendRequest(request: FriendRequest) {
         friendRequests.addAndAwait(request)
+        invalidateViews()
     }
 
     /** Adds [friendship] and waits until Redis has it, see [addFriendRequest]. */
     suspend fun addFriendship(friendship: Friendship) {
         friendships.addAndAwait(friendship)
+        invalidateViews()
     }
 
     /**
@@ -205,6 +228,11 @@ object FriendsClient {
         return remote
     }
 
+    /**
+     * Marks the per-player views outdated. Called after every change this server makes and after
+     * every Redis read that may replace the local view, so this server never depends on surf-redis
+     * reporting its own changes to the list listeners.
+     */
     private fun invalidateViews() {
         friendshipsByPlayer.invalidate()
         requestsBySender.invalidate()
@@ -214,11 +242,13 @@ object FriendsClient {
     /** Removes the pending request from [senderUuid] to [targetUuid] from the synchronized list. */
     suspend fun removeFriendRequest(senderUuid: UUID, targetUuid: UUID) {
         friendRequests.removeIfAndAwait { it.isFrom(senderUuid, targetUuid) }
+        invalidateViews()
     }
 
     /** Removes the pending requests between [playerA] and [playerB] in both directions. */
     fun removeFriendRequestsBetween(playerA: UUID, playerB: UUID) {
         friendRequests.removeIf { it.isFrom(playerA, playerB) || it.isFrom(playerB, playerA) }
+        invalidateViews()
     }
 
     /** Removes the friendship between [playerA] and [playerB] in both directions. */
@@ -227,6 +257,7 @@ object FriendsClient {
             (it.playerUuid == playerA && it.friendUuid == playerB) ||
                     (it.playerUuid == playerB && it.friendUuid == playerA)
         }
+        invalidateViews()
     }
 
     private fun FriendRequest.isFrom(sender: UUID, target: UUID) =

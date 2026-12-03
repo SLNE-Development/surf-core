@@ -11,9 +11,7 @@ import dev.slne.surf.core.api.settings.setting.SettingKeys
 import dev.slne.surf.core.core.client.chat.platform.ChatPlatform
 import dev.slne.surf.core.core.client.chat.processor.runPostProcessors
 import dev.slne.surf.core.core.client.chat.processor.runPreProcessors
-import dev.slne.surf.core.core.client.i18n.SurfTranslations
 import dev.slne.surf.core.core.client.util.prefixedName
-import dev.slne.surf.core.core.client.util.undeliverableMessage
 import java.time.OffsetDateTime
 import java.util.*
 import kotlinx.coroutines.coroutineScope
@@ -28,16 +26,17 @@ val CLAN_CHAT_MESSAGE_TYPE = MessageType("CLAN_CHAT")
  * `/clan chat`: runs [signedMessage] of [senderUuid] (called [senderName]) through the chat
  * pipeline like global chat and direct messages, so the validators (characters, links, spam) and
  * the other pre-chat processors apply, then delivers it to every member of [clan] and runs the
- * post-chat processors (history log, AI moderation).
+ * post-chat processors (history log, AI moderation). A processor that blocks the message tells
+ * the sender why itself, as in global chat.
  *
- * @return the message to show the sender when the pipeline blocked it, `null` once delivered
+ * @return whether the message was delivered
  */
 suspend fun sendClanChat(
     senderUuid: UUID,
     senderName: String,
     clan: Clan,
     signedMessage: SignedMessage,
-): Component? {
+): Boolean {
     val data = MessageData(
         message = Component.text(signedMessage.message()),
         messageUuid = UUID.randomUUID(),
@@ -60,7 +59,7 @@ suspend fun sendClanChat(
 
     runPostProcessors(MessageContext(processed.messageData, cancelled, mutableObjectSetOf()))
 
-    return if (cancelled) undeliverableMessage(SurfTranslations.language(senderUuid)) else null
+    return !cancelled
 }
 
 /**

@@ -251,7 +251,7 @@ private fun clanChatCommand(name: String) = CommandAPICommand(name).apply {
     playerExecutorSuspend { player, args ->
         val clan = SurfClanApi.findClanByPlayer(player.uniqueId) ?: failCommand(player.translate("clan.common.not-in-clan"))
         val message = args.awaiting<SignedMessage>(MESSAGE)
-        sendClanChat(player.uniqueId, player.name, clan, message)?.let { player.sendMessage(it) }
+        sendClanChat(player.uniqueId, player.name, clan, message)
     }
 }
 

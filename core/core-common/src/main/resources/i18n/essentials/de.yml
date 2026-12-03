@@ -186,6 +186,8 @@ essentials.tpoffline.tolocation-teleporting: '<info-prefix/><info>Teleportiere <
 essentials.tpoffline.tolocation-teleported: '<success-prefix/><success>Du hast </success><var>{player}</var><spacer> (offline)</spacer><success> zu </success><var>X: {x} Y: {y} Z: {z}</var><success> teleportiert.</success>'
 essentials.tpoffline.to-teleporting: '<info-prefix/><info>Teleportiere zu </info><var>{player}</var><spacer> (offline)</spacer><info>...</info>'
 essentials.tpoffline.to-teleported: '<success-prefix/><success>Du wurdest zu </success><var>{player}</var><spacer> (offline)</spacer><success> teleportiert.</success>'
+essentials.offline.no-data: '<error-prefix/><error>Für </error><var>{player}</var><error> gibt es auf diesem Server keine Spielerdaten.</error>'
+essentials.tpoffline.teleport-failed: '<error-prefix/><error>Die Teleportation ist fehlgeschlagen.</error>'
 
 # /surfcore essentials top
 essentials.admin.help.top: 'Teleportiert auf den höchsten Block'

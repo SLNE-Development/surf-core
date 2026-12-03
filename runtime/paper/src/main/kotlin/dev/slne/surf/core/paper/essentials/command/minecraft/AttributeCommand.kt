@@ -10,6 +10,8 @@ import dev.slne.surf.api.core.messages.Colors
 import dev.slne.surf.core.core.client.i18n.sendTranslated
 import dev.slne.surf.core.core.common.permission.CorePermissions
 import dev.slne.surf.core.paper.essentials.command.argument.translatedArgumentError
+import dev.slne.surf.core.paper.essentials.command.failTranslated
+import dev.slne.surf.core.paper.essentials.command.forEachOwned
 import net.kyori.adventure.text.Component
 import org.bukkit.NamespacedKey
 import org.bukkit.Registry
@@ -157,20 +159,18 @@ private inline fun Argument<*>.attributeExecutor(
         val target: Entity by args
         val attribute: Attribute by args
 
-        val living = target as? LivingEntity ?: run {
-            executor.sendTranslated("essentials.attribute.not-living", "target" to target.name)
-            return@anyExecutor
-        }
-        val instance = living.getAttribute(attribute) ?: run {
-            executor.sendTranslated(
+        val living = target as? LivingEntity
+            ?: executor.failTranslated("essentials.attribute.not-living", "target" to target.name)
+
+        // Attributes are entity state: read and changed on the thread that owns the target.
+        executor.forEachOwned(listOf(living), { entity ->
+            val instance = entity.getAttribute(attribute) ?: executor.failTranslated(
                 "essentials.attribute.missing",
-                "target" to target.name,
+                "target" to entity.name,
                 "attribute" to attributeComponent(attribute),
             )
-            return@anyExecutor
-        }
-
-        block(executor, living, attribute, instance, args)
+            block(executor, entity, attribute, instance, args)
+        }) {}
     }
 }
 

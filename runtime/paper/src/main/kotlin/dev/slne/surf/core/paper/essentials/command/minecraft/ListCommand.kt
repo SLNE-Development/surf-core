@@ -28,7 +28,8 @@ fun listCommand() = commandTree("list") {
         withPermission(CorePermissions.Essentials.LIST_COMMAND_WORLD)
         anyExecutor { executor, args ->
             val world: World by args
-            val players = world.players.visibleTo(executor)
+            // Not world.players: on Folia the world's player list belongs to other threads.
+            val players = Bukkit.getOnlinePlayers().filter { it.world == world }.visibleTo(executor)
 
             if (players.isEmpty()) {
                 executor.sendTranslated("essentials.list.world-empty", "world" to world.name)

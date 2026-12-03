@@ -374,6 +374,7 @@ essentials.gamemode.no-permission: '<error-prefix/><error>You do not have permis
 essentials.gamemode.self: '<success-prefix/><success>Your game mode was changed to </success>{gamemode}<success>.</success>'
 essentials.gamemode.summary: '<success-prefix/><success>The game mode of </success>{targets}<success> was changed to </success>{gamemode}<success>.</success>'
 essentials.gamemode.target: '<info-prefix/><info>Your game mode was changed to </info>{gamemode}<info>.</info>'
+essentials.gamemode.unchanged: '<error-prefix/><error>The game mode could not be changed.</error>'
 
 # /gamerule
 essentials.gamerule.query: '<info-prefix/><info>The game rule </info>{rule}<info> is currently set to <var>{value}</var> in the world <var>{world}</var>.</info>'

@@ -8,6 +8,7 @@ import dev.slne.surf.core.core.client.i18n.sendTranslated
 import dev.slne.surf.core.core.common.permission.CorePermissions
 import dev.slne.surf.core.paper.essentials.command.argument.gameModeArgument
 import dev.slne.surf.core.paper.essentials.command.failTranslated
+import dev.slne.surf.core.paper.essentials.command.forEachOwned
 import net.kyori.adventure.text.Component
 import org.bukkit.GameMode
 import org.bukkit.command.CommandSender
@@ -27,8 +28,10 @@ fun gameModeCommand() = commandTree("gamemode") {
             val player = sender.callee as? Player
                 ?: sender.failTranslated("essentials.common.players-only")
 
-            player.gameMode = gameMode
-            sender.sendTranslated("essentials.gamemode.self", "gamemode" to gameModeComponent(gameMode))
+            sender.forEachOwned(listOf(player), { it.changeGameMode(gameMode) }) { results ->
+                if (results.none { it.second }) sender.failTranslated("essentials.gamemode.unchanged")
+                sender.sendTranslated("essentials.gamemode.self", "gamemode" to gameModeComponent(gameMode))
+            }
         }
 
         entitySelectorArgumentManyPlayers("target", allowEmpty = false) {
@@ -44,8 +47,20 @@ fun gameModeCommand() = commandTree("gamemode") {
     }
 }
 
-private fun setGameModes(executor: CommandSender, players: Collection<Player>, gameMode: GameMode) {
-    players.forEach { it.gameMode = gameMode }
+/** Sets [gameMode] and returns whether the player has it now (another plugin may cancel the change). */
+private fun Player.changeGameMode(gameMode: GameMode): Boolean {
+    this.gameMode = gameMode
+    return this.gameMode == gameMode
+}
+
+private fun setGameModes(executor: CommandSender, targets: Collection<Player>, gameMode: GameMode) =
+    executor.forEachOwned(targets, { it.changeGameMode(gameMode) }) { results ->
+        val players = results.filter { it.second }.map { it.first }
+        if (players.isEmpty()) executor.failTranslated("essentials.gamemode.unchanged")
+        sendGameModeSummary(executor, players, gameMode)
+    }
+
+private fun sendGameModeSummary(executor: CommandSender, players: Collection<Player>, gameMode: GameMode) {
 
     // "von 3 Spielern": the dative of the common target names.
     val targets = if (players.size == 1) {

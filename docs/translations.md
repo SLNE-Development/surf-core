@@ -24,7 +24,9 @@ Translator: player language → German → the key itself
 - **Defaults** ship in the jar. On start the microservice inserts every key that is missing and
   refreshes texts nobody edited (`edited = false`) whose default changed. A text edited with
   `/surfcore i18n set` (or by a web interface, which must set `edited = true`) is never
-  overwritten. Other plugins add their own namespaces with the same rules (§9). Once the change
+  overwritten; when its placeholders no longer match a changed default, seeding logs a warning
+  (there is no reset command yet: set the text again, or reset the row in SQL with the default
+  text and `edited = false`). Other plugins add their own namespaces with the same rules (§9). Once the change
   bus is connected the microservice announces what this seeding changed (one `translation` change
   per language, without `keys` above 200 keys), so running servers pick up new and corrected texts
   without a restart.

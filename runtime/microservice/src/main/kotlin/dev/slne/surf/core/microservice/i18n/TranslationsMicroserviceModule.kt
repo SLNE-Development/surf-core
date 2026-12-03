@@ -43,6 +43,7 @@ object TranslationsMicroserviceModule : MicroserviceModule {
         createSchemaWithTables(CoreSchemas.core, TranslationsTable)
         val result = TranslationRepository.seed(defaults)
         seeded = result.changedKeys
+        warnDrifted(result.drifted)
         log.atInfo().log(
             "Translations: %d texts in the jar, %d inserted, %d unedited texts refreshed",
             defaults.values.sumOf { it.size }, result.inserted, result.refreshed
@@ -51,6 +52,19 @@ object TranslationsMicroserviceModule : MicroserviceModule {
 
     override fun registerRpcServices(rabbit: ServerRabbitMQApi) {
         rabbit.registerReportedRpcService<TranslationsRpcService>(TranslationsRpcServiceImpl(defaults))
+    }
+
+    /**
+     * Logs the edited texts whose placeholders no longer match their (new) default: they are
+     * never overwritten, so somebody has to look at them.
+     */
+    internal fun warnDrifted(drifted: List<TranslationRepository.SeedText>) {
+        for ((language, key, default) in drifted) {
+            log.atWarning().log(
+                "The edited text of %s (%s) uses other placeholders than its default '%s'; check it with /surfcore i18n set",
+                key, language, default
+            )
+        }
     }
 
     /** [createTables] runs before the change bus connects, so the seeded texts are announced here. */

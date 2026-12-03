@@ -6,14 +6,56 @@ buildscript {
         maven("https://reposilite.slne.dev/public")
     }
     dependencies {
-        classpath("dev.slne.surf.api:surf-api-gradle-plugin:+")
-        classpath("dev.slne.surf.microservice:surf-microservice-gradle-plugin:2.+")
+        classpath(libs.surf.api.gradle.plugin)
+        classpath(libs.surf.microservice.gradle.plugin)
+    }
+    // The microservice plugin itself asks for surf-api-gradle-plugin:+, which would otherwise win
+    // over the pin above as soon as a newer plugin is published.
+    configurations.classpath {
+        resolutionStrategy.force("dev.slne.surf.api:surf-api-gradle-plugin:${libs.versions.surf.api.gradle.plugin.get()}")
     }
 }
 
+/**
+ * The pinned version of every house library (gradle/libs.versions.toml), by `group` or
+ * `group:module`. surf-core's own modules (`dev.slne.surf.core`) are not in here.
+ */
+val houseLibraryVersions: Map<String, String> = mapOf(
+    "dev.slne.surf.api" to libs.versions.surf.api.asProvider().get(),
+    "dev.slne.surf.api:surf-api-gradle-plugin" to libs.versions.surf.api.gradle.plugin.get(),
+    "dev.slne.surf.microservice" to libs.versions.surf.microservice.get(),
+    "dev.slne.surf.redis" to libs.versions.surf.redis.get(),
+    "dev.slne.surf.rabbitmq" to libs.versions.surf.rabbitmq.get(),
+    "dev.slne.surf:surf-database-r2dbc" to libs.versions.surf.database.r2dbc.get(),
+    "dev.slne.surf.punish" to libs.versions.surf.punish.get(),
+)
+
 allprojects {
     group = "dev.slne.surf.core"
-    version = findProperty("version") as String
+
+    // The surf Gradle plugins add surf-api, surf-redis, surf-rabbitmq, surf-database-r2dbc and
+    // surf-microservice with `+` / `2.+` (also on the ksp configurations). Every such request is
+    // pinned to the catalog, so a build is reproducible and the plugin jars and the microservice
+    // image of one release are built against the same libraries. A dynamic house-library request
+    // without a pin fails the build instead of silently taking the newest version.
+    configurations.configureEach {
+        resolutionStrategy.eachDependency {
+            val group = requested.group
+            if (!group.startsWith("dev.slne.surf") || group == "dev.slne.surf.core") return@eachDependency
+            val version = requested.version.orEmpty()
+            val dynamic = version.isEmpty() || version.endsWith("+") || version.startsWith("latest.") ||
+                version.startsWith("[") || version.startsWith("(") || version.startsWith("]")
+            if (!dynamic) return@eachDependency
+
+            val pinned = houseLibraryVersions["$group:${requested.name}"] ?: houseLibraryVersions[group]
+                ?: throw GradleException(
+                    "$group:${requested.name}:$version is requested with a dynamic version and has no pin; " +
+                        "add its version to gradle/libs.versions.toml and houseLibraryVersions in build.gradle.kts"
+                )
+            useVersion(pinned)
+            because("house libraries are pinned in gradle/libs.versions.toml")
+        }
+    }
 }
 
 /**

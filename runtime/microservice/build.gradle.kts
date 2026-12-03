@@ -6,7 +6,10 @@ plugins {
 }
 
 surfStandaloneApi {
-    withSurfDatabaseR2dbc("2.3.5", "dev.slne.surf.core.libs.database")
+    // surf-api-gradle-plugin ignores the version argument and adds surf-database-r2dbc:+; the
+    // version actually used is the pin in gradle/libs.versions.toml (root build script). Only the
+    // relocation prefix takes effect here.
+    withSurfDatabaseR2dbc(libs.versions.surf.database.r2dbc.get(), "dev.slne.surf.core.libs.database")
     withSurfRedis()
 }
 
@@ -19,8 +22,9 @@ dependencies {
     api(projects.surfCoreCoreCommon)
 
     // withSurfRedis() only adds the API for compiling; the microservice runs standalone and
-    // needs the implementation for the change bus (surf-core:changes).
-    implementation("dev.slne.surf.redis:surf-redis-standalone:1.12.1")
+    // needs the implementation for the change bus (surf-core:changes). API and implementation
+    // share the `surf-redis` version of the catalog.
+    implementation(libs.surf.redis.standalone)
 }
 
 // surf-redis-standalone pushes the jar past 65535 entries.

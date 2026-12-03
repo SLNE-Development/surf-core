@@ -32,7 +32,7 @@ private fun CommandAPICommand.configureFly() {
         val players = args.playersOrSelf(sender)
 
         // Every target follows the first one, so a group ends up in the same state.
-        val allowFlight = !players.first().allowFlight
+        val allowFlight = !flyService.isFlyEnabled(players.first())
 
         for (player in players) {
             player.runOwned { flyService.setFlying(it, allowFlight, save = true) }

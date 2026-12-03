@@ -76,8 +76,9 @@ object MonitoringRuntime {
                 )
 
                 else -> {
-                    http = MetricsHttpServer.start(port, token) { registry.scrape() }
-                    log.info("Metrics endpoint on port $port (/metrics)")
+                    val bind = environment.metricsBind
+                    http = MetricsHttpServer.start(port, token, bind) { registry.scrape() }
+                    log.info("Metrics endpoint on ${bind ?: "all interfaces"}, port $port (/metrics)")
                 }
             }
         } catch (e: Exception) {

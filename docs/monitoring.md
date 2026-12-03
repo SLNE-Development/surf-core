@@ -107,8 +107,9 @@ Alloy with `sys.env`.
   `/loki/api/v1/push` only, and set `SURF_CORE_LOKI_USER` / `SURF_CORE_LOKI_PASSWORD` on the
   servers. Never expose Loki's query API publicly: the logs contain player uuids.
 - **Prometheus** must reach the microservice's metrics port and every server's metrics address.
-  Open the metrics ports to the monitoring host only; the token protects them, but there is no
-  reason for anyone else to reach them. If the microservice runs in another compose project on
+  Open the metrics ports to the monitoring host only (or bind them to a private address with
+  `SURF_CORE_METRICS_BIND`); the token protects them, but it is sent in plain HTTP and the
+  microservice's port also serves the server topology (`/monitoring/targets`). If the microservice runs in another compose project on
   the same host, attach `prometheus` to that project's network in a compose override.
 - **Grafana** behind a reverse proxy with TLS on `GRAFANA_PUBLIC_URL`.
 
@@ -212,6 +213,7 @@ reporting) and secrets never go into the store.
 | `SURF_CORE_METRICS_PORT` | port of `GET /metrics` (and on the microservice also `GET /monitoring/targets`); **not set: no metrics endpoint** |
 | `SURF_CORE_METRICS_TOKEN` | bearer token required on that port. **Fail closed: without a token the metrics endpoint does not start**, even with a port set |
 | `SURF_CORE_METRICS_ADDRESS` | `host:port` the server announces in the server registry for Prometheus; default the process's own IP address (`InetAddress.getLocalHost()`) plus the metrics port. Set it when Prometheus reaches the server under another address (NAT, Pterodactyl allocation, Docker port mapping) |
+| `SURF_CORE_METRICS_BIND` | local address the metrics endpoint listens on, default all interfaces. Bind it to the WARP (or other private) address where the host has a public address and no restrictive firewall: the token travels in plain HTTP |
 | `SURF_CORE_NETWORK` | value of the `network` label on every metric and log line, default `surf`. Use one per network (e.g. `surf`, `surf-test`) when several share the stack |
 | `SURF_CORE_SERVER_NAME` | microservice only: its `server` in logs and errors, default `microservice`. Prometheus always labels its series `server="microservice"`, so `up` and the metrics stay one row |
 

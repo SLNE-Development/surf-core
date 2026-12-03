@@ -11,20 +11,31 @@ package dev.slne.surf.core.microservice.db.migration
  *   same range of numbers, so it is logged.
  * @property unknownApplied versions recorded in `schema_version` that this build does not know,
  *   i.e. the database was migrated by a newer build. Logged; the microservice still starts.
+ * @property renamed known migrations whose version is applied, but with a different description
+ *   than in this build. Almost always a numbering clash: the database ran another branch's
+ *   migration under that number, so this one was **not** applied. Logged as an error; needs a
+ *   manual check (see `docs/schema-migrations.md`).
  */
 data class MigrationPlan(
     val schema: String,
     val pending: List<SchemaMigration>,
     val outOfOrder: List<SchemaMigration>,
     val unknownApplied: List<Int>,
+    val renamed: List<SchemaMigration> = emptyList(),
 ) {
     companion object {
         /**
          * Plans the migrations of [schema] given the versions already [applied].
          *
          * @param migrations the known migrations of [schema]; validated with [validate]
+         * @param appliedDescriptions the recorded description per applied version, if known
          */
-        fun of(schema: String, migrations: List<SchemaMigration>, applied: Set<Int>): MigrationPlan {
+        fun of(
+            schema: String,
+            migrations: List<SchemaMigration>,
+            applied: Set<Int>,
+            appliedDescriptions: Map<Int, String> = emptyMap(),
+        ): MigrationPlan {
             val own = migrations.filter { it.schema == schema }
             validate(own)
 
@@ -37,6 +48,10 @@ data class MigrationPlan(
                 pending = pending,
                 outOfOrder = pending.filter { it.version < highestApplied },
                 unknownApplied = applied.filter { it !in known }.sorted(),
+                renamed = own.filter { migration ->
+                    val recorded = appliedDescriptions[migration.version]
+                    recorded != null && recorded != migration.description
+                }.sortedBy(SchemaMigration::version),
             )
         }
 

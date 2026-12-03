@@ -30,7 +30,9 @@ Startup (`CoreMicroservice.onBootstrap`) runs, in one bootstrap transaction:
      the startup; the ones before it stay applied.
    It logs every applied migration, `Schema <name> is up to date (version N)` otherwise, and warns
    about versions the database has but the build does not know (database migrated by a newer
-   build) and about missing versions below the highest applied one.
+   build) and about missing versions below the highest applied one. If a version is recorded with
+   a different description than the build's migration of that number, it logs an error: that
+   migration was **not** applied (see "Two branches, same number").
 
 **Baseline (version 0)** is what step 2 produces: the tables as their table objects describe them
 when they are created, plus the legacy repairs. There is no dump of the production schema in the
@@ -39,9 +41,12 @@ columns its table object had before the migration".
 
 ## Adding a migration
 
-1. **Change the table object** to the new state (new column, `index(...)`, `check(...)`, ...), so a
-   fresh database gets it from `SchemaUtils.create`. Indexes may also live only in the migration;
-   the player history indexes do.
+1. **Change the table object** to the new state (new column, `check(...)`, ...), so a fresh
+   database gets it from `SchemaUtils.create`. **Indexes**: either keep them in the migration only
+   (as the player history indexes do; the migration also runs on fresh databases), or declare them
+   in the table object with `customIndexName` set to exactly the name the migration uses. A plain
+   `index(...)` gets an Exposed-generated name, and a fresh database would end up with two
+   identical indexes.
 2. **Add the migration** to the feature's migration object, or create one next to its tables when
    the feature has none yet:
 
@@ -89,8 +94,9 @@ columns its table object had before the migration".
   legacy rows. Clean the data in the same migration first, or add the constraint `NOT VALID` and
   validate it in a later migration.
 - **No `CREATE INDEX CONCURRENTLY`**: it cannot run inside a transaction. A plain `CREATE INDEX`
-  blocks writes to the table while it builds; migrations run before the RPC services are
-  registered, so nothing writes yet, but large tables lengthen the startup.
+  blocks writes to the table while it builds. The starting instance has not registered its RPC
+  services yet, but an instance that is already running keeps writing and waits for the lock, so
+  keep migrations on large tables short and deploy them with the network stopped.
 - Name indexes and constraints explicitly, `<table>_<columns>_idx` / `<table>_<what>_check`, at most
   63 characters (PostgreSQL truncates longer names).
 
@@ -98,10 +104,15 @@ columns its table object had before the migration".
 
 Branches that each add migration N to the same schema conflict on merge. `CoreMigrationsTest`
 fails on the duplicate (and at startup `MigrationPlan.validate` refuses to run). Renumber the
-migration of the branch that merges **later** to the next free version, as long as it has not run
-against a shared database. If it already ran somewhere under the old number, keep both
-migrations idempotent and give the later one a new number anyway: the database then records the
-old number as unknown (warning only) and applies the new one, which does nothing.
+migration of the branch that merges **later** to the next free version.
+
+If the renumbered migration already ran against some database under its old number N, that
+database has N recorded and will **skip** the other branch's migration N. The runner notices
+because the recorded description differs and logs an error naming both. Repair such a database by
+hand: run the skipped migration's SQL (it is idempotent), then
+`UPDATE "<schema>".schema_version SET description = '<description in the build>' WHERE version = N`;
+the renumbered migration then runs under its new number and does nothing. Avoid this by only
+running migrations from merged branches against shared databases.
 
 ## Applied migrations
 

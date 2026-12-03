@@ -61,6 +61,17 @@ class MigrationPlanTest {
     }
 
     @Test
+    fun `an applied version with another description is reported as renamed`() {
+        val plan = MigrationPlan.of(
+            "a", listOf(a1, a2), applied = setOf(1, 2),
+            appliedDescriptions = mapOf(1 to "migration 1", 2 to "another branch's migration")
+        )
+
+        assertTrue(plan.pending.isEmpty())
+        assertEquals(listOf(a2), plan.renamed)
+    }
+
+    @Test
     fun `two migrations with the same schema and version are rejected`() {
         val clash = migration("a", 2)
 

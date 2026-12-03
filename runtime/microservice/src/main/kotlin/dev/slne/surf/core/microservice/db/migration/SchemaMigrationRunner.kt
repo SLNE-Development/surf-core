@@ -55,12 +55,23 @@ object SchemaMigrationRunner {
         transaction.exec(createVersionTable(schema))
         transaction.commit()
 
-        val applied = transaction.exec(
-            "SELECT version FROM $versionTable",
+        val appliedDescriptions = transaction.exec(
+            "SELECT version, description FROM $versionTable",
             explicitStatementType = StatementType.SELECT
-        ) { row -> (row.get(0) as Number).toInt() }?.toList().orEmpty().filterNotNull().toSet()
+        ) { row -> (row.get(0) as Number).toInt() to row.get(1).toString() }
+            ?.toList().orEmpty().filterNotNull().toMap()
+        val applied = appliedDescriptions.keys
 
-        val plan = MigrationPlan.of(schema, migrations, applied)
+        val plan = MigrationPlan.of(schema, migrations, applied, appliedDescriptions)
+
+        for (migration in plan.renamed) {
+            log.atSevere().log(
+                "Schema %s: version %d is recorded as '%s', but this build's v%d is '%s'. It was NOT " +
+                        "applied; probably two branches used the same number (docs/schema-migrations.md)",
+                schema, migration.version, appliedDescriptions[migration.version],
+                migration.version, migration.description
+            )
+        }
 
         if (plan.unknownApplied.isNotEmpty()) {
             log.atWarning().log(

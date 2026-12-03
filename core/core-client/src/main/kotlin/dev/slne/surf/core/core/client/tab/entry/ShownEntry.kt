@@ -22,4 +22,12 @@ internal class ShownEntry(
     fun sameAs(other: ShownEntry): Boolean {
         return audience.get() === other.audience.get() && name == other.name && order == other.order
     }
+
+    /**
+     * Whether showing this entry after [previous] has to apply the order again: the first entry of
+     * a player, a changed order, or a new session of the player.
+     */
+    fun changesOrderOf(previous: ShownEntry?): Boolean {
+        return previous == null || order != previous.order || audience.get() !== previous.audience.get()
+    }
 }

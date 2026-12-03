@@ -153,7 +153,7 @@ object TablistService {
         additions.forget(viewerUuid)
         entries.forget(viewerUuid)
         additions.invalidateAll(TablistUpdateReason.PLAYER_COUNT)
-        recountWhenSettled()
+        recountWhenSettled(left = viewerUuid)
     }
 
     /**
@@ -163,12 +163,16 @@ object TablistService {
      * still in the server's player list, so the render right away still counts them; nothing else
      * changes the count afterwards, and the header used to keep the old number until the next join.
      * An unchanged count costs nothing: the shared render is reused and nobody is sent anything.
+     *
+     * For a player who [left], their entry state is dropped once more at that point: an entry render
+     * that finished while the quit event still listed them may have written it after [viewerLeft].
      */
-    private fun recountWhenSettled() {
+    private fun recountWhenSettled(left: UUID? = null) {
         if (!started) return
 
         TabPlatform.launch {
             delay(PLAYER_LIST_SETTLE)
+            left?.let(entries::forgetIfGone)
             invalidateAll(TablistUpdateReason.PLAYER_COUNT)
         }
     }

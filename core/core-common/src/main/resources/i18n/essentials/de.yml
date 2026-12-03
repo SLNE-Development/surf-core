@@ -429,6 +429,7 @@ essentials.restart.none-scheduled: '<error-prefix/><error>Es läuft kein geplant
 essentials.restart.cancelled: '<success-prefix/><success>Der geplante Neustart wurde abgebrochen.</success>'
 essentials.restart.cancelled-broadcast: '<error-prefix/><error>Der geplante Neustart wurde abgebrochen.</error>'
 essentials.restart.restarting: '<success-prefix/><success>Du startest den Server neu...</success>'
+essentials.restart.already-restarting: '<error-prefix/><error>Der Server startet bereits neu.</error>'
 essentials.restart.notify: '<success-prefix/><var>{player}</var><success> startet den Server neu...</success>'
 essentials.restart.delay-too-short: '<error-prefix/><error>Die Verzögerung muss mindestens 1 Sekunde betragen.</error>'
 essentials.restart.now: '<success-prefix/><success>Der Server wird </success><var>jetzt</var><success> neu gestartet...</success>'

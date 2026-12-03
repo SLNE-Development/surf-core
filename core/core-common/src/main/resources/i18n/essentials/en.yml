@@ -429,6 +429,7 @@ essentials.restart.none-scheduled: '<error-prefix/><error>No restart is schedule
 essentials.restart.cancelled: '<success-prefix/><success>The scheduled restart has been cancelled.</success>'
 essentials.restart.cancelled-broadcast: '<error-prefix/><error>The scheduled restart has been cancelled.</error>'
 essentials.restart.restarting: '<success-prefix/><success>You are restarting the server...</success>'
+essentials.restart.already-restarting: '<error-prefix/><error>The server is already restarting.</error>'
 essentials.restart.notify: '<success-prefix/><var>{player}</var><success> is restarting the server...</success>'
 essentials.restart.delay-too-short: '<error-prefix/><error>The delay must be at least 1 second.</error>'
 essentials.restart.now: '<success-prefix/><success>The server is restarting </success><var>now</var><success>...</success>'

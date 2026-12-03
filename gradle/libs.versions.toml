@@ -13,7 +13,6 @@ surf-database-r2dbc = "2.3.5"
 surf-punish = "1.4.0"
 mini-placeholders = "3.1.0"
 luckperms-api = "5.5"
-openai = "4.42.0"
 twitch4j = "1.26.0"
 polar = "2.3.0"
 icu4j = "79.1"
@@ -28,7 +27,6 @@ surf-redis-standalone = { module = "dev.slne.surf.redis:surf-redis-standalone", 
 surf-punish-api-common = { module = "dev.slne.surf.punish:surf-punish-api-common", version.ref = "surf-punish" }
 mini-placeholders = { module = "io.github.miniplaceholders:miniplaceholders-api", version.ref = "mini-placeholders" }
 luckperms-api = { module = "net.luckperms:api", version.ref = "luckperms-api" }
-openai = { module = "com.openai:openai-java", version.ref = "openai" }
 twitch4j = { module = "com.github.twitch4j:twitch4j", version.ref = "twitch4j" }
 polar = { module = "top.polar:api", version.ref = "polar" }
 xanthic-cache-caffeine3 = { module = "io.github.xanthic.cache:cache-provider-caffeine3", version = "0.7.1" }

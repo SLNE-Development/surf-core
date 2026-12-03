@@ -185,7 +185,7 @@ Secrets are no longer read from config files and are never stored in the databas
 | `SURF_CORE_SERVER_NAME` | microservice (optional) | server name in GlitchTip and Loki, default: `microservice` |
 | `SURF_CORE_CONTENTCREATOR_TWITCH_CLIENT_ID`, `SURF_CORE_CONTENTCREATOR_TWITCH_CLIENT_SECRET` | Paper, Minestom | content creator live detection |
 | `SURF_CORE_CONNECTION_MINECRAFT_AUTH_TOKEN` | Velocity | `/link` |
-| `SURF_CORE_CHAT_OPENAI_API_KEY` | Paper, Minestom | chat AI moderation (only with `enabled: true` in the store) |
+| `SURF_CORE_CHAT_OPENAI_API_KEY` | Paper, Minestom | chat AI moderation (only with `enabled: true` in the store; classifies the types in `message-types`, by default `GLOBAL` and `CLAN_CHAT`, private messages only when `DIRECT` is listed) |
 | `SURF_CORE_SCHEMA_*`, `SURF_CORE_FRIEND_REQUEST_*`, `SURF_REDIS_*` | microservice | §4 |
 | `SURF_GITHUB_TOKEN` | launcher (optional) | GitHub token for the plugin updater |
 | `SURF_CORE_LOKI_URL` | Paper, Velocity, Minestom, microservice | Loki push URL; log shipping is off when unset ([monitoring.md](monitoring.md)) |

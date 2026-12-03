@@ -32,6 +32,8 @@ import java.net.URI
 import java.time.OffsetDateTime
 import java.util.UUID
 import kotlin.coroutines.cancellation.CancellationException
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.launch
 import net.kyori.adventure.text.event.ClickEvent
 
 object AiModerationPostChatProcessor : PostChatProcessor {
@@ -49,27 +51,47 @@ object AiModerationPostChatProcessor : PostChatProcessor {
         processMessage(messageContext.messageData)
     }
 
+    /** The client of the moderation webhook, shared by all requests; rebuilt when the URL changes. */
+    @Volatile
+    private var webhook: Pair<String, DiscordClient>? = null
+
+    private fun webhookClient(url: String): DiscordClient = synchronized(this) {
+        webhook?.let { (builtFor, client) -> if (builtFor == url) return client }
+
+        val client = DiscordClient(URI.create(url).toURL())
+        webhook?.second?.close()
+        webhook = url to client
+        client
+    }
+
     private suspend fun postWebhook(
         messageData: MessageData,
-        classification: ModerationClassificationResult
-    ) = runCatching {
-        val senderName = nameOrUuid(messageData.sender)
-        val receiverName = messageData.receiver?.let { nameOrUuid(it) }
+        classification: ModerationClassificationResult,
+        deleted: Boolean,
+    ) {
+        val url = aiModerationConfig.webhookUrl.trim()
+        if (url.isEmpty()) return
 
-        val jsonPayload = DiscordMessages.moderationModerated(
-            messageData,
-            classification,
-            senderName,
-            receiverName
-        )
+        try {
+            val senderName = nameOrUuid(messageData.sender)
+            val receiverName = messageData.receiver?.let { nameOrUuid(it) }
 
-        DiscordClient(URI.create(aiModerationConfig.webhookUrl).toURL()).use { client ->
-            if (!client.sendJson(jsonPayload)) {
+            val jsonPayload = DiscordMessages.moderationModerated(
+                messageData,
+                classification,
+                senderName,
+                receiverName,
+                deleted,
+            )
+
+            if (!webhookClient(url).sendJson(jsonPayload)) {
                 log.atWarning().log("Discord API rejected the AI moderation webhook request.")
             }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            log.atWarning().withCause(e).log("Failed to send webhook for AI moderation")
         }
-    }.onFailure {
-        log.atWarning().withCause(it).log("Failed to send webhook for AI moderation")
     }
 
     private suspend fun nameOrUuid(uuid: UUID): String {
@@ -77,7 +99,8 @@ object AiModerationPostChatProcessor : PostChatProcessor {
     }
 
     suspend fun processMessage(messageData: MessageData) {
-        if (!aiModerationConfig.isActive) {
+        val config = aiModerationConfig
+        if (!config.isActive || !config.moderates(messageData.type)) {
             return
         }
 
@@ -100,30 +123,45 @@ object AiModerationPostChatProcessor : PostChatProcessor {
         }
 
         FeatureMetrics.chatModerated()
-        postWebhook(messageData, classification)
 
-        // Every server renders the notice itself, see AiModerationNoticeRedisEvent.
-        redisApi.publishEvent(AiModerationNoticeRedisEvent(messageData, classification.action)).await()
+        // Delete and mute first: the message must not stay visible while Discord and Redis answer.
+        val deleted = when (classification.action) {
+            ModerationClassificationAction.DELETE -> deleteMessage(messageData, classification.action)
 
-        when (classification.action) {
-            ModerationClassificationAction.DELETE -> {
-                deleteMessage(messageData, classification.action)
-            }
-
-            ModerationClassificationAction.MUTE -> {
-                deleteMessage(messageData, classification.action)
-
+            ModerationClassificationAction.MUTE -> deleteMessage(messageData, classification.action).also {
                 if (aiModerationConfig.autoMuteEnabled) {
-                    mutePlayer(messageData, classification)
+                    isolated("mute ${messageData.sender}") { mutePlayer(messageData, classification) }
                 }
             }
 
-            else -> Unit
+            else -> false
         }
 
-        runCatching {
-            chatModerationRpcService.createModerationLog(messageData, classification)
-        }.onFailure { log.atWarning().withCause(it).log("Failed to log AI moderation") }
+        coroutineScope {
+            // Every server renders the notice itself, see AiModerationNoticeRedisEvent.
+            launch {
+                isolated("publish the moderation notice") {
+                    redisApi.publishEvent(AiModerationNoticeRedisEvent(messageData, classification.action)).await()
+                }
+            }
+            launch { postWebhook(messageData, classification, deleted) }
+            launch {
+                isolated("log the AI moderation") {
+                    chatModerationRpcService.createModerationLog(messageData, classification)
+                }
+            }
+        }
+    }
+
+    /** Runs [block], logging instead of throwing when it fails, so the other steps still run. */
+    private suspend inline fun isolated(what: String, block: () -> Unit) {
+        try {
+            block()
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            log.atWarning().withCause(e).log("AI moderation: failed to %s", what)
+        }
     }
 
     /**
@@ -190,14 +228,24 @@ object AiModerationPostChatProcessor : PostChatProcessor {
             })
         }
 
+    /** Deletes [messageData] everywhere; whether it could be removed from the chat. */
     private suspend fun deleteMessage(
         messageData: MessageData,
         action: ModerationClassificationAction
-    ) {
-        DeletionService.deleteMessage(
-            messageData,
-            deletionReason = "AI classification: ${action.name}",
-        )
+    ): Boolean {
+        var deleted = false
+        isolated("delete message ${messageData.messageUuid}") {
+            deleted = DeletionService.deleteMessage(
+                messageData,
+                deletionReason = "AI classification: ${action.name}",
+            )
+        }
+
+        if (!deleted) {
+            log.atWarning().log("AI moderation could not remove message %s from the chat", messageData.messageUuid)
+        }
+
+        return deleted
     }
 
     private suspend fun mutePlayer(

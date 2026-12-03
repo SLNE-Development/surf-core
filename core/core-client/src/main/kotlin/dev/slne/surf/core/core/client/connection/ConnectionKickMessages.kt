@@ -35,6 +35,13 @@ object ConnectionKickMessages {
         { append(SurfTranslations.translate(language, "connection.domain.kick-body")) },
     )
 
+    /** The screen for a connection replaced by a newer login of the same account on another proxy. */
+    fun loggedInElsewhere(language: String): Component = CommonComponents.renderDisconnectMessage(
+        SurfComponentBuilder(),
+        SurfTranslations.translator.raw("connection.duplicate.kick-title", language),
+        { append(SurfTranslations.translate(language, "connection.duplicate.kick-body")) },
+    )
+
     /** The screen for a player whose transfer from another proxy could not be verified. */
     fun transferNotVerified(language: String): Component = CommonComponents.renderDisconnectMessage(
         SurfComponentBuilder(),

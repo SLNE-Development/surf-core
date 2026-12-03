@@ -32,5 +32,8 @@ connection.domain.kick-title: 'UNOFFICIAL DOMAIN'
 connection.domain.kick-body: "<error>Please connect through the official domain.</error>\n<var>castcrafter.de</var>"
 
 # A transfer between proxies whose token could not be verified
+connection.duplicate.kick-title: 'LOGGED IN FROM ANOTHER LOCATION'
+connection.duplicate.kick-body: '<error>You connected to the network again with this account.</error>'
+
 connection.transfer.kick-title: 'TRANSFER NOT CONFIRMED'
 connection.transfer.kick-body: "<error>Your move to this proxy could not be confirmed.</error>\n<spacer>Please connect again through the official domain.</spacer>\n<var>castcrafter.de</var>"

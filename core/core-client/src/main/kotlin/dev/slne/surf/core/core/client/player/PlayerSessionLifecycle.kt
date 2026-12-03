@@ -20,6 +20,9 @@ object PlayerSessionLifecycle {
     /**
      * Records the join with the microservice (player record and histories), stores the new
      * [PlayerSession] in the shared map and fires [SurfPlayerConnectEvent] network-wide.
+     *
+     * @param beforeStore runs with the new session right before it is stored, so the caller can
+     *   track it locally (and clean it up) even if storing is interrupted
      */
     suspend fun connect(
         uuid: UUID,
@@ -30,6 +33,7 @@ object PlayerSessionLifecycle {
         server: String?,
         proxy: String?,
         transferred: Boolean,
+        beforeStore: (PlayerSession) -> Unit = {},
     ): PlayerSession {
         val now = OffsetDateTime.now()
         val record = playerRpcService.recordJoin(
@@ -48,6 +52,7 @@ object PlayerSessionLifecycle {
             transferred = transferred,
         )
 
+        beforeStore(session)
         PlayerSessionService.put(session)
         SurfEventBus.fire(SurfPlayerConnectEvent(SurfPlayer(uuid), name))
         return session

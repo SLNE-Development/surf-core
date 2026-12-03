@@ -4,6 +4,7 @@ import dev.slne.surf.core.api.friends.SurfFriendsApi
 import dev.slne.surf.core.api.friends.result.FriendRequestCreateResult
 import dev.slne.surf.core.api.player.SurfPlayer
 import dev.slne.surf.core.core.client.friends.friendRequestsDisabledMessage
+import dev.slne.surf.core.core.client.friends.util.commandArgument
 import dev.slne.surf.core.core.client.friends.util.displayName
 import dev.slne.surf.core.core.client.friends.util.roundUpToMinutes
 import dev.slne.surf.core.core.client.i18n.SurfTranslations
@@ -43,7 +44,8 @@ internal fun failureMessage(result: FriendRequestCreateResult, targetName: Strin
         is FriendRequestCreateResult.Success -> null
         is FriendRequestCreateResult.AlreadyFriends -> playerMessage("friends.request.already-friends", targetName, language)
         is FriendRequestCreateResult.AlreadySentFriendRequest -> playerMessage("friends.request.already-sent", targetName, language)
-        is FriendRequestCreateResult.AlreadyReceivedFriendRequest -> alreadyReceivedMessage(targetName, language)
+        is FriendRequestCreateResult.AlreadyReceivedFriendRequest ->
+            alreadyReceivedMessage(targetName, result.targetUuid, language)
         is FriendRequestCreateResult.OnCooldown -> onCooldownMessage(targetName, result.remaining, language)
         is FriendRequestCreateResult.Blocked,
         is FriendRequestCreateResult.RequestsDisabled -> friendRequestsDisabledMessage(targetName, language)
@@ -52,11 +54,11 @@ internal fun failureMessage(result: FriendRequestCreateResult, targetName: Strin
 private fun playerMessage(key: String, targetName: String?, language: String) =
     SurfTranslations.translate(language, key, "player" to displayName(targetName))
 
-private fun alreadyReceivedMessage(targetName: String?, language: String) = SurfTranslations.translate(
+private fun alreadyReceivedMessage(targetName: String?, targetUuid: UUID, language: String) = SurfTranslations.translate(
     language, "friends.request.already-received",
     "player" to displayName(targetName),
     "accept" to SurfTranslations.translate(language, "friends.request.accept-button")
-        .clickEvent(ClickEvent.runCommand("/friend accept $targetName")),
+        .clickEvent(ClickEvent.runCommand("/friend accept ${commandArgument(targetName, targetUuid)}")),
 )
 
 private fun onCooldownMessage(targetName: String?, remaining: Duration, language: String) = SurfTranslations.translate(

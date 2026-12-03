@@ -51,12 +51,14 @@ class PluginTranslationsTest {
         val rows = linkedMapOf<Pair<String, String>, Row>()
         val seeded = mutableListOf<String>()
 
-        override suspend fun findAllTranslations() =
+        override suspend fun findAllTranslations() = reachable().let { _ ->
             rows.entries.groupBy({ it.key.first }, { it.key.second to it.value.text }).mapValues { it.value.toMap() }
+        }
 
-        override suspend fun findTranslations(language: String, keys: List<String>) =
+        override suspend fun findTranslations(language: String, keys: List<String>) = reachable().let { _ ->
             rows.filterKeys { it.first == language && (keys.isEmpty() || it.second in keys) }
                 .entries.associate { it.key.second to it.value.text }
+        }
 
         override suspend fun setTranslation(language: String, key: String, text: String): TranslationSetResult {
             if (rows.keys.none { it.second == key }) return TranslationSetResult(TranslationSetResult.Status.UNKNOWN_KEY)
@@ -64,7 +66,15 @@ class PluginTranslationsTest {
             return TranslationSetResult(TranslationSetResult.Status.STORED)
         }
 
+        /** Whether the microservice is down: every call fails like a timed out RPC. */
+        var down = false
+
+        private fun reachable() {
+            if (down) throw IllegalStateException("microservice unreachable")
+        }
+
         override suspend fun seedDefaults(namespace: String, texts: Map<String, Map<String, String>>): TranslationSeedResult {
+            reachable()
             seeded += namespace
             var inserted = 0
             var refreshed = 0
@@ -162,6 +172,26 @@ class PluginTranslationsTest {
         // a restart seeds again: the edited text stays
         SurfTranslations.seed("demo")
         assertEquals("Hey Alex, welcome back!", plain.serialize(SurfTranslationsApi.translate(english, "demo.hello", "player" to "Alex")))
+    }
+
+    @Test
+    fun `a seed that failed is tried again`() = runBlocking {
+        SurfTranslationsApi.registerTranslations("demo", pluginClassLoader)
+        microservice.down = true
+        SurfTranslations.seed("demo")
+        assertEquals(emptyList<String>(), microservice.seeded)
+
+        // still down: nothing seeded, still pending
+        SurfTranslations.retry()
+        assertEquals(emptyList<String>(), microservice.seeded)
+
+        microservice.down = false
+        SurfTranslations.retry()
+        assertEquals(listOf("demo"), microservice.seeded)
+
+        // seeded once, not again
+        SurfTranslations.retry()
+        assertEquals(listOf("demo"), microservice.seeded)
     }
 
     @Test

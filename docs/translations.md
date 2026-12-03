@@ -31,7 +31,9 @@ Translator: player language → German → the key itself
 - **Clients** (Paper, Minestom, Velocity; feature `i18n`, loaded right after `core`) load the
   defaults of the jar, then `plugins/<plugin>/cache/translations.json`, then everything from the
   microservice (which rewrites the cache). Without a microservice a server starts with the cache
-  or, on its very first start, with the defaults.
+  or, on its very first start, with the defaults, and tries the full load again every 30 s until it
+  succeeds (failed seeds of plugin namespaces as well). Changes missed while Redis was down are not
+  replayed: `/surfcore i18n reload` resyncs every server.
 - **Live changes**: the microservice publishes `{"type":"translation","language":"de","keys":[…]}`
   on the Redis pub/sub channel `surf-core:changes` after every edit; every server reloads exactly
   those keys. A missing or empty `keys` list means "every key of that language"

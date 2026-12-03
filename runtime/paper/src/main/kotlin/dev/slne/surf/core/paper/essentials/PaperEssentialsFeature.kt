@@ -17,10 +17,12 @@ import dev.slne.surf.core.paper.essentials.service.EssentialsKeys
 import dev.slne.surf.core.paper.essentials.service.GodService
 import dev.slne.surf.core.paper.essentials.service.SpectateService
 import dev.slne.surf.core.paper.essentials.service.WorldService
+import dev.slne.surf.core.paper.essentials.service.lastLocationService
 import dev.slne.surf.core.paper.monitoring.EssentialsCommandMetrics
 import dev.slne.surf.core.paper.plugin
 import org.bukkit.Bukkit
 import org.bukkit.event.player.PlayerJoinEvent
+import org.bukkit.event.player.PlayerQuitEvent
 import org.bukkit.inventory.Inventory
 
 /**
@@ -68,6 +70,10 @@ object PaperEssentialsFeature : PaperFeature {
         migrateItems(player.enderChest)
         GodService.checkPermission(player)
         SpectateService.restore(player)
+    }
+
+    override fun onPlayerQuit(event: PlayerQuitEvent) {
+        lastLocationService.forget(event.player.uniqueId)
     }
 
     private fun migrateItems(inventory: Inventory) {

@@ -341,7 +341,7 @@ object CorePermissions : SurfPermissionRegistry by permissionRegistry() {
         val TELEPORT_TOP_COMMAND = create("$COMMAND.top")
         val TELEPORT_TOP_COMMAND_OTHERS = create("$COMMAND.top.others")
         val ANVIL_COMMAND = create("$COMMAND.anvil")
-        val CARTOGRAPY_TABLE_COMMAND = create("$COMMAND.cartographytable")
+        val CARTOGRAPHY_TABLE_COMMAND = create("$COMMAND.cartographytable")
         val GRINDSTONE_COMMAND = create("$COMMAND.grindstone")
         val LOOM_COMMAND = create("$COMMAND.loom")
         val SMITHING_TABLE_COMMAND = create("$COMMAND.smithingtable")
@@ -401,7 +401,7 @@ object CorePermissions : SurfPermissionRegistry by permissionRegistry() {
         val SKIN_CHANGE_COMMAND_OTHERS = create("$TEAM.skin.others")
 
         // Administration, vanilla overrides, cheat and debug tools
-        val BROADCAST_COMAMND = create("$ADMIN.broadcast")
+        val BROADCAST_COMMAND = create("$ADMIN.broadcast")
         val STOP_COMMAND = create("$ADMIN.stop")
         val STOP_NOTIFY = create("$CHECK.stop.notify")
         val RESTART_COMMAND = create("$ADMIN.restart")

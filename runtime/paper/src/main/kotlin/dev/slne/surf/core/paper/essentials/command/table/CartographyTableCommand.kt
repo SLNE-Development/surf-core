@@ -8,7 +8,7 @@ import dev.slne.surf.core.core.client.i18n.sendTranslated
 import dev.slne.surf.core.core.common.permission.CorePermissions
 
 fun cartographyTableCommand() = commandTree("cartographytable") {
-    withPermission(CorePermissions.Essentials.CARTOGRAPY_TABLE_COMMAND)
+    withPermission(CorePermissions.Essentials.CARTOGRAPHY_TABLE_COMMAND)
     playerExecutor { player, _ ->
         player.openCartographyTable(null, true)
         player.sendTranslated("essentials.cartographytable.opened")

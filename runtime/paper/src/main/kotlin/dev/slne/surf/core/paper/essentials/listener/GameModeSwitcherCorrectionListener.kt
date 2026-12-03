@@ -11,14 +11,17 @@ import org.bukkit.event.player.PlayerChangedWorldEvent
 import org.bukkit.event.player.PlayerGameModeChangeEvent
 import org.bukkit.event.player.PlayerJoinEvent
 
-
 /**
- * As of Minecraft 1.21.6, this is no longer possible. There is a PR to Paper to reintroduce this functionality.
+ * Lets players with [CorePermissions.Essentials.GAME_MODE_SWITCHER] use the F3+F4 game mode switcher
+ * and limits it to the game modes they hold the node for.
+ *
+ * Since Minecraft 1.21.6 the client opens the switcher only with operator level 2 or more, so the
+ * listener sends that level to such players on join, world change and respawn. A Paper change to
+ * allow the switcher without it is pending.
  *
  * @see [Paper Issue #13489](https://github.com/PaperMC/Paper/issues/13489)
  * @see [Paper PR #13507](https://github.com/PaperMC/Paper/pull/13507)
  */
-
 object GameModeSwitcherCorrectionListener : Listener {
     @EventHandler
     fun onGameModeChange(event: PlayerGameModeChangeEvent) {

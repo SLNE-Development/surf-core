@@ -6,6 +6,8 @@ import io.papermc.paper.datacomponent.item.ResolvableProfile
 import java.util.*
 import java.util.concurrent.TimeUnit
 import kotlin.time.Duration.Companion.seconds
+import dev.slne.surf.api.core.util.logger
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
@@ -20,17 +22,32 @@ import org.bukkit.Bukkit
  */
 @Suppress("UnstableApiUsage")
 object FriendHeads {
+    private val log = logger()
+
     private val resolved: Cache<UUID, ResolvableProfile> = Caffeine.newBuilder()
         .maximumSize(2_000)
         .expireAfterWrite(30, TimeUnit.MINUTES)
         .build()
 
-    /** Resolves the skins of [players] (UUID to name) that are not cached yet, in parallel. */
+    /**
+     * Resolves the skins of [players] (UUID to name) that are not cached yet, in parallel. A head that
+     * cannot be resolved is logged and left out; it never keeps a menu from opening.
+     */
     suspend fun preload(players: Map<UUID, String>) {
         coroutineScope {
             players.filterKeys { resolved.getIfPresent(it) == null }
-                .map { (uuid, name) -> async { resolve(uuid, name) } }
+                .map { (uuid, name) -> async { resolveSafely(uuid, name) } }
                 .awaitAll()
+        }
+    }
+
+    private suspend fun resolveSafely(uuid: UUID, name: String) {
+        try {
+            resolve(uuid, name)
+        } catch (cancellation: CancellationException) {
+            throw cancellation
+        } catch (exception: Exception) {
+            log.atWarning().withCause(exception).log("Failed to resolve the head of %s", uuid)
         }
     }
 
@@ -49,6 +66,18 @@ object FriendHeads {
         resolved.put(uuid, ResolvableProfile.resolvableProfile(profile))
     }
 
+    /**
+     * A profile of [uuid] still to be resolved. [name] is only passed on if it is a valid player name: the
+     * menus fall back to the UUID as the name of a player whose name is unknown, and Paper rejects names longer
+     * than 16 characters.
+     */
     private fun unresolved(uuid: UUID, name: String): ResolvableProfile =
-        ResolvableProfile.resolvableProfile(Bukkit.createProfile(uuid, name))
+        ResolvableProfile.resolvableProfile(
+            if (isPlayerName(name)) Bukkit.createProfile(uuid, name) else Bukkit.createProfile(uuid)
+        )
 }
+
+private val PLAYER_NAME = Regex("[A-Za-z0-9_]{1,16}")
+
+/** Whether [name] is a valid player name, which Paper accepts in a profile. */
+internal fun isPlayerName(name: String) = PLAYER_NAME.matches(name)

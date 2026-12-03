@@ -15,6 +15,7 @@ import dev.slne.surf.core.core.common.config.FEATURE_SWITCHES
 import dev.slne.surf.core.core.common.config.rpc.ConfigRpcService
 import dev.slne.surf.monitoring.error.SurfErrorReporter
 import java.nio.file.Path
+import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.CopyOnWriteArrayList
 import kotlin.io.path.createDirectories
 import kotlin.io.path.exists
@@ -58,6 +59,12 @@ object ConfigStore {
     private val json = Json { prettyPrint = true; ignoreUnknownKeys = true }
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO + CoroutineName("surf-core-config") + SurfErrorReporter.coroutineHandler("config"))
     private val mutex = Mutex()
+
+    /**
+     * One per feature: a reload loads and applies under it, so of two changes in quick succession
+     * the one that loads later (and so sees the newer state) is also applied later.
+     */
+    private val reloadLocks = ConcurrentHashMap<String, Mutex>()
 
     /** How long start-up waits for the microservice before falling back to the cache. */
     val STARTUP_TIMEOUT: Duration = 10.seconds
@@ -289,16 +296,16 @@ object ConfigStore {
      * Reloads the entries of [feature] from the microservice and applies them. Returns `false`
      * when the microservice could not be reached (the current values stay).
      */
-    suspend fun reloadFeature(feature: String): Boolean {
+    suspend fun reloadFeature(feature: String): Boolean = reloadLocks.computeIfAbsent(feature) { Mutex() }.withLock {
         try {
             refreshEntries(feature, current = null)
         } catch (e: Exception) {
             log.atWarning().log("Could not reload the config of %s (%s)", feature, e.toString())
-            return false
+            return@withLock false
         }
         for (config in configsOf(feature)) config.apply(entries, identity.scopes)
         FeatureMetrics.configReloaded(feature)
-        return true
+        true
     }
 
     private suspend fun refreshEntries(feature: String, current: List<ConfigEntry>?) {

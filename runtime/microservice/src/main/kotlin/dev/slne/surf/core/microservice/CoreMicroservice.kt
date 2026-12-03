@@ -9,6 +9,9 @@ import dev.slne.surf.core.microservice.clan.ClanMicroserviceModule
 import dev.slne.surf.core.microservice.commandcontrol.CommandControlMicroserviceModule
 import dev.slne.surf.core.microservice.config.ConfigMicroserviceModule
 import dev.slne.surf.core.microservice.connection.ConnectionMicroserviceModule
+import dev.slne.surf.core.microservice.db.BootstrapLock
+import dev.slne.surf.core.microservice.db.migration.CoreMigrations
+import dev.slne.surf.core.microservice.db.migration.SchemaMigrationRunner
 import dev.slne.surf.core.microservice.deathmessages.DeathMessagesMicroserviceModule
 import dev.slne.surf.core.microservice.error.MicroserviceErrorReporting
 import dev.slne.surf.core.microservice.friends.FriendsMicroserviceModule
@@ -84,7 +87,10 @@ class CoreMicroservice : Microservice() {
         modules.forEach { it.loadConfig(dataPath) }
 
         suspendTransaction {
-            modules.forEach { it.createTables() }
+            BootstrapLock.withLock {
+                modules.forEach { it.createTables() }
+                SchemaMigrationRunner.migrate(CoreMigrations.all)
+            }
         }
 
         MicroserviceMonitoring.registerRedis(redisApi)

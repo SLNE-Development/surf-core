@@ -62,7 +62,11 @@ object CoreSchemas {
 
 /**
  * Creates [schema] if it does not exist yet, then the missing [tables] in it.
- * Must be called inside a transaction.
+ * Must be called inside a transaction; commits it (`SchemaUtils` does).
+ *
+ * Only tables that do not exist yet are created, in the form their table objects describe. Columns,
+ * indexes and constraints added to an existing table are not; those need a versioned migration
+ * (see [dev.slne.surf.core.microservice.db.migration.CoreMigrations] and `docs/schema-migrations.md`).
  */
 suspend fun createSchemaWithTables(schema: String, vararg tables: Table) {
     SchemaUtils.createSchema(Schema(schema))

@@ -232,6 +232,11 @@ is already visible.
 
 - [ ] Start order: **microservice** (§4) → **Velocity proxies** → **one representative Paper or
       Minestom server per category** → all other servers.
+- [ ] On its start the microservice creates missing tables and then applies the versioned schema
+      migrations ([schema-migrations.md](schema-migrations.md)). The log shows
+      `Applying schema migration <schema> v<n> (...)` or `Schema <schema> is up to date`; a failing
+      migration aborts the start. The first 3.0 start builds new indexes on the player history
+      tables, which takes a moment on large tables.
 - [ ] On its first start every server:
       - seeds the defaults of its features into the store (`updated_by = default`);
       - migrates its old feature YAML files (`plugins/surf-core-*/<feature>/*.yml`): values that
@@ -364,8 +369,10 @@ surf-core 3.0 is a hard cutover; a rollback means going back to the complete old
 2. Restore the database backup of §2 **if** anything was dropped (§11) or if data written during
    the 3.0 run is to be discarded. Without the clean-up of §11, the old versions keep working on
    the same schemas: 3.0 only added tables (`config_entries`, `translations`,
-   `command_control_groups`, the deathmessages table in the microservice) and the
-   `clan:invites` setting values.
+   `command_control_groups`, the deathmessages table in the microservice, one `schema_version`
+   table per migrated schema), the additive changes of its schema migrations
+   ([schema-migrations.md](schema-migrations.md#applied-migrations): indexes, columns with
+   defaults) and the `clan:invites` setting values.
 3. Restore the LuckPerms backup of §2 (the old nodes).
 4. Flush Redis again and purge/delete the `surf-core` queue (3.0's messages cannot be read by the
    old versions).

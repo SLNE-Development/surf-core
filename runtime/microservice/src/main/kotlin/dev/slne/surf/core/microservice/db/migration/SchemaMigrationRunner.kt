@@ -1,0 +1,104 @@
+package dev.slne.surf.core.microservice.db.migration
+
+import dev.slne.surf.api.core.util.logger
+import dev.slne.surf.database.libs.org.jetbrains.exposed.v1.core.statements.StatementType
+import dev.slne.surf.database.libs.org.jetbrains.exposed.v1.core.vendors.PostgreSQLDialect
+import dev.slne.surf.database.libs.org.jetbrains.exposed.v1.core.vendors.currentDialect
+import dev.slne.surf.database.libs.org.jetbrains.exposed.v1.r2dbc.R2dbcTransaction
+import dev.slne.surf.database.libs.org.jetbrains.exposed.v1.r2dbc.transactions.TransactionManager
+import kotlinx.coroutines.flow.toList
+
+/**
+ * Applies the versioned [SchemaMigration]s, see `docs/schema-migrations.md`.
+ *
+ * Every schema that has migrations gets a table `"<schema>".schema_version`
+ * (`version`, `description`, `applied_at`). For each schema the runner reads the applied versions,
+ * runs the missing migrations in ascending order and records each one. A migration and its
+ * version row are committed together; if a migration fails, it is rolled back and startup aborts,
+ * the earlier ones stay applied.
+ *
+ * Must be called inside the bootstrap transaction, after every module created its tables and
+ * while [BootstrapLock] is held, so two instances starting at once cannot migrate concurrently.
+ * PostgreSQL only: on other dialects nothing happens.
+ */
+object SchemaMigrationRunner {
+    private val log = logger()
+
+    /** Name of the per-schema version table. */
+    const val VERSION_TABLE = "schema_version"
+
+    suspend fun migrate(migrations: List<SchemaMigration>) {
+        MigrationPlan.validate(migrations)
+        if (migrations.isEmpty()) return
+
+        if (currentDialect !is PostgreSQLDialect) {
+            log.atWarning().log("Schema migrations skipped: they only support PostgreSQL")
+            return
+        }
+
+        val transaction = TransactionManager.current()
+        // Persist what createTables() left uncommitted (seeds), so a failing migration does not
+        // roll it back.
+        transaction.commit()
+
+        for (schema in migrations.map(SchemaMigration::schema).distinct()) {
+            migrateSchema(transaction, schema, migrations)
+        }
+    }
+
+    private suspend fun migrateSchema(
+        transaction: R2dbcTransaction,
+        schema: String,
+        migrations: List<SchemaMigration>,
+    ) {
+        val versionTable = PostgresSql.qualified(schema, VERSION_TABLE)
+        transaction.exec(createVersionTable(schema))
+        transaction.commit()
+
+        val applied = transaction.exec(
+            "SELECT version FROM $versionTable",
+            explicitStatementType = StatementType.SELECT
+        ) { row -> (row.get(0) as Number).toInt() }?.toList().orEmpty().filterNotNull().toSet()
+
+        val plan = MigrationPlan.of(schema, migrations, applied)
+
+        if (plan.unknownApplied.isNotEmpty()) {
+            log.atWarning().log(
+                "Schema %s has migrations %s applied that this build does not know; it was migrated by a newer version",
+                schema, plan.unknownApplied
+            )
+        }
+        if (plan.outOfOrder.isNotEmpty()) {
+            log.atWarning().log(
+                "Schema %s: applying migrations below the highest applied version: %s",
+                schema, plan.outOfOrder
+            )
+        }
+        if (plan.pending.isEmpty()) {
+            log.atInfo().log("Schema %s is up to date (version %d)", schema, applied.maxOrNull() ?: 0)
+            return
+        }
+
+        for (migration in plan.pending) {
+            log.atInfo().log("Applying schema migration %s", migration)
+            migration.body(transaction)
+            transaction.exec(recordVersion(schema, migration))
+            transaction.commit()
+        }
+        log.atInfo().log("Schema %s migrated to version %d", schema, plan.pending.last().version)
+    }
+
+    /** DDL of the version table of [schema]; idempotent. */
+    fun createVersionTable(schema: String): String = """
+        CREATE TABLE IF NOT EXISTS ${PostgresSql.qualified(schema, VERSION_TABLE)} (
+            version     integer     PRIMARY KEY,
+            description text        NOT NULL,
+            applied_at  timestamptz NOT NULL DEFAULT now()
+        )
+    """.trimIndent()
+
+    /** Records [migration] as applied in the version table of [schema]. */
+    fun recordVersion(schema: String, migration: SchemaMigration): String =
+        "INSERT INTO ${PostgresSql.qualified(schema, VERSION_TABLE)} (version, description) " +
+                "VALUES (${migration.version}, ${PostgresSql.literal(migration.description)})"
+}

@@ -8,7 +8,6 @@ import dev.slne.surf.core.microservice.CoreSchemas
 import dev.slne.surf.core.microservice.MicroserviceModule
 import dev.slne.surf.core.microservice.createSchemaWithTables
 import dev.slne.surf.core.microservice.error.registerReportedRpcService
-import dev.slne.surf.core.microservice.transaction.db.SchemaMigrations
 import dev.slne.surf.core.microservice.transaction.db.account.AccountMemberTable
 import dev.slne.surf.core.microservice.transaction.db.account.AccountTable
 import dev.slne.surf.core.microservice.transaction.db.currency.CurrencyTable
@@ -49,7 +48,6 @@ object TransactionMicroserviceModule : MicroserviceModule {
             TransactionTable,
             TransactionDataTable
         )
-        SchemaMigrations.migrate()
     }
 
     override fun registerRpcServices(rabbit: ServerRabbitMQApi) {

@@ -200,6 +200,8 @@ private const val MAX_SIGN_TEXT_LENGTH = 50
 /** The item lore does not know who views it, so the signature is in the fallback language (as on Paper). */
 private const val SIGN_LORE_LANGUAGE = Languages.FALLBACK
 private val SIGN_COOLDOWN = 30.minutes
+
+/** The last signature time per player; entries older than [SIGN_COOLDOWN] are dropped on every write. */
 private val signCooldowns = ConcurrentHashMap<UUID, Long>()
 
 /** The lore lines the item had before it was signed, so signing again replaces the signature. */
@@ -282,6 +284,8 @@ private fun sign(player: Player, text: String?) {
 
     player.sendTranslated("essentials.sign.signed")
 
+    val cooldown = SIGN_COOLDOWN.inWholeMilliseconds
+    signCooldowns.values.removeIf { now - it >= cooldown }
     signCooldowns[player.uuid] = now
 }
 

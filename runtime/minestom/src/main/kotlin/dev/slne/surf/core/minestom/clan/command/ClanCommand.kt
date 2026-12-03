@@ -1,6 +1,10 @@
 package dev.slne.surf.core.minestom.clan.command
 
 import dev.slne.surf.core.core.client.chat.platform.ChatPlatform
+import dev.slne.surf.core.api.chat.message.MessageContext
+import dev.slne.surf.core.core.client.chat.processor.post.AiModerationPostChatProcessor
+import dev.slne.surf.core.core.client.chat.processor.post.LogPostChatProcessor
+import dev.slne.surf.core.core.client.chat.processor.runPostProcessors
 import dev.slne.surf.api.minestom.command.CommandAPICommand
 import dev.slne.surf.api.minestom.command.argument.GreedyStringArgument
 import dev.slne.surf.api.minestom.command.dsl.commandAPICommand
@@ -8,7 +12,6 @@ import dev.slne.surf.api.minestom.command.dsl.signedMessageArgument
 import dev.slne.surf.api.minestom.command.dsl.stringArgument
 import dev.slne.surf.api.minestom.command.dsl.subcommand
 import dev.slne.surf.api.minestom.command.suggestion.ArgumentSuggestions
-import dev.slne.surf.core.api.chat.SurfChatApi
 import dev.slne.surf.core.api.chat.message.MessageData
 import dev.slne.surf.core.api.chat.message.MessageType
 import dev.slne.surf.core.api.clan.SurfClanApi
@@ -281,11 +284,13 @@ private fun clanChatCommand(name: String): CommandAPICommand = subcommand(name) 
             type = MessageType("CLAN_CHAT")
         )
 
-        // In the background: the command must not wait for the history and OpenAI. The history
-        // entry comes first, the AI moderation marks it deleted.
+        // In the background and isolated from each other: the command must not wait for the
+        // history and OpenAI. The history entry comes first, the AI moderation marks it deleted.
         ChatPlatform.launchAsync {
-            SurfChatApi.logMessage(messageData)
-            SurfChatApi.passAutoMod(messageData)
+            runPostProcessors(
+                MessageContext(messageData, false, mutableSetOf()),
+                listOf(LogPostChatProcessor, AiModerationPostChatProcessor),
+            )
         }
     }
 }

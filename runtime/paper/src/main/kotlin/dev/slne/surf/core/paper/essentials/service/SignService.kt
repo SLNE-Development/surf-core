@@ -6,9 +6,9 @@ import org.bukkit.inventory.ItemStack
 import org.bukkit.persistence.PersistentDataType
 
 object SignService {
-    val keySignedBy = NamespacedKey(plugin, "signed_by")
-    val keySignedText = NamespacedKey(plugin, "signed_text")
-    val keySignedAt = NamespacedKey(plugin, "signed_at")
+    val keySignedBy = NamespacedKey("surf-essentials", "signed_by")
+    val keySignedText = NamespacedKey("surf-essentials", "signed_text")
+    val keySignedAt = NamespacedKey("surf-essentials", "signed_at")
 
     fun sign(item: ItemStack, signerName: String, text: String?) {
         item.editPersistentDataContainer {

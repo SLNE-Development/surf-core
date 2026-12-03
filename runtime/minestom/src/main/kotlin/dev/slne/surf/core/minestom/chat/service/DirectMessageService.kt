@@ -52,7 +52,8 @@ object DirectMessageService {
             targetUuid,
             OffsetDateTime.now(),
             SurfCoreApi.getCurrentServerName(),
-            null,
+            // Without it the AI moderation and the delete button cannot remove the message.
+            runCatching { message.signature() }.getOrNull(),
             MessageType.DIRECT
         )
 

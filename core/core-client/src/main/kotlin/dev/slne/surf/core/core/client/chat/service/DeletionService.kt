@@ -20,7 +20,10 @@ object DeletionService {
      * other servers too, e.g. as clan chat or direct message), marks it deleted in the history and,
      * if [notifyTeam], tells the team on every server.
      *
-     * @return `false` if [message] has no signature and cannot be deleted
+     * A message without signature cannot be removed from the chat; it is still marked deleted in
+     * the history, so the lookup shows the decision, but the team is not told it was deleted.
+     *
+     * @return whether [message] was removed from the chat, `false` if it has no signature
      */
     suspend fun deleteMessage(
         message: MessageData,
@@ -28,12 +31,14 @@ object DeletionService {
         deletionReason: String? = null,
         notifyTeam: Boolean = true
     ): Boolean {
-        val signature = message.signature ?: return false
+        val signature = message.signature
         val redisApi = SurfCoreClient.redisApi
 
         coroutineScope {
-            // Handled by every server including this one, see ChatRedisListener.
-            launch { redisApi.publishEvent(DeleteRemoteMessageRedisEvent(signature)).await() }
+            if (signature != null) {
+                // Handled by every server including this one, see ChatRedisListener.
+                launch { redisApi.publishEvent(DeleteRemoteMessageRedisEvent(signature)).await() }
+            }
 
             launch {
                 HistoryService.markDeleted(
@@ -43,7 +48,7 @@ object DeletionService {
                 )
             }
 
-            if (notifyTeam) {
+            if (notifyTeam && signature != null) {
                 launch {
                     val senderName = message.senderUser().lastKnownNameOrUuid()
                     // Rendered by every server for its team members, see ChatRedisListener.
@@ -54,6 +59,6 @@ object DeletionService {
             }
         }
 
-        return true
+        return signature != null
     }
 }

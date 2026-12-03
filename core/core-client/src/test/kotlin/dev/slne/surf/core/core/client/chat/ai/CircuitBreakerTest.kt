@@ -30,3 +30,21 @@ class CircuitBreakerTest {
         assertTrue(breaker.allowsRequest())
     }
 }
+
+class AiModerationMessageTypesTest {
+    @Test
+    fun `private messages are not moderated by default`() {
+        val config = dev.slne.surf.core.core.client.chat.config.AiModerationConfig()
+
+        assertTrue(config.moderates(dev.slne.surf.core.api.chat.message.MessageType.GLOBAL))
+        assertTrue(config.moderates(dev.slne.surf.core.api.chat.message.MessageType("CLAN_CHAT")))
+        assertFalse(config.moderates(dev.slne.surf.core.api.chat.message.MessageType.DIRECT))
+    }
+
+    @Test
+    fun `listed types are moderated regardless of case`() {
+        val config = dev.slne.surf.core.core.client.chat.config.AiModerationConfig(messageTypes = listOf("direct"))
+
+        assertTrue(config.moderates(dev.slne.surf.core.api.chat.message.MessageType.DIRECT))
+    }
+}

@@ -27,6 +27,7 @@ object ConnectionListener : Listener {
         val player = event.player
 
         pendingFlyRestore.add(player.uniqueId)
+        VanishService.syncQueue(player)
 
         if (player.isVanished) {
             event.joinMessage(null)
@@ -90,7 +91,14 @@ object ConnectionListener : Listener {
         pendingFlyRestore.remove(player.uniqueId)
         HotkeyListener.forget(player.uniqueId)
         VanishService.hideAndDeleteScoreboard(player)
-        VanishService.setFlyState(player.uniqueId, player.isFlying)
+
+        // Only players whose fly state is restored keep one; everybody else would add an entry per
+        // player that never goes away.
+        if (player.hasPermission(CorePermissions.Vanish.VANISH_SAVE_FLY_STATE)) {
+            VanishService.setFlyState(player.uniqueId, player.isFlying)
+        } else {
+            VanishService.forgetFlyState(player.uniqueId)
+        }
 
         if (player.isVanished) {
             event.quitMessage(null)

@@ -3,10 +3,22 @@ package dev.slne.surf.core.launcher.server.updater.version
 import java.math.BigInteger
 
 /**
- * A small immutable semantic-version value used by both plugin and launcher checks.
- * Numeric core components may have any length; missing trailing components compare as zero.
+ * A small immutable version value used by both plugin and launcher checks.
+ *
+ * - The numeric core may have any number of components; missing trailing components compare as
+ *   zero, so `1.2` equals `1.2.0` (also for [equals] and [hashCode]).
+ * - Pre-release identifiers follow SemVer 2.0.0 (numeric identifiers compare numerically and are
+ *   lower than text identifiers, a shorter list is lower). The first text identifier is ranked as a
+ *   release stage: `snapshot` < `alpha` < `beta` < `rc`, any other text ranks below `snapshot`.
+ *   A stage with a glued number (`rc1`, `beta2`) is read as `rc.1`, `beta.2`.
+ * - `<minecraft>-<version>` (for example `1.21.11-2.77.0`, the scheme of surf-api's `version/1.21.11`
+ *   branch) is a *line-qualified* version: [line] is `1.21.11`, the rest is the plugin version. It
+ *   is not a pre-release of `1.21.11`. Versions of different lines are not comparable for updates,
+ *   see [isSameLine].
  */
 class Version private constructor(
+    /** The Minecraft line of a `<minecraft>-<version>` value, `null` for a plain version. */
+    val line: String?,
     private val core: List<BigInteger>,
     private val prerelease: List<PrereleaseIdentifier>,
     val normalized: String
@@ -14,14 +26,27 @@ class Version private constructor(
     val isPrerelease: Boolean
         get() = prerelease.isNotEmpty()
 
+    /** The first core component, `0` when missing. */
+    val major: BigInteger
+        get() = core.firstOrNull() ?: BigInteger.ZERO
+
+    /** Whether both versions belong to the same Minecraft line (both plain, or the same line). */
+    fun isSameLine(other: Version): Boolean = line == other.line
+
     override fun compareTo(other: Version): Int {
-        val coreLength = maxOf(core.size, other.core.size)
-        repeat(coreLength) { index ->
-            val comparison = core.getOrElse(index) { BigInteger.ZERO }
-                .compareTo(other.core.getOrElse(index) { BigInteger.ZERO })
-            if (comparison != 0) {
-                return comparison
+        if (line != other.line) {
+            // Total order for sorting only; updates never cross lines (see isSameLine).
+            return when {
+                line == null -> -1
+                other.line == null -> 1
+                else -> compareCore(lineCore(line), lineCore(other.line))
+                    .takeIf { it != 0 } ?: line.compareTo(other.line)
             }
+        }
+
+        val coreComparison = compareCore(core, other.core)
+        if (coreComparison != 0) {
+            return coreComparison
         }
 
         if (prerelease.isEmpty() || other.prerelease.isEmpty()) {
@@ -43,6 +68,13 @@ class Version private constructor(
         return prerelease.size.compareTo(other.prerelease.size)
     }
 
+    override fun equals(other: Any?): Boolean = other is Version && compareTo(other) == 0
+
+    override fun hashCode(): Int {
+        val trimmedCore = core.dropLastWhile { it == BigInteger.ZERO }
+        return listOf(line, trimmedCore, prerelease).hashCode()
+    }
+
     override fun toString() = normalized
 
     companion object {
@@ -50,29 +82,75 @@ class Version private constructor(
             """^[vV]?([0-9]+(?:\.[0-9]+)*)(?:-([0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*))?(?:\+([0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*))?$"""
         )
 
+        /** `2.77.0` or `2.77.0-SNAPSHOT` after a Minecraft core: a line-qualified version. */
+        private val lineQualifiedPattern = Regex("""^([0-9]+(?:\.[0-9]+)+)(?:-(.+))?$""")
+        private val gluedStagePattern = Regex("""^([A-Za-z]+)([0-9]+)$""")
+
         fun parse(value: String): Version? {
             val match = versionPattern.matchEntire(value.trim()) ?: return null
             val coreText = match.groupValues[1]
             val prereleaseText = match.groupValues[2]
-            val core = coreText.split('.').map { it.toBigInteger() }
-            val prerelease = prereleaseText
-                .takeIf(String::isNotEmpty)
-                ?.split('.')
-                ?.map { identifier ->
-                    identifier.toBigIntegerOrNull()
-                        ?.let(PrereleaseIdentifier::Numeric)
-                        ?: PrereleaseIdentifier.Text(identifier.lowercase())
-                }
-                .orEmpty()
-            val normalized = buildString {
-                append(coreText)
-                if (prereleaseText.isNotEmpty()) {
-                    append('-')
-                    append(prereleaseText)
-                }
+
+            val lineQualified = lineQualifiedPattern.matchEntire(prereleaseText)
+            if (lineQualified != null) {
+                val innerCore = lineQualified.groupValues[1]
+                val innerPrerelease = lineQualified.groupValues[2]
+                return Version(
+                    line = coreText,
+                    core = parseCore(innerCore),
+                    prerelease = parsePrerelease(innerPrerelease),
+                    normalized = buildString {
+                        append(coreText).append('-').append(innerCore)
+                        if (innerPrerelease.isNotEmpty()) append('-').append(innerPrerelease)
+                    }
+                )
             }
 
-            return Version(core, prerelease, normalized)
+            return Version(
+                line = null,
+                core = parseCore(coreText),
+                prerelease = parsePrerelease(prereleaseText),
+                normalized = buildString {
+                    append(coreText)
+                    if (prereleaseText.isNotEmpty()) append('-').append(prereleaseText)
+                }
+            )
+        }
+
+        private fun parseCore(text: String) = text.split('.').map { it.toBigInteger() }
+
+        private fun parsePrerelease(text: String): List<PrereleaseIdentifier> = text
+            .takeIf(String::isNotEmpty)
+            ?.split('.')
+            ?.flatMap { identifier ->
+                val glued = gluedStagePattern.matchEntire(identifier)
+                if (glued != null) {
+                    listOf(
+                        PrereleaseIdentifier.Text(glued.groupValues[1].lowercase()),
+                        PrereleaseIdentifier.Numeric(glued.groupValues[2].toBigInteger())
+                    )
+                } else {
+                    listOf(
+                        identifier.toBigIntegerOrNull()
+                            ?.let(PrereleaseIdentifier::Numeric)
+                            ?: PrereleaseIdentifier.Text(identifier.lowercase())
+                    )
+                }
+            }
+            .orEmpty()
+
+        private fun lineCore(line: String) = parseCore(line)
+
+        private fun compareCore(left: List<BigInteger>, right: List<BigInteger>): Int {
+            val length = maxOf(left.size, right.size)
+            repeat(length) { index ->
+                val comparison = left.getOrElse(index) { BigInteger.ZERO }
+                    .compareTo(right.getOrElse(index) { BigInteger.ZERO })
+                if (comparison != 0) {
+                    return comparison
+                }
+            }
+            return 0
         }
     }
 }

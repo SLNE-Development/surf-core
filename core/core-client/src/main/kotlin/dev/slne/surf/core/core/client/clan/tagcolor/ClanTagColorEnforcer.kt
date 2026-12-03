@@ -25,10 +25,13 @@ object ClanTagColorEnforcer {
         .build<UUID, Boolean>()
 
     suspend fun enforceForClanOf(playerUuid: UUID) {
+        var clan: Clan? = null
         try {
-            val clan = SurfClanApi.findClanByPlayer(playerUuid) ?: return
+            clan = SurfClanApi.findClanByPlayer(playerUuid) ?: return
             enforce(clan)
         } catch (e: Throwable) {
+            // Checked again with the next member who joins, instead of only after the entry expired.
+            clan?.let { recentlyChecked.invalidate(it.uuid) }
             if (e is kotlin.coroutines.cancellation.CancellationException) throw e
             log.atWarning()
                 .withCause(e)

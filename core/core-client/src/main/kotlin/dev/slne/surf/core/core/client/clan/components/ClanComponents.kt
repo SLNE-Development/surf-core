@@ -4,12 +4,12 @@ import dev.slne.surf.api.core.messages.Colors
 import dev.slne.surf.api.core.messages.CommonComponents
 import dev.slne.surf.api.core.messages.adventure.buildText
 import dev.slne.surf.core.api.clan.clan.Clan.Companion.DISCORD_LINK_REQUIRED_MEMBERS
+import dev.slne.surf.core.api.clan.clan.ClanView
 import dev.slne.surf.core.api.clan.member.ClanMemberRole
 import dev.slne.surf.core.core.client.clan.command.normalizeDiscordInvite
 import dev.slne.surf.core.core.client.i18n.SurfTranslations
 import dev.slne.surf.core.core.client.i18n.formatDateTime
 import dev.slne.surf.core.core.client.util.usernameOrUuid
-import dev.slne.surf.core.core.common.clan.clan.ClanImpl
 import net.kyori.adventure.text.Component
 import net.kyori.adventure.text.event.ClickEvent
 
@@ -24,7 +24,7 @@ object ClanComponents {
      * Discord.
      */
     suspend fun renderClanInformationHover(
-        clan: ClanImpl,
+        clan: ClanView,
         language: String,
         withInvite: Boolean = true,
     ) = buildText {
@@ -46,7 +46,7 @@ object ClanComponents {
         }
     }
 
-    suspend fun renderClanInformation(clan: ClanImpl, language: String): Component = buildText {
+    suspend fun renderClanInformation(clan: ClanView, language: String): Component = buildText {
         val activeMemberCount = clan.activeMemberCount
 
         append(
@@ -76,7 +76,7 @@ object ClanComponents {
     }
 
     /** Opens the clan's own Discord invite, or the network's Discord where it has none. */
-    private fun discordClickEvent(clan: ClanImpl) =
+    private fun discordClickEvent(clan: ClanView) =
         clan.discordInvite?.let { ClickEvent.openUrl(normalizeDiscordInvite(it)) } ?: CommonComponents.DISCORD_LINK.clickEvent()
 }
 

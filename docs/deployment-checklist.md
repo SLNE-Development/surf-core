@@ -116,6 +116,10 @@ Follow the sections in order. Everything that changes behaviour after the switch
 - [ ] Optional: friend request cooldowns via `SURF_CORE_FRIEND_REQUEST_DECLINE_COOLDOWN` (24h),
       `_WITHDRAW_COOLDOWN` (30m), `_COOLDOWN_ESCALATION_WINDOW` (30d), `_MAX_COOLDOWN` (7d)
       (formerly `SURF_PLAYER_FRIEND_REQUEST_*`).
+- [ ] Optional: `SURF_CORE_DEATH_RETENTION` (e.g. `90d`) deletes recorded deaths older than that
+      on start and every 6 hours; unset keeps every death. On start the microservice adds the
+      `server` column and the search indexes to `death_deaths` (idempotent). Deaths recorded before
+      have no server: a Paper server shows them as its own when their world exists there.
 - [ ] Error reporting: `SURF_CORE_SENTRY_DSN`, optional `SURF_CORE_SENTRY_ENVIRONMENT`
       (default `production`) and `SURF_CORE_SERVER_NAME` (default: `microservice`), see §6.
 - [ ] Configure the Discord bot token in `config/social.properties` of the microservice.
@@ -206,7 +210,7 @@ Secrets are no longer read from config files and are never stored in the databas
 | `SURF_CORE_CONTENTCREATOR_TWITCH_CLIENT_ID`, `SURF_CORE_CONTENTCREATOR_TWITCH_CLIENT_SECRET` | Paper, Minestom | content creator live detection |
 | `SURF_CORE_CONNECTION_MINECRAFT_AUTH_TOKEN` | Velocity | `/link` |
 | `SURF_CORE_CHAT_OPENAI_API_KEY` | Paper, Minestom | chat AI moderation (only with `enabled: true` in the store) |
-| `SURF_CORE_SCHEMA_*`, `SURF_CORE_FRIEND_REQUEST_*`, `SURF_REDIS_*` | microservice | §4 |
+| `SURF_CORE_SCHEMA_*`, `SURF_CORE_FRIEND_REQUEST_*`, `SURF_CORE_DEATH_RETENTION`, `SURF_REDIS_*` | microservice | §4 |
 | `SURF_GITHUB_TOKEN` | launcher (optional) | GitHub token for the plugin updater |
 | `SURF_CORE_LOKI_URL` | Paper, Velocity, Minestom, microservice | Loki push URL; log shipping is off when unset ([monitoring.md](monitoring.md)) |
 | `SURF_CORE_LOKI_USER`, `SURF_CORE_LOKI_PASSWORD` | all (optional) | basic auth for a Loki behind a reverse proxy |

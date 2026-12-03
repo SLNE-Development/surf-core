@@ -4,6 +4,7 @@ import com.github.shynixn.mccoroutine.folia.launch
 import dev.slne.surf.api.core.messages.Colors
 import dev.slne.surf.api.paper.event.common.death.PlayerDeathMessageEvent
 import dev.slne.surf.api.paper.util.forEachPlayer
+import dev.slne.surf.core.core.client.config.ConfigStore
 import dev.slne.surf.core.core.client.i18n.SurfTranslations
 import dev.slne.surf.core.i18n.Languages
 import dev.slne.surf.core.paper.deathmessages.database.Death
@@ -115,7 +116,11 @@ object PlayerDeathListener : Listener {
             val death = Death(
                 playerUuid = uuid,
                 deathUuid = DeathRepository.createDeathUuid(),
-                location = location,
+                worldUuid = location.world.uid,
+                x = location.x,
+                y = location.y,
+                z = location.z,
+                server = ConfigStore.identity.server,
                 diedAt = now,
                 reason = originalMessage,
                 isKeepInventory = isKeepInventory,

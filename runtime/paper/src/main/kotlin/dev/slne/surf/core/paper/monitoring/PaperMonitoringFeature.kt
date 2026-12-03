@@ -97,6 +97,8 @@ object PaperMonitoringFeature : PaperFeature {
         TPS_WINDOWS.forEachIndexed { index, window ->
             SurfMetrics.gauge("paper.tps", Tags.of("window", window)) { regionTps.average(index) }
         }
+        SurfMetrics.gauge("paper.tps", Tags.of("window", "now")) { regionTps.lowest() }
+        SurfMetrics.gauge("paper.folia") { 1 }
         var lastSample = System.nanoTime()
         globalBeat = Bukkit.getGlobalRegionScheduler().runAtFixedRate(plugin, {
             regionTps.beat(GLOBAL_REGION)

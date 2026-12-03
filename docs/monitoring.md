@@ -307,6 +307,7 @@ fixed buckets (`_seconds_bucket`, `_seconds_count`, `_seconds_sum`, `_seconds_ma
 | `surf_core_unique_players_today` | gauge | | microservice | distinct players today |
 | `surf_core_paper_tps` | gauge | `window` = `1m`, `5m`, `15m` | Paper | ticks per second; on Folia of the slowest region (global region and every player's region, sampled once per second) |
 | `surf_core_paper_mspt` | gauge | `stat` = `avg`, `p95`, `max` | Paper | milliseconds per tick, last 100 ticks; not on Folia (the API has no region tick times) |
+| `surf_core_paper_folia` | gauge (1) | | Folia | present only on Folia servers; on them `surf_core_paper_tps` also has `window="now"` (slowest region, last second) |
 | `surf_core_world_chunks_loaded`, `surf_core_world_entities`, `surf_core_world_players` | gauge | `world` | Paper | per world (`worldMetrics`) |
 | `surf_core_minestom_tick_seconds` | timer | | Minestom | tick duration |
 | `surf_core_minestom_tick_last_milliseconds` | gauge | | Minestom | duration of the last tick |
@@ -351,6 +352,7 @@ Every dashboard has the variable `network`.
 |---|---|---|
 | Network (`surf-core-network`) | | players online (stacked by server, network total), unique players today, joins/quits, denials by requirement, servers up/down, errors per minute, microservice up, RPC rate and failure ratio, versions |
 | Server (`surf-core-server`) | `server` (multi) | players, TPS, MSPT avg/p95, Minestom tick time, chunks and entities per world, heap, GC, CPU, threads, errors by plugin, disabled features, logs |
+| Folia (`surf-core-folia`) | `server` (multi, only Folia servers) | TPS of the slowest region (now, 1m, 15m), players, up, chunks and entities per world, heap, GC, CPU, errors by plugin, logs |
 | Proxy (`surf-core-proxy`) | `proxy` (multi) | players connected and per backend, logins and quits, denials, queue transfers, RPC calls, heap, CPU, warnings |
 | Queue (`surf-core-queue`) | `queue` (multi) | players waiting, length, wait p50/p95, transfer rate and results |
 | Microservice and RPC (`surf-core-microservice-rpc`) | | calls/s, p95 latency and failures by service and method (handling and calling side), DB pool, change-bus events, config/translation reloads, Redis/RabbitMQ, JVM |

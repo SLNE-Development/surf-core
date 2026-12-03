@@ -8,23 +8,26 @@ import org.junit.jupiter.api.Test
 class LanguageCommandTest {
     @Test
     fun `every literal selects its language`() {
-        assertEquals(LanguageOverride.DE, LanguageCommand.parse("deutsch"))
-        assertEquals(LanguageOverride.EN, LanguageCommand.parse("english"))
-        assertEquals(LanguageOverride.AUTO, LanguageCommand.parse("auto"))
+        assertEquals(LanguageOverride.DE, LanguageOverride.byDisplayName("deutsch"))
+        assertEquals(LanguageOverride.EN, LanguageOverride.byDisplayName("english"))
+        assertEquals(LanguageOverride.AUTO, LanguageOverride.byDisplayName("auto"))
     }
 
     @Test
     fun `parsing ignores case`() {
-        assertEquals(LanguageOverride.EN, LanguageCommand.parse("English"))
+        assertEquals(LanguageOverride.EN, LanguageOverride.byDisplayName("English"))
     }
 
     @Test
     fun `an unknown literal selects nothing`() {
-        assertNull(LanguageCommand.parse("francais"))
+        assertNull(LanguageOverride.byDisplayName("francais"))
     }
 
     @Test
     fun `every language can be selected`() {
-        assertEquals(LanguageOverride.entries.toSet(), LanguageCommand.LITERALS.values.toSet())
+        assertEquals(
+            LanguageOverride.entries.toSet(),
+            LanguageCommand.LITERALS.map { LanguageOverride.byDisplayName(it) }.toSet(),
+        )
     }
 }

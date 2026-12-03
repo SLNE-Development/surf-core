@@ -5,6 +5,7 @@ import dev.slne.surf.api.minestom.command.dsl.anyExecutor
 import dev.slne.surf.api.minestom.command.dsl.commandAPICommand
 import dev.slne.surf.api.minestom.command.dsl.playerExecutor
 import dev.slne.surf.api.minestom.command.dsl.subcommand
+import dev.slne.surf.core.api.settings.setting.LanguageOverride
 import dev.slne.surf.core.api.settings.setting.Setting
 import dev.slne.surf.core.core.client.i18n.language
 import dev.slne.surf.core.core.client.i18n.sendTranslated
@@ -73,10 +74,10 @@ fun settingsCommand() = commandAPICommand("settings") {
  */
 fun languageCommand() = commandAPICommand("language") {
     withPermission(CorePermissions.Settings.COMMAND_LANGUAGE)
-    withArguments(MultiLiteralArgument(LanguageCommand.ARGUMENT, *LanguageCommand.LITERALS.keys.toTypedArray()))
+    withArguments(MultiLiteralArgument(LanguageCommand.ARGUMENT, *LanguageCommand.LITERALS))
 
     playerExecutor { player, args ->
-        val override = LanguageCommand.parse(args.get<String>(LanguageCommand.ARGUMENT)) ?: return@playerExecutor
+        val override = LanguageOverride.byDisplayName(args.get<String>(LanguageCommand.ARGUMENT)) ?: return@playerExecutor
         player.sendMessage(LanguageCommand.set(player.uuid, player, override))
     }
 }

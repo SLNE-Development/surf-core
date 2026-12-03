@@ -7,6 +7,7 @@ import dev.jorel.commandapi.kotlindsl.getValue
 import dev.jorel.commandapi.kotlindsl.playerExecutor
 import dev.jorel.commandapi.kotlindsl.subcommand
 import dev.slne.surf.api.paper.inventory.framework.open
+import dev.slne.surf.core.api.settings.setting.LanguageOverride
 import dev.slne.surf.core.api.settings.setting.Setting
 import dev.slne.surf.core.core.client.i18n.language
 import dev.slne.surf.core.core.client.i18n.sendTranslated
@@ -76,10 +77,10 @@ fun settingsCommand() = commandAPICommand("settings") {
  */
 fun languageCommand() = commandAPICommand("language") {
     withPermission(CorePermissions.Settings.COMMAND_LANGUAGE)
-    withArguments(MultiLiteralArgument(LanguageCommand.ARGUMENT, *LanguageCommand.LITERALS.keys.toTypedArray()))
+    withArguments(MultiLiteralArgument(LanguageCommand.ARGUMENT, *LanguageCommand.LITERALS))
 
     playerExecutor { player, args ->
-        val override = LanguageCommand.parse(args[LanguageCommand.ARGUMENT] as String) ?: return@playerExecutor
+        val override = LanguageOverride.byDisplayName(args[LanguageCommand.ARGUMENT] as String) ?: return@playerExecutor
         player.sendMessage(LanguageCommand.set(player.uniqueId, player, override))
     }
 }

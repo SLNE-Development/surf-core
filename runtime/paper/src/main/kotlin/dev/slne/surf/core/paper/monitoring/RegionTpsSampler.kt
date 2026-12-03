@@ -22,6 +22,9 @@ class RegionTpsSampler(private val nanoTime: () -> Long = System::nanoTime) {
         current[region] = tpsOver(now - previous)
     }
 
+    /** How many regions (the global region and one per online player) are tracked. */
+    fun tracked(): Int = lastBeat.size
+
     /** Stops tracking [region] (player left, task retired). */
     fun forget(region: Any) {
         lastBeat.remove(region)

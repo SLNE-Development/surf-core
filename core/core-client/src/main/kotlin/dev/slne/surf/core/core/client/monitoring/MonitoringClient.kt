@@ -5,6 +5,7 @@ import dev.slne.surf.core.core.client.config.ConfigStore
 import dev.slne.surf.core.core.client.config.StoredConfig
 import dev.slne.surf.core.core.client.vanish.VanishedPlayers
 import dev.slne.surf.core.core.client.queue.metrics.QueueMetrics
+import dev.slne.surf.core.core.common.monitoring.ConnectionProbe
 import dev.slne.surf.core.core.common.monitoring.CoreMonitoring
 import dev.slne.surf.core.core.common.monitoring.FeatureMetrics
 import dev.slne.surf.core.core.common.monitoring.MetricsTargets
@@ -23,6 +24,7 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import org.spongepowered.configurate.objectmapping.ConfigSerializable
 
 /**
@@ -70,7 +72,13 @@ object MonitoringClient {
     fun enable(onlinePlayers: () -> Collection<UUID>) {
         SurfMetrics.playersOnline { onlinePlayers().size }
         FeatureMetrics.vanishedPlayers { onlinePlayers().count(VanishedPlayers::isVanished) }
-        CoreMonitoring.announce(SurfCoreClient.redisApi)
+        val redis = SurfCoreClient.redisApi
+        SurfMetrics.gauge("redis.connected") { if (runCatching { redis.redisson.isShutdown }.getOrDefault(true)) 0 else 1 }
+        redisProbe?.cancel()
+        redisProbe = ConnectionProbe("redis") {
+            withContext(Dispatchers.IO) { redis.redisson.getBucket<Any>(PROBE_KEY).isExists }
+        }.start(samplerScope)
+        CoreMonitoring.announce(redis)
     }
 
     /**
@@ -97,6 +105,8 @@ object MonitoringClient {
     fun disable() {
         queueSampler?.cancel()
         queueSampler = null
+        redisProbe?.cancel()
+        redisProbe = null
         MetricsTargets.withdraw()
     }
 
@@ -106,4 +116,8 @@ object MonitoringClient {
         SupervisorJob() + Dispatchers.IO + CoroutineName("surf-core-monitoring") + SurfErrorReporter.coroutineHandler("monitoring")
     )
     private var queueSampler: Job? = null
+    private var redisProbe: Job? = null
+
+    /** A key that never exists: reading it is the cheapest round trip to Redis. */
+    const val PROBE_KEY = "surf-core:monitoring:probe"
 }

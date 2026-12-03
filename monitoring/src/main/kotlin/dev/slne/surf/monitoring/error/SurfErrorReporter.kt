@@ -2,6 +2,7 @@ package dev.slne.surf.monitoring.error
 
 import dev.slne.surf.monitoring.loki.LogErrorInfo
 import dev.slne.surf.monitoring.metrics.SurfMetrics
+import dev.slne.surf.monitoring.privacy.LogPrivacy
 import io.sentry.Sentry
 import io.sentry.SentryEvent
 import io.sentry.SentryLevel
@@ -338,7 +339,7 @@ object SurfErrorReporter {
         event.logger = details.logger
 
         details.message?.let { text ->
-            event.message = Message().apply { formatted = text.take(MAX_MESSAGE) }
+            event.message = Message().apply { formatted = LogPrivacy.logLine(text).take(MAX_MESSAGE) }
         }
         details.player?.let { player ->
             event.user = User().apply {
@@ -358,7 +359,10 @@ object SurfErrorReporter {
         (details.feature ?: attribution.feature)?.let { event.setTag("feature", it) }
         setup.server()?.let { event.setTag("server", it) }
         setup.serverCategory()?.let { event.setTag("server.category", it) }
-        details.tags.forEach { (key, value) -> event.setTag(key, value) }
+        details.tags.forEach { (key, value) ->
+            // no private messages, passwords or IP addresses in a report
+            event.setTag(key, if (key == "command") LogPrivacy.commandLine(value) else LogPrivacy.redactAddresses(value))
+        }
         return event
     }
 

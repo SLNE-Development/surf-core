@@ -63,6 +63,7 @@ class LokiAppender private constructor(
             if (!event.level.isMoreSpecificThan(minimumLevel)) return
             val loggerName = event.loggerName.orEmpty()
             if (loggerName == LokiShipper.LOGGER_NAME || loggerName == SurfErrorReporter.LOGGER_NAME) return
+            if (shipper.options.excludes(loggerName)) return
             shipper.offer(toLine(event, loggerName))
         } catch (_: Throwable) {
             // Shipping is never worth a failure of the server's logging.

@@ -105,7 +105,8 @@ Alloy with `sys.env`.
   Loki (`LOKI_PUBLISH=0.0.0.0:3100`) with a firewall that admits only the game servers, or —
   better — put a reverse proxy (Caddy, nginx, Traefik) with TLS and basic auth in front of
   `/loki/api/v1/push` only, and set `SURF_CORE_LOKI_USER` / `SURF_CORE_LOKI_PASSWORD` on the
-  servers. Never expose Loki's query API publicly: the logs contain player uuids.
+  servers. Never expose Loki's query API publicly: the logs contain personal data (see "Personal
+  data" under "Logs in Loki").
 - **Prometheus** must reach the microservice's metrics port and every server's metrics address.
   Open the metrics ports to the monitoring host only (or bind them to a private address with
   `SURF_CORE_METRICS_BIND`); the token protects them, but it is sent in plain HTTP and the
@@ -239,6 +240,9 @@ The config-store section `monitoring` (see [config-store.md](config-store.md)), 
 | `lokiFlushMillis` | `1000` | push at least this often (ms) |
 | `lokiBufferSize` | `10000` | lines kept in memory while Loki is unreachable; the oldest are dropped beyond it (`surf_core_log_lines_dropped_total`) |
 | `lokiMinimumLevel` | `INFO` | lowest level shipped (`TRACE`, `DEBUG`, `INFO`, `WARN`, `ERROR`, `FATAL`) |
+| `lokiExcludedLoggers` | `[]` | loggers never shipped: exact names, or prefixes ending in `.` |
+| `lokiRedact` | `true` | remove IP addresses and the arguments of `privateCommands` from shipped lines |
+| `privateCommands` | private message and login commands | commands whose arguments are never shipped (see "Personal data") |
 | `worldMetrics` | `true` | export chunks, entities, tile entities and players per world (Paper); switch off on servers with very many worlds |
 
 ## Logs in Loki
@@ -274,6 +278,23 @@ Examples (Grafana → Explore → Loki):
 {network="surf", level="ERROR"} | plugin="surf-core"
 sum by (server) (count_over_time({network="surf", level="ERROR"}[5m]))
 ```
+
+### Personal data
+
+What the server software and other plugins log ends up in Loki: player names and uuids, chat
+lines, the commands players run, plugin messages. surf-core removes before shipping (config
+`lokiRedact`, default `true`; class `LogPrivacy`):
+
+- IPv4 and IPv6 addresses (Paper's login line `Name[/<ip>:port] logged in …`);
+- the arguments of private commands in "issued server command" and command failure lines
+  (`/msg <redacted>`): `privateCommands`, default private messages (`msg`, `tell`, `w`, `r`, …)
+  and login plugins (`login`, `register`, …).
+
+Loggers listed in `lokiExcludedLoggers` (exact names, or prefixes ending in `.`) are not shipped
+at all, e.g. a chat plugin's logger. Error reports (GlitchTip) always get the same treatment for
+their message and tags (the `command` tag of a private command keeps only its label); the player
+uuid and name stay there on purpose. Lines are kept 30 days in Loki, events 90 days in GlitchTip:
+document both in the network's privacy notice, and restrict Grafana and GlitchTip to the team.
 
 Infrastructure containers shipped by Alloy have `stack="surf-core-infra"`, `container`,
 `compose_service`, `compose_project` and, where the line has one, `level`.

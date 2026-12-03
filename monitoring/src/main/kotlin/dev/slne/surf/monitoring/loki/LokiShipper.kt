@@ -2,6 +2,7 @@ package dev.slne.surf.monitoring.loki
 
 import dev.slne.surf.monitoring.MonitoringIdentity
 import dev.slne.surf.monitoring.metrics.SurfMetrics
+import dev.slne.surf.monitoring.privacy.LogPrivacy
 import java.net.URI
 import java.net.http.HttpClient
 import java.net.http.HttpRequest
@@ -135,7 +136,7 @@ class LokiShipper(
     /** `true` when the batch is done with (sent or rejected for good). */
     private fun send(batch: List<LogLine>): Boolean {
         val status = try {
-            transport.push(LokiPushBody.gzip(LokiPushBody.build(identity(), batch, errorInfo, pluginOf)))
+            transport.push(LokiPushBody.gzip(LokiPushBody.build(identity(), redacted(batch), errorInfo, pluginOf)))
         } catch (e: Exception) {
             SurfMetrics.logPushFailed()
             if (backoffMillis == 0L) log.log(Level.FINE, "Pushing logs to Loki failed", e)
@@ -168,6 +169,17 @@ class LokiShipper(
                 warnLimited("Loki rejected ${batch.size} log lines (HTTP $status), they are dropped")
                 true
             }
+        }
+    }
+
+    /** [batch] with personal data removed ([LogPrivacy.logLine]) unless [LokiOptions.redact] is off. */
+    private fun redacted(batch: List<LogLine>): List<LogLine> {
+        val current = options
+        if (!current.redact) return batch
+        return batch.map { line ->
+            val message = LogPrivacy.logLine(line.message, current.privateCommands)
+            if (message == line.message) line
+            else LogLine(line.epochNanos, line.level, line.logger, line.thread, message, line.thrown, line.player, line.context, line.plugin)
         }
     }
 
@@ -236,11 +248,24 @@ data class LokiOptions(
     val flushMillis: Long = 1_000,
     val bufferSize: Int = 10_000,
     val minimumLevel: String = "INFO",
+    /** Loggers (names or name prefixes ending in `.`) whose lines are never shipped. */
+    val excludedLoggers: Set<String> = emptySet(),
+    /** Whether IP addresses and the arguments of [privateCommands] are removed ([LogPrivacy]). */
+    val redact: Boolean = true,
+    /** Commands whose arguments are not shipped, see [LogPrivacy.DEFAULT_PRIVATE_COMMANDS]. */
+    val privateCommands: Set<String> = LogPrivacy.DEFAULT_PRIVATE_COMMANDS,
 ) {
     fun sanitized() = LokiOptions(
         batchSize = batchSize.coerceIn(1, 10_000),
         flushMillis = flushMillis.coerceIn(100, 60_000),
         bufferSize = bufferSize.coerceIn(100, 1_000_000),
         minimumLevel = minimumLevel.uppercase(Locale.ROOT),
+        excludedLoggers = excludedLoggers.map { it.trim() }.filter { it.isNotEmpty() }.toSet(),
+        redact = redact,
+        privateCommands = privateCommands.map { it.trim().removePrefix("/").lowercase(Locale.ROOT) }.filter { it.isNotEmpty() }.toSet(),
     )
+
+    /** Whether lines of [logger] are left out ([excludedLoggers]). */
+    fun excludes(logger: String): Boolean =
+        excludedLoggers.any { if (it.endsWith(".")) logger.startsWith(it) else logger == it }
 }

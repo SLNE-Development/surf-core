@@ -18,6 +18,10 @@ tasks.jar {
     }
 }
 
+// Dead weight the launcher never loads: it talks HTTP through java.net.http (also github-api's
+// default connector), and Redisson's Netty is shaded inside surf-redis-standalone
+// (dev.slne.surf.redis.shaded.io.netty). okhttp3 and reactor-netty stay in the jar without
+// their okio/netty and must not be used here.
 tasks.shadowJar {
     exclude("okio/**")
     exclude("io/netty/**")

@@ -13,8 +13,3 @@ dependencies {
     // Plural rules and number formats of the translation texts.
     api(libs.icu4j)
 }
-
-sourceSets.test {
-    compileClasspath += sourceSets.main.get().compileClasspath
-    runtimeClasspath += sourceSets.main.get().compileClasspath
-}

@@ -19,8 +19,3 @@ dependencies {
     compileOnly(libs.log4j.core)
     testImplementation(libs.log4j.core)
 }
-
-sourceSets.test {
-    compileClasspath += sourceSets.main.get().compileClasspath
-    runtimeClasspath += sourceSets.main.get().compileClasspath
-}

@@ -30,11 +30,13 @@ internal class NametagViews {
     /**
      * Brings [team] of [viewer] to [nametag] rendered with [config], as of [generation]: creates the
      * team if the viewer does not have it, updates it if it differs, and does nothing if it is
-     * unchanged or the viewer already holds a newer render.
+     * unchanged or the viewer already holds a newer render. Nothing is sent to, or remembered for, a
+     * viewer who is no longer online.
      *
      * @return whether a packet was sent
      */
     fun show(viewer: NametagPlayer, team: String, nametag: Nametag, config: NametagConfig, generation: Long): Boolean {
+        if (!viewer.isOnline) return false
         val teams = teamsOf(viewer.uuid)
 
         synchronized(teams) {

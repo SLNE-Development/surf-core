@@ -75,7 +75,7 @@ object NametagService {
         if (!preventNametagUpdateUuids.remove(uuid)) return
 
         val player = NametagPlatform.player(uuid) ?: return
-        NametagPlatform.launch { handleJoin(player) }
+        NametagPlatform.launch { catchUp(player) }
     }
 
     /**
@@ -219,10 +219,19 @@ object NametagService {
     }
 
     /**
-     * Sends the current nametag of [player] to every viewer (themselves included) and every other
-     * player's nametag to [player]. Also used to catch up after [allowUpdates].
+     * [player] joined: their client holds no team yet, so whatever was remembered for them as a viewer
+     * (a send that raced their previous quit) is dropped, then [catchUp] sends everything.
      */
     suspend fun handleJoin(player: NametagPlayer) {
+        views.forgetViewer(player.uuid)
+        catchUp(player)
+    }
+
+    /**
+     * Sends the current nametag of [player] to every viewer (themselves included) and every other
+     * player's nametag to [player], as far as they do not hold it already.
+     */
+    private suspend fun catchUp(player: NametagPlayer) {
         if (isPrevented(player) || !player.isOnline) {
             return
         }

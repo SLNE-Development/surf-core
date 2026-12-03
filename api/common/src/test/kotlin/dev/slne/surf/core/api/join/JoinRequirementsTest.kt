@@ -1,7 +1,9 @@
 package dev.slne.surf.core.api.join
 
 import java.util.*
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeout
 import net.kyori.adventure.text.Component
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -70,6 +72,13 @@ class JoinRequirementsTest {
         val denial = JoinRequirements.check(attempt)
         assertNotNull(denial)
         assertEquals("broken", denial!!.requirementId)
+    }
+
+    @Test
+    fun `requirement timing out refuses the join`() = runBlocking {
+        JoinRequirements.register("slow") { withTimeout(1) { delay(1_000); null } }
+
+        assertEquals("slow", JoinRequirements.check(attempt)?.requirementId)
     }
 
     @Test

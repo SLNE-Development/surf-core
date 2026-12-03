@@ -16,6 +16,7 @@ import dev.slne.surf.core.core.common.transfer.SendPlayerToServerListener
 import dev.slne.surf.rabbitmq.api.ClientRabbitMQApi
 import dev.slne.surf.redis.RedisApi
 import java.nio.file.Path
+import java.util.concurrent.atomic.AtomicBoolean
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -44,9 +45,10 @@ object SurfCoreClient {
     @Volatile
     private var redis: RedisApi? = null
 
-    private var rabbitConnected = false
-    private var redisConnected = false
-    private var disabled = false
+    // Set from the platform's start and shutdown threads; each step runs at most once.
+    private val rabbitConnected = AtomicBoolean()
+    private val redisConnected = AtomicBoolean()
+    private val disabled = AtomicBoolean()
 
     val rabbitApi: ClientRabbitMQApi
         get() = rabbit ?: error("SurfCoreClient.load(dataPath) has not been called yet")
@@ -87,14 +89,12 @@ object SurfCoreClient {
     }
 
     suspend fun connectRabbit() {
-        if (rabbitConnected) return
-        rabbitConnected = true
+        if (!rabbitConnected.compareAndSet(false, true)) return
         rabbitApi.freezeAndConnect()
     }
 
     suspend fun connectRedis() {
-        if (redisConnected) return
-        redisConnected = true
+        if (!redisConnected.compareAndSet(false, true)) return
         withContext(Dispatchers.IO) {
             redisApi.freezeAndConnect()
         }
@@ -114,17 +114,16 @@ object SurfCoreClient {
     }
 
     suspend fun disable() {
-        if (disabled) return
-        disabled = true
+        if (!disabled.compareAndSet(false, true)) return
 
-        if (redisConnected) {
+        if (redisConnected.get()) {
             Changes.disconnect()
             withContext(Dispatchers.IO) {
                 redisApi.disconnect()
             }
         }
 
-        if (rabbitConnected) {
+        if (rabbitConnected.get()) {
             rabbitApi.disconnect()
         }
     }

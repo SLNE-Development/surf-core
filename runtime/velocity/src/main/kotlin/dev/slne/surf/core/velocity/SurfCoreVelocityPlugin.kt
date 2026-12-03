@@ -71,6 +71,10 @@ class SurfCoreVelocityPlugin @Inject constructor(
     /** The features running on this proxy, see [FeatureSwitches]. Decided on initialization. */
     private var features: List<VelocityFeature> = emptyList()
 
+    /** The features whose [VelocityFeature.onEnable] completed; only they are disabled again. */
+    @Volatile
+    private var enabledFeatures: List<VelocityFeature> = emptyList()
+
     init {
         instance = this
         // First, so everything from here on (including other plugins) is captured.
@@ -99,27 +103,64 @@ class SurfCoreVelocityPlugin @Inject constructor(
         features = allFeatures.filter { it.id in decision.enabled }
 
         // Features register everything Redis needs here, before Redis is frozen.
-        for (feature in features) {
-            feature.onLoad()
-        }
+        features = features.filter { feature -> runPhase(feature, "load") { feature.onLoad() } }
+        if (shuttingDown) return
 
-        SurfCoreClient.connectRedis()
+        try {
+            SurfCoreClient.connectRedis()
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            return failStartup("Redis could not be connected", e)
+        }
 
         // The core (first feature) registers this proxy in its onEnable, before any other
         // feature enables, and dispatches network joins and quits to the enabled features.
         CoreVelocityFeature.useFeatures(features)
-        for (feature in features) {
-            feature.onEnable()
-        }
+        features = features.filter { feature -> runPhase(feature, "enable") { feature.onEnable() } }
+        enabledFeatures = features
+        if (shuttingDown) return
+        CoreVelocityFeature.useFeatures(features)
 
         SurfCoreClient.start(container.scope)
 
         VelocityAdminCommand.register(features)
     }
 
+    @Volatile
+    private var shuttingDown = false
+
+    /**
+     * Runs one start phase of [feature]. A failing feature is left out (`false`); if it is one this
+     * proxy must not run without ([CRITICAL_FEATURES]: the session core and the join gates), the
+     * proxy shuts down instead of accepting players without them.
+     */
+    private suspend fun runPhase(feature: VelocityFeature, phase: String, block: suspend () -> Unit): Boolean {
+        if (shuttingDown) return false
+        return try {
+            block()
+            true
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            if (feature.id in CRITICAL_FEATURES) {
+                failStartup("Feature '${feature.id}' failed to $phase", e)
+            } else {
+                logger.error("Feature '${feature.id}' failed to $phase; it stays off on this proxy", e)
+            }
+            false
+        }
+    }
+
+    private fun failStartup(reason: String, cause: Exception) {
+        shuttingDown = true
+        logger.error("$reason; shutting the proxy down rather than running it without its access control", cause)
+        proxy.shutdown()
+    }
+
     @Subscribe
     suspend fun onProxyShutdown(event: ProxyShutdownEvent) {
-        for (feature in features.asReversed()) {
+        for (feature in enabledFeatures.asReversed()) {
             try {
                 feature.onDisable()
             } catch (e: CancellationException) {
@@ -136,5 +177,8 @@ class SurfCoreVelocityPlugin @Inject constructor(
     companion object {
         lateinit var instance: SurfCoreVelocityPlugin
             private set
+
+        /** Features without which this proxy must not accept players. */
+        private val CRITICAL_FEATURES = setOf("core", "config", "join", "maintenance")
     }
 }

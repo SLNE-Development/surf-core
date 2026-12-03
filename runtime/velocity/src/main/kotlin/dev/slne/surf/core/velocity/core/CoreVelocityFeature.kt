@@ -2,11 +2,9 @@ package dev.slne.surf.core.velocity.core
 
 import com.github.shynixn.mccoroutine.velocity.registerSuspend
 import dev.slne.surf.api.core.messages.adventure.buildText
-import dev.slne.surf.core.api.SurfCoreApi
 import dev.slne.surf.core.api.event.SurfServerOnlineEvent
 import dev.slne.surf.core.api.event.SurfServerStartEvent
 import dev.slne.surf.core.api.event.SurfServerStoppingEvent
-import dev.slne.surf.core.api.player.sendText
 import dev.slne.surf.core.api.server.SurfProxyServer
 import dev.slne.surf.core.api.server.state.SurfServerState
 import dev.slne.surf.core.core.client.SurfCoreClient
@@ -123,13 +121,11 @@ object CoreVelocityFeature : VelocityFeature {
 
         SurfEventBus.fire(SurfServerStoppingEvent(surfServerConfig.serverName))
 
-        SurfCoreApi.onlinePlayers().forEach {
-            it.sendText(SurfTranslations.translate(it.uuid, "core.proxy.restart-notice"))
-        }
-
-        SurfServerService.changeState(SurfProxyServer.current(), SurfServerState.STOPPING)
+        // The restart notice and STOPPING were set in ProxyPreShutdownEvent (VelocityServerListener).
         SurfServerService.removeServer(SurfProxyServer.current())
 
+        // Velocity disconnected or moved its players before this event; this only reaches those
+        // whose teardown did not finish in time.
         plugin.proxy.allPlayers.forEach {
             val language = SurfTranslations.language(it.uniqueId)
             it.disconnect(buildText {

@@ -3,6 +3,7 @@ package dev.slne.surf.core.core.client.join
 import dev.slne.surf.api.core.luckperms.LuckPermsAccess
 import dev.slne.surf.api.core.util.logger
 import dev.slne.surf.monitoring.metrics.SurfMetrics
+import dev.slne.surf.core.api.SurfCoreApi
 import dev.slne.surf.core.api.join.JoinAttempt
 import dev.slne.surf.core.api.join.JoinDenial
 import dev.slne.surf.core.api.join.JoinRequirements
@@ -87,7 +88,8 @@ object BackendJoinChecks {
         @HandleRedisRequest
         suspend fun handle(context: RequestContext<BackendJoinCheck.Request>) {
             val request = context.request
-            if (!request.server.equals(SurfServer.current().name, ignoreCase = true)) {
+            // The name, not SurfServer.current(): proxies run this handler too and are no backend.
+            if (!request.server.equals(SurfCoreApi.getCurrentServerName(), ignoreCase = true)) {
                 return
             }
 

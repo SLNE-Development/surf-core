@@ -51,19 +51,12 @@ object AccountsRepository {
     @Volatile
     var tableAvailable = true
 
-    private val discordNameCache = Caffeine.newBuilder()
-        .maximumSize(10_000)
-        .expireAfterWrite(30, TimeUnit.MINUTES)
-        .asLoadingCache<Long, String> { fetchDiscordName(it) }
-
-    private val twitchNameCache = Caffeine.newBuilder()
-        .maximumSize(10_000)
-        .expireAfterWrite(30, TimeUnit.MINUTES)
-        .asLoadingCache<Long, String> { fetchTwitchName(it) }
+    private val discordNames = AccountNames { fetchDiscordName(it) }
+    private val twitchNames = AccountNames { fetchTwitchName(it) }
 
     suspend fun findDiscordConnection(minecraftUuid: UUID): DiscordConnection? {
         val discordId = findLinkedProviderAccountId(PROVIDER_DISCORD, minecraftUuid) ?: return null
-        return DiscordConnection(discordId = discordId, discordName = nameOrId(discordNameCache::get, discordId))
+        return DiscordConnection(discordId = discordId, discordName = discordNames.nameOrId(discordId))
     }
 
     suspend fun findDiscordAccountId(minecraftUuid: UUID): Long? =
@@ -71,7 +64,7 @@ object AccountsRepository {
 
     suspend fun findTwitchConnection(minecraftUuid: UUID): TwitchConnection? {
         val twitchId = findLinkedProviderAccountId(PROVIDER_TWITCH, minecraftUuid) ?: return null
-        return TwitchConnection(twitchId = twitchId, twitchName = nameOrId(twitchNameCache::get, twitchId))
+        return TwitchConnection(twitchId = twitchId, twitchName = twitchNames.nameOrId(twitchId))
     }
 
     /**
@@ -167,19 +160,6 @@ object AccountsRepository {
             user?.stringOrNull("login") ?: user?.stringOrNull("displayName")
         }
 
-    /**
-     * The cached name of [id], or the id itself when it cannot be fetched now. The fallback is not
-     * cached (the loader threw), so the next lookup tries again instead of serving the id as a name
-     * for half an hour.
-     */
-    private suspend fun nameOrId(load: suspend (Long) -> String, id: Long): String = try {
-        load(id)
-    } catch (cancellation: CancellationException) {
-        throw cancellation
-    } catch (_: Exception) {
-        id.toString()
-    }
-
     private class NameNotFetched(message: String) : Exception(message, null, false, false)
 
     /**
@@ -232,4 +212,25 @@ internal fun minecraftAccountIds(uuid: UUID): List<String> {
     val plain = dashed.replace("-", "")
 
     return listOf(dashed, plain, dashed.uppercase(), plain.uppercase())
+}
+
+/**
+ * Names of the accounts of one platform by account id, cached for 30 minutes. [fetch] throws when
+ * it cannot get a name; such a failure is not cached, so the next lookup tries again instead of
+ * serving the id as a name for half an hour.
+ */
+internal class AccountNames(fetch: suspend (Long) -> String) {
+    private val cache = Caffeine.newBuilder()
+        .maximumSize(10_000)
+        .expireAfterWrite(30, TimeUnit.MINUTES)
+        .asLoadingCache<Long, String> { fetch(it) }
+
+    /** The name of account [id], or the id itself when it cannot be fetched now. */
+    suspend fun nameOrId(id: Long): String = try {
+        cache.get(id)
+    } catch (cancellation: CancellationException) {
+        throw cancellation
+    } catch (_: Exception) {
+        id.toString()
+    }
 }

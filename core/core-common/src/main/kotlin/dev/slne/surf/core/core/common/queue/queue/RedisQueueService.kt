@@ -68,17 +68,14 @@ object RedisQueueService : AutoCloseable {
 
     /** Whether discovery keeps a queue object for [serverName], see [RedisQueueService]. */
     private suspend fun isTracked(serverName: String): Boolean {
-        val registered = SurfServerService.getServerByName(serverName) != null
-        if (registered) return true
+        if (SurfServerService.getServerByName(serverName) != null) return true
 
         val waiting = redisApi.redisson
             .getScoredSortedSet<UUID>(RedisQueueKeys(serverName).entriesKey, UUIDCodec.INSTANCE)
             .sizeAsync().await()
-        return shouldTrack(registered, waiting)
+        // Someone still waits for a server that may come back.
+        return waiting > 0
     }
-
-    /** A queue is worth tracking while its server is known or someone still waits in it. */
-    internal fun shouldTrack(serverRegistered: Boolean, waiting: Int) = serverRegistered || waiting > 0
 
     @Synchronized
     fun startRefreshing() {

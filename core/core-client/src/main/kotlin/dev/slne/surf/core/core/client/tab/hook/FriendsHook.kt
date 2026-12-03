@@ -3,6 +3,7 @@ package dev.slne.surf.core.core.client.tab.hook
 import dev.slne.surf.core.api.friends.SurfFriendsApi
 import dev.slne.surf.core.api.settings.SurfSettingsApi
 import dev.slne.surf.core.api.settings.setting.SettingKeys
+import dev.slne.surf.core.core.client.friends.FriendsClient
 import dev.slne.surf.core.core.client.friends.redis.event.FriendsAction
 import dev.slne.surf.core.core.client.friends.redis.event.FriendsRedisEvent
 import dev.slne.surf.core.core.client.settings.service.SettingsService
@@ -18,10 +19,12 @@ object FriendsHook {
 
     /**
      * Whether the player identified by [viewerUuid] sees [targetUuid] highlighted: they are friends
-     * and the viewer has not turned the highlighting off.
+     * and the viewer has not turned the highlighting off. Never, when the friends feature does not
+     * run on this server.
      */
     fun highlights(viewerUuid: UUID, targetUuid: UUID): Boolean =
         viewerUuid != targetUuid
+                && FriendsClient.isLoaded
                 && SurfSettingsApi.getSettingValue(viewerUuid, SettingKeys.FRIEND_HIGHLIGHT_BOLD)
                 && SurfFriendsApi.hasFriendship(viewerUuid, targetUuid)
 

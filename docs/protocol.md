@@ -327,7 +327,7 @@ No RPC. The queues live in Redis, one set of keys per target server:
 | map               | `surf-core:queue:servers:<server>:last-seen`          | when a queued player was last seen disconnecting (a hint: the cleanup keeps players who are online) |
 | map               | `surf-core:queue:servers:<server>:retry-count`        | failed transfer attempts per player             |
 | bucket            | `surf-core:queue:servers:<server>:paused`             | whether the queue is paused                     |
-| bucket            | `surf-core:queue:servers:<server>:epoch-ms`           | creation time; its existence marks a queue, discovered by key scan every 30 s |
+| bucket            | `surf-core:queue:servers:<server>:epoch-ms`           | creation time; its existence marks a queue, discovered by key scan every 30 s (an empty queue of a server the registry does not know is skipped, so nodes stop ticking it; the key itself stays) |
 | semaphore         | `surf-core:queue:servers:<server>:transfer-semaphore` | one transfer at a time                          |
 | semaphore         | `surf-core:queue:servers:<server>:cleanup-semaphore`  | one cleanup at a time                           |
 | map cache         | `surf-core:queue:reconnects`                          | server a disconnected player is re-queued for, with per-entry TTL (Velocity) |

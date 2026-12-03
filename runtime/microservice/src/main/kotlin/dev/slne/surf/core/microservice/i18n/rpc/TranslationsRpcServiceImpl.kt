@@ -2,6 +2,7 @@ package dev.slne.surf.core.microservice.i18n.rpc
 
 import dev.slne.surf.core.core.common.change.ChangeTypes
 import dev.slne.surf.core.core.common.change.Changes
+import dev.slne.surf.core.core.common.i18n.DateTimePatterns
 import dev.slne.surf.core.core.common.i18n.rpc.TranslationSetResult
 import dev.slne.surf.core.core.common.i18n.rpc.TranslationSeedResult
 import dev.slne.surf.core.core.common.i18n.rpc.TranslationSeedResult.Status as TranslationSeedStatus
@@ -39,6 +40,11 @@ class TranslationsRpcServiceImpl(
                 Status.INVALID_TEXT,
                 parsed.problems.map { "${it.type.name.lowercase()} at ${it.offset}: ${it.source}" }
             )
+        }
+
+        // a pattern key holds a DateTimeFormatter pattern: a broken one would fail every caller
+        if (key in DateTimePatterns.KEYS) {
+            DateTimePatterns.problem(text)?.let { return TranslationSetResult(Status.INVALID_TEXT, listOf("date-time pattern: $it")) }
         }
 
         val warnings = placeholderWarnings(lang, key, parsed.placeholderNames)

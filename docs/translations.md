@@ -179,7 +179,9 @@ SurfTranslations.translator.raw(key, language)          // plain text without re
   without arguments, `name`, `displayName`) are kept for plugins compiled against older versions;
   `MessageValidationError.errorMessage` and `.name` are deprecated.
 - **Dates and durations**: `moment.formatDateTime(language)` (pattern in
-  `common.time.date-time-pattern`), `duration.formatDuration(language)` (instead of
+  `common.time.date-time-pattern`, a `DateTimeFormatter` pattern: `/surfcore i18n set` refuses an
+  unusable one, and an unusable stored one falls back to `dd.MM.yyyy HH:mm`; see
+  `DateTimePatterns`), `duration.formatDuration(language)` (instead of
   `CommonComponents.formatTime`).
 - Shared texts of `CommandMessages` exist as `common.command.*`; add more there when a second
   feature needs the same text.

@@ -49,7 +49,7 @@ object I18nMinestomFeature : MinestomFeature {
                     ArgumentSuggestions.strings { I18nAdminCommands.languageSuggestions }
                 ),
                 StringArgument("key").replaceSuggestions(
-                    ArgumentSuggestions.strings { I18nAdminCommands.keySuggestions("") }
+                    ArgumentSuggestions.strings { info -> I18nAdminCommands.keySuggestions(info.currentArg) }
                 ),
                 GreedyStringArgument("text"),
             )

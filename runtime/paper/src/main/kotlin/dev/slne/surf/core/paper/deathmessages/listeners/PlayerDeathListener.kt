@@ -1,7 +1,7 @@
 package dev.slne.surf.core.paper.deathmessages.listeners
 
+import dev.slne.surf.core.paper.coroutine.launchIo
 import com.github.benmanes.caffeine.cache.Caffeine
-import com.github.shynixn.mccoroutine.folia.launch
 import com.sksamuel.aedile.core.expireAfterWrite
 import dev.slne.surf.api.core.messages.Colors
 import dev.slne.surf.api.paper.event.common.death.PlayerDeathMessageEvent
@@ -97,7 +97,7 @@ object PlayerDeathListener : Listener {
         val location = player.location
         val now = OffsetDateTime.now()
 
-        plugin.launch {
+        plugin.launchIo {
             val death = Death(
                 playerUuid = uuid,
                 deathUuid = DeathRepository.createDeathUuid(),

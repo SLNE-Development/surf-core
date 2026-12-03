@@ -1,7 +1,7 @@
 package dev.slne.surf.core.paper.chat.listener
 
+import dev.slne.surf.core.paper.coroutine.launchIo
 import com.destroystokyo.paper.event.player.PlayerConnectionCloseEvent
-import com.github.shynixn.mccoroutine.folia.launch
 import dev.slne.surf.api.paper.event.common.connection.PlayerQuitMessageEvent
 import dev.slne.surf.core.core.client.chat.message.ConnectionMessageMode
 import dev.slne.surf.core.core.client.chat.service.IgnoreService
@@ -42,7 +42,7 @@ object DisconnectListener : Listener {
 
     @EventHandler
     fun onPlayerConnectionClose(event: PlayerConnectionCloseEvent) {
-        plugin.launch {
+        plugin.launchIo {
             val uuid = event.playerUniqueId
             IgnoreService.cleanup(uuid)
             // Spying is network-wide and ends on a network quit, see ChatRedisListener.

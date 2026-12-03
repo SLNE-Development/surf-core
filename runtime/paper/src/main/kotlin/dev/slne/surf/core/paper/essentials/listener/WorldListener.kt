@@ -9,8 +9,15 @@ import org.bukkit.entity.Player
 import org.bukkit.event.EventHandler
 import org.bukkit.event.Listener
 import org.bukkit.event.entity.EntityPortalEvent
+import org.bukkit.event.world.WorldLoadEvent
 
 object WorldListener : Listener {
+    /** Worlds loaded after the start (`world load`, other plugins); the others migrate on enable. */
+    @EventHandler
+    fun onWorldLoad(event: WorldLoadEvent) {
+        WorldService.migrateKeys(event.world)
+    }
+
     @EventHandler
     fun onPortal(event: EntityPortalEvent) {
         val world = event.to?.world ?: return

@@ -143,6 +143,14 @@ On **every** server and proxy:
       Change the plugin part to **`surf-core-paper`**
       (`generator: surf-core-paper:VoidWorldGenerator`); otherwise Paper cannot find the generator
       for those worlds. Worlds created after the switch get the new name automatically.
+- [ ] Nothing to do for the essentials data stored on players, items and worlds (`/fly` state,
+      special items, `/sign` signatures, world locks): essentials keeps the namespace of the old
+      plugin (`surf-essentials:flying`, `:special`, `:special_announced`, `:special_date`,
+      `:world_access`, `:signed_by`, `:signed_text`, `:signed_at`). Data that surf-core 3.0.x
+      wrote under `surf-core-paper:*` is still read and moved once to `surf-essentials:*`: worlds
+      when they load, players and their inventory/ender chest on join, other items when
+      essentials edits them. For fly, special items and world locks a `surf-core-paper` value
+      wins (it is newer); for signatures a `surf-essentials` one wins.
 - [ ] Move the old config files into the feature subfolders of the new plugin folder so the
       one-time migration of §7 finds them: `plugins/surf-player-<platform>/<feature>/` →
       `plugins/surf-core-<platform>/<feature>/` *(pre-surf-player: from the old plugin folders,

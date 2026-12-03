@@ -7,13 +7,9 @@ import dev.slne.surf.core.core.common.permission.CorePermissions
 import org.bukkit.Bukkit
 
 private lateinit var executeNode: CommandNode<Any>
-private lateinit var ifNode: CommandNode<Any>
-private lateinit var unlessNode: CommandNode<Any>
 
 fun executeCommandAdditions() {
     executeNode = Brigadier.getRootNode().getChild("execute")
-    ifNode = executeNode.getChild("if")
-    unlessNode = executeNode.getChild("unless")
 
     executesAsServer()
 }

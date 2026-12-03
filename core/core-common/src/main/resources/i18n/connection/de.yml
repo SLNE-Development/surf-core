@@ -5,6 +5,8 @@
 connection.link.info: '<info-prefix/><info>Du kannst deine Konten unter </info>{page}<info> verknüpfen.</info>'
 connection.link.failed: '<error-prefix/><error>Es ist ein Fehler aufgetreten. Bitte versuche es später erneut.</error>'
 connection.link.verified: '<success-prefix/><success>Dein Minecraft Account wurde erfolgreich verifiziert.</success>'
+connection.link.invalid-code: '<error-prefix/><error>Der Code ist ungültig oder abgelaufen. Erzeuge auf der Website einen neuen Code.</error>'
+connection.link.rate-limited: '<error-prefix/><error>Zu viele Versuche. Bitte warte eine Minute.</error>'
 connection.unlink.not-linked: '<error-prefix/><error>Du hast keinen verknüpften Account.</error>'
 connection.unlink.done: '<success-prefix/><success>Dein Minecraft Account wurde entkoppelt.</success>'
 

@@ -320,7 +320,7 @@ No RPC. The queues live in Redis, one set of keys per target server:
 |-------------------|---------------------------------------------------------|-------------------------------------------------|
 | scored sorted set | `surf-core:queue:servers:<server>:entries`            | queued players by priority score                |
 | map               | `surf-core:queue:servers:<server>:meta`               | `QueueEntry` per queued player                  |
-| map               | `surf-core:queue:servers:<server>:last-seen`          | last heartbeat per queued player                |
+| map               | `surf-core:queue:servers:<server>:last-seen`          | when a queued player was last seen disconnecting (a hint: the cleanup keeps players who are online) |
 | map               | `surf-core:queue:servers:<server>:retry-count`        | failed transfer attempts per player             |
 | bucket            | `surf-core:queue:servers:<server>:paused`             | whether the queue is paused                     |
 | bucket            | `surf-core:queue:servers:<server>:epoch-ms`           | creation time; its existence marks a queue, discovered by key scan every 30 s |

@@ -66,3 +66,9 @@ queue.metrics.per-queue: '<info-prefix/><var>{server}</var><info>: Größe=</inf
 # What queued players see on the proxy
 queue.action-bar.paused: '<spacer>⏸</spacer> <var>{server}</var> <spacer>|</spacer> <var>Pausiert</var>'
 queue.reconnect.auto-queued: '<info-prefix/><info>Du wirst automatisch wieder mit </info><var>{server}</var><info> verbunden. Du kannst diese Funktion jederzeit in der Lobby im Settings-Menü deaktivieren.</info>'
+
+# A queued player who leaves the queue without reaching the server
+queue.transfer.removed-after-retries: '<error-prefix/><error>Du wurdest aus der Warteschlange für </error><var>{server}</var><error> entfernt, weil die Verbindung mehrmals fehlgeschlagen ist. Stell dich erneut an, um es noch einmal zu versuchen.</error>'
+queue.transfer.removed-after-retries-reason: "<error-prefix/><error>Du wurdest aus der Warteschlange für </error><var>{server}</var><error> entfernt, weil die Verbindung mehrmals fehlgeschlagen ist. Stell dich erneut an, um es noch einmal zu versuchen.</error>\n<spacer>Grund: </spacer>{reason}"
+queue.transfer.refused: '<error-prefix/><error>Du wurdest aus der Warteschlange für </error><var>{server}</var><error> entfernt, weil du diesen Server nicht betreten darfst.</error>'
+queue.transfer.refused-reason: "<error-prefix/><error>Du wurdest aus der Warteschlange für </error><var>{server}</var><error> entfernt, weil du diesen Server nicht betreten darfst:</error>\n{reason}"

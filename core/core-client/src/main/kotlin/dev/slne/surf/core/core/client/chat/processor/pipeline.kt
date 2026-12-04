@@ -15,10 +15,21 @@ private val log = logger()
  * the spam protection, the slow chat cooldown). It only remembers a message in [commit], which
  * runs once every pre processor let the message pass: a message a later processor blocks was
  * never sent and must not count.
+ *
+ * A processor may reserve something for a message it lets pass in [process], e.g. so concurrent
+ * messages of one sender do not all pass before the first is remembered. Every message that is
+ * not committed (blocked by any processor, or a processor failed) is [release]d instead, by every
+ * committing processor, also the ones that never saw it.
  */
 interface CommittingPreChatProcessor : PreChatProcessor {
     /** Remembers the message of [context], which every pre processor let pass. */
     fun commit(context: MessageContext)
+
+    /**
+     * Drops what [process] reserved for the message of [context], which was not sent. Called for
+     * messages this processor did not process or reserve anything for too.
+     */
+    fun release(context: MessageContext) {}
 }
 
 /**
@@ -39,7 +50,8 @@ suspend fun runPreProcessors(context: MessageContext): MessageContext {
 
 /**
  * Runs [processors] on [context] until one cancels it ([onBlocked] is told which). If none does,
- * every [CommittingPreChatProcessor] among them remembers the message.
+ * every [CommittingPreChatProcessor] among them remembers the message; otherwise, and if a
+ * processor fails, every one of them releases it.
  */
 internal suspend fun runPreProcessors(
     context: MessageContext,
@@ -51,23 +63,35 @@ internal suspend fun runPreProcessors(
     }
 
     var current = context
+    var committed = false
 
-    for (processor in processors) {
-        current = processor.processAsync(current)
+    try {
+        for (processor in processors) {
+            current = processor.processAsync(current)
 
-        if (current.isCancelled) {
-            onBlocked(processor)
-            return current
+            if (current.isCancelled) {
+                onBlocked(processor)
+                return current
+            }
+        }
+
+        for (processor in processors) {
+            if (processor is CommittingPreChatProcessor) {
+                processor.commit(current)
+            }
+        }
+
+        committed = true
+        return current
+    } finally {
+        if (!committed) {
+            for (processor in processors) {
+                if (processor is CommittingPreChatProcessor) {
+                    processor.release(current)
+                }
+            }
         }
     }
-
-    for (processor in processors) {
-        if (processor is CommittingPreChatProcessor) {
-            processor.commit(current)
-        }
-    }
-
-    return current
 }
 
 /**

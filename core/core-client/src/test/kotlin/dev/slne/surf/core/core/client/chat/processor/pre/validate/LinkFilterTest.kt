@@ -2,7 +2,11 @@ package dev.slne.surf.core.core.client.chat.processor.pre.validate
 
 import dev.slne.surf.core.core.client.chat.util.ChatLinks
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertNull
+import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.assertTimeoutPreemptively
+import java.time.Duration
 import org.junit.jupiter.api.Test
 
 /**
@@ -58,6 +62,47 @@ class LinkFilterTest {
         assertEquals("twitch.tv/castcrafterx", blocked("twitch.tv/castcrafterx"))
         assertEquals("discord.gg/abc", blocked("discord.gg/abc"))
         assertEquals("twitch.tv", blocked("twitch.tv"))
+    }
+
+    @Test
+    fun `links on rarely used top level domains are blocked`() {
+        assertEquals("free-robux.sbs", blocked("free-robux.sbs"))
+        assertEquals("nitro.party/claim", blocked("hol dir nitro.party/claim"))
+        assertEquals("evil.quest", blocked("evil.quest"))
+        assertEquals("xn--80ak6aa92e.com", blocked("xn--80ak6aa92e.com"))
+    }
+
+    @Test
+    fun `labels after an allowed host are part of the host`() {
+        assertEquals("castcrafter.de.evil.party", blocked("castcrafter.de.evil.party"))
+        // Not even a top level domain: the host is still not the allowed castcrafter.de.
+        assertEquals("castcrafter.de.evil.zzqq", blocked("castcrafter.de.evil.zzqq"))
+        assertEquals("shop.castcrafter.de.evil.zzqq/x", blocked("shop.castcrafter.de.evil.zzqq/x"))
+    }
+
+    @Test
+    fun `the top level domain list is loaded`() {
+        for (tld in listOf("com", "de", "sbs", "party", "quest", "uk", "xn--p1ai")) {
+            assertTrue(tld in ChatLinks.topLevelDomains, tld)
+        }
+        assertFalse("danke" in ChatLinks.topLevelDomains)
+    }
+
+    @Test
+    fun `every top level domain makes a link`() {
+        for (tld in ChatLinks.topLevelDomains) {
+            assertEquals(listOf("x.$tld"), ChatLinks.find("schau x.$tld, ok").map { it.host }.toList(), tld)
+            assertEquals(listOf("x.${tld}x.de"), ChatLinks.find("x.${tld}x.de").map { it.host }.toList(), tld)
+        }
+    }
+
+    @Test
+    fun `long dotted messages are scanned quickly`() {
+        val message = "a.b-c.".repeat(43).take(256)
+
+        assertTimeoutPreemptively(Duration.ofSeconds(5)) {
+            repeat(1_000) { ChatLinks.find(message).toList() }
+        }
     }
 
     @Test

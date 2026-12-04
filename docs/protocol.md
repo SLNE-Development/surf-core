@@ -51,7 +51,7 @@ Domain verbs are kept where they describe a state transition (`acceptInvite`,
 `answerFriendRequest`, `revokeFriendRequest`, `calculateStreak`). Expected failures are sealed
 results; a `Boolean` is only returned where it has one documented meaning ("did it exist").
 A client never calls an RPC method in a loop; batch methods exist instead
-(`createSettings`, `updateLoginStreak`).
+(`createSettings`, `updateLoginStreaks`).
 
 **Redis keys** of every raw Redisson structure, cache and sync structure are
 `surf-core:<feature>:<name>` (`coreRedisKey(feature, name)` in core-common), in kebab-case
@@ -239,7 +239,7 @@ RPC: `ConnectionRpcService` (reads and writes `public.account`)
 one website user share `"userId"` (any text, not necessarily a uuid). The `minecraft` row holds the
 player's uuid (matched with or without dashes, in either case), the `discord` and `twitch` rows hold
 the **numeric** account id of that platform; the name is fetched from Discord (display name) /
-ivr.fi (the Twitch **login**, which clients use as the channel name) by that id, cached 30 min; when
+ivr.fi (the Twitch **login**, shown as the channel name) by that id, cached 30 min; when
 the lookup fails the answer carries the id itself and nothing is cached. A non-numeric id is ignored with a
 warning in the microservice log. Nothing is cached between the database and the clients: every
 lookup reads the table. The microservice never creates or alters the table; if it does not exist
@@ -248,7 +248,10 @@ at startup, every player counts as not linked (logged once at startup).
 The content creator feature reads a player's Twitch link when they join a server and keeps it for
 that session; a link made while the player is online is picked up on their next server join, or at
 once by `/surfcore contentcreator debug live|offline`, which reads it again for a player that has
-none cached.
+none cached. It looks streams up and watches channels by the numeric Twitch user id of the link
+(Helix `getStreams` by user id, twitch4j's stream event listener by id), so neither a failed name
+lookup nor a renamed channel breaks the live detection; the name is only displayed. Without
+`SURF_CORE_CONTENTCREATOR_TWITCH_CLIENT_ID`/`_SECRET` the Twitch client is not started at all.
 
 Redis:
 
@@ -305,14 +308,29 @@ notification and sound settings (`friend:notifications`, `friend:sounds`) of the
 RPC: `PlaytimeRpcService`. Clients track running sessions and persist them through `saveSession`.
 
 - `saveSession(session): Boolean` - sessions shorter than one minute are not stored
+- `saveSessions(sessions): Int` - the same for the periodic flush of a server, one call per 500
+  running sessions instead of one per session
 - `findSessions(playerUuid): Set<PlaytimeSession>`
 - `findPlaytimeSeconds(playerUuid, server?, category?, excludedSessionId?): Long` - summed by
   the database; the caller adds its running session and excludes its stored save
 - `findPlaytimePerPlayer(filter): Map<UUID, Long>`
+- `createMissingPayoutMarks(playerUuid, server, initialMarks): Map<PlaytimePayoutKind, Long>` -
+  the paid-out marks of a joining player (playtime on that server in seconds up to which each
+  payout kind was paid); kinds without a stored mark get the given initial one (the last interval
+  boundary already passed, so nothing is paid retroactively)
+- `claimPayout(playerUuid, server, kind, boundarySeconds): Boolean` - moves the mark to the
+  boundary in one conditional update; only a caller that moved it pays out, so a rejoin or a
+  second server cannot pay the same interval again. The client claims before depositing and
+  never in the per-second tick (see `PayCheckService`)
 - `findStreak(playerUuid): PlaytimeStreak?`
-- `calculateStreak(playerUuid): Int` - not stored
-- `updateLoginStreak(playerUuid, today): LoginStreakUpdate` - `Created` / `Updated`; the whole
-  login streak update of a join (load, pauses, calculate, store) in one call
+- `calculateStreak(playerUuid): Int` - the current streak as of today (`0` once expired), not
+  stored
+- `updateLoginStreak(playerUuid): LoginStreakUpdate` - `Created` / `Updated`; the whole
+  login streak update of a join (load, pauses, calculate, store) in one call. The microservice
+  decides the day (`SURF_CORE_PLAYTIME_ZONE`, default `Europe/Berlin`); a day before the stored
+  last login leaves the streak unchanged
+- `updateLoginStreaks(playerUuids): Map<UUID, LoginStreakUpdate>` - the same for every player
+  playing on a server, sent every 5 minutes so a player online across midnight keeps the streak
 - `recalculateStreak(playerUuid): PlaytimeStreak?`, `recalculateAllStreaks(): Int`
 - `findStreakPauses()`, `createStreakPause(startDate, endDate)`, `deleteStreakPause(pauseId): Boolean`
 
@@ -340,18 +358,27 @@ RPC: `SettingsRpcService`
 
 - `findAllSettings(): List<Setting>`
 - `createSettings(defaultValues: Map<String, String>): List<Setting>` - registers several
-  settings in one transaction; every platform registers its built-in settings with one call
+  settings in one transaction and replaces the default of existing ones (logged when it changes);
+  every platform registers its built-in settings with one call. Clients send only the settings
+  whose default is new to them, so a default changed in the code reaches the database
 - `findPlayerSettings(playerUuid): Map<String, String>` - every value the player saved (setting
   name to value), also one equal to the default; settings without a saved value are missing
 - `savePlayerSetting(playerUuid, settingName, value)`
+- `savePlayerSettings(playerUuid, values: Map<String, String>)` - several values in one
+  transaction (the settings menu saves all its changes with one call)
 
 Player settings are cached per server (and on the proxy) for the players online there; values of
 players not cached on a server (`getCachedValueOrLoad`) are loaded with `findPlayerSettings`
-without being cached. The microservice reads `friend:requests` directly from its tables.
+without being cached. A joining player's values are loaded in the background and retried with a
+growing delay while they are online (the proxy lets the login wait at most 3 s for them); until
+they are loaded, reads answer with the defaults and `/settings toggle` and the menu refuse to save.
+Values are stored first and cached afterwards, so a failed save changes no cache. The microservice
+reads `friend:requests` directly from its tables.
 
 | Kind  | Name                                                         | Purpose                                                                                     |
 |-------|--------------------------------------------------------------|---------------------------------------------------------------------------------------------|
-| event | `PlayerSettingChangedRedisEvent(playerUuid, settingName, value)` | published after every `savePlayerSetting`; every server and proxy that has the player's settings cached updates its cache |
+| event | `PlayerSettingChangedRedisEvent(playerUuid, settingName, value)` | published after every stored value; every server and proxy that has the player's settings cached updates its cache |
+| event | `SettingsRegisteredRedisEvent(settingNames)` | published after `createSettings` registered new settings or new defaults; every server and proxy reloads its registry |
 
 The listener (`SettingsRedisListener`) is subscribed by `SurfCoreClient.load` on every platform.
 

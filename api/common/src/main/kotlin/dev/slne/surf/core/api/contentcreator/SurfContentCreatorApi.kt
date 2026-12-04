@@ -17,6 +17,14 @@ interface SurfContentCreatorApi {
     fun registerStateChangeListener(listener: StateChangeListener)
 
     /**
+     * Removes a listener added with [registerStateChangeListener], e.g. when the registering plugin
+     * is disabled, so it (and its class loader) is not kept.
+     *
+     * @return whether [listener] was registered
+     */
+    fun unregisterStateChangeListener(listener: StateChangeListener): Boolean
+
+    /**
      * Returns the content creator behind [playerUuid], or `null` if that player is not on this
      * server or has no linked streaming platform.
      */

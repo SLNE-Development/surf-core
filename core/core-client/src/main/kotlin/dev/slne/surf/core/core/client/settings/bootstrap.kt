@@ -25,8 +25,8 @@ private val builtinSettings: List<SettingKey<*>> = listOf(
 )
 
 /**
- * Loads the registered settings and registers the built-in ones that are still missing, with one
- * call to the microservice. Every platform runs this once on startup, before players can join.
+ * Loads the registered settings and registers the built-in ones that are missing or whose default
+ * changed in the code, with one call to the microservice. Every platform runs this once on startup, before players can join.
  */
 suspend fun loadSettings() {
     SettingsService.declareSettings(builtinSettings.map { it.name })

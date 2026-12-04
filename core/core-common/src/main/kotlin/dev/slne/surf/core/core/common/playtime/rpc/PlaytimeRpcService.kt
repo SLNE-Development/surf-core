@@ -4,6 +4,8 @@ import dev.slne.surf.core.api.playtime.session.PlaytimeFilter
 import dev.slne.surf.core.api.playtime.session.PlaytimeSession
 import dev.slne.surf.core.api.playtime.session.PlaytimeStreak
 import dev.slne.surf.core.api.playtime.session.PlaytimeStreakPause
+import dev.slne.surf.core.core.common.playtime.payout.PlaytimePayoutKind
+import dev.slne.surf.core.core.common.playtime.payout.PlaytimePayouts
 import dev.slne.surf.rabbitmq.api.rpc.RpcService
 import java.time.LocalDate
 import java.util.*
@@ -21,6 +23,12 @@ interface PlaytimeRpcService {
      * minute are not stored; returns whether [session] was stored.
      */
     suspend fun saveSession(session: PlaytimeSession): Boolean
+
+    /**
+     * [saveSession] for several sessions in one transaction (the periodic flush of a server);
+     * returns how many were stored.
+     */
+    suspend fun saveSessions(sessions: List<PlaytimeSession>): Int
 
     /** Every stored session of [playerUuid]. */
     suspend fun findSessions(playerUuid: UUID): Set<PlaytimeSession>
@@ -40,16 +48,50 @@ interface PlaytimeRpcService {
     /** See [dev.slne.surf.core.api.playtime.SurfPlaytimeApi.getPlaytimePerPlayer]. */
     suspend fun findPlaytimePerPlayer(filter: PlaytimeFilter): Map<UUID, Long>
 
+    /**
+     * The paid-out marks of [playerUuid] on [server] (see [PlaytimePayouts]). For every kind in
+     * [initialMarks] that has no stored mark yet, the given mark is stored first; existing marks
+     * are never changed. Returns the stored mark of every kind in [initialMarks].
+     */
+    suspend fun createMissingPayoutMarks(
+        playerUuid: UUID,
+        server: String,
+        initialMarks: Map<PlaytimePayoutKind, Long>
+    ): Map<PlaytimePayoutKind, Long>
+
+    /**
+     * Claims the payout of [kind] for [playerUuid] on [server] up to [boundarySeconds]: moves the
+     * stored mark to [boundarySeconds] if it is below. Returns whether it moved, which means the
+     * caller pays out; `false` if it was paid already (or no mark exists).
+     */
+    suspend fun claimPayout(
+        playerUuid: UUID,
+        server: String,
+        kind: PlaytimePayoutKind,
+        boundarySeconds: Long
+    ): Boolean
+
     suspend fun findStreak(playerUuid: UUID): PlaytimeStreak?
 
-    /** Calculates the login streak of [playerUuid] up to today from the stored sessions, without storing it. */
+    /**
+     * The current login streak of [playerUuid] as of today, without storing anything: the stored
+     * streak while it is still running (a login today would continue it), `0` once it expired; for
+     * a player without a stored streak the one calculated from their sessions.
+     */
     suspend fun calculateStreak(playerUuid: UUID): Int
 
     /**
-     * Advances the stored login streak of [playerUuid] for a login on [today] (the date of the
-     * client, which may live in another time zone than the microservice) and stores it.
+     * Advances the stored login streak of [playerUuid] for a login today and stores it. The
+     * microservice decides which day "today" is (its configured playtime zone), so servers with
+     * different clocks cannot disagree.
      */
-    suspend fun updateLoginStreak(playerUuid: UUID, today: LocalDate): LoginStreakUpdate
+    suspend fun updateLoginStreak(playerUuid: UUID): LoginStreakUpdate
+
+    /**
+     * [updateLoginStreak] for several players at once, for the players who stay online across
+     * midnight; returns the update of each.
+     */
+    suspend fun updateLoginStreaks(playerUuids: Set<UUID>): Map<UUID, LoginStreakUpdate>
 
     /**
      * Recalculates and stores the login streak of [playerUuid] as of their last login. Returns

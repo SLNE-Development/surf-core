@@ -11,6 +11,9 @@ const val CHAT_CONFIG_FEATURE = "chat"
 lateinit var chatConfigProvider: StoredConfig<SurfChatConfig>
     private set
 
+/** Whether the chat feature registered its config ([initChatConfig]); it is off otherwise. */
+val isChatConfigLoaded: Boolean get() = ::chatConfigProvider.isInitialized
+
 /** The current chat config; read it each time, admins can edit it at runtime. */
 val chatConfig: SurfChatConfig get() = chatConfigProvider.value
 

@@ -30,6 +30,12 @@ abstract class ContentClient(private val platformType: PlatformType) : Closeable
      */
     protected open val ioDispatcher: CoroutineDispatcher get() = Dispatchers.IO
 
+    /**
+     * Whether the client has what it needs to talk to its platform (credentials). An unconfigured
+     * client is not started: [ContentClientManager] skips it after one warning.
+     */
+    open val isConfigured: Boolean get() = true
+
     abstract suspend fun build(pluginScope: CoroutineScope)
     abstract fun registerStateChangeListener()
     abstract suspend fun enableStreamEventListener(contentCreator: ContentCreator)

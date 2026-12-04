@@ -15,6 +15,9 @@ class SurfContentCreatorApiImpl : SurfContentCreatorApi {
     override fun registerStateChangeListener(listener: StateChangeListener) =
         ContentCreatorService.registerStateChangeListener(listener)
 
+    override fun unregisterStateChangeListener(listener: StateChangeListener): Boolean =
+        ContentCreatorService.unregisterStateChangeListener(listener)
+
     override fun contentCreator(playerUuid: UUID): ContentCreator? =
         ContentCreatorService.getContentCreator(playerUuid)
 

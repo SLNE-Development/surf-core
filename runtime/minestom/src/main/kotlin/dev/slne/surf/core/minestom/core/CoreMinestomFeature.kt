@@ -67,7 +67,7 @@ object CoreMinestomFeature : MinestomFeature {
     fun markRunning() {
         val server = SurfServerService.getServerByName(surfServerConfig.serverName)
             ?: error("Server ${surfServerConfig.serverName} is not registered")
-        ServerLifecycle.markRunning(server)
+        ServerLifecycle.markRunning(server, onlineAnnouncedByLauncher = ServerLifecycle.launcherAnnouncesOnline)
     }
 
     override suspend fun onEnable() {

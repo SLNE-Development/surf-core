@@ -21,8 +21,6 @@ minestomPluginFile {
 dependencies {
     api(projects.surfCoreCoreClient)
     api(projects.surfCoreApiMinestom)
-    // LauncherConstants.isLaunchedByCore(): the launcher announces start/online itself.
-    implementation(projects.surfCoreLauncherApi)
 
     compileOnly(libs.luckperms.api)
 }

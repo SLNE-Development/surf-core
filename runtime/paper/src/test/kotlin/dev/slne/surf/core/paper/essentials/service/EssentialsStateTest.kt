@@ -204,4 +204,17 @@ class EssentialsStateTest {
         SpectateService.restore(player) // nothing remembered: no change
         assertEquals(GameMode.CREATIVE, state.gameMode)
     }
+
+    @Test
+    fun `spectate remembers the mode set after a stale record`() {
+        val state = FakePlayerState(gameMode = GameMode.CREATIVE)
+        val player = fakePlayer(state)
+
+        SpectateService.enterSpectator(player)
+        state.gameMode = GameMode.SURVIVAL // /gamemode survival by staff, the record stays
+        SpectateService.enterSpectator(player)
+
+        SpectateService.restore(player)
+        assertEquals(GameMode.SURVIVAL, state.gameMode)
+    }
 }

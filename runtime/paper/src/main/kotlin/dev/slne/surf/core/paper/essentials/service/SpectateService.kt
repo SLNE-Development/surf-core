@@ -12,10 +12,14 @@ object SpectateService {
     private val group = EssentialsKeys.SPECTATE
     private val key = EssentialsKeys.SPECTATE_PREVIOUS_GAME_MODE
 
-    /** Switches [player] to spectator mode, remembering the mode they had unless one is remembered already. */
+    /**
+     * Switches [player] to spectator mode, remembering the mode they have. A player already in
+     * spectator mode (the next target) keeps the mode remembered before; one in another mode
+     * replaces it, as a remembered mode is stale once their mode was changed since.
+     */
     fun enterSpectator(player: Player) {
         val pdc = player.persistentDataContainer
-        if (player.gameMode != GameMode.SPECTATOR && group.get(pdc, key) == null) {
+        if (player.gameMode != GameMode.SPECTATOR) {
             group.set(pdc, key, player.gameMode.name)
         }
         player.gameMode = GameMode.SPECTATOR

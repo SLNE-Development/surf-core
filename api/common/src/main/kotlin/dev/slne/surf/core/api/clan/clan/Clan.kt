@@ -140,6 +140,22 @@ interface Clan : ClanView {
          */
         const val DISCORD_LINK_REQUIRED_MEMBERS = 30
 
+        /*
+         * The clan tag is shown with growing reach the more active members a clan has (a whitelisted
+         * tag is always shown, see [ClanView.renderClanTag]): above the heads of its members first,
+         * then in the tab list, and only established clans get it in chat. Pass these to
+         * [ClanView.renderClanTag] instead of a number of your own.
+         */
+
+        /** Active members a clan needs before its tag is shown in the nametag above its members. */
+        const val NAMETAG_TAG_REQUIRED_ACTIVE_MEMBERS = 1
+
+        /** Active members a clan needs before its tag is shown behind its members in the tab list. */
+        const val TAB_TAG_REQUIRED_ACTIVE_MEMBERS = 10
+
+        /** Active members a clan needs before its tag is shown in chat (the clan placeholders). */
+        const val CHAT_TAG_REQUIRED_ACTIVE_MEMBERS = 30
+
         /**
          * A member counts as inactive once it has not been online anywhere on the network for
          * longer than this.

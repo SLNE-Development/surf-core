@@ -10,6 +10,7 @@ import dev.slne.surf.core.api.clan.member.ClanMemberAddResult
 import dev.slne.surf.core.api.clan.member.ClanMemberRole
 import dev.slne.surf.core.core.client.SurfCoreClient
 import dev.slne.surf.core.core.client.clan.redis.ClanCaches
+import dev.slne.surf.core.core.client.clan.redis.ClanChanges
 import dev.slne.surf.core.core.client.clan.rpc.clanRpcService
 import dev.slne.surf.core.core.client.util.ListenerRegistry
 import dev.slne.surf.core.core.common.clan.clan.AbstractClanView
@@ -20,6 +21,7 @@ import dev.slne.surf.core.core.common.clan.member.ClanMemberImpl
 import it.unimi.dsi.fastutil.chars.Char2BooleanOpenHashMap
 import java.util.*
 import kotlin.time.Duration.Companion.minutes
+import kotlin.time.Duration.Companion.seconds
 
 /**
  * Clans as seen by a client: cached in Redis and loaded from the microservice.
@@ -39,6 +41,16 @@ object ClientClanService {
         .asLoadingCache<String, List<String>> { bucketKey ->
             clanRpcService.findClanTagsByPrefix(bucketKey, 100)
         }
+
+    /** Players found in no clan, so their next lookups need no RPC; see [ClanlessCache]. */
+    private val clanless = ClanlessCache(ttl = 1.minutes)
+
+    private val CLAN_LIST_CACHE_TTL = 30.seconds
+
+    private val clanListCache = Caffeine.newBuilder()
+        .maximumSize(1)
+        .expireAfterWrite(CLAN_LIST_CACHE_TTL)
+        .asLoadingCache<Unit, List<ClanImpl>> { clanRpcService.findClansByMemberCount().toList() }
 
     private val listeners = ListenerRegistry<ClanListener>()
 
@@ -66,13 +78,20 @@ object ClientClanService {
         listeners.notify<ClanUpdatedListener> { it.onClanUpdated(clan) }
     }
 
-    private fun callClanMemberUpdatedListeners(clan: Clan, memberUuid: UUID, added: Boolean) {
+    internal fun callClanMemberUpdatedListeners(clan: Clan, memberUuid: UUID, added: Boolean) {
         listeners.notify<ClanUpdateMemberListener> { it.onClanMemberUpdated(clan, memberUuid, added) }
     }
 
     suspend fun invalidateCaches() {
         cache.invalidateAll()
+        clanless.clear()
+        invalidateClanList()
         invalidateTagSuggestions()
+    }
+
+    /** Forgets that [players] were in no clan; called for every clan change that names them. */
+    fun forgetClanless(players: Collection<UUID>) {
+        clanless.forget(players)
     }
 
     /**
@@ -91,8 +110,12 @@ object ClientClanService {
         cache.removeById(id.toString())
     }
 
-    suspend fun findClanByPlayer(playerUuid: UUID): Clan? {
-        return cache.findCachedByIndexOrLoadNullable(ClanCacheIndexes.members, playerUuid) {
+    /**
+     * The clan of [playerUuid]. The clan cache only holds clans, so "in no clan" is remembered
+     * separately ([clanless]); otherwise every lookup of a clanless player would be an RPC.
+     */
+    suspend fun findClanByPlayer(playerUuid: UUID): Clan? = clanless.findOrLoad(playerUuid) {
+        cache.findCachedByIndexOrLoadNullable(ClanCacheIndexes.members, playerUuid) {
             clanRpcService.findClanByMember(playerUuid)
         }
     }
@@ -115,39 +138,20 @@ object ClientClanService {
         }
     }
 
-    suspend fun fetchAllClansWithoutMembersSortByMemberCount(): Collection<ClanImpl> {
-        return clanRpcService.findClansByMemberCount()
+    /**
+     * Every clan without its members, most active members first, for `/clan list`. Kept for
+     * [CLAN_LIST_CACHE_TTL], so paging through the list (or many players opening it) costs one
+     * RPC instead of one per call; clans created or deleted on this server drop it at once.
+     */
+    suspend fun fetchAllClansWithoutMembersSortByMemberCount(): Collection<ClanImpl> =
+        clanListCache.get(Unit)
+
+    private fun invalidateClanList() {
+        clanListCache.underlying().synchronous().invalidateAll()
     }
 
-    fun validateClanNameAndTag(
-        name: String,
-        tag: String
-    ): ClanValidationResult {
-        if (name.length < Clan.MIN_NAME_LENGTH || name.length > Clan.MAX_NAME_LENGTH) {
-            return ClanValidationResult.NameOutOfRange(Clan.MIN_NAME_LENGTH, Clan.MAX_NAME_LENGTH)
-        }
-
-        if (tag.length < Clan.MIN_TAG_LENGTH || tag.length > Clan.MAX_TAG_LENGTH) {
-            return ClanValidationResult.TagOutOfRange(Clan.MIN_TAG_LENGTH, Clan.MAX_TAG_LENGTH)
-        }
-
-        val charValidations = Char2BooleanOpenHashMap(tag.length)
-        var allCharsValid = true
-        for (char in tag) {
-            val valid = char.isLetterOrDigit()
-            charValidations[char] = valid
-            allCharsValid = allCharsValid && valid
-        }
-        if (!allCharsValid) {
-            return ClanValidationResult.InvalidTagCharacters(charValidations)
-        }
-
-        if (!ClanTagRules.isValid(tag)) {
-            return ClanValidationResult.TagViolation
-        }
-
-        return ClanValidationResult.Valid
-    }
+    fun validateClanNameAndTag(name: String, tag: String): ClanValidationResult =
+        validateClanName(name, tag)
 
     suspend fun createClan(properties: ClanCreateBuilder): ClanCreationResult {
         val nameTagValidation = validateClanNameAndTag(properties.name, properties.tag)
@@ -168,6 +172,8 @@ object ClientClanService {
 
         if (result is ClanCreationResult.Success) {
             invalidateTagSuggestions()
+            invalidateClanList()
+            ClanChanges.publish(result.clan.members.map { it.uuid })
             callClanCreatedListeners(result.clan)
         }
 
@@ -219,6 +225,7 @@ object ClientClanService {
         if (updated) {
             invalidateCachedClanByID(clan.clanID)
             clan.clanTagColor = updatedTagColor
+            ClanChanges.publish(clan.members.map { it.uuid })
             callClanUpdatedListeners(clan)
         }
 
@@ -253,6 +260,7 @@ object ClientClanService {
         val result = ClientClanMemberService.addMember(clan.clanID, playerUuid, role, addedBy)
         if (result is ClanMemberAddResult.Success) {
             clan.addMemberLocally(result.member as ClanMemberImpl)
+            ClanChanges.publish(clan.members.map { it.uuid } + playerUuid)
             callClanMemberUpdatedListeners(clan, result.member.uuid, true)
         }
 
@@ -266,6 +274,8 @@ object ClientClanService {
         val result = ClientClanMemberService.removeMember(clan.clanID, playerUuid)
         if (result) {
             clan.removeMemberLocally(playerUuid)
+            // The removed player is no longer in clan.members, but their tag has to go as well.
+            ClanChanges.publish(clan.members.map { it.uuid } + playerUuid)
             callClanMemberUpdatedListeners(clan, playerUuid, false)
         }
 
@@ -277,7 +287,12 @@ object ClientClanService {
 
         if (deleted) {
             invalidateCachedClanByID(clan.clanID)
+            for (member in clan.members) {
+                invalidateCachedClanByMember(member.uuid)
+            }
             invalidateTagSuggestions()
+            invalidateClanList()
+            ClanChanges.publish(clan.members.map { it.uuid })
             callClanDeletedListeners(clan)
         }
 
@@ -310,3 +325,36 @@ internal fun filterTagSuggestions(bucketTags: List<String>, normalizedInput: Str
         .filter { it.startsWith(normalizedInput) }
         .take(limit.coerceIn(1, 100))
         .toList()
+
+/**
+ * Checks [name] and [tag] for creating a clan. The tag is checked in the form it is stored in
+ * ([ClanTagRules.normalize]): uppercasing can change its length (`ß` becomes `SS`), so checking the
+ * raw input would let a tag through that is stored too long.
+ */
+internal fun validateClanName(name: String, tag: String): ClanValidationResult {
+    if (name.length < Clan.MIN_NAME_LENGTH || name.length > Clan.MAX_NAME_LENGTH) {
+        return ClanValidationResult.NameOutOfRange(Clan.MIN_NAME_LENGTH, Clan.MAX_NAME_LENGTH)
+    }
+
+    val normalizedTag = ClanTagRules.normalize(tag)
+    if (normalizedTag.length < Clan.MIN_TAG_LENGTH || normalizedTag.length > Clan.MAX_TAG_LENGTH) {
+        return ClanValidationResult.TagOutOfRange(Clan.MIN_TAG_LENGTH, Clan.MAX_TAG_LENGTH)
+    }
+
+    val charValidations = Char2BooleanOpenHashMap(normalizedTag.length)
+    var allCharsValid = true
+    for (char in normalizedTag) {
+        val valid = char.isLetterOrDigit()
+        charValidations[char] = valid
+        allCharsValid = allCharsValid && valid
+    }
+    if (!allCharsValid) {
+        return ClanValidationResult.InvalidTagCharacters(charValidations)
+    }
+
+    if (!ClanTagRules.isValid(normalizedTag)) {
+        return ClanValidationResult.TagViolation
+    }
+
+    return ClanValidationResult.Valid
+}

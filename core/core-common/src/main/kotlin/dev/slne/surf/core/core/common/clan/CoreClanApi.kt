@@ -49,5 +49,8 @@ interface CoreClanApi : SurfClanApi {
      * cannot be cast to this interface. The implementation is a stateless delegate, so a second
      * instance from the service loader is fine.
      */
-    companion object : CoreClanApi by requiredService<SurfClanApi>() as CoreClanApi
+    companion object : CoreClanApi by (
+        requiredService<SurfClanApi>() as? CoreClanApi
+            ?: error("The SurfClanApi service is not the surf-core client implementation (CoreClanApi)")
+    )
 }

@@ -178,7 +178,8 @@ RPC:
 - `ClanRpcService` (`update*`/`delete*` return `false` if the clan does not exist)
   - `createClan(name, tag, owner, tagForegroundColor, tagBackgroundColor, tagShadowColor, description, discordInvite): ClanCreationResult`
   - `deleteClan(clanId): Boolean`
-  - `findClansByMemberCount(): List<ClanImpl>` - without members, biggest first
+  - `findClansByMemberCount(): List<ClanImpl>` - without members (their `members` is empty and
+    `activeMemberCount` is 0), ordered by active members, most first; clients keep the list for 30 s
   - `findClanById(clanId)`, `findClanByMember(memberUuid)`, `findClanByTag(tag)`,
     `findClanByUuid(clanUuid)`: `ClanImpl?`
   - `findClanTagsByPrefix(prefix, limit): List<String>` - uppercase, alphabetical; a blank prefix
@@ -187,10 +188,14 @@ RPC:
   - `updateClanDiscordInvite(clanId, discordInvite): Boolean`
   - `updateClanTagColor(clanId, foreground, background, shadow): Boolean`
 - `ClanInviteRpcService`
-  - `acceptInvite(inviteId, invitee, invitedBy): ClanInviteAcceptance` -
-    `Accepted(clan)` / `AlreadyInClan` / `InviteNotFound`; the joined clan is returned directly
+  - `acceptInvite(inviteId, invitee): ClanInviteAcceptance` -
+    `Accepted(clan)` / `AlreadyInClan` / `InviteNotFound`; the joined clan is returned directly.
+    The invite row is locked while the membership is inserted with `ON CONFLICT DO NOTHING`, so
+    concurrent accepts end in `AlreadyInClan`/`InviteNotFound` instead of an exception; the member's
+    `added_by` is the inviter stored in the invite
   - `createInvite(clanId, invitee, invitedBy): ClanInviteResult` - the client checks the
-    invitee's setting `clan:invites` (`InvitationsDisabled`) before calling
+    invitee's setting `clan:invites` (`InvitationsDisabled`) before calling; the microservice
+    answers `InvitationsDisabled` as well when the invitee ignores the inviter
   - `deleteInvite(clanId, invitee): Boolean`
   - `findPendingInvitesOfClan(clanId): Set<ClanInviteImpl>`
   - `findPendingInvitesOfPlayer(invitee): List<ClanInviteImpl>`
@@ -205,12 +210,15 @@ Redis:
 | Kind            | Name                        | Purpose                                                                    |
 |-----------------|-----------------------------|----------------------------------------------------------------------------|
 | set cache       | `surf-core:clan:clans`    | `ClanImpl` by id, indexed by tag, uuid and member uuids; 15 min            |
+| event           | `ClanChangedRedisEvent(players)` | published after a clan was created, deleted, gained or lost a member (also by accepting an invite) or changed its tag colour; `players` are all affected players, removed and former members included. Every server forgets that they were clanless and re-renders their nametag and tab entry |
 
-Writes invalidate the affected cache entries; there are no clan events. Memberships
-(`findClanMember`) are read from the clan in this cache, so every server sees joins, leaves,
-kicks, role changes and deletions at once. The table `clan.clan_players` (column
-`accepts_clan_invites`) is no longer written; it is only read at startup to carry the legacy
-opt-outs over into the `clan:invites` setting.
+Writes invalidate the affected cache entries. Memberships (`findClanMember`) are read from the clan
+in this cache, so every server reads joins, leaves, kicks, role changes and deletions at once; the
+nametag and tab list follow through `ClanChangedRedisEvent`. A player found in no clan is
+remembered per server for at most a minute (forgotten at once by that event), so clanless players
+cost no RPC per render. The `SurfClanApi` listeners stay local to the server that made the change.
+The table `clan.clan_players` (column `accepts_clan_invites`) is no longer written; it is only read
+at startup to carry the legacy opt-outs over into the `clan:invites` setting.
 
 ## connection
 
@@ -246,24 +254,31 @@ Redis:
 
 RPC: `FriendsRpcService`. Clients check the preconditions against the synchronized lists (asking
 Redis when the local view lacks the entry, since the event about a request can arrive before the
-list change) and commit a new request or friendship to Redis before publishing its event; the
-microservice checks ignores, the target's setting `friend:requests` (read in-process from the
-settings tables) and cooldowns.
+list change) and commit a new request or friendship to Redis before publishing its event. The
+microservice checks the preconditions again in one transaction per call (two servers acting at
+once can both pass the client check), plus ignores, the target's setting `friend:requests` (read
+in-process from the settings tables) and cooldowns, and answers every expected failure with a
+sealed result. A client that gets "not found" back removes the stale entry from its list.
 
 - `findAllFriendRequests(): List<FriendRequest>`
 - `findAllFriendships(): List<Friendship>` - stored once per direction
 - `createFriendRequest(senderUuid, targetUuid, privileges): FriendRequestCreateResult` - checked in
-  the order `Blocked` (ignore), `RequestsDisabled` (`friend:requests` off), `OnCooldown`.
+  the order `AlreadyFriends`, `AlreadyReceivedFriendRequest`, `Blocked` (ignore), `RequestsDisabled`
+  (`friend:requests` off), `OnCooldown`, `AlreadySentFriendRequest` (insert with
+  `ON CONFLICT DO NOTHING`); sender and target must differ.
   `FriendRequestPrivileges(ignoreExempt, cooldownBypass)` is set by the client from the sender's
   permissions (`surf.core.chat.ignore.exempt`: the target ignoring the sender does not block;
   `surf.core.friends.cooldown.bypass`: no cooldown); the microservice trusts it
 - `deleteFriendRequestCooldowns(senderUuid, targetUuid?): Int` - the sender's cooldowns, only the
   one towards `targetUuid` if given (`/surfcore friends cooldown clear`)
-- `revokeFriendRequest(senderUuid, targetUuid): FriendRequestRemoveResult`
+- `revokeFriendRequest(senderUuid, targetUuid): FriendRequestRemoveResult` - `Success` /
+  `NotSentFriendRequest`
 - `answerFriendRequest(senderUuid, targetUuid, state): FriendRequestAnswer` - `Accepted(friendships)`
-  with both stored directions (clients add exactly these to the sync list, timestamps included) /
-  `Declined`
-- `deleteFriendship(senderUuid, targetUuid): FriendshipRemoveResult` - both directions
+  with both stored directions (clients add exactly these to the sync list, timestamps included; a
+  request in the other direction is removed too) / `Declined` / `NotFound` (nothing changed: the
+  request was already answered or withdrawn)
+- `deleteFriendship(senderUuid, targetUuid): FriendshipRemoveResult` - both directions; `Success` /
+  `NotFriends`
 
 Redis:
 
@@ -271,9 +286,9 @@ Redis:
 |-----------|-----------------------------------------------|-----------------------------------------------------------------------------------------------|
 | sync list | `surf-core:friends:requests`                | every pending `FriendRequest`                                                                 |
 | sync list | `surf-core:friends:friendships`             | every `Friendship`                                                                            |
-| lock      | `surf-core:friends:reload-lock`             | serializes the reload of both lists from the microservice that every server does on startup  |
+| lock      | `surf-core:friends:reload-lock`             | serializes the reconciliation of both lists with the microservice that every server does on startup (no lease: Redisson's watchdog holds it while the server lives). The lists are never cleared: entries the database no longer has are removed, rows older than 30 s missing from the list are added |
 | event     | `FriendsRedisEvent(action, executorUuid, targetUuid)` | `REQUEST_SENT`, `REQUEST_REVOKED`, `REQUEST_ACCEPTED`, `REQUEST_DECLINED`, `FRIENDSHIP_REMOVED`; the servers hosting either player notify them |
-| event     | `FriendConnectionRedisEvent(playerUuid, online, serverName?)` | published by Velocity on a network join (first server connection, `serverName` = that server) and a network quit; server switches publish nothing. Every server notifies the friends it hosts; the server named `serverName` also greets the player |
+| event     | `FriendConnectionRedisEvent(playerUuid, online, serverName?)` | published by the Velocity core feature (also with friends switched off on the proxy, the chat needs it) on a network join (first server connection, `serverName` = that server) and a network quit; server switches publish nothing. Every server notifies the friends it hosts; the server named `serverName` also greets the player |
 
 Whether the target of `REQUEST_SENT` is notified is decided by the server hosting the target,
 the only one that has the target's settings cached. Likewise every server applies the friend

@@ -13,6 +13,7 @@ import java.util.*
 import kotlinx.coroutines.TimeoutCancellationException
 import net.kyori.adventure.chat.SignedMessage
 import net.kyori.adventure.text.Component
+import dev.slne.surf.core.api.SurfRegistration
 
 private val instance = requiredFeatureService<SurfChatApi>("chat")
 
@@ -22,14 +23,23 @@ private val instance = requiredFeatureService<SurfChatApi>("chat")
  * Everything about a single player is also available through [ChatCapability].
  */
 interface SurfChatApi {
-    /** Adds [processor] to the chat pipeline, ordered by [PreChatProcessor.order]. */
-    fun registerChatProcessor(processor: PreChatProcessor)
+    /**
+     * Adds [processor] to the chat pipeline of this server, ordered by [PreChatProcessor.order].
+     * Unregister it with the returned handle when the plugin is disabled.
+     */
+    fun registerChatProcessor(processor: PreChatProcessor): SurfRegistration
 
-    /** Adds [processor] to the end of the chat pipeline. */
-    fun registerChatProcessor(processor: PostChatProcessor)
+    /**
+     * Adds [processor] to the end of the chat pipeline of this server. Unregister it with the
+     * returned handle when the plugin is disabled.
+     */
+    fun registerChatProcessor(processor: PostChatProcessor): SurfRegistration
 
-    /** Adds [redirector], which receives every chat message sent on this server. */
-    fun registerMessageRedirector(redirector: MessageRedirector)
+    /**
+     * Adds [redirector], which receives every chat message sent on this server. Unregister it with
+     * the returned handle when the plugin is disabled.
+     */
+    fun registerMessageRedirector(redirector: MessageRedirector): SurfRegistration
 
     /** The ignore list of the player identified by [uuid] as cached on this server. */
     fun cachedIgnoreList(uuid: UUID): List<IgnoreListEntry>

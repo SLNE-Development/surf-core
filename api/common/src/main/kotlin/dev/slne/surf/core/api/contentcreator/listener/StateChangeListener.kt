@@ -4,6 +4,14 @@ import dev.slne.surf.core.api.contentcreator.StreamingPlatform
 import dev.slne.surf.core.api.contentcreator.platform.PlatformState
 import java.util.UUID
 
+/**
+ * Told when a content creator goes live or offline on a streaming platform. Register it with
+ * `SurfContentCreatorApi.registerStateChangeListener` and unregister it when your plugin is
+ * disabled.
+ *
+ * Called on a background thread (the streaming platform client's event thread or surf-core's
+ * state sync), not necessarily the server's main thread; it must not block. An exception is logged and does not stop the other listeners.
+ */
 fun interface StateChangeListener {
 
     /**

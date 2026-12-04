@@ -21,19 +21,23 @@ import java.util.*
 import net.kyori.adventure.chat.SignedMessage
 import net.kyori.adventure.text.Component
 import net.kyori.adventure.util.Services
+import dev.slne.surf.core.api.SurfRegistration
 
 @AutoService(SurfChatApi::class)
 class SurfChatApiImpl : SurfChatApi, Services.Fallback {
-    override fun registerChatProcessor(processor: PreChatProcessor) {
+    override fun registerChatProcessor(processor: PreChatProcessor): SurfRegistration {
         ChatProcessorRegistry.register(processor)
+        return SurfRegistration.once { ChatProcessorRegistry.unregister(processor) }
     }
 
-    override fun registerChatProcessor(processor: PostChatProcessor) {
+    override fun registerChatProcessor(processor: PostChatProcessor): SurfRegistration {
         ChatProcessorRegistry.register(processor)
+        return SurfRegistration.once { ChatProcessorRegistry.unregister(processor) }
     }
 
-    override fun registerMessageRedirector(redirector: MessageRedirector) {
+    override fun registerMessageRedirector(redirector: MessageRedirector): SurfRegistration {
         MessageRedirectorRegistry.register(redirector)
+        return SurfRegistration.once { MessageRedirectorRegistry.unregister(redirector) }
     }
 
     override fun cachedIgnoreList(uuid: UUID): List<IgnoreListEntry> =

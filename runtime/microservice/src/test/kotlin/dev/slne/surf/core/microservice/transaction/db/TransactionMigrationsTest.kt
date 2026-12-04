@@ -1,6 +1,7 @@
 package dev.slne.surf.core.microservice.transaction.db
 
 import dev.slne.surf.core.microservice.CoreSchemas
+import dev.slne.surf.core.microservice.transaction.db.account.AccountTable
 import dev.slne.surf.core.microservice.transaction.db.currency.CurrencyTable
 import dev.slne.surf.core.microservice.transaction.db.transaction.table.TransactionTable
 import dev.slne.surf.database.libs.org.jetbrains.exposed.v1.core.ReferenceOption
@@ -64,5 +65,19 @@ class TransactionMigrationsTest {
         assertTrue("REFERENCES \"${CoreSchemas.transaction}\".\"accounts\" (id)" in sql, sql)
         assertTrue("REFERENCES $currencies (id)" in sql, sql)
         assertTrue("CASCADE ON DELETE" !in sql.replace("ON UPDATE CASCADE ON DELETE RESTRICT", ""), sql)
+    }
+
+    @Test
+    fun `version 3 makes the account id unique under the name the table object uses`() {
+        val migration = TransactionMigrations.all.single { it.version == 3 }
+
+        assertEquals(
+            listOf(
+                "CREATE UNIQUE INDEX IF NOT EXISTS accounts_account_id_key ON " +
+                        "\"${CoreSchemas.transaction}\".\"accounts\" (account_id)"
+            ),
+            migration.statements
+        )
+        assertEquals("accounts_account_id_key", AccountTable.ACCOUNT_ID_INDEX)
     }
 }

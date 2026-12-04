@@ -127,6 +127,7 @@ running migrations from merged branches against shared databases.
 | `surf-core` (`CoreSchemas.core`)  | 1       | Indexes `(surf_player_uuid, last_seen DESC)` on the name, IP and skin histories; `surf_players (lower(name), last_seen DESC NULLS LAST)` |
 | `surf-transaction`                | 1       | `currencies.enabled` and `currencies.transferable` (formerly added on every start)   |
 | `surf-transaction`                | 2       | Ledger foreign keys of `transactions` (`sender_account`, `receiver_account`, `currency`) `ON DELETE RESTRICT` instead of `CASCADE`, named `transactions_*_fkey` |
+| `surf-transaction`                | 3       | Unique index `accounts_account_id_key` on `accounts (account_id)`                     |
 
 ## Not covered
 

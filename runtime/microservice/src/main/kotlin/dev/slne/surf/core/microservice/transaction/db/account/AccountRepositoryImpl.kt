@@ -73,8 +73,18 @@ class AccountRepositoryImpl : AccountRepository {
         ownerId: UUID,
         name: String,
         defaultAccount: Boolean
-    ): AccountImpl = suspendTransaction {
-        createAccount0(ownerId, name, defaultAccount)
+    ): AccountImpl? = suspendTransaction {
+        if (defaultAccount) {
+            createAccount0(ownerId, name, true)
+        } else {
+            // ON CONFLICT DO NOTHING: a name taken meanwhile is a result, not an aborted transaction.
+            AccountTable.insertReturning(ignoreErrors = true) {
+                it[this.ownerId] = ownerId
+                it[this.accountId] = UUID.randomUUID()
+                it[this.name] = name
+                it[this.defaultAccount] = false
+            }.singleOrNull()?.let(::fromResultRow)
+        }
     }
 
     private suspend fun createAccount0(
@@ -119,6 +129,7 @@ class AccountRepositoryImpl : AccountRepository {
     ): Pair<AccountMemberResult, UUID?> = suspendTransaction {
         val (accountID, ownerId) = selectAccountIDAndOwnerIdFromAccountId(accountId)
             ?: return@suspendTransaction AccountMemberResult.ACCOUNT_NOT_FOUND to null
+        if (executor != ownerId) return@suspendTransaction AccountMemberResult.NOT_OWNER to null
 
         val inserted = AccountMemberTable.insertIgnore {
             it[this.accountId] = accountID
@@ -139,6 +150,7 @@ class AccountRepositoryImpl : AccountRepository {
     ): Pair<AccountMemberResult, UUID?> = suspendTransaction {
         val (accountID, ownerId) = selectAccountIDAndOwnerIdFromAccountId(accountId)
             ?: return@suspendTransaction AccountMemberResult.ACCOUNT_NOT_FOUND to null
+        if (executor != ownerId) return@suspendTransaction AccountMemberResult.NOT_OWNER to null
 
         val deleted = AccountMemberTable.deleteWhere {
             (AccountMemberTable.accountId eq accountID) and
@@ -194,7 +206,7 @@ class AccountRepositoryImpl : AccountRepository {
             accountId = row[AccountTable.accountId],
             name = row[AccountTable.name],
             defaultAccount = row[AccountTable.defaultAccount],
-            members = members
+            initialMembers = members
         )
 
     private fun fromResultRowWithMembers(rows: List<ResultRow>): AccountImpl {
@@ -208,7 +220,7 @@ class AccountRepositoryImpl : AccountRepository {
             accountId = accountRow[AccountTable.accountId],
             name = accountRow[AccountTable.name],
             defaultAccount = accountRow[AccountTable.defaultAccount],
-            members = memberUuids
+            initialMembers = memberUuids
         )
     }
 

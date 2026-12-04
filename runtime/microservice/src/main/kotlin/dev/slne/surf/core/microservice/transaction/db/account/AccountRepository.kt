@@ -37,11 +37,11 @@ interface AccountRepository {
     suspend fun existsByAccountName(name: String): Boolean
 
     /**
-     * Creates a new account for [ownerId].
+     * Creates a new account for [ownerId]; `null` when [name] is taken (also by a concurrent call).
      *
      * If [defaultAccount] is `true`, any existing default account for that owner will be unset.
      */
-    suspend fun createAccount(ownerId: UUID, name: String, defaultAccount: Boolean): AccountImpl
+    suspend fun createAccount(ownerId: UUID, name: String, defaultAccount: Boolean): AccountImpl?
 
     /**
      * Returns the current default account for [ownerId] or creates one if missing.
@@ -51,7 +51,8 @@ interface AccountRepository {
     suspend fun findOrCreateDefaultAccount(ownerId: UUID): AccountImpl
 
     /**
-     * Adds [target] as a member to the account identified by [accountId].
+     * Adds [target] as a member to the account identified by [accountId]; only its owner
+     * ([executor]) may.
      *
      * @return a pair of the operation result and the account owner UUID (if available).
      */
@@ -62,7 +63,8 @@ interface AccountRepository {
     ): Pair<AccountMemberResult, UUID?>
 
     /**
-     * Removes [target] from the members of the account identified by [accountId].
+     * Removes [target] from the members of the account identified by [accountId]; only its owner
+     * ([executor]) may.
      *
      * @return a pair of the operation result and the account owner UUID (if available).
      */

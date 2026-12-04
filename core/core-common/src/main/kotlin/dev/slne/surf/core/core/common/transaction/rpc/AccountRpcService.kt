@@ -23,7 +23,8 @@ interface AccountRpcService {
 
     suspend fun findAllByOwner(ownerId: UUID): Set<AccountImpl>
 
-    suspend fun create(ownerId: UUID, name: String, defaultAccount: Boolean): AccountImpl
+    /** The created account, or `null` when [name] is taken. */
+    suspend fun create(ownerId: UUID, name: String, defaultAccount: Boolean): AccountImpl?
 
     /** The default account of [playerUuid], created on first use. */
     suspend fun findOrCreateDefault(playerUuid: UUID): AccountImpl
@@ -34,6 +35,7 @@ interface AccountRpcService {
      */
     suspend fun delete(accountId: UUID): AccountDeleteResult
 
+    /** Only the owner ([executor]) may change the members; the microservice checks it. */
     suspend fun addMember(accountId: UUID, executor: UUID, target: UUID): AccountMemberChange
 
     suspend fun removeMember(accountId: UUID, executor: UUID, target: UUID): AccountMemberChange

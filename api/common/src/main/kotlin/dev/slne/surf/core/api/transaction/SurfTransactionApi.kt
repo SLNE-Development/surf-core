@@ -102,8 +102,11 @@ interface SurfTransactionApi {
      * The locally cached balance of the default account of the player identified by [uuid] in
      * [currency], without suspending.
      *
-     * The cached balance is re-queried from the database whenever a transaction changes it. If it
-     * is not cached yet, loading starts in the background and `null` is returned.
+     * The cached balance is re-queried from the database whenever a transaction made on this
+     * network changes it, when a reservation made on this server expires, and in the background
+     * when it is read after being cached for more than 30 seconds (so it may lag that long behind
+     * a change that was not announced). If it is not cached yet, loading starts in the background
+     * and `null` is returned.
      *
      * @param ignoreDisabled whether to return the cached balance when [currency] is disabled
      *   instead of `null`

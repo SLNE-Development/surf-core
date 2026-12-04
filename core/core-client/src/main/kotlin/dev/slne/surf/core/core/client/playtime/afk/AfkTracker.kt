@@ -79,8 +79,9 @@ object AfkTracker {
                 continue
             }
 
-            // The check runs on the scope PlaytimeTasks was started with (Paper: the global region,
-            // Minestom: the async scope); apply on the player's own thread.
+            // The check runs on the scope PlaytimeTasks was started with (Paper: mccoroutine's plugin
+            // scope, i.e. the global region; Minestom: the async scope); apply on the player's own
+            // thread.
             PlaytimePlatform.runForPlayer(uuid) { applyState(uuid, true) }
         }
     }

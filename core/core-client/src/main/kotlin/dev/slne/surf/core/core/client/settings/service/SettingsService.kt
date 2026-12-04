@@ -12,11 +12,13 @@ import dev.slne.surf.core.core.client.settings.redis.PlayerSettingChangedRedisEv
 import dev.slne.surf.core.core.client.settings.redis.SettingsRegisteredRedisEvent
 import dev.slne.surf.core.core.client.settings.rpc.settingsRpcService
 import dev.slne.surf.core.core.client.util.retryWithBackoff
+import dev.slne.surf.core.core.client.util.shouldLogRetryFailure
 import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap
 import it.unimi.dsi.fastutil.objects.ObjectSet
 import java.util.*
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.CopyOnWriteArrayList
+import java.util.concurrent.atomic.AtomicLong
 import java.util.concurrent.atomic.AtomicReference
 import kotlinx.coroutines.CancellationException
 
@@ -234,37 +236,49 @@ object SettingsService {
         notifyChanged(playerUuid, byName.keys.toSet())
     }
 
+    /** The current join load of each player, see [cacheJoinedPlayerSettings]. */
+    private val joinLoads = ConcurrentHashMap<UUID, Long>()
+    private val joinLoadSequence = AtomicLong()
+
     /**
-     * [cachePlayerSettings] for a player who just joined, tried again with a growing delay (up to
-     * [JOIN_LOAD_ATTEMPTS] times) while they are online, so a microservice hiccup during the join
-     * does not leave them without their settings for the whole session. Until the values are
-     * loaded, reads answer with the defaults and changes are refused (see [isCached]). Drops the
-     * cache again if they already left while it was loading, as their quit no longer clears it.
-     * Returns whether the values are cached now; never throws (except on cancellation).
+     * [cachePlayerSettings] for a player who just joined, tried again with a growing delay (at most
+     * 30 s) for as long as they are online, so a microservice outage during the join does not leave
+     * them without their settings for the whole session. Until the values are loaded, reads answer
+     * with the defaults and changes are refused (see [isCached]).
+     *
+     * Each call is one load; a newer call for the same player (they rejoined) ends the older one,
+     * which then neither writes nor drops the cache. Drops the cache again if the player already
+     * left while it was loading, as their quit no longer clears it. Returns whether the values are
+     * cached now; never throws (except on cancellation).
      */
     suspend fun cacheJoinedPlayerSettings(playerUuid: UUID, isOnline: () -> Boolean): Boolean {
-        retryWithBackoff(
-            attempts = JOIN_LOAD_ATTEMPTS,
-            keepTrying = isOnline,
-            onFailure = { attempt, e ->
-                log.atWarning().log(
-                    "Could not load the settings of %s (attempt %d of %d): %s",
-                    playerUuid, attempt, JOIN_LOAD_ATTEMPTS, e.toString()
-                )
-            }
-        ) {
-            cachePlayerSettings(playerUuid)
-        }
+        val load = joinLoadSequence.incrementAndGet()
+        joinLoads[playerUuid] = load
+        val isCurrent = { joinLoads[playerUuid] == load }
 
-        if (!isOnline()) {
-            invalidatePlayerSettingsCache(playerUuid)
+        try {
+            retryWithBackoff(
+                attempts = Int.MAX_VALUE,
+                keepTrying = { isCurrent() && isOnline() },
+                onFailure = { attempt, e ->
+                    if (shouldLogRetryFailure(attempt)) {
+                        log.atWarning().log(
+                            "Could not load the settings of %s (attempt %d), retrying: %s",
+                            playerUuid, attempt, e.toString()
+                        )
+                    }
+                }
+            ) {
+                if (isCurrent()) cachePlayerSettings(playerUuid)
+            }
+        } finally {
+            if (joinLoads.remove(playerUuid, load) && !isOnline()) {
+                invalidatePlayerSettingsCache(playerUuid)
+            }
         }
 
         return isCached(playerUuid)
     }
-
-    /** How often [cacheJoinedPlayerSettings] tries to load the values of a joining player. */
-    const val JOIN_LOAD_ATTEMPTS = 8
 
     fun invalidatePlayerSettingsCache(playerUuid: UUID) {
         playerCache.remove(playerUuid)

@@ -44,3 +44,9 @@ suspend fun <T : Any> retryWithBackoff(
 
     return null
 }
+
+/**
+ * Whether failure number [attempt] of a retry that runs as long as a player stays is worth a log
+ * line: the first three, then every tenth, so a long microservice outage does not flood the log.
+ */
+fun shouldLogRetryFailure(attempt: Int): Boolean = attempt <= 3 || attempt % 10 == 0

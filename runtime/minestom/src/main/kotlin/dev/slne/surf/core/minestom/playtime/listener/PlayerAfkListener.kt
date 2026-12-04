@@ -1,5 +1,6 @@
 package dev.slne.surf.core.minestom.playtime.listener
 
+import dev.slne.surf.api.minestom.chat.AsyncPlayerChatEvent
 import dev.slne.surf.api.minestom.event.EventRegistrar
 import dev.slne.surf.api.minestom.extension.addListener
 import dev.slne.surf.core.core.client.playtime.afk.AfkTracker
@@ -28,6 +29,9 @@ object PlayerAfkListener : EventRegistrar {
 
             AfkTracker.recordActivity(event.player.uuid)
         }
+        // surf-api's signed chat handles the chat packets itself and fires its own event; the
+        // vanilla one is kept for servers without it.
+        AsyncPlayerChatEvent.addListener { AfkTracker.recordActivity(it.player.uuid) }
         node.addListener<PlayerChatEvent> { AfkTracker.recordActivity(it.player.uuid) }
         node.addListener<PlayerCommandEvent> { AfkTracker.recordActivity(it.player.uuid) }
         node.addListener<InventoryPreClickEvent> { AfkTracker.recordActivity(it.player.uuid) }

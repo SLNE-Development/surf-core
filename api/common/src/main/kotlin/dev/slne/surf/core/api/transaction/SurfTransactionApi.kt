@@ -123,7 +123,8 @@ interface SurfTransactionApi {
      * Deposits [amount] of [currency] into [account].
      *
      * @param initiator the entity initiating the transaction
-     * @param ignoreMinimum whether the currency minimum amount should be ignored
+     * @param ignoreMinimum has no effect: only bookings that take money are checked against
+     *   [Currency.minimumAmount]
      * @param additionalData optional additional transaction metadata
      * @param ignoreDisabled whether to proceed when [currency] is disabled instead of returning
      *   [TransactionResult.CurrencyDisabled]
@@ -147,7 +148,8 @@ interface SurfTransactionApi {
      * Withdraws [amount] of [currency] from [account].
      *
      * @param initiator the entity initiating the transaction
-     * @param ignoreMinimum whether the currency minimum amount should be ignored
+     * @param ignoreMinimum whether the withdrawal may leave the balance below
+     *   [Currency.minimumAmount]
      * @param additionalData optional additional transaction metadata
      * @param ignoreDisabled whether to proceed when [currency] is disabled instead of returning
      *   [TransactionResult.CurrencyDisabled]
@@ -173,7 +175,8 @@ interface SurfTransactionApi {
      *
      * @param initiator the entity initiating the transaction
      * @param ignoreSenderMinimum whether the sender's currency minimum should be ignored
-     * @param ignoreReceiverMinimum whether the receiver's currency minimum should be ignored
+     * @param ignoreReceiverMinimum has no effect: the receiver only gains, and only bookings
+     *   that take money are checked against [Currency.minimumAmount]
      * @param additionalSenderData additional transaction metadata for the sender side
      * @param additionalReceiverData additional transaction metadata for the receiver side
      * @param ignoreDisabled whether to proceed when [currency] is disabled instead of returning

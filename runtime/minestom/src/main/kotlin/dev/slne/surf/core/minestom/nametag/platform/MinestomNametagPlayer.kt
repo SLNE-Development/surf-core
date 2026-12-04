@@ -4,7 +4,7 @@ import dev.slne.surf.core.api.nametag.nametag.Nametag
 import dev.slne.surf.core.core.client.nametag.config.NametagConfig
 import dev.slne.surf.core.core.client.nametag.platform.NametagPlayer
 import dev.slne.surf.core.core.client.nametag.service.teamDisplayName
-import dev.slne.surf.core.minestom.vanish.maySee
+import dev.slne.surf.core.minestom.vanish.MinestomVanishVisibility
 import java.util.*
 import net.minestom.server.entity.Player
 import net.minestom.server.network.packet.server.play.TeamsPacket
@@ -14,7 +14,7 @@ class MinestomNametagPlayer(private val player: Player) : NametagPlayer {
     override val name: String get() = player.username
     override val isOnline: Boolean get() = player.isOnline
 
-    override fun canSee(target: NametagPlayer): Boolean = player.maySee(target.uuid)
+    override fun canSee(target: NametagPlayer): Boolean = MinestomVanishVisibility.canSee(player.uuid, target.uuid)
 
     override fun showNametag(teamName: String, nametag: Nametag, config: NametagConfig) {
         player.sendPacket(

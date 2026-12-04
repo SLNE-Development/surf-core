@@ -63,8 +63,8 @@ object PaperEssentialsFeature : PaperFeature {
     /**
      * Moves the essentials data surf-core 3.0.x wrote under `surf-core-paper:*` on the player and
      * the items in their inventory and ender chest (see [EssentialsKeys]), takes `/god` away from
-     * a player who lost its permission and ends a `/spectate` the player left during. Runs on the
-     * player's thread.
+     * a player who switched it on for themselves and lost its permission since, and ends a
+     * `/spectate` the player left during. Runs on the player's thread.
      */
     override fun onPlayerJoin(event: PlayerJoinEvent) {
         val player = event.player

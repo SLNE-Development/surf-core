@@ -25,7 +25,7 @@ fun godAction() = PaperAdminAction(
         val invulnerable = !players.first().isInvulnerable
 
         for (player in players) {
-            val selfGranted = player == sender.source()
+            val selfGranted = sender.isIssuedBy(player)
             player.runOwned { GodService.setGod(it, invulnerable, selfGranted) }
 
             player.sendTranslated(if (invulnerable) "essentials.god.enabled" else "essentials.god.disabled")

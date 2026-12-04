@@ -27,7 +27,9 @@ private val instance = requiredFeatureService<SurfTransactionApi>("transaction")
  * [PendingTransactionResult] or [PendingExecutionResult]. Pending creation and explicit lifecycle
  * calls go over RabbitMQ RPC and propagate microservice or transport exceptions. A creation timeout
  * is exposed as [PendingReservationTimeoutException] so its generated identifiers remain available
- * for reconciliation. Once an automatic `withPending*` block has run, commit and rollback
+ * for reconciliation; an immediate booking whose answer is lost throws
+ * [TransactionOutcomeUnknownException] for the same reason, and takes an `identifier` so it can
+ * be repeated safely. Once an automatic `withPending*` block has run, commit and rollback
  * exceptions are retained in [PendingExecutionResult] so the external and financial outcomes can
  * be reconciled together.
  *
@@ -122,6 +124,10 @@ interface SurfTransactionApi {
      * @param additionalData optional additional transaction metadata
      * @param ignoreDisabled whether to proceed when [currency] is disabled instead of returning
      *   [TransactionResult.CurrencyDisabled]
+     * @param identifier the idempotency key of this booking: repeating the call with the same
+     *   identifier and data books once and returns the stored result
+     * @throws TransactionOutcomeUnknownException when the outcome is unknown (timeout, lost
+     *   connection); reconcile with its identifiers
      */
     suspend fun deposit(
         account: Account,
@@ -130,7 +136,8 @@ interface SurfTransactionApi {
         currency: Currency,
         ignoreMinimum: Boolean = false,
         vararg additionalData: TransactionData,
-        ignoreDisabled: Boolean = false
+        ignoreDisabled: Boolean = false,
+        identifier: UUID = UUID.randomUUID()
     ): TransactionResult
 
     /**
@@ -141,6 +148,9 @@ interface SurfTransactionApi {
      * @param additionalData optional additional transaction metadata
      * @param ignoreDisabled whether to proceed when [currency] is disabled instead of returning
      *   [TransactionResult.CurrencyDisabled]
+     * @param identifier the idempotency key of this booking, see [deposit]
+     * @throws TransactionOutcomeUnknownException when the outcome is unknown (timeout, lost
+     *   connection); reconcile with its identifiers
      */
     suspend fun withdraw(
         account: Account,
@@ -149,7 +159,8 @@ interface SurfTransactionApi {
         currency: Currency,
         ignoreMinimum: Boolean = false,
         vararg additionalData: TransactionData,
-        ignoreDisabled: Boolean = false
+        ignoreDisabled: Boolean = false,
+        identifier: UUID = UUID.randomUUID()
     ): TransactionResult
 
     /**
@@ -164,6 +175,10 @@ interface SurfTransactionApi {
      * @param additionalReceiverData additional transaction metadata for the receiver side
      * @param ignoreDisabled whether to proceed when [currency] is disabled instead of returning
      *   [TransactionResult.CurrencyDisabled]
+     * @param identifier the idempotency key of this transfer and the identifier of its sender
+     *   side (the receiver side's is derived from it), see [deposit]
+     * @throws TransactionOutcomeUnknownException when the outcome is unknown (timeout, lost
+     *   connection); reconcile with its identifiers
      */
     suspend fun transfer(
         initiator: UUID,
@@ -175,7 +190,8 @@ interface SurfTransactionApi {
         ignoreReceiverMinimum: Boolean = false,
         additionalSenderData: Set<TransactionData> = objectSetOf(),
         additionalReceiverData: Set<TransactionData> = objectSetOf(),
-        ignoreDisabled: Boolean = false
+        ignoreDisabled: Boolean = false,
+        identifier: UUID = UUID.randomUUID()
     ): TransactionResult
 
     // ---------------------------------------------------------------- pending reservations

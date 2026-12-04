@@ -53,6 +53,8 @@ transaction.pay.success-title: '<success>Transfer successful</success>'
 transaction.pay.success-body: '<info>You transferred </info>{amount}<info> to </info><var>{receiver}</var><info>.</info>'
 transaction.pay.failure-title: '<error>Transfer failed</error>'
 transaction.pay.failure-body: '<error>An error occurred during the transfer.</error>'
+transaction.pay.unknown-title: '<warning>Transfer unclear</warning>'
+transaction.pay.unknown-body: '<warning>The server did not answer in time. The transfer may still be carried out. Check your balance before you transfer again.</warning>'
 transaction.pay.insufficient-title: '<warning>Balance too low</warning>'
 transaction.pay.sender-insufficient: '<warning>You do not have enough </warning>{currency}<warning>.</warning>'
 transaction.pay.receiver-insufficient: '<var>{receiver}</var><warning> does not have enough </warning>{currency}<warning>.</warning>'
@@ -60,6 +62,7 @@ transaction.pay.received: '<info-prefix/><info>You received </info>{amount}<info
 
 # /surfcore transaction add|remove
 transaction.admin.failure: '<error-prefix/><error>An error occurred!</error>'
+transaction.admin.outcome-unknown: '<error-prefix/><error>The microservice did not answer in time. The booking may still be carried out (transaction </error><var>{id}</var><error>). Do not repeat it before you have checked the balance.</error>'
 transaction.admin.no-currency-permission: '<error-prefix/><error>You are not allowed to make transactions in the currency </error><var>{currency}</var><error>.</error>'
 transaction.admin.added: '<success-prefix/>{admin-tag}<success>You sent </success>{amount}<success> to </success><var>{player}</var><success>!</success>'
 transaction.admin.removed: '<success-prefix/>{admin-tag}<success>You took </success>{amount}<success> from </success><var>{player}</var><success>!</success>'

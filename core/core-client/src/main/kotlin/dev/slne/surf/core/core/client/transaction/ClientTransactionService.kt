@@ -21,7 +21,8 @@ import dev.slne.surf.core.core.common.transaction.TransactionAmounts
 import dev.slne.surf.core.core.common.transaction.TransactionImpl
 import dev.slne.surf.core.core.common.transaction.rpc.BalanceRequest
 import dev.slne.surf.core.core.common.transaction.rpc.ExternalDepositRequest
-import dev.slne.surf.rabbitmq.api.exception.SurfRabbitRequestTimeoutException
+import dev.slne.surf.core.api.transaction.TransactionOutcomeUnknownException
+import dev.slne.surf.core.core.common.transaction.TransferIdentifiers
 import java.math.BigDecimal
 import java.util.*
 import kotlin.time.Duration
@@ -126,7 +127,8 @@ object ClientTransactionService {
             ignoreReceiverMinimum,
             additionalSenderData,
             additionalReceiverData,
-            ignoreDisabled
+            ignoreDisabled,
+            UUID.randomUUID()
         )
 
         return pendingRpcRequest(
@@ -143,7 +145,8 @@ object ClientTransactionService {
         currency: Currency,
         ignoreMinimum: Boolean,
         vararg additionalData: TransactionData,
-        ignoreDisabled: Boolean
+        ignoreDisabled: Boolean,
+        identifier: UUID = UUID.randomUUID()
     ): TransactionResult {
         if (!ignoreDisabled && isDisabled(currency)) {
             return TransactionResult.CurrencyDisabled(currency.name)
@@ -156,11 +159,13 @@ object ClientTransactionService {
             currency = currency,
             ignoreMinimum = ignoreMinimum,
             additionalData = additionalData.toSet(),
-            ignoreDisabled = ignoreDisabled
+            ignoreDisabled = ignoreDisabled,
+            identifier = identifier
         )
 
-        return transactionRpcService.createTransaction(transaction)
-            .also { BalanceCache.balancesChanged(it.transactions) }
+        return immediateRpcRequest(setOf(transaction.identifier)) {
+            transactionRpcService.createTransaction(transaction)
+        }.also { BalanceCache.balancesChanged(it.transactions) }
     }
 
     suspend fun withdraw(
@@ -170,7 +175,8 @@ object ClientTransactionService {
         currency: Currency,
         ignoreMinimum: Boolean,
         vararg additionalData: TransactionData,
-        ignoreDisabled: Boolean
+        ignoreDisabled: Boolean,
+        identifier: UUID = UUID.randomUUID()
     ): TransactionResult {
         if (!ignoreDisabled && isDisabled(currency)) {
             return TransactionResult.CurrencyDisabled(currency.name)
@@ -183,11 +189,13 @@ object ClientTransactionService {
             currency = currency,
             ignoreMinimum = ignoreMinimum,
             additionalData = additionalData.toSet(),
-            ignoreDisabled = ignoreDisabled
+            ignoreDisabled = ignoreDisabled,
+            identifier = identifier
         )
 
-        return transactionRpcService.createTransaction(transaction)
-            .also { BalanceCache.balancesChanged(it.transactions) }
+        return immediateRpcRequest(setOf(transaction.identifier)) {
+            transactionRpcService.createTransaction(transaction)
+        }.also { BalanceCache.balancesChanged(it.transactions) }
     }
 
     suspend fun transfer(
@@ -200,7 +208,8 @@ object ClientTransactionService {
         ignoreReceiverMinimum: Boolean,
         additionalSenderData: Set<TransactionData>,
         additionalReceiverData: Set<TransactionData>,
-        ignoreDisabled: Boolean
+        ignoreDisabled: Boolean,
+        identifier: UUID = UUID.randomUUID()
     ): TransactionResult {
         if (!ignoreDisabled && isDisabled(currency)) {
             return TransactionResult.CurrencyDisabled(currency.name)
@@ -219,11 +228,13 @@ object ClientTransactionService {
             ignoreReceiverMinimum,
             additionalSenderData,
             additionalReceiverData,
-            ignoreDisabled
+            ignoreDisabled,
+            identifier
         )
 
-        return transactionRpcService.createTransfer(senderTransaction, receiverTransaction)
-            .also { BalanceCache.balancesChanged(it.transactions) }
+        return immediateRpcRequest(setOf(senderTransaction.identifier, receiverTransaction.identifier)) {
+            transactionRpcService.createTransfer(senderTransaction, receiverTransaction)
+        }.also { BalanceCache.balancesChanged(it.transactions) }
     }
 
     suspend fun balance(
@@ -299,9 +310,10 @@ object ClientTransactionService {
         currency: Currency,
         ignoreMinimum: Boolean,
         additionalData: Set<TransactionData>,
-        ignoreDisabled: Boolean
+        ignoreDisabled: Boolean,
+        identifier: UUID = UUID.randomUUID()
     ) = TransactionImpl(
-        identifier = UUID.randomUUID(),
+        identifier = identifier,
         senderAccountId = null,
         initiator = initiator,
         receiverAccountId = account.accountId,
@@ -324,11 +336,12 @@ object ClientTransactionService {
         ignoreReceiverMinimum: Boolean,
         additionalSenderData: Set<TransactionData>,
         additionalReceiverData: Set<TransactionData>,
-        ignoreDisabled: Boolean
+        ignoreDisabled: Boolean,
+        identifier: UUID
     ): Pair<TransactionImpl, TransactionImpl> {
         val senderTransaction = TransactionImpl(
             initiator = initiator,
-            identifier = UUID.randomUUID(),
+            identifier = identifier,
             senderAccountId = receiver.accountId,
             receiverAccountId = sender.accountId,
             amount = amount.negate(),
@@ -339,7 +352,7 @@ object ClientTransactionService {
         )
         val receiverTransaction = TransactionImpl(
             initiator = initiator,
-            identifier = UUID.randomUUID(),
+            identifier = TransferIdentifiers.receiverSide(identifier),
             senderAccountId = sender.accountId,
             receiverAccountId = receiver.accountId,
             amount = amount,
@@ -377,13 +390,27 @@ object ClientTransactionService {
             ?.inWholeMilliseconds
             ?.takeIf { it > 0 }
 
+    /**
+     * Sends a reservation; when its answer is lost (timeout, connection), the identifiers are
+     * handed to the caller in a [PendingReservationTimeoutException] for reconciliation.
+     */
     private suspend fun <T> pendingRpcRequest(
         transactionIdentifiers: Set<UUID>,
         request: suspend () -> T
-    ): T = try {
-        request()
-    } catch (cause: SurfRabbitRequestTimeoutException) {
-        throw PendingReservationTimeoutException(transactionIdentifiers, cause)
+    ): T = sendKeepingIdentifiers(transactionIdentifiers, request) {
+        PendingReservationTimeoutException(transactionIdentifiers, it)
+    }
+
+    /**
+     * Sends an immediate booking; when its answer is lost (timeout, connection), the identifiers
+     * are handed to the caller in a [TransactionOutcomeUnknownException]: the request may still be
+     * carried out, and repeating it with the same identifier is safe.
+     */
+    private suspend fun <T> immediateRpcRequest(
+        transactionIdentifiers: Set<UUID>,
+        request: suspend () -> T
+    ): T = sendKeepingIdentifiers(transactionIdentifiers, request) {
+        TransactionOutcomeUnknownException(transactionIdentifiers, it)
     }
 }
 

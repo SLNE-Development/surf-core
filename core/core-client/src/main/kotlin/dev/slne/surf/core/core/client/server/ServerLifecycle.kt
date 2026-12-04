@@ -31,17 +31,28 @@ object ServerLifecycle {
     private val log = logger()
 
     /**
-     * The system property the launcher sets on the processes it starts. Same value as
-     * `LauncherConstants.PROPERTY_LAUNCHED_BY_CORE` (launcher-api is not a dependency of every
-     * platform).
+     * The system property older launchers set on `java …` commands. Same value as
+     * `LauncherConstants.PROPERTY_LAUNCHED_BY_CORE` (launcher-api is not a dependency of
+     * core-client).
      */
     const val LAUNCHED_BY_CORE_PROPERTY = "LAUNCHED_BY_CORE"
+
+    /**
+     * The environment variable the launcher sets for every command, start scripts included. Same
+     * value as `LauncherConstants.ENV_LAUNCHED_BY_CORE`.
+     */
+    const val LAUNCHED_BY_CORE_ENV = "SURF_LAUNCHED_BY_CORE"
 
     /** How long each shutdown write may take before it is given up. */
     val SHUTDOWN_WRITE_TIMEOUT: Duration = 3.seconds
 
-    /** Whether the surf-core launcher started this process (it fires start and online events). */
-    val launchedByCore: Boolean get() = System.getProperty(LAUNCHED_BY_CORE_PROPERTY) != null
+    /**
+     * Whether the surf-core launcher started this process (it fires start and online events), the
+     * same check as `LauncherConstants.isLaunchedByCore()`.
+     */
+    val launchedByCore: Boolean
+        get() = System.getProperty(LAUNCHED_BY_CORE_PROPERTY) != null ||
+                !System.getenv(LAUNCHED_BY_CORE_ENV).isNullOrBlank()
 
     /** Adds [server] (state `STARTING`) to the registry and fires the start event. */
     fun registerStarting(server: CommonSurfServer) {
@@ -49,10 +60,23 @@ object ServerLifecycle {
         SurfServerService.addServer(server)
     }
 
-    /** Sets [server] to `RUNNING` and fires the online event; after every feature is enabled. */
-    fun markRunning(server: CommonSurfServer) {
+    /**
+     * Whether the launcher announces this process as online. Only launchers that set
+     * [LAUNCHED_BY_CORE_ENV] do that for every platform; older ones (system property only) announce
+     * online only for Paper, at its "For help" line. Same check as
+     * `LauncherConstants.launcherAnnouncesOnline()`.
+     */
+    val launcherAnnouncesOnline: Boolean
+        get() = !System.getenv(LAUNCHED_BY_CORE_ENV).isNullOrBlank()
+
+    /**
+     * Sets [server] to `RUNNING` and fires the online event unless [onlineAnnouncedByLauncher];
+     * after every feature is enabled. Velocity and Minestom pass [launcherAnnouncesOnline], since
+     * older launchers never announce them.
+     */
+    fun markRunning(server: CommonSurfServer, onlineAnnouncedByLauncher: Boolean = launchedByCore) {
         SurfServerService.changeState(server, SurfServerState.RUNNING)
-        if (!launchedByCore) SurfEventBus.fire(SurfServerOnlineEvent(server.name))
+        if (!onlineAnnouncedByLauncher) SurfEventBus.fire(SurfServerOnlineEvent(server.name))
     }
 
     /**

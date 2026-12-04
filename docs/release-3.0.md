@@ -96,13 +96,15 @@ the organisation has it, and because the launcher (see below) looks up releases 
    renamed repository, and that Actions are enabled.
 6. After the release: delete `feat/surf-core` once nothing points at it any more.
 
-**Launcher auto-update.** `surf-core-launcher-server` updates the plugins it finds on a server from
-the latest GitHub release of `SLNE-Development/surf-<name>` (`surf-core-paper` →
-`SLNE-Development/surf-core`, asset prefix `surf-core-paper`). As soon as this repository is
-`surf-core` and has the `v3.0.0` release, a server still on surf-core 2.x with the launcher would
-download 3.0.0 on its next start, i.e. a partial cutover. Do steps 1–2, the merge and the network
-cutover in the same maintenance window, and keep the 2.x servers stopped (or the updater off) in
-between.
+**Launcher auto-update.** `surf-core-launcher-server` updates the plugins it finds on a server
+from GitHub releases of `SLNE-Development/surf-<name>` (`surf-core-paper` →
+`SLNE-Development/surf-core`, asset prefix `surf-core-paper`), see [launcher.md](launcher.md).
+Launchers without the staged updater take the latest release on every start, so a server still on
+surf-core 2.x with such a launcher would download 3.0.0 on its next start, i.e. a partial cutover:
+do steps 1–2, the merge and the network cutover in the same maintenance window, and keep the 2.x
+servers stopped (or the updater off) in between. The current launcher stages updates in the
+background, never crosses a major version without `updates.allow-major-updates`, and follows the
+network manifest (`updates.manifest`) when one is configured.
 
 ## 4. Consumer upgrade notes
 

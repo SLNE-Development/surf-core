@@ -44,10 +44,11 @@ object VelocityRedisListener {
             .filter { it.hasPermission(CorePermissions.Server.NOTIFY) && it.uniqueId !in ignoringPlayers }
 
         for (receiver in receivers) {
-            if (cachedAmount < 2) {
+            if (status == SurfServiceStatus.REACHABLE || cachedAmount < 2) {
                 val key = when (status) {
                     SurfServiceStatus.UNREACHABLE -> "core.status.unreachable"
                     SurfServiceStatus.CRASHED -> "core.status.crashed"
+                    SurfServiceStatus.REACHABLE -> "core.status.reachable"
                 }
                 receiver.sendTranslated(key, "server" to event.serviceName)
             } else {

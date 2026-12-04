@@ -157,5 +157,46 @@ class PluginUpdateServiceTest {
         assertTrue(Files.isRegularFile(plugin.jarPath))
     }
 
+    @Test
+    fun `manifest leaves held back plugins alone instead of installing a second jar`() = runBlocking {
+        publish("v1.2.0", "surf-x-paper-1.2.0-all.jar" to TestJars.paper(source.resolve("x.jar"), "surf-x-paper", "1.2.0"))
+        installed("surf-x-paper", "1.1.0")
+        val manifest = UpdateManifest.parse(
+            """
+            plugins:
+              surf-x-paper:
+                version: 1.2.0
+                platform: paper
+            """.trimIndent()
+        )
+
+        // The scanner leaves ignored and duplicate plugins out of the list and reports them as held back.
+        val result = service().update(emptyList(), manifest, heldBack = setOf("Surf-X-Paper")).single()
+        assertEquals(SkipReason.HELD_BACK, (result as PluginUpdateResult.Skipped).reason)
+        assertTrue(fetchedTags.isEmpty())
+        assertTrue(StagedUpdates(plugins).applyAll().isEmpty())
+        assertEquals(listOf("surf-x-paper-1.1.0-all.jar"), Files.list(plugins).use { paths ->
+            paths.filter { it.fileName.toString().endsWith(".jar") }.map { it.fileName.toString() }.toList()
+        })
+    }
+
+    @Test
+    fun `a staged update of a plugin the check no longer considers is dropped`() = runBlocking {
+        publish("v3.0.10", "surf-core-paper-3.0.10-all.jar" to TestJars.paper(source.resolve("a.jar"), "surf-core-paper", "3.0.10"))
+        val plugin = installed("surf-core-paper", "3.0.9")
+        service(latestTag = "v3.0.10").update(listOf(plugin), null)
+
+        // A manifest that does not list the plugin leaves it alone: also its staged update.
+        val manifest = UpdateManifest.parse("plugins:\n  surf-redis-paper: 1.12.1\n")
+        assertTrue(service().update(listOf(plugin), manifest).isEmpty())
+        assertTrue(StagedUpdates(plugins).applyAll().isEmpty())
+
+        // Same for a plugin that is now ignored (the scanner leaves it out).
+        service(latestTag = "v3.0.10").update(listOf(plugin), null)
+        assertTrue(service(latestTag = "v3.0.10").update(emptyList(), null).isEmpty())
+        assertTrue(StagedUpdates(plugins).applyAll().isEmpty())
+        assertTrue(Files.isRegularFile(plugin.jarPath))
+    }
+
     private fun v(value: String) = checkNotNull(Version.parse(value))
 }

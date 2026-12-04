@@ -96,8 +96,12 @@ The launcher publishes on Redis, using the surf-redis config of the platform's s
 | `ServiceStatusRedisEvent(UNREACHABLE)` | `ping.failure-threshold` failed pings in a row (once per outage). |
 | `ServiceStatusRedisEvent(REACHABLE)` | The first answered ping after UNREACHABLE. |
 
-The plugins do not fire start/online themselves when `SURF_LAUNCHED_BY_CORE` or
-`-DLAUNCHED_BY_CORE` is set (`LauncherConstants.isLaunchedByCore()`). Redis is optional: on a
+The plugins do not fire start themselves when `SURF_LAUNCHED_BY_CORE` or `-DLAUNCHED_BY_CORE` is
+set (`LauncherConstants.isLaunchedByCore()`). Paper also leaves online to the launcher in both
+cases. Velocity and Minestom leave online to the launcher only when `SURF_LAUNCHED_BY_CORE` is set
+(`LauncherConstants.launcherAnnouncesOnline()`): older launchers set only `-DLAUNCHED_BY_CORE` and
+detect "online" only by Paper's `For help, type "help"` line, so under them these plugins keep
+announcing online themselves. Redis is optional: on a
 fresh server the launcher waits until the surf-redis plugin created its folder; if Redis cannot be
 reached, the server runs without notifications. Proxies older than this version cannot decode
 `REACHABLE`; update the Velocity plugin together with the launcher.
@@ -111,7 +115,9 @@ Checks and downloads happen **while the server runs**; the next start installs w
 2. For each plugin it determines the target version:
    - **With a manifest** (`updates.manifest`): exactly the listed version, also an older one
      (rollback). Listed plugins with `platform` set to this server's platform are installed when
-     missing. Unlisted plugins are left alone. If the manifest cannot be loaded, nothing is
+     missing. Unlisted plugins are left alone, and so are plugins in
+     `auto-update-ignored-plugins` and ids installed in more than one jar, also when the manifest
+     lists them with a `platform` (no second jar with the same id is ever installed). If the manifest cannot be loaded, nothing is
      updated (no fallback to "latest").
    - **Without**: the latest GitHub release, but only if it is newer, of the same Minecraft line
      (`<mc>-<version>` tags such as `1.21.11-2.77.0` are a line of their own) and of the same major
@@ -131,6 +137,19 @@ Checks and downloads happen **while the server runs**; the next start installs w
    `plugins/.old/`, atomic move of the new jar into `plugins/`, removal of the old jar, removal of
    the entry. Every step is idempotent; a crash in between is finished by the next start, so there
    is never more than one jar per plugin id.
+
+A staged update is only installed if it is still wanted:
+
+- Each check drops the staged updates of plugins it does not consider: plugins in
+  `auto-update-ignored-plugins`, plugins no longer installed, plugins the manifest does not (or no
+  longer) list, plugins without a repository. A plugin whose GitHub lookup or download fails keeps
+  its staged update.
+- If the configured manifest cannot be loaded, every staged update is dropped (nothing is
+  confirmed as a target); the next successful check stages again.
+- On the start, an entry is dropped instead of installed when its plugin is now in
+  `auto-update-ignored-plugins` or when it was staged under another update configuration
+  (`updates.manifest` changed, or `updates.allow-major-updates` without a manifest). Config changes
+  take effect on a restart, so this check runs before the new configuration's first update check.
 
 `plugins/.staged/github-cache.json` holds the ETags of the release lookups. The former
 `plugins/.last-updates` (cooldown) is no longer used and can be deleted.

@@ -45,7 +45,9 @@ enum class SkipReason {
     NO_REPOSITORY,
     OTHER_MINECRAFT_LINE,
     MAJOR_UPDATE,
-    NOT_IN_MANIFEST
+    NOT_IN_MANIFEST,
+    /** Ignored by `auto-update-ignored-plugins` or installed in more than one jar. */
+    HELD_BACK
 }
 
 data class PluginUpdateSummary(

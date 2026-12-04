@@ -112,7 +112,7 @@ object CoreVelocityFeature : VelocityFeature {
 
     /** Sets this proxy to `RUNNING` and announces it; called after the last feature is enabled. */
     fun markRunning() {
-        ServerLifecycle.markRunning(SurfProxyServer.current())
+        ServerLifecycle.markRunning(SurfProxyServer.current(), onlineAnnouncedByLauncher = ServerLifecycle.launcherAnnouncesOnline)
     }
 
     override suspend fun onEnable() {

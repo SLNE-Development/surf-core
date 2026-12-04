@@ -60,10 +60,23 @@ object ServerLifecycle {
         SurfServerService.addServer(server)
     }
 
-    /** Sets [server] to `RUNNING` and fires the online event; after every feature is enabled. */
-    fun markRunning(server: CommonSurfServer) {
+    /**
+     * Whether the launcher announces this process as online. Only launchers that set
+     * [LAUNCHED_BY_CORE_ENV] do that for every platform; older ones (system property only) announce
+     * online only for Paper, at its "For help" line. Same check as
+     * `LauncherConstants.launcherAnnouncesOnline()`.
+     */
+    val launcherAnnouncesOnline: Boolean
+        get() = !System.getenv(LAUNCHED_BY_CORE_ENV).isNullOrBlank()
+
+    /**
+     * Sets [server] to `RUNNING` and fires the online event unless [onlineAnnouncedByLauncher];
+     * after every feature is enabled. Velocity and Minestom pass [launcherAnnouncesOnline], since
+     * older launchers never announce them.
+     */
+    fun markRunning(server: CommonSurfServer, onlineAnnouncedByLauncher: Boolean = launchedByCore) {
         SurfServerService.changeState(server, SurfServerState.RUNNING)
-        if (!launchedByCore) SurfEventBus.fire(SurfServerOnlineEvent(server.name))
+        if (!onlineAnnouncedByLauncher) SurfEventBus.fire(SurfServerOnlineEvent(server.name))
     }
 
     /**

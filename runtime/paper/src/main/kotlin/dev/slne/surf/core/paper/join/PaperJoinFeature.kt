@@ -18,10 +18,7 @@ object PaperJoinFeature : PaperFeature {
 
     override suspend fun onLoad() {
         JoinRequirements.register(VanillaWhitelistRequirement.ID, VanillaWhitelistRequirement)
-        JoinRequirements.register(
-            MaxPlayersRequirement.ID,
-            MaxPlayersRequirement(onlinePlayers = { Bukkit.getOnlinePlayers().size }, maxPlayers = Bukkit::getMaxPlayers),
-        )
+        MaxPlayersRequirement.register(onlinePlayers = { Bukkit.getOnlinePlayers().size }, maxPlayers = Bukkit::getMaxPlayers)
     }
 
     override suspend fun onEnable() {
@@ -30,7 +27,7 @@ object PaperJoinFeature : PaperFeature {
 
     override suspend fun onDisable() {
         JoinRequirements.unregister(VanillaWhitelistRequirement.ID)
-        JoinRequirements.unregister(MaxPlayersRequirement.ID)
+        MaxPlayersRequirement.unregister()
     }
 
     override fun adminActions() = joinAdminActions()

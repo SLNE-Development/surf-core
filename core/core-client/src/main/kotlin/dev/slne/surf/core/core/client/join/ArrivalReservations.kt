@@ -20,6 +20,23 @@ class ArrivalReservations(
         reservedAt[uuid] = clock()
     }
 
+    /**
+     * Reserves a place for [uuid] if [hasRoom] says there is one, given the places already taken
+     * by other players on their way (an earlier reservation of [uuid] itself does not count, it is
+     * replaced). Counting and reserving are one step, so concurrent checks cannot both take the last
+     * place. [hasRoom] must not block.
+     */
+    @Synchronized
+    fun reserveIf(uuid: UUID, hasRoom: (pending: Int) -> Boolean): Boolean {
+        reservedAt.remove(uuid)
+        purge()
+        if (!hasRoom(reservedAt.size)) {
+            return false
+        }
+        reservedAt[uuid] = clock()
+        return true
+    }
+
     /** Drops a reservation of [uuid] without it counting as an arrival (a new check replaces it). */
     @Synchronized
     fun release(uuid: UUID) {

@@ -20,7 +20,7 @@ object ProxyJoinChecks {
      * the slowest requirement (`discord-link` gives the Discord bot 5 s), so a slow check is not
      * mistaken for a dead backend. Every surf-core backend answers, also with `join` off.
      */
-    private val TIMEOUT = 7.seconds
+    internal val TIMEOUT = 7.seconds
 
     /**
      * Asks the backend [server] to check the player. `null` when the backend allows them or does not

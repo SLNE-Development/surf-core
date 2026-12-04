@@ -1,6 +1,7 @@
 package dev.slne.surf.core.core.client.settings.service
 
 import dev.slne.surf.api.core.util.freeze
+import dev.slne.surf.api.core.util.logger
 import dev.slne.surf.api.core.util.mutableObject2ObjectMapOf
 import dev.slne.surf.api.core.util.mutableObjectSetOf
 import dev.slne.surf.core.api.settings.setting.PlayerSetting
@@ -8,13 +9,56 @@ import dev.slne.surf.core.api.settings.setting.Setting
 import dev.slne.surf.core.core.client.SurfCoreClient
 import dev.slne.surf.core.core.client.settings.command.SettingNames
 import dev.slne.surf.core.core.client.settings.redis.PlayerSettingChangedRedisEvent
+import dev.slne.surf.core.core.client.settings.redis.SettingsRegisteredRedisEvent
 import dev.slne.surf.core.core.client.settings.rpc.settingsRpcService
+import dev.slne.surf.core.core.client.util.retryWithBackoff
 import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap
 import it.unimi.dsi.fastutil.objects.ObjectSet
 import java.util.*
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.CopyOnWriteArrayList
 import java.util.concurrent.atomic.AtomicReference
+import kotlinx.coroutines.CancellationException
+
+private val log = logger()
+
+/**
+ * Where [SettingsService] loads and stores player values and announces changes; replaced in tests.
+ */
+internal interface SettingsBackend {
+    suspend fun findPlayerSettings(playerUuid: UUID): Map<String, String>
+    suspend fun savePlayerSettings(playerUuid: UUID, values: Map<String, String>)
+    suspend fun createSettings(defaultValues: Map<String, String>): List<Setting>
+    suspend fun publishSaved(playerUuid: UUID, values: Map<String, String>)
+    suspend fun publishRegistered(names: Set<String>)
+
+    /** The microservice and Redis. */
+    object Remote : SettingsBackend {
+        override suspend fun findPlayerSettings(playerUuid: UUID) = settingsRpcService.findPlayerSettings(playerUuid)
+
+        override suspend fun savePlayerSettings(playerUuid: UUID, values: Map<String, String>) {
+            if (values.size == 1) {
+                val (name, value) = values.entries.single()
+                settingsRpcService.savePlayerSetting(playerUuid, name, value)
+            } else {
+                settingsRpcService.savePlayerSettings(playerUuid, values)
+            }
+        }
+
+        override suspend fun createSettings(defaultValues: Map<String, String>) =
+            settingsRpcService.createSettings(defaultValues)
+
+        override suspend fun publishSaved(playerUuid: UUID, values: Map<String, String>) {
+            for ((name, value) in values) {
+                SurfCoreClient.redisApi.publishEvent(PlayerSettingChangedRedisEvent(playerUuid, name, value)).await()
+            }
+        }
+
+        override suspend fun publishRegistered(names: Set<String>) {
+            SurfCoreClient.redisApi.publishEvent(SettingsRegisteredRedisEvent(names)).await()
+        }
+    }
+}
 
 /**
  * The registered settings and the values of the players online on this server.
@@ -26,6 +70,9 @@ object SettingsService {
     private val registry = AtomicReference(SettingRegistry.EMPTY)
     private val playerCache = ConcurrentHashMap<UUID, PlayerSettings>()
     private val changeListeners = CopyOnWriteArrayList<(playerUuid: UUID, settingNames: Set<String>) -> Unit>()
+
+    @Volatile
+    internal var backend: SettingsBackend = SettingsBackend.Remote
 
     /**
      * Calls [listener] whenever cached values of a player on this server change: with the changed
@@ -123,37 +170,58 @@ object SettingsService {
     }
 
     /**
-     * Stores the value and tells every server, so the caches of the servers (and the proxy) that
-     * have the settings of [playerUuid] cached are updated too.
+     * Stores the value and then updates this server's cache and tells every server, so the caches
+     * of the servers (and the proxy) that have the settings of [playerUuid] cached are updated
+     * too. If the microservice cannot store it, this throws and no cache changes.
      */
     suspend fun savePlayerSetting(playerUuid: UUID, playerSetting: PlayerSetting) {
-        val name = playerSetting.setting.name
-        val value = playerSetting.settingValue
-
-        settingsRpcService.savePlayerSetting(playerUuid, name, value)
-        SurfCoreClient.redisApi.publishEvent(PlayerSettingChangedRedisEvent(playerUuid, name, value)).await()
+        savePlayerSettings(playerUuid, listOf(playerSetting))
     }
 
-    /** [cachePlayerSetting] followed by [savePlayerSetting]. */
-    suspend fun cacheAndSavePlayerSetting(playerUuid: UUID, playerSetting: PlayerSetting) {
-        cachePlayerSetting(playerUuid, playerSetting)
-        savePlayerSetting(playerUuid, playerSetting)
+    /**
+     * [savePlayerSetting] for several values of [playerUuid]: stored in one call and one
+     * transaction, so either all of them are stored (and cached) or none.
+     */
+    suspend fun savePlayerSettings(playerUuid: UUID, playerSettings: Collection<PlayerSetting>) {
+        if (playerSettings.isEmpty()) return
+
+        val values = LinkedHashMap<String, String>(playerSettings.size)
+        for (playerSetting in playerSettings) {
+            values[playerSetting.setting.name] = playerSetting.settingValue
+        }
+
+        backend.savePlayerSettings(playerUuid, values)
+
+        for (playerSetting in playerSettings) {
+            cachePlayerSetting(playerUuid, playerSetting)
+        }
+
+        try {
+            backend.publishSaved(playerUuid, values)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            // Stored and cached here; other servers see it on the player's next join there.
+            log.atWarning().log(
+                "Saved the settings %s of %s, but could not tell the other servers: %s",
+                values.keys, playerUuid, e.toString()
+            )
+        }
     }
 
     /** Whether the values of [playerUuid] are cached on this server. */
     fun isCached(playerUuid: UUID): Boolean = playerCache.containsKey(playerUuid)
 
     /**
-     * The value of [settingName] for [playerUuid], loaded from the microservice without caching it,
-     * or the setting's default value; `null` if the setting is not registered.
+     * The value [playerUuid] saved for [settingName], loaded from the microservice without caching
+     * it; `null` if they saved none.
      */
-    suspend fun loadSettingValueOrDefault(playerUuid: UUID, settingName: String): String? =
-        settingsRpcService.findPlayerSettings(playerUuid)[settingName]
-            ?: getSettingByName(settingName)?.defaultValue
+    suspend fun loadSettingValue(playerUuid: UUID, settingName: String): String? =
+        backend.findPlayerSettings(playerUuid)[settingName]
 
     /** Loads the values of [playerUuid] from the microservice into the cache. */
     suspend fun cachePlayerSettings(playerUuid: UUID) {
-        val loaded = settingsRpcService.findPlayerSettings(playerUuid)
+        val loaded = backend.findPlayerSettings(playerUuid)
 
         val byName = mutableObject2ObjectMapOf<String, PlayerSetting>(loaded.size)
         val currentSettings = registry.get().byName
@@ -167,16 +235,36 @@ object SettingsService {
     }
 
     /**
-     * [cachePlayerSettings] for a player who just joined; drops the cache again if they already
-     * left while it was loading, as their quit no longer clears it.
+     * [cachePlayerSettings] for a player who just joined, tried again with a growing delay (up to
+     * [JOIN_LOAD_ATTEMPTS] times) while they are online, so a microservice hiccup during the join
+     * does not leave them without their settings for the whole session. Until the values are
+     * loaded, reads answer with the defaults and changes are refused (see [isCached]). Drops the
+     * cache again if they already left while it was loading, as their quit no longer clears it.
+     * Returns whether the values are cached now; never throws (except on cancellation).
      */
-    suspend fun cacheJoinedPlayerSettings(playerUuid: UUID, isOnline: () -> Boolean) {
-        cachePlayerSettings(playerUuid)
+    suspend fun cacheJoinedPlayerSettings(playerUuid: UUID, isOnline: () -> Boolean): Boolean {
+        retryWithBackoff(
+            attempts = JOIN_LOAD_ATTEMPTS,
+            keepTrying = isOnline,
+            onFailure = { attempt, e ->
+                log.atWarning().log(
+                    "Could not load the settings of %s (attempt %d of %d): %s",
+                    playerUuid, attempt, JOIN_LOAD_ATTEMPTS, e.toString()
+                )
+            }
+        ) {
+            cachePlayerSettings(playerUuid)
+        }
 
         if (!isOnline()) {
             invalidatePlayerSettingsCache(playerUuid)
         }
+
+        return isCached(playerUuid)
     }
+
+    /** How often [cacheJoinedPlayerSettings] tries to load the values of a joining player. */
+    const val JOIN_LOAD_ATTEMPTS = 8
 
     fun invalidatePlayerSettingsCache(playerUuid: UUID) {
         playerCache.remove(playerUuid)
@@ -186,7 +274,8 @@ object SettingsService {
      * The names of the settings this server declares (the built-in ones and those created through
      * the API on this server since startup). Only used to tell them apart in
      * `/surfcore settings list`: every setting stored in the database is known on every server,
-     * because plugins may create settings on other servers.
+     * because plugins may create settings on other servers (loaded on start, and again whenever a
+     * server announces new settings with [SettingsRegisteredRedisEvent]).
      */
     private val declaredNames: MutableSet<String> = ConcurrentHashMap.newKeySet()
 
@@ -214,24 +303,39 @@ object SettingsService {
         createSettings(mapOf(name to defaultValue)).getValue(name)
 
     /**
-     * Registers the settings of [defaultValues] (setting name to default value) that are not
-     * registered yet, with one call to the microservice; returns every requested setting by name.
+     * Registers the settings of [defaultValues] (setting name to default value) with one call to
+     * the microservice, which stores new ones and updates the default of existing ones (the code
+     * declaring a setting owns its default); returns every requested setting by name. Other
+     * servers are told to reload the registry when a setting is new or its default changed, so
+     * they accept its values (see [SettingsRegisteredRedisEvent]).
      */
     suspend fun createSettings(defaultValues: Map<String, String>): Map<String, Setting> {
         declareSettings(defaultValues.keys)
-        val known = registry.get().byName
-        val missing = defaultValues.filterKeys { it !in known }
+        if (defaultValues.isEmpty()) return emptyMap()
 
-        if (missing.isNotEmpty()) {
-            val created = settingsRpcService.createSettings(missing)
+        val before = registry.get().byName
+        val changed = defaultValues.filter { (name, default) -> before[name]?.defaultValue != default }.keys
+
+        if (changed.isNotEmpty()) {
+            val created = backend.createSettings(defaultValues.filterKeys { it in changed })
 
             registry.updateAndGet { current ->
                 val copy = mutableObject2ObjectMapOf<String, Setting>(current.byName.size + created.size)
                 copy.putAll(current.byName)
                 for (setting in created) {
-                    copy.putIfAbsent(setting.name, setting)
+                    copy[setting.name] = setting
                 }
                 SettingRegistry(copy)
+            }
+
+            try {
+                backend.publishRegistered(changed)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                log.atWarning().log(
+                    "Registered the settings %s, but could not tell the other servers: %s", changed, e.toString()
+                )
             }
         }
 

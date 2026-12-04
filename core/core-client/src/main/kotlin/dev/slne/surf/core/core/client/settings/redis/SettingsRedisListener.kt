@@ -1,5 +1,6 @@
 package dev.slne.surf.core.core.client.settings.redis
 
+import dev.slne.surf.core.core.client.settings.platform.SettingsPlatform
 import dev.slne.surf.core.core.client.settings.service.SettingsService
 import dev.slne.surf.redis.event.OnRedisEvent
 
@@ -11,5 +12,12 @@ object SettingsRedisListener {
     @OnRedisEvent
     fun onPlayerSettingChanged(event: PlayerSettingChangedRedisEvent) {
         SettingsService.applySavedSetting(event.playerUuid, event.settingName, event.value)
+    }
+
+    @OnRedisEvent
+    fun onSettingsRegistered(event: SettingsRegisteredRedisEvent) {
+        SettingsPlatform.launchAsync {
+            SettingsService.refreshSettings()
+        }
     }
 }

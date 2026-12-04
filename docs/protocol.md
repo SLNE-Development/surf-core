@@ -355,18 +355,27 @@ RPC: `SettingsRpcService`
 
 - `findAllSettings(): List<Setting>`
 - `createSettings(defaultValues: Map<String, String>): List<Setting>` - registers several
-  settings in one transaction; every platform registers its built-in settings with one call
+  settings in one transaction and replaces the default of existing ones (logged when it changes);
+  every platform registers its built-in settings with one call. Clients send only the settings
+  whose default is new to them, so a default changed in the code reaches the database
 - `findPlayerSettings(playerUuid): Map<String, String>` - every value the player saved (setting
   name to value), also one equal to the default; settings without a saved value are missing
 - `savePlayerSetting(playerUuid, settingName, value)`
+- `savePlayerSettings(playerUuid, values: Map<String, String>)` - several values in one
+  transaction (the settings menu saves all its changes with one call)
 
 Player settings are cached per server (and on the proxy) for the players online there; values of
 players not cached on a server (`getCachedValueOrLoad`) are loaded with `findPlayerSettings`
-without being cached. The microservice reads `friend:requests` directly from its tables.
+without being cached. A joining player's values are loaded in the background and retried with a
+growing delay while they are online (the proxy lets the login wait at most 3 s for them); until
+they are loaded, reads answer with the defaults and `/settings toggle` and the menu refuse to save.
+Values are stored first and cached afterwards, so a failed save changes no cache. The microservice
+reads `friend:requests` directly from its tables.
 
 | Kind  | Name                                                         | Purpose                                                                                     |
 |-------|--------------------------------------------------------------|---------------------------------------------------------------------------------------------|
-| event | `PlayerSettingChangedRedisEvent(playerUuid, settingName, value)` | published after every `savePlayerSetting`; every server and proxy that has the player's settings cached updates its cache |
+| event | `PlayerSettingChangedRedisEvent(playerUuid, settingName, value)` | published after every stored value; every server and proxy that has the player's settings cached updates its cache |
+| event | `SettingsRegisteredRedisEvent(settingNames)` | published after `createSettings` registered new settings or new defaults; every server and proxy reloads its registry |
 
 The listener (`SettingsRedisListener`) is subscribed by `SurfCoreClient.load` on every platform.
 

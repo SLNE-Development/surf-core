@@ -51,7 +51,7 @@ Domain verbs are kept where they describe a state transition (`acceptInvite`,
 `answerFriendRequest`, `revokeFriendRequest`, `calculateStreak`). Expected failures are sealed
 results; a `Boolean` is only returned where it has one documented meaning ("did it exist").
 A client never calls an RPC method in a loop; batch methods exist instead
-(`createSettings`, `updateLoginStreak`).
+(`createSettings`, `updateLoginStreaks`).
 
 **Redis keys** of every raw Redisson structure, cache and sync structure are
 `surf-core:<feature>:<name>` (`coreRedisKey(feature, name)` in core-common), in kebab-case
@@ -318,9 +318,14 @@ RPC: `PlaytimeRpcService`. Clients track running sessions and persist them throu
   second server cannot pay the same interval again. The client claims before depositing and
   never in the per-second tick (see `PayCheckService`)
 - `findStreak(playerUuid): PlaytimeStreak?`
-- `calculateStreak(playerUuid): Int` - not stored
-- `updateLoginStreak(playerUuid, today): LoginStreakUpdate` - `Created` / `Updated`; the whole
-  login streak update of a join (load, pauses, calculate, store) in one call
+- `calculateStreak(playerUuid): Int` - the current streak as of today (`0` once expired), not
+  stored
+- `updateLoginStreak(playerUuid): LoginStreakUpdate` - `Created` / `Updated`; the whole
+  login streak update of a join (load, pauses, calculate, store) in one call. The microservice
+  decides the day (`SURF_CORE_PLAYTIME_ZONE`, default `Europe/Berlin`); a day before the stored
+  last login leaves the streak unchanged
+- `updateLoginStreaks(playerUuids): Map<UUID, LoginStreakUpdate>` - the same for every player
+  playing on a server, sent every 5 minutes so a player online across midnight keeps the streak
 - `recalculateStreak(playerUuid): PlaytimeStreak?`, `recalculateAllStreaks(): Int`
 - `findStreakPauses()`, `createStreakPause(startDate, endDate)`, `deleteStreakPause(pauseId): Boolean`
 

@@ -12,7 +12,6 @@ import dev.slne.surf.core.core.client.playtime.service.PlaytimeStreakService
 import dev.slne.surf.core.core.client.playtime.streak.LoginStreak
 import dev.slne.surf.core.core.client.util.retryWithBackoff
 import dev.slne.surf.core.core.common.playtime.rpc.LoginStreakUpdate
-import java.time.LocalDate
 import java.time.LocalDateTime
 import java.util.*
 import kotlinx.coroutines.coroutineScope
@@ -66,7 +65,7 @@ suspend fun handlePlaytimeJoin(playerUuid: UUID, audience: Audience): Unit = cor
             keepTrying = stillOnServer,
             onFailure = { attempt, e -> logJoinFailure("login streak", playerUuid, attempt, e) }
         ) {
-            PlaytimeStreakService.updateLoginStreak(playerUuid, LocalDate.now())
+            PlaytimeStreakService.updateLoginStreak(playerUuid)
         } ?: return@launch
         val streak = update.streak
 

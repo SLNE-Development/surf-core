@@ -200,6 +200,27 @@ class StagedUpdatesTest {
     }
 
     @Test
+    fun `a new plugin is not staged or installed next to a jar with the same id`() = runBlocking {
+        val old = installedOld()
+        val jar = newJar()
+        val updates = StagedUpdates(plugins)
+
+        // Staging refuses it right away ...
+        assertThrows<PluginInstallationException> {
+            runBlocking { updates.stage(request(null), asset("surf-core-paper-3.0.10-all.jar", jar), copyDownload(jar)) }
+        }
+        assertNull(updates.staged("surf-core-paper"))
+
+        // ... and a journal staged before the jar appeared is not installed next to it.
+        Files.delete(old)
+        updates.stage(request(null), asset("surf-core-paper-3.0.10-all.jar", jar), copyDownload(jar))
+        installedOld()
+        assertTrue(updates.applyAll().isEmpty())
+        assertEquals(listOf("surf-core-paper-3.0.9-all.jar"), jarsIn(plugins))
+        assertNull(updates.staged("surf-core-paper"))
+    }
+
+    @Test
     fun `backups are pruned to the retention`() = runBlocking {
         var old = installedOld()
         val updates = StagedUpdates(plugins, backupRetention = 1)

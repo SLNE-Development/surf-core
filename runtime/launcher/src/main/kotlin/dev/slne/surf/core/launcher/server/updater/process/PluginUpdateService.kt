@@ -66,7 +66,8 @@ sealed interface LatestDecision {
  *
  * - With an [UpdateManifest]: every listed plugin is brought to exactly the listed version (also
  *   downgrades); listed plugins with a matching `platform` are installed when missing; plugins not
- *   listed are left alone.
+ *   listed are left alone, and so are the [held back][update] ids (ignore list, or installed in
+ *   more than one jar): they are neither updated nor installed as a second jar.
  * - Without: the newest release of the plugin's repository, within the installed Minecraft line and
  *   major version ([LatestDecision]); the new jar must carry the installed `api-version`.
  */
@@ -86,12 +87,17 @@ class PluginUpdateService(
         require(maxConcurrency > 0) { "Update concurrency must be positive" }
     }
 
+    /**
+     * @param heldBack plugin ids (any case) that must not be touched: `auto-update-ignored-plugins`
+     *   and ids installed in more than one jar ([PluginScanner.Scan.heldBack]).
+     */
     suspend fun update(
         plugins: List<UpdatablePlugin>,
         manifest: UpdateManifest?,
+        heldBack: Set<String> = emptySet(),
         onResult: (PluginUpdateResult) -> Unit = {}
     ): List<PluginUpdateResult> = if (manifest != null) {
-        updateFromManifest(plugins, manifest, onResult)
+        updateFromManifest(plugins, manifest, heldBack.map { it.lowercase() }.toSet(), onResult)
     } else {
         updateToLatest(plugins, onResult)
     }
@@ -198,18 +204,28 @@ class PluginUpdateService(
     private suspend fun updateFromManifest(
         plugins: List<UpdatablePlugin>,
         manifest: UpdateManifest,
+        heldBack: Set<String>,
         onResult: (PluginUpdateResult) -> Unit
     ): List<PluginUpdateResult> {
         val installed = plugins.associateBy { it.name.lowercase() }
         val releaseCache = ConcurrentHashMap<Pair<GitHubRepositoryCoordinates, String>, LatestReleaseResult>()
         val releaseLock = Mutex()
 
-        val relevant = manifest.entries.values.filter { entry ->
+        val (held, candidates) = manifest.entries.values.partition { it.pluginId.lowercase() in heldBack }
+        val initial = held.map { entry ->
+            dropStale(entry.pluginId, null)
+            PluginUpdateResult.Skipped(
+                entry.pluginId, SkipReason.HELD_BACK,
+                "listed in auto-update-ignored-plugins or installed in more than one jar; left alone"
+            ).also(onResult)
+        }
+
+        val relevant = candidates.filter { entry ->
             val plugin = installed[entry.pluginId.lowercase()]
             plugin != null || (entry.platform != null && entry.platform == serverPlatform)
         }
 
-        return supervisorScope {
+        return initial + supervisorScope {
             relevant.map { entry ->
                 async(Dispatchers.IO) {
                     concurrency.withPermit {

@@ -75,6 +75,7 @@ data class AppliedUpdate(val pluginId: String, val version: String, val installe
  * by another start leaves exactly one jar per plugin id:
  * 1. staged jar present: check its SHA-256, copy the old jar to `.old/`, move the staged jar to
  *    `plugins/<jarName>` (atomic, replacing);
+ *    a new plugin (no jar it replaces) is not installed when a jar with its id exists;
  * 2. old jar under a different name still present: delete it;
  * 3. delete the journal entry.
  */
@@ -154,6 +155,13 @@ class StagedUpdates(
             return withContext(Dispatchers.IO) {
                 val sha256 = verify(temporary, asset, request)
                 checkTargetName(jarName, request.replaces)
+                if (request.replaces == null) {
+                    otherJarWithId(request.pluginId)?.let { existing ->
+                        throw PluginInstallationException(
+                            "install", "${request.pluginId} is already installed as ${existing.fileName}"
+                        )
+                    }
+                }
 
                 val stagedFile = "$safeId.jar"
                 move(temporary, stagingPath.resolve(stagedFile))
@@ -222,7 +230,13 @@ class StagedUpdates(
                 discard(entry, journal)
                 return null
             }
-            if (old != null && !Files.isRegularFile(old) && otherJarWithId(entry.pluginId) != null) {
+            if (old == null) {
+                otherJarWithId(entry.pluginId)?.let { existing ->
+                    log("Not installing ${entry.pluginId} ${entry.version}: already installed as ${existing.fileName}")
+                    discard(entry, journal)
+                    return null
+                }
+            } else if (!Files.isRegularFile(old) && otherJarWithId(entry.pluginId) != null) {
                 log("Not installing ${entry.pluginId} ${entry.version}: the installed jar changed since staging")
                 discard(entry, journal)
                 return null

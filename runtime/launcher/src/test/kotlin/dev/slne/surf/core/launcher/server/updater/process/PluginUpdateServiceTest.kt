@@ -157,5 +157,28 @@ class PluginUpdateServiceTest {
         assertTrue(Files.isRegularFile(plugin.jarPath))
     }
 
+    @Test
+    fun `manifest leaves held back plugins alone instead of installing a second jar`() = runBlocking {
+        publish("v1.2.0", "surf-x-paper-1.2.0-all.jar" to TestJars.paper(source.resolve("x.jar"), "surf-x-paper", "1.2.0"))
+        installed("surf-x-paper", "1.1.0")
+        val manifest = UpdateManifest.parse(
+            """
+            plugins:
+              surf-x-paper:
+                version: 1.2.0
+                platform: paper
+            """.trimIndent()
+        )
+
+        // The scanner leaves ignored and duplicate plugins out of the list and reports them as held back.
+        val result = service().update(emptyList(), manifest, heldBack = setOf("Surf-X-Paper")).single()
+        assertEquals(SkipReason.HELD_BACK, (result as PluginUpdateResult.Skipped).reason)
+        assertTrue(fetchedTags.isEmpty())
+        assertTrue(StagedUpdates(plugins).applyAll().isEmpty())
+        assertEquals(listOf("surf-x-paper-1.1.0-all.jar"), Files.list(plugins).use { paths ->
+            paths.filter { it.fileName.toString().endsWith(".jar") }.map { it.fileName.toString() }.toList()
+        })
+    }
+
     private fun v(value: String) = checkNotNull(Version.parse(value))
 }

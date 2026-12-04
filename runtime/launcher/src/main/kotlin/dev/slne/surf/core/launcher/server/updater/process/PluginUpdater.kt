@@ -131,14 +131,15 @@ object PluginUpdater {
                 null
             }
 
-            val plugins = scanner.findPlugins()
+            val scan = scanner.scan()
+            val plugins = scan.plugins
             checkedPluginCount = plugins.size
             updaterLog(
                 "Checking updates for ${plugins.size} plugins " +
                         (if (manifest != null) "against the manifest" else "against the latest releases") +
                         (if (githubClient.isAuthenticated) "" else " (no GitHub token: public repositories only)")
             )
-            updateService.update(plugins, manifest) { result ->
+            updateService.update(plugins, manifest, scan.heldBack) { result ->
                 completedResults += result
                 logResult(result)
             }

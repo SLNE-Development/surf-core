@@ -111,7 +111,9 @@ Checks and downloads happen **while the server runs**; the next start installs w
 2. For each plugin it determines the target version:
    - **With a manifest** (`updates.manifest`): exactly the listed version, also an older one
      (rollback). Listed plugins with `platform` set to this server's platform are installed when
-     missing. Unlisted plugins are left alone. If the manifest cannot be loaded, nothing is
+     missing. Unlisted plugins are left alone, and so are plugins in
+     `auto-update-ignored-plugins` and ids installed in more than one jar, also when the manifest
+     lists them with a `platform` (no second jar with the same id is ever installed). If the manifest cannot be loaded, nothing is
      updated (no fallback to "latest").
    - **Without**: the latest GitHub release, but only if it is newer, of the same Minecraft line
      (`<mc>-<version>` tags such as `1.21.11-2.77.0` are a line of their own) and of the same major

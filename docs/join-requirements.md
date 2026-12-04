@@ -44,8 +44,12 @@ they run on.
 - The proxy asks the backend with `BackendJoinCheck.Request` on the shared Redis connection; only
   the named backend answers. A backend that allows the player reserves a place for them for 10
   seconds: `max-players` counts players on their way as online, and the backend does not check them
-  again when they arrive. The backend checks one request at a time, so two players cannot both get
-  the last place.
+  again when they arrive. The requirements of different players are checked at the same time (a
+  slow LuckPerms load or Discord bot answer holds up nobody else); only the last step, counting the
+  free places again and reserving one, is atomic, so two players cannot both get the last place.
+  The one who comes second is refused as `max-players` (holders of `surf.core.bypassmaxplayers`
+  still get in). A check that took 7 seconds or longer reserves nothing: the proxy has let the
+  player through already, so the backend checks them itself on arrival.
 - Only surf-core backends (known to the server registry) are asked. Every surf-core backend
   answers, also with the feature `join` off (then "allowed" at once) and when its check fails (then
   "allowed" without a reservation, so it checks the player itself on arrival). If the backend does

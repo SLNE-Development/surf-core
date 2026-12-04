@@ -1,11 +1,15 @@
 package dev.slne.surf.core.paper.vanish.util
 
+import dev.slne.surf.core.api.paper.util.asPlayerViewer
+import dev.slne.surf.core.core.client.vanish.PlayerVisibility
 import dev.slne.surf.core.core.client.vanish.VanishSight
 import dev.slne.surf.core.core.client.vanish.VanishedPlayers
 import dev.slne.surf.core.core.common.permission.CorePermissions
 import dev.slne.surf.core.paper.plugin
 import dev.slne.surf.core.paper.vanish.service.VanishService
+import java.util.*
 import org.bukkit.OfflinePlayer
+import org.bukkit.command.CommandSender
 import org.bukkit.entity.Player
 import org.bukkit.metadata.FixedMetadataValue
 
@@ -25,8 +29,17 @@ fun Player.viewerVanishPriority(): Int? = VanishSight.viewerPriority(grantedPerm
 fun Player.targetVanishPriority(): Int = VanishSight.targetPriority(grantedPermissions())
 
 /**
- * Whether this player sees the vanished [target], see [VanishSight.canSee]. The target's priority
- * is the one stored network-wide in [VanishedPlayers] while they are vanished.
+ * Whether this sender may see the player identified by [target] right now: the network-wide rule
+ * of [PlayerVisibility.canSee] (always for a player who is not vanished). Every decision about
+ * showing a player on Paper (entities, tab list, nametags, commands, death messages) uses this.
+ */
+fun CommandSender.maySee(target: UUID): Boolean = PlayerVisibility.network.canSee(asPlayerViewer(), target)
+
+/**
+ * Whether this player would see [target] while [target] is vanished, see [VanishSight.canSee]: the
+ * target's priority is the one stored network-wide in [VanishedPlayers] while they are vanished,
+ * otherwise the one they would vanish with. Used while a vanish or reappear is carried out, when
+ * the stored state is about to change; for "may see now" use [maySee].
  */
 fun Player.canVanishSee(target: Player): Boolean = VanishSight.canSee(
     viewerIsTarget = uniqueId == target.uniqueId,

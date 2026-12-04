@@ -56,6 +56,25 @@ internal class NametagViews {
     }
 
     /**
+     * [show]s the nametag of [player] to [viewer] under [teamName] of the two, unless [viewer] may not
+     * see [player] ([NametagPlayer.canSee], e.g. [player] is vanished): then nothing is sent, not even
+     * the team name, which contains [player]'s name. Once [viewer] may see [player] again, the platform
+     * sends it through [NametagService.handleJoin].
+     *
+     * @return whether a packet was sent
+     */
+    fun showIfVisible(
+        viewer: NametagPlayer,
+        player: NametagPlayer,
+        nametag: Nametag,
+        config: NametagConfig,
+        generation: Long,
+    ): Boolean {
+        if (viewer.uuid != player.uuid && !viewer.canSee(player)) return false
+        return show(viewer, teamName(player.name, viewer.name), nametag, config, generation)
+    }
+
+    /**
      * Removes [team] from [viewer] if they hold it.
      *
      * @return whether a packet was sent

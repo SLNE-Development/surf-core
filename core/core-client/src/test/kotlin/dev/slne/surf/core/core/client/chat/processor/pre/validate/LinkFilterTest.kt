@@ -61,6 +61,25 @@ class LinkFilterTest {
     }
 
     @Test
+    fun `sentence punctuation after a link is not part of it`() {
+        assertNull(blocked("Schau mal auf https://castcrafter.de, da gibts mehr"))
+        assertNull(blocked("(https://castcrafter.de)"))
+        assertNull(blocked("https://castcrafter.de!"))
+        assertNull(blocked("auf twitch.tv/castcrafter, live"))
+        assertNull(blocked("(discord.gg/castcrafter)"))
+        assertNull(blocked("\"https://www.castcrafter.de/shop?x=1\";"))
+
+        assertEquals(listOf("https://castcrafter.de"), ChatLinks.find("(https://castcrafter.de),").map { it.text }.toList())
+        assertEquals("https://castcrafter.de", ChatLinks.parse("https://castcrafter.de").url)
+    }
+
+    @Test
+    fun `a host with characters no host has is blocked and not clickable`() {
+        assertEquals("https://castcrafter.de,evil.com", blocked("https://castcrafter.de,evil.com"))
+        assertNull(ChatLinks.parse("https://castcrafter.de,evil.com").url)
+    }
+
+    @Test
     fun `normal sentences are no links`() {
         assertNull(blocked("ok.danke"))
         assertNull(blocked("Hallo.Wie gehts"))

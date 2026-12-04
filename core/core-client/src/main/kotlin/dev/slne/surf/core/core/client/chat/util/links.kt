@@ -57,14 +57,23 @@ object ChatLinks {
     val topLevelDomains: Set<String> =
         genericTopLevelDomains + Locale.getISOCountries().map { it.lowercase(Locale.ROOT) }
 
-    private const val PATH = "(?:[/?#]\\S*)?"
+    /**
+     * The last character of a link: no sentence punctuation and no closing bracket or quote, so in
+     * "schau castcrafter.de/shop, cool" or "(https://castcrafter.de)" the punctuation is not part
+     * of the link.
+     */
+    private const val LAST = "[^\\s.,;:!?)\\]}>'\"]"
+    private const val PATH = "(?:[/?#](?:\\S*$LAST)?)?"
     private const val PORT = "(?::\\d{1,5})?"
+
+    /** What a host may consist of; a host with any other character is no usable host. */
+    private val hostRegex = Regex("[a-z0-9._\\-]+")
 
     /** Matches every link of a message; see [ChatLinks] for what counts as a link. */
     val regex: Regex = Regex(
         listOf(
-            // With scheme: everything up to the next whitespace.
-            "\\b[a-z][a-z0-9+.\\-]*://\\S+",
+            // With scheme: everything up to the next whitespace, without trailing punctuation.
+            "\\b[a-z][a-z0-9+.\\-]*://\\S*$LAST",
             // www.
             "(?<![\\w\\-])www\\.[\\w\\-]+(?:\\.[\\w\\-]+)*$PORT$PATH",
             // IPv4, optionally with port.
@@ -96,11 +105,14 @@ object ChatLinks {
             .lowercase(Locale.ROOT)
             .trimEnd('.')
             .removePrefix("www.")
+            // "https://castcrafter.de,evil.com": no host a browser would open as castcrafter.de.
+            .takeIf { it.matches(hostRegex) }
+            .orEmpty()
 
         val lowerScheme = scheme?.lowercase(Locale.ROOT)
         val isIp = host.isNotEmpty() && host.all { it.isDigit() || it == '.' }
         val url = when {
-            isIp -> null
+            host.isEmpty() || isIp -> null
             lowerScheme == null -> "https://$text"
             lowerScheme == "http://" || lowerScheme == "https://" -> text
             else -> null

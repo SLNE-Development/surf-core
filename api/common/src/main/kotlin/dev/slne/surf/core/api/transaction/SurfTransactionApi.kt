@@ -27,9 +27,18 @@ private val instance = requiredFeatureService<SurfTransactionApi>("transaction")
  * [PendingTransactionResult] or [PendingExecutionResult]. Pending creation and explicit lifecycle
  * calls go over RabbitMQ RPC and propagate microservice or transport exceptions. A creation timeout
  * is exposed as [PendingReservationTimeoutException] so its generated identifiers remain available
- * for reconciliation. Once an automatic `withPending*` block has run, commit and rollback
+ * for reconciliation; an immediate booking whose answer is lost throws
+ * [TransactionOutcomeUnknownException] for the same reason, and takes an `identifier` so it can
+ * be repeated safely. Once an automatic `withPending*` block has run, commit and rollback
  * exceptions are retained in [PendingExecutionResult] so the external and financial outcomes can
  * be reconciled together.
+ *
+ * Amounts are always positive; the operation gives the direction (`withdraw` debits, `deposit`
+ * credits). An amount that is zero or negative, has more fractional digits than
+ * [Currency.scale] allows ([dev.slne.surf.core.api.transaction.currency.CurrencyScale.fractionDigits])
+ * or exceeds its maximum is rejected, never rounded or sign-corrected: immediate operations return
+ * [TransactionResult.DatabaseError], pending ones [PendingTransactionResult.InvalidRequest], both
+ * with the error type `INVALID_AMOUNT`.
  *
  * ```kotlin
  * val coins = SurfTransactionApi.defaultCurrency
@@ -69,7 +78,10 @@ interface SurfTransactionApi {
     /** Creates an account called [name] owned by [owner]. */
     suspend fun createAccount(owner: UUID, name: String): AccountCreationResult
 
-    /** Deletes [account]; default accounts cannot be deleted. */
+    /**
+     * Deletes [account]. Default accounts and accounts that transactions were booked on cannot be
+     * deleted ([AccountDeleteResult.HAS_TRANSACTIONS]): the ledger keeps every booking.
+     */
     suspend fun deleteAccount(account: Account): AccountDeleteResult
 
     // ---------------------------------------------------------------- balances
@@ -90,8 +102,11 @@ interface SurfTransactionApi {
      * The locally cached balance of the default account of the player identified by [uuid] in
      * [currency], without suspending.
      *
-     * The cached balance is re-queried from the database whenever a transaction changes it. If it
-     * is not cached yet, loading starts in the background and `null` is returned.
+     * The cached balance is re-queried from the database whenever a transaction made on this
+     * network changes it, when a reservation made on this server expires, and in the background
+     * when it is read after being cached for more than 30 seconds (so it may lag that long behind
+     * a change that was not announced). If it is not cached yet, loading starts in the background
+     * and `null` is returned.
      *
      * @param ignoreDisabled whether to return the cached balance when [currency] is disabled
      *   instead of `null`
@@ -108,10 +123,15 @@ interface SurfTransactionApi {
      * Deposits [amount] of [currency] into [account].
      *
      * @param initiator the entity initiating the transaction
-     * @param ignoreMinimum whether the currency minimum amount should be ignored
+     * @param ignoreMinimum has no effect: only bookings that take money are checked against
+     *   [Currency.minimumAmount]
      * @param additionalData optional additional transaction metadata
      * @param ignoreDisabled whether to proceed when [currency] is disabled instead of returning
      *   [TransactionResult.CurrencyDisabled]
+     * @param identifier the idempotency key of this booking: repeating the call with the same
+     *   identifier and data books once and returns the stored result
+     * @throws TransactionOutcomeUnknownException when the outcome is unknown (timeout, lost
+     *   connection); reconcile with its identifiers
      */
     suspend fun deposit(
         account: Account,
@@ -120,17 +140,22 @@ interface SurfTransactionApi {
         currency: Currency,
         ignoreMinimum: Boolean = false,
         vararg additionalData: TransactionData,
-        ignoreDisabled: Boolean = false
+        ignoreDisabled: Boolean = false,
+        identifier: UUID = UUID.randomUUID()
     ): TransactionResult
 
     /**
      * Withdraws [amount] of [currency] from [account].
      *
      * @param initiator the entity initiating the transaction
-     * @param ignoreMinimum whether the currency minimum amount should be ignored
+     * @param ignoreMinimum whether the withdrawal may leave the balance below
+     *   [Currency.minimumAmount]
      * @param additionalData optional additional transaction metadata
      * @param ignoreDisabled whether to proceed when [currency] is disabled instead of returning
      *   [TransactionResult.CurrencyDisabled]
+     * @param identifier the idempotency key of this booking, see [deposit]
+     * @throws TransactionOutcomeUnknownException when the outcome is unknown (timeout, lost
+     *   connection); reconcile with its identifiers
      */
     suspend fun withdraw(
         account: Account,
@@ -139,7 +164,8 @@ interface SurfTransactionApi {
         currency: Currency,
         ignoreMinimum: Boolean = false,
         vararg additionalData: TransactionData,
-        ignoreDisabled: Boolean = false
+        ignoreDisabled: Boolean = false,
+        identifier: UUID = UUID.randomUUID()
     ): TransactionResult
 
     /**
@@ -149,11 +175,16 @@ interface SurfTransactionApi {
      *
      * @param initiator the entity initiating the transaction
      * @param ignoreSenderMinimum whether the sender's currency minimum should be ignored
-     * @param ignoreReceiverMinimum whether the receiver's currency minimum should be ignored
+     * @param ignoreReceiverMinimum has no effect: the receiver only gains, and only bookings
+     *   that take money are checked against [Currency.minimumAmount]
      * @param additionalSenderData additional transaction metadata for the sender side
      * @param additionalReceiverData additional transaction metadata for the receiver side
      * @param ignoreDisabled whether to proceed when [currency] is disabled instead of returning
      *   [TransactionResult.CurrencyDisabled]
+     * @param identifier the idempotency key of this transfer and the identifier of its sender
+     *   side (the receiver side's is derived from it), see [deposit]
+     * @throws TransactionOutcomeUnknownException when the outcome is unknown (timeout, lost
+     *   connection); reconcile with its identifiers
      */
     suspend fun transfer(
         initiator: UUID,
@@ -165,7 +196,8 @@ interface SurfTransactionApi {
         ignoreReceiverMinimum: Boolean = false,
         additionalSenderData: Set<TransactionData> = objectSetOf(),
         additionalReceiverData: Set<TransactionData> = objectSetOf(),
-        ignoreDisabled: Boolean = false
+        ignoreDisabled: Boolean = false,
+        identifier: UUID = UUID.randomUUID()
     ): TransactionResult
 
     // ---------------------------------------------------------------- pending reservations

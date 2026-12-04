@@ -17,6 +17,8 @@ object CurrentBalanceShortPlaceholder : PapiPlaceholder("current-balance-short")
 
         val balance = BalanceCache.cachedBalance(player.uniqueId, currency) ?: return "..."
 
-        return balance.setScale(2, RoundingMode.HALF_UP).toPlainString()
+        // At most two fractional digits, never more than the currency has; truncated like every
+        // displayed balance, so it is never shown higher than it is.
+        return balance.setScale(minOf(2, currency.scale.fractionDigits), RoundingMode.DOWN).toPlainString()
     }
 }

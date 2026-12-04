@@ -10,6 +10,9 @@ import net.kyori.adventure.audience.Audience
 @AutoService(TransactionPlatform::class)
 class VelocityTransactionPlatform : TransactionPlatform {
 
+    /** The backend the player is on notifies them. */
+    override val deliversNotifications = false
+
     override fun withOnlinePlayer(uuid: UUID, block: suspend (Audience) -> Unit) {
         val player = plugin.proxy.getPlayer(uuid).orElse(null) ?: return
 

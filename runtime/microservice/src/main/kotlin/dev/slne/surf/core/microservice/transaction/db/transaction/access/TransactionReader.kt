@@ -11,6 +11,7 @@ import dev.slne.surf.core.microservice.transaction.db.transaction.table.Transact
 import dev.slne.surf.database.libs.org.jetbrains.exposed.v1.core.*
 import dev.slne.surf.database.libs.org.jetbrains.exposed.v1.core.dao.id.EntityID
 import dev.slne.surf.database.libs.org.jetbrains.exposed.v1.javatime.CurrentTimestamp
+import dev.slne.surf.database.libs.org.jetbrains.exposed.v1.javatime.timestampParam
 import dev.slne.surf.database.libs.org.jetbrains.exposed.v1.r2dbc.select
 import it.unimi.dsi.fastutil.objects.ObjectOpenHashSet
 import kotlinx.coroutines.flow.map
@@ -106,7 +107,7 @@ internal class TransactionReader {
         val selector = listOf(
             TransactionTable.receiver eq accountId,
             TransactionTable.currency eq currencyId,
-            TransactionRules.availableBalancePredicate(now)
+            TransactionRules.availableBalancePredicate(timestampParam(now))
         ).compoundAnd()
 
         return TransactionTable.sumAvailableAmount(selector)

@@ -28,7 +28,6 @@ transaction.currency.transfers-locked: '<error-prefix/><error>Die Währung </err
 transaction.currency.already-exists: '<error-prefix/><error>Die Währung </error>{currency}<error> existiert bereits!</error>'
 transaction.currency.already-default: '<error-prefix/><error>Die Währung </error>{currency}<error> ist bereits die Standardwährung.</error>'
 transaction.currency.created: '<success-prefix/><success>Die Währung </success>{currency}<success> wurde erfolgreich erstellt.</success>'
-transaction.currency.default-exists: '<error-prefix/><error>Es existiert bereits eine Standardwährung!</error>'
 transaction.currency.invalid-name: '<error-prefix/><error>Der Name </error><var>{name}</var><error> ist ungültig!</error>'
 transaction.currency.invalid-symbol: '<error-prefix/><error>Das Symbol </error><var>{symbol}</var><error> ist ungültig!</error>'
 transaction.currency.default-changed: '<success-prefix/>{currency}<success> ist nun die Standardwährung.</success>'
@@ -42,6 +41,7 @@ transaction.currency.list-title: '<primary>Währungen</primary>'
 transaction.currency.list-entry: '<dark>—</dark> {currency} <dark>—</dark><key> Standard: </key>{default}<key> Aktiviert: </key>{enabled}<key> Überweisbar: </key>{transferable}'
 
 # /pay
+transaction.amount.invalid: '<error-prefix/><var>{amount}</var><error> ist kein gültiger Betrag in </error>{currency}<error>: Er muss größer als 0 sein, darf höchstens {decimals} Nachkommastellen haben und höchstens </error>{maximum}<error> betragen.</error>'
 transaction.pay.self: '<error-prefix/><error>Du kannst dir kein Geld selbst überweisen!</error>'
 transaction.pay.amount-out-of-range: '<error-prefix/><error>Du kannst zwischen </error>{minimum}<error> und </error>{maximum}<error> überweisen.</error>'
 transaction.pay.confirm-title: '<primary>Überweisung überprüfen</primary>'
@@ -52,6 +52,8 @@ transaction.pay.success-title: '<success>Überweisung erfolgreich</success>'
 transaction.pay.success-body: '<info>Du hast </info>{amount}<info> an </info><var>{receiver}</var><info> überwiesen.</info>'
 transaction.pay.failure-title: '<error>Überweisung fehlgeschlagen</error>'
 transaction.pay.failure-body: '<error>Bei der Überweisung ist ein Fehler aufgetreten.</error>'
+transaction.pay.unknown-title: '<warning>Überweisung unklar</warning>'
+transaction.pay.unknown-body: '<warning>Der Server hat nicht rechtzeitig geantwortet. Die Überweisung kann trotzdem noch ausgeführt werden. Prüfe deinen Kontostand, bevor du erneut überweist.</warning>'
 transaction.pay.insufficient-title: '<warning>Kontostand zu niedrig</warning>'
 transaction.pay.sender-insufficient: '<warning>Du hast nicht genügend </warning>{currency}<warning>.</warning>'
 transaction.pay.receiver-insufficient: '<var>{receiver}</var><warning> hat nicht genügend </warning>{currency}<warning>.</warning>'
@@ -59,6 +61,7 @@ transaction.pay.received: '<info-prefix/><info>Du hast </info>{amount}<info> von
 
 # /surfcore transaction add|remove
 transaction.admin.failure: '<error-prefix/><error>Es ist ein Fehler aufgetreten!</error>'
+transaction.admin.outcome-unknown: '<error-prefix/><error>Der Microservice hat nicht rechtzeitig geantwortet. Die Buchung kann trotzdem noch ausgeführt werden (Transaktion </error><var>{id}</var><error>). Wiederhole sie nicht, bevor du den Kontostand geprüft hast.</error>'
 transaction.admin.no-currency-permission: '<error-prefix/><error>Du hast keine Berechtigung, um Transaktionen in der Währung </error><var>{currency}</var><error> durchzuführen.</error>'
 transaction.admin.added: '<success-prefix/>{admin-tag}<success>Du hast </success>{amount}<success> an </success><var>{player}</var><success> gesendet!</success>'
 transaction.admin.removed: '<success-prefix/>{admin-tag}<success>Du hast </success>{amount}<success> von </success><var>{player}</var><success> abgezogen!</success>'
@@ -67,6 +70,7 @@ transaction.admin.notify-removed: '<info-prefix/>{admin-tag}<var>{sender}</var><
 
 # /surfcore transaction deposit
 transaction.deposit.credited: '<success-prefix/>{admin-tag}<success>Du hast </success>{amount}<success> an </success><var>{player}</var><success> gutgeschrieben (Referenz </success><var>{reference}</var><success>).</success>'
+transaction.deposit.credited-unknown-player: '<success-prefix/>{admin-tag}<success>Du hast </success>{amount}<success> an </success><var>{player}</var><success> gutgeschrieben (Referenz </success><var>{reference}</var><success>).</success> <error>Zu dieser UUID ist kein Spieler bekannt; bitte prüfen.</error>'
 transaction.deposit.already-credited: '<info-prefix/>{admin-tag}<info>Die Referenz </info><var>{reference}</var><info> wurde bereits gutgeschrieben. Es wurde nichts geändert.</info>'
 transaction.deposit.reference-conflict: '<error-prefix/>{admin-tag}<error>Die Referenz </error><var>{reference}</var><error> wurde bereits für eine andere Gutschrift (anderer Spieler, Betrag oder Währung) verwendet. Es wurde nichts geändert.</error>'
 transaction.deposit.invalid-uuid: '<error-prefix/><var>{input}</var><error> ist keine gültige UUID.</error>'

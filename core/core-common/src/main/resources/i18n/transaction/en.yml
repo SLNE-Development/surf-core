@@ -28,7 +28,6 @@ transaction.currency.transfers-locked: '<error-prefix/><error>The currency </err
 transaction.currency.already-exists: '<error-prefix/><error>The currency </error>{currency}<error> already exists!</error>'
 transaction.currency.already-default: '<error-prefix/><error>The currency </error>{currency}<error> already is the default currency.</error>'
 transaction.currency.created: '<success-prefix/><success>The currency </success>{currency}<success> was created.</success>'
-transaction.currency.default-exists: '<error-prefix/><error>A default currency already exists!</error>'
 transaction.currency.invalid-name: '<error-prefix/><error>The name </error><var>{name}</var><error> is invalid!</error>'
 transaction.currency.invalid-symbol: '<error-prefix/><error>The symbol </error><var>{symbol}</var><error> is invalid!</error>'
 transaction.currency.default-changed: '<success-prefix/>{currency}<success> is now the default currency.</success>'
@@ -42,6 +41,7 @@ transaction.currency.list-title: '<primary>Currencies</primary>'
 transaction.currency.list-entry: '<dark>—</dark> {currency} <dark>—</dark><key> Default: </key>{default}<key> Enabled: </key>{enabled}<key> Transferable: </key>{transferable}'
 
 # /pay
+transaction.amount.invalid: '<error-prefix/><var>{amount}</var><error> is not a valid amount of </error>{currency}<error>: it must be greater than 0, have at most {decimals} decimal places and be at most </error>{maximum}<error>.</error>'
 transaction.pay.self: '<error-prefix/><error>You cannot transfer money to yourself!</error>'
 transaction.pay.amount-out-of-range: '<error-prefix/><error>You can transfer between </error>{minimum}<error> and </error>{maximum}<error>.</error>'
 transaction.pay.confirm-title: '<primary>Review transfer</primary>'
@@ -52,6 +52,8 @@ transaction.pay.success-title: '<success>Transfer successful</success>'
 transaction.pay.success-body: '<info>You transferred </info>{amount}<info> to </info><var>{receiver}</var><info>.</info>'
 transaction.pay.failure-title: '<error>Transfer failed</error>'
 transaction.pay.failure-body: '<error>An error occurred during the transfer.</error>'
+transaction.pay.unknown-title: '<warning>Transfer unclear</warning>'
+transaction.pay.unknown-body: '<warning>The server did not answer in time. The transfer may still be carried out. Check your balance before you transfer again.</warning>'
 transaction.pay.insufficient-title: '<warning>Balance too low</warning>'
 transaction.pay.sender-insufficient: '<warning>You do not have enough </warning>{currency}<warning>.</warning>'
 transaction.pay.receiver-insufficient: '<var>{receiver}</var><warning> does not have enough </warning>{currency}<warning>.</warning>'
@@ -59,6 +61,7 @@ transaction.pay.received: '<info-prefix/><info>You received </info>{amount}<info
 
 # /surfcore transaction add|remove
 transaction.admin.failure: '<error-prefix/><error>An error occurred!</error>'
+transaction.admin.outcome-unknown: '<error-prefix/><error>The microservice did not answer in time. The booking may still be carried out (transaction </error><var>{id}</var><error>). Do not repeat it before you have checked the balance.</error>'
 transaction.admin.no-currency-permission: '<error-prefix/><error>You are not allowed to make transactions in the currency </error><var>{currency}</var><error>.</error>'
 transaction.admin.added: '<success-prefix/>{admin-tag}<success>You sent </success>{amount}<success> to </success><var>{player}</var><success>!</success>'
 transaction.admin.removed: '<success-prefix/>{admin-tag}<success>You took </success>{amount}<success> from </success><var>{player}</var><success>!</success>'
@@ -67,6 +70,7 @@ transaction.admin.notify-removed: '<info-prefix/>{admin-tag}<var>{sender}</var><
 
 # /surfcore transaction deposit
 transaction.deposit.credited: '<success-prefix/>{admin-tag}<success>You credited </success>{amount}<success> to </success><var>{player}</var><success> (reference </success><var>{reference}</var><success>).</success>'
+transaction.deposit.credited-unknown-player: '<success-prefix/>{admin-tag}<success>You credited </success>{amount}<success> to </success><var>{player}</var><success> (reference </success><var>{reference}</var><success>).</success> <error>No player with this UUID is known; check it.</error>'
 transaction.deposit.already-credited: '<info-prefix/>{admin-tag}<info>The reference </info><var>{reference}</var><info> was already credited. Nothing was changed.</info>'
 transaction.deposit.reference-conflict: '<error-prefix/>{admin-tag}<error>The reference </error><var>{reference}</var><error> was already used for a different deposit (other player, amount or currency). Nothing was changed.</error>'
 transaction.deposit.invalid-uuid: '<error-prefix/><var>{input}</var><error> is not a valid UUID.</error>'

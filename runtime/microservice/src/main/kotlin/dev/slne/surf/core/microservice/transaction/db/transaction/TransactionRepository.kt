@@ -61,7 +61,10 @@ interface TransactionRepository {
 
     suspend fun find(identifier: UUID): Transaction?
 
-    /** Persists the expired state for all overdue reservations; returns the row count. */
+    /**
+     * Persists the expired state for all overdue reservations; returns the row count. Failures are
+     * thrown to the caller.
+     */
     suspend fun expireTransactions(): Int
 
     suspend fun balanceDecimal(accountId: UUID, currencyName: String): BigDecimal

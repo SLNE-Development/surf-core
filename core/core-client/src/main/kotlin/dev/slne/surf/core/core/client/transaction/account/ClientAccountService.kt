@@ -32,26 +32,15 @@ object ClientAccountService {
         accountRpcService.findByName(accountName.lowercase())
 
     suspend fun createAccount(ownerUuid: UUID, name: String): AccountCreationResult {
-        val normalizedName = name.trim().replace(" ", "_").lowercase()
-
-        if (normalizedName.length < Account.MIN_NAME_LENGTH) {
-            return AccountCreationResult.Failed(FailureReason.NAME_TOO_SHORT)
-        }
-
-        if (normalizedName.length > Account.MAX_NAME_LENGTH) {
-            return AccountCreationResult.Failed(FailureReason.NAME_TOO_LONG)
-        }
-
-        // Kept from surf-transaction: a name that does NOT parse as a UUID is rejected here.
-        if (runCatching { UUID.fromString(normalizedName) }.isFailure) {
-            return AccountCreationResult.Failed(FailureReason.NAME_IS_UUID)
-        }
+        val normalizedName = AccountNameRules.normalize(name)
+        AccountNameRules.problem(normalizedName)?.let { return AccountCreationResult.Failed(it) }
 
         if (accountRpcService.existsByName(normalizedName)) {
             return AccountCreationResult.Failed(FailureReason.NAME_ALREADY_EXISTS)
         }
 
         val created = accountRpcService.create(ownerUuid, normalizedName, false)
+            ?: return AccountCreationResult.Failed(FailureReason.NAME_ALREADY_EXISTS)
         return AccountCreationResult.Success(created)
     }
 
@@ -63,16 +52,19 @@ object ClientAccountService {
             accountRpcService.findOrCreateDefault(playerUuid)
         }
 
+    /**
+     * The default account of [playerUuid] without creating one, for read paths (balances of
+     * arbitrary players, placeholders) that must not leave accounts behind.
+     */
+    suspend fun findDefaultAccount(playerUuid: UUID): Account? =
+        accountRpcService.findDefault(playerUuid)
+
     suspend fun deleteAccount(account: Account): AccountDeleteResult {
         if (account.defaultAccount) {
             return AccountDeleteResult.DEFAULT_ACCOUNT_CANNOT_BE_DELETED
         }
 
-        if (accountRpcService.delete(account.accountId) == 0L) {
-            return AccountDeleteResult.ACCOUNT_NOT_FOUND
-        }
-
-        return AccountDeleteResult.SUCCESS
+        return accountRpcService.delete(account.accountId)
     }
 
     suspend fun addMemberToAccount(
@@ -102,9 +94,4 @@ object ClientAccountService {
 
         return result
     }
-
-    suspend fun completeAccountNameSuggestions(
-        input: String,
-        maxSuggestions: Int
-    ): List<String> = accountRpcService.completeNames(input.lowercase(), maxSuggestions)
 }

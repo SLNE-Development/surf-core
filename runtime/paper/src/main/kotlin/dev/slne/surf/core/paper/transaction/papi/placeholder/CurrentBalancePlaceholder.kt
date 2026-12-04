@@ -15,6 +15,7 @@ object CurrentBalancePlaceholder : PapiPlaceholder("current-balance") {
 
         val balance = SurfTransactionApi.cachedBalance(player.uniqueId, currency) ?: return "..."
 
-        return balance.toPlainString()
+        // The stored balance has ten fractional digits; show the currency's own.
+        return currency.scale.format(balance).toPlainString()
     }
 }

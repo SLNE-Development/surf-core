@@ -30,7 +30,7 @@ internal class TransactionRepositoryImpl : TransactionRepository {
 
     override suspend fun persistTransaction(
         transaction: TransactionImpl
-    ): TransactionResult = reportUnexpectedAs(TransactionResult::DatabaseError) {
+    ): TransactionResult = reportUnexpectedAs("persistTransaction", TransactionResult::DatabaseError) {
         writer.writeCommitted(listOf(transaction)).asTransactionResult(
             onInsufficientFunds = TransactionResult.ReceiverInsufficientFunds,
             onWritten = { TransactionResult.Success(it.single()) }
@@ -49,7 +49,7 @@ internal class TransactionRepositoryImpl : TransactionRepository {
         }
 
         val transaction = ExternalDeposits.transaction(accountId, currencyName, amount, reference)
-        return reportUnexpectedAs(ExternalDepositResult::DatabaseError) {
+        return reportUnexpectedAs("persistExternalDeposit", ExternalDepositResult::DatabaseError) {
             writer.writeCommitted(listOf(transaction)).asExternalDepositResult(reference)
         }
     }
@@ -74,7 +74,7 @@ internal class TransactionRepositoryImpl : TransactionRepository {
             return TransactionResult.DatabaseError(TransactionErrors.invalidTransferPair())
         }
 
-        return reportUnexpectedAs(TransactionResult::DatabaseError) {
+        return reportUnexpectedAs("transfer", TransactionResult::DatabaseError) {
             writer.writeCommitted(listOf(senderTransaction, receiverTransaction))
                 .asTransactionResult(
                     onInsufficientFunds = TransactionResult.SenderInsufficientFunds,
@@ -132,9 +132,7 @@ internal class TransactionRepositoryImpl : TransactionRepository {
         reader.find(identifier)?.currentSnapshot()
     }
 
-    override suspend fun expireTransactions(): Int = reportUnexpectedAs(onError = { 0 }) {
-        lifecycle.expireAllDue()
-    }
+    override suspend fun expireTransactions(): Int = lifecycle.expireAllDue()
 
     override suspend fun balanceDecimal(
         accountId: UUID,
@@ -143,7 +141,12 @@ internal class TransactionRepositoryImpl : TransactionRepository {
         reader.availableBalance(accountId, currencyName)
     }
 
+    /**
+     * Runs [block]; an unexpected failure of [operation] is reported and logged here and returned
+     * to the caller as [onError] of its error code.
+     */
     private suspend fun <T> reportUnexpectedAs(
+        operation: String,
         onError: (SerializableError) -> T,
         block: suspend () -> T
     ): T = try {
@@ -151,7 +154,7 @@ internal class TransactionRepositoryImpl : TransactionRepository {
     } catch (cause: CancellationException) {
         throw cause
     } catch (cause: Exception) {
-        onError(TransactionErrors.unexpected(cause))
+        onError(TransactionErrors.unexpected(cause, operation))
     }
 }
 
@@ -163,6 +166,8 @@ private inline fun TransactionWriteResult.asTransactionResult(
     TransactionWriteResult.InsufficientFunds -> onInsufficientFunds
     TransactionWriteResult.UnknownAccountOrCurrency ->
         TransactionResult.DatabaseError(TransactionErrors.unknownAccountOrCurrency())
+
+    is TransactionWriteResult.InvalidAmount -> TransactionResult.DatabaseError(error)
 
     is TransactionWriteResult.CurrencyDisabled -> TransactionResult.CurrencyDisabled(currencyName)
 
@@ -184,6 +189,8 @@ private inline fun TransactionWriteResult.asPendingResult(
     TransactionWriteResult.UnknownAccountOrCurrency -> PendingTransactionResult.InvalidRequest(
         TransactionErrors.unknownAccountOrCurrency()
     )
+
+    is TransactionWriteResult.InvalidAmount -> PendingTransactionResult.InvalidRequest(error)
 
     is TransactionWriteResult.CurrencyDisabled ->
         PendingTransactionResult.CurrencyDisabled(currencyName)
@@ -218,6 +225,8 @@ internal fun TransactionWriteResult.asExternalDepositResult(
 
     TransactionWriteResult.UnknownAccountOrCurrency ->
         ExternalDepositResult.InvalidRequest(TransactionErrors.unknownAccountOrCurrency())
+
+    is TransactionWriteResult.InvalidAmount -> ExternalDepositResult.InvalidRequest(error)
 
     // External deposits bypass the disabled state and never debit or transfer; these outcomes
     // can only result from a programming error and are reported as such.

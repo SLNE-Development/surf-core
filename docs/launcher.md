@@ -96,8 +96,12 @@ The launcher publishes on Redis, using the surf-redis config of the platform's s
 | `ServiceStatusRedisEvent(UNREACHABLE)` | `ping.failure-threshold` failed pings in a row (once per outage). |
 | `ServiceStatusRedisEvent(REACHABLE)` | The first answered ping after UNREACHABLE. |
 
-The plugins do not fire start/online themselves when `SURF_LAUNCHED_BY_CORE` or
-`-DLAUNCHED_BY_CORE` is set (`LauncherConstants.isLaunchedByCore()`). Redis is optional: on a
+The plugins do not fire start themselves when `SURF_LAUNCHED_BY_CORE` or `-DLAUNCHED_BY_CORE` is
+set (`LauncherConstants.isLaunchedByCore()`). Paper also leaves online to the launcher in both
+cases. Velocity and Minestom leave online to the launcher only when `SURF_LAUNCHED_BY_CORE` is set
+(`LauncherConstants.launcherAnnouncesOnline()`): older launchers set only `-DLAUNCHED_BY_CORE` and
+detect "online" only by Paper's `For help, type "help"` line, so under them these plugins keep
+announcing online themselves. Redis is optional: on a
 fresh server the launcher waits until the surf-redis plugin created its folder; if Redis cannot be
 reached, the server runs without notifications. Proxies older than this version cannot decode
 `REACHABLE`; update the Velocity plugin together with the launcher.

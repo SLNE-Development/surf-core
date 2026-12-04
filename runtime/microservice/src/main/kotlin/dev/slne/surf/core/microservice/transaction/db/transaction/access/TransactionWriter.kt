@@ -23,7 +23,7 @@ import dev.slne.surf.database.libs.org.jetbrains.exposed.v1.r2dbc.ExposedR2dbcEx
 import dev.slne.surf.database.libs.org.jetbrains.exposed.v1.r2dbc.batchInsert
 import dev.slne.surf.database.libs.org.jetbrains.exposed.v1.r2dbc.insertAndGetId
 import dev.slne.surf.database.libs.org.jetbrains.exposed.v1.r2dbc.select
-import dev.slne.surf.database.libs.org.jetbrains.exposed.v1.r2dbc.transactions.suspendTransaction
+import dev.slne.surf.core.microservice.transaction.db.ledgerTransaction
 import dev.slne.surf.database.utils.asDataIntegrityViolation
 import it.unimi.dsi.fastutil.objects.ObjectOpenHashSet
 import kotlinx.coroutines.flow.singleOrNull
@@ -71,7 +71,7 @@ internal class TransactionWriter(private val reader: TransactionReader) {
         state: TransactionState,
         timeoutMillis: Long?
     ): TransactionWriteResult = try {
-        suspendTransaction {
+        ledgerTransaction {
             insertAll(transactions, state, timeoutMillis)
         }
     } catch (_: MinimumBalanceViolation) {
@@ -130,14 +130,14 @@ internal class TransactionWriter(private val reader: TransactionReader) {
         attempted: List<TransactionImpl>,
         expectedState: TransactionState,
         violation: R2dbcDataIntegrityViolationException
-    ): TransactionWriteResult = suspendTransaction {
+    ): TransactionWriteResult = ledgerTransaction {
         val storedById = reader.findAll(
             attempted.mapTo(ObjectOpenHashSet(attempted.size)) { it.identifier }
         )
 
         if (storedById.isEmpty()) {
             // None of our identifiers exist, so some other constraint failed.
-            return@suspendTransaction TransactionWriteResult.ConstraintViolation(violation)
+            return@ledgerTransaction TransactionWriteResult.ConstraintViolation(violation)
         }
 
         val stored = attempted.mapNotNull { storedById[it.identifier] }

@@ -10,9 +10,13 @@ import dev.slne.surf.core.i18n.Languages
 import dev.slne.surf.core.paper.deathmessages.database.Death
 import dev.slne.surf.core.paper.deathmessages.database.repository.DeathRepository
 import dev.slne.surf.core.paper.deathmessages.deathmessages.DeathMessageProvider
+import dev.slne.surf.core.paper.deathmessages.deathmessages.DeathMessageVariant
 import dev.slne.surf.core.paper.deathmessages.hook.SettingsHook
 import dev.slne.surf.core.paper.plugin
+import dev.slne.surf.core.paper.vanish.util.maySee
+import dev.slne.surf.core.core.client.vanish.VanishedPlayers
 import java.time.OffsetDateTime
+import java.util.*
 import java.util.concurrent.ConcurrentHashMap
 import net.kyori.adventure.text.Component
 import org.bukkit.entity.Entity
@@ -34,14 +38,27 @@ import org.bukkit.event.entity.PlayerDeathEvent
  * screen) and the death screen shows the new message in the player's language. Recording and
  * broadcasting happen on [EventPriority.MONITOR] once no plugin cancelled the death any more. The
  * inventory is read there too: Paper clears it only after the event.
+ *
+ * Vanish: a vanished dead player is announced only to players who may see them, a vanished killer is
+ * named only to players who may see them (the others get the message of the cause of death).
  */
 object PlayerDeathListener : Listener {
 
     /** What [onPlayerDeath] prepared for [onPlayerDeathFinal]; removed there, cancelled or not. */
     private class Prepared(val vanillaMessage: Component?, val broadcast: Broadcast?)
 
-    /** The message to broadcast: [replaced] by a listener of [PlayerDeathMessageEvent] or rendered per receiver. */
-    private class Broadcast(val replaced: Component?, val render: (String) -> Component)
+    /**
+     * The message to broadcast: [replaced] by a listener of [PlayerDeathMessageEvent] or rendered per
+     * receiver. [victim] and the [hiddenKiller] (a vanished player killer) are left out for receivers
+     * who may not see them: no message without the victim, [renderWithoutKiller] without the killer.
+     */
+    private class Broadcast(
+        val replaced: Component?,
+        val render: (String) -> Component,
+        val victim: UUID,
+        val hiddenKiller: UUID?,
+        val renderWithoutKiller: (String) -> Component,
+    )
 
     private val prepared = ConcurrentHashMap<PlayerDeathEvent, Prepared>()
 
@@ -83,24 +100,52 @@ object PlayerDeathListener : Listener {
         val hover = vanillaMessage?.colorIfAbsent(Colors.GRAY)
         val render = { language: String -> deathMessage.render(language).hoverEvent(hover) }
 
+        // A vanished killer is named to nobody who may not see them: not in the text, not in the
+        // hover (the vanilla message names them too), not to other plugins.
+        val hiddenKiller = (killerEntity as? Player)?.uniqueId?.takeIf { VanishedPlayers.isVanished(it) }
+        val renderWithoutKiller = if (hiddenKiller == null) {
+            render
+        } else {
+            val withoutKiller = DeathMessageProvider.choose(player, damageCause, null)
+            val renderWithout = { language: String -> withoutKiller.render(language) }
+            renderWithout
+        }
+
         // Listeners of the event see (and may replace) the message in the fallback language.
-        val original = render(Languages.FALLBACK)
+        val original = renderWithoutKiller(Languages.FALLBACK)
         val messageEvent = PlayerDeathMessageEvent(player, original, damageCause ?: EntityDamageEvent.DamageCause.CUSTOM)
         // no vanilla broadcast; the death screen still shows the vanilla message, or the new one below
         event.deathMessage(null)
-        event.deathScreenMessageOverride(vanillaMessage)
+        val victimSeesKiller = hiddenKiller == null || player.maySee(hiddenKiller)
+        val language = SurfTranslations.language(player.uniqueId)
+        event.deathScreenMessageOverride(if (victimSeesKiller) vanillaMessage else renderWithoutKiller(language))
         if (!messageEvent.call()) return null
 
         val replaced = messageEvent.message.takeIf { it !== original }
-        event.deathScreenMessageOverride(replaced ?: render(SurfTranslations.language(player.uniqueId)))
-        return Broadcast(replaced, render)
+        event.deathScreenMessageOverride(replaced ?: if (victimSeesKiller) render(language) else renderWithoutKiller(language))
+        return Broadcast(replaced, render, player.uniqueId, hiddenKiller, renderWithoutKiller)
     }
 
-    /** Sends the message to every player who has death messages enabled, in their own language. */
+    /**
+     * Sends the message to every player who has death messages enabled, in their own language,
+     * except to players who may not see the dead player; players who may not see a vanished killer
+     * get the message without them (see [DeathMessageVariant]).
+     */
     private fun broadcast(message: Broadcast) {
         forEachPlayer { receiver ->
-            if (SettingsHook.hasDeathMessagesEnabled(receiver.uniqueId)) {
-                receiver.sendMessage(message.replaced ?: message.render(SurfTranslations.language(receiver.uniqueId)))
+            if (!SettingsHook.hasDeathMessagesEnabled(receiver.uniqueId)) return@forEachPlayer
+
+            val variant = DeathMessageVariant.of(
+                seesVictim = receiver.maySee(message.victim),
+                seesKiller = message.hiddenKiller?.let(receiver::maySee) ?: true,
+            )
+            val language by lazy { SurfTranslations.language(receiver.uniqueId) }
+            // A replacement by another plugin was made from the message without a hidden killer.
+            when (variant) {
+                DeathMessageVariant.NONE -> Unit
+                DeathMessageVariant.FULL -> receiver.sendMessage(message.replaced ?: message.render(language))
+                DeathMessageVariant.WITHOUT_KILLER ->
+                    receiver.sendMessage(message.replaced ?: message.renderWithoutKiller(language))
             }
         }
     }

@@ -21,6 +21,8 @@ import java.util.concurrent.CopyOnWriteArrayList
 import java.util.concurrent.atomic.AtomicLong
 import java.util.concurrent.atomic.AtomicReference
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 
 private val log = logger()
 
@@ -28,6 +30,7 @@ private val log = logger()
  * Where [SettingsService] loads and stores player values and announces changes; replaced in tests.
  */
 internal interface SettingsBackend {
+    suspend fun findAllSettings(): List<Setting>
     suspend fun findPlayerSettings(playerUuid: UUID): Map<String, String>
     suspend fun savePlayerSettings(playerUuid: UUID, values: Map<String, String>)
     suspend fun createSettings(defaultValues: Map<String, String>): List<Setting>
@@ -36,6 +39,8 @@ internal interface SettingsBackend {
 
     /** The microservice and Redis. */
     object Remote : SettingsBackend {
+        override suspend fun findAllSettings() = settingsRpcService.findAllSettings()
+
         override suspend fun findPlayerSettings(playerUuid: UUID) = settingsRpcService.findPlayerSettings(playerUuid)
 
         override suspend fun savePlayerSettings(playerUuid: UUID, values: Map<String, String>) {
@@ -70,6 +75,14 @@ internal interface SettingsBackend {
  */
 object SettingsService {
     private val registry = AtomicReference(SettingRegistry.EMPTY)
+
+    /**
+     * Serializes changes of [registry] that read from the microservice: a refresh reads every
+     * setting and replaces the registry, a registration stores settings and adds them. Without it
+     * a refresh that read before a registration was stored could replace the registry after the
+     * registration added its settings, dropping them again.
+     */
+    private val registryWriteLock = Mutex()
     private val playerCache = ConcurrentHashMap<UUID, PlayerSettings>()
     private val changeListeners = CopyOnWriteArrayList<(playerUuid: UUID, settingNames: Set<String>) -> Unit>()
 
@@ -302,8 +315,8 @@ object SettingsService {
     fun settingsByDeclaration(): DeclaredSettings = partitionByDeclaration(settings, declaredNames)
 
     /** Reloads every setting stored in the database from the microservice. */
-    suspend fun refreshSettings() {
-        val loaded = settingsRpcService.findAllSettings()
+    suspend fun refreshSettings() = registryWriteLock.withLock {
+        val loaded = backend.findAllSettings()
 
         val byName = mutableObject2ObjectMapOf<String, Setting>(loaded.size)
         for (setting in loaded) {
@@ -330,16 +343,27 @@ object SettingsService {
         val before = registry.get().byName
         val changed = defaultValues.filter { (name, default) -> before[name]?.defaultValue != default }.keys
 
-        if (changed.isNotEmpty()) {
-            val created = backend.createSettings(defaultValues.filterKeys { it in changed })
+        val result = LinkedHashMap<String, Setting>(defaultValues.size)
+        for (name in defaultValues.keys) {
+            if (name !in changed) result[name] = before.getValue(name)
+        }
 
-            registry.updateAndGet { current ->
-                val copy = mutableObject2ObjectMapOf<String, Setting>(current.byName.size + created.size)
-                copy.putAll(current.byName)
-                for (setting in created) {
-                    copy[setting.name] = setting
+        if (changed.isNotEmpty()) {
+            // stored and added under the lock, so no refresh that read before the store can drop them
+            val created = registryWriteLock.withLock {
+                backend.createSettings(defaultValues.filterKeys { it in changed }).also { created ->
+                    registry.updateAndGet { current ->
+                        val copy = mutableObject2ObjectMapOf<String, Setting>(current.byName.size + created.size)
+                        copy.putAll(current.byName)
+                        for (setting in created) {
+                            copy[setting.name] = setting
+                        }
+                        SettingRegistry(copy)
+                    }
                 }
-                SettingRegistry(copy)
+            }
+            for (setting in created) {
+                result[setting.name] = setting
             }
 
             try {
@@ -353,8 +377,11 @@ object SettingsService {
             }
         }
 
-        val byName = registry.get().byName
-        return defaultValues.keys.associateWith { byName.getValue(it) }
+        // built from what was stored, not read back from the registry, which a refresh may have
+        // replaced meanwhile
+        return defaultValues.keys.associateWith { name ->
+            result[name] ?: error("The microservice did not return the setting $name")
+        }
     }
 }
 

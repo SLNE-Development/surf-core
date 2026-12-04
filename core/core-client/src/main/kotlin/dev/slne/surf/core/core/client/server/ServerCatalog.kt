@@ -10,6 +10,7 @@ import dev.slne.surf.core.core.common.server.rpc.ServerCatalogEntry
 import dev.slne.surf.core.core.common.server.rpc.ServerCatalogRpcService
 import dev.slne.surf.core.core.common.util.rethrowIfCancelled
 import dev.slne.surf.monitoring.metrics.timed
+import kotlinx.coroutines.CompletableDeferred
 
 /**
  * The client side of the persistent server catalog (API-03): registers this server and answers
@@ -26,12 +27,23 @@ object ServerCatalog {
      */
     suspend fun register(server: CommonSurfServer): Boolean = try {
         rpc.saveServer(server.name, server.displayName, server.category, server is SurfProxyServer)
+        registered.complete(Unit)
         true
     } catch (e: Exception) {
         rethrowIfCancelled(e)
         log.atWarning().log("Could not register %s in the server catalog (retrying): %s", server.name, e.toString())
         false
     }
+
+    private val registered = CompletableDeferred<Unit>()
+
+    /**
+     * Waits until this server was registered in the catalog once, which also mapped its legacy
+     * playtime rows to its name (SPV-04). Playtime loads that count per server wait for it, or a
+     * player who joined before the mapping would be counted (and paid) from zero and paid the old
+     * playtime again after the next join.
+     */
+    suspend fun awaitRegistered() = registered.await()
 
     suspend fun find(name: String): KnownSurfServer? = rpc.findServer(name)?.toKnown()
 

@@ -12,9 +12,19 @@ import dev.slne.surf.core.core.common.server.ServerLiveness
  * no registry entry at all for that long as observed by this node (a lost entry is rewritten by
  * the owner's next heartbeat, so a short gap after a Redis flush closes nothing). [ownName] is
  * never gone.
+ *
+ * Nothing is reaped while this node sees no other node alive ([trustsView]): then the problem is
+ * more likely this node's clock or its stale copy of the registry than every other node being
+ * dead, and reaping would close the sessions of players who are online. The cost: in a network of
+ * two nodes the leftovers of a dead one wait for its restart (each node closes its own leftovers on
+ * start).
  */
 class RegistryReaper(private val ownName: String) {
     private val missingSince = HashMap<String, Long>()
+
+    /** Whether this node's view of the registry is plausible enough to reap from it at [now]. */
+    fun trustsView(heartbeats: Map<String, Long>, now: Long): Boolean =
+        heartbeats.any { (name, heartbeatAt) -> name != ownName && ServerLiveness.isAlive(heartbeatAt, now) }
 
     /** The names of the registry entries to remove. */
     fun deadEntries(heartbeats: Map<String, Long>, now: Long): Set<String> =

@@ -15,7 +15,7 @@ supertypes and isolates failing handlers.
 | 3.0                                                          | 3.1                                                                                       |
 |--------------------------------------------------------------|-------------------------------------------------------------------------------------------|
 | `SurfCoreApi.registerListener(listener)` + `dev.slne.surf.core.api.event.SurfEventHandler` | `SurfEventBus.registerListeners(listener)` + `dev.slne.surf.api.core.event.SurfEventHandler`; call `SurfEventBus.unregisterListeners(listener)` in `onDisable` |
-| `SurfCoreApi.subscribe(Event::class) { … }`, `SurfCoreApi.subscribe<Event> { … }` (`api.util`) | `SurfEventBus.on<Event> { … }` (returns a handle for unregistering)               |
+| `SurfCoreApi.subscribe(Event::class) { … }`, `SurfCoreApi.subscribe<Event> { … }` (`api.util`) | `val handle = SurfEventBus.on<Event> { … }`; later `SurfEventBus.unregisterListeners(handle)` |
 | `SurfCoreApi.fireEvent(event)`                               | removed: only surf-core fires network events                                              |
 | `api.event.SurfPlayerConnectEvent(player, name)`             | `api.player.event.SurfPlayerGlobalConnectEvent(playerUuid, name, sessionId, proxyName, serverName, transferred)` |
 | `api.event.SurfPlayerDisconnectEvent(player, name, lastServer)` | `api.player.event.SurfPlayerGlobalDisconnectEvent(playerUuid, name, sessionId, proxyName, lastServerName)` |

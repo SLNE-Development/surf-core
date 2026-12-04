@@ -502,5 +502,7 @@ network is updated at once, like a 3.0 release.
       after 90 s.
 - [ ] Playtime is keyed by the server name from now on. Each backend server maps its old rows
       (stored under its display name) when it registers on its first start; start every server
-      once. Display names that no server uses any more stay as they are; map them by hand if
+      once. That first registration rewrites all legacy rows of the server (one `UPDATE` on
+      `playtime_sessions` per server); paycheck loads on the server wait until it is done, so the
+      paid-out marks are computed from the whole playtime. Display names that no server uses any more stay as they are; map them by hand if
       wanted (see [schema-migrations.md](schema-migrations.md), "SPV-04").

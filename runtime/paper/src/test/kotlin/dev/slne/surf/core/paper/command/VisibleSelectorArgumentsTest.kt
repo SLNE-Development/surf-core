@@ -85,4 +85,80 @@ class VisibleSelectorArgumentsTest {
     fun `entities other than players are never filtered`() {
         assertFalse(hiddenFrom(player(), zombie, visibility))
     }
+
+    // ---- resolveVisible: hidden players leave the pool before sort and limit -------------------
+
+    private data class Target(val name: String, val distance: Int, val hidden: Boolean = false)
+
+    private val admin = Target("Admin", distance = 1, hidden = true)
+    private val alice = Target("Alice", distance = 2)
+    private val bob = Target("Bob", distance = 3)
+    private val world = listOf(admin, alice, bob)
+
+    /** A tiny vanilla: `@p` = nearest one, `@a[limit=n]` = first n by distance, `name=!"x"` excludes. */
+    private fun fakeVanilla(selector: String): List<Target> {
+        val excluded = Regex("name=!\"([^\"]*)\"").findAll(selector).map { it.groupValues[1] }.toSet()
+        val limit = when {
+            selector.startsWith("@p") -> 1
+            else -> Regex("limit=([0-9]+)").find(selector)?.groupValues?.get(1)?.toInt() ?: Int.MAX_VALUE
+        }
+        return world.filterNot { it.name in excluded }.sortedBy { it.distance }.take(limit)
+    }
+
+    private fun resolve(input: String, calls: MutableList<String> = mutableListOf()) =
+        resolveVisible(input, fakeVanilla(input), { it.hidden }, { it.name }) { calls += it; fakeVanilla(it) }
+
+    @Test
+    fun `@p picks the nearest visible player when the nearest is hidden`() {
+        assertEquals(listOf(alice), resolve("@p"))
+    }
+
+    @Test
+    fun `a limit still returns that many visible entities`() {
+        assertEquals(listOf(alice, bob), resolve("@a[limit=2]"))
+    }
+
+    @Test
+    fun `a selector that only matched hidden players matches nothing`() {
+        val onlyAdmin = resolveVisible("@p", listOf(admin), { it.hidden }, { it.name }) { emptyList() }
+        assertEquals(emptyList<Target>(), onlyAdmin)
+    }
+
+    @Test
+    fun `a plain name is not resolved again`() {
+        val calls = mutableListOf<String>()
+        assertEquals(emptyList<Target>(), resolveVisible("Admin", listOf(admin), { it.hidden }, { it.name }) { calls += it; world })
+        assertEquals(emptyList<String>(), calls)
+    }
+
+    @Test
+    fun `a selector without hidden players is not resolved again`() {
+        val calls = mutableListOf<String>()
+        resolveVisible("@a", listOf(alice, bob), { it.hidden }, { it.name }) { calls += it; world }
+        assertEquals(emptyList<String>(), calls)
+    }
+
+    @Test
+    fun `a failing re-resolution never returns the hidden player`() {
+        val result = resolveVisible("@e[name=Admin]", listOf(admin, alice), { it.hidden }, { it.name }) { error("inapplicable option") }
+        assertEquals(listOf(alice), result)
+    }
+
+    @Test
+    fun `names that do not exclude the hidden player stop the loop`() {
+        val calls = mutableListOf<String>()
+        val result = resolveVisible("@p", listOf(admin), { it.hidden }, { it.name }) { calls += it; listOf(admin) }
+        assertEquals(emptyList<Target>(), result)
+        assertEquals(1, calls.size)
+    }
+
+    @Test
+    fun `excluded names are added to the selector's options`() {
+        assertEquals("@r[name=!\"Admin\"]", excludingNames("@r", listOf("Admin")))
+        assertEquals("@e[name=!\"A\",name=!\"B\"]", excludingNames("@e[]", listOf("A", "B")))
+        assertEquals(
+            "@e[type=player,nbt={a:[1,2]},name=!\"Admin\"]",
+            excludingNames("@e[type=player,nbt={a:[1,2]}] ", listOf("Admin")),
+        )
+    }
 }

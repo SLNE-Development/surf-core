@@ -25,7 +25,7 @@ import dev.slne.surf.core.core.common.permission.CorePermissions
 import dev.slne.surf.core.core.common.player.lastKnownNameOrUuid
 import dev.slne.surf.core.api.minestom.command.argument.offlinePlayerArgument
 import dev.slne.surf.core.api.minestom.util.asPlayerViewer
-import dev.slne.surf.core.minestom.command.CONFIRMATION_LIFETIME
+import dev.slne.surf.core.core.client.command.CONFIRMATION_LIFETIME
 import dev.slne.surf.core.minestom.command.MinestomAdminAction
 import dev.slne.surf.core.minestom.command.anyExecutorSuspend
 import dev.slne.surf.core.minestom.command.failCommand

@@ -5,6 +5,7 @@ import dev.slne.surf.core.microservice.MicroserviceModule
 import dev.slne.surf.core.microservice.CoreSchemas
 import dev.slne.surf.core.microservice.createSchemaWithTables
 import dev.slne.surf.core.microservice.error.registerReportedRpcService
+import dev.slne.surf.core.microservice.playtime.db.table.PlaytimePayoutsTable
 import dev.slne.surf.core.microservice.playtime.db.table.PlaytimeSessionsTable
 import dev.slne.surf.core.microservice.playtime.db.table.PlaytimeStreakPausesTable
 import dev.slne.surf.core.microservice.playtime.db.table.PlaytimeStreaksTable
@@ -17,7 +18,8 @@ object PlaytimeMicroserviceModule : MicroserviceModule {
             CoreSchemas.playtime,
             PlaytimeSessionsTable,
             PlaytimeStreaksTable,
-            PlaytimeStreakPausesTable
+            PlaytimeStreakPausesTable,
+            PlaytimePayoutsTable
         )
     }
 

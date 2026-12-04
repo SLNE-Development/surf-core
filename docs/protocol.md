@@ -309,6 +309,14 @@ RPC: `PlaytimeRpcService`. Clients track running sessions and persist them throu
 - `findPlaytimeSeconds(playerUuid, server?, category?, excludedSessionId?): Long` - summed by
   the database; the caller adds its running session and excludes its stored save
 - `findPlaytimePerPlayer(filter): Map<UUID, Long>`
+- `createMissingPayoutMarks(playerUuid, server, initialMarks): Map<PlaytimePayoutKind, Long>` -
+  the paid-out marks of a joining player (playtime on that server in seconds up to which each
+  payout kind was paid); kinds without a stored mark get the given initial one (the last interval
+  boundary already passed, so nothing is paid retroactively)
+- `claimPayout(playerUuid, server, kind, boundarySeconds): Boolean` - moves the mark to the
+  boundary in one conditional update; only a caller that moved it pays out, so a rejoin or a
+  second server cannot pay the same interval again. The client claims before depositing and
+  never in the per-second tick (see `PayCheckService`)
 - `findStreak(playerUuid): PlaytimeStreak?`
 - `calculateStreak(playerUuid): Int` - not stored
 - `updateLoginStreak(playerUuid, today): LoginStreakUpdate` - `Created` / `Updated`; the whole

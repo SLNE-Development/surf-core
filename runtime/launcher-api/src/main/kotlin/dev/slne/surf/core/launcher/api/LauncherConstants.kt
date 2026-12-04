@@ -9,8 +9,8 @@ object LauncherConstants {
 
     /**
      * Whether this server process was started by the surf-core launcher, which then publishes the
-     * server's start and online events itself. Accepts the environment variable (set for every
-     * command, also start scripts) and the system property (older launchers).
+     * server's start event itself (online: see [launcherAnnouncesOnline]). Accepts the environment
+     * variable (set for every command, also start scripts) and the system property (older launchers).
      */
     @JvmStatic
     fun isLaunchedByCore(): Boolean =

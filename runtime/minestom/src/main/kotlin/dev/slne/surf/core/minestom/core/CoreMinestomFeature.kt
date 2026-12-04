@@ -62,7 +62,7 @@ object CoreMinestomFeature : MinestomFeature {
             startedAt = OffsetDateTime.now(),
         )
 
-        // Under the launcher, the launcher announces start and online itself.
+        // Under the launcher, the launcher announces start itself (online: see below).
         val launchedByCore = LauncherConstants.isLaunchedByCore()
         if (!launchedByCore) {
             SurfEventBus.fire(SurfServerStartEvent(server.name))

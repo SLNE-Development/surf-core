@@ -232,6 +232,31 @@ class ConfigStoreTest {
     }
 
     @Test
+    fun `export and import of a feature not registered here keep the seeded defaults`() = runBlocking {
+        val rpc = FakeConfigRpc()
+        rpc.entries += ConfigEntry("elsewhere", "global", "header", "\"H\"")
+        rpc.entries += ConfigEntry("elsewhere", "global", "footer", "\"edited\"", 1, "admin")
+        ConfigStore.rpcOverride = rpc
+        ConfigStore.start(ConfigIdentity("lobby01", "lobby"), folder)
+
+        val export = ConfigCommands.export("en", "elsewhere", "")
+        assertTrue(export is CommandOutcome.Reply, export.toString())
+        val file = folder.resolve("config-export").resolve("elsewhere.yml")
+        val exported = file.readText()
+        assertTrue("header" in exported && "edited" in exported, exported)
+
+        // Re-importing the export changes nothing: the unedited header is not pinned by the admin.
+        ConfigCommands.import("en", "elsewhere", "", "admin")
+        assertEquals("default", rpc.entries.single { it.key == "header" }.updatedBy)
+
+        // Only a key that really differs is written.
+        file.writeText(exported.replace("edited", "new footer"))
+        ConfigCommands.import("en", "elsewhere", "", "admin")
+        assertEquals("default", rpc.entries.single { it.key == "header" }.updatedBy)
+        assertEquals("\"new footer\"", rpc.entries.single { it.key == "footer" }.value)
+    }
+
+    @Test
     fun `config command lines keep the value as typed and read the scope flag only at the end`() {
         val spaced = ConfigCommands.parse("header Hallo  Welt --server lobby01")
         assertEquals("Hallo  Welt", spaced.valueAfter("header"))

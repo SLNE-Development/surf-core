@@ -227,9 +227,9 @@ object ConfigCommands {
     /** The effective config of [feature] on this server (defaults included when registered here). */
     private fun effectiveTree(feature: String): JsonObject {
         val configs = ConfigStore.configsOf(feature)
-        val defaults = defaultsOf(feature)
         return if (configs.isEmpty()) {
-            ConfigTree.resolve(feature, defaults, ConfigStore.entries, ConfigStore.identity.scopes)
+            val entries = ConfigStore.entries
+            ConfigTree.resolve(feature, defaultsFor(feature, entries), entries, ConfigStore.identity.scopes)
         } else {
             configs.fold(JsonObject(emptyMap())) { tree, config ->
                 val value: JsonElement = config.json
@@ -246,8 +246,18 @@ object ConfigCommands {
             is ConfigScope.Category -> listOf(ConfigScope.Global, scope)
             is ConfigScope.Server -> if (scope.name == identity.server) identity.scopes else listOf(ConfigScope.Global, scope)
         }
-        return ConfigTree.resolve(feature, defaultsOf(feature), entries, scopes)
+        return ConfigTree.resolve(feature, defaultsFor(feature, entries), entries, scopes)
     }
+
+    /**
+     * The defaults layer for the admin commands: the jar defaults when [feature] is registered on
+     * this server, otherwise the defaults seeded into the store by the servers that run it.
+     * [ConfigTree.resolve] skips seeded entries, so without this a feature that is not registered
+     * here (e.g. `chat` on the proxy) would resolve to only its edited keys: `export` would write
+     * an incomplete file and `import` would take every unedited default as changed and pin it.
+     */
+    private fun defaultsFor(feature: String, entries: Collection<ConfigEntry>): JsonObject =
+        if (ConfigStore.configsOf(feature).isEmpty()) ConfigTree.seededDefaults(feature, entries) else defaultsOf(feature)
 
     private fun defaultsOf(feature: String): JsonObject =
         ConfigStore.configsOf(feature).fold(JsonObject(emptyMap())) { tree, config -> ConfigTree.merge(tree, config.treeDefaults) as JsonObject }

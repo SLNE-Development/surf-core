@@ -20,6 +20,12 @@ interface SurfHistoryApi {
     /** See [HistoryCapability.lastSeen] with a viewer: answers for a hidden player like for an offline one. */
     suspend fun lastSeen(uuid: UUID, viewer: PlayerViewer): OffsetDateTime?
     suspend fun lastKnownName(uuid: UUID): String?
+
+    /** See [HistoryCapability.hasPlayedBefore]. */
+    suspend fun hasPlayedBefore(uuid: UUID): Boolean
+
+    /** See [HistoryCapability.lastServerName]. */
+    suspend fun lastServerName(uuid: UUID): String?
     suspend fun nameHistory(uuid: UUID): NameHistory
     suspend fun ipHistory(uuid: UUID): IpAddressHistory
     suspend fun textureHistory(uuid: UUID): TextureHistory

@@ -211,3 +211,15 @@ filter.
 
 Enums the core returns (`SurfServerState`, `PlatformState`, `TransactionState`, ...) and sealed
 results may grow in minor releases: give every `when` over them an `else` branch.
+
+## Players: history and playtime
+
+- New: `HistoryCapability.hasPlayedBefore()` (whether the network knows the uuid) and
+  `lastServerName()` (current server, or the server the player left from).
+- New: `NameHistory.latest` and `name in nameHistory` (ignoring case).
+- `PlaytimeCapability.totalPlaytime()`, `playtimeOnServer(...)` and `playtimeInCategory(...)`
+  return `kotlin.time.Duration` instead of seconds as `Long`
+  (`player.totalPlaytime().inWholeSeconds` gives the old value). `SurfPlaytimeApi` keeps its
+  seconds-based functions.
+- `SurfPlayer` stays a value class (see `docs/api-conventions.md`); its KDoc now says when it is
+  boxed and that it is meant for Kotlin, not Java.

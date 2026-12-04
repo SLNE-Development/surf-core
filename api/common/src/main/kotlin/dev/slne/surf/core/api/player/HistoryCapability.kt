@@ -36,6 +36,21 @@ interface HistoryCapability {
      */
     suspend fun lastKnownName(): String? = SurfHistoryApi.lastKnownName(uuid)
 
+    /**
+     * Whether this player ever joined the network (they are online, or the network has a record
+     * of them). `SurfCoreApi.player(uuid)` accepts any uuid; this tells whether it belongs to a
+     * player of the network.
+     */
+    suspend fun hasPlayedBefore(): Boolean = SurfHistoryApi.hasPlayedBefore(uuid)
+
+    /**
+     * The name of the backend server this player is on now, or the one they were on when they
+     * left last; `null` if not known. Like [lastSeen] without a viewer, this tells where a
+     * vanished player is. Look the server up with `SurfCoreApi.knownServer(name)` (also when it
+     * is not running) or `SurfCoreApi.server(name)`.
+     */
+    suspend fun lastServerName(): String? = SurfHistoryApi.lastServerName(uuid)
+
     /** The names this player has joined with. */
     suspend fun nameHistory(): NameHistory = SurfHistoryApi.nameHistory(uuid)
 

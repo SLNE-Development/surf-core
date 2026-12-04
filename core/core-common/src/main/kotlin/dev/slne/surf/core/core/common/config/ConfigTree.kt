@@ -95,6 +95,21 @@ object ConfigTree {
         return result
     }
 
+    /**
+     * The defaults of [feature] as seeded into the store (its global entries authored
+     * [ConfigEntry.DEFAULT_AUTHOR]). For a server that does not register [feature] itself and so
+     * has no defaults from a jar: the admin commands use these to show, export and compare the
+     * full config instead of only the edited keys. Entries that are not valid JSON are skipped.
+     */
+    fun seededDefaults(feature: String, entries: Collection<ConfigEntry>): JsonObject {
+        var result = JsonObject(emptyMap())
+        for (entry in entries.filter { it.feature == feature && it.isSeededDefault }.sortedBy { it.key.count { c -> c == '.' } }) {
+            val value = runCatching { json.parseToJsonElement(entry.value) }.getOrNull() ?: continue
+            result = with(result, entry.key, merge(get(result, entry.key), value))
+        }
+        return result
+    }
+
     /** Each top-level key of [root] with its value as JSON text, as seeded into the store. */
     fun topLevel(root: JsonObject): Map<String, String> = root.mapValues { (_, value) -> value.toString() }
 

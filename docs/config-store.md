@@ -41,6 +41,9 @@ Seeded entries only *show* the defaults (in `get`, `export` and a web interface)
 applied. Every server uses the defaults of its own jar, so during a rollout with two plugin
 versions the effective value of a key nobody edited depends on the server's version, not on which
 server started last. To apply a value network-wide, set it (any author other than `default`).
+On a server that does not register the feature itself (e.g. `chat` on the proxy), the admin
+commands (`get`, `export`, `import`) take the seeded entries as the defaults, so an export there
+is complete and an import only writes the keys that really differ.
 
 ### Writing from outside (web interface)
 

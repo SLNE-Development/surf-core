@@ -83,14 +83,21 @@ class LokiShipperTest {
 
     @Test
     fun `a rejected batch is dropped instead of retried forever`() {
-        val calls = AtomicInteger()
-        val shipper = LokiShipper({ identity }, { calls.incrementAndGet(); 400 }, LokiOptions(batchSize = 2, flushMillis = 100))
+        val bodies = CopyOnWriteArrayList<ByteArray>()
+        val shipper = LokiShipper(
+            { identity },
+            { body -> bodies += body; if (messages(listOf(body)).any { it.startsWith("bad") }) 400 else 204 },
+            LokiOptions(batchSize = 2, flushMillis = 100),
+        )
         shipper.start()
         try {
             repeat(2) { shipper.offer(line("bad $it")) }
-            waitUntil { calls.get() >= 1 && shipper.buffered == 0 }
-            Thread.sleep(300)
-            assertEquals(1, calls.get())
+            waitUntil { messages(bodies).size >= 2 }
+            repeat(2) { shipper.offer(line("good $it")) }
+            waitUntil { messages(bodies).containsAll(listOf("good 0", "good 1")) }
+            // A retried batch would be put back in front of the new lines and sent again.
+            val sent = messages(bodies)
+            assertEquals(listOf("bad 0", "bad 1", "good 0", "good 1"), sent)
         } finally {
             shipper.stop()
         }

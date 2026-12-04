@@ -18,7 +18,7 @@ dependencies {
 
     compileOnly(libs.luckperms.api)
     compileOnly(libs.mini.placeholders)
-    compileOnly("dev.slne.surf.punish:surf-punish-api-common:+")
+    compileOnly(libs.surf.punish.api.common)
 
     // Kotlin and Caffeine 3 are provided at runtime by surf-api; shading twitch4j's older copies
     // (Kotlin via okhttp, Caffeine 2 via its cache provider) would clash with them.
@@ -30,14 +30,4 @@ dependencies {
     implementation(libs.xanthic.cache.caffeine3) {
         exclude(group = "com.github.ben-manes.caffeine")
     }
-    api(libs.openai) {
-        exclude(group = "org.apache.httpcomponents.client5")
-        exclude(group = "org.apache.httpcomponents.core5")
-        exclude(group = "org.jetbrains.kotlin")
-    }
-}
-
-sourceSets.test {
-    compileClasspath += sourceSets.main.get().compileClasspath
-    runtimeClasspath += sourceSets.main.get().compileClasspath
 }

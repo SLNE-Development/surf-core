@@ -1,42 +1,34 @@
 package dev.slne.surf.core.core.client.chat.ai
 
 import com.github.benmanes.caffeine.cache.Caffeine
-import com.openai.client.OpenAIClientAsync
-import com.openai.client.okhttp.OpenAIOkHttpClientAsync
-import com.openai.models.moderations.Moderation
-import com.openai.models.moderations.ModerationCreateParams
 import com.sksamuel.aedile.core.asLoadingCache
+import dev.slne.surf.api.core.util.logger
 import dev.slne.surf.core.core.client.chat.config.AiModerationThresholds
 import dev.slne.surf.core.core.client.chat.config.aiModerationConfig
 import dev.slne.surf.core.core.client.chat.config.openAiApiKey
-import com.openai.core.LogLevel
 import dev.slne.surf.core.core.common.chat.aimoderation.ModerationCategory
 import dev.slne.surf.core.core.common.chat.aimoderation.ModerationClassificationAction
 import dev.slne.surf.core.core.common.chat.aimoderation.ModerationClassificationResult
 import it.unimi.dsi.fastutil.objects.Object2DoubleMap
 import it.unimi.dsi.fastutil.objects.Object2DoubleOpenHashMap
+import java.io.IOException
+import java.net.URI
+import java.net.http.HttpClient
+import java.net.http.HttpRequest
+import java.net.http.HttpResponse
+import java.time.Duration
 import kotlin.time.Duration.Companion.hours
 import kotlin.time.toJavaDuration
 import kotlinx.coroutines.future.await
 
 object OpenAiService {
-    /** What a client was built with; it is rebuilt when the key or the log level changes. */
-    private data class ClientSettings(val apiKey: String, val logLevel: LogLevel)
+    private val log = logger()
 
-    @Volatile
-    private var current: Pair<ClientSettings, OpenAIClientAsync>? = null
+    private val http: HttpClient = HttpClient.newBuilder()
+        .connectTimeout(Duration.ofSeconds(10))
+        .build()
 
-    private fun client(): OpenAIClientAsync {
-        val settings = ClientSettings(openAiApiKey, aiModerationConfig.logLevel)
-        current?.let { (builtWith, client) -> if (builtWith == settings) return client }
-
-        val client = OpenAIOkHttpClientAsync.builder()
-            .apiKey(settings.apiKey)
-            .logLevel(settings.logLevel)
-            .build()
-        current = settings to client
-        return client
-    }
+    private val endpoint = URI.create(OpenAiModeration.ENDPOINT)
 
     private val scoreCache = Caffeine
         .newBuilder()
@@ -75,24 +67,50 @@ object OpenAiService {
     private suspend fun fetchCategoryScores(
         input: ModerationInput
     ): Object2DoubleMap<ModerationCategory> {
-        val params = ModerationCreateParams.builder()
-            .model(input.model)
-            .input(
-                buildString {
-                    appendLine("[GAME_CHAT: MINECRAFT]")
-                    appendLine("[MESSAGE_TYPE: ${input.messageType}]")
-                    append(input.message)
-                }
-            )
+        val logLevel = aiModerationConfig.logLevel
+        val body = OpenAiModeration.requestBody(
+            input.model,
+            buildString {
+                appendLine("[GAME_CHAT: MINECRAFT]")
+                appendLine("[MESSAGE_TYPE: ${input.messageType}]")
+                append(input.message)
+            }
+        )
+        if (logLevel >= OpenAiLogLevel.DEBUG) log.atInfo().log("OpenAI moderation request: %s", body)
+
+        val request = HttpRequest.newBuilder(endpoint)
+            .timeout(Duration.ofSeconds(30))
+            .header("Authorization", "Bearer $openAiApiKey")
+            .header("Content-Type", "application/json")
+            .POST(HttpRequest.BodyPublishers.ofString(body))
             .build()
+        val started = System.nanoTime()
+        val response = OpenAiRetry.send(
+            status = { it.statusCode() },
+            retryAfterMs = { it.headers().firstValue("retry-after-ms").orElse(null) },
+            retryAfter = { it.headers().firstValue("retry-after").orElse(null) },
+            onRetry = { retry, reason, wait ->
+                if (logLevel >= OpenAiLogLevel.INFO) {
+                    log.atInfo().log("OpenAI moderation retry %d after %s, waiting %s", retry, reason, wait)
+                }
+            },
+        ) {
+            http.sendAsync(request, HttpResponse.BodyHandlers.ofString()).await()
+        }
+        val millis = (System.nanoTime() - started) / 1_000_000
+        val status = response.statusCode()
 
-        val result = client().moderations()
-            .create(params)
-            .await()
-            .results()
-            .single()
+        if (status !in 200..299) {
+            val message = OpenAiModeration.errorMessage(response.body()) ?: response.body().take(200)
+            if (logLevel >= OpenAiLogLevel.ERROR) {
+                log.atWarning().log("OpenAI moderation failed with HTTP %d after %d ms: %s", status, millis, message)
+            }
+            throw IOException("OpenAI moderation failed with HTTP $status: $message")
+        }
+        if (logLevel >= OpenAiLogLevel.INFO) log.atInfo().log("OpenAI moderation answered HTTP %d in %d ms", status, millis)
+        if (logLevel >= OpenAiLogLevel.DEBUG) log.atInfo().log("OpenAI moderation response: %s", response.body())
 
-        return categoryScoresByAi(result.categoryScores())
+        return OpenAiModeration.categoryScores(response.body())
     }
 
     private fun decideAction(categories: Set<ModerationCategory>): ModerationClassificationAction {
@@ -101,26 +119,6 @@ object OpenAiService {
         }
 
         return ModerationClassificationAction.NONE
-    }
-
-    private fun categoryScoresByAi(scores: Moderation.CategoryScores): Object2DoubleMap<ModerationCategory> {
-        val map = Object2DoubleOpenHashMap<ModerationCategory>()
-
-        map.put(ModerationCategory.HARASSMENT, scores.harassment())
-        map.put(ModerationCategory.HARASSMENT_THREATENING, scores.harassmentThreatening())
-        map.put(ModerationCategory.HATE, scores.hate())
-        map.put(ModerationCategory.HATE_THREATENING, scores.hateThreatening())
-        map.put(ModerationCategory.ILLICIT, scores.illicit())
-        map.put(ModerationCategory.ILLICIT_VIOLENT, scores.illicitViolent())
-        map.put(ModerationCategory.SELF_HARM, scores.selfHarm())
-        map.put(ModerationCategory.SELF_HARM_INSTRUCTIONS, scores.selfHarmInstructions())
-        map.put(ModerationCategory.SELF_HARM_INTENT, scores.selfHarmIntent())
-        map.put(ModerationCategory.SEXUAL, scores.sexual())
-        map.put(ModerationCategory.SEXUAL_MINORS, scores.sexualMinors())
-        map.put(ModerationCategory.VIOLENCE, scores.violence())
-        map.put(ModerationCategory.VIOLENCE_GRAPHIC, scores.violenceGraphic())
-
-        return map
     }
 
     private fun ModerationCategory.threshold(thresholds: AiModerationThresholds): Double? = when (this) {

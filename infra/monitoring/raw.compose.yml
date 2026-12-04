@@ -26,7 +26,7 @@
 # prometheus.yml, so no secret is in a file of this repository. Loki and Alloy read their
 # settings from the environment directly (-config.expand-env, sys.env).
 #
-# For Coolify use compose.coolify.yml (same services, routed through Coolify's proxy).
+# For Coolify use compose.yml (same services, routed through Coolify's proxy).
 
 x-environment: &environment
   TZ: ${TZ:-Europe/Berlin}

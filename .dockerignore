@@ -7,3 +7,8 @@
 **/build
 **/run
 **/out
+docker/
+infra/
+docs/
+.claude/
+**/.env

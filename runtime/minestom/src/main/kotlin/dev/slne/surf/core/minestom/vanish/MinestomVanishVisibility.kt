@@ -20,6 +20,7 @@ import net.minestom.server.event.EventNode
 import net.minestom.server.event.player.AsyncPlayerConfigurationEvent
 import net.minestom.server.event.player.PlayerDisconnectEvent
 import net.minestom.server.event.player.PlayerPacketOutEvent
+import net.minestom.server.event.player.PlayerSkinInitEvent
 import net.minestom.server.event.player.PlayerSpawnEvent
 import net.minestom.server.network.packet.server.ServerPacket
 import net.minestom.server.network.packet.server.play.PlayerInfoRemovePacket
@@ -37,9 +38,10 @@ import net.minestom.server.network.packet.server.play.PlayerInfoUpdatePacket
  * - **Nametags and tab names** follow through `MinestomNametagPlayer.canSee`/`MinestomTabPlayer.canSee`
  *   ([canSee]) and are sent or removed on every change ([apply]).
  *
- * The decision is taken while a player is configured, before Minestom announces them, and again on
- * their first spawn (for players configured at the same time), whenever [VanishedPlayers] changes
- * and whenever the permissions of a player on this server change ([refreshViewer]).
+ * The decision is taken while a player is configured and once more right before Minestom announces
+ * them ([PlayerSkinInitEvent], see [decideBeforeAnnounce]), again on their first spawn, whenever
+ * [VanishedPlayers] changes and whenever the permissions of a player on this server change
+ * ([refreshViewer]).
  */
 object MinestomVanishVisibility : EventRegistrar {
     private val log = logger()
@@ -56,6 +58,7 @@ object MinestomVanishVisibility : EventRegistrar {
 
     override fun register(node: EventNode<Event>) {
         node.addListener<AsyncPlayerConfigurationEvent> { event -> onConfiguration(event.player) }
+        node.addListener<PlayerSkinInitEvent> { event -> decideBeforeAnnounce(event.player) }
         node.addListener<PlayerSpawnEvent> { event -> if (event.isFirstSpawn) refresh(event.player) }
         node.addListener<PlayerDisconnectEvent> { event -> hidden.forgetViewer(event.player.uuid) }
         node.addListener<PlayerPacketOutEvent>(::filterPlayerInfo)
@@ -81,14 +84,31 @@ object MinestomVanishVisibility : EventRegistrar {
     fun canSee(viewer: UUID, target: UUID): Boolean = !hidden.isHidden(viewer, target)
 
     /**
-     * Before Minestom announces [player] (tab list entry to everybody, everybody's entries to them):
-     * decides both directions for every player online here and installs the viewable rule.
+     * While [player] is configured: installs the viewable rule and decides both directions for every
+     * player already playing here. Players configured at the same time are not in
+     * [ConnectionManager.onlinePlayers] yet; their pairs are decided in [decideBeforeAnnounce].
      */
     private fun onConfiguration(player: Player) {
         if (!active) return
 
         player.updateViewableRule { viewer -> canSee(viewer.uuid, player.uuid) }
+        recordPairs(player)
+    }
 
+    /**
+     * Right before Minestom announces [player]: `Player.UNSAFE_init` fires [PlayerSkinInitEvent] on
+     * the tick thread, then broadcasts the player's tab list entry to everybody playing and sends
+     * everybody's entries to them. Players enter the play state one after another on that thread, so
+     * for two players configured at the same time the one announced second finds the other in
+     * [ConnectionManager.onlinePlayers] here, and both directions are decided before either packet
+     * goes out.
+     */
+    private fun decideBeforeAnnounce(player: Player) {
+        if (!active) return
+        recordPairs(player)
+    }
+
+    private fun recordPairs(player: Player) {
         for (other in ConnectionManager.onlinePlayers) {
             if (other.uuid == player.uuid) continue
             // Nothing was sent yet in either direction, so only the decision is recorded.

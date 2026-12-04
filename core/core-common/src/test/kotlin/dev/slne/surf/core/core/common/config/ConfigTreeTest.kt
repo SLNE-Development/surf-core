@@ -102,4 +102,19 @@ class ConfigTreeTest {
         assertFalse(scoped.isSeededDefault)
         assertEquals(JsonPrimitive("server"), ConfigTree.resolve("tab", defaults, listOf(scoped), identity.scopes)["header"])
     }
+
+    @Test
+    fun `seeded defaults of a feature build a tree without the edited or scoped entries`() {
+        val seeded = ConfigTree.seededDefaults(
+            "tab", listOf(
+                ConfigEntry("tab", "global", "header", "\"H\""),
+                ConfigEntry("tab", "global", "formats", """{"default":"d"}"""),
+                ConfigEntry("tab", "global", "footer", "\"edited\"", 1, "admin"),
+                ConfigEntry("tab", "server:lobby01", "interval", "7"),
+                ConfigEntry("tab", "global", "broken", "not json"),
+                ConfigEntry("chat", "global", "prefix", "\"p\""),
+            )
+        )
+        assertEquals(ConfigTree.parse("""{"header":"H","formats":{"default":"d"}}"""), seeded)
+    }
 }

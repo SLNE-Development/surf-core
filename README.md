@@ -111,7 +111,7 @@ functions (servers, proxies, online players, events).
 | Friends           | `SurfFriendsApi`        | `FriendsCapability`        | ✓     | ✓        |          |
 | Tab list          | `SurfTabApi`            | `TabCapability`            | ✓     | ✓        |          |
 | Nametags          | `SurfNametagApi`        | `NametagCapability`        | ✓     | ✓        |          |
-| Vanish            | `SurfVanishApi`         | `VanishCapability`         | ✓     |          |          |
+| Vanish            | `SurfVanishApi`         | `VanishCapability`         | ✓     | ✓¹       | read¹    |
 | Settings          | `SurfSettingsApi`       | `SettingsCapability`       | ✓     | ✓        | ✓        |
 | Profile           | `SurfProfileApi`        | `ProfileCapability`        | ✓     | ✓        |          |
 | Playtime          | `SurfPlaytimeApi`       | `PlaytimeCapability`       | ✓     | ✓        |          |
@@ -122,10 +122,15 @@ functions (servers, proxies, online players, events).
 | Transactions      | `TransactionUser`, `Currency` (own shape) | `TransactionCapability` | ✓ | ✓  | ✓        |
 | Texts (i18n)      | `SurfTranslationsApi`   | —                          | ✓     | ✓        | ✓        |
 
-Calling a feature that the running platform does not provide fails when its service is resolved.
-Features can be switched off per server (see [docs/config-store.md](docs/config-store.md)); the
-entry point of a switched-off feature throws `FeatureDisabledException`, `SurfFeatures.isEnabled`
-tells beforehand.
+¹ Players vanish only on Paper (`/vanish`); Minestom hides them as well, and every platform reads
+the network-wide state (`isVanished`, `vanishedPlayers()`).
+
+Calling a feature that the running platform does not provide throws `FeatureDisabledException`
+(an `IllegalStateException`, not an `Error`), as does the entry point of a feature switched off per
+server (see [docs/config-store.md](docs/config-store.md)). `SurfFeatures.isEnabled` tells
+beforehand; for an API the platform does not provide at all it answers `false` once that API was
+first touched. Features without a mark in the table may still answer on that platform (most are
+implemented in shared code), but only the marked platforms are supported.
 
 ### Conventions
 

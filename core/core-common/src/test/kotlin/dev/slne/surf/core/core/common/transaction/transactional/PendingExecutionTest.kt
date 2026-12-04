@@ -342,4 +342,10 @@ class PendingExecutionTest {
         override suspend fun rollback(): TransactionRollbackResult = error("not used")
         override suspend fun refresh() = error("not used")
     }
+
+    @Test
+    fun `the default reservation outlives a reservation and a commit RPC at their timeout`() {
+        // Two RPCs of up to a minute each, plus room for the block itself.
+        assertTrue(dev.slne.surf.core.api.transaction.PendingTransactions.DEFAULT_TIMEOUT >= kotlin.time.Duration.parse("3m"))
+    }
 }

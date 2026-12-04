@@ -8,8 +8,11 @@ import dev.slne.surf.core.api.transaction.transactional.PendingExecutionDecision
 import dev.slne.surf.core.api.transaction.transactional.PendingExecutionResult
 import dev.slne.surf.core.api.transaction.transactional.PendingLifecycleFailure
 import dev.slne.surf.core.api.transaction.transactional.PendingRollbackPolicy
+import dev.slne.surf.api.core.util.logger
 import java.util.UUID
 import kotlin.coroutines.cancellation.CancellationException
+
+private val log = logger()
 
 suspend fun <T> executePendingReservation(
     reservation: PendingTransactionResult,
@@ -104,11 +107,7 @@ private suspend fun <T> commit(
         commit(pending)
     } catch (cause: Throwable) {
         cause.rethrowIfCancellationOrFatal()
-        return PendingExecutionResult.CommitFailed(
-            value,
-            pending,
-            PendingLifecycleFailure.Thrown(cause)
-        )
+        return commitFailed(value, pending, PendingLifecycleFailure.Thrown(cause))
     }
 
     return when (commitResult) {
@@ -118,12 +117,26 @@ private suspend fun <T> commit(
         is TransactionCommitResult.AlreadyCommitted ->
             PendingExecutionResult.Completed(value, commitResult.transaction)
 
-        else -> PendingExecutionResult.CommitFailed(
-            value,
-            pending,
-            PendingLifecycleFailure.TypedResult(commitResult)
-        )
+        else -> commitFailed(value, pending, PendingLifecycleFailure.TypedResult(commitResult))
     }
+}
+
+/**
+ * The block succeeded but its reservation was not committed: usually the external operation
+ * happened without the charge. Logged here as well, since callers often only check for success.
+ */
+private fun <T> commitFailed(
+    value: T,
+    pending: Transaction,
+    failure: PendingLifecycleFailure<TransactionCommitResult>
+): PendingExecutionResult.CommitFailed<T> {
+    val log = log.atSevere()
+    if (failure is PendingLifecycleFailure.Thrown) log.withCause(failure.cause)
+    log.log(
+        "Reservation %s over %s was not committed after its block succeeded: %s",
+        pending.identifier, pending.amount.toPlainString(), failure
+    )
+    return PendingExecutionResult.CommitFailed(value, pending, failure)
 }
 
 private suspend fun <T> rollback(

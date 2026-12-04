@@ -89,8 +89,11 @@ columns its table object had before the migration".
   the table in its new form, and production may have hand-made indexes.
 - **Raw SQL only** (`sqlMigration(...)` or `SchemaMigration(...) { exec(...) }`). Never call
   `SchemaUtils` inside a migration: it commits on its own and would separate the migration from its
-  version row. For the same reason, never put `BEGIN`, `COMMIT` or `ROLLBACK` in a
-  migration.
+  version row. For the same reason, never put transaction-control statements
+  (`BEGIN`, `COMMIT`, `ROLLBACK`, `SAVEPOINT`) in a migration; a `DO $$ BEGIN ... END $$` block is
+  fine, its `BEGIN` is PL/pgSQL. Do not catch a failed statement inside a hand-written body
+  either: the transaction is aborted, the runner's `COMMIT` then silently rolls it back, and the
+  migration would be logged as applied without being recorded.
 - **Never edit or renumber a released migration.** Fix mistakes with a new one.
 - **New columns** on existing tables must be nullable or have a default.
 - **Constraints on existing data** (`NOT NULL`, `CHECK`, `UNIQUE`, foreign keys) can fail on

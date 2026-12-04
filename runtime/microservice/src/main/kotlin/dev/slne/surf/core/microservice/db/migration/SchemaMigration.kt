@@ -13,8 +13,10 @@ import dev.slne.surf.database.libs.org.jetbrains.exposed.v1.r2dbc.R2dbcTransacti
  *   run in the modules' `createTables`.
  * - [body] runs on the bootstrap connection inside its own explicit `BEGIN` ... `COMMIT`
  *   ([SchemaMigrationRunner.atomically]) and is committed together with its `schema_version` row.
- *   It must use raw SQL only (`exec`), never `SchemaUtils` and never `BEGIN`/`COMMIT`/`ROLLBACK`,
- *   because those commit on their own and would split the migration from its version row.
+ *   It must use raw SQL only (`exec`), never `SchemaUtils` and no transaction-control statements
+ *   (`BEGIN`/`COMMIT`/`ROLLBACK`; a `DO $$ BEGIN ... END $$` block is fine), because those commit
+ *   on their own and would split the migration from its version row. Do not catch statement
+ *   failures inside [body]: the aborted transaction would be rolled back silently by the `COMMIT`.
  * - [body] must be idempotent (`IF NOT EXISTS`, `IF EXISTS`, ...): the table objects describe the
  *   latest state, so on a fresh database `SchemaUtils.create` may already have done the change.
  *

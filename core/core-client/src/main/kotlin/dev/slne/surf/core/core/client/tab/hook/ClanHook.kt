@@ -1,7 +1,6 @@
 package dev.slne.surf.core.core.client.tab.hook
 
 import dev.slne.surf.core.api.clan.SurfClanApi
-import dev.slne.surf.core.api.clan.clan.ClanView
 import dev.slne.surf.core.core.client.clan.onEveryClanChange
 import dev.slne.surf.core.core.client.tab.service.TablistService
 import java.util.*
@@ -19,9 +18,10 @@ object ClanHook {
         onEveryClanChange(::updateMembers)
     }
 
-    private fun updateMembers(clan: ClanView) {
-        for (member in clan.members) {
-            TablistService.updateEntry(member.uuid)
+    /** Updates the tab entries of [players], so a removed member also loses the clan tag. */
+    private fun updateMembers(players: Set<UUID>) {
+        for (uuid in players) {
+            TablistService.updateEntry(uuid)
         }
     }
 }

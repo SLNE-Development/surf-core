@@ -1,7 +1,6 @@
 package dev.slne.surf.core.core.client.nametag.hook
 
 import dev.slne.surf.core.api.clan.SurfClanApi
-import dev.slne.surf.core.api.clan.clan.ClanView
 import dev.slne.surf.core.core.client.clan.onEveryClanChange
 import dev.slne.surf.core.core.client.nametag.platform.NametagPlatform
 import dev.slne.surf.core.core.client.nametag.service.NametagService
@@ -17,10 +16,11 @@ object ClanHook {
         onEveryClanChange(::updateMembers)
     }
 
-    private fun updateMembers(clan: ClanView) {
+    /** Re-renders the nametags of [players], so a removed member also loses the clan tag. */
+    private fun updateMembers(players: Set<UUID>) {
         NametagPlatform.launch {
-            for (member in clan.members) {
-                val player = NametagPlatform.player(member.uuid) ?: continue
+            for (uuid in players) {
+                val player = NametagPlatform.player(uuid) ?: continue
                 launch { NametagService.handleDataUpdate(player) }
             }
         }

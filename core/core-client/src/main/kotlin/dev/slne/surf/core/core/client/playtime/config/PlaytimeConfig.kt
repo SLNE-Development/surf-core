@@ -5,7 +5,14 @@ import org.spongepowered.configurate.objectmapping.ConfigSerializable
 @ConfigSerializable
 data class PlaytimeConfig(
     val paycheck: PaycheckConfig = PaycheckConfig(),
-    val eventCoinPayout: EventCoinPayoutConfig = EventCoinPayoutConfig()
+    val eventCoinPayout: EventCoinPayoutConfig = EventCoinPayoutConfig(),
+    val afk: AfkConfig = AfkConfig()
+)
+
+@ConfigSerializable
+data class AfkConfig(
+    /** Minutes without activity after which a player is afk (at least 1). */
+    val minutes: Long = 3
 )
 
 @ConfigSerializable

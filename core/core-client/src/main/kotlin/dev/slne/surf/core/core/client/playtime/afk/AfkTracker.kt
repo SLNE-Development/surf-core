@@ -4,6 +4,8 @@ import dev.slne.surf.api.core.util.emptyObjectSet
 import dev.slne.surf.core.api.playtime.event.AfkStateChangeEvent
 import dev.slne.surf.core.api.playtime.session.PlaytimeSession
 import dev.slne.surf.core.core.client.i18n.SurfTranslations
+import dev.slne.surf.core.core.client.playtime.config.PlaytimeConfigManager
+import dev.slne.surf.core.core.client.playtime.config.playtimeConfig
 import dev.slne.surf.core.core.client.playtime.platform.PlaytimePlatform
 import dev.slne.surf.core.core.client.playtime.service.PlaytimeService
 import dev.slne.surf.core.core.client.playtime.session.newPlaytimeSession
@@ -25,7 +27,14 @@ private class AfkState(@Volatile var lastActivityNanos: Long) {
  * Tracks how long each player has been idle and turns that into afk state changes.
  */
 object AfkTracker {
-    private val afkTimeNanos = 3.minutes.inWholeNanoseconds
+    /** The afk time when the config is not loaded (tests); otherwise `afk.minutes` of the config. */
+    private const val DEFAULT_AFK_MINUTES = 3L
+
+    private val afkTimeNanos: Long
+        get() {
+            val minutes = if (PlaytimeConfigManager.isLoaded) playtimeConfig.afk.minutes else DEFAULT_AFK_MINUTES
+            return minutes.coerceAtLeast(1).minutes.inWholeNanoseconds
+        }
 
     private val states = ConcurrentHashMap<UUID, AfkState>()
 
@@ -47,7 +56,8 @@ object AfkTracker {
 
     /**
      * Records activity of [playerUuid], bringing them back out of the afk state if needed.
-     * Called by the platforms whenever a player looks around.
+     * Called by the platforms whenever a player looks around, chats, runs a command, clicks in an
+     * inventory or interacts.
      */
     fun recordActivity(playerUuid: UUID) {
         if (markActive(playerUuid)) {
@@ -69,7 +79,9 @@ object AfkTracker {
                 continue
             }
 
-            // This check runs on the asynchronous scope; apply on the player's own thread.
+            // The check runs on the scope PlaytimeTasks was started with (Paper: mccoroutine's plugin
+            // scope, i.e. the global region; Minestom: the async scope); apply on the player's own
+            // thread.
             PlaytimePlatform.runForPlayer(uuid) { applyState(uuid, true) }
         }
     }
@@ -90,6 +102,7 @@ object AfkTracker {
      */
     @Suppress("JavaMapForEach")
     fun idlePlayers(now: Long): Set<UUID> {
+        val afkTimeNanos = afkTimeNanos
         var idle: ObjectOpenHashSet<UUID>? = null
 
         states.forEach { uuid, state ->
@@ -107,6 +120,7 @@ object AfkTracker {
      */
     fun markAfkIfStillIdle(playerUuid: UUID, now: Long): Boolean {
         val state = states[playerUuid] ?: return false
+        val afkTimeNanos = afkTimeNanos
 
         // Recheck — player may have moved by now
         if (now - state.lastActivityNanos < afkTimeNanos) return false

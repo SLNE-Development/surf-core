@@ -129,6 +129,8 @@ running migrations from merged branches against shared databases.
 | `surf-transaction`                | 2       | Ledger foreign keys of `transactions` (`sender_account`, `receiver_account`, `currency`) `ON DELETE RESTRICT` instead of `CASCADE`, named `transactions_*_fkey` |
 | `surf-transaction`                | 3       | Unique index `accounts_account_id_key` on `accounts (account_id)`                     |
 | `surf-transaction`                | 4       | Covering index `transactions_balance_idx` for the balance sum                         |
+| `surf-playtime`                   | 1       | New table `playtime_payouts` (paid-out playtime per player, server and payout kind) with the unique index `(player_uuid, server_name, kind)` |
+| `surf-playtime`                   | 2       | Index `playtime_sessions (end_time)` for the playtime of a time window (top lists)   |
 
 ## Not covered
 

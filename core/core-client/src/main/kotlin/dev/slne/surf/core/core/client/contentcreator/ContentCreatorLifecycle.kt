@@ -10,11 +10,11 @@ import dev.slne.surf.core.core.client.contentcreator.service.ContentCreatorServi
 object ContentCreatorLifecycle {
 
     /**
-     * Connects every content client and starts listening for the streams of all online players.
+     * Connects every configured content client. Creators are cached and watched when they join
+     * (the platforms' join hooks), so nothing is fetched here.
      */
     suspend fun enable() {
         ContentClientManager.startAll(ContentCreatorPlatform.pluginScope)
-        ContentClientManager.enableStreamEventListener(ContentCreatorPlatform.onlinePlayerUuids())
     }
 
     /**

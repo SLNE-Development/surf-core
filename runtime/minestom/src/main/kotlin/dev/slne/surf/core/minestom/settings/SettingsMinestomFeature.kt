@@ -3,6 +3,7 @@ package dev.slne.surf.core.minestom.settings
 import dev.slne.surf.api.minestom.coroutine.minestomAsyncScope
 import dev.slne.surf.api.minestom.inventory.framework.register
 import dev.slne.surf.core.core.client.settings.loadSettings
+import dev.slne.surf.core.core.client.settings.menu.SettingsMenuDrafts
 import dev.slne.surf.core.core.client.settings.service.SettingsService
 import dev.slne.surf.core.minestom.MinestomFeature
 import dev.slne.surf.core.minestom.settings.command.settingsAdminActions
@@ -40,5 +41,6 @@ object SettingsMinestomFeature : MinestomFeature {
 
     override fun onPlayerQuit(player: Player) {
         SettingsService.invalidatePlayerSettingsCache(player.uuid)
+        SettingsMenuDrafts.discard(player.uuid)
     }
 }

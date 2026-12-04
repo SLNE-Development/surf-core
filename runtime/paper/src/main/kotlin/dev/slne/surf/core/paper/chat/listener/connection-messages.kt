@@ -34,20 +34,29 @@ fun connectionMessageMode(player: Player, vanillaMessage: Component?): Connectio
 
 /**
  * Sends the announced join/quit [message] of [player] to the console and to every player on this
- * server who sees it, see [ConnectionMessageRecipients.receives].
+ * server who sees it, see [receivesConnectionMessage].
  */
 fun broadcastConnectionMessage(player: Player, message: Component) {
-    val alwaysShow = player.hasPermission(CorePermissions.Chat.CONNECTION_MESSAGE_ALWAYS_SHOW)
+    val alwaysShow = alwaysShowsConnectionMessages(player)
 
     forEachPlayer { viewer ->
-        val receives = ConnectionMessageRecipients.receives(alwaysShow) {
-            SurfSettingsApi.getSettingValue(viewer.uniqueId, SettingKeys.CONNECTION_MESSAGES)
-        }
-
-        if (receives) {
+        if (receivesConnectionMessage(alwaysShow, viewer)) {
             viewer.sendMessage(message)
         }
     }
 
     Bukkit.getConsoleSender().sendMessage(message)
 }
+
+/** Whether the join/quit messages of [player] reach every viewer, whatever their setting. */
+fun alwaysShowsConnectionMessages(player: Player): Boolean =
+    player.hasPermission(CorePermissions.Chat.CONNECTION_MESSAGE_ALWAYS_SHOW)
+
+/**
+ * Whether [viewer] gets a join/quit message of a player ([playerAlwaysShow]: see
+ * [alwaysShowsConnectionMessages]), see [ConnectionMessageRecipients.receives].
+ */
+fun receivesConnectionMessage(playerAlwaysShow: Boolean, viewer: Player): Boolean =
+    ConnectionMessageRecipients.receives(playerAlwaysShow) {
+        SurfSettingsApi.getSettingValue(viewer.uniqueId, SettingKeys.CONNECTION_MESSAGES)
+    }

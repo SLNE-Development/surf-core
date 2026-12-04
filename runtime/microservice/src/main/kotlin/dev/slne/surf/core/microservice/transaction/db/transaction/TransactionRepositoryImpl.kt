@@ -11,7 +11,7 @@ import dev.slne.surf.core.microservice.transaction.db.transaction.access.Transac
 import dev.slne.surf.core.microservice.transaction.db.transaction.access.TransactionWriter
 import dev.slne.surf.core.microservice.transaction.db.transaction.support.TransactionErrors
 import dev.slne.surf.core.microservice.transaction.db.transaction.support.TransactionRules
-import dev.slne.surf.core.microservice.transaction.db.ledgerTransaction
+import dev.slne.surf.database.libs.org.jetbrains.exposed.v1.r2dbc.transactions.suspendTransaction
 import java.math.BigDecimal
 import java.util.*
 import kotlin.coroutines.cancellation.CancellationException
@@ -128,7 +128,7 @@ internal class TransactionRepositoryImpl : TransactionRepository {
 
     override suspend fun find(
         identifier: UUID
-    ): Transaction? = ledgerTransaction(readOnly = true) {
+    ): Transaction? = suspendTransaction(readOnly = true) {
         reader.find(identifier)?.currentSnapshot()
     }
 
@@ -137,7 +137,7 @@ internal class TransactionRepositoryImpl : TransactionRepository {
     override suspend fun balanceDecimal(
         accountId: UUID,
         currencyName: String
-    ): BigDecimal = ledgerTransaction(readOnly = true) {
+    ): BigDecimal = suspendTransaction(readOnly = true) {
         reader.availableBalance(accountId, currencyName)
     }
 

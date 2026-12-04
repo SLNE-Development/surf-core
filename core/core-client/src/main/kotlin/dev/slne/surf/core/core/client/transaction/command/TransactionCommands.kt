@@ -21,6 +21,7 @@ import dev.slne.surf.core.core.client.transaction.TransactionClient
 import dev.slne.surf.core.core.client.transaction.TransactionEvents
 import dev.slne.surf.core.core.client.transaction.TransactionMessages
 import dev.slne.surf.core.core.client.transaction.TransactionMessages.translate
+import dev.slne.surf.core.core.client.transaction.account.ClientAccountService
 import dev.slne.surf.core.core.client.transaction.currency.ClientCurrencyService
 import dev.slne.surf.core.core.client.transaction.redis.events.pay.PaymentReceivedEvent
 import dev.slne.surf.core.core.client.transaction.redis.events.transaction.AdminTransactionEvent
@@ -86,7 +87,18 @@ object TransactionCommands {
         language: String
     ): CommandOutcome {
         val balance = try {
-            SurfPlayer(target).balance(currency, ignoreDisabled = seesDisabled)
+            if (target == viewer) {
+                SurfPlayer(target).balance(currency, ignoreDisabled = seesDisabled)
+            } else {
+                // Looking at someone else's balance must not create an account for them.
+                val account = ClientAccountService.findDefaultAccount(target)
+                if (account != null) {
+                    SurfTransactionApi.balance(account, currency, ignoreDisabled = seesDisabled)
+                } else {
+                    if (!currency.enabled && !seesDisabled) return failure(TransactionMessages.disabled(language, currency))
+                    BigDecimal.ZERO
+                }
+            }
         } catch (_: CurrencyDisabledException) {
             return failure(TransactionMessages.disabled(language, currency))
         }

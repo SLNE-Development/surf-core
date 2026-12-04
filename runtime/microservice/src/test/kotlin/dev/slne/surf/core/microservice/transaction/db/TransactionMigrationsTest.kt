@@ -93,5 +93,9 @@ class TransactionMigrationsTest {
             ),
             migration.statements
         )
+        val columns = TransactionTable.columns.map { it.name }
+        listOf("receiver_account", "currency", "state", "amount", "expires_at").forEach {
+            assertTrue(it in columns, "transactions has no column $it")
+        }
     }
 }

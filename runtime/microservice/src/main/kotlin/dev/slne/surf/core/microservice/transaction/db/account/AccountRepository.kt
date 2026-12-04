@@ -26,6 +26,9 @@ interface AccountRepository {
      */
     suspend fun findAccountByName(name: String): AccountImpl?
 
+    /** The default account of [ownerId], or `null` while they have none; creates nothing. */
+    suspend fun findDefaultAccount(ownerId: UUID): AccountImpl?
+
     /**
      * Loads all accounts owned by [ownerUuid] including their members.
      */

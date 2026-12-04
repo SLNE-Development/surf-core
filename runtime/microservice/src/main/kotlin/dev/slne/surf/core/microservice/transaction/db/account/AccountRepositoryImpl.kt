@@ -117,7 +117,7 @@ class AccountRepositoryImpl : AccountRepository {
         }
     }
 
-    private suspend fun findDefaultAccount(ownerId: UUID): AccountImpl? = suspendTransaction {
+    override suspend fun findDefaultAccount(ownerId: UUID): AccountImpl? = suspendTransaction {
         findAccountBy {
             (AccountTable.ownerId eq ownerId) and (AccountTable.defaultAccount eq true)
         }

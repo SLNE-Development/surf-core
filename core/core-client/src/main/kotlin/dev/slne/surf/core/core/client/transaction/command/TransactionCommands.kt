@@ -24,6 +24,7 @@ import dev.slne.surf.core.core.client.transaction.TransactionMessages.translate
 import dev.slne.surf.core.core.client.transaction.currency.ClientCurrencyService
 import dev.slne.surf.core.core.client.transaction.redis.events.pay.PaymentReceivedEvent
 import dev.slne.surf.core.core.client.transaction.redis.events.transaction.AdminTransactionEvent
+import dev.slne.surf.core.core.client.util.resolvePlayerName
 import dev.slne.surf.core.core.client.util.usernameOrUuid
 import dev.slne.surf.core.core.common.transaction.ExternalDepositResult
 import dev.slne.surf.core.core.common.transaction.ExternalDeposits
@@ -395,12 +396,17 @@ object TransactionCommands {
         return when (result) {
             is ExternalDepositResult.Credited -> {
                 log.atInfo().log("Credited %s", description)
+                val playerName = resolvePlayerName(playerUuid)
+                if (playerName == null) {
+                    // Booked anyway (the purchase is paid), but probably a wrong UUID in the shop.
+                    log.atWarning().log("No player is known for %s; check the shop's player UUID", description)
+                }
                 answer(
                     language,
-                    "transaction.deposit.credited",
+                    if (playerName == null) "transaction.deposit.credited-unknown-player" else "transaction.deposit.credited",
                     adminTag,
                     "amount" to currency.format(depositAmount),
-                    "player" to usernameOrUuid(playerUuid),
+                    "player" to (playerName ?: playerUuid.toString()),
                     "reference" to reference
                 )
             }

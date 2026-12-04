@@ -29,6 +29,9 @@ interface AccountRpcService {
     /** The default account of [playerUuid], created on first use. */
     suspend fun findOrCreateDefault(playerUuid: UUID): AccountImpl
 
+    /** The default account of [playerUuid], or `null` while they have none; creates nothing. */
+    suspend fun findDefault(playerUuid: UUID): AccountImpl?
+
     /**
      * Deletes the account unless it is a default account or transactions were booked on it; the
      * microservice checks both.

@@ -52,6 +52,13 @@ object ClientAccountService {
             accountRpcService.findOrCreateDefault(playerUuid)
         }
 
+    /**
+     * The default account of [playerUuid] without creating one, for read paths (balances of
+     * arbitrary players, placeholders) that must not leave accounts behind.
+     */
+    suspend fun findDefaultAccount(playerUuid: UUID): Account? =
+        accountRpcService.findDefault(playerUuid)
+
     suspend fun deleteAccount(account: Account): AccountDeleteResult {
         if (account.defaultAccount) {
             return AccountDeleteResult.DEFAULT_ACCOUNT_CANNOT_BE_DELETED

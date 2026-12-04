@@ -70,6 +70,7 @@ transaction.admin.notify-removed: '<info-prefix/>{admin-tag}<var>{sender}</var><
 
 # /surfcore transaction deposit
 transaction.deposit.credited: '<success-prefix/>{admin-tag}<success>Du hast </success>{amount}<success> an </success><var>{player}</var><success> gutgeschrieben (Referenz </success><var>{reference}</var><success>).</success>'
+transaction.deposit.credited-unknown-player: '<success-prefix/>{admin-tag}<success>Du hast </success>{amount}<success> an </success><var>{player}</var><success> gutgeschrieben (Referenz </success><var>{reference}</var><success>).</success> <error>Zu dieser UUID ist kein Spieler bekannt; bitte prüfen.</error>'
 transaction.deposit.already-credited: '<info-prefix/>{admin-tag}<info>Die Referenz </info><var>{reference}</var><info> wurde bereits gutgeschrieben. Es wurde nichts geändert.</info>'
 transaction.deposit.reference-conflict: '<error-prefix/>{admin-tag}<error>Die Referenz </error><var>{reference}</var><error> wurde bereits für eine andere Gutschrift (anderer Spieler, Betrag oder Währung) verwendet. Es wurde nichts geändert.</error>'
 transaction.deposit.invalid-uuid: '<error-prefix/><var>{input}</var><error> ist keine gültige UUID.</error>'

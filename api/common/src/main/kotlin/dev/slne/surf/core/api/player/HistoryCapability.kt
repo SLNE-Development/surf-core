@@ -16,8 +16,19 @@ interface HistoryCapability {
     /** When this player joined the network for the first time, `null` if they never did. */
     suspend fun firstSeen(): OffsetDateTime? = SurfHistoryApi.firstSeen(uuid)
 
-    /** When this player was last seen: now while online, otherwise when they left; `null` if never. */
+    /**
+     * When this player was last seen: now while online, otherwise when they last joined or left;
+     * `null` if never. This tells anybody that a vanished player is online; whatever is shown to a
+     * player uses the variant with a viewer.
+     */
     suspend fun lastSeen(): OffsetDateTime? = SurfHistoryApi.lastSeen(uuid)
+
+    /**
+     * [lastSeen] as [viewer] may learn it: for an online player [viewer] may not see (vanished,
+     * see [dev.slne.surf.core.api.SurfCoreApi.canSee]) the stored time of their last join or leave,
+     * as for an offline player, instead of "now".
+     */
+    suspend fun lastSeen(viewer: PlayerViewer): OffsetDateTime? = SurfHistoryApi.lastSeen(uuid, viewer)
 
     /**
      * The name this player is known by: their current name while online, otherwise the last name

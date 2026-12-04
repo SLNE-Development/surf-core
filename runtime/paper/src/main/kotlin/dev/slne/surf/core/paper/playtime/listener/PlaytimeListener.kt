@@ -6,6 +6,7 @@ import org.bukkit.entity.Player
 import org.bukkit.event.EventHandler
 import org.bukkit.event.EventPriority
 import org.bukkit.event.Listener
+import org.bukkit.event.block.Action
 import org.bukkit.event.inventory.InventoryClickEvent
 import org.bukkit.event.player.PlayerCommandPreprocessEvent
 import org.bukkit.event.player.PlayerInteractEvent
@@ -43,6 +44,9 @@ object PlaytimeListener : Listener {
 
     @EventHandler(priority = EventPriority.MONITOR)
     fun onInteract(event: PlayerInteractEvent) {
+        // Pressure plates and tripwires fire this without any input of the player.
+        if (event.action == Action.PHYSICAL) return
+
         AfkTracker.recordActivity(event.player.uniqueId)
     }
 }

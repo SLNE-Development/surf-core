@@ -11,6 +11,7 @@ import dev.slne.surf.core.core.client.playtime.service.PlaytimeService
 import dev.slne.surf.core.core.client.playtime.service.PlaytimeStreakService
 import dev.slne.surf.core.core.client.playtime.streak.LoginStreak
 import dev.slne.surf.core.core.client.util.retryWithBackoff
+import dev.slne.surf.core.core.client.util.shouldLogRetryFailure
 import dev.slne.surf.core.core.common.playtime.rpc.LoginStreakUpdate
 import java.time.LocalDateTime
 import java.util.*
@@ -44,8 +45,9 @@ fun newPlaytimeSession(playerUuid: UUID, now: LocalDateTime) = PlaytimeSession(
 
 /**
  * Loads the paycheck state of a joining player and advances their login streak. Both are retried
- * independently while the player stays on this server, so a failure of one (e.g. the microservice
- * restarting) neither skips the other nor loses the day of the streak.
+ * independently (with a growing delay, at most 30 s) for as long as the player stays on this
+ * server, so a failure of one (e.g. the microservice restarting) neither skips the other nor loses
+ * the day of the streak or the paychecks of the session.
  */
 suspend fun handlePlaytimeJoin(playerUuid: UUID, audience: Audience): Unit = coroutineScope {
     val epoch = PlayerSessionEpochs.current(playerUuid) ?: return@coroutineScope
@@ -53,6 +55,7 @@ suspend fun handlePlaytimeJoin(playerUuid: UUID, audience: Audience): Unit = cor
 
     launch {
         retryWithBackoff(
+            attempts = Int.MAX_VALUE,
             keepTrying = stillOnServer,
             onFailure = { attempt, e -> logJoinFailure("paycheck state", playerUuid, attempt, e) }
         ) {
@@ -62,6 +65,7 @@ suspend fun handlePlaytimeJoin(playerUuid: UUID, audience: Audience): Unit = cor
 
     launch {
         val update = retryWithBackoff(
+            attempts = Int.MAX_VALUE,
             keepTrying = stillOnServer,
             onFailure = { attempt, e -> logJoinFailure("login streak", playerUuid, attempt, e) }
         ) {
@@ -84,6 +88,8 @@ suspend fun handlePlaytimeJoin(playerUuid: UUID, audience: Audience): Unit = cor
 }
 
 private fun logJoinFailure(what: String, playerUuid: UUID, attempt: Int, error: Exception) {
+    if (!shouldLogRetryFailure(attempt)) return
+
     log.atWarning().log(
         "Could not load the %s of %s (attempt %d): %s", what, playerUuid, attempt, error.toString()
     )

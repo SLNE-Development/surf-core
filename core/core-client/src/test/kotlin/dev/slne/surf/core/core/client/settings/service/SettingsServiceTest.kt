@@ -3,7 +3,9 @@ package dev.slne.surf.core.core.client.settings.service
 import dev.slne.surf.core.api.settings.setting.PlayerSetting
 import dev.slne.surf.core.api.settings.setting.Setting
 import java.util.*
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.yield
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
@@ -117,6 +119,26 @@ class SettingsServiceTest {
 
         assertFalse(loaded)
         assertFalse(SettingsService.isCached(player))
+    }
+
+    @Test
+    fun `an older join load does not drop the values of a newer session`() = runBlocking {
+        backend.stored[player] = mutableMapOf(pings to "false")
+        backend.failLoads = 1
+        var firstSessionOnline = true
+
+        // first session: its load fails and waits for the retry
+        val firstLoad = launch { SettingsService.cacheJoinedPlayerSettings(player) { firstSessionOnline } }
+        yield()
+
+        // the player left and joined again; the new session loads at once
+        firstSessionOnline = false
+        assertTrue(SettingsService.cacheJoinedPlayerSettings(player) { true })
+
+        firstLoad.join()
+
+        assertTrue(SettingsService.isCached(player))
+        assertEquals("false", SettingsService.getSettingValueOrDefault(player, pings))
     }
 
     @Test

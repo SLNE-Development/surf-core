@@ -35,7 +35,7 @@ private fun CommandAPICommand.configureFly() {
         val allowFlight = !flyService.isFlyEnabled(players.first())
 
         for (player in players) {
-            val selfGranted = player == sender.source()
+            val selfGranted = sender.isIssuedBy(player)
             player.runOwned { flyService.setFlying(it, allowFlight, save = true, selfGranted = selfGranted) }
 
             player.sendTranslated(if (allowFlight) "essentials.fly.enabled" else "essentials.fly.disabled")

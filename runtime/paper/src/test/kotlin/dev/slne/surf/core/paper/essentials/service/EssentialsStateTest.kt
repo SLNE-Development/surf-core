@@ -24,16 +24,57 @@ class EssentialsStateTest {
     }
 
     @Test
-    fun `stored fly is dropped once the permission is gone`() {
-        val state = FakePlayerState(allowFlight = true, flying = true)
+    fun `self-granted fly is dropped once the permission is gone`() {
+        val state = FakePlayerState(permissions = mutableSetOf(CorePermissions.Essentials.FLY_COMMAND))
         val player = fakePlayer(state)
-        state.data[EssentialsKeys.FLYING.key] = true
+        fly.setFlying(player, flying = true, save = true, selfGranted = true)
 
+        state.permissions.clear()
         fly.updateFlying(player)
 
         assertFalse(state.allowFlight)
         assertFalse(state.flying)
         assertFalse(fly.isFlyingSaved(player))
+        assertFalse(state.data.containsKey(EssentialsKeys.FLYING_SELF_GRANTED.key))
+    }
+
+    @Test
+    fun `fly given by staff stays without the permission`() {
+        val state = FakePlayerState()
+        val player = fakePlayer(state)
+        fly.setFlying(player, flying = true, save = true, selfGranted = false)
+        state.allowFlight = false // reset by the game (world change)
+
+        fly.updateFlying(player)
+
+        assertTrue(state.allowFlight)
+        assertTrue(fly.isFlyingSaved(player))
+    }
+
+    @Test
+    fun `stored fly from before the self-granted flag stays without the permission`() {
+        val state = FakePlayerState()
+        val player = fakePlayer(state)
+        state.data[EssentialsKeys.FLYING.legacy] = true // written by surf-core 3.0.x
+
+        fly.updateFlying(player)
+
+        assertTrue(state.allowFlight)
+        assertTrue(fly.isFlyingSaved(player))
+    }
+
+    @Test
+    fun `staff switching fly on again unbinds it from the permission`() {
+        val state = FakePlayerState(permissions = mutableSetOf(CorePermissions.Essentials.FLY_COMMAND))
+        val player = fakePlayer(state)
+        fly.setFlying(player, flying = true, save = true, selfGranted = true)
+        fly.setFlying(player, flying = true, save = true, selfGranted = false)
+
+        state.permissions.clear()
+        state.allowFlight = false
+        fly.updateFlying(player)
+
+        assertTrue(state.allowFlight)
     }
 
     @Test
@@ -114,13 +155,27 @@ class EssentialsStateTest {
     fun `god is taken away on join without the permission`() {
         val state = FakePlayerState(permissions = mutableSetOf(CorePermissions.Essentials.GOD_COMMAND))
         val player = fakePlayer(state)
-        GodService.setGod(player, true)
+        GodService.setGod(player, true, selfGranted = true)
 
         GodService.checkPermission(player)
         assertTrue(state.invulnerable)
 
         state.permissions.clear()
         GodService.checkPermission(player)
+        assertFalse(state.invulnerable)
+        assertTrue(state.data.isEmpty())
+    }
+
+    @Test
+    fun `god given by staff stays without the permission`() {
+        val state = FakePlayerState()
+        val player = fakePlayer(state)
+        GodService.setGod(player, true, selfGranted = false)
+
+        GodService.checkPermission(player)
+        assertTrue(state.invulnerable)
+
+        GodService.setGod(player, false)
         assertFalse(state.invulnerable)
         assertTrue(state.data.isEmpty())
     }

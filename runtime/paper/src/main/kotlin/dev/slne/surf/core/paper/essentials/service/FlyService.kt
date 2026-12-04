@@ -19,16 +19,24 @@ class FlyService {
 
     /**
      * Switches the `/fly` state of [player]. In creative and spectator mode the game mode itself
-     * decides about flight, so only the stored state changes there.
+     * decides about flight, so only the stored state changes there. With [selfGranted] (the player
+     * switched it on for themselves) a stored `/fly` ends with the permission, see [updateFlying];
+     * one given by someone else is kept.
      */
-    fun setFlying(player: Player, flying: Boolean, save: Boolean) {
+    fun setFlying(player: Player, flying: Boolean, save: Boolean, selfGranted: Boolean = false) {
         if (flying || !player.gameMode.allowsFlight()) {
             player.allowFlight = flying
             player.isFlying = flying
         }
 
         if (save) {
-            EssentialsKeys.FLY.set(player.persistentDataContainer, EssentialsKeys.FLYING, flying)
+            val pdc = player.persistentDataContainer
+            EssentialsKeys.FLY.set(pdc, EssentialsKeys.FLYING, flying)
+            if (flying && selfGranted) {
+                EssentialsKeys.FLY.set(pdc, EssentialsKeys.FLYING_SELF_GRANTED, true)
+            } else {
+                EssentialsKeys.FLY.remove(pdc, EssentialsKeys.FLYING_SELF_GRANTED)
+            }
             // The stored choice decides from now on, also once creative/spectator mode ends.
             remembered.remove(player.uniqueId)
         }
@@ -46,18 +54,22 @@ class FlyService {
 
     /**
      * Restores the stored `/fly` state after the game reset the flight ability (join, respawn,
-     * game mode or world change). A player who lost [CorePermissions.Essentials.FLY_COMMAND] loses
-     * the stored state and the flight it granted instead. Call on the player's thread.
+     * game mode or world change). A player who switched it on for themselves and lost
+     * [CorePermissions.Essentials.FLY_COMMAND] since loses the stored state and the flight it
+     * granted instead; a `/fly` given by someone else stays. Call on the player's thread.
      */
     fun updateFlying(player: Player) {
         if (!isFlyingSaved(player)) return
 
-        if (player.hasPermission(CorePermissions.Essentials.FLY_COMMAND)) {
+        if (!isSelfGranted(player) || player.hasPermission(CorePermissions.Essentials.FLY_COMMAND)) {
             setFlying(player, flying = true, save = false)
         } else {
             setFlying(player, flying = false, save = true)
         }
     }
+
+    private fun isSelfGranted(player: Player): Boolean =
+        EssentialsKeys.FLY.get(player.persistentDataContainer, EssentialsKeys.FLYING_SELF_GRANTED) ?: false
 
     /**
      * Call when [player] enters creative or spectator mode (before the game mode changes): keeps

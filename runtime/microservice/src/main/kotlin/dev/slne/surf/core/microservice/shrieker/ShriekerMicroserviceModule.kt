@@ -7,7 +7,11 @@ import dev.slne.surf.core.microservice.shrieker.table.ReportBansTable
 import dev.slne.surf.core.microservice.shrieker.table.ReportDataTable
 import dev.slne.surf.core.microservice.shrieker.table.ReportsTable
 
-/** Report storage. The microservice keeps the tables; it has no RPC services yet. */
+/**
+ * Report storage. The microservice only keeps the legacy surf-shrieker tables (so their data
+ * survives); there are no RPC services, client side or commands, and `shrieker_bans` has no
+ * column for the banned player. Finishing the feature needs a schema migration.
+ */
 object ShriekerMicroserviceModule : MicroserviceModule {
     override suspend fun createTables() {
         createSchemaWithTables(CoreSchemas.shrieker, ReportsTable, ReportDataTable, ReportBansTable)

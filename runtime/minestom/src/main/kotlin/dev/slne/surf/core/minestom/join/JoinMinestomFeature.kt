@@ -15,16 +15,13 @@ object JoinMinestomFeature : MinestomFeature {
     override val id = "join"
 
     override suspend fun onLoad() {
-        JoinRequirements.register(
-            MaxPlayersRequirement.ID,
-            MaxPlayersRequirement(
-                onlinePlayers = { ConnectionManager.onlinePlayers.size },
-                maxPlayers = { PlayerLimit.maxPlayers ?: 0 },
-            ),
+        MaxPlayersRequirement.register(
+            onlinePlayers = { ConnectionManager.onlinePlayers.size },
+            maxPlayers = { PlayerLimit.maxPlayers ?: 0 },
         )
     }
 
     override suspend fun onDisable() {
-        JoinRequirements.unregister(MaxPlayersRequirement.ID)
+        MaxPlayersRequirement.unregister()
     }
 }

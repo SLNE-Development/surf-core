@@ -14,10 +14,10 @@ import dev.slne.surf.redis.RedisApi
 import dev.slne.surf.redis.request.HandleRedisRequest
 import dev.slne.surf.redis.request.RequestContext
 import java.util.*
+import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
+import kotlin.time.TimeSource
 import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.sync.Mutex
-import kotlinx.coroutines.sync.withLock
 
 /**
  * A join attempt whose permissions come from LuckPerms, so it works before the player is online
@@ -53,8 +53,11 @@ object BackendJoinChecks {
 
     private val reservations = ArrivalReservations(PROXY_CHECK_VALIDITY)
 
-    /** One proxy check at a time, so two players cannot both take the last place. */
-    private val checkLock = Mutex()
+    private val answerer = ProxyCheckAnswerer(
+        reservations,
+        capacity = { MaxPlayersRequirement.registered?.takeIf { JoinRequirements.isRegistered(MaxPlayersRequirement.ID) } },
+        deadline = ProxyJoinChecks.TIMEOUT,
+    )
 
     /** Registers the request handler; [SurfCoreClient.load] does, before Redis connects. */
     fun register(redisApi: RedisApi) {
@@ -93,34 +96,84 @@ object BackendJoinChecks {
                 return
             }
 
-            val denial = checkLock.withLock {
-                // A new check replaces an earlier approval, so the player does not count twice.
-                reservations.release(request.uuid)
-                val denial = try {
-                    JoinRequirements.check(
-                        LuckPermsJoinAttempt(request.uuid, request.name, request.server, request.language)
-                    )
-                } catch (e: CancellationException) {
-                    throw e
-                } catch (_: FeatureDisabledException) {
-                    // `join` is off here: nobody checks the player on arrival either.
-                    context.respond(BackendJoinCheck.Response(null, null))
-                    return
-                } catch (e: Exception) {
-                    // Let the proxy go on at once; nothing is reserved, so the backend checks the
-                    // player itself when they arrive (fail-closed there).
-                    log.atSevere().withCause(e).log("Join check of %s for the proxy failed", request.name)
-                    context.respond(BackendJoinCheck.Response(null, null))
-                    return
+            val denial = try {
+                answerer.answer(LuckPermsJoinAttempt(request.uuid, request.name, request.server, request.language)) {
+                    JoinRequirements.check(it)
                 }
-
-                if (denial == null) {
-                    reservations.reserve(request.uuid)
-                }
-                denial
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: FeatureDisabledException) {
+                // `join` is off here: nobody checks the player on arrival either.
+                context.respond(BackendJoinCheck.Response(null, null))
+                return
+            } catch (e: Exception) {
+                // Let the proxy go on at once; nothing is reserved, so the backend checks the
+                // player itself when they arrive (fail-closed there).
+                log.atSevere().withCause(e).log("Join check of %s for the proxy failed", request.name)
+                context.respond(BackendJoinCheck.Response(null, null))
+                return
             }
 
             context.respond(BackendJoinCheck.Response(denial?.requirementId, denial?.reason))
         }
+    }
+}
+
+/**
+ * Answers one proxy join check for this backend and reserves the place of an allowed player.
+ *
+ * The requirements ([check]) run without a lock, so a slow one (a LuckPerms load, the Discord bot)
+ * does not hold up the checks of other players. Only the last step is atomic: the free places are
+ * counted again and the place is reserved in one step ([ArrivalReservations.reserveIf]), so two
+ * players allowed at the same time cannot both take the last place. The one who comes second is
+ * refused as `max-players`, unless they may bypass it.
+ *
+ * A check that took [deadline] (the proxy's timeout) or longer reserves nothing: the proxy has let
+ * the player through without an answer already, the backend checks them itself on arrival, and a
+ * reservation would only hold a place for someone who is there already.
+ */
+internal class ProxyCheckAnswerer(
+    private val reservations: ArrivalReservations,
+    /** The `max-players` gate, `null` where none is registered (no limit to count). */
+    private val capacity: () -> MaxPlayersRequirement?,
+    private val deadline: Duration,
+    private val timeSource: TimeSource = TimeSource.Monotonic,
+) {
+    private val log = logger()
+
+    suspend fun answer(attempt: JoinAttempt, check: suspend (JoinAttempt) -> JoinDenial?): JoinDenial? {
+        val started = timeSource.markNow()
+        // A new check replaces an earlier approval, so the player does not count twice.
+        reservations.release(attempt.uuid)
+
+        val denial = check(attempt)
+        if (denial != null) {
+            return denial
+        }
+
+        if (started.elapsedNow() >= deadline) {
+            log.atWarning().log(
+                "Join check of %s took longer than the proxy waits; nothing reserved, checked on arrival",
+                attempt.name
+            )
+            return null
+        }
+
+        val gate = capacity()
+        if (gate == null) {
+            reservations.reserve(attempt.uuid)
+            return null
+        }
+        if (reservations.reserveIf(attempt.uuid) { pending -> gate.hasRoom(pending) }) {
+            return null
+        }
+
+        // Full by now; the permission is looked up outside the atomic step (it may load the user).
+        if (gate.mayBypass(attempt)) {
+            reservations.reserve(attempt.uuid)
+            return null
+        }
+
+        return JoinDenial(MaxPlayersRequirement.ID, MaxPlayersRequirement.serverFull(attempt.language()))
     }
 }

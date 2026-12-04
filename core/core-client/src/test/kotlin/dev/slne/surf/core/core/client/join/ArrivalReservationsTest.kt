@@ -42,4 +42,19 @@ class ArrivalReservationsTest {
 
         assertEquals(1, reservations.pending())
     }
+
+    @Test
+    fun `reserveIf counts the other players on their way and replaces the own reservation`() {
+        val uuid = UUID.randomUUID()
+        reservations.reserve(UUID.randomUUID())
+        reservations.reserve(uuid)
+
+        var seen = -1
+        assertTrue(reservations.reserveIf(uuid) { pending -> seen = pending; pending < 2 })
+        assertEquals(1, seen, "the own earlier reservation is not counted")
+        assertEquals(2, reservations.pending())
+
+        assertFalse(reservations.reserveIf(UUID.randomUUID()) { pending -> pending < 2 })
+        assertEquals(2, reservations.pending())
+    }
 }

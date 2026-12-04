@@ -29,6 +29,7 @@ import dev.slne.surf.core.minestom.queue.QueueMinestomFeature
 import dev.slne.surf.core.minestom.settings.SettingsMinestomFeature
 import dev.slne.surf.core.minestom.tab.TabMinestomFeature
 import dev.slne.surf.core.minestom.transaction.TransactionMinestomFeature
+import dev.slne.surf.core.minestom.vanish.VanishMinestomFeature
 import dev.slne.surf.core.core.common.util.runShutdownSteps
 
 /**
@@ -50,6 +51,7 @@ object SurfCoreMinestomPlugin : SurfMinestomPlugin() {
         FriendsMinestomFeature,
         ClanMinestomFeature,
         ContentCreatorMinestomFeature,
+        VanishMinestomFeature,
         NametagMinestomFeature,
         TabMinestomFeature,
         ProfileMinestomFeature,

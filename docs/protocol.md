@@ -382,9 +382,16 @@ Who sees a vanished player is decided by one rule, `VanishSight.canSee` in core-
 player themself, holders of `surf.core.vanish.bypass`, the console, and viewers whose own
 priority (highest `surf.core.vanish.priority.<n>`, 0 with `surf.core.team.vanish`, none
 otherwise) is at least the stored priority. It applies on every platform to in-game visibility,
-tab list, maps, command suggestions and name lookups (`PlayerVisibility`), the friend list,
-friend online/offline notices and the friend count in the join greeting. Minestom and Velocity read
-the viewer's permission nodes from LuckPerms.
+tab list, nametags, maps, command suggestions and name lookups (`PlayerVisibility`), entity
+selectors of the Paper commands, `/network lastseen`, death messages, the friend list, friend
+online/offline notices and the friend count in the join greeting. Minestom and Velocity read the
+viewer's permission nodes from LuckPerms.
+
+Paper hides players with `hidePlayer`, a vanished player who joins inside the join event (before
+Paper announces them). Minestom has no such call: its `vanish` feature (`MinestomVanishVisibility`)
+decides while a player is configured, gives every player a viewable rule and drops the player info
+packets (tab list entries) about players hidden from the receiving viewer; it re-evaluates on every
+change of the sync map and on LuckPerms changes of a player on the server.
 
 ## config, i18n, commandcontrol (stored in the microservice, announced on the change bus)
 

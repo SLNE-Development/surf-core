@@ -82,11 +82,17 @@ class SurfPlayerSyncTask {
     }
 
     /**
-     * On start, before players are accepted: closes the sessions a previous run of this proxy left
-     * behind (crash), recording and announcing their leave (PSE-05).
+     * On start, before players are accepted: picks the sessions a previous run of this proxy left
+     * behind (crash) and closes them in the background, announcing and recording their leave
+     * (PSE-05), so a slow microservice does not hold up the start. They are picked right away, so
+     * no session of a player who logs in meanwhile is among them; one of those players replacing a
+     * leftover session announces its leave on login, and closing it then does nothing.
      */
-    suspend fun closeLeftoverSessions(proxyName: String) {
+    fun closeLeftoverSessions(proxyName: String) {
         val leftovers = PlayerSessionService.sessions.filter { it.currentProxyName == proxyName }
-        if (leftovers.isNotEmpty()) ServerHeartbeat.closeSessions(leftovers, "left behind by the previous run of $proxyName")
+        if (leftovers.isEmpty()) return
+        plugin.container.launch {
+            ServerHeartbeat.closeSessions(leftovers, "left behind by the previous run of $proxyName")
+        }
     }
 }

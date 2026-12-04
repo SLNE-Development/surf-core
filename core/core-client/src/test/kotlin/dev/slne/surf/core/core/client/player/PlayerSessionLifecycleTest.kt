@@ -6,7 +6,11 @@ import dev.slne.surf.core.core.common.player.redis.PlayerServerSwitchRedisEvent
 import dev.slne.surf.core.core.common.player.rpc.PlayerRecord
 import dev.slne.surf.redis.event.RedisEvent
 import java.util.*
+import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.Duration.Companion.seconds
+import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeout
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
@@ -31,6 +35,7 @@ class PlayerSessionLifecycleTest {
         PlayerSessionLifecycle.groupOf = { groups[it] }
         PlayerSessionLifecycle.leaveRecorder = { leaves += it.uuid }
         PlayerSessionLifecycle.joinRecorder = { PlayerRecord(it.uuid, it.name, null, null, null, null) }
+        PlayerSessionLifecycle.leaveRecordTimeout = 5.seconds
     }
 
     @AfterEach
@@ -174,5 +179,18 @@ class PlayerSessionLifecycleTest {
         connect()
         assertTrue(published.isEmpty())
         assertTrue(leaves.isEmpty())
+    }
+
+    @Test
+    fun `a hanging leave record neither holds up the disconnect nor its announcement`() = runBlocking {
+        val arrived = PlayerSessionLifecycle.arrive(connect(), "lobby-1", from = null)!!
+        PlayerSessionLifecycle.leaveRecorder = { awaitCancellation() } // microservice not answering
+        PlayerSessionLifecycle.leaveRecordTimeout = 20.milliseconds
+        published.clear()
+
+        val removed = withTimeout(5.seconds) { PlayerSessionLifecycle.disconnect(arrived) }
+        assertTrue(removed)
+        assertNull(store.find(uuid))
+        assertEquals(arrived.sessionId, (published.single() as PlayerNetworkQuitRedisEvent).sessionId)
     }
 }

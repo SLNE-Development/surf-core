@@ -15,6 +15,9 @@ import dev.slne.surf.core.core.common.util.rethrowIfCancelled
 import dev.slne.surf.redis.event.RedisEvent
 import java.time.OffsetDateTime
 import java.util.*
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.seconds
+import kotlinx.coroutines.withTimeoutOrNull
 
 /**
  * Opens, moves and closes the network session of a player: done by the proxy on login, server
@@ -47,6 +50,9 @@ object PlayerSessionLifecycle {
 
     /** The group (category) of a server; replaced in tests. */
     internal var groupOf: (String) -> String? = { SurfServerService.getServerByName(it)?.category }
+
+    /** How long [disconnect] waits for the leave record; replaced in tests. */
+    internal var leaveRecordTimeout: Duration = 5.seconds
 
     /** Records the leave with the microservice; replaced in tests. */
     internal var leaveRecorder: suspend (PlayerSession) -> Unit = {
@@ -137,22 +143,27 @@ object PlayerSessionLifecycle {
 
     /**
      * Removes [session] from the shared map unless a newer session replaced it (then [connect]
-     * announced its leave already). Only if it was removed, the leave is recorded with the microservice and (if the join was announced)
-     * announced; a failure of either is logged and does not undo the removal.
+     * announced its leave already). Only if it was removed, the leave is announced (if the join
+     * was) and then recorded with the microservice, waiting at most [leaveRecordTimeout] for it, so
+     * a slow or absent microservice never holds up the caller (the heartbeat's reaping, a proxy
+     * start); a failure of either is logged and does not undo the removal.
      *
      * @return whether [session] was still the stored session and got removed
      */
     suspend fun disconnect(session: PlayerSession): Boolean {
         if (!sessions().remove(session)) return false
 
+        // announced first: the announcement must not wait for (or be lost with) the record
+        if (session.announced) publishQuit(session)
+
         try {
-            leaveRecorder(session)
+            // withTimeoutOrNull: a plain withTimeout would throw a CancellationException here
+            withTimeoutOrNull(leaveRecordTimeout) { leaveRecorder(session) }
+                ?: log.atWarning().log("Gave up recording the leave of %s after %s", session.uuid, leaveRecordTimeout)
         } catch (e: Exception) {
             rethrowIfCancelled(e)
             log.atWarning().withCause(e).log("Failed to record the leave of %s", session.uuid)
         }
-
-        if (session.announced) publishQuit(session)
         return true
     }
 

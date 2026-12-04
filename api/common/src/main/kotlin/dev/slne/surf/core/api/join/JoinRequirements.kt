@@ -5,6 +5,8 @@ import dev.slne.surf.api.core.util.logger
 import dev.slne.surf.core.api.feature.SurfFeatures
 import dev.slne.surf.core.api.i18n.SurfTranslationsApi
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.isActive
 import net.kyori.adventure.text.Component
 import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer
 
@@ -66,7 +68,14 @@ object JoinRequirements {
             val reason = try {
                 requirement.check(attempt)
             } catch (e: CancellationException) {
-                throw e
+                // The check itself was cancelled: pass that on.
+                if (!currentCoroutineContext().isActive) throw e
+                // The requirement's own timeout (or cancellation) must not let the player through.
+                log.atSevere().withCause(e).log(
+                    "Join requirement '%s' was cancelled for %s (%s); refusing the join",
+                    id, attempt.name, attempt.uuid
+                )
+                checkFailedMessage(attempt)
             } catch (e: Exception) {
                 log.atSevere().withCause(e).log(
                     "Join requirement '%s' failed for %s (%s); refusing the join",

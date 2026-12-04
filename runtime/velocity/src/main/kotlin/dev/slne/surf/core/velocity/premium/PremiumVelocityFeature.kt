@@ -18,11 +18,16 @@ object PremiumVelocityFeature : VelocityFeature {
         PremiumConfigFile.init()
     }
 
+    private var purchaseListener: PremiumPurchaseListener? = null
+
     override suspend fun onEnable() {
         premiumCommand()
 
-        PremiumPurchaseListener(
-            LuckPermsAccess.luckperms.eventBus,
-        )
+        purchaseListener = PremiumPurchaseListener(LuckPermsAccess.luckperms.eventBus)
+    }
+
+    override suspend fun onDisable() {
+        purchaseListener?.close()
+        purchaseListener = null
     }
 }

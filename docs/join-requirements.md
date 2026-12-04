@@ -42,13 +42,28 @@ they run on.
 | A player arrives on a backend the proxy did **not** check | the backend itself (Paper `AsyncPlayerPreLoginEvent`, Minestom first configuration) | the backend's |
 
 - The proxy asks the backend with `BackendJoinCheck.Request` on the shared Redis connection; only
-  the named backend answers. A backend that allows the player remembers that for 30 seconds, so it
-  does not check them again when they arrive.
-- Only surf-core backends (known to the server registry) are asked. If the backend does not answer
-  within 3 seconds the proxy lets the player through and the backend checks them on arrival.
+  the named backend answers. A backend that allows the player reserves a place for them for 10
+  seconds: `max-players` counts players on their way as online, and the backend does not check them
+  again when they arrive. The requirements of different players are checked at the same time (a
+  slow LuckPerms load or Discord bot answer holds up nobody else); only the last step, counting the
+  free places again and reserving one, is atomic, so two players cannot both get the last place.
+  The one who comes second is refused as `max-players` (holders of `surf.core.bypassmaxplayers`
+  still get in). A check that took 7 seconds or longer reserves nothing: the proxy has let the
+  player through already, so the backend checks them itself on arrival.
+- Only surf-core backends (known to the server registry) are asked. Every surf-core backend
+  answers, also with the feature `join` off (then "allowed" at once) and when its check fails (then
+  "allowed" without a reservation, so it checks the player itself on arrival). If the backend does
+  not answer within 7 seconds (above the 5 s `discord-link` gives the Discord bot) the proxy lets
+  the player through and the backend checks them on arrival.
 - Without a proxy in front (standalone build server) nobody asks, so the backend always checks.
 - A refused **switch** keeps the player on their server and shows them the reason in chat; a
   refused **initial server** disconnects them with the reason.
+- A switch requested through surf-core (`SurfPlayer.send`, the queue) answers
+  `SurfServerConnectResult.Status.CONNECTION_CANCELLED` with the refusing requirement's id in
+  `deniedBy` and its reason in `velocityMessage`. The queue asks quietly (no chat message) and
+  decides by the id: `max-players` → the queue waits; `restart`, `maintenance` → the queue waits
+  until the server opens again, nobody loses their place; any other id (`whitelist`,
+  `discord-link`, gates of other plugins) → the player leaves the queue and gets the reason once.
 
 ## Language of the refusal
 
@@ -124,9 +139,16 @@ Minestom keeps its `/nmaxplayers` until the network commands are swept (phase C)
   (`MaintenanceTexts`, server-list texts without a player, so they stay config values and are not
   translated); the maintenance **state** stays in Redis (`maintenance:global`,
   `maintenance:servers`) on surf-core's shared Redis connection (no connection of its own since
-  phase C), with `maintenance/config.yml` as the proxy's local copy: written on shutdown, it seeds
-  Redis when Redis lost the state (flush, no persistence), so a network in maintenance does not open
-  by accident. discord-link's `enabled`/`membershipRequired` are feature
+  phase C), with `maintenance/config.yml` as the proxy's local copy: written on every change (also
+  changes made on other proxies) and on shutdown, it seeds Redis only when Redis lost the state
+  (flush, no persistence; the marker `maintenance:initialized` tells that apart from "no server in
+  maintenance"), so a network in maintenance does not open by accident.
+- Countdowns are shared in Redis (`maintenance:countdowns`): `status`, `cancel` and `disable` work
+  on every proxy, each proxy announces them to its own players, the first proxy to claim a due
+  countdown switches maintenance on, and they survive a restart of the proxy that started them.
+  `enable` without a countdown kicks like the end of a countdown. Server maintenance moves the
+  players of that server to the first server of the proxy's try list that is not in maintenance;
+  only who cannot be moved is disconnected. discord-link's `enabled`/`membershipRequired` are feature
   `discord-link`. The join gates have no config of their own (the player limit is the server's).
 
 ## Deployment notes

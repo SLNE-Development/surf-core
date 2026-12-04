@@ -16,7 +16,7 @@ import java.math.BigDecimal
 import java.util.*
 import kotlinx.coroutines.future.await
 
-class RedisQueueStore(private val keys: RedisQueueKeys) {
+class RedisQueueStore(private val keys: RedisQueueKeys) : QueueEntryStore {
     private val scoredSet = redisApi.redisson.getScoredSortedSet<UUID>(keys.entriesKey, UUIDCodec.INSTANCE)
     private val metaMap = redisApi.redisson.getMap<UUID, QueueEntry>(
         keys.metaKey,
@@ -80,7 +80,7 @@ class RedisQueueStore(private val keys: RedisQueueKeys) {
         return result.responses.first() as Boolean
     }
 
-    suspend fun dequeue(uuid: UUID): Boolean {
+    override suspend fun dequeue(uuid: UUID): Boolean {
         return batchRemove(uuid)
     }
 
@@ -95,7 +95,7 @@ class RedisQueueStore(private val keys: RedisQueueKeys) {
     /**
      * The first [count] queued UUIDs in position order.
      */
-    suspend fun topValues(count: Int): Collection<UUID> = scoredSet.valueRangeAsync(0, count - 1).await()
+    override suspend fun topValues(count: Int): Collection<UUID> = scoredSet.valueRangeAsync(0, count - 1).await()
 
     /**
      * All queued UUIDs in position order.
@@ -108,29 +108,32 @@ class RedisQueueStore(private val keys: RedisQueueKeys) {
     suspend fun entriesAfter(score: RedisQueueScore, limit: Int): Collection<ScoredEntry<UUID>> =
         scoredSet.entryRangeAsync(score.packed, false, Double.MAX_VALUE, true, 0, limit).await()
 
-    suspend fun incrementRetryCount(uuid: UUID): Int {
+    override suspend fun incrementRetryCount(uuid: UUID): Int {
         return retryCountMap.addAndGetAsync(uuid, 1).await()
     }
 
     suspend fun getRetryCount(uuid: UUID): Int? = retryCountMap.getAsync(uuid).await()
 
-    suspend fun getMeta(uuid: UUID): QueueEntry? = metaMap.getAsync(uuid).await()
+    override suspend fun getMeta(uuid: UUID): QueueEntry? = metaMap.getAsync(uuid).await()
 
-    suspend fun removeAllFor(uuid: UUID) {
+    override suspend fun getMetas(uuids: Collection<UUID>): Map<UUID, QueueEntry> =
+        if (uuids.isEmpty()) emptyMap() else metaMap.getAllAsync(uuids.toSet()).await()
+
+    override suspend fun removeAllFor(uuid: UUID) {
         batchRemove(uuid)
     }
 
-    suspend fun putLastSeen(uuid: UUID, nowMs: Long) {
+    override suspend fun putLastSeen(uuid: UUID, nowMs: Long) {
         lastSeenMap.fastPutAsync(uuid, nowMs).await()
     }
 
-    suspend fun getLastSeen(uuid: UUID): Long? = lastSeenMap.getAsync(uuid).await()
+    override suspend fun getLastSeen(uuid: UUID): Long? = lastSeenMap.getAsync(uuid).await()
 
-    suspend fun clearLastSeen(uuid: UUID) {
+    override suspend fun clearLastSeen(uuid: UUID) {
         lastSeenMap.fastRemoveAsync(uuid).await()
     }
 
-    suspend fun readAllLastSeen(): Map<UUID, Long> = lastSeenMap.readAllMapAsync().await() ?: emptyMap()
+    override suspend fun readAllLastSeen(): Map<UUID, Long> = lastSeenMap.readAllMapAsync().await() ?: emptyMap()
 
     suspend fun addOrUpdateScore(uuid: UUID, score: RedisQueueScore): Boolean {
         return scoredSet.addAsync(score.packed, uuid).await()
@@ -189,7 +192,7 @@ class RedisQueueStore(private val keys: RedisQueueKeys) {
         redisApi.redisson.keys.deleteAsync(*keys.entryKeys.toTypedArray()).await()
     }
 
-    suspend fun isPaused() = pausedBucket.getAsync().await() == 1
+    override suspend fun isPaused() = pausedBucket.getAsync().await() == 1
 
     suspend fun setPaused(paused: Boolean) {
         if (paused) {

@@ -1,5 +1,8 @@
 package dev.slne.surf.core.paper.essentials.command.minecraft
 
+import dev.slne.surf.core.paper.command.visibleEntitySelectorArgumentManyEntities
+import dev.slne.surf.core.paper.command.visibleTo
+import dev.slne.surf.core.paper.command.visibleEntitySelectorArgumentOneEntity
 import com.github.shynixn.mccoroutine.folia.launch
 import dev.jorel.commandapi.arguments.Argument
 import dev.jorel.commandapi.arguments.ArgumentSuggestions
@@ -49,7 +52,8 @@ private class TeleportDestinationArgument(nodeName: String) :
     CustomArgument<TeleportDestination, Collection<*>>(
         EntitySelectorArgument.ManyEntities(nodeName, true) as Argument<Collection<*>>,
         { info ->
-            val entities = info.currentInput()
+            // Players the sender may not see (vanish) are left out, as if the selector missed them.
+            val entities = visibleTo(info.sender(), info.currentInput())
             when {
                 entities.size > 1 -> throw argumentError(info.sender(), "essentials.teleport.one-destination")
                 entities.size == 1 -> TeleportDestination.Local(entities.first() as Entity)
@@ -125,10 +129,10 @@ fun teleportCommand() = commandTree("teleport") {
         }
     }
 
-    entitySelectorArgumentManyEntities("targets", allowEmpty = false) {
+    visibleEntitySelectorArgumentManyEntities("targets", allowEmpty = false) {
         withPermission(CorePermissions.Essentials.TELEPORT_COMMAND_OTHERS)
 
-        entitySelectorArgumentOneEntity("destination") {
+        visibleEntitySelectorArgumentOneEntity("destination") {
             nativeExecutor { sender, args ->
                 val targets: Collection<Entity> by args
                 val destination: Entity by args
@@ -173,7 +177,7 @@ fun teleportCommand() = commandTree("teleport") {
                 }
 
                 literalArgument("entity") {
-                    entitySelectorArgumentOneEntity("facingEntity") {
+                    visibleEntitySelectorArgumentOneEntity("facingEntity") {
                         nativeExecutor { sender, args ->
                             val facingEntity = args["facingEntity"] as Entity
                             teleportTargetsToLocation(

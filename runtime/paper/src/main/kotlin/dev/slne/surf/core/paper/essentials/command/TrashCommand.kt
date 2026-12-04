@@ -1,5 +1,6 @@
 package dev.slne.surf.core.paper.essentials.command
 
+import dev.slne.surf.core.paper.command.visibleEntitySelectorArgumentOnePlayer
 import dev.jorel.commandapi.kotlindsl.*
 import dev.slne.surf.api.core.messages.adventure.sound
 import dev.slne.surf.core.core.client.i18n.sendTranslated
@@ -21,7 +22,7 @@ fun trashCommand() = commandTree("trash") {
             type(org.bukkit.Sound.BLOCK_BARREL_OPEN)
         }, Sound.Emitter.self())
     }
-    entitySelectorArgumentOnePlayer("player") {
+    visibleEntitySelectorArgumentOnePlayer("player") {
         // Only the <player> branch needs the others node; on the tree it would replace the base node.
         withPermission(CorePermissions.Essentials.TRASH_COMMAND_OTHERS)
         anyExecutor { executor, args ->

@@ -1,5 +1,6 @@
 package dev.slne.surf.core.paper.essentials.command.minecraft
 
+import dev.slne.surf.core.paper.command.visibleEntitySelectorArgumentManyEntities
 import dev.jorel.commandapi.arguments.Argument
 import dev.jorel.commandapi.kotlindsl.*
 import dev.slne.surf.core.core.client.i18n.language
@@ -34,7 +35,7 @@ internal fun enchantTargetProblem(isLiving: Boolean, hasItemInMainHand: Boolean)
 fun enchantmentCommand() = commandTree("enchantment") {
     withAliases("enchant")
     withPermission(CorePermissions.Essentials.ENCHANTMENT_COMMAND)
-    entitySelectorArgumentManyEntities("targets", allowEmpty = false) {
+    visibleEntitySelectorArgumentManyEntities("targets", allowEmpty = false) {
         enchantmentArgument("enchantment") {
             enchantExecutor()
             integerArgument("level", min = 0, max = MAX_ENCHANT_LEVEL) {

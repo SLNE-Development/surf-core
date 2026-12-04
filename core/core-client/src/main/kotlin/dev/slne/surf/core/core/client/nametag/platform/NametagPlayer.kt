@@ -25,6 +25,14 @@ interface NametagPlayer {
     val isOnline: Boolean
 
     /**
+     * Whether this player may see [target] at all: `false` for a vanished [target] this player may
+     * not see (the rule of [dev.slne.surf.core.core.client.vanish.PlayerVisibility]) or one the
+     * platform hides from this player otherwise. No team of a player this viewer cannot see is ever
+     * sent to them, since the team name and its member reveal that player.
+     */
+    fun canSee(target: NametagPlayer): Boolean
+
+    /**
      * Shows [nametag] under [teamName] to this player, rendered with [config].
      */
     fun showNametag(teamName: String, nametag: Nametag, config: NametagConfig)

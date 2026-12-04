@@ -1,10 +1,10 @@
 package dev.slne.surf.core.paper.essentials.command
 
+import dev.slne.surf.core.paper.command.visibleEntitySelectorArgumentOnePlayer
 import com.github.shynixn.mccoroutine.folia.entityDispatcher
 import dev.jorel.commandapi.CommandAPICommand
 import dev.jorel.commandapi.arguments.LocationArgument
 import dev.jorel.commandapi.executors.CommandArguments
-import dev.jorel.commandapi.kotlindsl.entitySelectorArgumentOnePlayer
 import dev.jorel.commandapi.kotlindsl.getValue
 import dev.jorel.commandapi.kotlindsl.subcommand
 import dev.slne.surf.core.api.paper.command.argument.OfflinePlayerArgument
@@ -43,7 +43,7 @@ fun teleportOfflineAction() = PaperAdminAction(
     subcommand("toplayer") {
         withPermission(CorePermissions.Essentials.TELEPORT_COMMAND_OFFLINE_OTHERS)
         offlinePlayerArgument()
-        entitySelectorArgumentOnePlayer("target")
+        visibleEntitySelectorArgumentOnePlayer("target")
 
         anyExecutorSuspend { sender, args ->
             val target: Player by args

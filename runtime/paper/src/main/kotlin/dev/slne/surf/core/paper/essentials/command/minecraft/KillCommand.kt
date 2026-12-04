@@ -1,5 +1,6 @@
 package dev.slne.surf.core.paper.essentials.command.minecraft
 
+import dev.slne.surf.core.paper.command.visibleEntitySelectorArgumentManyEntities
 import com.github.shynixn.mccoroutine.folia.entityDispatcher
 import com.github.shynixn.mccoroutine.folia.globalRegionDispatcher
 import com.github.shynixn.mccoroutine.folia.launch
@@ -46,7 +47,7 @@ fun killCommand() = commandTree("kill") {
         sender.sendTranslated("essentials.kill.self")
     }
 
-    entitySelectorArgumentManyEntities("targets", allowEmpty = false) {
+    visibleEntitySelectorArgumentManyEntities("targets", allowEmpty = false) {
         withPermission(CorePermissions.Essentials.KILL_COMMAND_OTHERS)
         nativeExecutor { sender, args ->
             val targets: Collection<Entity> by args

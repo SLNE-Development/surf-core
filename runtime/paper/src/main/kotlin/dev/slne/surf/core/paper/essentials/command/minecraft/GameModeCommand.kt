@@ -1,5 +1,6 @@
 package dev.slne.surf.core.paper.essentials.command.minecraft
 
+import dev.slne.surf.core.paper.command.visibleEntitySelectorArgumentManyPlayers
 import dev.jorel.commandapi.kotlindsl.*
 import dev.slne.surf.api.core.messages.Colors
 import dev.slne.surf.core.core.client.i18n.SurfTranslations
@@ -34,7 +35,7 @@ fun gameModeCommand() = commandTree("gamemode") {
             }
         }
 
-        entitySelectorArgumentManyPlayers("target", allowEmpty = false) {
+        visibleEntitySelectorArgumentManyPlayers("target", allowEmpty = false) {
             withPermission(CorePermissions.Essentials.GAME_MODE_COMMAND_OTHERS)
             anyExecutor { executor, args ->
                 val gameMode = args["gamemode"] as GameMode

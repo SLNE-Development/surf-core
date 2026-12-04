@@ -619,6 +619,11 @@ line each; everything not listed behaves as before.
   counts only key presses (surf-vanish used swap-offhand within 1 s after a sneak packet).
 - A vanished player who joins no longer gets the "hat den Server unsichtbar betreten" notice about
   themself.
+- Death messages (Paper) name a vanished player only to players who may see them, whoever the
+  death credits: the killer, a projectile's shooter, the player who lit the TNT, the last attacker
+  of a fall or fire death. Everybody else gets the message without the vanilla hover (which would
+  name them), by the cause of death when the vanished player is the killer of the text; the dead
+  player's death screen follows the same rule.
 
 ### Playtime
 

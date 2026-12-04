@@ -1,5 +1,6 @@
 package dev.slne.surf.core.paper.essentials.command.minecraft
 
+import dev.slne.surf.core.paper.command.visibleEntitySelectorArgumentOneEntity
 import org.bukkit.Bukkit
 import dev.slne.surf.core.paper.essentials.command.forEachOwned
 import dev.slne.surf.core.paper.essentials.command.failTranslated
@@ -51,7 +52,7 @@ internal fun <T> selfAndPassengers(root: T, passengersOf: (T) -> Collection<T>):
  */
 fun rideCommand() = commandTree("ride") {
     withPermission(CorePermissions.Essentials.RIDE_COMMAND)
-    entitySelectorArgumentOneEntity("target") {
+    visibleEntitySelectorArgumentOneEntity("target") {
         anyExecutor { executor, args ->
             val target: Entity by args
             val rider = executor.commandSourceEntity()
@@ -63,7 +64,7 @@ fun rideCommand() = commandTree("ride") {
         }
 
         literalArgument("mount") {
-            entitySelectorArgumentOneEntity("vehicle") {
+            visibleEntitySelectorArgumentOneEntity("vehicle") {
                 anyExecutor { executor, args ->
                     val target: Entity by args
                     val vehicle: Entity by args

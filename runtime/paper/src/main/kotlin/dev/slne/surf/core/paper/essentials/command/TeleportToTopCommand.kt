@@ -1,7 +1,7 @@
 package dev.slne.surf.core.paper.essentials.command
 
+import dev.slne.surf.core.paper.command.visibleEntitySelectorArgumentManyPlayers
 import dev.jorel.commandapi.kotlindsl.anyExecutor
-import dev.jorel.commandapi.kotlindsl.entitySelectorArgumentManyPlayers
 import dev.slne.surf.core.core.client.i18n.sendTranslated
 import dev.slne.surf.core.core.common.permission.CorePermissions
 import dev.slne.surf.core.paper.command.PaperAdminAction
@@ -16,7 +16,7 @@ fun topAction() = PaperAdminAction(
     "essentials.admin.help.top",
     "[players]",
 ) {
-    entitySelectorArgumentManyPlayers("players", allowEmpty = false, optional = true) {
+    visibleEntitySelectorArgumentManyPlayers("players", allowEmpty = false, optional = true) {
         withPermission(CorePermissions.Essentials.TELEPORT_TOP_COMMAND_OTHERS)
     }
 

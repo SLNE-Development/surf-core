@@ -2297,6 +2297,7 @@ public abstract interface class dev/slne/surf/core/api/player/HistoryCapability 
 	public fun lastKnownName (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public fun lastSeen (Ldev/slne/surf/core/api/player/PlayerViewer;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public fun lastSeen (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun lastServer (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public fun lastServerName (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public fun nameHistory (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public fun textureHistory (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
@@ -2309,6 +2310,7 @@ public final class dev/slne/surf/core/api/player/HistoryCapability$DefaultImpls 
 	public static fun lastKnownName (Ldev/slne/surf/core/api/player/HistoryCapability;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public static fun lastSeen (Ldev/slne/surf/core/api/player/HistoryCapability;Ldev/slne/surf/core/api/player/PlayerViewer;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public static fun lastSeen (Ldev/slne/surf/core/api/player/HistoryCapability;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static fun lastServer (Ldev/slne/surf/core/api/player/HistoryCapability;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public static fun lastServerName (Ldev/slne/surf/core/api/player/HistoryCapability;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public static fun nameHistory (Ldev/slne/surf/core/api/player/HistoryCapability;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public static fun textureHistory (Ldev/slne/surf/core/api/player/HistoryCapability;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
@@ -2508,6 +2510,8 @@ public final class dev/slne/surf/core/api/player/SurfPlayer : dev/slne/surf/core
 	public fun lastSeen (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public static fun lastSeen-impl (Ljava/util/UUID;Ldev/slne/surf/core/api/player/PlayerViewer;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public static fun lastSeen-impl (Ljava/util/UUID;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun lastServer (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static fun lastServer-impl (Ljava/util/UUID;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public fun lastServerName (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public static fun lastServerName-impl (Ljava/util/UUID;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public fun liveTag (Z)Lnet/kyori/adventure/text/Component;

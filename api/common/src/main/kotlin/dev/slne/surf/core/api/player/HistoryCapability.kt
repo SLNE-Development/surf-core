@@ -5,6 +5,8 @@ import dev.slne.surf.core.api.player.history.name.NameHistory
 import dev.slne.surf.core.api.player.history.texture.TextureHistory
 import java.time.OffsetDateTime
 import java.util.*
+import dev.slne.surf.core.api.server.KnownSurfServer
+import dev.slne.surf.core.api.SurfCoreApi
 
 /**
  * What the network remembers about a player, online or not: stored by the microservice and read
@@ -50,6 +52,12 @@ public interface HistoryCapability {
      * is not running) or `SurfCoreApi.server(name)`.
      */
     public suspend fun lastServerName(): String? = SurfHistoryApi.lastServerName(uuid)
+
+    /**
+     * [lastServerName] as an entry of the persistent server catalog (also for a server that is not
+     * running), `null` if not known.
+     */
+    public suspend fun lastServer(): KnownSurfServer? = lastServerName()?.let { SurfCoreApi.knownServer(it) }
 
     /** The names this player has joined with. */
     public suspend fun nameHistory(): NameHistory = SurfHistoryApi.nameHistory(uuid)

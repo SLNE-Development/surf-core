@@ -16,6 +16,9 @@ import kotlinx.serialization.Serializable
  * @property sessionId identifies one connection; a reconnect gets a new one
  * @property ipAddress the address the player connects from, as text
  * @property transferred whether the player arrived through a proxy transfer
+ * @property currentGroup the group (category) of [currentServerName], resolved when the server was
+ *   written; kept here so the leave or a switch away from a server that has stopped since (and is no
+ *   longer in the live registry) still names its group
  * @property announced whether the player arrived on a server and the network join was announced
  *   (`SurfPlayerGlobalConnectEvent`); only then is the leave announced when the session is removed,
  *   by whichever node removes it
@@ -32,4 +35,5 @@ data class PlayerSession(
     val ipAddress: String? = null,
     val transferred: Boolean = false,
     val announced: Boolean = false,
+    val currentGroup: String? = null,
 )

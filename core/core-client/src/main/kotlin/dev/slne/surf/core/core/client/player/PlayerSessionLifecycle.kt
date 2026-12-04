@@ -81,6 +81,7 @@ object PlayerSessionLifecycle {
             connectedSince = now,
             firstSeen = record.firstSeen ?: now,
             currentServerName = server,
+            currentGroup = server?.let(groupOf),
             currentProxyName = proxy,
             ipAddress = ipAddress,
             transferred = transferred,
@@ -98,7 +99,7 @@ object PlayerSessionLifecycle {
      * player has not reached yet, or a repair); `null` if [current] is no longer the stored session.
      */
     suspend fun switchServer(current: PlayerSession, server: String): PlayerSession? {
-        val updated = current.copy(currentServerName = server)
+        val updated = onServer(current, server)
         return updated.takeIf { sessions().replace(current, updated) }
     }
 
@@ -108,7 +109,7 @@ object PlayerSessionLifecycle {
      * `null` if [current] is no longer the stored session (nothing is announced then).
      */
     suspend fun arrive(current: PlayerSession, server: String, from: String?): PlayerSession? {
-        val updated = current.copy(currentServerName = server, announced = true)
+        val updated = onServer(current, server).copy(announced = true)
         if (updated != current && !sessions().replace(current, updated)) return null
 
         when {
@@ -119,9 +120,9 @@ object PlayerSessionLifecycle {
                     name = updated.name,
                     sessionId = updated.sessionId,
                     from = from,
-                    fromGroup = groupOf(from),
+                    fromGroup = groupOfStored(current, from),
                     to = server,
-                    toGroup = groupOf(server),
+                    toGroup = updated.currentGroup,
                 )
             )
         }
@@ -153,7 +154,7 @@ object PlayerSessionLifecycle {
                     sessionId = session.sessionId,
                     proxy = session.currentProxyName,
                     lastServer = session.currentServerName,
-                    lastGroup = session.currentServerName?.let(groupOf),
+                    lastGroup = session.currentServerName?.let { groupOfStored(session, it) },
                 )
             )
         }
@@ -167,10 +168,26 @@ object PlayerSessionLifecycle {
             sessionId = session.sessionId,
             proxy = session.currentProxyName,
             server = server,
-            group = groupOf(server),
+            group = groupOfStored(session, server),
             transferred = session.transferred,
         )
     )
+
+    /**
+     * [session] on [server], with the group of [server] resolved now (while the server is still
+     * known); [session] itself if it is on [server] already.
+     */
+    fun onServer(session: PlayerSession, server: String): PlayerSession =
+        if (session.currentServerName == server && session.currentGroup != null) session
+        else session.copy(currentServerName = server, currentGroup = groupOf(server))
+
+    /**
+     * The group of [server] as stored in [session] when the player got there, so a server that
+     * stopped since still has its group; resolved from the live registry only if [session] does not
+     * know it.
+     */
+    private fun groupOfStored(session: PlayerSession, server: String): String? =
+        session.currentGroup?.takeIf { session.currentServerName == server } ?: groupOf(server)
 
     private fun publish(event: RedisEvent) {
         try {

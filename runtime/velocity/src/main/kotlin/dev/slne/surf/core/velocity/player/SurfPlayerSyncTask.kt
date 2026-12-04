@@ -3,6 +3,7 @@ package dev.slne.surf.core.velocity.player
 import com.github.shynixn.mccoroutine.velocity.launch
 import com.velocitypowered.api.scheduler.ScheduledTask
 import dev.slne.surf.core.api.server.SurfProxyServer
+import dev.slne.surf.core.core.client.player.PlayerSessionLifecycle
 import dev.slne.surf.core.core.client.player.ProxySessionSync
 import dev.slne.surf.core.core.client.server.ServerHeartbeat
 import dev.slne.surf.core.core.common.player.PlayerSessionService
@@ -46,10 +47,9 @@ class SurfPlayerSyncTask {
                     ?.serverInfo
                     ?.name
 
-                val updated = current.copy(
-                    currentProxyName = currentProxyName,
-                    currentServerName = serverName ?: current.currentServerName,
-                )
+                // onServer keeps the group in step with the server (resolved only if it changed)
+                val moved = serverName?.let { PlayerSessionLifecycle.onServer(current, it) } ?: current
+                val updated = moved.copy(currentProxyName = currentProxyName)
 
                 if (updated == current) {
                     continue

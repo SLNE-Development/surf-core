@@ -6,6 +6,7 @@ import dev.slne.surf.monitoring.loki.LogErrorInfo
 import dev.slne.surf.monitoring.loki.LogLine
 import dev.slne.surf.monitoring.loki.LoggerAttribution
 import dev.slne.surf.monitoring.loki.LokiPushBody
+import dev.slne.surf.monitoring.loki.LokiShipper
 import dev.slne.surf.monitoring.metrics.MetricsHttpServer
 import dev.slne.surf.monitoring.metrics.RpcMetrics
 import dev.slne.surf.monitoring.metrics.SurfMetrics
@@ -93,6 +94,28 @@ class MonitoringTest {
         assertEquals("ABCDEF12", metadata.text("error_code"))
         assertEquals("surf-test", metadata.text("plugin"))
         assertEquals("a-uuid", metadata.text("player"))
+    }
+
+    @Test
+    fun `the shipped stack trace loses private command arguments and addresses`() {
+        val pushed = java.util.concurrent.CopyOnWriteArrayList<String>()
+        val shipper = LokiShipper({ identity }, { body ->
+            pushed += java.util.zip.GZIPInputStream(body.inputStream()).readBytes().decodeToString()
+            204
+        })
+        val failure = RuntimeException(
+            "Unhandled exception executing 'msg Alex my secret' in plugin Msg v1",
+            java.net.ConnectException("Connection refused: /203.0.113.7:25565"),
+        )
+        shipper.start()
+        shipper.offer(LogLine(1L, "ERROR", "Minecraft", "Server thread", "Command exception: /msg Alex my secret", thrown = failure))
+        shipper.stop()
+
+        val text = streams(pushed.single()).single().jsonObject["values"]!!.jsonArray[0].jsonArray[1].jsonPrimitive.content
+        assertTrue(text.startsWith("Command exception: /msg <redacted>\n"), text)
+        assertTrue("Unhandled exception executing 'msg <redacted>' in plugin Msg v1" in text, text)
+        assertTrue("Connection refused: /<ip>:25565" in text, text)
+        assertFalse("secret" in text || "203.0.113.7" in text, text)
     }
 
     @Test

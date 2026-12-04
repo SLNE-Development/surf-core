@@ -166,3 +166,21 @@ New on `PresenceCapability` / `SurfPresenceApi`:
 - `hasPermission(permission)`: the player's permission in the network, online or offline
   (LuckPerms).
 - `isOn(server)` and `isInCategory(category)`: where the player is, without comparing names.
+
+## Registrations return a handle
+
+Everything a plugin registers can be removed again, so a disabled or reloaded plugin is not called
+any more and its class loader is not kept. The registering functions return a
+`dev.slne.surf.core.api.SurfRegistration` (an `AutoCloseable`); call `unregister()` in `onDisable`.
+
+| 3.0                                                         | 3.1                                                              |
+|-------------------------------------------------------------|------------------------------------------------------------------|
+| `SurfChatApi.registerChatProcessor(pre)` / `(post)`: `Unit` | returns `SurfRegistration`                                       |
+| `SurfChatApi.registerMessageRedirector(r)`: `Unit`          | returns `SurfRegistration`                                       |
+| `SurfContentCreatorApi.registerStateChangeListener(l)`: `Unit` | returns `SurfRegistration` (`unregisterStateChangeListener` stays) |
+| `SurfQueueApi.availableSlotsProvider = provider` (`var`, last writer wins) | `val handle = SurfQueueApi.replaceAvailableSlotsProvider(provider)`; `handle.unregister()` puts back the provider below it (the property is read-only) |
+
+Source code that ignored the old `Unit` result compiles unchanged; compiled plugins must be
+rebuilt. `MessageRedirector` and `SurfQueueAvailableSlotsProvider` are `fun interface`s now, so a
+lambda is enough. `SurfTranslationsApi.registerTranslations` needs no handle: the texts are read
+once (the class loader is not kept) and registering the namespace again replaces them.

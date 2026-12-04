@@ -4,17 +4,18 @@ import dev.slne.surf.core.api.feature.requiredFeatureService
 import dev.slne.surf.core.api.contentcreator.listener.StateChangeListener
 import java.util.*
 import net.kyori.adventure.text.Component
+import dev.slne.surf.core.api.SurfRegistration
 
 private val instance = requiredFeatureService<SurfContentCreatorApi>("contentcreator")
 
 interface SurfContentCreatorApi {
 
     /**
-     * Registers a new [StateChangeListener] to listen for state changes.
+     * Registers [listener] for live state changes of content creators on this server.
      *
-     * @param listener listener
+     * @return the handle that removes it again (same as [unregisterStateChangeListener])
      */
-    fun registerStateChangeListener(listener: StateChangeListener)
+    fun registerStateChangeListener(listener: StateChangeListener): SurfRegistration
 
     /**
      * Removes a listener added with [registerStateChangeListener], e.g. when the registering plugin

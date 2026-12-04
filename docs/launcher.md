@@ -134,6 +134,19 @@ Checks and downloads happen **while the server runs**; the next start installs w
    the entry. Every step is idempotent; a crash in between is finished by the next start, so there
    is never more than one jar per plugin id.
 
+A staged update is only installed if it is still wanted:
+
+- Each check drops the staged updates of plugins it does not consider: plugins in
+  `auto-update-ignored-plugins`, plugins no longer installed, plugins the manifest does not (or no
+  longer) list, plugins without a repository. A plugin whose GitHub lookup or download fails keeps
+  its staged update.
+- If the configured manifest cannot be loaded, every staged update is dropped (nothing is
+  confirmed as a target); the next successful check stages again.
+- On the start, an entry is dropped instead of installed when its plugin is now in
+  `auto-update-ignored-plugins` or when it was staged under another update configuration
+  (`updates.manifest` changed, or `updates.allow-major-updates` without a manifest). Config changes
+  take effect on a restart, so this check runs before the new configuration's first update check.
+
 `plugins/.staged/github-cache.json` holds the ETags of the release lookups. The former
 `plugins/.last-updates` (cooldown) is no longer used and can be deleted.
 

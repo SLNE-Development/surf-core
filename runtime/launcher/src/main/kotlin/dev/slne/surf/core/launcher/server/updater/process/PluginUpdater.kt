@@ -58,7 +58,12 @@ object PluginUpdater {
             pluginsPath = pluginsPath,
             stagingPath = stagingPath,
             backupRetention = CoreLauncher.config.updates.backupRetention.coerceAtLeast(0),
-            log = { message -> updaterLog(message) }
+            log = { message -> updaterLog(message) },
+            policy = updatePolicy(
+                CoreLauncher.config.updates.manifest,
+                CoreLauncher.config.updates.allowMajorUpdates
+            ),
+            ignoredPluginIds = CoreLauncher.config.autoUpdateIgnoredPlugins.toSet()
         )
     }
     private val scanner by lazy {
@@ -77,7 +82,7 @@ object PluginUpdater {
             downloadAsset = githubClient::downloadAsset,
             serverPlatform = CoreLauncher.platform,
             allowMajorUpdates = CoreLauncher.config.updates.allowMajorUpdates,
-            onStaleDropped = { pluginId -> updaterLog("Dropped the staged update of $pluginId (no longer the target version)") }
+            onStaleDropped = { pluginId -> updaterLog("Dropped the staged update of $pluginId (no longer the target)") }
         )
     }
 
@@ -125,6 +130,10 @@ object PluginUpdater {
                 } catch (exception: Exception) {
                     // A configured manifest is the network's desired state: never fall back to "latest".
                     updaterLog("Could not load the manifest $manifestSource, no updates this time: ${exception.message}")
+                    // Without the manifest nothing is confirmed as a target: install nothing.
+                    staging.discardAllExcept(emptySet()).forEach { pluginId ->
+                        updaterLog("Dropped the staged update of $pluginId (manifest not available)")
+                    }
                     return
                 }
             } else {
@@ -292,6 +301,15 @@ internal fun resolveGitHubToken(
         warning("Could not read the GitHub token file $path: ${exception.message ?: exception::class.simpleName}")
         null
     }
+}
+
+/**
+ * Identifies the update configuration a staged update was decided under; a staged update is only
+ * installed under the same one (see [StagedUpdates]).
+ */
+internal fun updatePolicy(manifestSource: String, allowMajorUpdates: Boolean): String {
+    val manifest = manifestSource.trim()
+    return if (manifest.isNotEmpty()) "manifest:$manifest" else "latest:allow-major-updates=$allowMajorUpdates"
 }
 
 internal fun hasLegacyTokenInConfig(configFile: Path): Boolean {

@@ -131,6 +131,7 @@ class PluginUpdateService(
                 Triple(plugin, checkNotNull(target), checkNotNull(current))
             }
         }
+        dropStaleExcept(active.map { it.first.name })
 
         val results = supervisorScope {
             active.groupBy { it.second.repository }
@@ -213,7 +214,6 @@ class PluginUpdateService(
 
         val (held, candidates) = manifest.entries.values.partition { it.pluginId.lowercase() in heldBack }
         val initial = held.map { entry ->
-            dropStale(entry.pluginId, null)
             PluginUpdateResult.Skipped(
                 entry.pluginId, SkipReason.HELD_BACK,
                 "listed in auto-update-ignored-plugins or installed in more than one jar; left alone"
@@ -224,6 +224,7 @@ class PluginUpdateService(
             val plugin = installed[entry.pluginId.lowercase()]
             plugin != null || (entry.platform != null && entry.platform == serverPlatform)
         }
+        dropStaleExcept(relevant.map { it.pluginId })
 
         return initial + supervisorScope {
             relevant.map { entry ->
@@ -339,6 +340,15 @@ class PluginUpdateService(
         if (staging.discardUnless(pluginId, keep)) {
             onStaleDropped(pluginId)
         }
+    }
+
+    /**
+     * Staged updates of plugins this check does not consider must not be installed either: ignored,
+     * no longer installed, not (or no longer) listed in the manifest, no repository. Plugins whose
+     * check fails later keep their staged update (a GitHub outage does not throw downloads away).
+     */
+    private fun dropStaleExcept(pluginIds: List<String>) {
+        staging.discardAllExcept(pluginIds.toSet()).forEach(onStaleDropped)
     }
 
     private fun releaseFailure(pluginId: String, result: LatestReleaseResult): PluginUpdateResult = when (result) {

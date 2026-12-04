@@ -221,6 +221,38 @@ class StagedUpdatesTest {
     }
 
     @Test
+    fun `an update staged under another configuration or for an ignored plugin is not installed`() = runBlocking {
+        val old = installedOld()
+        val jar = newJar()
+        val asset = asset("surf-core-paper-3.0.10-all.jar", jar)
+
+        StagedUpdates(plugins, policy = "latest").stage(request(old), asset, copyDownload(jar))
+        assertTrue(StagedUpdates(plugins, policy = "manifest:network.yml").applyAll().isEmpty())
+        assertEquals(listOf("surf-core-paper-3.0.9-all.jar"), jarsIn(plugins))
+        assertNull(StagedUpdates(plugins).staged("surf-core-paper"))
+
+        StagedUpdates(plugins, policy = "latest").stage(request(old), asset, copyDownload(jar))
+        val ignoring = StagedUpdates(plugins, policy = "latest", ignoredPluginIds = setOf("SURF-CORE-PAPER"))
+        assertTrue(ignoring.applyAll().isEmpty())
+        assertEquals(listOf("surf-core-paper-3.0.9-all.jar"), jarsIn(plugins))
+        assertNull(ignoring.staged("surf-core-paper"))
+    }
+
+    @Test
+    fun `discardAllExcept keeps only the given plugin ids`() = runBlocking {
+        val old = installedOld()
+        val jar = newJar()
+        val updates = StagedUpdates(plugins)
+        updates.stage(request(old), asset("surf-core-paper-3.0.10-all.jar", jar), copyDownload(jar))
+
+        assertEquals(emptyList<String>(), updates.discardAllExcept(setOf("Surf-Core-Paper")))
+        assertNotNull(updates.staged("surf-core-paper"))
+        assertEquals(listOf("surf-core-paper"), updates.discardAllExcept(emptySet()))
+        assertNull(updates.staged("surf-core-paper"))
+        assertFalse(Files.exists(plugins.resolve(".staged").resolve("surf-core-paper.jar")))
+    }
+
+    @Test
     fun `backups are pruned to the retention`() = runBlocking {
         var old = installedOld()
         val updates = StagedUpdates(plugins, backupRetention = 1)

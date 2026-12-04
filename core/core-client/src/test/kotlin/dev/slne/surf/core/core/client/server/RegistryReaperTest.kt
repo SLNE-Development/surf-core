@@ -30,6 +30,14 @@ class RegistryReaperTest {
     }
 
     @Test
+    fun `a node that sees nobody else alive does not trust its view`() {
+        // Fast clock or stale registry copy: everybody else looks dead.
+        assertFalse(reaper.trustsView(mapOf("proxy-1" to now, "proxy-2" to now - reap, "lobby-1" to now - reap), now))
+        assertTrue(reaper.trustsView(mapOf("proxy-2" to now - reap, "lobby-1" to now), now))
+        assertFalse(reaper.trustsView(emptyMap(), now))
+    }
+
+    @Test
     fun `dead entries are those past the reap time, never the own one`() {
         val heartbeats = mapOf("proxy-1" to now - reap * 2, "proxy-2" to now - reap, "lobby-1" to now - offline)
         assertEquals(setOf("proxy-2"), reaper.deadEntries(heartbeats, now))

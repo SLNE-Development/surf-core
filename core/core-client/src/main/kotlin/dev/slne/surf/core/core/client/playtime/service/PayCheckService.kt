@@ -9,6 +9,7 @@ import dev.slne.surf.core.core.client.playtime.paycheck.PayoutOutcome
 import dev.slne.surf.core.core.client.playtime.platform.PlaytimePlatform
 import dev.slne.surf.core.core.client.playtime.rpc.playtimeRpcService
 import dev.slne.surf.core.core.client.playtime.session.PlayerSessionEpochs
+import dev.slne.surf.core.core.client.server.ServerCatalog
 import dev.slne.surf.core.core.client.transaction.TransactionClient
 import dev.slne.surf.core.core.common.playtime.payout.PlaytimePayoutKind
 import dev.slne.surf.core.core.common.playtime.payout.PlaytimePayouts
@@ -19,11 +20,15 @@ import kotlin.time.Duration
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.withTimeout
 
 private val log = logger()
 
 /** How long a payout waits after a failed attempt (microservice unreachable) before the next. */
 private val RETRY_DELAY = 30.seconds
+
+/** How long a payout load waits for this server's first catalog registration before it is retried. */
+private val CATALOG_WAIT = 10.seconds
 
 /** How long a misconfigured payout (feature off, unknown currency) waits before the next attempt. */
 private val MISCONFIGURED_RETRY_DELAY = 10.minutes
@@ -75,6 +80,9 @@ object PayCheckService {
      */
     suspend fun loadPayoutState(playerUuid: UUID) {
         val epoch = PlayerSessionEpochs.current(playerUuid) ?: return
+        // The stored playtime is only complete once the legacy rows were mapped (SPV-04); the
+        // timeout makes the caller retry.
+        withTimeout(CATALOG_WAIT) { ServerCatalog.awaitRegistered() }
         val intervals = enabledIntervals()
 
         val server = SurfServer.current().name

@@ -77,6 +77,11 @@ object NetworkEventRelay {
                 event.call()
             } catch (e: Exception) {
                 log.atWarning().withCause(e).log("Failed to call %s", event::class.simpleName)
+            } catch (e: LinkageError) {
+                // No surf-api event bus in this process (ServiceLoader found none): nobody can
+                // listen here, so the events are dropped instead of breaking the Redis listener.
+                log.atWarning().atMostEvery(1, java.util.concurrent.TimeUnit.MINUTES).withCause(e)
+                    .log("surf-api event bus unavailable, dropping %s", event::class.simpleName)
             }
         }
     }

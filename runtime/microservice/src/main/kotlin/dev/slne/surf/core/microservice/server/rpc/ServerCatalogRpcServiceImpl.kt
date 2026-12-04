@@ -23,6 +23,7 @@ object ServerCatalogRpcServiceImpl : ServerCatalogRpcService {
         proxy: Boolean,
     ): ServerCatalogEntry = suspendTransaction {
         val now = OffsetDateTime.now()
+        val previousDisplayName = find(name)?.displayName
         val updated = ServerCatalogTable.update({ ServerCatalogTable.name eq name }) {
             it[this.displayName] = displayName
             it[this.category] = category
@@ -40,7 +41,10 @@ object ServerCatalogRpcServiceImpl : ServerCatalogRpcService {
             }
         }
 
-        if (!proxy) PlaytimeServerKeys.mapLegacy(name, displayName)
+        // Only on the first registration or a new display name, not on every 10-minute refresh:
+        // the first mapping rewrites all legacy rows of the server. Same transaction as the
+        // catalog row, so a failed mapping is retried with the next registration.
+        if (!proxy && previousDisplayName != displayName) PlaytimeServerKeys.mapLegacy(name, displayName)
 
         find(name) ?: error("Server $name was not stored")
     }

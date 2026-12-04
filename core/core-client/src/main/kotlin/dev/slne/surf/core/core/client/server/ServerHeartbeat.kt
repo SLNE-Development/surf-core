@@ -16,6 +16,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
+import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
 
 /**
@@ -40,23 +41,19 @@ object ServerHeartbeat {
     @Volatile
     private var job: Job? = null
 
+    @Volatile
+    private var catalogJob: Job? = null
+
     private val CATALOG_TIMEOUT = 10.seconds
-    private const val CATALOG_EVERY_BEATS = 120L // 10 minutes
+    private val CATALOG_INTERVAL = 10.minutes
 
     fun start(ownName: String) {
         if (job != null) return
         val reaper = RegistryReaper(ownName)
+        catalogJob = scope.launch { registerInCatalog() }
         job = scope.launch {
             var beat = 0L
-            var catalogDueAt = 0L
             while (isActive) {
-                // The catalog (last seen) on start and every 10 minutes; retried every beat while
-                // the microservice is unreachable. It never blocks the heartbeat for long.
-                if (beat >= catalogDueAt) {
-                    val own = SurfServerService.ownServer
-                    val saved = own != null && withTimeoutOrNull(CATALOG_TIMEOUT) { ServerCatalog.register(own) } == true
-                    catalogDueAt = if (saved) beat + CATALOG_EVERY_BEATS else beat + 1
-                }
                 delay(ServerLiveness.HEARTBEAT_INTERVAL)
                 try {
                     SurfServerService.heartbeat()
@@ -70,13 +67,32 @@ object ServerHeartbeat {
     }
 
     suspend fun stop() {
+        catalogJob?.cancelAndJoin()
+        catalogJob = null
         job?.cancelAndJoin()
         job = null
+    }
+
+    /**
+     * Records this server in the catalog on start and every 10 minutes (last seen), retrying every
+     * heartbeat interval while the microservice is unreachable. Its own coroutine, so a slow or
+     * absent microservice never delays the heartbeat.
+     */
+    private suspend fun registerInCatalog() {
+        while (true) {
+            val own = SurfServerService.ownServer
+            val saved = own != null && withTimeoutOrNull(CATALOG_TIMEOUT) { ServerCatalog.register(own) } == true
+            delay(if (saved) CATALOG_INTERVAL else ServerLiveness.HEARTBEAT_INTERVAL)
+        }
     }
 
     private suspend fun reap(reaper: RegistryReaper) {
         val now = System.currentTimeMillis()
         val heartbeats = SurfServerService.heartbeats()
+        if (!reaper.trustsView(heartbeats, now)) {
+            log.atFine().log("Not reaping: no other node of the registry looks alive from here")
+            return
+        }
 
         for (name in reaper.deadEntries(heartbeats, now)) {
             log.atWarning().log("Removing %s from the server registry: no heartbeat for %s", name, ServerLiveness.REAP_AFTER)

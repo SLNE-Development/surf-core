@@ -152,7 +152,9 @@ which also restores an entry Redis lost. Readers ignore entries whose heartbeat 
 removes the entry and closes the sessions owned by that node (`currentProxyName`, or
 `currentServerName` for a standalone server) through `PlayerSessionLifecycle.disconnect`, whose
 compare-and-set lets exactly one node record and announce each leave. A node that has no entry at
-all counts as gone once this node has missed it for 90 s. On start a proxy closes the sessions a
+all counts as gone once this node has missed it for 90 s. A node that sees no other node alive reaps nothing (its
+clock or its registry copy is more likely wrong); in a two-node network the leftovers of a dead
+node therefore wait for its restart. On start a proxy closes the sessions a
 previous run under its name left; the proxy's minute sync writes sessions of its connected players
 again if the store lost them and closes untracked sessions older than 30 s.
 surf-core does not support being disabled and enabled again in the same process (`/reload`,

@@ -1,6 +1,7 @@
 package dev.slne.surf.core.core.client.chat.processor.pre.validate
 
 import java.util.*
+import java.util.concurrent.atomic.AtomicInteger
 import kotlin.time.Duration.Companion.minutes
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
@@ -39,15 +40,78 @@ class SpamPreChatProcessorTest {
     private val guard = SpamGuard(intervalMillis = { 3_000 }, amount = { 3 }, repeatMemory = 10.minutes, now = { time })
 
     /** [SpamGuard.check], and [SpamGuard.record] if the message passes, as the pipeline does when nothing else blocks it. */
-    private fun send(sender: UUID, message: String): SpamVerdict =
-        guard.check(sender, message).also { if (it == SpamVerdict.ALLOWED) guard.record(sender, message) }
+    private fun send(sender: UUID, message: String): SpamVerdict {
+        val id = UUID.randomUUID()
+        return guard.check(sender, id, message).also { if (it == SpamVerdict.ALLOWED) guard.record(sender, id) }
+    }
 
     @Test
-    fun `a checked message that was not sent counts for nothing`() {
-        repeat(5) { assertEquals(SpamVerdict.ALLOWED, guard.check(sender, "hallo")) }
+    fun `a checked message that was released counts for nothing`() {
+        repeat(5) {
+            val id = UUID.randomUUID()
+            assertEquals(SpamVerdict.ALLOWED, guard.check(sender, id, "hallo"))
+            guard.release(sender, id)
+        }
 
         assertEquals(SpamVerdict.ALLOWED, send(sender, "hallo"))
-        assertEquals(SpamVerdict.REPEATED, guard.check(sender, "hallo"))
+        assertEquals(SpamVerdict.REPEATED, guard.check(sender, UUID.randomUUID(), "hallo"))
+    }
+
+    @Test
+    fun `a message still in the pipeline is a repeat for the next one`() {
+        assertEquals(SpamVerdict.ALLOWED, guard.check(sender, UUID.randomUUID(), "hallo"))
+        assertEquals(SpamVerdict.REPEATED, guard.check(sender, UUID.randomUUID(), "HALLO"))
+    }
+
+    @Test
+    fun `messages still in the pipeline count towards the rate limit`() {
+        assertEquals(SpamVerdict.ALLOWED, guard.check(sender, UUID.randomUUID(), "a"))
+        assertEquals(SpamVerdict.ALLOWED, guard.check(sender, UUID.randomUUID(), "b"))
+        assertEquals(SpamVerdict.ALLOWED, guard.check(sender, UUID.randomUUID(), "c"))
+        assertEquals(SpamVerdict.TOO_FAST, guard.check(sender, UUID.randomUUID(), "d"))
+    }
+
+    @Test
+    fun `concurrent checks never allow more than the limit`() {
+        val allowed = AtomicInteger()
+        val threads = (1..16).map { i ->
+            Thread { if (guard.check(sender, UUID.randomUUID(), "m$i") == SpamVerdict.ALLOWED) allowed.incrementAndGet() }
+        }
+        threads.forEach(Thread::start)
+        threads.forEach(Thread::join)
+
+        assertEquals(3, allowed.get())
+    }
+
+    @Test
+    fun `a released message frees its place`() {
+        val id = UUID.randomUUID()
+        assertEquals(SpamVerdict.ALLOWED, guard.check(sender, id, "a"))
+        send(sender, "b")
+        send(sender, "c")
+        assertEquals(SpamVerdict.TOO_FAST, guard.check(sender, UUID.randomUUID(), "d"))
+
+        guard.release(sender, id)
+        assertEquals(SpamVerdict.ALLOWED, send(sender, "d"))
+    }
+
+    @Test
+    fun `a reservation that is never resolved expires`() {
+        guard.check(sender, UUID.randomUUID(), "hallo")
+        time += 1.minutes.inWholeMilliseconds
+
+        assertEquals(SpamVerdict.ALLOWED, send(sender, "hallo"))
+    }
+
+    @Test
+    fun `record and release of a message without reservation change nothing`() {
+        guard.record(sender, UUID.randomUUID())
+        guard.release(sender, UUID.randomUUID())
+
+        assertEquals(SpamVerdict.ALLOWED, send(sender, "a"))
+        assertEquals(SpamVerdict.ALLOWED, send(sender, "b"))
+        assertEquals(SpamVerdict.ALLOWED, send(sender, "c"))
+        assertEquals(SpamVerdict.TOO_FAST, send(sender, "d"))
     }
 
     @Test

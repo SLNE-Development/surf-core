@@ -54,9 +54,13 @@ object SpectateService {
     private val targets = ConcurrentHashMap<UUID, Entity>()
     private val previousModes = ConcurrentHashMap<UUID, GameMode>()
 
-    /** Switches [player] to spectator mode (remembering the mode they had) and spectates [target]. */
+    /**
+     * Switches [player] to spectator mode and spectates [target]. The mode they have is remembered
+     * unless they are in spectator mode already (the next target keeps the one from before); a mode
+     * remembered earlier is stale once their mode was changed since, so it is replaced.
+     */
     fun start(player: Player, target: Entity) {
-        if (player.gameMode != GameMode.SPECTATOR) previousModes.putIfAbsent(player.uuid, player.gameMode)
+        if (player.gameMode != GameMode.SPECTATOR) previousModes[player.uuid] = player.gameMode
         player.gameMode = GameMode.SPECTATOR
         targets[player.uuid] = target
         player.spectate(target)

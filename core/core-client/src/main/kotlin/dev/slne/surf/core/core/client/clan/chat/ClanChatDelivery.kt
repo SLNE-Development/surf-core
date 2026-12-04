@@ -9,7 +9,7 @@ import dev.slne.surf.core.api.clan.clan.Clan
 import dev.slne.surf.core.api.server.SurfServer
 import dev.slne.surf.core.api.settings.setting.SettingKeys
 import dev.slne.surf.core.core.client.chat.platform.ChatPlatform
-import dev.slne.surf.core.core.client.chat.processor.runPostProcessors
+import dev.slne.surf.core.core.client.chat.processor.launchPostProcessors
 import dev.slne.surf.core.core.client.chat.processor.runPreProcessors
 import dev.slne.surf.core.core.client.util.prefixedName
 import java.time.OffsetDateTime
@@ -25,8 +25,8 @@ val CLAN_CHAT_MESSAGE_TYPE = MessageType("CLAN_CHAT")
 /**
  * `/clan chat`: runs [signedMessage] of [senderUuid] (called [senderName]) through the chat
  * pipeline like global chat and direct messages, so the validators (characters, links, spam) and
- * the other pre-chat processors apply, then delivers it to every member of [clan] and runs the
- * post-chat processors (history log, AI moderation). A processor that blocks the message tells
+ * the other pre-chat processors apply, then delivers it to every member of [clan] and starts the
+ * post-chat processors (history log, AI moderation) in the background. A processor that blocks the message tells
  * the sender why itself, as in global chat.
  *
  * @return whether the message was delivered
@@ -57,7 +57,9 @@ suspend fun sendClanChat(
         sendClanChatMessage(senderUuid, clan, signedMessage, formatted)
     }
 
-    runPostProcessors(MessageContext(processed.messageData, cancelled, mutableObjectSetOf()))
+    // In the background and isolated from each other: the command must not wait for the history
+    // and OpenAI. The history entry comes first, the AI moderation marks it deleted.
+    launchPostProcessors(MessageContext(processed.messageData, cancelled, mutableObjectSetOf()))
 
     return !cancelled
 }

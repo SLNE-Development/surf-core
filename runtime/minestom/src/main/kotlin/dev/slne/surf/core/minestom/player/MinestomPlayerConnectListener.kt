@@ -73,7 +73,7 @@ object MinestomPlayerConnectListener : EventRegistrar {
         if (awaitSession(player.uuid)) {
             // Join gates, for players the proxy did not check for this server.
             if (!SurfFeatures.isEnabled(JoinRequirements.FEATURE)) return
-            val denial = runBlocking { BackendJoinChecks.checkArrival(player.uuid, player.username) }
+            val denial = runBlocking { BackendJoinChecks.checkArrivalBounded(player.uuid, player.username, player.language()) }
             if (denial != null) {
                 player.kick(denial.reason)
             }
@@ -117,24 +117,41 @@ object MinestomPlayerConnectListener : EventRegistrar {
         if (!event.isFirstSpawn) return
 
         val player = event.player
-        try {
+        val joined = try {
             handleFirstSpawn(player)
         } catch (e: Exception) {
             log.atSevere().withCause(e).log("Failed to handle the first spawn of %s", player.uuid)
+            true
         }
 
-        forEachFeature("join") { it.onPlayerJoin(player) }
+        if (joined) forEachFeature("join") { it.onPlayerJoin(player) }
     }
 
-    private fun handleFirstSpawn(player: Player) {
-        val session = PlayerSessionService.find(player.uuid) ?: return
+    /** `false` if [player] was kicked because they have no session. */
+    private fun handleFirstSpawn(player: Player): Boolean {
+        val session = PlayerSessionService.find(player.uuid)
+        if (session == null) {
+            // As on Paper (PSE-23): without a session every SurfPlayer lookup says "offline", so
+            // the player must not play here (and the features' join hooks do not run).
+            player.kick(
+                ConnectionKickMessages.dataLoadFailure(
+                    player.language(),
+                    SurfErrorReporter.reportConnectionFailure(
+                        player = player.uuid,
+                        name = player.username,
+                        staffMessage = "Player not found in redis after spawning on a Minestom server, most likely a redis issue. Is redis down?",
+                    ),
+                )
+            )
+            return false
+        }
 
         if (player.hasPermission(CorePermissions.Hub.JOIN_WHERE_AM_I)) {
             HubCommands.whereAmI(player, player.uuid, player.username)
         }
 
         if (!session.transferred) {
-            return
+            return true
         }
 
         CoreInstance.redisApi.publishEvent(
@@ -146,6 +163,7 @@ object MinestomPlayerConnectListener : EventRegistrar {
         minestomScope.launch {
             PlayerProxyConnectionResultWatcher.cleanUp(session.uuid)
         }
+        return true
     }
 
     private fun onPlayerDisconnect(event: PlayerDisconnectEvent) {

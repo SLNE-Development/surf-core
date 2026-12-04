@@ -49,6 +49,7 @@ object PlaytimeRepository {
                     it[sessionUuid] = session.sessionId
                     it[this.playerUuid] = session.playerUuid
                     it[serverName] = session.server
+                    it[serverId] = session.server
                     it[serverCategory] = session.category
                     it[startTime] = session.startTime
                     it[endTime] = session.endTime

@@ -21,6 +21,7 @@ import dev.slne.surf.core.microservice.i18n.TranslationsMicroserviceModule
 import dev.slne.surf.core.microservice.monitoring.MicroserviceMonitoring
 import dev.slne.surf.core.microservice.player.PlayerMicroserviceModule
 import dev.slne.surf.core.microservice.playtime.PlaytimeMicroserviceModule
+import dev.slne.surf.core.microservice.server.ServerMicroserviceModule
 import dev.slne.surf.core.microservice.protocol.CoreInfoRpcServiceImpl
 import dev.slne.surf.core.microservice.settings.SettingsMicroserviceModule
 import dev.slne.surf.core.microservice.shrieker.ShriekerMicroserviceModule
@@ -65,6 +66,7 @@ class CoreMicroservice : Microservice() {
      */
     private val modules: List<MicroserviceModule> = listOf(
         PlayerMicroserviceModule,
+        ServerMicroserviceModule,
         ConfigMicroserviceModule,
         TranslationsMicroserviceModule,
         SettingsMicroserviceModule,

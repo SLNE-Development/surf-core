@@ -920,7 +920,7 @@ suspending). Its data now comes from the capabilities, never from fields.
 | — | `player.connectedSince` (when the current session started) |
 | `SurfPlayerIp/Name/TextureHistoryService.get…History(uuid)` | `suspend player.ipHistory()`, `nameHistory()`, `textureHistory()` |
 | `SurfPlayer.lastKnownIpAddress`, `.transferred`, `.connectionSessionId` | internal (session state of the core) |
-| `SurfPlayerConnectEvent(player)`, `SurfPlayerDisconnectEvent(player)` | also carry `name` (and `lastServer` on disconnect): the session may be gone while the event is handled |
+| `SurfPlayerConnectEvent(player)`, `SurfPlayerDisconnectEvent(player)` | since 3.1 `SurfPlayerGlobalConnectEvent` / `SurfPlayerGlobalDisconnectEvent` in `api.player.event`, surf-api events; see [api-migration-3.1.md](api-migration-3.1.md) |
 | `CommonSurfServer.getPlayers(): ObjectSet<SurfPlayer>` | `List<SurfPlayer>` |
 | `SurfServerConnectResult.Status`, `SurfProxyServerConnectionResult.Status` | new value `NO_PROXY`: the server runs standalone (no proxy) |
 | `api.friends.utils.toSurfPlayer()`, `SurfPlayer?.displayName()` | removed — `SurfCoreApi.player(uuid)`, `player.name` / `lastKnownName()` |

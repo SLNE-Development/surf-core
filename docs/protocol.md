@@ -100,8 +100,8 @@ Redis:
 | Kind     | Id                                       | Content                                                                 |
 |----------|------------------------------------------|-------------------------------------------------------------------------|
 | sync map | `surf-core:player:players`               | uuid → `PlayerSession` of every online player (written by the proxy, or by a standalone Paper server) |
-| sync map | `surf-core:server:servers`               | name → `SurfServer`                                                     |
-| sync map | `surf-core:server:proxies`               | name → `SurfProxyServer`                                                |
+| sync map | `surf-core:server:backend-registry`      | name → `ServerRegistration(server: SurfServer, heartbeatAt)` (until 3.1: `surf-core:server:servers`) |
+| sync map | `surf-core:server:proxy-registry`        | name → `ProxyRegistration(proxy: SurfProxyServer, heartbeatAt)` (until 3.1: `surf-core:server:proxies`) |
 | map cache| `surf-core:player:transfer-tokens`       | Velocity: hash of a proxy transfer's one-time token, 30 s per entry    |
 | map cache| `surf-core:player:transfer-last-server`  | Velocity: backend of a player in a proxy transfer, 30 s per entry      |
 | sync map | `surf-core:player:authentication`        | Velocity, legacy (v3.0.9 and older): token hash of a proxy transfer; still written and read for mixed versions, removed in the next release |
@@ -109,8 +109,20 @@ Redis:
 | bucket   | `surf-core:player:login-lock:<uuid>`     | Velocity: serializes the logins of one account across proxies, 5 s     |
 | set cache| `surf-core:transfer:transferring-uuids`  | players in a proxy transfer, 15 s                                       |
 
-Events/requests: `SurfEventFireRedisEvent` (network events such as `SurfPlayerConnectEvent`),
-`SurfPlayerMessageRedisEvent` (`SurfPlayer.sendText`), `SendPlayerToServerRequest` /
+RPC `ServerCatalogRpcService` (`core.common.server.rpc`, microservice `microservice.server`, table
+`"surf-core".server_catalog`): `saveServer(name, displayName, category, proxy)` (on start and every
+10 minutes, also maps the server's legacy playtime rows), `findServer(name)`, `findServers()`: the
+persistent identity of every server that ever registered (`SurfCoreApi.knownServer`). The
+identity of a server is its `name`; the `uuid` of `config.yml` is regenerated when the file is
+lost and is not used as a key.
+
+Events/requests: the presence events `PlayerNetworkJoinRedisEvent`, `PlayerNetworkQuitRedisEvent`
+and `PlayerServerSwitchRedisEvent` (core-common `player.redis`, published by
+`PlayerSessionLifecycle` after the session change was stored, carrying the session id and the
+groups of the servers; `NetworkEventRelay` turns them into the surf-api events of
+`api.player.event` on every node), `ServerLifecycleRedisEvent` (launcher-api, phase
+`STARTING`/`ONLINE`/`STOPPING`; turned into the events of `api.server.event`),
+`SurfPlayerMessageRedisEvent` (`SurfPlayer.sendText` to a player who is not connected to the sending process; a local player gets the text directly), `SendPlayerToServerRequest` /
 `SendPlayerToProxyRequest` (transfers), `ShutdownServerRequest`, `ExecuteCommandServerRequest`,
 `DuplicateLoginGuard.EvictRequest` (Velocity: the proxy owning an account's session drops that
 connection when the account logs in through another proxy).
@@ -124,14 +136,27 @@ older or newer than 30 s, or with a nonce it already accepted (`RemoteRequestAut
 core-common). Without the secret nothing is sent or accepted.
 
 Registry lifecycle, the same on Paper, Minestom and Velocity (`ServerLifecycle` in core-client):
-a server or proxy enters `surf-core:server:servers` / `:proxies` as `STARTING` right after Redis
-is connected (still while loading, so plugins loading after surf-core find it), becomes
+a server or proxy enters `surf-core:server:backend-registry` / `:proxy-registry` as `STARTING`
+right after Redis is connected (still while loading, so plugins loading after surf-core find it), becomes
 `RUNNING` only after its *last* feature is enabled, and on shutdown publishes the stopping event,
 sets `STOPPING` and removes itself, each write awaited for at most 3 s before Redis closes. The
-start and online events (`SurfServerStartEvent`, `SurfServerOnlineEvent`) are fired by the server
-itself unless the surf-core launcher started it (system property `LAUNCHED_BY_CORE`), which
-fires them instead. If surf-core fails to start, Paper and Velocity shut down (they must not take
+start and online announcements (`ServerLifecycleRedisEvent` `STARTING`/`ONLINE`) are published by
+the server itself unless the surf-core launcher started it (system property `LAUNCHED_BY_CORE`),
+which publishes them instead. If surf-core fails to start, Paper and Velocity shut down (they must not take
 players without it); Minestom closes what it opened and leaves the decision to surf-api.
+
+Liveness (`ServerLiveness`, `ServerHeartbeat`, `RegistryReaper`): every node rewrites its whole
+entry every 5 s with `heartbeatAt` (epoch ms of its own clock; hosts must be time-synchronised),
+which also restores an entry Redis lost. Readers ignore entries whose heartbeat is older than 30 s
+(server lists, `/hub`, `getServerWithLeastPlayers`, proxy redistribution); after 90 s every node
+removes the entry and closes the sessions owned by that node (`currentProxyName`, or
+`currentServerName` for a standalone server) through `PlayerSessionLifecycle.disconnect`, whose
+compare-and-set lets exactly one node record and announce each leave. A node that has no entry at
+all counts as gone once this node has missed it for 90 s. A node that sees no other node alive reaps nothing (its
+clock or its registry copy is more likely wrong); in a two-node network the leftovers of a dead
+node therefore wait for its restart. On start a proxy closes the sessions a
+previous run under its name left; the proxy's minute sync writes sessions of its connected players
+again if the store lost them and closes untracked sessions older than 30 s.
 surf-core does not support being disabled and enabled again in the same process (`/reload`,
 plugin managers): its connections and stores are closed for good on disable.
 

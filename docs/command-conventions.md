@@ -57,7 +57,12 @@ Every command of surf-core follows these rules, on Paper, Minestom and Velocity 
   core-client). A vanished player is only suggested to themself, to senders with
   `surf.core.vanish.bypass` (or a high enough vanish priority) and to the console; for everybody
   else, typing their name behaves exactly as for an offline or unknown player. Never use entity
-  selectors or name lookups that bypass these arguments.
+  selectors or name lookups that bypass these arguments. Where a vanilla-style command needs a
+  selector (`@a`, `@e[…]`) on Paper, use the `visibleEntitySelectorArgument…` variants
+  (`paper/command/visible-selector-arguments.kt`): they drop the players the sender (for
+  `execute as …` the caller) may not see, and fail with vanilla's "No player was found" when only
+  such players matched. Lists of local players (`/list`, `/surfcore essentials tpr`) filter
+  through the same rule.
 - Destructive actions (`/clan delete`, `/clan leave`, `/friend remove`) ask for confirmation with a
   clickable button.
 

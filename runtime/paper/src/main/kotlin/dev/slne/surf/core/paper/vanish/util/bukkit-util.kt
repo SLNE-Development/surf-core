@@ -33,7 +33,8 @@ fun Player.targetVanishPriority(): Int = VanishSight.targetPriority(grantedPermi
  * of [PlayerVisibility.canSee] (always for a player who is not vanished). Every decision about
  * showing a player on Paper (entities, tab list, nametags, commands, death messages) uses this.
  */
-fun CommandSender.maySee(target: UUID): Boolean = PlayerVisibility.network.canSee(asPlayerViewer(), target)
+fun CommandSender.maySee(target: UUID, visibility: PlayerVisibility = PlayerVisibility.network): Boolean =
+    visibility.canSee(asPlayerViewer(), target)
 
 /**
  * Whether this player would see [target] while [target] is vanished, see [VanishSight.canSee]: the

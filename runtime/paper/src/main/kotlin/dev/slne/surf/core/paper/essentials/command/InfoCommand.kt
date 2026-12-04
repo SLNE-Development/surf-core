@@ -1,8 +1,8 @@
 package dev.slne.surf.core.paper.essentials.command
 
+import dev.slne.surf.core.paper.command.visibleEntitySelectorArgumentOnePlayer
 import dev.jorel.commandapi.kotlindsl.anyExecutor
 import dev.jorel.commandapi.kotlindsl.commandTree
-import dev.jorel.commandapi.kotlindsl.entitySelectorArgumentOnePlayer
 import dev.jorel.commandapi.kotlindsl.getValue
 import dev.slne.surf.api.core.font.toSmallCaps
 import dev.slne.surf.core.core.client.i18n.SurfTranslations
@@ -15,7 +15,7 @@ import org.bukkit.entity.Player
 
 fun infoCommand() = commandTree("pinfo") {
     withPermission(CorePermissions.Essentials.INFO_COMMAND)
-    entitySelectorArgumentOnePlayer("player") {
+    visibleEntitySelectorArgumentOnePlayer("player") {
         anyExecutor { executor, args ->
             val player: Player by args
             val language = executor.language()

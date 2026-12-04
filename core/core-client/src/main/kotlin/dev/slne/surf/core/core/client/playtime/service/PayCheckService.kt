@@ -51,16 +51,14 @@ object PayCheckService {
     fun increasePlaytime(playerUuid: UUID, amount: Long) {
         val state = stateOf(playerUuid) ?: return
         val playtime = state.counter.addAndGet(amount)
-        val marks = state.marks ?: return // not loaded yet: nothing is paid before
 
-        for ((kind, intervalSeconds) in enabledIntervals()) {
-            val mark = marks[kind] ?: continue
-            val boundary = PlaytimePayouts.dueBoundary(playtime, mark, intervalSeconds) ?: continue
-
-            if (!state.tryStart(kind)) continue
-
+        // read on every tick, so a kind enabled at runtime is paid to the players already online
+        for (step in state.dueSteps(enabledIntervals(), playtime)) {
             PlaytimePlatform.launchAsync {
-                payout(playerUuid, state, kind, boundary)
+                when (step) {
+                    is PayoutStep.CreateMark -> createMark(playerUuid, state, step.kind, step.initialMark)
+                    is PayoutStep.Pay -> payout(playerUuid, state, step.kind, step.boundary)
+                }
             }
         }
     }
@@ -70,11 +68,14 @@ object PayCheckService {
      * the initial marks of payout kinds they have none for yet), and adds the playtime to their
      * counter. Until this succeeded nothing is paid out. Throws if the microservice cannot be
      * reached; the caller retries.
+     *
+     * Loads the playtime even when no payout kind is enabled, so a kind enabled later in the
+     * session gets its mark from the player's whole playtime on this server (see
+     * [PayoutState.dueSteps]).
      */
     suspend fun loadPayoutState(playerUuid: UUID) {
         val epoch = PlayerSessionEpochs.current(playerUuid) ?: return
         val intervals = enabledIntervals()
-        if (intervals.isEmpty()) return
 
         val server = SurfServer.current().displayName
         val stored = PlaytimeService.loadPlaytimeSeconds(
@@ -83,11 +84,15 @@ object PayCheckService {
             // the running session may already be saved by a flush; it is counted live
             excludedSessionId = PlaytimeService.currentSession(playerUuid)?.sessionId
         )
-        val marks = playtimeRpcService.createMissingPayoutMarks(
-            playerUuid,
-            server,
-            intervals.mapValues { (_, intervalSeconds) -> PlaytimePayouts.initialMark(stored, intervalSeconds) }
-        )
+        val marks = if (intervals.isEmpty()) {
+            emptyMap()
+        } else {
+            playtimeRpcService.createMissingPayoutMarks(
+                playerUuid,
+                server,
+                intervals.mapValues { (_, intervalSeconds) -> PlaytimePayouts.initialMark(stored, intervalSeconds) }
+            )
+        }
 
         PlayerSessionEpochs.ifCurrent(playerUuid, epoch) {
             val state = states.computeIfAbsent(playerUuid) { PayoutState() }
@@ -115,6 +120,27 @@ object PayCheckService {
         }
 
         return intervals
+    }
+
+    /**
+     * Stores the initial mark of [kind], which was enabled after [playerUuid]'s payout state was
+     * loaded, unless another server stored one meanwhile, and keeps the stored one.
+     */
+    private suspend fun createMark(playerUuid: UUID, state: PayoutState, kind: PlaytimePayoutKind, initialMark: Long) {
+        try {
+            val server = SurfServer.current().displayName
+            val stored = playtimeRpcService.createMissingPayoutMarks(playerUuid, server, mapOf(kind to initialMark))
+            stored[kind]?.let { mark -> state.marks?.merge(kind, mark, ::maxOf) }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            log.atWarning().log(
+                "Could not store the %s mark of %s, retrying in %s: %s", kind, playerUuid, RETRY_DELAY, e.toString()
+            )
+            state.retryLater(kind, RETRY_DELAY)
+        } finally {
+            state.finish(kind)
+        }
     }
 
     private suspend fun payout(playerUuid: UUID, state: PayoutState, kind: PlaytimePayoutKind, boundary: Long) {
@@ -208,4 +234,46 @@ internal class PayoutState {
     fun finish(kind: PlaytimePayoutKind) {
         running.remove(kind)
     }
+
+    /**
+     * What is due for the enabled payout kinds ([intervals], kind to interval in seconds) at a
+     * counter of [playtime] seconds, each started as running (see [tryStart]): a kind without a
+     * mark (enabled after the state was loaded) gets its initial mark, which pays nothing
+     * retroactively; a kind with one is paid once it passed the next interval boundary. Nothing is
+     * due before the marks are loaded, as the counter lacks the stored playtime until then.
+     */
+    fun dueSteps(
+        intervals: Map<PlaytimePayoutKind, Long>,
+        playtime: Long,
+        nowNanos: Long = System.nanoTime()
+    ): List<PayoutStep> {
+        val marks = marks ?: return emptyList()
+        var steps: MutableList<PayoutStep>? = null
+
+        for ((kind, intervalSeconds) in intervals) {
+            val mark = marks[kind]
+            val step = if (mark == null) {
+                PayoutStep.CreateMark(kind, PlaytimePayouts.initialMark(playtime, intervalSeconds))
+            } else {
+                val boundary = PlaytimePayouts.dueBoundary(playtime, mark, intervalSeconds) ?: continue
+                PayoutStep.Pay(kind, boundary)
+            }
+
+            if (!tryStart(kind, nowNanos)) continue
+            (steps ?: ArrayList<PayoutStep>(intervals.size).also { steps = it }).add(step)
+        }
+
+        return steps ?: emptyList()
+    }
+}
+
+/** A step [PayCheckService] runs for one payout kind of a player, see [PayoutState.dueSteps]. */
+internal sealed interface PayoutStep {
+    val kind: PlaytimePayoutKind
+
+    /** Store the first mark of [kind]: the player played [initialMark] seconds already paid for. */
+    data class CreateMark(override val kind: PlaytimePayoutKind, val initialMark: Long) : PayoutStep
+
+    /** Pay [kind] for the playtime up to [boundary]. */
+    data class Pay(override val kind: PlaytimePayoutKind, val boundary: Long) : PayoutStep
 }

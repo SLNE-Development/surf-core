@@ -158,7 +158,10 @@ Follow the sections in order. Everything that changes behaviour after the switch
       `playtime_payouts`; version 2 builds an index on `playtime_sessions (end_time)`, which blocks
       writes to that table while it builds, so run it with the network stopped. Payout marks start
       at the last interval boundary each player already passed on a server (first join after the
-      deploy), so nothing is paid retroactively.
+      deploy), so nothing is paid retroactively. The same holds for a payout kind
+      (`paycheck`, `eventCoinPayout`) enabled in the config store while players are online: it
+      applies at once, and each online player gets their mark at the boundary they already passed
+      and is paid from the next one on, without rejoining.
 
 ## 5. Plugins
 

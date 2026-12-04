@@ -42,6 +42,14 @@ object TransactionMigrations {
             CoreSchemas.transaction, 3, "accounts: unique account id",
             "CREATE UNIQUE INDEX IF NOT EXISTS ${AccountTable.ACCOUNT_ID_INDEX} ON $accounts (account_id)",
         ),
+        // Covers the balance sum (TransactionReader): every column it filters on or adds up, so
+        // PostgreSQL can answer it from the index without reading each row. Exposed cannot declare
+        // INCLUDE columns, so the index exists only here.
+        sqlMigration(
+            CoreSchemas.transaction, 4, "transactions: covering index for balances",
+            "CREATE INDEX IF NOT EXISTS ${TransactionTable.BALANCE_INDEX} ON $transactions " +
+                    "(receiver_account, currency, state) INCLUDE (amount, expires_at)",
+        ),
     )
 
     /**

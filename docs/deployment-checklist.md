@@ -293,7 +293,8 @@ is already visible.
       migration aborts the start. The first 3.0 start builds new indexes on the player history
       tables, which takes a moment on large tables. In the transaction schema it re-creates the
       ledger foreign keys as `ON DELETE RESTRICT` (v2), which re-checks every row of
-      `transactions` while the table is locked.
+      `transactions` while the table is locked, and builds a covering index for balances on
+      `transactions` (v4), which blocks writes to the ledger until it is done.
 - [ ] On its first start every server:
       - seeds the defaults of its features into the store (`updated_by = default`);
       - migrates its old feature YAML files (`plugins/surf-core-*/<feature>/*.yml`): values that

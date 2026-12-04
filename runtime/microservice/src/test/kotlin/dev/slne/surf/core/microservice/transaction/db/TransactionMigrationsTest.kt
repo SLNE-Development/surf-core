@@ -80,4 +80,18 @@ class TransactionMigrationsTest {
         )
         assertEquals("accounts_account_id_key", AccountTable.ACCOUNT_ID_INDEX)
     }
+
+    @Test
+    fun `version 4 adds a covering index for the balance sum`() {
+        val migration = TransactionMigrations.all.single { it.version == 4 }
+
+        assertEquals(
+            listOf(
+                "CREATE INDEX IF NOT EXISTS transactions_balance_idx ON " +
+                        "\"${CoreSchemas.transaction}\".\"transactions\" " +
+                        "(receiver_account, currency, state) INCLUDE (amount, expires_at)"
+            ),
+            migration.statements
+        )
+    }
 }

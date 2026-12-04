@@ -79,6 +79,8 @@ Redis:
 | sync map | `surf-core:server:proxies`               | name → `SurfProxyServer`                                                |
 | map cache| `surf-core:player:transfer-tokens`       | Velocity: hash of a proxy transfer's one-time token, 30 s per entry    |
 | map cache| `surf-core:player:transfer-last-server`  | Velocity: backend of a player in a proxy transfer, 30 s per entry      |
+| sync map | `surf-core:player:authentication`        | Velocity, legacy (v3.0.9 and older): token hash of a proxy transfer; still written and read for mixed versions, removed in the next release |
+| sync map | `surf-core:player:last-server`            | Velocity, legacy (v3.0.9 and older): backend of a player in a proxy transfer; as above |
 | bucket   | `surf-core:player:login-lock:<uuid>`     | Velocity: serializes the logins of one account across proxies, 5 s     |
 | set cache| `surf-core:transfer:transferring-uuids`  | players in a proxy transfer, 15 s                                       |
 

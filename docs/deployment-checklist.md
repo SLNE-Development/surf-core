@@ -373,3 +373,22 @@ surf-core 3.0 is a hard cutover; a rollback means going back to the complete old
    renamed to `*.migrated`) and the old `bukkit.yml` generator names.
 6. Start the old microservices first, then the servers, in the old order.
 7. Consumer plugins built against 3.0 must be rolled back to their previous builds as well.
+
+## 14. Updating proxies within 3.0 (one at a time)
+
+A proxy that shuts down hands its players to another running proxy with a transfer, so proxies
+are usually restarted one after the other. The release after v3.0.9 moved the transfer token and
+the remembered server from the sync maps `surf-core:player:authentication` and
+`surf-core:player:last-server` to the map caches `surf-core:player:transfer-tokens` and
+`surf-core:player:transfer-last-server` ([protocol.md](protocol.md)).
+
+- [ ] Updating from v3.0.9 or older: the new proxies write and read both layouts, so transfers
+      between old and new proxies keep working while you restart them one at a time. Nothing to
+      do.
+- [ ] The legacy maps are dropped in a later release. Proxies on v3.0.9 or older must pass through
+      this release first; going straight to a release without them means updating every proxy at
+      once, or players moved from an old proxy are refused with "transfer not confirmed".
+- [ ] While old and new proxies run side by side, a token an old proxy used up stays in the new
+      map until it expires (at most 30 s), so the same client could use it once more on a new
+      proxy. The window ends once every proxy is updated.
+

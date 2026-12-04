@@ -13,6 +13,9 @@ import dev.slne.surf.database.libs.org.jetbrains.exposed.v1.javatime.timestamp
 import dev.slne.surf.database.table.AuditableLongIdTable
 
 object TransactionTable : AuditableLongIdTable("${CoreSchemas.transaction}.transactions") {
+    /** The covering index of the balance sum; created by TransactionMigrations v4 only. */
+    const val BALANCE_INDEX = "transactions_balance_idx"
+
     const val SENDER_FK = "transactions_sender_account_fkey"
     const val RECEIVER_FK = "transactions_receiver_account_fkey"
     const val CURRENCY_FK = "transactions_currency_fkey"

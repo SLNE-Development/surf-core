@@ -85,7 +85,18 @@ object OpenAiService {
             .POST(HttpRequest.BodyPublishers.ofString(body))
             .build()
         val started = System.nanoTime()
-        val response = http.sendAsync(request, HttpResponse.BodyHandlers.ofString()).await()
+        val response = OpenAiRetry.send(
+            status = { it.statusCode() },
+            retryAfterMs = { it.headers().firstValue("retry-after-ms").orElse(null) },
+            retryAfter = { it.headers().firstValue("retry-after").orElse(null) },
+            onRetry = { retry, reason, wait ->
+                if (logLevel >= OpenAiLogLevel.INFO) {
+                    log.atInfo().log("OpenAI moderation retry %d after %s, waiting %s", retry, reason, wait)
+                }
+            },
+        ) {
+            http.sendAsync(request, HttpResponse.BodyHandlers.ofString()).await()
+        }
         val millis = (System.nanoTime() - started) / 1_000_000
         val status = response.statusCode()
 

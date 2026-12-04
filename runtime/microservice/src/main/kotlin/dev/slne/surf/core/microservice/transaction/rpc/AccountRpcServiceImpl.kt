@@ -1,5 +1,6 @@
 package dev.slne.surf.core.microservice.transaction.rpc
 
+import dev.slne.surf.core.api.transaction.account.result.AccountDeleteResult
 import dev.slne.surf.core.core.common.transaction.account.AccountImpl
 import dev.slne.surf.core.core.common.transaction.rpc.AccountMemberChange
 import dev.slne.surf.core.core.common.transaction.rpc.AccountRpcService
@@ -19,7 +20,7 @@ object AccountRpcServiceImpl : AccountRpcService {
     override suspend fun findAllByOwner(ownerId: UUID): Set<AccountImpl> =
         AccountRepository.findAccountsByOwner(ownerId)
 
-    override suspend fun create(ownerId: UUID, name: String, defaultAccount: Boolean): AccountImpl =
+    override suspend fun create(ownerId: UUID, name: String, defaultAccount: Boolean): AccountImpl? =
         AccountRepository.createAccount(
             ownerId = ownerId,
             name = name,
@@ -29,8 +30,11 @@ object AccountRpcServiceImpl : AccountRpcService {
     override suspend fun findOrCreateDefault(playerUuid: UUID): AccountImpl =
         AccountRepository.findOrCreateDefaultAccount(playerUuid)
 
-    override suspend fun delete(accountId: UUID): Long =
-        AccountRepository.deleteAccount(accountId).toLong()
+    override suspend fun findDefault(playerUuid: UUID): AccountImpl? =
+        AccountRepository.findDefaultAccount(playerUuid)
+
+    override suspend fun delete(accountId: UUID): AccountDeleteResult =
+        AccountRepository.deleteAccount(accountId)
 
     override suspend fun addMember(accountId: UUID, executor: UUID, target: UUID): AccountMemberChange {
         val (result, accountOwnerUuid) = AccountRepository.addMemberToAccount(
@@ -49,7 +53,4 @@ object AccountRpcServiceImpl : AccountRpcService {
         )
         return AccountMemberChange(result, accountOwnerUuid)
     }
-
-    override suspend fun completeNames(input: String, maxSuggestions: Int): List<String> =
-        AccountRepository.completeAccountNameSuggestions(input, maxSuggestions)
 }

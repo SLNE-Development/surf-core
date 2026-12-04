@@ -53,13 +53,17 @@ interface TransactionCapability {
     fun cachedBalance(currency: Currency, ignoreDisabled: Boolean = false): BigDecimal? =
         SurfTransactionApi.cachedBalance(uuid, currency, ignoreDisabled)
 
-    /** Deposits [amount] of [currency] into this player's default account. */
+    /**
+     * Deposits [amount] of [currency] into this player's default account. See
+     * [SurfTransactionApi.deposit] for [identifier].
+     */
     suspend fun deposit(
         amount: BigDecimal,
         currency: Currency,
         ignoreMinimum: Boolean = false,
         vararg additionalData: TransactionData,
-        ignoreDisabled: Boolean = false
+        ignoreDisabled: Boolean = false,
+        identifier: UUID = UUID.randomUUID()
     ): TransactionResult = SurfTransactionApi.deposit(
         defaultAccount(),
         uuid,
@@ -67,16 +71,21 @@ interface TransactionCapability {
         currency,
         ignoreMinimum,
         *additionalData,
-        ignoreDisabled = ignoreDisabled
+        ignoreDisabled = ignoreDisabled,
+        identifier = identifier
     )
 
-    /** Withdraws [amount] of [currency] from this player's default account. */
+    /**
+     * Withdraws [amount] of [currency] from this player's default account. See
+     * [SurfTransactionApi.withdraw] for [identifier].
+     */
     suspend fun withdraw(
         amount: BigDecimal,
         currency: Currency,
         ignoreMinimum: Boolean = false,
         vararg additionalData: TransactionData,
-        ignoreDisabled: Boolean = false
+        ignoreDisabled: Boolean = false,
+        identifier: UUID = UUID.randomUUID()
     ): TransactionResult = SurfTransactionApi.withdraw(
         defaultAccount(),
         uuid,
@@ -84,10 +93,14 @@ interface TransactionCapability {
         currency,
         ignoreMinimum,
         *additionalData,
-        ignoreDisabled = ignoreDisabled
+        ignoreDisabled = ignoreDisabled,
+        identifier = identifier
     )
 
-    /** Transfers [amount] of [currency] from this player's default account to [receiver]. */
+    /**
+     * Transfers [amount] of [currency] from this player's default account to [receiver]. See
+     * [SurfTransactionApi.transfer] for [identifier].
+     */
     suspend fun transfer(
         amount: BigDecimal,
         currency: Currency,
@@ -96,7 +109,8 @@ interface TransactionCapability {
         ignoreReceiverMinimum: Boolean = false,
         additionalSenderData: Set<TransactionData> = objectSetOf(),
         additionalReceiverData: Set<TransactionData> = objectSetOf(),
-        ignoreDisabled: Boolean = false
+        ignoreDisabled: Boolean = false,
+        identifier: UUID = UUID.randomUUID()
     ): TransactionResult = SurfTransactionApi.transfer(
         uuid,
         defaultAccount(),
@@ -107,7 +121,8 @@ interface TransactionCapability {
         ignoreReceiverMinimum,
         additionalSenderData,
         additionalReceiverData,
-        ignoreDisabled
+        ignoreDisabled,
+        identifier
     )
 
     /** Creates a pending deposit into this player's default account. */

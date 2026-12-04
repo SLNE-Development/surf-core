@@ -1,8 +1,8 @@
 package dev.slne.surf.core.microservice.transaction.db.account
 
 import dev.slne.surf.core.api.transaction.account.member.results.AccountMemberResult
+import dev.slne.surf.core.api.transaction.account.result.AccountDeleteResult
 import dev.slne.surf.core.core.common.transaction.account.AccountImpl
-import dev.slne.surf.database.libs.org.jetbrains.exposed.v1.r2dbc.Query
 import java.util.*
 
 /**
@@ -11,8 +11,6 @@ import java.util.*
  * Backed by [AccountRepositoryImpl] / Exposed tables.
  */
 interface AccountRepository {
-
-    fun findAccountIDByIdQuery(accountId: UUID): Query
 
     /**
      * Loads an account by its public [accountId] including member UUIDs.
@@ -28,6 +26,9 @@ interface AccountRepository {
      */
     suspend fun findAccountByName(name: String): AccountImpl?
 
+    /** The default account of [ownerId], or `null` while they have none; creates nothing. */
+    suspend fun findDefaultAccount(ownerId: UUID): AccountImpl?
+
     /**
      * Loads all accounts owned by [ownerUuid] including their members.
      */
@@ -39,11 +40,11 @@ interface AccountRepository {
     suspend fun existsByAccountName(name: String): Boolean
 
     /**
-     * Creates a new account for [ownerId].
+     * Creates a new account for [ownerId]; `null` when [name] is taken (also by a concurrent call).
      *
      * If [defaultAccount] is `true`, any existing default account for that owner will be unset.
      */
-    suspend fun createAccount(ownerId: UUID, name: String, defaultAccount: Boolean): AccountImpl
+    suspend fun createAccount(ownerId: UUID, name: String, defaultAccount: Boolean): AccountImpl?
 
     /**
      * Returns the current default account for [ownerId] or creates one if missing.
@@ -53,7 +54,8 @@ interface AccountRepository {
     suspend fun findOrCreateDefaultAccount(ownerId: UUID): AccountImpl
 
     /**
-     * Adds [target] as a member to the account identified by [accountId].
+     * Adds [target] as a member to the account identified by [accountId]; only its owner
+     * ([executor]) may.
      *
      * @return a pair of the operation result and the account owner UUID (if available).
      */
@@ -64,7 +66,8 @@ interface AccountRepository {
     ): Pair<AccountMemberResult, UUID?>
 
     /**
-     * Removes [target] from the members of the account identified by [accountId].
+     * Removes [target] from the members of the account identified by [accountId]; only its owner
+     * ([executor]) may.
      *
      * @return a pair of the operation result and the account owner UUID (if available).
      */
@@ -75,16 +78,11 @@ interface AccountRepository {
     ): Pair<AccountMemberResult, UUID?>
 
     /**
-     * Deletes the account identified by [accountId].
-     *
-     * @return number of deleted rows.
+     * Deletes the account identified by [accountId]. Default accounts and accounts that
+     * transactions were booked on are kept: the ledger is append-only and its foreign keys restrict
+     * deleting a referenced account.
      */
-    suspend fun deleteAccount(accountId: UUID): Int
-
-    /**
-     * Returns up to [maxSuggestions] account names containing [input], ordered by last update.
-     */
-    suspend fun completeAccountNameSuggestions(input: String, maxSuggestions: Int): List<String>
+    suspend fun deleteAccount(accountId: UUID): AccountDeleteResult
 
     companion object : AccountRepository by AccountRepositoryImpl()
 }

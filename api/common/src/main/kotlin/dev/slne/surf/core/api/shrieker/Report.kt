@@ -1,3 +1,5 @@
+@file:Suppress("DEPRECATION")
+
 package dev.slne.surf.core.api.shrieker
 
 import dev.slne.surf.api.core.serializer.java.datetime.datetime.offset.SerializableOffsetDateTime
@@ -8,6 +10,11 @@ import net.kyori.adventure.key.Key
 
 typealias ReportData = Map<Key, String>
 
+/**
+ * A player report as stored in the legacy shrieker tables. Shrieker has no RPC services, client
+ * side or commands yet, so nothing produces or consumes this type.
+ */
+@Deprecated("Shrieker has no implementation yet: nothing creates or reads reports. This type will change when it gets one.")
 @Serializable
 data class Report(
     val reporter: SerializableUUID,

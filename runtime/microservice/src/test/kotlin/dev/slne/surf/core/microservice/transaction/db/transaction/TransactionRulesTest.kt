@@ -8,12 +8,6 @@ import dev.slne.surf.core.microservice.transaction.db.transaction.access.StoredT
 import dev.slne.surf.core.microservice.transaction.db.transaction.support.TransactionErrors
 import dev.slne.surf.core.microservice.transaction.db.transaction.support.TransactionRules
 import dev.slne.surf.database.libs.io.r2dbc.spi.R2dbcDataIntegrityViolationException
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.async
-import kotlinx.coroutines.awaitAll
-import kotlinx.coroutines.runBlocking
-import kotlinx.coroutines.sync.Mutex
-import kotlinx.coroutines.sync.withLock
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertTrue
@@ -22,6 +16,11 @@ import java.math.BigDecimal
 import java.time.Instant
 import java.util.UUID
 
+/**
+ * The balance rule in its reference form ([TransactionRules.contributesToAvailableBalance]); the
+ * SQL the microservice runs is pinned by [TransactionSqlTest]. Concurrency (the `FOR UPDATE` locks)
+ * can only be tested against PostgreSQL, which the build has no test container for.
+ */
 class TransactionRulesTest {
     private val now: Instant = Instant.parse("2026-07-14T12:00:00Z")
 
@@ -128,20 +127,6 @@ class TransactionRulesTest {
         assertAmount("40", committedReceiver.available(now))
         assertAmount("100", rolledBackSender.available(now))
         assertAmount("0", rolledBackReceiver.available(now))
-    }
-
-    @Test
-    fun `serialized reservation model prevents concurrent overspending`() = runBlocking {
-        val history = LockedReservationAccount(BigDecimal("100"), BigDecimal.ZERO, now)
-
-        val results = listOf(
-            async(Dispatchers.Default) { history.reserve(BigDecimal("80")) },
-            async(Dispatchers.Default) { history.reserve(BigDecimal("80")) }
-        ).awaitAll()
-
-        assertEquals(1, results.count { it })
-        assertEquals(1, results.count { !it })
-        assertAmount("20", history.available())
     }
 
     @Test
@@ -350,37 +335,5 @@ class TransactionRulesTest {
                 )
             }
             .fold(BigDecimal.ZERO) { balance, entry -> balance + entry.amount }
-    }
-
-    private class LockedReservationAccount(
-        initialBalance: BigDecimal,
-        private val minimum: BigDecimal,
-        private val now: Instant
-    ) {
-        private val lock = Mutex()
-        private val history = AccountHistory(
-            Entry(initialBalance, TransactionState.COMMITTED, null)
-        )
-
-        suspend fun reserve(amount: BigDecimal): Boolean = lock.withLock {
-            val available = history.available(now)
-            val reservation = amount.abs().negate()
-            if (!TransactionRules.remainsAtOrAboveMinimum(
-                    available,
-                    reservation,
-                    minimum
-                )
-            ) {
-                return@withLock false
-            }
-            history.entries += Entry(
-                reservation,
-                TransactionState.PENDING,
-                now.plusSeconds(30)
-            )
-            true
-        }
-
-        fun available(): BigDecimal = history.available(now)
     }
 }

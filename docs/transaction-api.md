@@ -34,6 +34,13 @@ player.withPendingWithdrawal(50.toBigDecimal(), funken) { id -> shop.deliver(id)
 | Pending      | `beginDeposit` / `beginWithdrawal` / `beginTransfer`, `withPendingDeposit` / `withPendingWithdrawal` / `withPendingTransfer`, `withPendingDepositDecision` / `withPendingWithdrawalDecision` / `withPendingTransferDecision` (all account-based, same parameters as before) |
 | Transactions | `findTransaction(identifier)`, `commitTransaction(identifier)`, `rollbackTransaction(identifier)` |
 
+Immediate bookings take an optional `identifier` (the idempotency key; for a transfer the
+sender side's, the receiver side's is derived from it). When the answer of the microservice is
+lost (request timeout, lost connection) they throw `TransactionOutcomeUnknownException` with the
+identifiers: reconcile with `findTransaction`, or repeat the call with the same `identifier`,
+which books at most once. Admin bookings (`/surfcore transaction add|remove`) carry the admin's
+UUID as `initiator` (the console: the nil UUID `00000000-0000-0000-0000-000000000000`).
+
 There are no transaction listeners in the public API: balance, currency and payment events stay
 internal Redis events of surf-core, exactly as in 3.0.0.
 

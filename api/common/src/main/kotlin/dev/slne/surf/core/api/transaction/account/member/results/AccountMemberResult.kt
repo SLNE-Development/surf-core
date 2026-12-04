@@ -23,5 +23,10 @@ enum class AccountMemberResult {
     /**
      * The account on which the operation was attempted could not be found.
      */
-    ACCOUNT_NOT_FOUND;
+    ACCOUNT_NOT_FOUND,
+
+    /**
+     * The executor is not the owner of the account; only the owner may change its members.
+     */
+    NOT_OWNER;
 }

@@ -122,7 +122,7 @@ and `PlayerServerSwitchRedisEvent` (core-common `player.redis`, published by
 groups of the servers; `NetworkEventRelay` turns them into the surf-api events of
 `api.player.event` on every node), `ServerLifecycleRedisEvent` (launcher-api, phase
 `STARTING`/`ONLINE`/`STOPPING`; turned into the events of `api.server.event`),
-`SurfPlayerMessageRedisEvent` (`SurfPlayer.sendText`), `SendPlayerToServerRequest` /
+`SurfPlayerMessageRedisEvent` (`SurfPlayer.sendText` to a player who is not connected to the sending process; a local player gets the text directly), `SendPlayerToServerRequest` /
 `SendPlayerToProxyRequest` (transfers), `ShutdownServerRequest`, `ExecuteCommandServerRequest`,
 `DuplicateLoginGuard.EvictRequest` (Velocity: the proxy owning an account's session drops that
 connection when the account logs in through another proxy).

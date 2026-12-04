@@ -12,6 +12,7 @@ import dev.slne.surf.core.core.client.tab.util.formatTablistTime
 import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap
 import java.time.ZonedDateTime
 import net.kyori.adventure.text.Component
+import dev.slne.surf.core.api.SurfCoreApi
 
 /**
  * The placeholders the tablist fills in itself.
@@ -26,7 +27,7 @@ enum class BuiltinPlaceholder(
 
     /** The name of this server. */
     SERVER("server", UpdateCondition.Never) {
-        override fun value(): Component = text(SurfServer.current().name, Colors.VARIABLE_VALUE)
+        override fun value(): Component = text(SurfCoreApi.currentServer().name, Colors.VARIABLE_VALUE)
     },
 
     /** How many players are on this server. */

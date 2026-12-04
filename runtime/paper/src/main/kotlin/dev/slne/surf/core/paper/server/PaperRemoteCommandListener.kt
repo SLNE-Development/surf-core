@@ -8,6 +8,7 @@ import dev.slne.surf.core.core.common.server.remote.RemoteCommandExecutor
 import dev.slne.surf.core.paper.plugin
 import kotlinx.coroutines.withContext
 import org.bukkit.Bukkit
+import dev.slne.surf.core.api.SurfCoreApi
 
 @AutoService(RemoteCommandExecutor::class)
 class PaperRemoteCommandListener : RemoteCommandExecutor {
@@ -15,7 +16,7 @@ class PaperRemoteCommandListener : RemoteCommandExecutor {
         commonSurfServer: CommonSurfServer,
         command: String
     ): Boolean? {
-        if (commonSurfServer.uuid != SurfServer.current().uuid) {
+        if (commonSurfServer.uuid != SurfCoreApi.currentServer().uuid) {
             return null
         }
 

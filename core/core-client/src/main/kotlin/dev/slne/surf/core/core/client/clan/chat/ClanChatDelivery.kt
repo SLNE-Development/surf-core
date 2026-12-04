@@ -18,6 +18,7 @@ import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
 import net.kyori.adventure.chat.SignedMessage
 import net.kyori.adventure.text.Component
+import dev.slne.surf.core.api.SurfCoreApi
 
 /** The [MessageType] clan chat messages are logged and moderated as. */
 val CLAN_CHAT_MESSAGE_TYPE = MessageType("CLAN_CHAT")
@@ -43,7 +44,7 @@ suspend fun sendClanChat(
         sender = senderUuid,
         receiver = null,
         sentAt = OffsetDateTime.now(),
-        server = SurfServer.current().name,
+        server = SurfCoreApi.currentServer().name,
         signature = signedMessage.signature(),
         type = CLAN_CHAT_MESSAGE_TYPE,
     )

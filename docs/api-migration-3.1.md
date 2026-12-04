@@ -105,3 +105,35 @@ their display name as `server`.
 `surf-core-api-common` no longer puts surf-redis on the compile classpath of plugins (the API has
 no Redis types since the network events moved to surf-api). A plugin that uses surf-redis itself
 declares it, e.g. with `surfCoreApi { withSurfRedis() }` / `surfPaperPluginApi { withSurfRedis() }`.
+
+## Servers: interfaces, new names, live player counts
+
+`SurfServer`, `SurfProxyServer` and `CommonSurfServer` are interfaces now (3.0: `@Serializable`
+data classes). Only surf-core creates them; their wire format is internal (servers on 3.0 and 3.1
+still read each other's registry entries).
+
+| 3.0                                                     | 3.1                                                                      |
+|---------------------------------------------------------|--------------------------------------------------------------------------|
+| `SurfServer(...)`, `server.copy(...)`, `componentN()`    | removed: look servers up through `SurfCoreApi`                           |
+| `SurfServer.serializer()`, `CommonSurfServer.serializer()` | removed: store the server's `name` and look it up again                |
+| `server.uuid: SerializableUUID`, `startedAt: SerializableOffsetDateTime`, `address: SerializableInetSocketAddress` | plain `UUID`, `OffsetDateTime`, `InetSocketAddress` (same JVM types) |
+| `server.getPlayers()`, `server.getPlayerCount()`        | `server.players`, `server.playerCount` (live)                            |
+| `maxPlayers - getPlayers().size`                        | `server.freeSlots`                                                       |
+| `state == SurfServerState.RUNNING`                      | `server.isJoinable`                                                      |
+| `server.category == "lobby"`                            | `server.isIn("lobby")`                                                   |
+| a `when` over `CommonSurfServer` with two branches      | needs an `else` branch (the interface is no longer `sealed`)             |
+| `SurfCoreApi.getCurrentServerName()` / `…Category()` / `…DisplayName()` | `currentServerName()` / `currentServerCategory()` / `currentServerDisplayName()` |
+| `SurfCoreApi.getCurrentServer()`, `getCurrentProxy()`, `SurfServer.current()`, `SurfProxyServer.current()` | `currentServer()`, `currentProxy()` (throw `IllegalStateException` on the wrong platform, now documented), or `currentServerOrNull()` / `currentProxyOrNull()` |
+| `CommonSurfServer.current()`                            | `SurfCoreApi.currentCommonServer()`                                      |
+| `getServerByName(name)`, `SurfServer[name]`             | `server(name)`                                                           |
+| `getProxyServerByName(name)`                            | `proxy(name)`                                                            |
+| `getCommonServerByName(name)`, `CommonSurfServer[name]` | `commonServer(name)`; new: `commonServer(uuid)`                          |
+| `getServerByCategory(category): ObjectSet`              | `serversIn(category): Set`; new: `proxiesIn(category)`                   |
+| `getServerWithLeastPlayers(category)`                   | `serverWithLeastPlayers(category)`                                       |
+| `getServers()`, `getProxies()`, `getCommonServers()` (`ObjectSet`) | `servers()`, `proxies()`, `commonServers()` (`Set`, immutable snapshots) |
+
+The old `SurfCoreApi` names and the companion helpers still exist, deprecated with a
+`ReplaceWith`, and will be removed in 3.2. The server properties are a snapshot of the registry
+entry at lookup time; `players`, `playerCount` and `freeSlots` are live (see the KDoc of
+`CommonSurfServer`). Two snapshots of one server taken before and after a state change are not
+equal: compare servers by `name`.

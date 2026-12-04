@@ -13,7 +13,7 @@ import dev.slne.surf.core.api.server.SurfProxyServer
 
 class SurfProxyServerArgument(nodeName: String) :
     CustomArgument<SurfProxyServer, String>(StringArgument(nodeName), { info ->
-        SurfCoreApi.getProxyServerByName(info.input)
+        SurfCoreApi.proxy(info.input)
             ?: throw CustomArgumentException.fromAdventureComponent(
                 SurfCoreApi.translate(info.sender, "common.command.proxy-server-not-found")
             )

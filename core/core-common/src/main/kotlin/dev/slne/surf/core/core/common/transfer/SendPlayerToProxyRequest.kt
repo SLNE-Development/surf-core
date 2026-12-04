@@ -11,12 +11,14 @@ import java.util.*
 import kotlin.time.Duration.Companion.seconds
 import kotlinx.serialization.Contextual
 import kotlinx.serialization.Serializable
+import dev.slne.surf.core.core.common.server.SurfProxyServerData
+import dev.slne.surf.core.core.common.server.toData
 
 object SendPlayerToProxyRequest {
     @Serializable
     data class Request(
         val player: SurfPlayer,
-        val server: SurfProxyServer,
+        val server: SurfProxyServerData,
         val requestId: @Contextual UUID
     ) : RedisRequest()
 
@@ -31,7 +33,7 @@ object SendPlayerToProxyRequest {
 
     suspend fun createRequest(player: SurfPlayer, server: SurfProxyServer, requestId: UUID) =
         CoreInstance.redisApi.sendRequest<Acknowledged>(
-            Request(player, server, requestId),
+            Request(player, server.toData(), requestId),
             10.seconds.inWholeMilliseconds
         )
 }

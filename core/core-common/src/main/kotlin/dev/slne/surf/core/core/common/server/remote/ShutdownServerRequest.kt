@@ -11,6 +11,8 @@ import kotlin.time.Duration.Companion.seconds
 import kotlinx.serialization.Serializable
 import net.kyori.adventure.text.Component
 import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer
+import dev.slne.surf.core.core.common.server.ServerData
+import dev.slne.surf.core.core.common.server.toData
 
 /** Shuts another server or proxy down, see [RemoteRequestAuth]. */
 object ShutdownServerRequest {
@@ -21,7 +23,7 @@ object ShutdownServerRequest {
 
     @Serializable
     data class Request(
-        val commonSurfServer: CommonSurfServer,
+        val commonSurfServer: ServerData,
         val reason: SerializableComponent?,
         /** `null` (rejected) when the sender has no secret. */
         val signature: RemoteSignature? = null,
@@ -47,7 +49,7 @@ object ShutdownServerRequest {
         }
         return runCatchingCancellable {
             CoreInstance.redisApi.sendRequest<Response>(
-                Request(commonSurfServer, reason, signature),
+                Request(commonSurfServer.toData(), reason, signature),
                 10.seconds.inWholeMilliseconds
             )
         }.getOrNull() ?: Response(false)

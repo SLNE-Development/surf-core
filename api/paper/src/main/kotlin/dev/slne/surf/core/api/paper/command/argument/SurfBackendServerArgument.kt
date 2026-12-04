@@ -13,7 +13,7 @@ import dev.slne.surf.core.api.server.SurfServer
 
 class SurfBackendServerArgument(nodeName: String) :
     CustomArgument<SurfServer, String>(StringArgument(nodeName), { info ->
-        SurfCoreApi.getServerByName(info.input).takeIf { it?.isBackend() == true }
+        SurfCoreApi.server(info.input).takeIf { it?.isBackend() == true }
             ?: throw CustomArgumentException.fromAdventureComponent(
                 SurfCoreApi.translate(info.sender, "common.command.backend-server-not-found")
             )

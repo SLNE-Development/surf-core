@@ -38,7 +38,7 @@ open class SurfBackendServerArgument(nodeName: String) :
         cmdCtx: CommandContext<Source>,
         key: String,
         previousArgs: CommandArguments,
-    ): CommonSurfServer = SurfCoreApi.getServerByName(StringArgumentType.getString(cmdCtx, key))
+    ): CommonSurfServer = SurfCoreApi.server(StringArgumentType.getString(cmdCtx, key))
         .takeIf { it?.isBackend() == true }
         ?: throw SimpleCommandExceptionType(
             VelocityBrigadierMessage.tooltip(

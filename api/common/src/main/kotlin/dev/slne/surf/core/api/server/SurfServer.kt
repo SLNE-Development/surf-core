@@ -1,32 +1,19 @@
 package dev.slne.surf.core.api.server
 
-import dev.slne.surf.api.core.serializer.java.datetime.datetime.offset.SerializableOffsetDateTime
-import dev.slne.surf.api.core.serializer.java.uuid.SerializableUUID
 import dev.slne.surf.core.api.SurfCoreApi
-import dev.slne.surf.core.api.player.SurfPlayer
-import dev.slne.surf.core.api.player.SurfPresenceApi
-import dev.slne.surf.core.api.server.state.SurfServerState
-import kotlinx.serialization.Serializable
+import org.jetbrains.annotations.ApiStatus
 
-@Serializable
-data class SurfServer(
-    override val name: String,
-    override val displayName: String,
-    override val category: String,
-    override val uuid: SerializableUUID,
-    override val state: SurfServerState,
-    override val maxPlayers: Int,
-    override val startedAt: SerializableOffsetDateTime
-) : CommonSurfServer {
-    override fun getPlayers(): List<SurfPlayer> =
-        SurfCoreApi.onlinePlayers().filter { SurfPresenceApi.currentServerName(it.uuid) == name }
+/**
+ * A backend server (Paper or Minestom) running in the network. See [CommonSurfServer] for what is
+ * a snapshot and what is live.
+ */
+@ApiStatus.NonExtendable
+public interface SurfServer : CommonSurfServer {
+    public companion object {
+        @Deprecated("Use SurfCoreApi.currentServer()", ReplaceWith("SurfCoreApi.currentServer()", "dev.slne.surf.core.api.SurfCoreApi"))
+        public fun current(): SurfServer = SurfCoreApi.currentServer()
 
-    override fun getPlayerCount() =
-        SurfCoreApi.onlinePlayers().count { SurfPresenceApi.currentServerName(it.uuid) == name }
-
-    companion object {
-        fun current() = SurfCoreApi.getCurrentServer()
-
-        operator fun get(name: String) = SurfCoreApi.getServerByName(name)
+        @Deprecated("Use SurfCoreApi.server(name)", ReplaceWith("SurfCoreApi.server(name)", "dev.slne.surf.core.api.SurfCoreApi"))
+        public operator fun get(name: String): SurfServer? = SurfCoreApi.server(name)
     }
 }

@@ -6,11 +6,12 @@ import dev.slne.surf.core.api.server.SurfProxyServer
 import dev.slne.surf.core.core.common.server.remote.ServerShutdownHandler
 import dev.slne.surf.core.velocity.plugin
 import net.kyori.adventure.text.Component
+import dev.slne.surf.core.api.SurfCoreApi
 
 @AutoService(ServerShutdownHandler::class)
 class VelocityShutdownHandler : ServerShutdownHandler {
     override suspend fun shutdown(commonSurfServer: CommonSurfServer, reason: Component?): Boolean? {
-        if (commonSurfServer.uuid != SurfProxyServer.current().uuid) {
+        if (commonSurfServer.uuid != SurfCoreApi.currentProxy().uuid) {
             return null
         }
 

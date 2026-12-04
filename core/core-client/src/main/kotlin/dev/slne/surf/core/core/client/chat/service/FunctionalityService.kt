@@ -23,7 +23,7 @@ object FunctionalityService {
     }
 
     suspend fun updateLocalFunctionalities(functionalities: Functionalities) {
-        updateFunctionalities(functionalities, SurfCoreApi.getCurrentServerName())
+        updateFunctionalities(functionalities, SurfCoreApi.currentServerName())
     }
 
     suspend fun updateLocalFunctionalities(update: (Functionalities) -> Functionalities) {
@@ -35,7 +35,7 @@ object FunctionalityService {
         localServer: String
     ) {
         chatFunctionalityRpcService.saveFunctionalities(localServer, functionalities)
-        if (localServer == SurfCoreApi.getCurrentServerName()) {
+        if (localServer == SurfCoreApi.currentServerName()) {
             this.functionalities = functionalities
         }
     }

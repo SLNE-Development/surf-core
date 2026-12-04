@@ -7,9 +7,9 @@ import net.kyori.adventure.util.Services
 
 @AutoService(SurfCoreApi::class)
 class SurfCoreApiPaperImpl : SurfCoreApiClientImpl(), Services.Fallback {
-    override fun getCurrentServerName() = surfServerConfig.serverName
-    override fun getCurrentServerCategory() = surfServerConfig.serverCategory
-    override fun getCurrentServerDisplayName() = surfServerConfig.serverDisplayName
+    override fun currentServerName() = surfServerConfig.serverName
+    override fun currentServerCategory() = surfServerConfig.serverCategory
+    override fun currentServerDisplayName() = surfServerConfig.serverDisplayName
 
     /** `standalone` in `config.yml`, see [isStandaloneServer]. */
     override val isStandalone: Boolean get() = isStandaloneServer

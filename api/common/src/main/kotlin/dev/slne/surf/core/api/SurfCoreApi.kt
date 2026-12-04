@@ -23,6 +23,7 @@ import dev.slne.surf.core.api.settings.SurfSettingsApi
 import dev.slne.surf.core.api.tab.SurfTabApi
 import dev.slne.surf.core.api.transaction.SurfTransactionApi
 import dev.slne.surf.core.api.vanish.SurfVanishApi
+import it.unimi.dsi.fastutil.objects.ObjectOpenHashSet
 import it.unimi.dsi.fastutil.objects.ObjectSet
 import java.util.*
 import net.kyori.adventure.audience.Audience
@@ -75,26 +76,120 @@ interface SurfCoreApi {
 
     // ---- Servers ----------------------------------------------------------------------------
 
-    fun getCurrentServerName(): String
-    fun getCurrentServerCategory(): String
-    fun getCurrentServerDisplayName(): String
-    fun getCurrentServer(): SurfServer
-    fun getCurrentProxy(): SurfProxyServer
+    /** The name of this server or proxy: `serverName` in its `config.yml`, its stable identity. */
+    fun currentServerName(): String
+
+    /** The group (category) of this server or proxy. */
+    fun currentServerCategory(): String
+
+    /** The display name of this server or proxy. */
+    fun currentServerDisplayName(): String
+
+    /**
+     * This backend server. Works while Redis lost the registry (the own entry is kept locally).
+     *
+     * @throws IllegalStateException on a proxy, or before surf-core registered this server
+     * @see currentServerOrNull
+     */
+    fun currentServer(): SurfServer = currentServerOrNull()
+        ?: throw IllegalStateException("${currentServerName()} is no registered backend server (proxy, or surf-core not started)")
+
+    /** This backend server, `null` on a proxy and before surf-core registered this server. */
+    fun currentServerOrNull(): SurfServer?
+
+    /**
+     * This proxy.
+     *
+     * @throws IllegalStateException on a backend server, or before surf-core registered this proxy
+     * @see currentProxyOrNull
+     */
+    fun currentProxy(): SurfProxyServer = currentProxyOrNull()
+        ?: throw IllegalStateException("${currentServerName()} is no registered proxy (backend server, or surf-core not started)")
+
+    /** This proxy, `null` on a backend server and before surf-core registered this proxy. */
+    fun currentProxyOrNull(): SurfProxyServer?
+
+    /**
+     * This server or proxy.
+     *
+     * @throws IllegalStateException before surf-core registered it
+     */
+    fun currentCommonServer(): CommonSurfServer = currentServerOrNull() ?: currentProxyOrNull()
+        ?: throw IllegalStateException("${currentServerName()} is not registered yet")
 
     // Every lookup below answers only for servers that are running now: a server or proxy that
     // stopped, or crashed and missed its heartbeats for 30 s, is not in the registry. Known servers
-    // that are not running are answered by knownServer / knownServers.
+    // that are not running are answered by knownServer / knownServers. Collections are immutable
+    // snapshots; the servers in them are snapshots as described on CommonSurfServer.
 
-    fun getServerByName(name: String): SurfServer?
-    fun getCommonServerByName(name: String): CommonSurfServer?
-    fun getServerByCategory(category: String): ObjectSet<SurfServer>
+    /** The running backend server called [name], `null` if none. */
+    fun server(name: String): SurfServer?
+
+    /** The running proxy called [name], `null` if none. */
+    fun proxy(name: String): SurfProxyServer?
+
+    /** The running backend server or proxy called [name], `null` if none. */
+    fun commonServer(name: String): CommonSurfServer? = server(name) ?: proxy(name)
+
+    /** The running backend server or proxy whose config id is [uuid], `null` if none. Prefer names. */
+    fun commonServer(uuid: UUID): CommonSurfServer?
+
+    /** Every running backend server. */
+    fun servers(): Set<SurfServer>
+
+    /** Every running proxy. */
+    fun proxies(): Set<SurfProxyServer>
+
+    /** Every running backend server and proxy. */
+    fun commonServers(): Set<CommonSurfServer> = servers() + proxies()
+
+    /** The running backend servers of the group [category] (any state). */
+    fun serversIn(category: String): Set<SurfServer>
+
+    /** The running proxies of the group [category] (any state). */
+    fun proxiesIn(category: String): Set<SurfProxyServer>
 
     /** The `RUNNING` server of [category] with the fewest players, `null` if none is running. */
-    fun getServerWithLeastPlayers(category: String): SurfServer?
-    fun getProxyServerByName(name: String): SurfProxyServer?
-    fun getServers(): ObjectSet<SurfServer>
-    fun getProxies(): ObjectSet<SurfProxyServer>
-    fun getCommonServers(): ObjectSet<CommonSurfServer>
+    fun serverWithLeastPlayers(category: String): SurfServer?
+
+    @Deprecated("Renamed", ReplaceWith("currentServerName()"))
+    fun getCurrentServerName(): String = currentServerName()
+
+    @Deprecated("Renamed", ReplaceWith("currentServerCategory()"))
+    fun getCurrentServerCategory(): String = currentServerCategory()
+
+    @Deprecated("Renamed", ReplaceWith("currentServerDisplayName()"))
+    fun getCurrentServerDisplayName(): String = currentServerDisplayName()
+
+    @Deprecated("Renamed", ReplaceWith("currentServer()"))
+    fun getCurrentServer(): SurfServer = currentServer()
+
+    @Deprecated("Renamed", ReplaceWith("currentProxy()"))
+    fun getCurrentProxy(): SurfProxyServer = currentProxy()
+
+    @Deprecated("Renamed", ReplaceWith("server(name)"))
+    fun getServerByName(name: String): SurfServer? = server(name)
+
+    @Deprecated("Renamed", ReplaceWith("commonServer(name)"))
+    fun getCommonServerByName(name: String): CommonSurfServer? = commonServer(name)
+
+    @Deprecated("Renamed; returns a Set", ReplaceWith("serversIn(category)"))
+    fun getServerByCategory(category: String): ObjectSet<SurfServer> = ObjectOpenHashSet(serversIn(category))
+
+    @Deprecated("Renamed", ReplaceWith("serverWithLeastPlayers(category)"))
+    fun getServerWithLeastPlayers(category: String): SurfServer? = serverWithLeastPlayers(category)
+
+    @Deprecated("Renamed", ReplaceWith("proxy(name)"))
+    fun getProxyServerByName(name: String): SurfProxyServer? = proxy(name)
+
+    @Deprecated("Renamed; returns a Set", ReplaceWith("servers()"))
+    fun getServers(): ObjectSet<SurfServer> = ObjectOpenHashSet(servers())
+
+    @Deprecated("Renamed; returns a Set", ReplaceWith("proxies()"))
+    fun getProxies(): ObjectSet<SurfProxyServer> = ObjectOpenHashSet(proxies())
+
+    @Deprecated("Renamed; returns a Set", ReplaceWith("commonServers()"))
+    fun getCommonServers(): ObjectSet<CommonSurfServer> = ObjectOpenHashSet(commonServers())
 
     /**
      * The server or proxy called [name] from the persistent server catalog, whether it runs or

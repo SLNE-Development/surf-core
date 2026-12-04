@@ -11,7 +11,7 @@ object ShutdownServerRedisListener {
     suspend fun handleShutdownRequest(context: RequestContext<ShutdownServerRequest.Request>) {
         val request = context.request
         val verdict = RemoteRequestAuth.verify(
-            ShutdownServerRequest.KIND, request.commonSurfServer.uuid,
+            ShutdownServerRequest.KIND, RemoteRequestAuth.target(request.commonSurfServer),
             ShutdownServerRequest.payload(request.reason), request.signature
         )
         if (verdict != RemoteRequestAuth.Verdict.VALID) {

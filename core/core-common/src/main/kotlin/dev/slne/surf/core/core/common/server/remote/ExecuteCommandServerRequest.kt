@@ -36,7 +36,7 @@ object ExecuteCommandServerRequest {
      * within 10 s, or remote requests are off (no [RemoteRequestAuth.SECRET_ENV] here).
      */
     suspend fun createRequest(commonSurfServer: CommonSurfServer, command: String): Response {
-        val signature = RemoteRequestAuth.sign(KIND, commonSurfServer.uuid, command) ?: run {
+        val signature = RemoteRequestAuth.sign(KIND, RemoteRequestAuth.target(commonSurfServer), command) ?: run {
             log.atWarning().log("Not sending a remote command: %s is not set", RemoteRequestAuth.SECRET_ENV)
             return Response(false)
         }

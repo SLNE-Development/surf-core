@@ -43,7 +43,7 @@ object ShutdownServerRequest {
      * within 10 s, or remote requests are off (no [RemoteRequestAuth.SECRET_ENV] here).
      */
     suspend fun createRequest(commonSurfServer: CommonSurfServer, reason: Component?): Response {
-        val signature = RemoteRequestAuth.sign(KIND, commonSurfServer.uuid, payload(reason)) ?: run {
+        val signature = RemoteRequestAuth.sign(KIND, RemoteRequestAuth.target(commonSurfServer), payload(reason)) ?: run {
             log.atWarning().log("Not sending a remote shutdown: %s is not set", RemoteRequestAuth.SECRET_ENV)
             return Response(false)
         }

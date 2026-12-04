@@ -16,6 +16,7 @@ import dev.slne.surf.core.api.playtime.SurfPlaytimeApi
 import dev.slne.surf.core.api.profile.SurfProfileApi
 import dev.slne.surf.core.api.queue.SurfQueueApi
 import dev.slne.surf.core.api.server.CommonSurfServer
+import dev.slne.surf.core.api.server.KnownSurfServer
 import dev.slne.surf.core.api.server.SurfProxyServer
 import dev.slne.surf.core.api.server.SurfServer
 import dev.slne.surf.core.api.settings.SurfSettingsApi
@@ -94,6 +95,15 @@ interface SurfCoreApi {
     fun getServers(): ObjectSet<SurfServer>
     fun getProxies(): ObjectSet<SurfProxyServer>
     fun getCommonServers(): ObjectSet<CommonSurfServer>
+
+    /**
+     * The server or proxy called [name] from the persistent server catalog, whether it runs or
+     * not; `null` if no server of that name ever registered (since 3.1). Asks the microservice.
+     */
+    suspend fun knownServer(name: String): KnownSurfServer?
+
+    /** Every server and proxy of the persistent server catalog, running or not. */
+    suspend fun knownServers(): List<KnownSurfServer>
 
     /**
      * Whether this server runs without a proxy in front (`standalone: true` in surf-core-paper's

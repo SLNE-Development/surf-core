@@ -1,6 +1,8 @@
 package dev.slne.surf.core.api.playtime
 
 import dev.slne.surf.core.api.playtime.session.PlaytimeSession
+import dev.slne.surf.core.api.server.CommonSurfServer
+import dev.slne.surf.core.api.server.KnownSurfServer
 import dev.slne.surf.core.api.playtime.session.PlaytimeStreak
 import it.unimi.dsi.fastutil.objects.ObjectSet
 import java.util.*
@@ -18,9 +20,18 @@ interface PlaytimeCapability {
     /** The playtime of this player in seconds, including the running session. */
     suspend fun totalPlaytime(): Long = SurfPlaytimeApi.getTotalPlaytime(uuid)
 
+    /**
+     * The playtime of this player on the server whose stable name is [serverName] (not its display
+     * name, since 3.1) in seconds, including the running session.
+     */
+    suspend fun playtimeOnServer(serverName: String): Long =
+        SurfPlaytimeApi.getPlaytimeByServer(uuid, serverName)
+
     /** The playtime of this player on [server] in seconds, including the running session. */
-    suspend fun playtimeOnServer(server: String): Long =
-        SurfPlaytimeApi.getPlaytimeByServer(uuid, server)
+    suspend fun playtimeOnServer(server: CommonSurfServer): Long = playtimeOnServer(server.name)
+
+    /** The playtime of this player on [server] (running or not) in seconds. */
+    suspend fun playtimeOnServer(server: KnownSurfServer): Long = playtimeOnServer(server.name)
 
     /** The playtime of this player in [category] in seconds, including the running session. */
     suspend fun playtimeInCategory(category: String): Long =

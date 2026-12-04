@@ -131,6 +131,35 @@ running migrations from merged branches against shared databases.
 | `surf-transaction`                | 4       | Covering index `transactions_balance_idx` for the balance sum                         |
 | `surf-playtime`                   | 1       | New table `playtime_payouts` (paid-out playtime per player, server and payout kind) with the unique index `(player_uuid, server_name, kind)` |
 | `surf-playtime`                   | 2       | Index `playtime_sessions (end_time)` for the playtime of a time window (top lists)   |
+| `surf-playtime`                   | 3       | Nullable `server_id` on `playtime_sessions` and `playtime_payouts` (stable server name; `NULL` marks rows keyed by a display name) and partial indexes `playtime_*_legacy_server_idx` (SPV-04) |
+
+New tables need no migration: `"surf-core".server_catalog` (3.1, the persistent server catalog)
+is created by `SchemaUtils.create`.
+
+### SPV-04: playtime keyed by the server name
+
+Until 3.0 `server_name` of `playtime_sessions` and `playtime_payouts` held the server's display
+name. Since 3.1 it holds the stable name (`serverName` of the server's `config.yml`), and so does
+`server_id`; `server_id IS NULL` marks a row still keyed by a display name. The mapping cannot be
+done in the migration (the database does not know which display name belongs to which server):
+every backend server maps its rows when it registers in the server catalog
+(`PlaytimeServerKeys.mapLegacy`, called by `ServerCatalogRpcService.saveServer`), including rows a
+not yet updated server wrote after the migration. If two servers shared a display name, the
+first to register gets its rows. A legacy payout mark that collides with a new mark of the same
+player and kind keeps the higher value.
+
+Rows of a display name no server registers with any more keep it (they still count, under that
+name). To map them by hand, with the network stopped:
+
+```sql
+UPDATE "surf-playtime".playtime_sessions SET server_name = '<name>', server_id = '<name>'
+ WHERE server_id IS NULL AND server_name = '<old display name>';
+-- payouts: only where no mark of the same player and kind exists for '<name>' yet
+UPDATE "surf-playtime".playtime_payouts p SET server_name = '<name>', server_id = '<name>'
+ WHERE server_id IS NULL AND server_name = '<old display name>'
+   AND NOT EXISTS (SELECT 1 FROM "surf-playtime".playtime_payouts q
+                   WHERE q.player_uuid = p.player_uuid AND q.kind = p.kind AND q.server_name = '<name>');
+```
 
 ## Not covered
 

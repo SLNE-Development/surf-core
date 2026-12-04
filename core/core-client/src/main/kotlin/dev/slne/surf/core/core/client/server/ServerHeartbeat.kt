@@ -15,12 +15,16 @@ import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
+import kotlin.time.Duration.Companion.seconds
 
 /**
  * Keeps this process's registry entry alive and cleans up after nodes that are gone:
  *
  * - every [ServerLiveness.HEARTBEAT_INTERVAL] the own entry is rewritten in full with a fresh
  *   heartbeat (PSE-04), which also restores it after Redis lost it (PSE-12);
+ * - on start and every 10 minutes the server is recorded in the persistent catalog
+ *   ([ServerCatalog], API-03), retried every beat while the microservice is unreachable;
  * - every third beat [RegistryReaper] removes entries of dead nodes and closes the sessions they
  *   owned through [PlayerSessionLifecycle.disconnect] (PSE-05). Every node does this; the
  *   compare-and-set of the session store lets exactly one of them close each session, record the
@@ -36,12 +40,23 @@ object ServerHeartbeat {
     @Volatile
     private var job: Job? = null
 
+    private val CATALOG_TIMEOUT = 10.seconds
+    private const val CATALOG_EVERY_BEATS = 120L // 10 minutes
+
     fun start(ownName: String) {
         if (job != null) return
         val reaper = RegistryReaper(ownName)
         job = scope.launch {
             var beat = 0L
+            var catalogDueAt = 0L
             while (isActive) {
+                // The catalog (last seen) on start and every 10 minutes; retried every beat while
+                // the microservice is unreachable. It never blocks the heartbeat for long.
+                if (beat >= catalogDueAt) {
+                    val own = SurfServerService.ownServer
+                    val saved = own != null && withTimeoutOrNull(CATALOG_TIMEOUT) { ServerCatalog.register(own) } == true
+                    catalogDueAt = if (saved) beat + CATALOG_EVERY_BEATS else beat + 1
+                }
                 delay(ServerLiveness.HEARTBEAT_INTERVAL)
                 try {
                     SurfServerService.heartbeat()

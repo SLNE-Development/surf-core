@@ -109,6 +109,13 @@ Redis:
 | bucket   | `surf-core:player:login-lock:<uuid>`     | Velocity: serializes the logins of one account across proxies, 5 s     |
 | set cache| `surf-core:transfer:transferring-uuids`  | players in a proxy transfer, 15 s                                       |
 
+RPC `ServerCatalogRpcService` (`core.common.server.rpc`, microservice `microservice.server`, table
+`"surf-core".server_catalog`): `saveServer(name, displayName, category, proxy)` (on start and every
+10 minutes, also maps the server's legacy playtime rows), `findServer(name)`, `findServers()`: the
+persistent identity of every server that ever registered (`SurfCoreApi.knownServer`). The
+identity of a server is its `name`; the `uuid` of `config.yml` is regenerated when the file is
+lost and is not used as a key.
+
 Events/requests: the presence events `PlayerNetworkJoinRedisEvent`, `PlayerNetworkQuitRedisEvent`
 and `PlayerServerSwitchRedisEvent` (core-common `player.redis`, published by
 `PlayerSessionLifecycle` after the session change was stored, carrying the session id and the

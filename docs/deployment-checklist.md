@@ -481,3 +481,26 @@ the remembered server from the sync maps `surf-core:player:authentication` and
       map until it expires (at most 30 s), so the same client could use it once more on a new
       proxy. The window ends once every proxy is updated.
 
+
+## 15. Updating to 3.1 (server identity, liveness, network events)
+
+3.1 changes Redis structures and the RPC protocol (`CoreProtocol.VERSION` 3), so the whole
+network is updated at once, like a 3.0 release.
+
+- [ ] Stop every server and proxy, then update the microservice first. Its start creates
+      `"surf-core".server_catalog` and runs playtime migration 3 (two nullable `server_id`
+      columns and two partial indexes; quick, but run it with the network stopped).
+- [ ] Update **the surf-core launcher together with the plugins**. Older launchers publish the
+      start/online announcement in the removed format: 3.1 plugins ignore it, so start and online
+      notices of launcher-started servers are missing until the launcher is updated.
+- [ ] Update every consumer plugin that uses network events or `SurfCoreApi.registerListener`
+      ([api-migration-3.1.md](api-migration-3.1.md)).
+- [ ] The registry moved to `surf-core:server:backend-registry` / `:proxy-registry`; the old
+      `surf-core:server:servers` / `:proxies` maps are no longer read (delete them or flush).
+- [ ] Hosts must be time-synchronised (NTP): a registry entry counts as offline 30 s after its
+      last heartbeat by the reader's clock, and is removed (with the sessions its node owned)
+      after 90 s.
+- [ ] Playtime is keyed by the server name from now on. Each backend server maps its old rows
+      (stored under its display name) when it registers on its first start; start every server
+      once. Display names that no server uses any more stay as they are; map them by hand if
+      wanted (see [schema-migrations.md](schema-migrations.md), "SPV-04").

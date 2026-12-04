@@ -14,6 +14,7 @@ import dev.slne.surf.api.minestom.permission.hasPermission
 import dev.slne.surf.core.api.minestom.util.asPlayerViewer
 import dev.slne.surf.core.core.client.i18n.SurfTranslations
 import dev.slne.surf.core.core.client.i18n.formatDateTime
+import dev.slne.surf.core.core.client.i18n.language
 import dev.slne.surf.core.core.client.i18n.sendTranslated
 import dev.slne.surf.core.core.client.i18n.translate
 import dev.slne.surf.core.core.client.vanish.PlayerVisibility
@@ -28,6 +29,7 @@ import dev.slne.surf.core.minestom.essentials.util.failTranslated
 import dev.slne.surf.core.core.client.essentials.logic.recordCooldown
 import dev.slne.surf.core.minestom.essentials.util.requireItemInHand
 import dev.slne.surf.core.minestom.essentials.util.senderName
+import dev.slne.surf.core.minestom.essentials.util.targetPlaceholders
 import dev.slne.surf.core.core.client.essentials.logic.wrapWords
 import java.time.Instant
 import java.time.OffsetDateTime
@@ -303,9 +305,20 @@ private fun suicideCommand() = commandTree("suicide") {
         anyExecutor { executor, args ->
             val player: Player = args.get("player")
             player.inventory.clear()
+            player.exp = 0f
             player.kill()
 
-            player.sendTranslated("essentials.suicide.target", "sender" to executor.senderName)
+            // As on Paper: the target learns who did it, the executor gets a summary (unless they
+            // picked themselves, then it is the self message).
+            if (executor === player) {
+                player.sendTranslated("essentials.suicide.self")
+            } else {
+                player.sendTranslated("essentials.suicide.target", "sender" to executor.senderName)
+                executor.sendTranslated(
+                    "essentials.suicide.summary",
+                    *targetPlaceholders(executor.language(), listOf(player)),
+                )
+            }
         }
     })
 }

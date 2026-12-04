@@ -3,7 +3,7 @@ package dev.slne.surf.core.api.transaction.account.result
 /**
  * Represents the result of an account deletion attempt.
  */
-enum class AccountDeleteResult {
+public enum class AccountDeleteResult {
 
     /**
      * The account was deleted successfully.

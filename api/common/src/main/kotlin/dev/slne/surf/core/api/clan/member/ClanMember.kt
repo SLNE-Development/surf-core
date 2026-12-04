@@ -11,7 +11,7 @@ import org.jetbrains.annotations.ApiStatus
  * @see ClanMemberView
  */
 @ApiStatus.NonExtendable
-interface ClanMember : ClanMemberView {
+public interface ClanMember : ClanMemberView {
     /**
      * Changes the role of this clan member.
      *
@@ -22,7 +22,7 @@ interface ClanMember : ClanMemberView {
      * @return `true` if the role change was successful, `false` otherwise
      * @see ClanMemberRole
      */
-    suspend fun changeRole(role: ClanMemberRole): Boolean
+    public suspend fun changeRole(role: ClanMemberRole): Boolean
 
     /**
      * Returns a read-only view of this clan member.
@@ -32,5 +32,5 @@ interface ClanMember : ClanMemberView {
      *
      * @return an immutable view of this member
      */
-    fun view(): ClanMemberView
+    public fun view(): ClanMemberView
 }

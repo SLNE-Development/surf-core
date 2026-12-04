@@ -4,7 +4,7 @@ import dev.slne.surf.core.api.connection.SocialConnection
 import kotlinx.serialization.Serializable
 
 @Serializable
-data class TwitchConnection(
+public data class TwitchConnection(
     val twitchName: String,
     val twitchId: Long
 ) : SocialConnection(twitchName)

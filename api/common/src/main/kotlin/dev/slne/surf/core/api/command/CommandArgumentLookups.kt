@@ -23,15 +23,15 @@ import dev.slne.surf.core.api.InternalSurfCoreApi
  * Not meant for plugins; use the argument classes of your platform.
  */
 @InternalSurfCoreApi
-object CommandArgumentLookups {
+public object CommandArgumentLookups {
     /** The most names an argument suggests at once. */
-    const val SUGGESTION_LIMIT = 500
+    public const val SUGGESTION_LIMIT: Int = 500
 
     /** Lets a sender pick every server in a `PermissionSurfServerArgument`. */
-    const val ALL_SERVERS_PERMISSION = "surf.core.server.*"
+    public const val ALL_SERVERS_PERMISSION: String = "surf.core.server.*"
 
     /** The online players [viewer] may see whose name starts with [input] (case-insensitive). */
-    fun onlinePlayerSuggestions(viewer: PlayerViewer, input: String): List<String> =
+    public fun onlinePlayerSuggestions(viewer: PlayerViewer, input: String): List<String> =
         SurfCoreApi.onlinePlayers(viewer).mapNotNull { player ->
             player.name?.takeIf { it.startsWith(input, ignoreCase = true) }
         }
@@ -41,7 +41,7 @@ object CommandArgumentLookups {
      * the known player names, at most [limit] in total and each name once. A vanished player the
      * viewer may not see only appears among the known names, exactly like an offline player.
      */
-    fun offlinePlayerSuggestions(viewer: PlayerViewer, input: String, limit: Int = SUGGESTION_LIMIT): List<String> =
+    public fun offlinePlayerSuggestions(viewer: PlayerViewer, input: String, limit: Int = SUGGESTION_LIMIT): List<String> =
         mergePlayerSuggestions(
             onlineNames = SurfCoreApi.onlinePlayers(viewer).mapNotNull { it.name },
             knownNames = { count -> SurfCoreApi.knownPlayerNames(input, count) },
@@ -90,39 +90,39 @@ object CommandArgumentLookups {
      * `Dispatchers.Default`). A failure of the lookup is thrown by `await()`; nothing is logged
      * elsewhere, so a command that does not await never learns about it.
      */
-    fun lookupOfflinePlayer(name: String): Deferred<SurfPlayer?> =
+    public fun lookupOfflinePlayer(name: String): Deferred<SurfPlayer?> =
         lookupScope.async { SurfCoreApi.player(name) }
 
     /** The names of all backend servers. */
-    fun backendServerNames(): List<String> = SurfCoreApi.servers().filter { it.isBackend() }.map { it.name }
+    public fun backendServerNames(): List<String> = SurfCoreApi.servers().filter { it.isBackend() }.map { it.name }
 
     /** The names of all proxies. */
-    fun proxyServerNames(): List<String> = SurfCoreApi.proxies().map { it.name }
+    public fun proxyServerNames(): List<String> = SurfCoreApi.proxies().map { it.name }
 
     /** The names of all servers, backends and proxies. */
-    fun serverNames(): List<String> = SurfCoreApi.commonServers().map { it.name }
+    public fun serverNames(): List<String> = SurfCoreApi.commonServers().map { it.name }
 
     /** The permission that lets a sender pick [server]: `surf.core.server.<name>`. */
-    fun serverPermission(server: CommonSurfServer): String = "surf.core.server.${server.name}"
+    public fun serverPermission(server: CommonSurfServer): String = "surf.core.server.${server.name}"
 
     /**
      * Whether a sender with [hasPermission] may pick [server]: its [permissionOf] (on Paper the
      * registered Bukkit permission of the same name) or [ALL_SERVERS_PERMISSION].
      */
-    fun mayPick(
+    public fun mayPick(
         server: CommonSurfServer,
         hasPermission: (String) -> Boolean,
         permissionOf: (CommonSurfServer) -> String = ::serverPermission,
     ): Boolean = hasPermission(permissionOf(server)) || hasPermission(ALL_SERVERS_PERMISSION)
 
     /** The names of the servers a sender with [hasPermission] may pick, see [mayPick]. */
-    fun permittedServerNames(
+    public fun permittedServerNames(
         hasPermission: (String) -> Boolean,
         permissionOf: (CommonSurfServer) -> String = ::serverPermission,
     ): List<String> = SurfCoreApi.commonServers().filter { mayPick(it, hasPermission, permissionOf) }.map { it.name }
 
     /** The server named [name] if a sender with [hasPermission] may pick it, see [mayPick]. */
-    fun permittedServer(
+    public fun permittedServer(
         name: String,
         hasPermission: (String) -> Boolean,
         permissionOf: (CommonSurfServer) -> String = ::serverPermission,

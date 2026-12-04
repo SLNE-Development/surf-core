@@ -3,16 +3,16 @@ package dev.slne.surf.core.api.settings.setting
 import kotlinx.serialization.Serializable
 
 @Serializable
-data class Setting(
+public data class Setting(
     val name: String,
     val defaultValue: String
 ) {
-    fun isBoolean() = defaultValue.equals("true", ignoreCase = true) || defaultValue.equals(
+    public fun isBoolean(): Boolean = defaultValue.equals("true", ignoreCase = true) || defaultValue.equals(
         "false",
         ignoreCase = true
     )
 
-    fun isInt() = defaultValue.toIntOrNull() != null
-    fun isDouble() = defaultValue.toDoubleOrNull() != null
-    fun isString() = !isBoolean() && !isInt() && !isDouble()
+    public fun isInt(): Boolean = defaultValue.toIntOrNull() != null
+    public fun isDouble(): Boolean = defaultValue.toDoubleOrNull() != null
+    public fun isString(): Boolean = !isBoolean() && !isInt() && !isDouble()
 }

@@ -15,18 +15,18 @@ import java.util.*
  * @param grantedPermissions the permission nodes the sender holds with value `true`; read at most
  * once, and only when a vanished player has to be judged
  */
-class PlayerViewer(
-    val uuid: UUID?,
+public class PlayerViewer(
+    public val uuid: UUID?,
     private val permissions: (String) -> Boolean,
     grantedPermissions: () -> Sequence<String> = { emptySequence() },
 ) {
-    fun hasPermission(permission: String): Boolean = permissions(permission)
+    public fun hasPermission(permission: String): Boolean = permissions(permission)
 
     /** The permission nodes the viewer holds with value `true`. */
-    val grantedPermissions: List<String> by lazy { grantedPermissions().toList() }
+    public val grantedPermissions: List<String> by lazy { grantedPermissions().toList() }
 
-    companion object {
+    public companion object {
         /** The console and every other sender that is no player: sees everybody. */
-        val CONSOLE = PlayerViewer(null, { true })
+        public val CONSOLE: PlayerViewer = PlayerViewer(null, { true })
     }
 }

@@ -3,8 +3,8 @@ package dev.slne.surf.core.api.player.history.texture
 import kotlinx.serialization.Serializable
 
 @Serializable
-data class TextureHistory(
+public data class TextureHistory(
     val entries: List<TextureHistoryEntry>
 ) {
-    fun getCurrentTexture(): TextureHistoryEntry? = entries.maxByOrNull { it.lastSeen }
+    public fun getCurrentTexture(): TextureHistoryEntry? = entries.maxByOrNull { it.lastSeen }
 }

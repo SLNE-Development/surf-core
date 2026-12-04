@@ -40,53 +40,53 @@ private val api = requiredService<SurfCoreApi>()
  * are surf-api events in `dev.slne.surf.core.api.player.event` and
  * `dev.slne.surf.core.api.server.event`: listen to them with surf-api's `SurfEventBus`.
  */
-interface SurfCoreApi {
+public interface SurfCoreApi {
 
     // ---- Players ----------------------------------------------------------------------------
 
     /** The player with the given [uuid], online or not. Free: nothing is looked up until asked. */
-    fun player(uuid: UUID): SurfPlayer = SurfPlayer(uuid)
+    public fun player(uuid: UUID): SurfPlayer = SurfPlayer(uuid)
 
     /**
      * The player called [name] (ignoring case): an online player first, then the network's player
      * records (the last name each player joined with), then Mojang. `null` if nobody knows the name.
      */
-    suspend fun player(name: String): SurfPlayer?
+    public suspend fun player(name: String): SurfPlayer?
 
     /** The player called [name] (ignoring case) if they are online in the network right now. */
-    fun onlinePlayer(name: String): SurfPlayer?
+    public fun onlinePlayer(name: String): SurfPlayer?
 
     /** Every player online in the network, vanished ones included. */
-    fun onlinePlayers(): List<SurfPlayer>
+    public fun onlinePlayers(): List<SurfPlayer>
 
     /** The players online in the network that [viewer] may see (vanished players are left out). */
-    fun onlinePlayers(viewer: PlayerViewer): List<SurfPlayer> = onlinePlayers().filter { canSee(viewer, it) }
+    public fun onlinePlayers(viewer: PlayerViewer): List<SurfPlayer> = onlinePlayers().filter { canSee(viewer, it) }
 
     /**
      * Whether [viewer] may learn that [player] is online: always, unless [player] is vanished and
      * [viewer] is neither the player, nor has the bypass, nor a high enough vanish priority.
      */
-    fun canSee(viewer: PlayerViewer, player: SurfPlayer): Boolean
+    public fun canSee(viewer: PlayerViewer, player: SurfPlayer): Boolean
 
     /**
      * Names of known players (online or not) starting with [prefix] (ignoring case), at most
      * [limit]: for suggestions. Read from a cache refreshed every few minutes, never suspends.
      */
-    fun knownPlayerNames(prefix: String, limit: Int): List<String>
+    public fun knownPlayerNames(prefix: String, limit: Int): List<String>
 
     /** [knownPlayerNames] without a limit. */
-    fun knownPlayerNames(prefix: String): List<String> = knownPlayerNames(prefix, Int.MAX_VALUE)
+    public fun knownPlayerNames(prefix: String): List<String> = knownPlayerNames(prefix, Int.MAX_VALUE)
 
     // ---- Servers ----------------------------------------------------------------------------
 
     /** The name of this server or proxy: `serverName` in its `config.yml`, its stable identity. */
-    fun currentServerName(): String
+    public fun currentServerName(): String
 
     /** The group (category) of this server or proxy. */
-    fun currentServerCategory(): String
+    public fun currentServerCategory(): String
 
     /** The display name of this server or proxy. */
-    fun currentServerDisplayName(): String
+    public fun currentServerDisplayName(): String
 
     /**
      * This backend server. Works while Redis lost the registry (the own entry is kept locally).
@@ -94,11 +94,11 @@ interface SurfCoreApi {
      * @throws IllegalStateException on a proxy, or before surf-core registered this server
      * @see currentServerOrNull
      */
-    fun currentServer(): SurfServer = currentServerOrNull()
+    public fun currentServer(): SurfServer = currentServerOrNull()
         ?: throw IllegalStateException("${currentServerName()} is no registered backend server (proxy, or surf-core not started)")
 
     /** This backend server, `null` on a proxy and before surf-core registered this server. */
-    fun currentServerOrNull(): SurfServer?
+    public fun currentServerOrNull(): SurfServer?
 
     /**
      * This proxy.
@@ -106,18 +106,18 @@ interface SurfCoreApi {
      * @throws IllegalStateException on a backend server, or before surf-core registered this proxy
      * @see currentProxyOrNull
      */
-    fun currentProxy(): SurfProxyServer = currentProxyOrNull()
+    public fun currentProxy(): SurfProxyServer = currentProxyOrNull()
         ?: throw IllegalStateException("${currentServerName()} is no registered proxy (backend server, or surf-core not started)")
 
     /** This proxy, `null` on a backend server and before surf-core registered this proxy. */
-    fun currentProxyOrNull(): SurfProxyServer?
+    public fun currentProxyOrNull(): SurfProxyServer?
 
     /**
      * This server or proxy.
      *
      * @throws IllegalStateException before surf-core registered it
      */
-    fun currentCommonServer(): CommonSurfServer = currentServerOrNull() ?: currentProxyOrNull()
+    public fun currentCommonServer(): CommonSurfServer = currentServerOrNull() ?: currentProxyOrNull()
         ?: throw IllegalStateException("${currentServerName()} is not registered yet")
 
     // Every lookup below answers only for servers that are running now: a server or proxy that
@@ -126,89 +126,89 @@ interface SurfCoreApi {
     // snapshots; the servers in them are snapshots as described on CommonSurfServer.
 
     /** The running backend server called [name], `null` if none. */
-    fun server(name: String): SurfServer?
+    public fun server(name: String): SurfServer?
 
     /** The running proxy called [name], `null` if none. */
-    fun proxy(name: String): SurfProxyServer?
+    public fun proxy(name: String): SurfProxyServer?
 
     /** The running backend server or proxy called [name], `null` if none. */
-    fun commonServer(name: String): CommonSurfServer? = server(name) ?: proxy(name)
+    public fun commonServer(name: String): CommonSurfServer? = server(name) ?: proxy(name)
 
     /** The running backend server or proxy whose config id is [uuid], `null` if none. Prefer names. */
-    fun commonServer(uuid: UUID): CommonSurfServer?
+    public fun commonServer(uuid: UUID): CommonSurfServer?
 
     /** Every running backend server. */
-    fun servers(): Set<SurfServer>
+    public fun servers(): Set<SurfServer>
 
     /** Every running proxy. */
-    fun proxies(): Set<SurfProxyServer>
+    public fun proxies(): Set<SurfProxyServer>
 
     /** Every running backend server and proxy. */
-    fun commonServers(): Set<CommonSurfServer> = servers() + proxies()
+    public fun commonServers(): Set<CommonSurfServer> = servers() + proxies()
 
     /** The running backend servers of the group [category] (any state). */
-    fun serversIn(category: String): Set<SurfServer>
+    public fun serversIn(category: String): Set<SurfServer>
 
     /** The running proxies of the group [category] (any state). */
-    fun proxiesIn(category: String): Set<SurfProxyServer>
+    public fun proxiesIn(category: String): Set<SurfProxyServer>
 
     /** The `RUNNING` server of [category] with the fewest players, `null` if none is running. */
-    fun serverWithLeastPlayers(category: String): SurfServer?
+    public fun serverWithLeastPlayers(category: String): SurfServer?
 
     @Deprecated("Renamed", ReplaceWith("currentServerName()"))
-    fun getCurrentServerName(): String = currentServerName()
+    public fun getCurrentServerName(): String = currentServerName()
 
     @Deprecated("Renamed", ReplaceWith("currentServerCategory()"))
-    fun getCurrentServerCategory(): String = currentServerCategory()
+    public fun getCurrentServerCategory(): String = currentServerCategory()
 
     @Deprecated("Renamed", ReplaceWith("currentServerDisplayName()"))
-    fun getCurrentServerDisplayName(): String = currentServerDisplayName()
+    public fun getCurrentServerDisplayName(): String = currentServerDisplayName()
 
     @Deprecated("Renamed", ReplaceWith("currentServer()"))
-    fun getCurrentServer(): SurfServer = currentServer()
+    public fun getCurrentServer(): SurfServer = currentServer()
 
     @Deprecated("Renamed", ReplaceWith("currentProxy()"))
-    fun getCurrentProxy(): SurfProxyServer = currentProxy()
+    public fun getCurrentProxy(): SurfProxyServer = currentProxy()
 
     @Deprecated("Renamed", ReplaceWith("server(name)"))
-    fun getServerByName(name: String): SurfServer? = server(name)
+    public fun getServerByName(name: String): SurfServer? = server(name)
 
     @Deprecated("Renamed", ReplaceWith("commonServer(name)"))
-    fun getCommonServerByName(name: String): CommonSurfServer? = commonServer(name)
+    public fun getCommonServerByName(name: String): CommonSurfServer? = commonServer(name)
 
     @Deprecated("Renamed; returns a Set", ReplaceWith("serversIn(category)"))
-    fun getServerByCategory(category: String): ObjectSet<SurfServer> = ObjectOpenHashSet(serversIn(category))
+    public fun getServerByCategory(category: String): ObjectSet<SurfServer> = ObjectOpenHashSet(serversIn(category))
 
     @Deprecated("Renamed", ReplaceWith("serverWithLeastPlayers(category)"))
-    fun getServerWithLeastPlayers(category: String): SurfServer? = serverWithLeastPlayers(category)
+    public fun getServerWithLeastPlayers(category: String): SurfServer? = serverWithLeastPlayers(category)
 
     @Deprecated("Renamed", ReplaceWith("proxy(name)"))
-    fun getProxyServerByName(name: String): SurfProxyServer? = proxy(name)
+    public fun getProxyServerByName(name: String): SurfProxyServer? = proxy(name)
 
     @Deprecated("Renamed; returns a Set", ReplaceWith("servers()"))
-    fun getServers(): ObjectSet<SurfServer> = ObjectOpenHashSet(servers())
+    public fun getServers(): ObjectSet<SurfServer> = ObjectOpenHashSet(servers())
 
     @Deprecated("Renamed; returns a Set", ReplaceWith("proxies()"))
-    fun getProxies(): ObjectSet<SurfProxyServer> = ObjectOpenHashSet(proxies())
+    public fun getProxies(): ObjectSet<SurfProxyServer> = ObjectOpenHashSet(proxies())
 
     @Deprecated("Renamed; returns a Set", ReplaceWith("commonServers()"))
-    fun getCommonServers(): ObjectSet<CommonSurfServer> = ObjectOpenHashSet(commonServers())
+    public fun getCommonServers(): ObjectSet<CommonSurfServer> = ObjectOpenHashSet(commonServers())
 
     /**
      * The server or proxy called [name] from the persistent server catalog, whether it runs or
      * not; `null` if no server of that name ever registered (since 3.1). Asks the microservice.
      */
-    suspend fun knownServer(name: String): KnownSurfServer?
+    public suspend fun knownServer(name: String): KnownSurfServer?
 
     /** Every server and proxy of the persistent server catalog, running or not. */
-    suspend fun knownServers(): List<KnownSurfServer>
+    public suspend fun knownServers(): List<KnownSurfServer>
 
     /**
      * Whether this server runs without a proxy in front (`standalone: true` in surf-core-paper's
      * `config.yml`). Network actions that need the proxy (server switch, transfer, `/send`) are
      * refused on a standalone server.
      */
-    val isStandalone: Boolean get() = false
+    public val isStandalone: Boolean get() = false
 
     // ---- Texts ------------------------------------------------------------------------------
 
@@ -218,69 +218,69 @@ interface SurfCoreApi {
      * [registerTranslations]; the key itself where no text exists. Shortcut for
      * [SurfTranslationsApi.translate], which also has variants for a language or a player's UUID.
      */
-    fun translate(audience: Audience, key: String, vararg placeholders: Pair<String, Any?>): Component =
+    public fun translate(audience: Audience, key: String, vararg placeholders: Pair<String, Any?>): Component =
         translations.translate(audience, key, *placeholders)
 
     /** Sends [key] rendered in the language of [audience], see [translate]. */
-    fun sendTranslated(audience: Audience, key: String, vararg placeholders: Pair<String, Any?>) =
+    public fun sendTranslated(audience: Audience, key: String, vararg placeholders: Pair<String, Any?>): Unit =
         translations.sendTranslated(audience, key, *placeholders)
 
     /** The language (`de`, `en`) of [audience], see [SurfTranslationsApi.language]. */
-    fun language(audience: Audience): String = translations.language(audience)
+    public fun language(audience: Audience): String = translations.language(audience)
 
     /**
      * Registers a plugin's texts `i18n/<namespace>/<language>.yml` from [classLoader], see
      * [SurfTranslationsApi.registerTranslations].
      */
-    fun registerTranslations(namespace: String, classLoader: ClassLoader): TranslationRegistration =
+    public fun registerTranslations(namespace: String, classLoader: ClassLoader): TranslationRegistration =
         translations.registerTranslations(namespace, classLoader)
 
-    companion object : SurfCoreApi by api {
-        val INSTANCE get() = api
+    public companion object : SurfCoreApi by api {
+        public val INSTANCE: SurfCoreApi get() = api
 
         /** Per-player settings such as chat pings or direct messages (Paper, Minestom and Velocity). */
-        val settings: SurfSettingsApi get() = SurfSettingsApi.INSTANCE
+        public val settings: SurfSettingsApi get() = SurfSettingsApi.INSTANCE
 
         /** The profile menu of players (Paper and Minestom). */
-        val profile: SurfProfileApi get() = SurfProfileApi.INSTANCE
+        public val profile: SurfProfileApi get() = SurfProfileApi.INSTANCE
 
         /** The queues of players waiting to join a server, one per server. */
-        val queue: SurfQueueApi get() = SurfQueueApi.INSTANCE
+        public val queue: SurfQueueApi get() = SurfQueueApi.INSTANCE
 
         /** Chat processing, message history and ignore lists. */
-        val chat: SurfChatApi get() = SurfChatApi.INSTANCE
+        public val chat: SurfChatApi get() = SurfChatApi.INSTANCE
 
         /** Playtime sessions, totals and afk state of players (Paper and Minestom). */
-        val playtime: SurfPlaytimeApi get() = SurfPlaytimeApi.INSTANCE
+        public val playtime: SurfPlaytimeApi get() = SurfPlaytimeApi.INSTANCE
 
         /** Tab list placeholders and entry updates. */
-        val tab: SurfTabApi get() = SurfTabApi.INSTANCE
+        public val tab: SurfTabApi get() = SurfTabApi.INSTANCE
 
         /** Friendships and friend requests. */
-        val friends: SurfFriendsApi get() = SurfFriendsApi.INSTANCE
+        public val friends: SurfFriendsApi get() = SurfFriendsApi.INSTANCE
 
         /** Player nametags above the head. */
-        val nametags: SurfNametagApi get() = SurfNametagApi.INSTANCE
+        public val nametags: SurfNametagApi get() = SurfNametagApi.INSTANCE
 
         /** Content creators and their live state (e.g. Twitch). */
-        val contentCreators: SurfContentCreatorApi get() = SurfContentCreatorApi.INSTANCE
+        public val contentCreators: SurfContentCreatorApi get() = SurfContentCreatorApi.INSTANCE
 
         /** Linked Discord/Twitch accounts of players. */
-        val connections: SurfConnectionApi get() = SurfConnectionApi.INSTANCE
+        public val connections: SurfConnectionApi get() = SurfConnectionApi.INSTANCE
 
         /** Clans and their members and invites. */
-        val clans: SurfClanApi get() = SurfClanApi.INSTANCE
+        public val clans: SurfClanApi get() = SurfClanApi.INSTANCE
 
         /** Vanished players in the network. */
-        val vanish: SurfVanishApi get() = SurfVanishApi.INSTANCE
+        public val vanish: SurfVanishApi get() = SurfVanishApi.INSTANCE
 
         /** Level IDs the minimap mods (Xaero, JourneyMap, VoxelMap) see (Paper and Minestom). */
-        val minimap: SurfMinimapApi get() = SurfMinimapApi.INSTANCE
+        public val minimap: SurfMinimapApi get() = SurfMinimapApi.INSTANCE
 
         /** The texts of surf-core and of plugins, in each player's language (Paper, Minestom and Velocity). */
-        val translations: SurfTranslationsApi get() = SurfTranslationsApi.INSTANCE
+        public val translations: SurfTranslationsApi get() = SurfTranslationsApi.INSTANCE
 
         /** Currencies, accounts, balances and transactions. */
-        val transactions: SurfTransactionApi get() = SurfTransactionApi.INSTANCE
+        public val transactions: SurfTransactionApi get() = SurfTransactionApi.INSTANCE
     }
 }

@@ -21,7 +21,7 @@ import kotlin.time.toKotlinDuration
  * format and not part of the API's compatibility promise.
  */
 @Serializable
-data class PlaytimeSession(
+public data class PlaytimeSession(
     val playerUuid: SerializableUUID,
     val sessionId: SerializableUUID,
     val server: String,

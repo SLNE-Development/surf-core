@@ -18,16 +18,16 @@ import java.util.*
  * @property transactionIdentifiers the identifiers of the request whose outcome is unknown
  * @param cause the transport failure
  */
-class TransactionOutcomeUnknownException(
+public class TransactionOutcomeUnknownException(
     transactionIdentifiers: Set<UUID>,
     cause: Throwable
 ) : RuntimeException(
     "Outcome of the transaction request ${transactionIdentifiers.joinToString()} is unknown",
     cause
 ) {
-    val transactionIdentifiers: @Unmodifiable Set<UUID> = LinkedHashSet(transactionIdentifiers)
+    public val transactionIdentifiers: @Unmodifiable Set<UUID> = LinkedHashSet(transactionIdentifiers)
 
-    companion object {
+    public companion object {
         @Serial
         private const val serialVersionUID: Long = -2964179130158457419L
     }

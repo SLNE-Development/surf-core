@@ -11,7 +11,7 @@ import dev.slne.surf.api.core.messages.adventure.buildText
 import dev.slne.surf.core.api.SurfCoreApi
 import dev.slne.surf.core.api.server.SurfProxyServer
 
-class SurfProxyServerArgument(nodeName: String) :
+public class SurfProxyServerArgument(nodeName: String) :
     CustomArgument<SurfProxyServer, String>(StringArgument(nodeName), { info ->
         SurfCoreApi.proxy(info.input)
             ?: throw CustomArgumentException.fromAdventureComponent(
@@ -27,7 +27,7 @@ class SurfProxyServerArgument(nodeName: String) :
     }
 }
 
-inline fun CommandTree.surfProxyServerArgument(
+public inline fun CommandTree.surfProxyServerArgument(
     nodeName: String,
     optional: Boolean = false,
     block: Argument<*>.() -> Unit = {}
@@ -35,7 +35,7 @@ inline fun CommandTree.surfProxyServerArgument(
     SurfProxyServerArgument(nodeName).setOptional(optional).apply(block)
 )
 
-inline fun Argument<*>.surfProxyServerArgument(
+public inline fun Argument<*>.surfProxyServerArgument(
     nodeName: String,
     optional: Boolean = false,
     block: Argument<*>.() -> Unit = {}
@@ -43,7 +43,7 @@ inline fun Argument<*>.surfProxyServerArgument(
     SurfProxyServerArgument(nodeName).setOptional(optional).apply(block)
 )
 
-inline fun CommandAPICommand.surfProxyServerArgument(
+public inline fun CommandAPICommand.surfProxyServerArgument(
     nodeName: String,
     optional: Boolean = false,
     block: Argument<*>.() -> Unit = {}

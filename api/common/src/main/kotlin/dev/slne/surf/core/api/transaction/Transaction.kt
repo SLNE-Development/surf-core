@@ -17,19 +17,19 @@ import java.util.*
  * configuration flags.
  */
 @ApiStatus.NonExtendable
-interface Transaction {
+public interface Transaction {
 
     /**
      * The unique identifier of this transaction.
      */
-    val identifier: UUID
+    public val identifier: UUID
 
     /**
      * The UUID of the entity that initiated this transaction.
      *
      * May be `null` if the transaction is system-initiated.
      */
-    val initiator: UUID?
+    public val initiator: UUID?
 
     /**
      * The counterparty of a transfer: on the sender side the account that receives the amount, on
@@ -37,7 +37,7 @@ interface Transaction {
      *
      * This is `null` for deposits and withdrawals, which have no counterparty.
      */
-    val senderAccountId: UUID?
+    public val senderAccountId: UUID?
 
     /**
      * The account this row books [amount] on, for every kind of transaction: a deposit adds a
@@ -46,22 +46,22 @@ interface Transaction {
      * Despite the name it is never `null` for a booking and, on the sender side of a transfer,
      * it is the sender's account.
      */
-    val receiverAccountId: UUID?
+    public val receiverAccountId: UUID?
 
     /**
      * The currency used in this transaction.
      */
-    val currency: Currency
+    public val currency: Currency
 
     /**
      * The monetary amount of this transaction.
      */
-    val amount: BigDecimal
+    public val amount: BigDecimal
 
     /**
      * Whether the minimum currency amount check was ignored for this transaction.
      */
-    val ignoreMinimumAmount: Boolean
+    public val ignoreMinimumAmount: Boolean
 
     /**
      * The durable lifecycle state of this transaction snapshot.
@@ -69,7 +69,7 @@ interface Transaction {
      * Transaction objects are immutable. Use [refresh] to obtain a newer snapshot after another
      * process may have committed, rolled back, or expired the transaction.
      */
-    val state: TransactionState
+    public val state: TransactionState
 
     /**
      * The absolute expiration time of a pending reservation.
@@ -78,26 +78,26 @@ interface Transaction {
      * database-backed service even when cleanup has not yet changed [state] to
      * [TransactionState.EXPIRED].
      */
-    val expiresAt: Instant?
+    public val expiresAt: Instant?
 
     /**
      * Additional immutable metadata associated with this transaction.
      */
-    val data: @Unmodifiable Set<TransactionData>
+    public val data: @Unmodifiable Set<TransactionData>
 
     /**
      * Resolves and returns the receiver account of this transaction.
      *
      * @return the receiver account, or `null` if none exists or it cannot be resolved
      */
-    suspend fun receiverAccount(): Account?
+    public suspend fun receiverAccount(): Account?
 
     /**
      * Resolves and returns the sender account of this transaction.
      *
      * @return the sender account, or `null` if none exists or it cannot be resolved
      */
-    suspend fun senderAccount(): Account?
+    public suspend fun senderAccount(): Account?
 
     /**
      * Commits this persisted pending transaction.
@@ -106,7 +106,7 @@ interface Transaction {
      * the call is safe and returns [TransactionCommitResult.AlreadyCommitted] once committed.
      * Exceptions raised by the authoritative microservice or the RPC transport are propagated.
      */
-    suspend fun commit(): TransactionCommitResult
+    public suspend fun commit(): TransactionCommitResult
 
     /**
      * Rolls back this persisted pending financial transaction and releases its reservation.
@@ -116,7 +116,7 @@ interface Transaction {
      * atomically. Exceptions raised by the authoritative microservice or the RPC transport are
      * propagated.
      */
-    suspend fun rollback(): TransactionRollbackResult
+    public suspend fun rollback(): TransactionRollbackResult
 
     /**
      * Loads the current immutable state of this transaction from the authoritative service.
@@ -126,5 +126,5 @@ interface Transaction {
      *
      * @return the current transaction snapshot, or `null` if it no longer exists
      */
-    suspend fun refresh(): Transaction?
+    public suspend fun refresh(): Transaction?
 }

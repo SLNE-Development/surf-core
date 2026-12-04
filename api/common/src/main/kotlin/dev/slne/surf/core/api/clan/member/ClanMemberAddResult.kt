@@ -10,18 +10,18 @@ import kotlinx.serialization.Serializable
  * @see ClanMember
  */
 @Serializable
-sealed interface ClanMemberAddResult {
+public sealed interface ClanMemberAddResult {
     /**
      * Indicates that the member was successfully added to the clan.
      *
      * @property member the newly added clan member
      */
     @Serializable
-    data class Success(val member: ClanMember) : ClanMemberAddResult
+    public data class Success(val member: ClanMember) : ClanMemberAddResult
 
     /**
      * Indicates that the player is already a member of this or another clan.
      */
     @Serializable
-    data object AlreadyMember : ClanMemberAddResult
+    public data object AlreadyMember : ClanMemberAddResult
 }

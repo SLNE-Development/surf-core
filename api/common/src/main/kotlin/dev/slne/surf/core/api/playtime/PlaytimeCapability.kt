@@ -10,39 +10,39 @@ import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
 
 /** Playtime, sessions, streaks and AFK state of a single player. See [SurfPlaytimeApi]. */
-interface PlaytimeCapability {
-    val uuid: UUID
+public interface PlaytimeCapability {
+    public val uuid: UUID
 
     /** Whether this player is afk on this server. */
-    val isAfk: Boolean get() = SurfPlaytimeApi.isPlayerAfk(uuid)
+    public val isAfk: Boolean get() = SurfPlaytimeApi.isPlayerAfk(uuid)
 
     /** The session this player currently has on this server, or `null` if they are not online. */
-    fun playtimeSession(): PlaytimeSession? = SurfPlaytimeApi.getCurrentPlaytimeSession(uuid)
+    public fun playtimeSession(): PlaytimeSession? = SurfPlaytimeApi.getCurrentPlaytimeSession(uuid)
 
     /** The playtime of this player, including the running session (whole seconds). */
-    suspend fun totalPlaytime(): Duration = SurfPlaytimeApi.getTotalPlaytime(uuid).seconds
+    public suspend fun totalPlaytime(): Duration = SurfPlaytimeApi.getTotalPlaytime(uuid).seconds
 
     /**
      * The playtime of this player on the server whose stable name is [serverName] (not its display
      * name, since 3.1), including the running session.
      */
-    suspend fun playtimeOnServer(serverName: String): Duration =
+    public suspend fun playtimeOnServer(serverName: String): Duration =
         SurfPlaytimeApi.getPlaytimeByServer(uuid, serverName).seconds
 
     /** The playtime of this player on [server], including the running session. */
-    suspend fun playtimeOnServer(server: CommonSurfServer): Duration = playtimeOnServer(server.name)
+    public suspend fun playtimeOnServer(server: CommonSurfServer): Duration = playtimeOnServer(server.name)
 
     /** The playtime of this player on [server] (running or not). */
-    suspend fun playtimeOnServer(server: KnownSurfServer): Duration = playtimeOnServer(server.name)
+    public suspend fun playtimeOnServer(server: KnownSurfServer): Duration = playtimeOnServer(server.name)
 
     /** The playtime of this player in [category], including the running session. */
-    suspend fun playtimeInCategory(category: String): Duration =
+    public suspend fun playtimeInCategory(category: String): Duration =
         SurfPlaytimeApi.getPlaytimeByCategory(uuid, category).seconds
 
     /** The stored sessions of this player together with the running session. */
-    suspend fun playtimeSessions(): ObjectSet<PlaytimeSession> =
+    public suspend fun playtimeSessions(): ObjectSet<PlaytimeSession> =
         SurfPlaytimeApi.getAllPlaytimeSessions(uuid)
 
     /** The stored login streak of this player, or `null` if none has been stored yet. */
-    suspend fun loginStreak(): PlaytimeStreak? = SurfPlaytimeApi.getLoginStreak(uuid)
+    public suspend fun loginStreak(): PlaytimeStreak? = SurfPlaytimeApi.getLoginStreak(uuid)
 }

@@ -9,10 +9,10 @@ import java.util.*
  *
  * @property serverName the server of [group] the player left
  */
-class SurfPlayerGroupDisconnectEvent(
+public class SurfPlayerGroupDisconnectEvent(
     override val playerUuid: UUID,
     override val name: String,
     override val sessionId: UUID,
-    val group: String,
-    val serverName: String,
+    public val group: String,
+    public val serverName: String,
 ) : SurfPlayerPresenceEvent()

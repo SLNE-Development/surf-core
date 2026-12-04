@@ -13,22 +13,22 @@ import java.util.*
  * Obtain one through [SurfQueueApi.queue].
  * All queue operations are suspend functions and safe to call from any coroutine context.
  */
-interface SurfQueue {
+public interface SurfQueue {
 
     /** The name of the target server this queue belongs to. */
-    val serverName: String
+    public val serverName: String
 
     /**
      * Returns the [SurfServer] instance for this queue's target server.
      */
-    fun server() = SurfCoreApi.server(serverName)
+    public fun server(): SurfServer? = SurfCoreApi.server(serverName)
 
     /**
      * Enqueues [uuid] using the priority resolved from LuckPerms.
      *
      * @return `true` if the player was newly added, `false` if already queued.
      */
-    suspend fun enqueue(uuid: UUID): Boolean
+    public suspend fun enqueue(uuid: UUID): Boolean
 
     /**
      * Enqueues [uuid] with an explicit [priority].
@@ -36,41 +36,41 @@ interface SurfQueue {
      *
      * @return `true` if the player was newly added, `false` if already queued.
      */
-    suspend fun enqueue(uuid: UUID, priority: Int): Boolean
+    public suspend fun enqueue(uuid: UUID, priority: Int): Boolean
 
     /**
      * Removes [uuid] from the queue.
      *
      * @return `true` if the player was removed, `false` if they were not queued.
      */
-    suspend fun dequeue(uuid: UUID): Boolean
+    public suspend fun dequeue(uuid: UUID): Boolean
 
     /**
      * Returns `true` if [uuid] is currently in the queue.
      */
-    suspend fun isQueued(uuid: UUID): Boolean
+    public suspend fun isQueued(uuid: UUID): Boolean
 
     /**
      * Returns the 1-based position of [uuid] in the queue (1 = next to be sent), or `null` if not
      * queued. Since 3.1; 3.0 returned the 0-based Redis rank.
      */
-    suspend fun getPosition(uuid: UUID): Int?
+    public suspend fun getPosition(uuid: UUID): Int?
 
     /**
      * Returns the total number of players currently in the queue.
      */
-    suspend fun size(): Int
+    public suspend fun size(): Int
 
     /**
      * Returns `true` if the queue is paused. A paused queue stops processing transfers.
      */
-    suspend fun isPaused(): Boolean
+    public suspend fun isPaused(): Boolean
 
     /** Pauses the queue. */
-    suspend fun pause()
+    public suspend fun pause()
 
     /** Resumes the queue. */
-    suspend fun resume()
+    public suspend fun resume()
 
     /**
      * Returns all queued UUIDs together with their 1-based position.
@@ -81,10 +81,10 @@ interface SurfQueue {
         "Use getAllUuidsOrderedByPosition for better performance",
         ReplaceWith("getAllUuidsOrderedByPosition()")
     )
-    suspend fun getAllUuidsWithPosition(): ObjectList<Object2IntMap.Entry<UUID>>
+    public suspend fun getAllUuidsWithPosition(): ObjectList<Object2IntMap.Entry<UUID>>
 
     /**
      * Returns all queued UUIDs in ascending position order (position 1 first).
      */
-    suspend fun getAllUuidsOrderedByPosition(): ObjectList<UUID>
+    public suspend fun getAllUuidsOrderedByPosition(): ObjectList<UUID>
 }

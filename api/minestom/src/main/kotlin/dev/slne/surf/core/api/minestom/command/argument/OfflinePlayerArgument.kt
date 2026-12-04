@@ -34,7 +34,7 @@ import net.minestom.server.command.CommandSender
  *
  * @param viewerOf how a command sender is judged, [asPlayerViewer] by default
  */
-class OfflinePlayerArgument(
+public class OfflinePlayerArgument(
     nodeName: String,
     viewerOf: (CommandSender) -> PlayerViewer = CommandSender::asPlayerViewer,
 ) : CustomArgument<Deferred<SurfPlayer?>, String>(StringArgument(nodeName), { info ->
@@ -50,7 +50,7 @@ class OfflinePlayerArgument(
     }
 }
 
-inline fun CommandTree.offlinePlayerArgument(
+public inline fun CommandTree.offlinePlayerArgument(
     nodeName: String,
     optional: Boolean = false,
     block: Argument<*>.() -> Unit = {}
@@ -58,7 +58,7 @@ inline fun CommandTree.offlinePlayerArgument(
     OfflinePlayerArgument(nodeName).setOptional(optional).apply(block)
 )
 
-inline fun Argument<*>.offlinePlayerArgument(
+public inline fun Argument<*>.offlinePlayerArgument(
     nodeName: String,
     optional: Boolean = false,
     block: Argument<*>.() -> Unit = {}
@@ -66,7 +66,7 @@ inline fun Argument<*>.offlinePlayerArgument(
     OfflinePlayerArgument(nodeName).setOptional(optional).apply(block)
 )
 
-inline fun CommandAPICommand.offlinePlayerArgument(
+public inline fun CommandAPICommand.offlinePlayerArgument(
     nodeName: String,
     optional: Boolean = false,
     block: Argument<*>.() -> Unit = {}

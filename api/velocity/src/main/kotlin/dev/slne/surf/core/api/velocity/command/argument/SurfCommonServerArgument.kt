@@ -38,7 +38,7 @@ open class SurfServerArgument(nodeName: String) :
         key: String,
         previousArgs: CommandArguments,
     ): CommonSurfServer =
-        SurfCoreApi.getCommonServerByName(StringArgumentType.getString(cmdCtx, key))
+        SurfCoreApi.commonServer(StringArgumentType.getString(cmdCtx, key))
             ?: throw SimpleCommandExceptionType(
                 VelocityBrigadierMessage.tooltip(
                     SurfCoreApi.translate(cmdCtx.source as? Audience ?: Audience.empty(), "common.command.server-not-found")

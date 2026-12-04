@@ -34,7 +34,7 @@ open class SurfProxyServerArgument(nodeName: String) :
         cmdCtx: CommandContext<Source>,
         key: String,
         previousArgs: CommandArguments,
-    ): SurfProxyServer = SurfCoreApi.getProxyServerByName(StringArgumentType.getString(cmdCtx, key))
+    ): SurfProxyServer = SurfCoreApi.proxy(StringArgumentType.getString(cmdCtx, key))
         .takeIf { it?.isProxy() == true }
         ?: throw SimpleCommandExceptionType(
             VelocityBrigadierMessage.tooltip(

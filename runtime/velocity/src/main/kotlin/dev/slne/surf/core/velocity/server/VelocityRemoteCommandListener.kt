@@ -7,6 +7,7 @@ import dev.slne.surf.core.core.common.server.remote.RemoteCommandExecutor
 import dev.slne.surf.core.velocity.core.proxy
 import dev.slne.surf.core.velocity.plugin
 import kotlinx.coroutines.future.await
+import dev.slne.surf.core.api.SurfCoreApi
 
 @AutoService(RemoteCommandExecutor::class)
 class VelocityRemoteCommandListener : RemoteCommandExecutor {
@@ -14,7 +15,7 @@ class VelocityRemoteCommandListener : RemoteCommandExecutor {
         commonSurfServer: CommonSurfServer,
         command: String
     ): Boolean? {
-        if (commonSurfServer.uuid != SurfProxyServer.current().uuid) {
+        if (commonSurfServer.uuid != SurfCoreApi.currentProxy().uuid) {
             return null
         }
 

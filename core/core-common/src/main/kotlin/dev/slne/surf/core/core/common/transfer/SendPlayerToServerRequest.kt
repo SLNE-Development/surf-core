@@ -10,6 +10,8 @@ import dev.slne.surf.redis.request.RedisResponse
 import java.util.*
 import kotlinx.serialization.Contextual
 import kotlinx.serialization.Serializable
+import dev.slne.surf.core.core.common.server.SurfServerData
+import dev.slne.surf.core.core.common.server.toData
 
 /**
  * Asks the proxy that holds a player to connect them to a server, in two steps:
@@ -34,7 +36,7 @@ object SendPlayerToServerRequest {
     @Serializable
     data class Request(
         val player: SurfPlayer,
-        val server: SurfServer,
+        val server: SurfServerData,
         val requestId: @Contextual UUID,
         val quiet: Boolean = false,
     ) : RedisRequest()
@@ -47,5 +49,5 @@ object SendPlayerToServerRequest {
         RedisEvent()
 
     suspend fun createRequest(player: SurfPlayer, server: SurfServer, requestId: UUID, quiet: Boolean = false) =
-        CoreInstance.redisApi.sendRequest<Acknowledged>(Request(player, server, requestId, quiet))
+        CoreInstance.redisApi.sendRequest<Acknowledged>(Request(player, server.toData(), requestId, quiet))
 }

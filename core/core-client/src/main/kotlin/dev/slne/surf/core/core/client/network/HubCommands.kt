@@ -40,7 +40,7 @@ object HubCommands {
         audience.sendTranslated("hub.hub.connecting")
         val playerCounts = PlayerSessionService.countsByServer()
         // Only alive (heartbeat) and running lobbies: a crashed lobby has 0 players and would come first.
-        val servers = SurfCoreApi.getServerByCategory("lobby")
+        val servers = SurfCoreApi.serversIn("lobby")
             .filter { it.state == SurfServerState.RUNNING }
             .sortedBy { playerCounts.getInt(it.name) }
 

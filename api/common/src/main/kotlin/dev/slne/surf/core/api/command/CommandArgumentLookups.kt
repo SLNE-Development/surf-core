@@ -94,13 +94,13 @@ object CommandArgumentLookups {
         lookupScope.async { SurfCoreApi.player(name) }
 
     /** The names of all backend servers. */
-    fun backendServerNames(): List<String> = SurfCoreApi.getServers().filter { it.isBackend() }.map { it.name }
+    fun backendServerNames(): List<String> = SurfCoreApi.servers().filter { it.isBackend() }.map { it.name }
 
     /** The names of all proxies. */
-    fun proxyServerNames(): List<String> = SurfCoreApi.getProxies().map { it.name }
+    fun proxyServerNames(): List<String> = SurfCoreApi.proxies().map { it.name }
 
     /** The names of all servers, backends and proxies. */
-    fun serverNames(): List<String> = SurfCoreApi.getCommonServers().map { it.name }
+    fun serverNames(): List<String> = SurfCoreApi.commonServers().map { it.name }
 
     /** The permission that lets a sender pick [server]: `surf.core.server.<name>`. */
     fun serverPermission(server: CommonSurfServer): String = "surf.core.server.${server.name}"
@@ -119,12 +119,12 @@ object CommandArgumentLookups {
     fun permittedServerNames(
         hasPermission: (String) -> Boolean,
         permissionOf: (CommonSurfServer) -> String = ::serverPermission,
-    ): List<String> = SurfCoreApi.getCommonServers().filter { mayPick(it, hasPermission, permissionOf) }.map { it.name }
+    ): List<String> = SurfCoreApi.commonServers().filter { mayPick(it, hasPermission, permissionOf) }.map { it.name }
 
     /** The server named [name] if a sender with [hasPermission] may pick it, see [mayPick]. */
     fun permittedServer(
         name: String,
         hasPermission: (String) -> Boolean,
         permissionOf: (CommonSurfServer) -> String = ::serverPermission,
-    ): CommonSurfServer? = SurfCoreApi.getCommonServerByName(name)?.takeIf { mayPick(it, hasPermission, permissionOf) }
+    ): CommonSurfServer? = SurfCoreApi.commonServer(name)?.takeIf { mayPick(it, hasPermission, permissionOf) }
 }

@@ -8,6 +8,8 @@ import dev.slne.surf.redis.request.RedisRequest
 import dev.slne.surf.redis.request.RedisResponse
 import kotlin.time.Duration.Companion.seconds
 import kotlinx.serialization.Serializable
+import dev.slne.surf.core.core.common.server.ServerData
+import dev.slne.surf.core.core.common.server.toData
 
 /** Runs a command as the console of another server or proxy, see [RemoteRequestAuth]. */
 object ExecuteCommandServerRequest {
@@ -18,7 +20,7 @@ object ExecuteCommandServerRequest {
 
     @Serializable
     data class Request(
-        val commonSurfServer: CommonSurfServer,
+        val commonSurfServer: ServerData,
         val command: String,
         /** `null` (rejected) when the sender has no secret. */
         val signature: RemoteSignature? = null,
@@ -40,7 +42,7 @@ object ExecuteCommandServerRequest {
         }
         return runCatchingCancellable {
             CoreInstance.redisApi.sendRequest<Response>(
-                Request(commonSurfServer, command, signature),
+                Request(commonSurfServer.toData(), command, signature),
                 10.seconds.inWholeMilliseconds
             )
         }.getOrNull() ?: Response(false)

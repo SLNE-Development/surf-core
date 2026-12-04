@@ -85,7 +85,7 @@ object BackendJoinChecks {
             return null
         }
 
-        return JoinRequirements.check(LuckPermsJoinAttempt(uuid, name, SurfServer.current().name))
+        return JoinRequirements.check(LuckPermsJoinAttempt(uuid, name, SurfCoreApi.currentServer().name))
             ?.also { SurfMetrics.joinDenied(it.requirementId) }
     }
 
@@ -121,8 +121,8 @@ object BackendJoinChecks {
         @HandleRedisRequest
         suspend fun handle(context: RequestContext<BackendJoinCheck.Request>) {
             val request = context.request
-            // The name, not SurfServer.current(): proxies run this handler too and are no backend.
-            if (!request.server.equals(SurfCoreApi.getCurrentServerName(), ignoreCase = true)) {
+            // The name, not SurfCoreApi.currentServer(): proxies run this handler too and are no backend.
+            if (!request.server.equals(SurfCoreApi.currentServerName(), ignoreCase = true)) {
                 return
             }
 

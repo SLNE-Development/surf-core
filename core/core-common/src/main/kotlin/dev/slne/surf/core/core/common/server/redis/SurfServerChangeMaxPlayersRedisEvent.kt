@@ -3,6 +3,7 @@ package dev.slne.surf.core.core.common.server.redis
 import dev.slne.surf.core.api.server.CommonSurfServer
 import dev.slne.surf.redis.event.RedisEvent
 import kotlinx.serialization.Serializable
+import dev.slne.surf.core.core.common.server.ServerData
 
 /**
  *
@@ -13,6 +14,6 @@ import kotlinx.serialization.Serializable
  */
 @Serializable
 data class SurfServerChangeMaxPlayersRedisEvent(
-    val server: CommonSurfServer,
+    val server: ServerData,
     val maxPlayers: Int
 ) : RedisEvent()

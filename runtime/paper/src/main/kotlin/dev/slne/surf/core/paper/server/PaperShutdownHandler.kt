@@ -12,11 +12,12 @@ import dev.slne.surf.core.paper.plugin
 import kotlinx.coroutines.withContext
 import net.kyori.adventure.text.Component
 import org.bukkit.Bukkit
+import dev.slne.surf.core.api.SurfCoreApi
 
 @AutoService(ServerShutdownHandler::class)
 class PaperShutdownHandler : ServerShutdownHandler {
     override suspend fun shutdown(commonSurfServer: CommonSurfServer, reason: Component?): Boolean? {
-        if (commonSurfServer.uuid != SurfServer.current().uuid) {
+        if (commonSurfServer.uuid != SurfCoreApi.currentServer().uuid) {
             return null
         }
 

@@ -19,6 +19,7 @@ import dev.slne.surf.core.minestom.player.MinestomPlayerConnectListener
 import dev.slne.surf.core.minestom.server.MinestomRedisListener
 import dev.slne.surf.core.minestom.transfer.MinestomTeleportRedisListener
 import java.time.OffsetDateTime
+import dev.slne.surf.core.core.common.server.SurfServerData
 
 /**
  * The former surf-core Minestom plugin: server registry, player sessions, `/hub`, `/whereami`,
@@ -50,7 +51,7 @@ object CoreMinestomFeature : MinestomFeature {
      * running in [markRunning], after the last feature is enabled.
      */
     fun registerServer() {
-        val server = SurfServer(
+        val server = SurfServerData(
             name = surfServerConfig.serverName,
             displayName = surfServerConfig.serverDisplayName,
             category = surfServerConfig.serverCategory,

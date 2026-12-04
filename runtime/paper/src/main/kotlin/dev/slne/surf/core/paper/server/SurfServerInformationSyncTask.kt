@@ -6,6 +6,7 @@ import dev.slne.surf.core.paper.plugin
 import io.papermc.paper.threadedregions.scheduler.ScheduledTask
 import java.util.concurrent.TimeUnit
 import org.bukkit.Bukkit
+import dev.slne.surf.core.core.common.server.SurfServerData
 
 val surfServerInformationSyncTask = SurfServerInformationSyncTask()
 
@@ -23,7 +24,7 @@ class SurfServerInformationSyncTask {
             if (currentMaxPlayers != latestMaxPlayers) {
                 latestMaxPlayers = currentMaxPlayers
 
-                SurfServerService.updateOwn { (it as SurfServer).copy(maxPlayers = currentMaxPlayers) }
+                SurfServerService.updateOwn { (it as SurfServerData).copy(maxPlayers = currentMaxPlayers) }
             }
         }, 0L, 1L, TimeUnit.SECONDS)
     }

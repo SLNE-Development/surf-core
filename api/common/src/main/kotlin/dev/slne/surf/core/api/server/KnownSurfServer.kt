@@ -25,5 +25,5 @@ data class KnownSurfServer(
     val lastSeen: OffsetDateTime,
 ) {
     /** The live registry entry if the server is running now, `null` otherwise. */
-    fun running(): CommonSurfServer? = SurfCoreApi.getCommonServerByName(name)
+    fun running(): CommonSurfServer? = SurfCoreApi.commonServer(name)
 }

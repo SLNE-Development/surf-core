@@ -12,6 +12,7 @@ import dev.slne.surf.core.velocity.plugin
 import java.time.OffsetDateTime
 import java.util.concurrent.TimeUnit
 import kotlin.jvm.optionals.getOrNull
+import dev.slne.surf.core.api.SurfCoreApi
 
 val surfPlayerSyncTask = SurfPlayerSyncTask()
 
@@ -38,7 +39,7 @@ class SurfPlayerSyncTask {
 
     fun syncPlayers() {
         plugin.container.launch {
-            val currentProxyName = SurfProxyServer.current().name
+            val currentProxyName = SurfCoreApi.currentProxy().name
 
             for (velocityPlayer in proxy.allPlayers) {
                 val current = VelocityPlayerSessionRegistry[velocityPlayer] ?: continue

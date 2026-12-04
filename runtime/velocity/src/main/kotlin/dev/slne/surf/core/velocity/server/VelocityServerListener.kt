@@ -13,7 +13,7 @@ import dev.slne.surf.core.core.client.i18n.SurfTranslations
 import dev.slne.surf.core.core.client.player.ConnectionMessages
 import dev.slne.surf.core.core.common.player.PlayerSessionService
 import dev.slne.surf.core.core.common.server.SurfServerService
-import dev.slne.surf.core.core.common.server.withState
+
 import dev.slne.surf.core.velocity.plugin
 import java.util.UUID
 import java.util.concurrent.ConcurrentHashMap
@@ -22,13 +22,14 @@ import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.supervisorScope
+import dev.slne.surf.core.api.SurfCoreApi
 
 @Suppress("UnstableApiUsage")
 object VelocityServerListener {
 
     @Subscribe(priority = Short.MIN_VALUE)
     fun onPreShutdown(event: ProxyPreShutdownEvent, continuation: Continuation) {
-        val currentProxy = SurfProxyServer.current()
+        val currentProxy = SurfCoreApi.currentProxy()
 
         // First, so no other proxy picks this one as a target any more.
         runCatching { SurfServerService.updateOwn { it.withState(SurfServerState.STOPPING) } }

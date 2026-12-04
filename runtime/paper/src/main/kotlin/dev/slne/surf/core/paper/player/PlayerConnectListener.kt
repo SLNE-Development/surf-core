@@ -39,6 +39,7 @@ import org.bukkit.event.player.PlayerKickEvent
 import org.bukkit.event.player.PlayerQuitEvent
 import com.destroystokyo.paper.event.player.PlayerConnectionCloseEvent
 import org.jetbrains.annotations.Blocking
+import dev.slne.surf.core.api.SurfCoreApi
 
 /** How long a joining player's network session may take to show up (or, standalone, to be created). */
 private val SESSION_TIMEOUT: Duration = 2.seconds
@@ -196,7 +197,7 @@ object PlayerConnectListener : Listener {
      */
     suspend fun closeStaleStandaloneSessions() {
         if (!isStandaloneServer) return
-        val server = SurfServer.current().name
+        val server = SurfCoreApi.currentServer().name
         val stale = PlayerSessionService.sessions
             .filter { it.currentServerName == server && it.currentProxyName == null }
             .map { it.uuid }
@@ -243,7 +244,7 @@ object PlayerConnectListener : Listener {
                         ipAddress = ipAddress,
                         textureValue = textures?.value,
                         textureSignature = textures?.signature,
-                        server = SurfServer.current().name,
+                        server = SurfCoreApi.currentServer().name,
                         proxy = null,
                         transferred = false,
                     )

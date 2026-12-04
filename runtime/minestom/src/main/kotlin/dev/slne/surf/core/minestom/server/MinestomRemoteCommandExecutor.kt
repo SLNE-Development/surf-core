@@ -7,6 +7,7 @@ import dev.slne.surf.core.api.server.SurfServer
 import dev.slne.surf.core.core.common.server.remote.RemoteCommandExecutor
 import kotlinx.coroutines.withContext
 import net.minestom.server.MinecraftServer
+import dev.slne.surf.core.api.SurfCoreApi
 
 @AutoService(RemoteCommandExecutor::class)
 class MinestomRemoteCommandExecutor : RemoteCommandExecutor {
@@ -14,7 +15,7 @@ class MinestomRemoteCommandExecutor : RemoteCommandExecutor {
         commonSurfServer: CommonSurfServer,
         command: String,
     ): Boolean? {
-        if (commonSurfServer.uuid != SurfServer.current().uuid) {
+        if (commonSurfServer.uuid != SurfCoreApi.currentServer().uuid) {
             return null
         }
 

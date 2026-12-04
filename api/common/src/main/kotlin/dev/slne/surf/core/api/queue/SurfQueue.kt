@@ -21,7 +21,7 @@ interface SurfQueue {
     /**
      * Returns the [SurfServer] instance for this queue's target server.
      */
-    fun server() = SurfCoreApi.getServerByName(serverName)
+    fun server() = SurfCoreApi.server(serverName)
 
     /**
      * Enqueues [uuid] using the priority resolved from LuckPerms.

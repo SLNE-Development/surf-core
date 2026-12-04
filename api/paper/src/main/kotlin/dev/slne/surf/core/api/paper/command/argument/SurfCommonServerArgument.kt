@@ -13,7 +13,7 @@ import dev.slne.surf.core.api.server.CommonSurfServer
 
 class SurfServerArgument(nodeName: String) :
     CustomArgument<CommonSurfServer, String>(StringArgument(nodeName), { info ->
-        SurfCoreApi.getCommonServerByName(info.input)
+        SurfCoreApi.commonServer(info.input)
             ?: throw CustomArgumentException.fromAdventureComponent(
                 SurfCoreApi.translate(info.sender, "common.command.server-not-found")
             )

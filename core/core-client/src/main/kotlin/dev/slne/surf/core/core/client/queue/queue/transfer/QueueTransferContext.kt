@@ -9,6 +9,7 @@ import dev.slne.surf.core.core.common.queue.QueueSystem
 import dev.slne.surf.core.core.common.queue.queue.RedisQueueLockManager
 import java.util.*
 import net.kyori.adventure.text.Component
+import dev.slne.surf.core.api.SurfCoreApi
 
 /**
  * Everything [QueueTransferProcessor] needs besides its store: the target server, the network and
@@ -46,7 +47,7 @@ interface QueueTransferContext {
         override val isLoaded get() = QueueSystem.isLoaded
 
         override suspend fun availableSlots(): Int? {
-            val server = SurfServer[serverName] ?: return null
+            val server = SurfCoreApi.server(serverName) ?: return null
             return SurfQueueApi.availableSlotsProvider.getAvailableSlots(server)
         }
 
@@ -60,7 +61,7 @@ interface QueueTransferContext {
         override fun prepare(uuid: UUID) = transfer.prepare(uuid)
 
         override suspend fun connect(uuid: UUID): Pair<TransferAction, Component?> {
-            val server = SurfServer[serverName] ?: return TransferAction.SERVER_NOT_FOUND to null
+            val server = SurfCoreApi.server(serverName) ?: return TransferAction.SERVER_NOT_FOUND to null
             return transfer.connect(uuid, server)
         }
 

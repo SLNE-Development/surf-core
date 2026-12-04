@@ -194,11 +194,23 @@ object SurfErrorReporter {
             isAttachStacktrace = false
             isSendDefaultPii = false
             addInAppInclude("dev.slne.surf")
+            // The SDK turns the throwable into exception values after buildEvent; those messages
+            // (Bukkit's CommandException carries the command line, a ConnectException the address)
+            // get the same redaction as the event message.
+            beforeSend = SentryOptions.BeforeSendCallback { event, _ -> redactExceptions(event) }
             if (environment(DEBUG_ENV).toBoolean()) {
                 isDebug = true
                 setLogger(SystemOutLogger())
             }
         }
+    }
+
+    /** [event] with IP addresses and private command arguments removed from its exception values. */
+    internal fun redactExceptions(event: SentryEvent): SentryEvent {
+        event.exceptions?.forEach { exception ->
+            exception.value?.let { exception.value = LogPrivacy.logLine(it) }
+        }
+        return event
     }
 
     /** Sends the events of the disk cache that could not be sent before. */

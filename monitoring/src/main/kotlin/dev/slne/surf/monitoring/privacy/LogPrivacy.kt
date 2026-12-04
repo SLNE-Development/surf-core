@@ -36,8 +36,17 @@ object LogPrivacy {
         """(?<![0-9A-Za-z_:])(?:(?:[0-9A-Fa-f]{1,4}:){7}[0-9A-Fa-f]{1,4}|(?:[0-9A-Fa-f]{1,4}:){1,6}:(?:[0-9A-Fa-f]{1,4}(?::[0-9A-Fa-f]{1,4}){0,5})?)(?![0-9A-Za-z_:])"""
     )
 
-    /** Texts after which a log line carries a command line (Paper's command log, command failures). */
-    private val COMMAND_MARKERS = listOf("issued server command: ", "Command exception: ", "Unhandled exception executing '")
+    /**
+     * Texts after which a log line carries a command line (Paper's command log, command failures),
+     * with the text that ends the command line, if not the end of the line. Bukkit's
+     * `CommandException` message is `Unhandled exception executing '<command line>' in <command>`;
+     * it reaches the shipped text through the stack trace.
+     */
+    private val COMMAND_MARKERS = listOf(
+        "issued server command: " to null,
+        "Command exception: " to null,
+        "Unhandled exception executing '" to "' in ",
+    )
 
     /** [text] with every IPv4 and IPv6 address replaced by [ADDRESS]. */
     fun redactAddresses(text: String): String {
@@ -59,16 +68,25 @@ object LogPrivacy {
     }
 
     /**
-     * A log line as shipped: the command of an "issued server command" or command failure line
-     * through [commandLine], every IP address replaced.
+     * A log line as shipped: on each of its lines (a rendered stack trace included) the command of
+     * an "issued server command" or command failure through [commandLine], every IP address replaced.
      */
     fun logLine(message: String, privateCommands: Set<String> = this.privateCommands): String {
+        if ('\n' !in message) return singleLine(message, privateCommands)
+        return message.split('\n').joinToString("\n") { singleLine(it, privateCommands) }
+    }
+
+    private fun singleLine(line: String, privateCommands: Set<String>): String {
+        var found: Pair<Int, Pair<String, String?>>? = null
         for (marker in COMMAND_MARKERS) {
-            val at = message.indexOf(marker)
-            if (at < 0) continue
-            val start = at + marker.length
-            return redactAddresses(message.substring(0, start)) + commandLine(message.substring(start), privateCommands)
+            val at = line.indexOf(marker.first)
+            if (at >= 0 && (found == null || at < found.first)) found = at to marker
         }
-        return redactAddresses(message)
+        val (at, marker) = found ?: return redactAddresses(line)
+        val start = at + marker.first.length
+        val end = marker.second?.let { line.lastIndexOf(it).takeIf { index -> index >= start } } ?: line.length
+        return redactAddresses(line.substring(0, start)) +
+                commandLine(line.substring(start, end), privateCommands) +
+                redactAddresses(line.substring(end))
     }
 }

@@ -290,9 +290,14 @@ lines, the commands players run, plugin messages. surf-core removes before shipp
   (`/msg <redacted>`): `privateCommands`, default private messages (`msg`, `tell`, `w`, `r`, …)
   and login plugins (`login`, `register`, …).
 
+This applies to the whole shipped text, line by line, the stack trace included: exception
+messages (Bukkit's `Unhandled exception executing '/msg …'`, a `ConnectException` with an address)
+are part of it.
+
 Loggers listed in `lokiExcludedLoggers` (exact names, or prefixes ending in `.`) are not shipped
 at all, e.g. a chat plugin's logger. Error reports (GlitchTip) always (regardless of `lokiRedact`)
-get IP addresses and the arguments of `privateCommands` removed from their message and tags (the
+get IP addresses and the arguments of `privateCommands` removed from their message, exception
+values and tags (the
 `command` tag of a private command keeps only its label); the player
 uuid and name stay there on purpose. Lines are kept 30 days in Loki, events 90 days in GlitchTip:
 document both in the network's privacy notice, and restrict Grafana and GlitchTip to the team.

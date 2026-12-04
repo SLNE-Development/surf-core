@@ -19,7 +19,7 @@ import dev.slne.surf.core.paper.command.anyExecutorSuspend
 import dev.slne.surf.core.paper.command.helpExecutor
 import dev.slne.surf.core.paper.command.toggleArgument
 import dev.slne.surf.core.paper.settings.command.argument.settingArgument
-import dev.slne.surf.core.paper.settings.menu.settingsView
+import dev.slne.surf.core.paper.settings.menu.openSettingsMenu
 import kotlin.system.measureTimeMillis
 
 /**
@@ -28,7 +28,8 @@ import kotlin.system.measureTimeMillis
 fun settingsCommand() = commandAPICommand("settings") {
     withPermission(CorePermissions.Settings.COMMAND_SETTINGS)
 
-    playerExecutor { player, _ -> settingsView.open(player) }
+    // Like Minestom, the profile menu and the platform hook: closes an open inventory first.
+    playerExecutor { player, _ -> player.openSettingsMenu() }
 
     subcommand("help") {
         helpExecutor(settingsCommandHelp)

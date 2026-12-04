@@ -17,6 +17,11 @@ import org.bukkit.event.player.PlayerMoveEvent
  * commands, clicking in inventories (menus) and interacting with blocks or items. Playtime
  * sessions are opened and closed by [dev.slne.surf.core.paper.playtime.PaperPlaytimeFeature]'s
  * join and quit hooks.
+ *
+ * Only input of the player counts (physical interactions such as pressure plates do not), but
+ * cancelled events do on purpose: menus cancel every click, Paper fires clicks into the air
+ * already cancelled, and a muted chat message or a blocked command is still the player's input.
+ * So the handlers do not use `ignoreCancelled`.
  */
 object PlaytimeListener : Listener {
     @EventHandler(priority = EventPriority.MONITOR)

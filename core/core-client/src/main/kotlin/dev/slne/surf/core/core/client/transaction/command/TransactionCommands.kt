@@ -121,15 +121,21 @@ object TransactionCommands {
     // ---------------------------------------------------------------------------------------
 
     /**
-     * Checks a payment of [amount] from [sender] to [receiver] in the default currency before the
+     * Checks a payment of [amount] of [currency] (the default currency, read once by the caller
+     * and passed on to [confirmationBody] and [pay]) from [sender] to [receiver] before the
      * confirmation dialog: `null` when it may go ahead, otherwise the failure.
      */
-    fun checkPayment(sender: UUID, receiver: UUID, amount: Double, language: String): CommandOutcome? {
+    fun checkPayment(
+        sender: UUID,
+        receiver: UUID,
+        amount: Double,
+        currency: Currency,
+        language: String
+    ): CommandOutcome? {
         if (sender == receiver) return fail(language, "transaction.pay.self")
 
         val config = TransactionClient.config.value
         if (amount < config.payMinimum || amount > config.payMaximum) {
-            val currency = SurfTransactionApi.defaultCurrency
             return fail(
                 language,
                 "transaction.pay.amount-out-of-range",
@@ -138,7 +144,6 @@ object TransactionCommands {
             )
         }
 
-        val currency = SurfTransactionApi.defaultCurrency
         invalidAmount(language, currency, amount.toBigDecimal())?.let { return it }
         if (!currency.transferable) return failure(TransactionMessages.transfersLocked(language, currency))
 
@@ -166,11 +171,11 @@ object TransactionCommands {
     fun confirmationCancel(language: String) = translate(language, "transaction.pay.confirm-cancel")
     fun confirmationConfirm(language: String) = translate(language, "transaction.pay.confirm-confirm")
 
-    fun confirmationBody(language: String, receiverName: String, amount: Double) = translate(
+    fun confirmationBody(language: String, receiverName: String, amount: Double, currency: Currency) = translate(
         language,
         "transaction.pay.confirm-body",
         "receiver" to receiverName,
-        "amount" to SurfTransactionApi.defaultCurrency.format(amount)
+        "amount" to currency.format(amount)
     )
 
     /** The notice shown when the payment failed or was cancelled. */
@@ -179,16 +184,19 @@ object TransactionCommands {
         translate(language, "transaction.pay.failure-body")
     )
 
-    /** Transfers [amount] of the default currency from [sender] to [receiver] after confirming. */
+    /**
+     * Transfers [amount] of [currency] from [sender] to [receiver] after confirming; [currency] is
+     * the one the sender confirmed, even if the default currency changed meanwhile.
+     */
     suspend fun pay(
         sender: UUID,
         senderName: String,
         receiver: UUID,
         receiverName: String,
         amount: Double,
+        currency: Currency,
         language: String
     ): PayOutcome {
-        val currency = SurfTransactionApi.defaultCurrency
         val identifier = UUID.randomUUID()
         val result = try {
             SurfPlayer(sender).transfer(

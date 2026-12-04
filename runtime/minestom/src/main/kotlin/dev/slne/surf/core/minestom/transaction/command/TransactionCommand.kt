@@ -17,6 +17,7 @@ import dev.slne.surf.core.core.client.command.CommandOutcome
 import dev.slne.surf.core.core.client.i18n.language
 import dev.slne.surf.core.core.client.i18n.translate
 import dev.slne.surf.core.core.client.transaction.command.TransactionCommands
+import dev.slne.surf.core.core.client.transaction.command.completePayment
 import dev.slne.surf.core.core.common.permission.CorePermissions
 import dev.slne.surf.core.core.common.player.lastKnownNameOrUuid
 import dev.slne.surf.core.minestom.command.MinestomAdminAction
@@ -92,14 +93,16 @@ private suspend fun balance(sender: CommandSender, target: UUID, currency: Curre
 
 private suspend fun pay(sender: Player, receiver: SurfPlayer, amount: Double) {
     val language = sender.language()
-    TransactionCommands.checkPayment(sender.uuid, receiver.uuid, amount, language)?.let { sender.reply(it) }
+    // Read once: the sender confirms, and pays, in this currency.
+    val currency = SurfTransactionApi.defaultCurrency
+    TransactionCommands.checkPayment(sender.uuid, receiver.uuid, amount, currency, language)?.let { sender.reply(it) }
 
     val receiverName = receiver.lastKnownNameOrUuid()
-    if (!payConfirmationDialog(sender, receiverName, amount, language)) return
+    if (!payConfirmationDialog(sender, receiverName, amount, currency, language)) return
 
-    sender.showPayOutcome(
-        TransactionCommands.pay(sender.uuid, sender.username, receiver.uuid, receiverName, amount, language)
-    )
+    completePayment(close = sender::closeDialog, show = sender::showPayOutcome) {
+        TransactionCommands.pay(sender.uuid, sender.username, receiver.uuid, receiverName, amount, currency, language)
+    }
 }
 
 /** Whether [sender] may make admin transactions in [currency] (`surf.core.transaction.currency.<name>`). */

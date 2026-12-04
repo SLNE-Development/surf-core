@@ -136,7 +136,7 @@ class LokiShipper(
     /** `true` when the batch is done with (sent or rejected for good). */
     private fun send(batch: List<LogLine>): Boolean {
         val status = try {
-            transport.push(LokiPushBody.gzip(LokiPushBody.build(identity(), redacted(batch), errorInfo, pluginOf)))
+            transport.push(LokiPushBody.gzip(LokiPushBody.build(identity(), batch, errorInfo, pluginOf, redaction())))
         } catch (e: Exception) {
             SurfMetrics.logPushFailed()
             if (backoffMillis == 0L) log.log(Level.FINE, "Pushing logs to Loki failed", e)
@@ -172,15 +172,15 @@ class LokiShipper(
         }
     }
 
-    /** [batch] with personal data removed ([LogPrivacy.logLine]) unless [LokiOptions.redact] is off. */
-    private fun redacted(batch: List<LogLine>): List<LogLine> {
+    /**
+     * Removes personal data ([LogPrivacy.logLine]) from a rendered line, its stack trace included,
+     * unless [LokiOptions.redact] is off.
+     */
+    private fun redaction(): (String) -> String {
         val current = options
-        if (!current.redact) return batch
-        return batch.map { line ->
-            val message = LogPrivacy.logLine(line.message, current.privateCommands)
-            if (message == line.message) line
-            else LogLine(line.epochNanos, line.level, line.logger, line.thread, message, line.thrown, line.player, line.context, line.plugin)
-        }
+        if (!current.redact) return { it }
+        val privateCommands = current.privateCommands
+        return { text -> LogPrivacy.logLine(text, privateCommands) }
     }
 
     /** Logs [message] at most once per [WARNING_INTERVAL_MILLIS], with the number of warnings left out since. */

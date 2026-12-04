@@ -49,6 +49,7 @@ maintenance.broadcast.countdown-global: '<error><bold>⚠ WARTUNGSARBEITEN</bold
 maintenance.broadcast.countdown-server: '<error><bold>⚠ WARTUNGSARBEITEN</bold></error> <dark>|</dark> Die Wartungsarbeiten für den Server <var>{server}</var> starten in <var>{time}</var>.'
 maintenance.broadcast.cancelled-global: '<error><bold>⚠ WARTUNGSARBEITEN</bold></error> <dark>|</dark> Die Wartungsarbeiten wurden abgebrochen.'
 maintenance.broadcast.cancelled-server: '<error><bold>⚠ WARTUNGSARBEITEN</bold></error> <dark>|</dark> Der Wartungs-Countdown für den Server <var>{server}</var> wurde abgebrochen.'
+maintenance.broadcast.moved-server: '<error><bold>⚠ WARTUNGSARBEITEN</bold></error> <dark>|</dark> Der Server <var>{server}</var> befindet sich jetzt im Wartungsmodus, du wurdest auf <var>{target}</var> verschoben.'
 
 # Countdown durations, parts joined with a space ("1 Minute 30 Sekunden")
 maintenance.time.hours: '{count, plural, one {# Stunde} other {# Stunden}}'

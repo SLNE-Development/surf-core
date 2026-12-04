@@ -96,7 +96,8 @@ private fun enable(sender: CommandSource, server: String?, countdown: Duration?)
     }
 
     if (countdown == null) {
-        if (server == null) MaintenanceService.enableGlobal() else MaintenanceService.enableServer(server)
+        // The same as the end of a countdown: on, and everyone without bypass leaves.
+        MaintenanceService.activate(server)
         return sender.reply("maintenance.enable.enabled", server)
     }
 
@@ -105,15 +106,9 @@ private fun enable(sender: CommandSource, server: String?, countdown: Duration?)
     }
 
     if (server == null) {
-        MaintenanceService.startGlobalCountdown(countdown.seconds) {
-            MaintenanceService.enableGlobal()
-            MaintenanceService.publish(MaintenanceKickRedisEvent())
-        }
+        MaintenanceService.startGlobalCountdown(countdown.seconds)
     } else {
-        MaintenanceService.startServerCountdown(server, countdown.seconds) {
-            MaintenanceService.enableServer(server)
-            MaintenanceService.publish(MaintenanceServerKickRedisEvent(server))
-        }
+        MaintenanceService.startServerCountdown(server, countdown.seconds)
     }
 
     sender.reply(

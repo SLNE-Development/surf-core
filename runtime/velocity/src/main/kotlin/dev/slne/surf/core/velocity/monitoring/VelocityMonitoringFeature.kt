@@ -68,7 +68,8 @@ object VelocityMonitoringFeature : VelocityFeature {
             .delay(5, TimeUnit.SECONDS)
             .repeat(SAMPLE_SECONDS, TimeUnit.SECONDS)
             .schedule()
-        // The proxy runs the queues; backends would only repeat the same series.
+        // Queue lengths come from Redis and look the same everywhere; the backends own the queues
+        // (they run the transfers), but only proxies sample them, so a backend adds no series.
         MonitoringClient.startQueueSampler()
     }
 

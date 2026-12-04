@@ -24,17 +24,20 @@ object ConnectionMicroserviceModule : MicroserviceModule {
     }
 
     /**
-     * Creates nothing: [AccountsTable] is the website's Auth.js table in `public`, and the
-     * microservice only knows three of its columns. If it is missing (no website on this
-     * database), account links are reported as not linked instead of failing every call.
+     * Creates nothing: [AccountsTable] is the website's Auth.js table in `public`, owned by the
+     * website (a partial copy would get in the way of the website's migrations), and the
+     * microservice only knows three of its columns. If it is missing (wrong database, no website on
+     * this database, or not migrated yet), account links are reported as not linked instead of
+     * failing every call.
      */
     override suspend fun createTables() {
         val exists = AccountsTable.exists()
         AccountsRepository.tableAvailable = exists
         if (!exists) {
-            log.atWarning().log(
-                "Table %s (the website's account links) does not exist: Discord/Twitch links are " +
-                        "disabled until it exists and the microservice restarts",
+            log.atSevere().log(
+                "Table %s (the website's account links) is missing (wrong database, or the website " +
+                        "has not migrated it yet): Discord/Twitch links are disabled until it exists " +
+                        "and the microservice restarts",
                 AccountsTable.tableName
             )
         }

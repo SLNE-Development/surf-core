@@ -24,6 +24,14 @@ object QueueCommands {
 
     private fun queue(serverName: String) = RedisQueueService.getQueueByName(serverName)
 
+    /** The admin side of the queue; every queue of a backend is a [ClientQueue]. */
+    private fun clientQueue(serverName: String): ClientQueue {
+        val queue = queue(serverName)
+        return checkNotNull(queue as? ClientQueue) {
+            "Queue ${queue.serverName} is a ${queue::class.simpleName}; admin operations need a backend queue"
+        }
+    }
+
     suspend fun reload(language: String): CommandOutcome {
         val millis = measureTimeMillis { SurfQueueConfig.reload() }
         return reply(CommandMessages.configReloaded("queue", millis, language))
@@ -79,7 +87,7 @@ object QueueCommands {
     }
 
     suspend fun clear(language: String, serverName: String): CommandOutcome {
-        val queue = queue(serverName) as ClientQueue
+        val queue = clientQueue(serverName)
         val size = queue.size()
         queue.clear()
 
@@ -87,7 +95,7 @@ object QueueCommands {
     }
 
     suspend fun cleanup(language: String, serverName: String): CommandOutcome {
-        val queue = queue(serverName) as ClientQueue
+        val queue = clientQueue(serverName)
         val sizeBefore = queue.size()
         queue.forceCleanup()
 
@@ -95,7 +103,7 @@ object QueueCommands {
     }
 
     suspend fun fix(language: String, serverName: String): CommandOutcome {
-        val queue = queue(serverName) as ClientQueue
+        val queue = clientQueue(serverName)
         return reply(QueueMessages.queueFixed(language, serverName, queue.fix()))
     }
 

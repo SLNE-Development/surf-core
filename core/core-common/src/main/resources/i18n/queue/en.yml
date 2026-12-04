@@ -66,3 +66,9 @@ queue.metrics.per-queue: '<info-prefix/><var>{server}</var><info>: size=</info><
 # What queued players see on the proxy
 queue.action-bar.paused: '<spacer>⏸</spacer> <var>{server}</var> <spacer>|</spacer> <var>Paused</var>'
 queue.reconnect.auto-queued: '<info-prefix/><info>You will automatically be reconnected to </info><var>{server}</var><info>. You can turn this off at any time in the settings menu in the lobby.</info>'
+
+# A queued player who leaves the queue without reaching the server
+queue.transfer.removed-after-retries: '<error-prefix/><error>You were removed from the queue for </error><var>{server}</var><error> because connecting failed several times. Queue again to try once more.</error>'
+queue.transfer.removed-after-retries-reason: "<error-prefix/><error>You were removed from the queue for </error><var>{server}</var><error> because connecting failed several times. Queue again to try once more.</error>\n<spacer>Reason: </spacer>{reason}"
+queue.transfer.refused: '<error-prefix/><error>You were removed from the queue for </error><var>{server}</var><error> because you may not join this server.</error>'
+queue.transfer.refused-reason: "<error-prefix/><error>You were removed from the queue for </error><var>{server}</var><error> because you may not join this server:</error>\n{reason}"

@@ -12,7 +12,6 @@ import java.util.*
 import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.withTimeoutOrNull
 
-private val SERVER_CONNECT_RESULT_TIMEOUT = 45.seconds
 private val PROXY_CONNECT_RESULT_TIMEOUT = 15.seconds
 
 /**
@@ -25,7 +24,20 @@ private val PROXY_CONNECT_RESULT_TIMEOUT = 15.seconds
  */
 object PlayerTransferService {
 
-    suspend fun send(uuid: UUID, server: SurfServer): SurfServerConnectResult {
+    /**
+     * How long [send] waits for the proxy's result of a server switch before it answers
+     * [SurfServerConnectResult.Status.UNKNOWN_ERROR]. Callers that add their own limit (the queue)
+     * must wait at least this long, or they give up on switches that still succeed.
+     */
+    val SERVER_CONNECT_RESULT_TIMEOUT = 45.seconds
+
+    /**
+     * Sends [uuid] to [server] and waits for the outcome.
+     *
+     * @param quiet the caller tells the player itself why a join gate refused them (the queue);
+     *   otherwise the proxy shows the refusal
+     */
+    suspend fun send(uuid: UUID, server: SurfServer, quiet: Boolean = false): SurfServerConnectResult {
         if (SurfCoreApi.isStandalone) {
             return SurfServerConnectResult(SurfServerConnectResult.Status.NO_PROXY, null)
         }
@@ -33,18 +45,18 @@ object PlayerTransferService {
         val requestId = UUID.randomUUID()
         val awaitingResult = PlayerServerConnectionResultWatcher.watch(requestId)
         try {
-            SendPlayerToServerRequest.createRequest(SurfPlayer(uuid), server, requestId)
-        } catch (_: RequestTimeoutException) {
-            PlayerServerConnectionResultWatcher.complete(
-                requestId,
-                SurfServerConnectResult(SurfServerConnectResult.Status.UNKNOWN_ERROR, null)
-            )
-        }
-
-        return withTimeoutOrNull(SERVER_CONNECT_RESULT_TIMEOUT) { awaitingResult.await() }
-            ?: SurfServerConnectResult(SurfServerConnectResult.Status.UNKNOWN_ERROR, null).also {
-                PlayerServerConnectionResultWatcher.complete(requestId, it)
+            try {
+                SendPlayerToServerRequest.createRequest(SurfPlayer(uuid), server, requestId, quiet)
+            } catch (_: RequestTimeoutException) {
+                return SurfServerConnectResult(SurfServerConnectResult.Status.UNKNOWN_ERROR, null)
             }
+
+            return withTimeoutOrNull(SERVER_CONNECT_RESULT_TIMEOUT) { awaitingResult.await() }
+                ?: SurfServerConnectResult(SurfServerConnectResult.Status.UNKNOWN_ERROR, null)
+        } finally {
+            // Whatever ended the wait (result, timeout, failure, cancellation): nobody waits anymore.
+            PlayerServerConnectionResultWatcher.forget(requestId)
+        }
     }
 
     suspend fun send(uuid: UUID, proxy: SurfProxyServer): SurfProxyServerConnectionResult {

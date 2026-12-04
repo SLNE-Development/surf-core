@@ -77,7 +77,11 @@ object ConnectionListener {
         val serverName = event.initialServer.getOrNull()
             ?.serverInfo
             ?.name
-            ?: error("Player has no initial server")
+        if (serverName == null) {
+            // Every server of the try list is down: Velocity tells the player there is none.
+            log.atWarning().log("No initial server for %s; none of the try list is available", event.player.username)
+            return
+        }
 
         handleInitialServer(event.player, serverName)
     }
@@ -117,6 +121,8 @@ object ConnectionListener {
             ?.name
 
         if (previousServer == null) {
+            // Velocity may have fallen back to another server than the one chosen as initial.
+            confirmInitialServer(event.player, toServer)
             dispatch("network join") { it.onNetworkJoin(event.player, toServer) }
             return
         }
@@ -179,6 +185,15 @@ object ConnectionListener {
         )
     }
 
+    /** Writes the server [player] actually reached first into their session, if it differs. */
+    private suspend fun confirmInitialServer(player: Player, server: String) {
+        val current = VelocityPlayerSessionRegistry[player] ?: return
+        if (current.currentServerName == server) return
+
+        val updated = PlayerSessionLifecycle.switchServer(current, server) ?: return
+        VelocityPlayerSessionRegistry.replace(player, current, updated)
+    }
+
     private fun disconnectMissingPlayerSession(player: Player) {
         player.disconnect(
             ConnectionKickMessages.dataLoadFailure(
@@ -196,19 +211,22 @@ object ConnectionListener {
     private suspend fun handleConnect(player: Player) {
         val playerUuid = player.uniqueId
         val textureProperty = player.gameProfile.properties.find { it.name == "textures" }
+        val transferred = AuthenticationListener.transfers.remove(playerUuid)
 
-        val session = PlayerSessionLifecycle.connect(
-            uuid = playerUuid,
-            name = player.username,
-            ipAddress = player.remoteAddress.address.hostAddress,
-            textureValue = textureProperty?.value,
-            textureSignature = textureProperty?.signature,
-            server = player.currentServer.getOrNull()?.serverInfo?.name,
-            proxy = SurfProxyServer.current().name,
-            transferred = AuthenticationListener.transfers.remove(playerUuid),
-        )
-
-        VelocityPlayerSessionRegistry.register(player, session)
+        DuplicateLoginGuard.guardLogin(playerUuid, transferred) {
+            PlayerSessionLifecycle.connect(
+                uuid = playerUuid,
+                name = player.username,
+                ipAddress = player.remoteAddress.address.hostAddress,
+                textureValue = textureProperty?.value,
+                textureSignature = textureProperty?.signature,
+                server = player.currentServer.getOrNull()?.serverInfo?.name,
+                proxy = SurfProxyServer.current().name,
+                transferred = transferred,
+                // Registered before it is stored: a login timeout while storing still finds and removes it.
+                beforeStore = { session -> VelocityPlayerSessionRegistry.register(player, session) },
+            )
+        }
     }
 
     private suspend fun handleSwitch(

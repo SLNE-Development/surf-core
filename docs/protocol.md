@@ -102,13 +102,16 @@ Redis:
 | sync map | `surf-core:player:players`               | uuid → `PlayerSession` of every online player (written by the proxy, or by a standalone Paper server) |
 | sync map | `surf-core:server:servers`               | name → `SurfServer`                                                     |
 | sync map | `surf-core:server:proxies`               | name → `SurfProxyServer`                                                |
-| sync map | `surf-core:player:authentication`        | Velocity login handshake data                                           |
-| sync map | `surf-core:player:last-server`           | Velocity: last backend per player                                       |
+| map cache| `surf-core:player:transfer-tokens`       | Velocity: hash of a proxy transfer's one-time token, 30 s per entry    |
+| map cache| `surf-core:player:transfer-last-server`  | Velocity: backend of a player in a proxy transfer, 30 s per entry      |
+| bucket   | `surf-core:player:login-lock:<uuid>`     | Velocity: serializes the logins of one account across proxies, 5 s     |
 | set cache| `surf-core:transfer:transferring-uuids`  | players in a proxy transfer, 15 s                                       |
 
 Events/requests: `SurfEventFireRedisEvent` (network events such as `SurfPlayerConnectEvent`),
 `SurfPlayerMessageRedisEvent` (`SurfPlayer.sendText`), `SendPlayerToServerRequest` /
-`SendPlayerToProxyRequest` (transfers), `ShutdownServerRequest`, `ExecuteCommandServerRequest`.
+`SendPlayerToProxyRequest` (transfers), `ShutdownServerRequest`, `ExecuteCommandServerRequest`,
+`DuplicateLoginGuard.EvictRequest` (Velocity: the proxy owning an account's session drops that
+connection when the account logs in through another proxy).
 
 `ShutdownServerRequest` and `ExecuteCommandServerRequest` run as the console of the target, so
 they carry a `RemoteSignature(issuedAt, nonce, mac)`: HMAC-SHA256 with the shared secret
@@ -233,8 +236,9 @@ RPC: `ConnectionRpcService` (reads and writes `public.account`)
 `public.account` (Auth.js): every row is `("userId", provider, "providerAccountId")`; the rows of
 one website user share `"userId"` (any text, not necessarily a uuid). The `minecraft` row holds the
 player's uuid (matched with or without dashes, in either case), the `discord` and `twitch` rows hold
-the **numeric** account id of that platform; the display name is fetched from Discord / ivr.fi by
-that id (cached 30 min, the id itself when the lookup fails). A non-numeric id is ignored with a
+the **numeric** account id of that platform; the name is fetched from Discord (display name) /
+ivr.fi (the Twitch **login**, which clients use as the channel name) by that id, cached 30 min; when
+the lookup fails the answer carries the id itself and nothing is cached. A non-numeric id is ignored with a
 warning in the microservice log. Nothing is cached between the database and the clients: every
 lookup reads the table. The microservice never creates or alters the table; if it does not exist
 at startup, every player counts as not linked (logged once at startup).
@@ -320,10 +324,10 @@ No RPC. The queues live in Redis, one set of keys per target server:
 |-------------------|---------------------------------------------------------|-------------------------------------------------|
 | scored sorted set | `surf-core:queue:servers:<server>:entries`            | queued players by priority score                |
 | map               | `surf-core:queue:servers:<server>:meta`               | `QueueEntry` per queued player                  |
-| map               | `surf-core:queue:servers:<server>:last-seen`          | last heartbeat per queued player                |
+| map               | `surf-core:queue:servers:<server>:last-seen`          | when a queued player was last seen disconnecting (a hint: the cleanup keeps players who are online) |
 | map               | `surf-core:queue:servers:<server>:retry-count`        | failed transfer attempts per player             |
 | bucket            | `surf-core:queue:servers:<server>:paused`             | whether the queue is paused                     |
-| bucket            | `surf-core:queue:servers:<server>:epoch-ms`           | creation time; its existence marks a queue, discovered by key scan every 30 s |
+| bucket            | `surf-core:queue:servers:<server>:epoch-ms`           | creation time; its existence marks a queue, discovered by key scan every 30 s (an empty queue of a server the registry does not know is skipped, so nodes stop ticking it; the key itself stays) |
 | semaphore         | `surf-core:queue:servers:<server>:transfer-semaphore` | one transfer at a time                          |
 | semaphore         | `surf-core:queue:servers:<server>:cleanup-semaphore`  | one cleanup at a time                           |
 | map cache         | `surf-core:queue:reconnects`                          | server a disconnected player is re-queued for, with per-entry TTL (Velocity) |
@@ -429,12 +433,14 @@ See [join-requirements.md](join-requirements.md) for the flow.
 | request | `BackendJoinCheck.Request` / `.Response` (core-common `join`) | the proxy asks the target backend whether a player may join (with the player's language) |
 | sync value | `maintenance:global` | network-wide maintenance state (Velocity), 365 days TTL |
 | sync set | `maintenance:servers` | backends in maintenance (Velocity), 365 days TTL |
-| events | `MaintenanceKickRedisEvent`, `MaintenanceServerKickRedisEvent`, `MaintenanceMessageRedisEvent` | kicks and countdown messages across proxies |
+| sync value | `maintenance:initialized` | the maintenance state exists in Redis (tells a flush apart from "no server in maintenance"), 365 days TTL |
+| sync map | `maintenance:countdowns` | running countdowns, `*` (network) or server → start and due time, 365 days TTL |
+| events | `MaintenanceKickRedisEvent`, `MaintenanceServerKickRedisEvent`, `MaintenanceMessageRedisEvent` | kicks and cancelled countdowns across proxies (countdown messages: only from older proxies) |
 | request | `DiscordMemberShipRequest` / `DiscordMemberShipResponse` (core-common `discordlink`) | **external**, answered by surf-discord, which identifies it by class name: the package must stay `dev.slne.surf.core.core.common.discordlink` |
 
 The maintenance keys predate the `surf-core:<feature>:<name>` scheme and keep their names. Each
-proxy writes the state to its local `maintenance/config.yml` on shutdown and seeds Redis from it
-when Redis lost the state (flush, no persistence).
+proxy writes the state to its local `maintenance/config.yml` on every change and on shutdown and
+seeds Redis from it only when Redis lost the state (flush, no persistence).
 
 ## Features without protocol
 

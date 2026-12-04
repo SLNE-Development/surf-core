@@ -1,25 +1,61 @@
 package dev.slne.surf.core.core.client.player
 
-import dev.slne.surf.core.api.event.SurfPlayerConnectEvent
-import dev.slne.surf.core.api.event.SurfPlayerDisconnectEvent
-import dev.slne.surf.core.api.player.SurfPlayer
+import dev.slne.surf.api.core.util.logger
 import dev.slne.surf.core.core.client.player.rpc.playerRpcService
-import dev.slne.surf.core.core.common.event.SurfEventBus
+import dev.slne.surf.core.core.common.CoreInstance
 import dev.slne.surf.core.core.common.player.PlayerSession
 import dev.slne.surf.core.core.common.player.PlayerSessionService
 import dev.slne.surf.core.core.common.player.rpc.PlayerJoin
+import dev.slne.surf.core.core.common.player.rpc.PlayerRecord
+import dev.slne.surf.core.core.common.player.redis.PlayerNetworkJoinRedisEvent
+import dev.slne.surf.core.core.common.player.redis.PlayerNetworkQuitRedisEvent
+import dev.slne.surf.core.core.common.player.redis.PlayerServerSwitchRedisEvent
+import dev.slne.surf.core.core.common.server.SurfServerService
+import dev.slne.surf.core.core.common.util.rethrowIfCancelled
+import dev.slne.surf.redis.event.RedisEvent
 import java.time.OffsetDateTime
 import java.util.*
 
 /**
- * Opens and closes the network session of a player: done by the proxy on login and disconnect,
- * or by a standalone Paper server (no proxy) on join and quit.
+ * Opens, moves and closes the network session of a player: done by the proxy on login, server
+ * switch and disconnect, or by a standalone Paper server (no proxy) on join and quit.
+ *
+ * It is the only place that announces the network presence events
+ * (`dev.slne.surf.core.api.player.event`), and it announces each one only after the matching
+ * compare-and-set on the shared session succeeded:
+ *
+ * - the join when the player arrived on their first server ([arrive], or [connect] when the
+ *   server is known right away), not at login;
+ * - a switch when an announced player arrived on another server;
+ * - the leave when an announced session was removed by [disconnect]. Removing an outdated session
+ *   (a newer one replaced it) announces nothing, so each join is followed by exactly one leave.
  */
 object PlayerSessionLifecycle {
+    private val log = logger()
+
+    /** The shared sessions; replaced in tests. */
+    internal var sessions: () -> PlayerSessionService = { PlayerSessionService }
+
+    /** Records the join with the microservice; replaced in tests. */
+    internal var joinRecorder: suspend (PlayerJoin) -> PlayerRecord = {
+        playerRpcService.recordJoin(it)
+    }
+
+    /** Publishes the wire events; replaced in tests. */
+    internal var publisher: (RedisEvent) -> Unit = { CoreInstance.redisApi.publishEvent(it) }
+
+    /** The group (category) of a server; replaced in tests. */
+    internal var groupOf: (String) -> String? = { SurfServerService.getServerByName(it)?.category }
+
+    /** Records the leave with the microservice; replaced in tests. */
+    internal var leaveRecorder: suspend (PlayerSession) -> Unit = {
+        playerRpcService.recordLeave(it.uuid, it.currentServerName, it.currentProxyName)
+    }
 
     /**
-     * Records the join with the microservice (player record and histories), stores the new
-     * [PlayerSession] in the shared map and fires [SurfPlayerConnectEvent] network-wide.
+     * Records the join with the microservice (player record and histories) and stores the new
+     * [PlayerSession] in the shared map. If [server] is known already (standalone Paper), the
+     * player has arrived and the join is announced; otherwise [arrive] announces it.
      *
      * @param beforeStore runs with the new session right before it is stored, so the caller can
      *   track it locally (and clean it up) even if storing is interrupted
@@ -36,9 +72,7 @@ object PlayerSessionLifecycle {
         beforeStore: (PlayerSession) -> Unit = {},
     ): PlayerSession {
         val now = OffsetDateTime.now()
-        val record = playerRpcService.recordJoin(
-            PlayerJoin(uuid, name, ipAddress, textureValue, textureSignature, server, proxy)
-        )
+        val record = joinRecorder(PlayerJoin(uuid, name, ipAddress, textureValue, textureSignature, server, proxy))
 
         val session = PlayerSession(
             uuid = uuid,
@@ -50,32 +84,101 @@ object PlayerSessionLifecycle {
             currentProxyName = proxy,
             ipAddress = ipAddress,
             transferred = transferred,
+            announced = server != null,
         )
 
         beforeStore(session)
-        PlayerSessionService.put(session)
-        SurfEventBus.fire(SurfPlayerConnectEvent(SurfPlayer(uuid), name))
+        sessions().put(session)
+        if (server != null) announceJoin(session, server)
         return session
     }
 
-    /** Moves [current] to the backend server [server]; `null` if [current] is no longer the stored session. */
+    /**
+     * Writes [server] into [current] without announcing anything (the server a proxy chose but the
+     * player has not reached yet, or a repair); `null` if [current] is no longer the stored session.
+     */
     suspend fun switchServer(current: PlayerSession, server: String): PlayerSession? {
         val updated = current.copy(currentServerName = server)
-        return updated.takeIf { PlayerSessionService.replace(current, updated) }
+        return updated.takeIf { sessions().replace(current, updated) }
     }
 
     /**
-     * Fires [SurfPlayerDisconnectEvent], removes [session] from the shared map (unless a newer
-     * session replaced it) and records the leave with the microservice.
+     * The player of [current] arrived on [server], coming from [from] (`null` for the first server
+     * of the connection). Stores the change and announces the join (first arrival) or the switch;
+     * `null` if [current] is no longer the stored session (nothing is announced then).
+     */
+    suspend fun arrive(current: PlayerSession, server: String, from: String?): PlayerSession? {
+        val updated = current.copy(currentServerName = server, announced = true)
+        if (updated != current && !sessions().replace(current, updated)) return null
+
+        when {
+            !current.announced -> announceJoin(updated, server)
+            from != null && from != server -> publish(
+                PlayerServerSwitchRedisEvent(
+                    uuid = updated.uuid,
+                    name = updated.name,
+                    sessionId = updated.sessionId,
+                    from = from,
+                    fromGroup = groupOf(from),
+                    to = server,
+                    toGroup = groupOf(server),
+                )
+            )
+        }
+        return updated
+    }
+
+    /**
+     * Removes [session] from the shared map unless a newer session replaced it. Only if it was
+     * removed, the leave is recorded with the microservice and (if the join was announced)
+     * announced; a failure of either is logged and does not undo the removal.
      *
      * @return whether [session] was still the stored session and got removed
      */
     suspend fun disconnect(session: PlayerSession): Boolean {
-        SurfEventBus.fire(
-            SurfPlayerDisconnectEvent(SurfPlayer(session.uuid), session.name, session.currentServerName)
+        if (!sessions().remove(session)) return false
+
+        try {
+            leaveRecorder(session)
+        } catch (e: Exception) {
+            rethrowIfCancelled(e)
+            log.atWarning().withCause(e).log("Failed to record the leave of %s", session.uuid)
+        }
+
+        if (session.announced) {
+            publish(
+                PlayerNetworkQuitRedisEvent(
+                    uuid = session.uuid,
+                    name = session.name,
+                    sessionId = session.sessionId,
+                    proxy = session.currentProxyName,
+                    lastServer = session.currentServerName,
+                    lastGroup = session.currentServerName?.let(groupOf),
+                )
+            )
+        }
+        return true
+    }
+
+    private fun announceJoin(session: PlayerSession, server: String) = publish(
+        PlayerNetworkJoinRedisEvent(
+            uuid = session.uuid,
+            name = session.name,
+            sessionId = session.sessionId,
+            proxy = session.currentProxyName,
+            server = server,
+            group = groupOf(server),
+            transferred = session.transferred,
         )
-        val removed = PlayerSessionService.remove(session)
-        playerRpcService.recordLeave(session.uuid, session.currentServerName, session.currentProxyName)
-        return removed
+    )
+
+    private fun publish(event: RedisEvent) {
+        try {
+            publisher(event)
+        } catch (e: Exception) {
+            // Redis down: the session change is stored (or will be repaired); only the
+            // announcement is lost.
+            log.atWarning().withCause(e).log("Failed to publish %s", event::class.simpleName)
+        }
     }
 }

@@ -109,7 +109,12 @@ Redis:
 | bucket   | `surf-core:player:login-lock:<uuid>`     | Velocity: serializes the logins of one account across proxies, 5 s     |
 | set cache| `surf-core:transfer:transferring-uuids`  | players in a proxy transfer, 15 s                                       |
 
-Events/requests: `SurfEventFireRedisEvent` (network events such as `SurfPlayerConnectEvent`),
+Events/requests: the presence events `PlayerNetworkJoinRedisEvent`, `PlayerNetworkQuitRedisEvent`
+and `PlayerServerSwitchRedisEvent` (core-common `player.redis`, published by
+`PlayerSessionLifecycle` after the session change was stored, carrying the session id and the
+groups of the servers; `NetworkEventRelay` turns them into the surf-api events of
+`api.player.event` on every node), `ServerLifecycleRedisEvent` (launcher-api, phase
+`STARTING`/`ONLINE`/`STOPPING`; turned into the events of `api.server.event`),
 `SurfPlayerMessageRedisEvent` (`SurfPlayer.sendText`), `SendPlayerToServerRequest` /
 `SendPlayerToProxyRequest` (transfers), `ShutdownServerRequest`, `ExecuteCommandServerRequest`,
 `DuplicateLoginGuard.EvictRequest` (Velocity: the proxy owning an account's session drops that
@@ -128,9 +133,9 @@ a server or proxy enters `surf-core:server:servers` / `:proxies` as `STARTING` r
 is connected (still while loading, so plugins loading after surf-core find it), becomes
 `RUNNING` only after its *last* feature is enabled, and on shutdown publishes the stopping event,
 sets `STOPPING` and removes itself, each write awaited for at most 3 s before Redis closes. The
-start and online events (`SurfServerStartEvent`, `SurfServerOnlineEvent`) are fired by the server
-itself unless the surf-core launcher started it (system property `LAUNCHED_BY_CORE`), which
-fires them instead. If surf-core fails to start, Paper and Velocity shut down (they must not take
+start and online announcements (`ServerLifecycleRedisEvent` `STARTING`/`ONLINE`) are published by
+the server itself unless the surf-core launcher started it (system property `LAUNCHED_BY_CORE`),
+which publishes them instead. If surf-core fails to start, Paper and Velocity shut down (they must not take
 players without it); Minestom closes what it opened and leaves the decision to surf-api.
 surf-core does not support being disabled and enabled again in the same process (`/reload`,
 plugin managers): its connections and stores are closed for good on disable.

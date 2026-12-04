@@ -8,6 +8,7 @@ import dev.slne.surf.api.core.messages.adventure.buildText
 import dev.slne.surf.api.core.messages.adventure.plain
 import dev.slne.surf.core.core.client.command.CommandHelp
 import dev.slne.surf.core.core.client.command.HelpEntry
+import dev.slne.surf.core.core.client.config.ConfigStore
 import dev.slne.surf.core.core.client.i18n.SurfTranslations
 import dev.slne.surf.core.core.client.i18n.formatDateTime
 import dev.slne.surf.core.core.client.i18n.language
@@ -71,6 +72,7 @@ fun unknownText(language: String): String = SurfTranslations.translator.raw("dea
 fun CommandSender.sendDeathInfoMessage(death: Death, lastDeath: Boolean = false) {
     val language = language()
     val location = death.location
+    val ownServer = ConfigStore.identity.server
     val playerName = server.getOfflinePlayer(death.playerUuid).name ?: unknownText(language)
     val reason = death.reason ?: SurfTranslations.translate(language, "deathmessages.info.reason-unknown")
 
@@ -86,15 +88,27 @@ fun CommandSender.sendDeathInfoMessage(death: Death, lastDeath: Boolean = false)
         separator,
         line(if (lastDeath) "player-last" else "player", playerName),
         line("time", death.diedAt.formatDateTime(language)),
-        line("world", location.world?.name ?: unknownText(language)),
-        line("coordinates", "${location.blockX} ${location.blockY} ${location.blockZ}"),
+        line("server", death.server ?: ownServer.takeIf { location != null } ?: unknownText(language)),
+        line("world", death.world?.name ?: unknownText(language)),
+        line("coordinates", death.blockCoordinates()),
         line("death-id", death.deathUuid.toString()),
         line("reason", reason),
         SurfTranslations.translate(
             language, "deathmessages.info.buttons",
-            "teleport" to SurfTranslations.translate(language, "deathmessages.info.teleport-button")
-                .hoverEvent(SurfTranslations.translate(language, "deathmessages.info.teleport-hover"))
-                .clickEvent(ClickEvent.runCommand(location.toTeleportCommand())),
+            // a death on another server (or in a world gone since) cannot be teleported to from here
+            "teleport" to if (location != null) {
+                SurfTranslations.translate(language, "deathmessages.info.teleport-button")
+                    .hoverEvent(SurfTranslations.translate(language, "deathmessages.info.teleport-hover"))
+                    .clickEvent(ClickEvent.runCommand(location.toTeleportCommand()))
+            } else {
+                SurfTranslations.translate(language, "deathmessages.info.teleport-unavailable")
+                    .hoverEvent(
+                        SurfTranslations.translate(
+                            language, "deathmessages.info.teleport-unavailable-hover",
+                            "server" to (death.server ?: unknownText(language)),
+                        )
+                    )
+            },
             "inventory" to SurfTranslations.translate(language, "deathmessages.info.inventory-button")
                 .hoverEvent(SurfTranslations.translate(language, "deathmessages.info.inventory-hover"))
                 .clickEvent(ClickEvent.runCommand("/death inventory ${death.deathUuid}")),

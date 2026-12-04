@@ -31,13 +31,15 @@ object LokiPushBody {
 
     /**
      * The push body of [lines] for [identity]; [errorInfo] tells the code and plugin of a line's
-     * throwable, [pluginOf] the plugin of a logger name.
+     * throwable, [pluginOf] the plugin of a logger name. [redact] is applied to each line's whole
+     * text, its stack trace included (see [render]).
      */
     fun build(
         identity: MonitoringIdentity,
         lines: List<LogLine>,
         errorInfo: (Throwable) -> LogErrorInfo? = { null },
         pluginOf: (String) -> String? = { null },
+        redact: (String) -> String = { it },
     ): String {
         val byLevel = lines.groupBy { it.level }
         val out = StringBuilder(lines.size * 200 + 64)
@@ -57,7 +59,7 @@ object LokiPushBody {
                 if (index > 0) out.append(',')
                 val info = line.thrown?.let { runCatching { errorInfo(it) }.getOrNull() }
                 val plugin = line.plugin ?: info?.plugin ?: runCatching { pluginOf(line.logger) }.getOrNull()
-                value(out, line, info?.code, plugin)
+                value(out, line, info?.code, plugin, redact)
             }
             out.append("]}")
         }
@@ -65,9 +67,9 @@ object LokiPushBody {
         return out.toString()
     }
 
-    private fun value(out: StringBuilder, line: LogLine, code: String?, plugin: String?) {
+    private fun value(out: StringBuilder, line: LogLine, code: String?, plugin: String?, redact: (String) -> String) {
         out.append("[\"").append(line.epochNanos).append("\",")
-        string(out, render(line))
+        string(out, render(line, redact))
         out.append(",{")
         field(out, "logger", line.logger, first = true)
         field(out, "thread", line.thread)
@@ -92,14 +94,20 @@ object LokiPushBody {
         return if (name.first().isDigit()) "_$name" else name
     }
 
-    /** The text of [line]: the message without colour codes, plus the stack trace if any. */
-    fun render(line: LogLine): String {
+    /**
+     * The text of [line]: the message without colour codes, plus the stack trace if any, through
+     * [redact] as a whole. The stack trace holds the exception messages (Bukkit's
+     * `CommandException` carries the command line, a `ConnectException` the address), so redacting
+     * only the message would ship them.
+     */
+    fun render(line: LogLine, redact: (String) -> String = { it }): String {
         var text = clean(line.message)
         line.thrown?.let { thrown ->
             val trace = StringWriter()
             runCatching { thrown.printStackTrace(PrintWriter(trace)) }
             text = if (text.isEmpty()) trace.toString().trimEnd() else "$text\n${trace.toString().trimEnd()}"
         }
+        text = redact(text)
         return if (text.length > MAX_LINE_CHARS) text.take(MAX_LINE_CHARS) + "… (truncated)" else text
     }
 

@@ -6,6 +6,7 @@ import dev.slne.surf.monitoring.loki.LogErrorInfo
 import dev.slne.surf.monitoring.loki.LogLine
 import dev.slne.surf.monitoring.loki.LoggerAttribution
 import dev.slne.surf.monitoring.loki.LokiPushBody
+import dev.slne.surf.monitoring.loki.LokiShipper
 import dev.slne.surf.monitoring.metrics.MetricsHttpServer
 import dev.slne.surf.monitoring.metrics.RpcMetrics
 import dev.slne.surf.monitoring.metrics.SurfMetrics
@@ -43,6 +44,7 @@ class MonitoringTest {
                 "SURF_CORE_LOKI_URL" to "http://loki:3100/",
                 "SURF_CORE_METRICS_PORT" to "9400",
                 "SURF_CORE_METRICS_TOKEN" to "secret",
+                "SURF_CORE_METRICS_BIND" to "10.0.0.5",
             )::get
         )
 
@@ -50,6 +52,7 @@ class MonitoringTest {
         assertEquals("http://proxy/loki/api/v1/push", MonitoringEnvironment.pushUrl("http://proxy/loki/api/v1/push"))
         assertNull(MonitoringEnvironment.pushUrl("not a url"))
         assertEquals(9400, environment.metricsPort)
+        assertEquals("10.0.0.5", environment.metricsBind)
         assertTrue(environment.metricsEndpoint)
         assertEquals("surf", environment.network)
         assertEquals("SURF_CORE_LOKI_URL", environment.nameOf(MonitoringEnvironment.LOKI_URL))
@@ -91,6 +94,28 @@ class MonitoringTest {
         assertEquals("ABCDEF12", metadata.text("error_code"))
         assertEquals("surf-test", metadata.text("plugin"))
         assertEquals("a-uuid", metadata.text("player"))
+    }
+
+    @Test
+    fun `the shipped stack trace loses private command arguments and addresses`() {
+        val pushed = java.util.concurrent.CopyOnWriteArrayList<String>()
+        val shipper = LokiShipper({ identity }, { body ->
+            pushed += java.util.zip.GZIPInputStream(body.inputStream()).readBytes().decodeToString()
+            204
+        })
+        val failure = RuntimeException(
+            "Unhandled exception executing 'msg Alex my secret' in plugin Msg v1",
+            java.net.ConnectException("Connection refused: /203.0.113.7:25565"),
+        )
+        shipper.start()
+        shipper.offer(LogLine(1L, "ERROR", "Minecraft", "Server thread", "Command exception: /msg Alex my secret", thrown = failure))
+        shipper.stop()
+
+        val text = streams(pushed.single()).single().jsonObject["values"]!!.jsonArray[0].jsonArray[1].jsonPrimitive.content
+        assertTrue(text.startsWith("Command exception: /msg <redacted>\n"), text)
+        assertTrue("Unhandled exception executing 'msg <redacted>' in plugin Msg v1" in text, text)
+        assertTrue("Connection refused: /<ip>:25565" in text, text)
+        assertFalse("secret" in text || "203.0.113.7" in text, text)
     }
 
     @Test
@@ -144,7 +169,7 @@ class MonitoringTest {
 
     @Test
     fun `the metrics endpoint serves the registry and refuses requests without the token`() {
-        val server = MetricsHttpServer.start(0, "secret") { "surf_core_test 1\n" }
+        val server = MetricsHttpServer.start(0, "secret", bind = "127.0.0.1") { "surf_core_test 1\n" }
         try {
             val client = HttpClient.newHttpClient()
             fun get(token: String?): HttpResponse<String> {

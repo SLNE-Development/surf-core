@@ -2,6 +2,7 @@ package dev.slne.surf.core.core.common.commandcontrol
 
 import dev.slne.surf.core.core.common.config.ConfigIdentity
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 
@@ -47,6 +48,35 @@ class CommandGroupsTest {
         assertEquals("/wand", "//wand".commandLabel)
         assertEquals("minecraft:give", "/minecraft:give @s stone".commandLabel)
         assertEquals("msg", CommandGroups.normalize(" /MSG "))
+    }
+
+    @Test
+    fun `registered labels keep their own slash`() {
+        // WorldEdit registers `//wand` as `/wand`; the stored form of `//wand` is `/wand` too
+        assertEquals("/wand", CommandGroups.label("/Wand"))
+        assertEquals(CommandGroups.normalize("//wand"), CommandGroups.label("/wand"))
+        assertEquals(setOf("/wand", "/set"), CommandGroups.slashCommands(listOf("/wand", "/Set", "wand", "worldedit:/wand", "msg")))
+    }
+
+    @Test
+    fun `suggestions are only answered for allowed labels, with or without slash`() {
+        val allowed = setOf("msg", "/wand")
+
+        assertTrue(CommandGroups.suggestionAllowed("/msg No", allowed))
+        assertTrue(CommandGroups.suggestionAllowed("msg No", allowed))
+        assertTrue(CommandGroups.suggestionAllowed("//wand x", allowed))
+        assertFalse(CommandGroups.suggestionAllowed("/secret arg", allowed))
+        assertFalse(CommandGroups.suggestionAllowed("secret arg", allowed))
+        assertFalse(CommandGroups.suggestionAllowed("/wand x", allowed), "`/wand x` is the label `wand`")
+    }
+
+    @Test
+    fun `root suggestion requests are refused`() {
+        val allowed = setOf("msg")
+
+        for (request in listOf("", "/", "m", "/m", "/msg", "msg")) {
+            assertFalse(CommandGroups.suggestionAllowed(request, allowed), request)
+        }
     }
 
     @Test

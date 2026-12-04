@@ -5,6 +5,7 @@ import dev.slne.surf.api.core.messages.adventure.buildText
 import dev.slne.surf.api.core.messages.pagination.PageButton
 import dev.slne.surf.api.core.messages.pagination.Pagination
 import dev.slne.surf.api.core.messages.pagination.PaginationBuilder
+import dev.slne.surf.core.core.common.i18n.DateTimePatterns
 import java.time.OffsetDateTime
 import java.time.format.DateTimeFormatter
 import java.util.concurrent.ConcurrentHashMap
@@ -19,15 +20,17 @@ import net.kyori.adventure.text.event.HoverEvent
  * durations, paginated lists and confirmation buttons. See docs/translations.md.
  */
 
-private val dateTimeFormatters = ConcurrentHashMap<String, DateTimeFormatter>()
+private val dateTimeFormatters = ConcurrentHashMap<Pair<String, String>, DateTimeFormatter>()
 
 /**
  * This moment written with the pattern of `common.time.date-time-pattern` in [language]
- * (`dd.MM.yyyy HH:mm` in German).
+ * (`dd.MM.yyyy HH:mm` in German), with month and day names in [language]. An unusable pattern
+ * (an edit the microservice did not refuse, a stale cache) falls back to
+ * [DateTimePatterns.FALLBACK].
  */
 fun OffsetDateTime.formatDateTime(language: String): String {
-    val pattern = SurfTranslations.translator.raw("common.time.date-time-pattern", language)
-    return format(dateTimeFormatters.computeIfAbsent(pattern) { DateTimeFormatter.ofPattern(it) })
+    val pattern = SurfTranslations.translator.raw(DateTimePatterns.DATE_TIME_KEY, language)
+    return format(dateTimeFormatters.computeIfAbsent(pattern to language) { (p, l) -> DateTimePatterns.formatter(p, l) })
 }
 
 /**

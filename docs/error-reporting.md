@@ -53,7 +53,9 @@ construction; Minestom: `onLoad`; microservice: construction) and are **server-w
 The same throwable is reported once, even if it passes several hooks (a wrapper reports it and logs
 it; Paper wraps a listener failure in an `EventException`): the first hook wins, later ones see it
 (or one of its causes) as already reported. Error storms are cut to 20 events per fingerprint and
-minute (command and connection failures, which a player got a code for, are always sent).
+minute. Command and connection failures, which a player can repeat at will, are cut to 5 per
+fingerprint and player and minute; a repeat that is not sent gets the code of the event that was
+sent in that minute, so the code the player sees can always be found.
 
 ## Tags
 

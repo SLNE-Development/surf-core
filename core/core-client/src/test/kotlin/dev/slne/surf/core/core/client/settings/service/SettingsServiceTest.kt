@@ -3,6 +3,8 @@ package dev.slne.surf.core.core.client.settings.service
 import dev.slne.surf.core.api.settings.setting.PlayerSetting
 import dev.slne.surf.core.api.settings.setting.Setting
 import java.util.*
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.async
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.yield
@@ -25,6 +27,18 @@ class SettingsServiceTest {
         val created = mutableListOf<Map<String, String>>()
         val published = mutableListOf<Set<String>>()
 
+        /** Every setting stored in the database. */
+        val settings = linkedMapOf<String, Setting>()
+
+        /** While set, [findAllSettings] reads the settings and then waits for it before returning. */
+        var findAllGate: CompletableDeferred<Unit>? = null
+
+        override suspend fun findAllSettings(): List<Setting> {
+            val snapshot = settings.values.toList()
+            findAllGate?.await()
+            return snapshot
+        }
+
         override suspend fun findPlayerSettings(playerUuid: UUID): Map<String, String> {
             if (failLoads > 0) {
                 failLoads--
@@ -42,7 +56,7 @@ class SettingsServiceTest {
 
         override suspend fun createSettings(defaultValues: Map<String, String>): List<Setting> {
             created += defaultValues
-            return defaultValues.map { (name, default) -> Setting(name, default) }
+            return defaultValues.map { (name, default) -> Setting(name, default).also { settings[name] = it } }
         }
 
         override suspend fun publishSaved(playerUuid: UUID, values: Map<String, String>) {}
@@ -154,6 +168,28 @@ class SettingsServiceTest {
         assertEquals(listOf(mapOf(pings to "false")), backend.created)
         assertEquals(listOf(setOf(pings)), backend.published)
         assertEquals("false", setting(pings).defaultValue)
+    }
+
+    @Test
+    fun `a refresh that read before a registration does not drop the registered setting`() = runBlocking {
+        val gate = CompletableDeferred<Unit>()
+        backend.findAllGate = gate
+        val news = "$prefix:news"
+
+        // a refresh (another server announced settings) reads the database and waits for its answer
+        val refresh = launch { SettingsService.refreshSettings() }
+        yield()
+
+        // meanwhile a plugin registers a new setting
+        val creation = async { SettingsService.createSetting(news, "true") }
+        yield()
+
+        gate.complete(Unit)
+        refresh.join()
+
+        assertEquals(Setting(news, "true"), creation.await())
+        assertEquals("true", setting(news).defaultValue)
+        backend.findAllGate = null
     }
 
     @Test

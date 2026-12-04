@@ -50,7 +50,4 @@ object AccountRpcServiceImpl : AccountRpcService {
         )
         return AccountMemberChange(result, accountOwnerUuid)
     }
-
-    override suspend fun completeNames(input: String, maxSuggestions: Int): List<String> =
-        AccountRepository.completeAccountNameSuggestions(input, maxSuggestions)
 }

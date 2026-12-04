@@ -37,8 +37,6 @@ interface AccountRpcService {
     suspend fun addMember(accountId: UUID, executor: UUID, target: UUID): AccountMemberChange
 
     suspend fun removeMember(accountId: UUID, executor: UUID, target: UUID): AccountMemberChange
-
-    suspend fun completeNames(input: String, maxSuggestions: Int): List<String>
 }
 
 /** The outcome of adding or removing a member, with the owner whose cached default account changed. */

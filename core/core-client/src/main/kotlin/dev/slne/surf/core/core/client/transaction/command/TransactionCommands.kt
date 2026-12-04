@@ -456,7 +456,6 @@ object TransactionCommands {
         return when (ClientCurrencyService.createCurrency(currency)) {
             CurrencyCreateResult.SUCCESS -> answer(language, "transaction.currency.created", shown)
             CurrencyCreateResult.ALREADY_EXISTS -> fail(language, "transaction.currency.already-exists", shown)
-            CurrencyCreateResult.DEFAULT_ALREADY_EXISTS -> fail(language, "transaction.currency.default-exists")
             CurrencyCreateResult.INVALID_NAME -> fail(language, "transaction.currency.invalid-name", "name" to name)
             CurrencyCreateResult.INVALID_SYMBOL -> fail(language, "transaction.currency.invalid-symbol", "symbol" to symbol)
         }

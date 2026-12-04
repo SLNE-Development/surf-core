@@ -3,7 +3,6 @@ package dev.slne.surf.core.microservice.transaction.db.account
 import dev.slne.surf.core.api.transaction.account.member.results.AccountMemberResult
 import dev.slne.surf.core.api.transaction.account.result.AccountDeleteResult
 import dev.slne.surf.core.core.common.transaction.account.AccountImpl
-import dev.slne.surf.database.libs.org.jetbrains.exposed.v1.r2dbc.Query
 import java.util.*
 
 /**
@@ -12,8 +11,6 @@ import java.util.*
  * Backed by [AccountRepositoryImpl] / Exposed tables.
  */
 interface AccountRepository {
-
-    fun findAccountIDByIdQuery(accountId: UUID): Query
 
     /**
      * Loads an account by its public [accountId] including member UUIDs.
@@ -81,11 +78,6 @@ interface AccountRepository {
      * deleting a referenced account.
      */
     suspend fun deleteAccount(accountId: UUID): AccountDeleteResult
-
-    /**
-     * Returns up to [maxSuggestions] account names containing [input], ordered by last update.
-     */
-    suspend fun completeAccountNameSuggestions(input: String, maxSuggestions: Int): List<String>
 
     companion object : AccountRepository by AccountRepositoryImpl()
 }

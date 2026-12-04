@@ -5,14 +5,22 @@ import java.time.LocalDate
 
 /**
  * Checks whether every day strictly between [lastLogin] and [today] is covered by a
- * streak pause, so the streak survives e.g. maintenance downtimes.
+ * streak pause, so the streak survives e.g. maintenance downtimes. `false` if [today] is not
+ * after [lastLogin] or there are no pauses.
  */
 fun isGapBridgedByPauses(
     pauses: List<PlaytimeStreakPause>,
     lastLogin: LocalDate,
     today: LocalDate
+): Boolean = isGapBridged(pauses.map { it.startDate..it.endDate }, lastLogin, today)
+
+/** [isGapBridgedByPauses] for pauses given as date ranges. */
+fun isGapBridged(
+    pauses: List<ClosedRange<LocalDate>>,
+    lastLogin: LocalDate,
+    today: LocalDate
 ): Boolean {
-    if (pauses.isEmpty()) {
+    if (pauses.isEmpty() || !today.isAfter(lastLogin)) {
         return false
     }
 

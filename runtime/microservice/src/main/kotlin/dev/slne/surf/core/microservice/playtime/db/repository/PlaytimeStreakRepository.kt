@@ -8,7 +8,9 @@ import dev.slne.surf.core.core.common.playtime.rpc.LoginStreakUpdate
 import dev.slne.surf.core.microservice.playtime.db.table.PlaytimeSessionsTable
 import dev.slne.surf.core.microservice.playtime.db.table.PlaytimeStreakPausesTable
 import dev.slne.surf.core.microservice.playtime.db.table.PlaytimeStreaksTable
-import dev.slne.surf.core.microservice.playtime.streak.isGapBridgedByPauses
+import dev.slne.surf.core.microservice.playtime.streak.LoginStreaks
+import dev.slne.surf.core.microservice.playtime.streak.PlaytimeClock
+import dev.slne.surf.core.microservice.playtime.streak.StreakState
 import dev.slne.surf.database.libs.org.jetbrains.exposed.v1.core.eq
 import dev.slne.surf.database.libs.org.jetbrains.exposed.v1.r2dbc.select
 import dev.slne.surf.database.libs.org.jetbrains.exposed.v1.r2dbc.selectAll
@@ -49,49 +51,77 @@ object PlaytimeStreakRepository {
     }
 
     /**
-     * Advances the stored streak of [playerUuid] for a login on [today]: a first login creates it
-     * from the sessions (counting today), a login the day after the last one (or after a gap
-     * covered completely by streak pauses) extends it, a second login on the same day keeps it and
-     * every other login resets it to one day.
+     * Advances the stored streak of [playerUuid] for a login today ([PlaytimeClock]), following
+     * [LoginStreaks.advance]; a player without a stored streak gets one calculated from their
+     * sessions ([LoginStreaks.firstLogin]).
      */
-    suspend fun updateLoginStreak(playerUuid: UUID, today: LocalDate): LoginStreakUpdate = suspendTransaction {
+    suspend fun updateLoginStreak(playerUuid: UUID): LoginStreakUpdate = suspendTransaction {
+        updateLoginStreak(playerUuid, PlaytimeClock.today(), loadPauseRanges())
+    }
+
+    /**
+     * [updateLoginStreak] for several players in one transaction, for players who stay online
+     * across midnight. Players whose streak already counts today are only read.
+     */
+    suspend fun updateLoginStreaks(playerUuids: Set<UUID>): Map<UUID, LoginStreakUpdate> {
+        if (playerUuids.isEmpty()) return emptyMap()
+
+        return suspendTransaction {
+            val today = PlaytimeClock.today()
+            val pauses = loadPauseRanges()
+
+            playerUuids.associateWith { updateLoginStreak(it, today, pauses) }
+        }
+    }
+
+    private suspend fun updateLoginStreak(
+        playerUuid: UUID,
+        today: LocalDate,
+        pauses: List<ClosedRange<LocalDate>>
+    ): LoginStreakUpdate {
         val stored = findStreakInformation(playerUuid)
 
         if (stored == null) {
-            val calculated = calculateStreak(playerUuid) + 1
-            saveStreak(playerUuid, calculated, today)
+            val created = LoginStreaks.firstLogin(loadLoginDates(playerUuid), pauses, today)
+            saveStreak(playerUuid, created.current, checkNotNull(created.lastLogin))
 
-            return@suspendTransaction LoginStreakUpdate.Created(
-                PlaytimeStreak(playerUuid, calculated, calculated, today)
+            return LoginStreakUpdate.Created(
+                PlaytimeStreak(playerUuid, created.current, created.current, created.lastLogin)
             )
         }
 
-        val lastLogin = stored.lastLoginDate
-        val newStreak = when {
-            lastLogin == null -> 1
-            lastLogin.isEqual(today) -> stored.currentLoginStreak
-            lastLogin.plusDays(1).isEqual(today) -> stored.currentLoginStreak + 1
-            isGapBridgedByPauses(PlaytimeStreakPauseRepository.findAllPauses(), lastLogin, today) ->
-                stored.currentLoginStreak + 1
+        val before = StreakState(stored.currentLoginStreak, stored.lastLoginDate)
+        val after = LoginStreaks.advance(before, today, pauses)
 
-            else -> 1
+        if (after != before) {
+            saveStreak(playerUuid, after.current, checkNotNull(after.lastLogin))
         }
 
-        saveStreak(playerUuid, newStreak, today)
-
-        LoginStreakUpdate.Updated(
-            PlaytimeStreak(playerUuid, newStreak, maxOf(stored.longestLoginStreak, newStreak), today)
+        return LoginStreakUpdate.Updated(
+            PlaytimeStreak(playerUuid, after.current, maxOf(stored.longestLoginStreak, after.current), after.lastLogin)
         )
     }
 
+    /**
+     * The current login streak of [playerUuid] as of today ([PlaytimeClock]), without storing
+     * anything: the stored streak while it is still running, otherwise `0`; for a player without a
+     * stored streak the one calculated from their sessions up to their last login day, if it is
+     * still running.
+     */
     suspend fun calculateStreak(playerUuid: UUID) = suspendTransaction {
-        val loginDates = loadLoginDates(playerUuid)
+        val today = PlaytimeClock.today()
+        val pauses = loadPauseRanges()
+        val stored = findStreakInformation(playerUuid)
 
-        if (loginDates.isEmpty()) {
-            return@suspendTransaction 0
+        val state = if (stored != null) {
+            StreakState(stored.currentLoginStreak, stored.lastLoginDate)
+        } else {
+            val loginDates = loadLoginDates(playerUuid).filterTo(mutableObjectSetOf()) { !it.isAfter(today) }
+            val lastLogin = loginDates.maxOrNull() ?: return@suspendTransaction 0
+            StreakState(LoginStreaks.count(loginDates, pauses, lastLogin), lastLogin)
         }
 
-        countStreak(loginDates, loadPauseRanges(), LocalDate.now())
+        LoginStreaks.currentOn(state, today, pauses)
     }
 
     /**
@@ -106,7 +136,7 @@ object PlaytimeStreakRepository {
         }
 
         val lastLogin = loginDates.max()
-        val streak = countStreak(loginDates, loadPauseRanges(), lastLogin)
+        val streak = LoginStreaks.count(loginDates, loadPauseRanges(), lastLogin)
 
         val newHighest = maxOf(loadHighestStreak(playerUuid), streak)
 
@@ -150,7 +180,7 @@ object PlaytimeStreakRepository {
 
         for ((uuid, loginDates) in loginDatesByPlayer) {
             val lastLogin = loginDates.max()
-            val streak = countStreak(loginDates, pauses, lastLogin)
+            val streak = LoginStreaks.count(loginDates, pauses, lastLogin)
             val newHighest = maxOf(highestByPlayer.getInt(uuid), streak)
 
             PlaytimeStreaksTable.upsert(PlaytimeStreaksTable.playerUuid) {
@@ -177,33 +207,7 @@ object PlaytimeStreakRepository {
         .map { it[PlaytimeSessionsTable.startTime].toLocalDate() }
         .toCollection(mutableObjectSetOf())
 
-    private suspend fun loadPauseRanges() = PlaytimeStreakPausesTable.selectAll()
+    private suspend fun loadPauseRanges(): List<ClosedRange<LocalDate>> = PlaytimeStreakPausesTable.selectAll()
         .map { it[PlaytimeStreakPausesTable.startDate]..it[PlaytimeStreakPausesTable.endDate] }
         .toList()
-
-    private fun countStreak(
-        loginDates: Set<LocalDate>,
-        pauses: List<ClosedRange<LocalDate>>,
-        from: LocalDate
-    ): Int {
-        val earliestLogin = loginDates.min()
-        var streak = 0
-        var expected = from
-
-        while (!expected.isBefore(earliestLogin)) {
-            when {
-                expected in loginDates -> {
-                    streak++
-                    expected = expected.minusDays(1)
-                }
-
-                // paused days without a login neither break nor count toward the streak
-                pauses.any { expected in it } -> expected = expected.minusDays(1)
-
-                else -> break
-            }
-        }
-
-        return streak
-    }
 }

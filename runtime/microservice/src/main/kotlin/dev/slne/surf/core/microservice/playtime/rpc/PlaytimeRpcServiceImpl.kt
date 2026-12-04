@@ -50,8 +50,11 @@ object PlaytimeRpcServiceImpl : PlaytimeRpcService {
     override suspend fun calculateStreak(playerUuid: UUID): Int =
         PlaytimeStreakRepository.calculateStreak(playerUuid)
 
-    override suspend fun updateLoginStreak(playerUuid: UUID, today: LocalDate): LoginStreakUpdate =
-        PlaytimeStreakRepository.updateLoginStreak(playerUuid, today)
+    override suspend fun updateLoginStreak(playerUuid: UUID): LoginStreakUpdate =
+        PlaytimeStreakRepository.updateLoginStreak(playerUuid)
+
+    override suspend fun updateLoginStreaks(playerUuids: Set<UUID>): Map<UUID, LoginStreakUpdate> =
+        PlaytimeStreakRepository.updateLoginStreaks(playerUuids)
 
     override suspend fun recalculateStreak(playerUuid: UUID): PlaytimeStreak? =
         PlaytimeStreakRepository.recalculateStreak(playerUuid)

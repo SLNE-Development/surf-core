@@ -67,14 +67,25 @@ interface PlaytimeRpcService {
 
     suspend fun findStreak(playerUuid: UUID): PlaytimeStreak?
 
-    /** Calculates the login streak of [playerUuid] up to today from the stored sessions, without storing it. */
+    /**
+     * The current login streak of [playerUuid] as of today, without storing anything: the stored
+     * streak while it is still running (a login today would continue it), `0` once it expired; for
+     * a player without a stored streak the one calculated from their sessions.
+     */
     suspend fun calculateStreak(playerUuid: UUID): Int
 
     /**
-     * Advances the stored login streak of [playerUuid] for a login on [today] (the date of the
-     * client, which may live in another time zone than the microservice) and stores it.
+     * Advances the stored login streak of [playerUuid] for a login today and stores it. The
+     * microservice decides which day "today" is (its configured playtime zone), so servers with
+     * different clocks cannot disagree.
      */
-    suspend fun updateLoginStreak(playerUuid: UUID, today: LocalDate): LoginStreakUpdate
+    suspend fun updateLoginStreak(playerUuid: UUID): LoginStreakUpdate
+
+    /**
+     * [updateLoginStreak] for several players at once, for the players who stay online across
+     * midnight; returns the update of each.
+     */
+    suspend fun updateLoginStreaks(playerUuids: Set<UUID>): Map<UUID, LoginStreakUpdate>
 
     /**
      * Recalculates and stores the login streak of [playerUuid] as of their last login. Returns

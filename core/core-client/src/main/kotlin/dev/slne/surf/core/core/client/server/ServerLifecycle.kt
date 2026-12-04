@@ -31,17 +31,28 @@ object ServerLifecycle {
     private val log = logger()
 
     /**
-     * The system property the launcher sets on the processes it starts. Same value as
-     * `LauncherConstants.PROPERTY_LAUNCHED_BY_CORE` (launcher-api is not a dependency of every
-     * platform).
+     * The system property older launchers set on `java …` commands. Same value as
+     * `LauncherConstants.PROPERTY_LAUNCHED_BY_CORE` (launcher-api is not a dependency of
+     * core-client).
      */
     const val LAUNCHED_BY_CORE_PROPERTY = "LAUNCHED_BY_CORE"
+
+    /**
+     * The environment variable the launcher sets for every command, start scripts included. Same
+     * value as `LauncherConstants.ENV_LAUNCHED_BY_CORE`.
+     */
+    const val LAUNCHED_BY_CORE_ENV = "SURF_LAUNCHED_BY_CORE"
 
     /** How long each shutdown write may take before it is given up. */
     val SHUTDOWN_WRITE_TIMEOUT: Duration = 3.seconds
 
-    /** Whether the surf-core launcher started this process (it fires start and online events). */
-    val launchedByCore: Boolean get() = System.getProperty(LAUNCHED_BY_CORE_PROPERTY) != null
+    /**
+     * Whether the surf-core launcher started this process (it fires start and online events), the
+     * same check as `LauncherConstants.isLaunchedByCore()`.
+     */
+    val launchedByCore: Boolean
+        get() = System.getProperty(LAUNCHED_BY_CORE_PROPERTY) != null ||
+                !System.getenv(LAUNCHED_BY_CORE_ENV).isNullOrBlank()
 
     /** Adds [server] (state `STARTING`) to the registry and fires the start event. */
     fun registerStarting(server: CommonSurfServer) {

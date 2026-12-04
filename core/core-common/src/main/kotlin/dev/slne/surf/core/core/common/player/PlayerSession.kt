@@ -16,6 +16,9 @@ import kotlinx.serialization.Serializable
  * @property sessionId identifies one connection; a reconnect gets a new one
  * @property ipAddress the address the player connects from, as text
  * @property transferred whether the player arrived through a proxy transfer
+ * @property announced whether the player arrived on a server and the network join was announced
+ *   (`SurfPlayerGlobalConnectEvent`); only then is the leave announced when the session is removed,
+ *   by whichever node removes it
  */
 @Serializable
 data class PlayerSession(
@@ -28,4 +31,5 @@ data class PlayerSession(
     val currentProxyName: String? = null,
     val ipAddress: String? = null,
     val transferred: Boolean = false,
+    val announced: Boolean = false,
 )

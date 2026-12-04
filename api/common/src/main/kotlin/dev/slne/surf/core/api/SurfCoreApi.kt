@@ -5,7 +5,6 @@ import dev.slne.surf.core.api.chat.SurfChatApi
 import dev.slne.surf.core.api.clan.SurfClanApi
 import dev.slne.surf.core.api.connection.SurfConnectionApi
 import dev.slne.surf.core.api.contentcreator.SurfContentCreatorApi
-import dev.slne.surf.core.api.event.SurfEvent
 import dev.slne.surf.core.api.friends.SurfFriendsApi
 import dev.slne.surf.core.api.i18n.SurfTranslationsApi
 import dev.slne.surf.core.api.i18n.TranslationRegistration
@@ -25,16 +24,19 @@ import dev.slne.surf.core.api.transaction.SurfTransactionApi
 import dev.slne.surf.core.api.vanish.SurfVanishApi
 import it.unimi.dsi.fastutil.objects.ObjectSet
 import java.util.*
-import kotlin.reflect.KClass
 import net.kyori.adventure.audience.Audience
 import net.kyori.adventure.text.Component
 
 private val api = requiredService<SurfCoreApi>()
 
 /**
- * Single entry point of surf-core: players, servers, network events and every feature API.
+ * Single entry point of surf-core: players, servers and every feature API.
  *
  * Players are [SurfPlayer] values, online or offline alike; see [player] and [onlinePlayers].
+ *
+ * Network events (a player joining, leaving or switching servers, a server starting or stopping)
+ * are surf-api events in `dev.slne.surf.core.api.player.event` and
+ * `dev.slne.surf.core.api.server.event`: listen to them with surf-api's `SurfEventBus`.
  */
 interface SurfCoreApi {
 
@@ -118,12 +120,6 @@ interface SurfCoreApi {
      */
     fun registerTranslations(namespace: String, classLoader: ClassLoader): TranslationRegistration =
         translations.registerTranslations(namespace, classLoader)
-
-    // ---- Network events ---------------------------------------------------------------------
-
-    fun registerListener(listener: Any)
-    fun fireEvent(event: SurfEvent)
-    fun subscribe(eventClass: KClass<out SurfEvent>, handler: (SurfEvent) -> Unit)
 
     companion object : SurfCoreApi by api {
         val INSTANCE get() = api

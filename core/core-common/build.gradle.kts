@@ -15,6 +15,9 @@ surfMicroservice {
 
 dependencies {
     api(projects.surfCoreApiCommon)
+    // The wire form of the server lifecycle events (ServerLifecycleRedisEvent), which the
+    // launcher publishes too.
+    api(projects.surfCoreLauncherApi)
     // The translation engine (dev.slne.surf.core.i18n, docs/translations.md).
     api(projects.surfCoreI18n)
 

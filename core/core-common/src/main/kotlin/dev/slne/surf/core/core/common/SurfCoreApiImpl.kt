@@ -2,15 +2,12 @@ package dev.slne.surf.core.core.common
 
 import dev.slne.surf.api.core.util.mutableObjectSetOf
 import dev.slne.surf.core.api.SurfCoreApi
-import dev.slne.surf.core.api.event.SurfEvent
 import dev.slne.surf.core.api.player.SurfPlayer
 import dev.slne.surf.core.api.server.CommonSurfServer
 import dev.slne.surf.core.api.server.SurfServer
-import dev.slne.surf.core.core.common.event.SurfEventBus
 import dev.slne.surf.core.core.common.player.PlayerSessionService
 import dev.slne.surf.core.core.common.server.SurfServerService
 import it.unimi.dsi.fastutil.objects.ObjectSet
-import kotlin.reflect.KClass
 
 abstract class SurfCoreApiImpl : SurfCoreApi {
     override fun onlinePlayer(name: String): SurfPlayer? =
@@ -48,10 +45,4 @@ abstract class SurfCoreApiImpl : SurfCoreApi {
 
     override fun getServers() = SurfServerService.servers
     override fun getProxies() = SurfServerService.proxyServers
-
-    override fun subscribe(eventClass: KClass<out SurfEvent>, handler: (SurfEvent) -> Unit) =
-        SurfEventBus.subscribe(eventClass, handler)
-
-    override fun registerListener(listener: Any) = SurfEventBus.registerListener(listener)
-    override fun fireEvent(event: SurfEvent) = SurfEventBus.fire(event)
 }

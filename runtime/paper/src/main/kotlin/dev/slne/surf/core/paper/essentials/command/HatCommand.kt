@@ -1,7 +1,7 @@
 package dev.slne.surf.core.paper.essentials.command
 
+import dev.slne.surf.core.paper.command.visibleEntitySelectorArgumentOnePlayer
 import dev.jorel.commandapi.kotlindsl.commandTree
-import dev.jorel.commandapi.kotlindsl.entitySelectorArgumentOnePlayer
 import dev.jorel.commandapi.kotlindsl.getValue
 import dev.jorel.commandapi.kotlindsl.playerExecutor
 import dev.slne.surf.core.core.client.i18n.sendTranslated
@@ -16,7 +16,7 @@ import org.bukkit.inventory.ItemStack
 fun hatCommand() = commandTree("hat") {
     withPermission(CorePermissions.Essentials.HAT_COMMAND)
     playerExecutor { player, _ -> swapOwnHat(player) }
-    entitySelectorArgumentOnePlayer("player") {
+    visibleEntitySelectorArgumentOnePlayer("player") {
         withPermission(CorePermissions.Essentials.HAT_COMMAND_OTHERS)
         playerExecutor { executor, args ->
             val player: Player by args

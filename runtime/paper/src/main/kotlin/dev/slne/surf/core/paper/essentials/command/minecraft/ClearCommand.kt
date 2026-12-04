@@ -1,5 +1,6 @@
 package dev.slne.surf.core.paper.essentials.command.minecraft
 
+import dev.slne.surf.core.paper.command.visibleEntitySelectorArgumentManyPlayers
 import dev.jorel.commandapi.arguments.Argument
 import dev.jorel.commandapi.kotlindsl.*
 import dev.slne.surf.api.core.messages.Colors
@@ -30,7 +31,7 @@ fun clearCommand() = commandTree("clear") {
         }
     }
 
-    entitySelectorArgumentManyPlayers("targets", allowEmpty = false) {
+    visibleEntitySelectorArgumentManyPlayers("targets", allowEmpty = false) {
         withPermission(CorePermissions.Essentials.CLEAR_COMMAND_OTHERS)
         clearExecutor()
 

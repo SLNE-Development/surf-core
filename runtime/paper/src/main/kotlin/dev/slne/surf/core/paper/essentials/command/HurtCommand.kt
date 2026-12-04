@@ -1,8 +1,8 @@
 package dev.slne.surf.core.paper.essentials.command
 
+import dev.slne.surf.core.paper.command.visibleEntitySelectorArgumentManyEntities
 import dev.jorel.commandapi.kotlindsl.anyExecutor
 import dev.jorel.commandapi.kotlindsl.doubleArgument
-import dev.jorel.commandapi.kotlindsl.entitySelectorArgumentManyEntities
 import dev.jorel.commandapi.kotlindsl.getValue
 import dev.slne.surf.core.core.client.i18n.language
 import dev.slne.surf.core.core.client.i18n.sendTranslated
@@ -21,7 +21,7 @@ fun hurtAction() = PaperAdminAction(
     "essentials.admin.help.hurt",
     "<targets> <amount>",
 ) {
-    entitySelectorArgumentManyEntities("targets", allowEmpty = false)
+    visibleEntitySelectorArgumentManyEntities("targets", allowEmpty = false)
     doubleArgument("amount", min = 0.0)
 
     anyExecutor { sender, args ->

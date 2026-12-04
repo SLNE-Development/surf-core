@@ -5,9 +5,10 @@ import dev.slne.surf.api.core.util.random
 import dev.slne.surf.core.core.client.i18n.sendTranslated
 import dev.slne.surf.core.core.common.permission.CorePermissions
 import dev.slne.surf.core.paper.command.PaperAdminAction
+import dev.slne.surf.core.paper.vanish.util.maySee
 import org.bukkit.Bukkit
 
-/** `/surfcore essentials tpr`: teleports to a random player on this server. */
+/** `/surfcore essentials tpr`: teleports to a random player on this server the sender may see. */
 fun teleportRandomAction() = PaperAdminAction(
     "tpr",
     CorePermissions.Essentials.TELEPORT_RANDOM_COMMAND,
@@ -17,6 +18,7 @@ fun teleportRandomAction() = PaperAdminAction(
         val player = sender.sourcePlayer()
         val selected = Bukkit.getOnlinePlayers()
             .filter { it != player && !it.hasPermission(CorePermissions.Essentials.TELEPORT_RANDOM_BYPASS) }
+            .filter { player.maySee(it.uniqueId) }
             .secureRandomOrNull()
             ?: sender.failTranslated("essentials.tpr.no-player")
 

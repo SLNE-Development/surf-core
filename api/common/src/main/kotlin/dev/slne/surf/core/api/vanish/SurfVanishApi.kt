@@ -6,6 +6,11 @@ import java.util.*
 
 private val instance = requiredFeatureService<SurfVanishApi>("vanish")
 
+/**
+ * Who is vanished. Readable on every platform (Paper, Minestom, Velocity): the state is network-wide.
+ * Players vanish only on Paper. Whether a given viewer may see a vanished player is decided by
+ * [dev.slne.surf.core.api.SurfCoreApi.canSee].
+ */
 interface SurfVanishApi {
 
     /**
@@ -19,7 +24,8 @@ interface SurfVanishApi {
     fun vanishedPlayers(): ObjectSet<UUID>
 
     /**
-     * The UUIDs of all vanished players that are online on this server.
+     * The UUIDs of all vanished players that are online on this server (on a proxy: connected
+     * through it).
      */
     fun onlineVanishedPlayers(): ObjectSet<UUID>
 

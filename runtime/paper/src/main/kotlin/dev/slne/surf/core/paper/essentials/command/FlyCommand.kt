@@ -1,9 +1,9 @@
 package dev.slne.surf.core.paper.essentials.command
 
+import dev.slne.surf.core.paper.command.visibleEntitySelectorArgumentManyPlayers
 import dev.jorel.commandapi.CommandAPICommand
 import dev.jorel.commandapi.kotlindsl.anyExecutor
 import dev.jorel.commandapi.kotlindsl.commandAPICommand
-import dev.jorel.commandapi.kotlindsl.entitySelectorArgumentManyPlayers
 import dev.slne.surf.core.core.client.i18n.sendTranslated
 import dev.slne.surf.core.core.common.permission.CorePermissions
 import dev.slne.surf.core.paper.command.PaperAdminAction
@@ -24,7 +24,7 @@ fun flyCommand() = commandAPICommand("fly") {
 }
 
 private fun CommandAPICommand.configureFly() {
-    entitySelectorArgumentManyPlayers("players", allowEmpty = false, optional = true) {
+    visibleEntitySelectorArgumentManyPlayers("players", allowEmpty = false, optional = true) {
         withPermission(CorePermissions.Essentials.FLY_COMMAND_OTHERS)
     }
 

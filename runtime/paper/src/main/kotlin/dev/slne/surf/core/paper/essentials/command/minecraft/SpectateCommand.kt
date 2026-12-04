@@ -1,9 +1,9 @@
 package dev.slne.surf.core.paper.essentials.command.minecraft
 
+import dev.slne.surf.core.paper.command.visibleEntitySelectorArgumentOneEntity
+import dev.slne.surf.core.paper.command.visibleEntitySelectorArgumentOnePlayer
 import dev.jorel.commandapi.kotlindsl.anyExecutor
 import dev.jorel.commandapi.kotlindsl.commandTree
-import dev.jorel.commandapi.kotlindsl.entitySelectorArgumentOneEntity
-import dev.jorel.commandapi.kotlindsl.entitySelectorArgumentOnePlayer
 import dev.jorel.commandapi.kotlindsl.getValue
 import dev.slne.surf.core.core.client.i18n.sendTranslated
 import dev.slne.surf.core.core.common.permission.CorePermissions
@@ -35,13 +35,13 @@ fun spectateCommand() = commandTree("spectate") {
         if (target != null) executor.sendTranslated("essentials.spectate.stopped", "target" to target.name)
     }
 
-    entitySelectorArgumentOneEntity("target") {
+    visibleEntitySelectorArgumentOneEntity("target") {
         anyExecutor { executor, args ->
             val target: Entity by args
             spectate(executor, executor.spectatingPlayer(), target)
         }
 
-        entitySelectorArgumentOnePlayer("player") {
+        visibleEntitySelectorArgumentOnePlayer("player") {
             withPermission(CorePermissions.Essentials.SPECTATE_COMMAND_OTHERS)
             anyExecutor { executor, args ->
                 val target: Entity by args

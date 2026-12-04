@@ -1,5 +1,7 @@
 package dev.slne.surf.core.paper.essentials.command.minecraft
 
+import dev.slne.surf.core.paper.command.visibleEntitySelectorArgumentManyPlayers
+import dev.slne.surf.core.paper.command.visibleEntitySelectorArgumentOnePlayer
 import dev.jorel.commandapi.arguments.Argument
 import dev.jorel.commandapi.kotlindsl.*
 import dev.slne.surf.api.core.messages.Colors
@@ -62,7 +64,7 @@ fun advancementCommand() = commandTree("advancement") {
 
     for (action in AdvancementAction.entries) {
         literalArgument(action.literal) {
-            entitySelectorArgumentManyPlayers("targets") {
+            visibleEntitySelectorArgumentManyPlayers("targets") {
                 literalArgument("everything") {
                     anyExecutor { executor, args ->
                         val targets: Collection<Player> by args
@@ -91,7 +93,7 @@ fun advancementCommand() = commandTree("advancement") {
 
     // essentials addition: show the progress of one advancement.
     literalArgument("query") {
-        entitySelectorArgumentOnePlayer("target") {
+        visibleEntitySelectorArgumentOnePlayer("target") {
             advancementArgument("advancement") {
                 anyExecutor { executor, args ->
                     val target: Player by args

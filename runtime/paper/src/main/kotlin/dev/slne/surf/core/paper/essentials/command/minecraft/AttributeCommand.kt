@@ -1,5 +1,6 @@
 package dev.slne.surf.core.paper.essentials.command.minecraft
 
+import dev.slne.surf.core.paper.command.visibleEntitySelectorArgumentOneEntity
 import dev.jorel.commandapi.arguments.Argument
 import dev.jorel.commandapi.arguments.ArgumentSuggestions
 import dev.jorel.commandapi.arguments.CustomArgument
@@ -30,7 +31,7 @@ import org.bukkit.entity.LivingEntity
  */
 fun attributeCommand() = commandTree("attribute") {
     withPermission(CorePermissions.Essentials.ATTRIBUTE_COMMAND)
-    entitySelectorArgumentOneEntity("target") {
+    visibleEntitySelectorArgumentOneEntity("target") {
         then(AttributeArgument("attribute").apply {
             literalArgument("get") {
                 attributeExecutor { executor, target, attribute, instance, args ->

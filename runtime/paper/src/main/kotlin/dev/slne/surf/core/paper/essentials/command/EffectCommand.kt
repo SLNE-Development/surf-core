@@ -1,5 +1,7 @@
 package dev.slne.surf.core.paper.essentials.command
 
+import dev.slne.surf.core.paper.command.visibleEntitySelectorArgumentManyEntities
+import dev.slne.surf.core.paper.command.visibleEntitySelectorArgumentOneEntity
 import dev.jorel.commandapi.arguments.Argument
 import dev.jorel.commandapi.kotlindsl.*
 import dev.slne.surf.api.core.messages.Colors
@@ -42,7 +44,7 @@ fun effectCommand() = commandTree("effect") {
                 ?: executor.failTranslated("essentials.effect.list-no-target")
             sendEffectList(executor, target)
         }
-        entitySelectorArgumentOneEntity("target") {
+        visibleEntitySelectorArgumentOneEntity("target") {
             anyExecutor { executor, args ->
                 val target: Entity by args
                 val living = target as? LivingEntity
@@ -53,7 +55,7 @@ fun effectCommand() = commandTree("effect") {
     }
 
     literalArgument("give") {
-        entitySelectorArgumentManyEntities("targets") {
+        visibleEntitySelectorArgumentManyEntities("targets") {
             potionEffectArgument("effect") {
                 giveExecutor(infinite = false)
                 integerArgument("seconds", 1, EFFECT_MAX_SECONDS) {
@@ -85,7 +87,7 @@ fun effectCommand() = commandTree("effect") {
             }
         }
 
-        entitySelectorArgumentManyEntities("targets") {
+        visibleEntitySelectorArgumentManyEntities("targets") {
             anyExecutor { executor, args ->
                 val targets: Collection<Entity> by args
                 executor.forEachOwned(targets.filterIsInstance<LivingEntity>(), { it.clearActivePotionEffects() }) { results ->

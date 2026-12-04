@@ -1,5 +1,6 @@
 package dev.slne.surf.core.paper.essentials.command.minecraft
 
+import dev.slne.surf.core.paper.command.visibleEntitySelectorArgumentManyPlayers
 import dev.jorel.commandapi.kotlindsl.*
 import dev.slne.surf.core.core.client.i18n.language
 import dev.slne.surf.core.core.client.i18n.sendTranslated
@@ -33,7 +34,7 @@ internal fun splitIntoStacks(count: Int, maxStackSize: Int): List<Int> {
  */
 fun giveCommand() = commandTree("give") {
     withPermission(CorePermissions.Essentials.GIVE_COMMAND)
-    entitySelectorArgumentManyPlayers("targets", allowEmpty = false) {
+    visibleEntitySelectorArgumentManyPlayers("targets", allowEmpty = false) {
         itemStackArgument("item") {
             anyExecutor { executor, args ->
                 val targets: Collection<Player> by args

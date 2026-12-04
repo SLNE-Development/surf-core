@@ -1,5 +1,6 @@
 package dev.slne.surf.core.paper.essentials.command
 
+import dev.slne.surf.core.paper.command.visibleEntitySelectorArgumentOnePlayer
 import dev.jorel.commandapi.kotlindsl.*
 import dev.slne.surf.api.core.messages.adventure.buildText
 import dev.slne.surf.core.core.client.i18n.sendTranslated
@@ -13,7 +14,7 @@ fun pingCommand() = commandTree("ping") {
         player.sendTranslated("essentials.ping.self", "ping" to pingComponent(player))
     }
 
-    entitySelectorArgumentOnePlayer("target") {
+    visibleEntitySelectorArgumentOnePlayer("target") {
         withPermission(CorePermissions.Essentials.PING_COMMAND_OTHER)
         anyExecutor { executor, args ->
             val target: Player by args

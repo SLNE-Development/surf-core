@@ -6,7 +6,9 @@ import dev.slne.surf.core.core.client.nametag.config.NametagConfig
 import dev.slne.surf.core.core.client.nametag.platform.NametagPlayer
 import dev.slne.surf.core.core.client.nametag.service.teamDisplayName
 import dev.slne.surf.core.paper.nametag.util.sendPacket
+import dev.slne.surf.core.paper.vanish.util.maySee
 import java.util.*
+import org.bukkit.Bukkit
 import org.bukkit.entity.Player
 
 private val nullScoreboardInfo: WrapperPlayServerTeams.ScoreBoardTeamInfo? = null
@@ -15,6 +17,13 @@ class PaperNametagPlayer(private val player: Player) : NametagPlayer {
     override val uuid: UUID get() = player.uniqueId
     override val name: String get() = player.name
     override val isOnline: Boolean get() = player.isOnline
+
+    /**
+     * The network vanish rule, plus whatever other plugins hid from this player. The rule is asked
+     * itself because the nametag work runs after the join event, possibly before a hide took effect.
+     */
+    override fun canSee(target: NametagPlayer): Boolean =
+        player.maySee(target.uuid) && (Bukkit.getPlayer(target.uuid)?.let(player::canSee) ?: true)
 
     override fun showNametag(teamName: String, nametag: Nametag, config: NametagConfig) {
         player.sendPacket(

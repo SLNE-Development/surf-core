@@ -208,10 +208,11 @@ object NametagService {
 
     private suspend fun lastOrRender(player: NametagPlayer): Rendered = rendered[player.uuid] ?: render(player)
 
+    /** Every send goes through here: nothing reaches a [viewer] who may not see [player] (vanish). */
     private fun sendTo(viewer: NametagPlayer, player: NametagPlayer, render: Rendered, config: NametagConfig) {
-        views.show(
+        views.showIfVisible(
             viewer,
-            teamName(player.name, viewer.name),
+            player,
             render.nametag,
             configFor(player.uuid, viewer.uuid, config),
             render.generation

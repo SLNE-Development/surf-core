@@ -3,6 +3,7 @@ package dev.slne.surf.core.minestom.tab.platform
 import dev.slne.surf.api.minestom.coroutine.withEntity
 import dev.slne.surf.core.core.client.tab.platform.TabPlayer
 import dev.slne.surf.core.core.client.util.prefixedName
+import dev.slne.surf.core.minestom.vanish.MinestomVanishVisibility
 import net.kyori.adventure.text.Component
 import net.minestom.server.entity.GameMode
 import net.minestom.server.entity.Player
@@ -22,7 +23,8 @@ class MinestomTabPlayer(private val player: Player) : TabPlayer {
         player.withEntity { it.listOrder = order }
     }
 
-    override fun canSee(target: TabPlayer): Boolean = true
+    /** Whether [target] is shown to this player, see [MinestomVanishVisibility]. */
+    override fun canSee(target: TabPlayer): Boolean = MinestomVanishVisibility.canSee(player.uuid, target.uuid)
 
     override suspend fun showTabEntryOf(target: TabPlayer, name: Component) {
         player.sendPacket(

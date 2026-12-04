@@ -119,6 +119,8 @@ object CoreVelocityFeature : VelocityFeature {
         // Velocity has no permission registration API: LuckPerms learns the nodes by checking them.
         permissionRegistration = LuckPermsPermissionRegistrar.attach()
         registerProxy()
+        // Before any login is accepted: nobody can be connected through this proxy yet.
+        surfPlayerSyncTask.closeLeftoverSessions(surfServerConfig.serverName)
 
         plugin.eventManager.register(plugin, AuthenticationListener)
         plugin.eventManager.register(plugin, VelocityServerListener)

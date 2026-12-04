@@ -5,6 +5,7 @@ import dev.slne.surf.core.api.server.CommonSurfServer
 import dev.slne.surf.core.api.server.state.SurfServerState
 import dev.slne.surf.core.core.client.SurfCoreClient
 import dev.slne.surf.core.core.common.server.SurfServerService
+import dev.slne.surf.core.core.common.server.withState
 import dev.slne.surf.core.core.common.util.rethrowIfCancelled
 import dev.slne.surf.core.launcher.api.redis.ServerLifecycleRedisEvent
 import dev.slne.surf.core.launcher.api.redis.ServerLifecycleRedisEvent.Phase
@@ -16,10 +17,12 @@ import kotlinx.coroutines.withTimeout
  * The registry side of a server's or proxy's life, the same on every platform:
  *
  * 1. [registerStarting] right after Redis is connected, still while loading (other plugins may
- *    rely on this server existing once surf-core has loaded): state `STARTING`, start event.
+ *    rely on this server existing once surf-core has loaded): state `STARTING`, start event, and
+ *    the [ServerHeartbeat] starts (it keeps the entry alive and restores it if Redis lost it).
  * 2. [markRunning] after the *last* feature is enabled: state `RUNNING`, online event. Only then
  *    queues and transfers send players here.
- * 3. [unregister] in the core feature's `onDisable`: stopping event, state `STOPPING`, removal.
+ * 3. [unregister] in the core feature's `onDisable`: heartbeat stopped, stopping event, state
+ *    `STOPPING`, removal.
  *    These writes are awaited (with a timeout): Redis is closed right afterwards and nobody
  *    could retry them.
  *
@@ -53,10 +56,11 @@ object ServerLifecycle {
         get() = System.getProperty(LAUNCHED_BY_CORE_PROPERTY) != null ||
                 !System.getenv(LAUNCHED_BY_CORE_ENV).isNullOrBlank()
 
-    /** Adds [server] (state `STARTING`) to the registry and fires the start event. */
+    /** Adds [server] (state `STARTING`) to the registry, fires the start event and starts the heartbeat. */
     fun registerStarting(server: CommonSurfServer) {
         if (!launchedByCore) publish(server, Phase.STARTING)
-        SurfServerService.addServer(server)
+        SurfServerService.registerOwn(server)
+        ServerHeartbeat.start(server.name)
     }
 
     /**
@@ -74,7 +78,7 @@ object ServerLifecycle {
      * older launchers never announce them.
      */
     fun markRunning(server: CommonSurfServer, onlineAnnouncedByLauncher: Boolean = launchedByCore) {
-        SurfServerService.changeState(server, SurfServerState.RUNNING)
+        SurfServerService.updateOwn { it.withState(SurfServerState.RUNNING) }
         if (!onlineAnnouncedByLauncher) publish(server, Phase.ONLINE)
     }
 
@@ -84,11 +88,14 @@ object ServerLifecycle {
      * the next one still runs.
      */
     suspend fun unregister(server: CommonSurfServer) {
+        ServerHeartbeat.stop()
         awaitStep("stopping event of ${server.name}") {
             SurfCoreClient.redisApi.publishEvent(ServerLifecycleRedisEvent(server.name, Phase.STOPPING)).await()
         }
-        awaitStep("state STOPPING of ${server.name}") { SurfServerService.changeStateAndAwait(server, SurfServerState.STOPPING) }
-        awaitStep("removal of ${server.name}") { SurfServerService.removeServerAndAwait(server) }
+        awaitStep("state STOPPING of ${server.name}") {
+            SurfServerService.updateOwnAndAwait { it.withState(SurfServerState.STOPPING) }
+        }
+        awaitStep("removal of ${server.name}") { SurfServerService.unregisterOwnAndAwait() }
     }
 
     private fun publish(server: CommonSurfServer, phase: Phase) {

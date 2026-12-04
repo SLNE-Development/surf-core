@@ -13,6 +13,7 @@ import dev.slne.surf.core.core.client.i18n.SurfTranslations
 import dev.slne.surf.core.core.client.player.ConnectionMessages
 import dev.slne.surf.core.core.common.player.PlayerSessionService
 import dev.slne.surf.core.core.common.server.SurfServerService
+import dev.slne.surf.core.core.common.server.withState
 import dev.slne.surf.core.velocity.plugin
 import java.util.UUID
 import java.util.concurrent.ConcurrentHashMap
@@ -30,7 +31,7 @@ object VelocityServerListener {
         val currentProxy = SurfProxyServer.current()
 
         // First, so no other proxy picks this one as a target any more.
-        runCatching { SurfServerService.changeState(currentProxy, SurfServerState.STOPPING) }
+        runCatching { SurfServerService.updateOwn { it.withState(SurfServerState.STOPPING) } }
             .onFailure { plugin.logger.warn("Failed to mark this proxy as stopping", it) }
 
         // Only this proxy's players are affected.

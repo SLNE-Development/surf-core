@@ -80,9 +80,15 @@ interface SurfCoreApi {
     fun getCurrentServer(): SurfServer
     fun getCurrentProxy(): SurfProxyServer
 
+    // Every lookup below answers only for servers that are running now: a server or proxy that
+    // stopped, or crashed and missed its heartbeats for 30 s, is not in the registry. Known servers
+    // that are not running are answered by knownServer / knownServers.
+
     fun getServerByName(name: String): SurfServer?
     fun getCommonServerByName(name: String): CommonSurfServer?
     fun getServerByCategory(category: String): ObjectSet<SurfServer>
+
+    /** The `RUNNING` server of [category] with the fewest players, `null` if none is running. */
     fun getServerWithLeastPlayers(category: String): SurfServer?
     fun getProxyServerByName(name: String): SurfProxyServer?
     fun getServers(): ObjectSet<SurfServer>

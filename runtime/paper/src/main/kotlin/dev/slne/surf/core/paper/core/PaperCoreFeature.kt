@@ -48,9 +48,7 @@ object PaperCoreFeature : PaperFeature {
         PlayerConnectListener.register()
         PlayerConnectListener.closeStaleStandaloneSessions()
 
-        SurfServerService.addServer(
-            SurfServer.current().copy(maxPlayers = Bukkit.getMaxPlayers())
-        )
+        SurfServerService.updateOwn { (it as SurfServer).copy(maxPlayers = Bukkit.getMaxPlayers()) }
 
         surfServerInformationSyncTask.start()
         SurfCoreClient.start(plugin.scope)

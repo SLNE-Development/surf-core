@@ -7,75 +7,90 @@ import dev.slne.surf.api.core.util.toObjectSet
 import dev.slne.surf.core.api.server.CommonSurfServer
 import dev.slne.surf.core.api.server.SurfProxyServer
 import dev.slne.surf.core.api.server.SurfServer
-import dev.slne.surf.core.api.server.state.SurfServerState
 import dev.slne.surf.core.core.client.SurfCoreClient
 import dev.slne.surf.core.core.common.coreRedisKey
+import dev.slne.surf.core.core.common.server.ProxyRegistration
+import dev.slne.surf.core.core.common.server.ServerLiveness
+import dev.slne.surf.core.core.common.server.ServerRegistration
 import dev.slne.surf.core.core.common.server.SurfServerService
 import dev.slne.surf.core.core.common.server.remote.ExecuteCommandServerRequest
 import dev.slne.surf.core.core.common.server.remote.ShutdownServerRequest
 import it.unimi.dsi.fastutil.objects.ObjectSet
 import java.util.*
+import java.util.concurrent.atomic.AtomicReference
 import net.kyori.adventure.text.Component
 
 @AutoService(SurfServerService::class)
 class SurfServerServiceImpl : SurfServerService {
-    private val _servers =
-        SurfCoreClient.redisApi.createSyncMap<String, SurfServer>(coreRedisKey("server", "servers"))
-    private val _proxies =
-        SurfCoreClient.redisApi.createSyncMap<String, SurfProxyServer>(coreRedisKey("server", "proxies"))
+    private val backends =
+        SurfCoreClient.redisApi.createSyncMap<String, ServerRegistration>(coreRedisKey("server", "backend-registry"))
+    private val proxies =
+        SurfCoreClient.redisApi.createSyncMap<String, ProxyRegistration>(coreRedisKey("server", "proxy-registry"))
 
-    override val servers get() = _servers.snapshot().values.toObjectSet()
-    override val proxyServers: ObjectSet<SurfProxyServer> get() = _proxies.snapshot().values.toObjectSet()
+    private val own = AtomicReference<CommonSurfServer?>()
 
-    override fun addServer(server: CommonSurfServer) {
+    private fun now() = System.currentTimeMillis()
+
+    private fun aliveServers(): List<SurfServer> {
+        val now = now()
+        return backends.snapshot().values.filter { ServerLiveness.isAlive(it.heartbeatAt, now) }.map { it.server }
+    }
+
+    private fun aliveProxies(): List<SurfProxyServer> {
+        val now = now()
+        return proxies.snapshot().values.filter { ServerLiveness.isAlive(it.heartbeatAt, now) }.map { it.proxy }
+    }
+
+    override val servers: ObjectSet<SurfServer> get() = aliveServers().toObjectSet()
+    override val proxyServers: ObjectSet<SurfProxyServer> get() = aliveProxies().toObjectSet()
+
+    override val ownServer: CommonSurfServer? get() = own.get()
+
+    override fun registerOwn(server: CommonSurfServer) {
+        own.set(server)
+        write(server)
+    }
+
+    override fun updateOwn(transform: (CommonSurfServer) -> CommonSurfServer) {
+        val updated = own.updateAndGet { it?.let(transform) } ?: return
+        write(updated)
+    }
+
+    override suspend fun updateOwnAndAwait(transform: (CommonSurfServer) -> CommonSurfServer) {
+        val updated = own.updateAndGet { it?.let(transform) } ?: return
+        when (updated) {
+            is SurfProxyServer -> proxies.putAndAwait(updated.name, ProxyRegistration(updated, now()))
+            is SurfServer -> backends.putAndAwait(updated.name, ServerRegistration(updated, now()))
+        }
+    }
+
+    override fun heartbeat() {
+        own.get()?.let(::write)
+    }
+
+    override suspend fun unregisterOwnAndAwait() {
+        when (val server = own.getAndSet(null) ?: return) {
+            is SurfProxyServer -> proxies.removeAndAwait(server.name)
+            is SurfServer -> backends.removeAndAwait(server.name)
+        }
+    }
+
+    private fun write(server: CommonSurfServer) {
         when (server) {
-            is SurfProxyServer -> _proxies.put(server.name, server)
-            is SurfServer -> _servers.put(server.name, server)
+            is SurfProxyServer -> proxies.put(server.name, ProxyRegistration(server, now()))
+            is SurfServer -> backends.put(server.name, ServerRegistration(server, now()))
         }
     }
 
-    override fun removeServer(server: CommonSurfServer) {
-        when (server) {
-            is SurfProxyServer -> _proxies.remove(server.name)
-            is SurfServer -> _servers.remove(server.name)
-        }
+    override fun heartbeats(): Map<String, Long> = buildMap {
+        backends.snapshot().forEach { (name, registration) -> put(name, registration.heartbeatAt) }
+        proxies.snapshot().forEach { (name, registration) -> put(name, registration.heartbeatAt) }
     }
 
-    override suspend fun removeServerAndAwait(server: CommonSurfServer) {
-        when (server) {
-            is SurfProxyServer -> _proxies.removeAndAwait(server.name)
-            is SurfServer -> _servers.removeAndAwait(server.name)
-        }
-    }
-
-    override fun changeState(
-        commonSurfServer: CommonSurfServer,
-        state: SurfServerState
-    ) {
-        when (val updated = withState(commonSurfServer, state)) {
-            is SurfProxyServer -> _proxies.put(updated.name, updated)
-            is SurfServer -> _servers.put(updated.name, updated)
-        }
-    }
-
-    override suspend fun changeStateAndAwait(commonSurfServer: CommonSurfServer, state: SurfServerState) {
-        when (val updated = withState(commonSurfServer, state)) {
-            is SurfProxyServer -> _proxies.putAndAwait(updated.name, updated)
-            is SurfServer -> _servers.putAndAwait(updated.name, updated)
-        }
-    }
-
-    /** The registry entry of [commonSurfServer] with [state]. */
-    private fun withState(commonSurfServer: CommonSurfServer, state: SurfServerState): CommonSurfServer {
-        val server = when (commonSurfServer) {
-            is SurfProxyServer -> _proxies[commonSurfServer.name]
-            is SurfServer -> _servers[commonSurfServer.name]
-        } ?: error("Server ${commonSurfServer.name} not found")
-
-        return when (server) {
-            is SurfProxyServer -> server.copy(state = state)
-            is SurfServer -> server.copy(state = state)
-        }
+    override fun removeEntry(name: String) {
+        if (name == own.get()?.name) return
+        backends.remove(name)
+        proxies.remove(name)
     }
 
     override suspend fun shutdown(commonSurfServer: CommonSurfServer, reason: Component?) =
@@ -86,40 +101,24 @@ class SurfServerServiceImpl : SurfServerService {
         command: String
     ) = ExecuteCommandServerRequest.createRequest(commonSurfServer, command).status
 
-    override fun getServerByName(name: String) = _servers[name]
-    override fun getProxyServerByName(name: String) = _proxies[name]
+    override fun getServerByName(name: String): SurfServer? =
+        backends[name]?.takeIf { ServerLiveness.isAlive(it.heartbeatAt, now()) }?.server
+
+    override fun getProxyServerByName(name: String): SurfProxyServer? =
+        proxies[name]?.takeIf { ServerLiveness.isAlive(it.heartbeatAt, now()) }?.proxy
 
     override fun getServerByCategory(category: String): ObjectSet<SurfServer> {
         val matches = mutableObjectSetOf<SurfServer>()
-
-        for (server in _servers.snapshot().values) {
-            if (server.category == category) {
-                matches.add(server)
-            }
-        }
-
+        aliveServers().filterTo(matches) { it.category == category }
         return matches.freeze()
     }
 
     override fun getProxyServerByCategory(category: String): ObjectSet<SurfProxyServer> {
         val matches = mutableObjectSetOf<SurfProxyServer>()
-
-        for (proxy in _proxies.snapshot().values) {
-            if (proxy.category == category) {
-                matches.add(proxy)
-            }
-        }
-
+        aliveProxies().filterTo(matches) { it.category == category }
         return matches.freeze()
     }
 
-    override fun getServerByUuid(uuid: UUID): CommonSurfServer? {
-        for (server in _servers.snapshot().values) {
-            if (server.uuid == uuid) {
-                return server
-            }
-        }
-
-        return null
-    }
+    override fun getServerByUuid(uuid: UUID): CommonSurfServer? =
+        aliveServers().firstOrNull { it.uuid == uuid } ?: aliveProxies().firstOrNull { it.uuid == uuid }
 }

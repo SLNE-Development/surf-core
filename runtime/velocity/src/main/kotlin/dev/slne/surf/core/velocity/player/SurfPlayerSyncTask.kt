@@ -3,11 +3,12 @@ package dev.slne.surf.core.velocity.player
 import com.github.shynixn.mccoroutine.velocity.launch
 import com.velocitypowered.api.scheduler.ScheduledTask
 import dev.slne.surf.core.api.server.SurfProxyServer
+import dev.slne.surf.core.core.client.player.ProxySessionSync
+import dev.slne.surf.core.core.client.server.ServerHeartbeat
 import dev.slne.surf.core.core.common.player.PlayerSessionService
 import dev.slne.surf.core.velocity.core.proxy
 import dev.slne.surf.core.velocity.plugin
-import it.unimi.dsi.fastutil.objects.ObjectOpenHashSet
-import java.util.*
+import java.time.OffsetDateTime
 import java.util.concurrent.TimeUnit
 import kotlin.jvm.optionals.getOrNull
 
@@ -15,7 +16,8 @@ val surfPlayerSyncTask = SurfPlayerSyncTask()
 
 /**
  * Repairs the shared sessions of this proxy once a minute: updates the proxy and server of every
- * connected player and removes sessions of players that claim to be on this proxy but are not.
+ * connected player, writes sessions the shared store lost again, and closes sessions that claim
+ * to be on this proxy although this proxy does not track them (see [ProxySessionSync]).
  */
 class SurfPlayerSyncTask {
     private var task: ScheduledTask? = null
@@ -36,14 +38,8 @@ class SurfPlayerSyncTask {
     fun syncPlayers() {
         plugin.container.launch {
             val currentProxyName = SurfProxyServer.current().name
-            val velocityPlayers = proxy.allPlayers
 
-            val onlineUuids = ObjectOpenHashSet<UUID>(velocityPlayers.size)
-
-            for (velocityPlayer in velocityPlayers) {
-                val uuid = velocityPlayer.uniqueId
-                onlineUuids += uuid
-
+            for (velocityPlayer in proxy.allPlayers) {
                 val current = VelocityPlayerSessionRegistry[velocityPlayer] ?: continue
 
                 val serverName = velocityPlayer.currentServer.getOrNull()
@@ -68,18 +64,29 @@ class SurfPlayerSyncTask {
                 }
             }
 
-            val staleSessions = PlayerSessionService.sessions
-                .filter { it.currentProxyName == currentProxyName && it.uuid !in onlineUuids }
-
-            for (session in staleSessions) {
-                if (!PlayerSessionService.remove(session)) {
-                    continue
-                }
-
-                plugin.logger.info(
-                    "Found invalid player ${session.uuid} (${session.name}), invalidating cache"
-                )
+            for (lost in ProxySessionSync.missingSessions(VelocityPlayerSessionRegistry.all(), PlayerSessionService::find)) {
+                plugin.logger.info("Restoring the lost session of ${lost.uuid} (${lost.name})")
+                PlayerSessionService.put(lost)
             }
+
+            // Evaluated only now, from the registry (which includes logins in progress), so nobody
+            // who logged in while the loop above ran is taken for stale.
+            val stale = ProxySessionSync.staleSessions(
+                shared = PlayerSessionService.sessions,
+                proxyName = currentProxyName,
+                trackedSessionIds = VelocityPlayerSessionRegistry.all().mapTo(HashSet()) { it.sessionId },
+                now = OffsetDateTime.now(),
+            )
+            if (stale.isNotEmpty()) ServerHeartbeat.closeSessions(stale, "on this proxy but not connected")
         }
+    }
+
+    /**
+     * On start, before players are accepted: closes the sessions a previous run of this proxy left
+     * behind (crash), recording and announcing their leave (PSE-05).
+     */
+    suspend fun closeLeftoverSessions(proxyName: String) {
+        val leftovers = PlayerSessionService.sessions.filter { it.currentProxyName == proxyName }
+        if (leftovers.isNotEmpty()) ServerHeartbeat.closeSessions(leftovers, "left behind by the previous run of $proxyName")
     }
 }

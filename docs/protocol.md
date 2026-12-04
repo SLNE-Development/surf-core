@@ -100,8 +100,8 @@ Redis:
 | Kind     | Id                                       | Content                                                                 |
 |----------|------------------------------------------|-------------------------------------------------------------------------|
 | sync map | `surf-core:player:players`               | uuid → `PlayerSession` of every online player (written by the proxy, or by a standalone Paper server) |
-| sync map | `surf-core:server:servers`               | name → `SurfServer`                                                     |
-| sync map | `surf-core:server:proxies`               | name → `SurfProxyServer`                                                |
+| sync map | `surf-core:server:backend-registry`      | name → `ServerRegistration(server: SurfServer, heartbeatAt)` (until 3.1: `surf-core:server:servers`) |
+| sync map | `surf-core:server:proxy-registry`        | name → `ProxyRegistration(proxy: SurfProxyServer, heartbeatAt)` (until 3.1: `surf-core:server:proxies`) |
 | map cache| `surf-core:player:transfer-tokens`       | Velocity: hash of a proxy transfer's one-time token, 30 s per entry    |
 | map cache| `surf-core:player:transfer-last-server`  | Velocity: backend of a player in a proxy transfer, 30 s per entry      |
 | sync map | `surf-core:player:authentication`        | Velocity, legacy (v3.0.9 and older): token hash of a proxy transfer; still written and read for mixed versions, removed in the next release |
@@ -129,14 +129,25 @@ older or newer than 30 s, or with a nonce it already accepted (`RemoteRequestAut
 core-common). Without the secret nothing is sent or accepted.
 
 Registry lifecycle, the same on Paper, Minestom and Velocity (`ServerLifecycle` in core-client):
-a server or proxy enters `surf-core:server:servers` / `:proxies` as `STARTING` right after Redis
-is connected (still while loading, so plugins loading after surf-core find it), becomes
+a server or proxy enters `surf-core:server:backend-registry` / `:proxy-registry` as `STARTING`
+right after Redis is connected (still while loading, so plugins loading after surf-core find it), becomes
 `RUNNING` only after its *last* feature is enabled, and on shutdown publishes the stopping event,
 sets `STOPPING` and removes itself, each write awaited for at most 3 s before Redis closes. The
 start and online announcements (`ServerLifecycleRedisEvent` `STARTING`/`ONLINE`) are published by
 the server itself unless the surf-core launcher started it (system property `LAUNCHED_BY_CORE`),
 which publishes them instead. If surf-core fails to start, Paper and Velocity shut down (they must not take
 players without it); Minestom closes what it opened and leaves the decision to surf-api.
+
+Liveness (`ServerLiveness`, `ServerHeartbeat`, `RegistryReaper`): every node rewrites its whole
+entry every 5 s with `heartbeatAt` (epoch ms of its own clock; hosts must be time-synchronised),
+which also restores an entry Redis lost. Readers ignore entries whose heartbeat is older than 30 s
+(server lists, `/hub`, `getServerWithLeastPlayers`, proxy redistribution); after 90 s every node
+removes the entry and closes the sessions owned by that node (`currentProxyName`, or
+`currentServerName` for a standalone server) through `PlayerSessionLifecycle.disconnect`, whose
+compare-and-set lets exactly one node record and announce each leave. A node that has no entry at
+all counts as gone once this node has missed it for 90 s. On start a proxy closes the sessions a
+previous run under its name left; the proxy's minute sync writes sessions of its connected players
+again if the store lost them and closes untracked sessions older than 30 s.
 surf-core does not support being disabled and enabled again in the same process (`/reload`,
 plugin managers): its connections and stores are closed for good on disable.
 

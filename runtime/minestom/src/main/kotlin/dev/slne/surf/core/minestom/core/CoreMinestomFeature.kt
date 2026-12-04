@@ -65,7 +65,7 @@ object CoreMinestomFeature : MinestomFeature {
 
     /** Sets this server to `RUNNING` and announces it; called after the last feature is enabled. */
     fun markRunning() {
-        val server = SurfServerService.getServerByName(surfServerConfig.serverName)
+        val server = SurfServerService.ownServer
             ?: error("Server ${surfServerConfig.serverName} is not registered")
         ServerLifecycle.markRunning(server, onlineAnnouncedByLauncher = ServerLifecycle.launcherAnnouncesOnline)
     }
@@ -82,7 +82,7 @@ object CoreMinestomFeature : MinestomFeature {
     }
 
     override suspend fun onDisable() {
-        val server = SurfServerService.getServerByName(surfServerConfig.serverName)
+        val server = SurfServerService.ownServer
 
         if (server != null) ServerLifecycle.unregister(server)
         SurfEventBus.unregisterListeners(MinestomSurfServerEventListener)

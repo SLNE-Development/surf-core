@@ -13,7 +13,7 @@ import java.util.*
  * @property owner the UUID of the clan owner
  * @see dev.slne.surf.core.api.clan.SurfClanApi.createClan
  */
-data class ClanCreateBuilder(
+class ClanCreateBuilder(
     val name: String,
     val tag: String,
     val owner: UUID

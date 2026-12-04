@@ -55,3 +55,31 @@ SurfEventBus.registerListeners(JoinListener)
 // onDisable
 SurfEventBus.unregisterListeners(JoinListener)
 ```
+
+## Server identity: the name, and servers that are not running
+
+A server's identity is its **name** (`serverName` in its `config.yml`, `CommonSurfServer.name`).
+The display name is only for showing; the `uuid` may change when the config file is lost.
+
+- `SurfCoreApi.getServerByName`, `getServers`, `getServerByCategory`, `getProxies`, ... answer
+  only for servers that are running **now**: an entry disappears 30 s after the server stopped
+  sending heartbeats (3.0: a crashed server stayed `RUNNING` until a server with the same name
+  started again). `getServerWithLeastPlayers` only picks `RUNNING` servers.
+- New: `suspend SurfCoreApi.knownServer(name)` and `knownServers()` return `KnownSurfServer`
+  (name, display name, category, proxy, first/last seen) from a persistent catalog, also for
+  servers that are not running. `KnownSurfServer.running()` gives the live entry if there is one.
+- `SurfServer.current()` / `SurfProxyServer.current()` no longer throw when Redis lost the
+  registry; the own entry is kept locally.
+
+## Playtime per server: the server name instead of the display name
+
+| 3.0                                                         | 3.1                                                                     |
+|-------------------------------------------------------------|-------------------------------------------------------------------------|
+| `player.playtimeOnServer("Survival")` (display name)        | `player.playtimeOnServer("survival-1")` (server name), or the overloads `playtimeOnServer(server: CommonSurfServer)` / `playtimeOnServer(server: KnownSurfServer)` |
+| `SurfPlaytimeApi.getPlaytimeByServer(uuid, displayName)`    | `getPlaytimeByServer(uuid, serverName)`                                 |
+| `PlaytimeSession.server` = display name                     | `PlaytimeSession.server` = server name; show it with `SurfCoreApi.knownServer(server)?.displayName ?: server` |
+| `PlaytimeFilter(servers = setOf(displayName))`              | `PlaytimeFilter(servers = setOf(serverName))`                           |
+
+Renaming a server's display name no longer splits its playtime. Stored sessions are mapped to the
+name when the server starts with 3.1; sessions of display names no server uses any more keep
+their display name as `server`.

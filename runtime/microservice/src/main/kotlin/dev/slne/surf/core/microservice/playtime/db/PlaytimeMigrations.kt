@@ -35,5 +35,19 @@ object PlaytimeMigrations {
             CoreSchemas.playtime, 2, "playtime_sessions: index by end_time",
             "CREATE INDEX IF NOT EXISTS playtime_sessions_end_time_idx ON $sessions (end_time)",
         ),
+        // SPV-04: sessions and payouts are keyed by the server's stable name instead of its display
+        // name. server_id NULL marks the rows written before (server_name holds a display name);
+        // also rows a not yet updated server writes after this migration. They are mapped when the
+        // server registers in the catalog (PlaytimeServerKeys.mapLegacy); the partial indexes keep
+        // that lookup cheap. Adding a nullable column without default rewrites nothing.
+        sqlMigration(
+            CoreSchemas.playtime, 3, "playtime sessions and payouts: server_id (stable server name)",
+            "ALTER TABLE $sessions ADD COLUMN IF NOT EXISTS server_id VARCHAR(255)",
+            "ALTER TABLE $payouts ADD COLUMN IF NOT EXISTS server_id VARCHAR(255)",
+            "CREATE INDEX IF NOT EXISTS playtime_sessions_legacy_server_idx " +
+                    "ON $sessions (server_name) WHERE server_id IS NULL",
+            "CREATE INDEX IF NOT EXISTS playtime_payouts_legacy_server_idx " +
+                    "ON $payouts (server_name) WHERE server_id IS NULL",
+        ),
     )
 }

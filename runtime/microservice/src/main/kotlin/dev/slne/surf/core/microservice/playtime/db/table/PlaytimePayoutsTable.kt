@@ -14,7 +14,15 @@ object PlaytimePayoutsTable : LongIdTable("${CoreSchemas.playtime}.playtime_payo
     const val PLAYER_SERVER_KIND_INDEX = "playtime_payouts_player_server_kind_idx"
 
     val playerUuid = nativeUuid("player_uuid")
+    /** The server's stable name (legacy rows: its display name, see [serverId]). */
     val serverName = varchar("server_name", 255)
+
+    /**
+     * The server's stable name on rows written since 3.1 (SPV-04); `null` marks a legacy row whose
+     * [serverName] is a display name. Added by
+     * [dev.slne.surf.core.microservice.playtime.db.PlaytimeMigrations] version 3.
+     */
+    val serverId = varchar("server_id", 255).nullable()
     val kind = enumerationByName<PlaytimePayoutKind>("kind", 32)
 
     /** The playtime on [serverName] in seconds up to which [playerUuid] was paid. */

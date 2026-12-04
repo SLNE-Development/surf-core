@@ -77,7 +77,7 @@ object PayCheckService {
         val epoch = PlayerSessionEpochs.current(playerUuid) ?: return
         val intervals = enabledIntervals()
 
-        val server = SurfServer.current().displayName
+        val server = SurfServer.current().name
         val stored = PlaytimeService.loadPlaytimeSeconds(
             playerUuid,
             server = server,
@@ -128,7 +128,7 @@ object PayCheckService {
      */
     private suspend fun createMark(playerUuid: UUID, state: PayoutState, kind: PlaytimePayoutKind, initialMark: Long) {
         try {
-            val server = SurfServer.current().displayName
+            val server = SurfServer.current().name
             val stored = playtimeRpcService.createMissingPayoutMarks(playerUuid, server, mapOf(kind to initialMark))
             stored[kind]?.let { mark -> state.marks?.merge(kind, mark, ::maxOf) }
         } catch (e: CancellationException) {
@@ -155,7 +155,7 @@ object PayCheckService {
             }
 
             val audience = PlaytimePlatform.onlinePlayer(playerUuid) ?: return
-            val server = SurfServer.current().displayName
+            val server = SurfServer.current().name
             val claim: suspend () -> Boolean = {
                 playtimeRpcService.claimPayout(playerUuid, server, kind, boundary).also { moved ->
                     claimed = moved

@@ -1,5 +1,6 @@
 package dev.slne.surf.core.paper.essentials.command.minecraft
 
+import dev.slne.surf.core.paper.vanish.util.maySee
 import dev.jorel.commandapi.kotlindsl.anyExecutor
 import dev.jorel.commandapi.kotlindsl.commandTree
 import dev.jorel.commandapi.kotlindsl.getValue
@@ -28,7 +29,8 @@ fun listCommand() = commandTree("list") {
         withPermission(CorePermissions.Essentials.LIST_COMMAND_WORLD)
         anyExecutor { executor, args ->
             val world: World by args
-            val players = world.players.visibleTo(executor)
+            // Not world.players: on Folia the world's player list belongs to other threads.
+            val players = Bukkit.getOnlinePlayers().filter { it.world == world }.visibleTo(executor)
 
             if (players.isEmpty()) {
                 executor.sendTranslated("essentials.list.world-empty", "world" to world.name)
@@ -71,8 +73,8 @@ private fun playerNames(executor: CommandSender, players: List<Player>, withUuid
         }
     }
 
-/** Vanished players stay hidden from players who cannot see them. */
+/** Vanished players stay hidden from players who may not see them (the network vanish rule). */
 private fun Collection<Player>.visibleTo(executor: CommandSender): List<Player> {
     val viewer = executor.commandSourceCallee() as? Player ?: return toList()
-    return filter { viewer.canSee(it) }
+    return filter { viewer.maySee(it.uniqueId) }
 }

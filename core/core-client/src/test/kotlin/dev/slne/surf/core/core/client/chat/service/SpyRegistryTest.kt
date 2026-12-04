@@ -32,6 +32,19 @@ class SpyRegistryTest {
     private val carol = UUID.randomUUID()
 
     @Test
+    fun `a spy without the permission stops spying and sees nothing`() {
+        registry.add(spy, alice)
+        registry.add(spy, bob)
+        registry.add(otherSpy, alice)
+
+        val authorized = registry.authorizedSpies(listOf(spy, otherSpy)) { it == otherSpy }
+
+        assertEquals(listOf(otherSpy), authorized)
+        assertFalse(registry.isSpyingAnyone(spy))
+        assertTrue(registry.isSpying(otherSpy, alice))
+    }
+
+    @Test
     fun `adding twice is reported`() {
         assertTrue(registry.add(spy, alice))
         assertFalse(registry.add(spy, alice))

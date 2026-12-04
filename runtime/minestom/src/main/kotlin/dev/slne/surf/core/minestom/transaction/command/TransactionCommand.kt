@@ -17,6 +17,7 @@ import dev.slne.surf.core.core.client.command.CommandOutcome
 import dev.slne.surf.core.core.client.i18n.language
 import dev.slne.surf.core.core.client.i18n.translate
 import dev.slne.surf.core.core.client.transaction.command.TransactionCommands
+import dev.slne.surf.core.core.client.transaction.command.completePayment
 import dev.slne.surf.core.core.common.permission.CorePermissions
 import dev.slne.surf.core.core.common.player.lastKnownNameOrUuid
 import dev.slne.surf.core.minestom.command.MinestomAdminAction
@@ -92,22 +93,21 @@ private suspend fun balance(sender: CommandSender, target: UUID, currency: Curre
 
 private suspend fun pay(sender: Player, receiver: SurfPlayer, amount: Double) {
     val language = sender.language()
-    TransactionCommands.checkPayment(sender.uuid, receiver.uuid, amount, language)?.let { sender.reply(it) }
+    // Read once: the sender confirms, and pays, in this currency.
+    val currency = SurfTransactionApi.defaultCurrency
+    TransactionCommands.checkPayment(sender.uuid, receiver.uuid, amount, currency, language)?.let { sender.reply(it) }
 
     val receiverName = receiver.lastKnownNameOrUuid()
-    if (!payConfirmationDialog(sender, receiverName, amount, language)) return
+    if (!payConfirmationDialog(sender, receiverName, amount, currency, language)) return
 
-    sender.showPayOutcome(
-        TransactionCommands.pay(sender.uuid, sender.username, receiver.uuid, receiverName, amount, language)
-    )
+    completePayment(close = sender::closeDialog, show = sender::showPayOutcome) {
+        TransactionCommands.pay(sender.uuid, sender.username, receiver.uuid, receiverName, amount, currency, language)
+    }
 }
 
 /** Whether [sender] may make admin transactions in [currency] (`surf.core.transaction.currency.<name>`). */
 private fun mayUseCurrency(sender: CommandSender, currency: Currency) =
     sender.hasPermission(CorePermissions.Transaction.currency(currency.name))
-
-/** The initiator stored with an admin transaction: the admin's UUID or the console's name. */
-private fun CommandSender.initiator() = (this as? Player)?.uuid?.toString() ?: senderName
 
 /** `/surfcore transaction add|remove|deposit|currency|reload`. */
 fun transactionAdminActions() = listOf(
@@ -128,7 +128,9 @@ fun transactionAdminActions() = listOf(
         withArguments(CurrencyArgument(CURRENCY) { true })
         doubleArgument(AMOUNT, min = 0.0)
         greedyStringArgument("reference")
-        anyExecutorSuspend { sender, args ->
+        // No interactive timeout: an answer that is lost must be logged with the deposit, not
+        // replaced by "not reachable" while the deposit may still be credited.
+        anyExecutorSuspend(timeout = null) { sender, args ->
             val currency = args.get<Currency>(CURRENCY)
             sender.reply(
                 TransactionCommands.deposit(
@@ -203,13 +205,14 @@ private fun CommandAPICommand.adminChangeArguments(add: Boolean) {
     offlinePlayerArgument(PLAYER)
     withArguments(CurrencyArgument(CURRENCY) { true })
     doubleArgument(AMOUNT, min = 1.0)
-    anyExecutorSuspend { sender, args ->
+    // No interactive timeout: adminChange reports a lost answer with the transaction identifier.
+    anyExecutorSuspend(timeout = null) { sender, args ->
         val target = args.get<Deferred<SurfPlayer?>>(PLAYER).await()
             ?: failCommand(sender.translate("common.command.player-not-found"))
         val currency = args.get<Currency>(CURRENCY)
         sender.reply(
             TransactionCommands.adminChange(
-                initiator = sender.initiator(),
+                initiator = (sender as? Player)?.uuid,
                 initiatorName = sender.senderName,
                 target = target.uuid,
                 currency = currency,

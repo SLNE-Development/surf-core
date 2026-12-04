@@ -1,9 +1,10 @@
 package dev.slne.surf.core.paper.essentials.command
 
+import dev.slne.surf.core.paper.command.visibleEntitySelectorArgumentOnePlayer
+import com.github.shynixn.mccoroutine.folia.entityDispatcher
 import dev.jorel.commandapi.CommandAPICommand
 import dev.jorel.commandapi.arguments.LocationArgument
 import dev.jorel.commandapi.executors.CommandArguments
-import dev.jorel.commandapi.kotlindsl.entitySelectorArgumentOnePlayer
 import dev.jorel.commandapi.kotlindsl.getValue
 import dev.jorel.commandapi.kotlindsl.subcommand
 import dev.slne.surf.core.api.paper.command.argument.OfflinePlayerArgument
@@ -15,7 +16,10 @@ import dev.slne.surf.core.paper.command.PaperAdminAction
 import dev.slne.surf.core.paper.command.anyExecutorSuspend
 import dev.slne.surf.core.paper.essentials.util.util.getLatestLocation
 import dev.slne.surf.core.paper.essentials.util.util.setOfflineLocation
+import dev.slne.surf.core.paper.plugin
 import kotlinx.coroutines.Deferred
+import kotlinx.coroutines.future.await
+import kotlinx.coroutines.withContext
 import org.bukkit.Bukkit
 import org.bukkit.Location
 import org.bukkit.OfflinePlayer
@@ -39,7 +43,7 @@ fun teleportOfflineAction() = PaperAdminAction(
     subcommand("toplayer") {
         withPermission(CorePermissions.Essentials.TELEPORT_COMMAND_OFFLINE_OTHERS)
         offlinePlayerArgument()
-        entitySelectorArgumentOnePlayer("target")
+        visibleEntitySelectorArgumentOnePlayer("target")
 
         anyExecutorSuspend { sender, args ->
             val target: Player by args
@@ -47,7 +51,8 @@ fun teleportOfflineAction() = PaperAdminAction(
 
             sender.sendTranslated("essentials.tpoffline.toplayer-teleporting", "player" to name, "target" to target.name)
 
-            offlinePlayer.setOfflineLocation(target.location)
+            val location = withContext(plugin.entityDispatcher(target)) { target.location }
+            moveOfflinePlayer(sender, name, offlinePlayer, location)
 
             sender.sendTranslated("essentials.tpoffline.toplayer-teleported", "player" to name, "target" to target.name)
         }
@@ -69,7 +74,7 @@ fun teleportOfflineAction() = PaperAdminAction(
 
             sender.sendTranslated("essentials.tpoffline.tolocation-teleporting", "player" to name, *coordinates)
 
-            offlinePlayer.setOfflineLocation(location)
+            moveOfflinePlayer(sender, name, offlinePlayer, location)
 
             sender.sendTranslated("essentials.tpoffline.tolocation-teleported", "player" to name, *coordinates)
         }
@@ -85,11 +90,26 @@ private fun CommandAPICommand.configureTeleportToOffline() {
 
         self.sendTranslated("essentials.tpoffline.to-teleporting", "player" to name)
 
-        val location = offlinePlayer.getLatestLocation() ?: sender.failTranslated("common.command.player-not-found")
-        self.runOwned { it.teleportAsync(location) }
+        val location = offlinePlayer.getLatestLocation()
+            ?: sender.failTranslated("essentials.offline.no-data", "player" to name)
+        if (!self.teleportAsync(location).await()) sender.failTranslated("essentials.tpoffline.teleport-failed")
 
         self.sendTranslated("essentials.tpoffline.to-teleported", "player" to name)
     }
+}
+
+/**
+ * Moves [player] to [location]: through the player data file when they are not on this server,
+ * otherwise like a normal teleport (the server would overwrite the file when they leave).
+ */
+private suspend fun moveOfflinePlayer(sender: CommandSender, name: String, player: OfflinePlayer, location: Location) {
+    val online = Bukkit.getPlayer(player.uniqueId)
+    if (online != null) {
+        if (!online.teleportAsync(location).await()) sender.failTranslated("essentials.tpoffline.teleport-failed")
+        return
+    }
+
+    if (!player.setOfflineLocation(location)) sender.failTranslated("essentials.offline.no-data", "player" to name)
 }
 
 private fun CommandAPICommand.offlinePlayerArgument() = withArguments(OfflinePlayerArgument("player"))

@@ -1,38 +1,42 @@
 package dev.slne.surf.core.launcher.server.updater.process
 
-import com.fasterxml.jackson.databind.ObjectMapper
-import com.fasterxml.jackson.module.kotlin.jacksonObjectMapper
+import dev.slne.surf.core.launcher.server.updater.PluginDescriptors
 import dev.slne.surf.core.launcher.server.updater.UpdatablePlugin
 import java.nio.file.Files
 import java.nio.file.Path
-import java.util.jar.JarFile
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
-import org.yaml.snakeyaml.LoaderOptions
-import org.yaml.snakeyaml.Yaml
-import org.yaml.snakeyaml.constructor.SafeConstructor
 
+/**
+ * Finds the plugin jars in the top level of `plugins/` and reads their descriptors (Paper, Bukkit,
+ * Velocity, Minestom). Plugins with the same id in two jars are skipped and reported.
+ */
 class PluginScanner(
     private val pluginsPath: Path,
     private val ignoredPluginIds: Set<String> = emptySet(),
     private val warning: (String) -> Unit = {},
     private val diagnostic: (String) -> Unit = {}
 ) {
-    private val jsonMapper: ObjectMapper = jacksonObjectMapper()
-    private val yaml = Yaml(SafeConstructor(LoaderOptions()))
+    /**
+     * The result of a scan: the plugins to update and the ids that must be left alone because they
+     * are in the ignore list (also when not installed) or installed in more than one jar (lowercase).
+     */
+    data class Scan(val plugins: List<UpdatablePlugin>, val heldBack: Set<String>)
 
-    suspend fun findPlugins(): List<UpdatablePlugin> = withContext(Dispatchers.IO) {
+    suspend fun findPlugins(): List<UpdatablePlugin> = scan().plugins
+
+    suspend fun scan(): Scan = withContext(Dispatchers.IO) {
+        val ignored = ignoredPluginIds.map { it.lowercase() }.toSet()
         if (!Files.isDirectory(pluginsPath)) {
-            return@withContext emptyList()
+            return@withContext Scan(emptyList(), ignored)
         }
 
         val candidates = Files.list(pluginsPath).use { stream ->
             stream
                 .filter(Files::isRegularFile)
                 .filter(::hasJarExtension)
-                .filter { it.fileName.toString().startsWith("surf-", ignoreCase = true) }
                 .sorted()
                 .toList()
         }
@@ -41,7 +45,7 @@ class PluginScanner(
                 coroutineContext.ensureActive()
                 readPlugin(jarPath)?.let(::add)
             }
-        }.filterNot { plugin -> ignoredPluginIds.any { it.equals(plugin.name, ignoreCase = true) } }
+        }.filterNot { plugin -> plugin.name.lowercase() in ignored }
 
         val duplicates = scannedPlugins
             .groupBy { it.name.lowercase() }
@@ -54,37 +58,14 @@ class PluginScanner(
             )
         }
 
-        scannedPlugins.filter { it.name.lowercase() !in duplicates }
+        Scan(
+            plugins = scannedPlugins.filter { it.name.lowercase() !in duplicates },
+            heldBack = ignored + duplicates.keys
+        )
     }
 
     private fun readPlugin(jarPath: Path): UpdatablePlugin? = try {
-        JarFile(jarPath.toFile()).use { jar ->
-            val descriptor = DESCRIPTOR_PRIORITY.firstNotNullOfOrNull(jar::getJarEntry)
-                ?: error("no supported plugin descriptor found")
-
-            jar.getInputStream(descriptor).use { input ->
-                val (name, version) = when (descriptor.name) {
-                    VELOCITY_DESCRIPTOR -> {
-                        val data = jsonMapper.readValue(input, VelocityDescriptor::class.java)
-                        data.id to data.version
-                    }
-
-                    else -> {
-                        val data = yaml.load<Map<String, Any?>>(input)
-                            ?: error("empty YAML descriptor")
-                        data["name"]?.toString() to data["version"]?.toString()
-                    }
-                }
-
-                UpdatablePlugin(
-                    name = name?.takeIf(String::isNotBlank)
-                        ?: error("descriptor has no plugin id/name"),
-                    currentVersion = version?.takeIf(String::isNotBlank)
-                        ?: error("descriptor has no version"),
-                    jarPath = jarPath
-                )
-            }
-        }
+        UpdatablePlugin.from(PluginDescriptors.read(jarPath), jarPath)
     } catch (exception: CancellationException) {
         throw exception
     } catch (exception: Exception) {
@@ -99,18 +80,4 @@ class PluginScanner(
         .toString()
         .substringAfterLast('.', missingDelimiterValue = "")
         .equals("jar", ignoreCase = true)
-
-    private data class VelocityDescriptor(
-        val id: String? = null,
-        val version: String? = null
-    )
-
-    companion object {
-        private const val VELOCITY_DESCRIPTOR = "velocity-plugin.json"
-        private val DESCRIPTOR_PRIORITY = listOf(
-            "paper-plugin.yml",
-            "plugin.yml",
-            VELOCITY_DESCRIPTOR
-        )
-    }
 }

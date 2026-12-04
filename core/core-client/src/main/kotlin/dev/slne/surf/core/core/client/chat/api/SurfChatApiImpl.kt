@@ -45,7 +45,7 @@ class SurfChatApiImpl : SurfChatApi, Services.Fallback {
         IgnoreService.getCachedIgnoreList(uuid)
 
     override suspend fun ignoreList(uuid: UUID): List<IgnoreListEntry> =
-        IgnoreService.loadIgnoreList(uuid)
+        IgnoreService.fetchIgnoreList(uuid)
 
     override fun deleteMessage(signature: SignedMessage.Signature) =
         ChatPlatform.deleteMessage(signature)

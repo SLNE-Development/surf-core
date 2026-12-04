@@ -7,32 +7,22 @@ import dev.slne.surf.core.core.client.chat.processor.ProcessorOrder
 import dev.slne.surf.core.core.client.chat.util.hasPermission
 import dev.slne.surf.core.core.client.chat.util.sendTranslated
 import dev.slne.surf.core.core.common.permission.CorePermissions
-import java.net.URI
+import dev.slne.surf.core.core.client.chat.util.AllowedLink
+import dev.slne.surf.core.core.client.chat.util.ChatLinks
 
-private val urlRegex = Regex(
-    "(?:\\w+://)?[\\w.-]+\\.[a-z]{2,}(?:/\\S*)?",
-    RegexOption.IGNORE_CASE
-)
-
+/**
+ * The first link in [message] that none of [allowedDomains] allows, `null` if every link is
+ * allowed. The entries of [allowedDomains] are hosts with an optional path prefix, see
+ * [AllowedLink]; a link without a usable host is never allowed.
+ */
 fun findDisallowedLink(message: String, allowedDomains: List<String>): String? {
-    var lowercasedDomains: Array<String>? = null
+    var allowed: List<AllowedLink>? = null
 
-    for (match in urlRegex.findAll(message)) {
-        val rawUrl = match.value
-        val url = if ("://" in rawUrl) rawUrl else "http://$rawUrl"
+    for (link in ChatLinks.find(message)) {
+        val allowedLinks = allowed ?: allowedDomains.mapNotNull(AllowedLink::parse).also { allowed = it }
 
-        val domain = runCatching { URI(url).host }
-            .getOrNull()
-            ?.lowercase()
-            ?.removePrefix("www.")
-            ?: continue
-
-        val domains = lowercasedDomains
-            ?: Array(allowedDomains.size) { allowedDomains[it].lowercase() }
-                .also { lowercasedDomains = it }
-
-        if (domains.none { domain.endsWith(it) }) {
-            return rawUrl
+        if (allowedLinks.none { it.allows(link) }) {
+            return link.text
         }
     }
 

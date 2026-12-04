@@ -56,7 +56,8 @@ fun spawnerAction() = PaperAdminAction(
         subcommand("delay") {
             posArgument()
             integerArgument("minTicks", min = 0)
-            integerArgument("maxTicks", min = 0)
+            // Bukkit requires a positive maximum delay.
+            integerArgument("maxTicks", min = 1)
 
             anyExecutor { sender, args ->
                 val pos: Location by args
@@ -80,7 +81,7 @@ fun spawnerAction() = PaperAdminAction(
 
         subcommand("count") {
             posArgument()
-            integerArgument("amount", min = 1)
+            integerArgument("amount", min = 1, max = MAX_SPAWN_COUNT)
 
             anyExecutor { sender, args ->
                 val pos: Location by args
@@ -115,8 +116,8 @@ fun spawnerAction() = PaperAdminAction(
 
         subcommand("range") {
             posArgument()
-            integerArgument("spawnRange", min = 1)
-            integerArgument("requiredPlayerRange", min = 1)
+            integerArgument("spawnRange", min = 1, max = MAX_SPAWNER_RANGE)
+            integerArgument("requiredPlayerRange", min = 1, max = MAX_SPAWNER_RANGE)
 
             anyExecutor { sender, args ->
                 val pos: Location by args
@@ -138,12 +139,16 @@ fun spawnerAction() = PaperAdminAction(
     }
 }
 
+/** Upper bounds that keep a spawner from overloading its region. */
+internal const val MAX_SPAWN_COUNT = 64
+internal const val MAX_SPAWNER_RANGE = 64
+
 private fun CommandAPICommand.posArgument() =
     withArguments(LocationArgument("pos", LocationType.BLOCK_POSITION))
 
 /**
  * Runs [block] with the spawner at [pos] on the thread of its region and saves it afterwards when
- * [update] is set.
+ * [update] is set. The command has returned by then, so a failure is sent to [sender] here.
  */
 private fun withSpawner(sender: CommandSender, pos: Location, update: Boolean = true, block: (CreatureSpawner) -> Unit) {
     Bukkit.getRegionScheduler().run(plugin, pos) {
@@ -153,7 +158,13 @@ private fun withSpawner(sender: CommandSender, pos: Location, update: Boolean = 
             return@run
         }
 
-        block(spawner)
-        if (update) spawner.update()
+        try {
+            sender.sendingFailures {
+                block(spawner)
+                if (update) spawner.update()
+            }
+        } catch (e: IllegalArgumentException) {
+            sender.sendTranslated("essentials.spawner.failed", "reason" to (e.message ?: e.javaClass.simpleName))
+        }
     }
 }

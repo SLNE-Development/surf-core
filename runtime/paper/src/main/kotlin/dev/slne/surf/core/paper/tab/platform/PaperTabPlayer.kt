@@ -6,6 +6,7 @@ import com.github.shynixn.mccoroutine.folia.entityDispatcher
 import dev.slne.surf.core.core.client.tab.platform.TabPlayer
 import dev.slne.surf.core.paper.nametag.util.sendPacket
 import dev.slne.surf.core.paper.plugin
+import dev.slne.surf.core.paper.vanish.util.maySee
 import kotlinx.coroutines.withContext
 import net.kyori.adventure.text.Component
 import org.bukkit.Bukkit
@@ -33,8 +34,9 @@ class PaperTabPlayer(private val player: Player) : TabPlayer {
         }
     }
 
+    /** The network vanish rule, plus whatever other plugins hid from this player. */
     override fun canSee(target: TabPlayer): Boolean =
-        Bukkit.getPlayer(target.uuid)?.let(player::canSee) ?: false
+        player.maySee(target.uuid) && (Bukkit.getPlayer(target.uuid)?.let(player::canSee) ?: false)
 
     override suspend fun showTabEntryOf(target: TabPlayer, name: Component) {
         val profile = UserProfile(target.uuid, "")

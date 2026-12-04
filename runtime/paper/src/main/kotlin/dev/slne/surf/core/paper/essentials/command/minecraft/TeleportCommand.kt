@@ -1,5 +1,8 @@
 package dev.slne.surf.core.paper.essentials.command.minecraft
 
+import dev.slne.surf.core.paper.command.visibleEntitySelectorArgumentManyEntities
+import dev.slne.surf.core.paper.command.visibleTo
+import dev.slne.surf.core.paper.command.visibleEntitySelectorArgumentOneEntity
 import com.github.shynixn.mccoroutine.folia.launch
 import dev.jorel.commandapi.arguments.Argument
 import dev.jorel.commandapi.arguments.ArgumentSuggestions
@@ -9,6 +12,7 @@ import dev.jorel.commandapi.kotlindsl.*
 import dev.jorel.commandapi.wrappers.NativeProxyCommandSender
 import dev.jorel.commandapi.wrappers.Rotation
 import dev.slne.surf.core.api.paper.util.asPlayerViewer
+import dev.slne.surf.core.core.client.command.runServiceAction
 import dev.slne.surf.core.core.client.i18n.language
 import dev.slne.surf.core.core.client.i18n.sendTranslated
 import dev.slne.surf.core.core.client.i18n.translate
@@ -48,7 +52,8 @@ private class TeleportDestinationArgument(nodeName: String) :
     CustomArgument<TeleportDestination, Collection<*>>(
         EntitySelectorArgument.ManyEntities(nodeName, true) as Argument<Collection<*>>,
         { info ->
-            val entities = info.currentInput()
+            // Players the sender may not see (vanish) are left out, as if the selector missed them.
+            val entities = visibleTo(info.sender(), info.currentInput())
             when {
                 entities.size > 1 -> throw argumentError(info.sender(), "essentials.teleport.one-destination")
                 entities.size == 1 -> TeleportDestination.Local(entities.first() as Entity)
@@ -117,16 +122,17 @@ fun teleportCommand() = commandTree("teleport") {
                     val target = PlayerVisibility.network.findOnlinePlayer(sender.caller.asPlayerViewer(), destination.name)
                         ?: sender.failTranslated("common.command.player-not-found")
 
-                    plugin.launch { TeleportManager.teleport(player, target) }
+                    // NetworkCommands answers the player; an unreachable microservice is reported too.
+                    plugin.launch { runServiceAction(player) { TeleportManager.teleport(player, target) } }
                 }
             }
         }
     }
 
-    entitySelectorArgumentManyEntities("targets", allowEmpty = false) {
+    visibleEntitySelectorArgumentManyEntities("targets", allowEmpty = false) {
         withPermission(CorePermissions.Essentials.TELEPORT_COMMAND_OTHERS)
 
-        entitySelectorArgumentOneEntity("destination") {
+        visibleEntitySelectorArgumentOneEntity("destination") {
             nativeExecutor { sender, args ->
                 val targets: Collection<Entity> by args
                 val destination: Entity by args
@@ -135,6 +141,7 @@ fun teleportCommand() = commandTree("teleport") {
                 teleportToEntity(targets, destination)
 
                 sender.sendTeleportSummary(targets, destination.name)
+                targets.forEach { it.sendTranslated("essentials.teleport.teleported", "destination" to destination.name) }
             }
         }
 
@@ -170,7 +177,7 @@ fun teleportCommand() = commandTree("teleport") {
                 }
 
                 literalArgument("entity") {
-                    entitySelectorArgumentOneEntity("facingEntity") {
+                    visibleEntitySelectorArgumentOneEntity("facingEntity") {
                         nativeExecutor { sender, args ->
                             val facingEntity = args["facingEntity"] as Entity
                             teleportTargetsToLocation(

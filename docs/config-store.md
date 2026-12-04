@@ -26,6 +26,7 @@ A server named `lobby01` in category `lobby` sees, per feature:
 1. the defaults of the feature's config class (in the jar),
 2. every `global` entry, then every `category:lobby` entry, then every `server:lobby01` entry;
    within a scope shallower keys first, so `formats.vip` overrides a stored `formats` object.
+   Seeded defaults (global entries with `updated_by = default`, see below) are skipped.
 
 Objects are merged key by key, everything else is replaced. So a stored object still gets keys
 that were added to the defaults later.
@@ -35,6 +36,14 @@ that were added to the defaults later.
 Each server seeds the defaults of the configs it registers: one global entry per top-level key,
 `updated_by = default`. Entries still marked `default` follow changed defaults of newer jars;
 entries anyone edited are never touched by seeding.
+
+Seeded entries only *show* the defaults (in `get`, `export` and a web interface); they are not
+applied. Every server uses the defaults of its own jar, so during a rollout with two plugin
+versions the effective value of a key nobody edited depends on the server's version, not on which
+server started last. To apply a value network-wide, set it (any author other than `default`).
+On a server that does not register the feature itself (e.g. `chat` on the proxy), the admin
+commands (`get`, `export`, `import`) take the seeded entries as the defaults, so an export there
+is complete and an import only writes the keys that really differ.
 
 ### Writing from outside (web interface)
 
@@ -57,7 +66,14 @@ For `feature = 'features'` publish `{"type":"features","scope":…}` instead.
 - **Start**: after RabbitMQ is connected and before any feature loads, the plugin loads every
   entry that applies to it (`ConfigRpcService.entriesFor`, 10 s timeout) and writes them to
   `plugins/surf-core-*/cache/config.json`. If the microservice is unreachable it starts from that
-  file (or from the defaults if there is none) and keeps retrying every 30 s.
+  file (or from the defaults if there is none) and retries the full load every 30 s. Only a full
+  load ends the retry (a single feature reloaded by a change message does not); then it seeds the
+  defaults, migrates legacy files that were used locally meanwhile and re-applies every config.
+- **Resync**: change messages can be lost (pub/sub, Redis reconnects, the window between the
+  first load and the subscription). Once the change bus is connected and then every 60 s the
+  server compares its entries with the store and re-applies every feature that differs (logged as
+  "was out of date (missed change message)"). The bus makes changes fast; the resync makes them
+  certain.
 - **Effective config**: `plugins/surf-core-*/cache/effective/<feature>[.<section>].json` shows what
   the server currently uses (written by the codec; read-only for humans).
 - **Change**: a `config` message for a scope that applies reloads that feature's entries and
@@ -67,12 +83,13 @@ For `feature = 'features'` publish `{"type":"features","scope":…}` instead.
 
 `/surfcore config …` (Paper, Minestom), `/surfcorevelocity config …` (Velocity); permission
 `surf.core.admin.config.<action>`. Scope flag at the end: `--server <name>`, `--category <name>`,
-`--global` (default).
+`--global` (default). Only the end of the line is read as a flag, so a value may contain `--global`;
+the value is taken as typed, spaces included.
 
 | Command | Does |
 |---|---|
 | `get <feature> [path] [scope]` | effective value on this server and every entry touching the path |
-| `set <feature> <path> <value> [scope]` | value as JSON, or text if it is not valid JSON (`set tab header <red>Hi`); checked against the config class when the feature runs on this server |
+| `set <feature> <path> <value> [scope]` | value as JSON, or text if it is not valid JSON (`set tab header <red>Hi`); checked against the config class when the feature runs on this server; a feature that neither runs here nor has entries in the store is refused (typo guard) |
 | `reset <feature> <path> [scope]` | removes the entry (and deeper ones) in that scope; in `global` a top-level key is written back with the default |
 | `export <feature> [scope]` | writes what a server in that scope sees to `plugins/surf-core-*/config-export/<feature>.yml` |
 | `import <feature> [scope]` | reads that file and sets every top-level key that differs in that scope |
@@ -83,10 +100,17 @@ Entries of feature `features`: key = feature name, value `true`/`false`, usually
 category: `/surfcore config set features tab false --server lobby01`.
 
 - Decided once at start-up (from the cache when the microservice is not reachable yet); a change
-  takes effect on the next restart (the server logs it).
+  takes effect on the next restart (the server logs it). When the start had no store and no cache
+  (every feature at its default), the switches are checked again once the store answers; a
+  difference is logged as SEVERE ("Restart the server to apply them") and counted in
+  `surf_core_feature_switches_outdated_total`.
 - A switched-off feature loads nothing (no commands, listeners, tasks, configs). Its API throws
   `FeatureDisabledException("tab is disabled on lobby01")`; `SurfFeatures.isEnabled("tab")` lets
   plugins check first.
+- Exceptions: two parts of `settings` and `vanish` run on every platform regardless of the
+  switches, because other features and the proxy read them: the settings cache sync
+  (`SettingsRedisListener`) and the list of vanished players (`VanishedPlayers`), both registered
+  by `SurfCoreClient.load`.
 - A feature whose dependency is off refuses to start, with a log line naming the dependency
   (`FeatureDependencies` in core-client).
 - `core` and `config` cannot be switched off. Every other feature defaults to on (discord-link's

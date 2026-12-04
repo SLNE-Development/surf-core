@@ -212,7 +212,8 @@ object NetworkCommands {
             audience.sendTranslated("network.lastseen.online", "player" to name)
             return
         }
-        val lastSeen = player.lastSeen()
+        // With the viewer: "now" for a hidden online player would reveal them (and tick along).
+        val lastSeen = player.lastSeen(viewer)
         if (lastSeen == null) {
             audience.sendTranslated("network.lastseen.never")
             return

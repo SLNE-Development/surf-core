@@ -2,8 +2,10 @@ package dev.slne.surf.core.core.client.settings.command
 
 import dev.slne.surf.core.api.settings.setting.LanguageOverride
 import dev.slne.surf.core.api.settings.setting.SettingKeys
+import dev.slne.surf.core.core.client.i18n.I18nPlatform
 import dev.slne.surf.core.core.client.i18n.SurfTranslations
 import dev.slne.surf.core.core.client.settings.service.SettingsService
+import dev.slne.surf.core.i18n.Languages
 import java.util.UUID
 import net.kyori.adventure.audience.Audience
 import net.kyori.adventure.text.Component
@@ -31,11 +33,13 @@ object LanguageCommand {
 
         SettingsCommandActions.setValue(playerUuid, audience, setting, key.serialize(override))
 
+        // The cache only changes once the value is stored, so the new language is resolved here.
+        val language = override.language ?: Languages.ofLocale(I18nPlatform.INSTANCE.clientLocale(playerUuid))
         return when (override.language) {
-            null -> SurfTranslations.translate(playerUuid, "settings.command.language-auto")
+            null -> SurfTranslations.translate(language, "settings.command.language-auto")
             else -> SurfTranslations.translate(
-                playerUuid, "settings.command.language-changed",
-                "language" to SurfTranslations.translate(playerUuid, "settings.option.language-${override.language}"),
+                language, "settings.command.language-changed",
+                "language" to SurfTranslations.translate(language, "settings.option.language-${override.language}"),
             )
         }
     }

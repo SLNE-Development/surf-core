@@ -57,10 +57,7 @@ class SurfClanApiImpl : CoreClanApi {
         tag: String,
         additional: ClanCreateBuilder.() -> Unit
     ): ClanCreationResult {
-        val builder = ClanCreateBuilder(name, tag, owner)
-        builder.additional()
-
-        return ClientClanService.createClan(builder.copy())
+        return ClientClanService.createClan(clanCreateBuilder(owner, name, tag, additional))
     }
 
     override suspend fun findClanMember(uuid: UUID): ClanMember? =
@@ -120,3 +117,15 @@ class SurfClanApiImpl : CoreClanApi {
     override suspend fun changeRole(member: ClanMemberImpl, role: ClanMemberRole): Boolean =
         ClientClanMemberService.changeRole(member, role)
 }
+
+/**
+ * The builder [SurfClanApi.createClan] hands to the client service, with [additional] applied.
+ * Passed on as is: [ClanCreateBuilder] keeps the optional properties outside its constructor, so a
+ * `copy()` would drop them.
+ */
+internal fun clanCreateBuilder(
+    owner: UUID,
+    name: String,
+    tag: String,
+    additional: ClanCreateBuilder.() -> Unit
+): ClanCreateBuilder = ClanCreateBuilder(name, tag, owner).apply(additional)

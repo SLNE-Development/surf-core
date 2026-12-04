@@ -14,13 +14,23 @@ interface SettingsRpcService {
 
     /**
      * Registers every setting of [defaultValues] (setting name to default value) in one
-     * transaction, replacing the default value of settings that already exist.
+     * transaction, replacing the default value of settings that already exist (logged when it
+     * changes). Clients send the settings they declare whose default is new to them.
      */
     suspend fun createSettings(defaultValues: Map<String, String>): List<Setting>
 
-    /** The values [playerUuid] chose, by setting name. Settings left at their default are missing. */
+    /**
+     * The values [playerUuid] saved, by setting name, also those equal to the default. Settings
+     * without a saved value are missing.
+     */
     suspend fun findPlayerSettings(playerUuid: UUID): Map<String, String>
 
     /** Stores [value] as the value [playerUuid] chose for the setting [settingName]. */
     suspend fun savePlayerSetting(playerUuid: UUID, settingName: String, value: String)
+
+    /**
+     * Stores several values of [playerUuid] (setting name to value) in one transaction: all of
+     * them or none.
+     */
+    suspend fun savePlayerSettings(playerUuid: UUID, values: Map<String, String>)
 }

@@ -19,7 +19,9 @@ fun toolAction() = PaperAdminAction(
     "essentials.admin.help.tool",
     "repair | upgrade | downgrade",
 ) {
+    // The same action as `/surfcore essentials repair` on oneself, so it needs that node as well.
     subcommand("repair") {
+        withPermission(CorePermissions.Essentials.REPAIR_COMMAND)
         anyExecutor { sender, _ ->
             val player = sender.sourcePlayer()
             val itemInHand = itemInHand(sender)

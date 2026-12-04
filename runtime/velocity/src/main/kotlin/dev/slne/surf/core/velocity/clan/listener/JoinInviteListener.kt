@@ -8,7 +8,6 @@ import dev.slne.surf.core.api.clan.SurfClanApi
 import dev.slne.surf.core.api.clan.invite.ClanInvite
 import dev.slne.surf.core.core.client.clan.components.ClanComponents
 import dev.slne.surf.core.core.client.i18n.SurfTranslations
-import dev.slne.surf.core.core.common.clan.clan.ClanImpl
 import dev.slne.surf.core.velocity.plugin
 import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.delay
@@ -64,9 +63,7 @@ object JoinInviteListener {
                     semaphore.withPermit {
                         val clan = invite.getClan() ?: return@launch
                         rendered[slot] = ClanInviteRenderData(
-                            clanInformationHover = ClanComponents.renderClanInformationHover(
-                                clan as ClanImpl, language
-                            ),
+                            clanInformationHover = ClanComponents.renderClanInformationHover(clan, language),
                             clanTag = clan.tag,
                             language = language,
                         )

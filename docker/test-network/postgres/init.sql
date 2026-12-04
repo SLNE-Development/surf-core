@@ -4,9 +4,10 @@
 -- surf-shrieker, surf-settings, surf-playtime) and public.account itself. In production
 -- public.account belongs to the website; here the microservice's SchemaUtils.create makes it.
 --
--- surf-core-microservice connects with the search path "surf-core" and creates unqualified
--- tables, so its schema has to exist up front. surf-player's clan module reads
--- "surf-core".surf_players from it.
+-- surf-core-microservice connects with SURF_DATABASE_SCHEMA=public (compose.yml) and qualifies
+-- every feature table with its schema from CoreSchemas (default "surf-core", "surf-chat", ...).
+-- "surf-core" (player registry, history, translations) is created here as well, so it exists
+-- before the first start.
 CREATE SCHEMA IF NOT EXISTS "surf-core";
 
 -- Schema of the Minestom lobby server (surf-minestom-lobby, database.schema in its config.yml).

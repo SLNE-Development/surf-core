@@ -10,13 +10,21 @@ import dev.slne.surf.core.core.common.chat.aimoderation.ModerationClassification
 object DiscordMessages {
     private const val MAX_MESSAGE_PREVIEW = 1000
 
+    /**
+     * The webhook message for [messageData], flagged with [classification]; [deleted] is whether a
+     * deleting action actually removed the message from the chat.
+     */
     fun moderationModerated(
         messageData: MessageData,
         classification: ModerationClassificationResult,
         senderName: String,
-        receiverName: String?
+        receiverName: String?,
+        deleted: Boolean,
     ): String {
-        val actionText = when (classification.action) {
+        val deletionFailed = !deleted && (classification.action == ModerationClassificationAction.DELETE ||
+                classification.action == ModerationClassificationAction.MUTE)
+
+        val actionText = if (deletionFailed) "Nicht gelöscht (Löschen fehlgeschlagen, bitte überprüfen)" else when (classification.action) {
             ModerationClassificationAction.SILENT_FLAG -> "Markiert (Bitte überprüfen)"
             ModerationClassificationAction.DELETE -> "Gelöscht"
             ModerationClassificationAction.MUTE -> if (aiModerationConfig.autoMuteEnabled) {

@@ -86,6 +86,18 @@ object DeathMessageProvider {
     private val default = Kind("deathmessages.death.default", 1)
 
     /**
+     * Every message key [choose] can pick: `<prefix>.1` … `<prefix>.<variants>` of each kind and
+     * the default key (checked against the text files in a test).
+     */
+    internal val keys: List<String>
+        get() = (causeMessages.values + killerMessages.map { it.second })
+            .flatMap { kind -> (1..kind.variants).map { "${kind.keyPrefix}.$it" } } + default.keyPrefix
+
+    /** The key prefixes of the kinds with variants, so a test can find a variant beyond the count. */
+    internal val variantPrefixes: Set<String>
+        get() = (causeMessages.values + killerMessages.map { it.second }).mapTo(hashSetOf()) { it.keyPrefix }
+
+    /**
      * A chosen death message: the translation [key] with the dead [player] and the [killer] (only
      * used by the texts of player kills) as component placeholders.
      */

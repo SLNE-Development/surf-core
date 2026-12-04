@@ -5,6 +5,8 @@
 connection.link.info: '<info-prefix/><info>You can link your accounts at </info>{page}<info>.</info>'
 connection.link.failed: '<error-prefix/><error>Something went wrong. Please try again later.</error>'
 connection.link.verified: '<success-prefix/><success>Your Minecraft account was verified successfully.</success>'
+connection.link.invalid-code: '<error-prefix/><error>The code is invalid or has expired. Create a new code on the website.</error>'
+connection.link.rate-limited: '<error-prefix/><error>Too many attempts. Please wait a minute.</error>'
 connection.unlink.not-linked: '<error-prefix/><error>You have no linked account.</error>'
 connection.unlink.done: '<success-prefix/><success>Your Minecraft account was unlinked.</success>'
 
@@ -30,3 +32,10 @@ connection.kick.reason.initial-server: 'Internal server error: Failed to receive
 connection.domain.bypass-warning: '<warning-prefix/><error>You are connecting through an unofficial way, but you have the permission to bypass it.</error>'
 connection.domain.kick-title: 'UNOFFICIAL DOMAIN'
 connection.domain.kick-body: "<error>Please connect through the official domain.</error>\n<var>castcrafter.de</var>"
+
+# A transfer between proxies whose token could not be verified
+connection.duplicate.kick-title: 'LOGGED IN FROM ANOTHER LOCATION'
+connection.duplicate.kick-body: '<error>You connected to the network again with this account.</error>'
+
+connection.transfer.kick-title: 'TRANSFER NOT CONFIRMED'
+connection.transfer.kick-body: "<error>Your move to this proxy could not be confirmed.</error>\n<spacer>Please connect again through the official domain.</spacer>\n<var>castcrafter.de</var>"

@@ -66,14 +66,17 @@ private val vanishTag = buildText {
  * Each render creates and fires a [TabEntryRenderEvent], allowing other plugins to modify the
  * player's displayed name and ordering or take over rendering entirely by cancelling the event.
  *
- * Entries are initially rendered without clan information so they can be displayed immediately.
- * The clan tag is then resolved asynchronously and the entry is updated again if necessary.
+ * Entries are shown with the clan tag last resolved for the player (none on their first render) so
+ * they can be displayed immediately. The clan tag is then resolved asynchronously and the entry is
+ * shown again only if the tag changed (see [ClanTags]).
  *
  * Optional decorations are resolved independently. A failure while resolving one decoration is
  * logged and replaced by its fallback value without preventing the remaining entry from rendering.
  *
  * The last successfully rendered state of each player is retained to avoid applying identical
- * updates. Concurrent update requests for the same player are coalesced by [UpdateCoalescer].
+ * updates, and the order is only applied when it changed. Concurrent update requests for the same
+ * player are coalesced by [UpdateCoalescer]. State of a player who left is never kept: a render that
+ * finishes after they left drops what it wrote.
  */
 class TabEntries {
 
@@ -81,6 +84,8 @@ class TabEntries {
      * Stores the last entry state applied for each player to suppress unchanged updates.
      */
     private val shown = ConcurrentHashMap<UUID, ShownEntry>()
+
+    private val clanTags = ClanTags(::resolveClan)
 
     @Volatile
     private var started = false
@@ -143,7 +148,23 @@ class TabEntries {
      */
     fun forget(uuid: UUID) {
         shown.remove(uuid)
+        clanTags.forget(uuid)
     }
+
+    /**
+     * Calls [forget] for [uuid] if they are no longer on this server. Called a moment after a quit,
+     * for a render that wrote its state while the quit event still listed the player.
+     */
+    fun forgetIfGone(uuid: UUID) {
+        if (TabPlatform.player(uuid) == null) forget(uuid)
+    }
+
+    /**
+     * Whether the session [player] belongs to is still on this server: the player is listed with the
+     * same audience, not gone and not reconnected in the meantime.
+     */
+    private fun stillHere(player: TabPlayer): Boolean =
+        TabPlatform.player(player.uuid)?.audience === player.audience
 
     private suspend fun render(uuid: UUID) {
         val player = TabPlatform.player(uuid) ?: return
@@ -172,21 +193,28 @@ class TabEntries {
             return
         }
 
-        val unclanned = decorate(event.name, player.username, uuid, clan = null)
-        show(player, unclanned.name, event.order, unclanned.friendName)
-
-        resolveClan(uuid)?.let { clan ->
-            val clanned = decorate(event.name, player.username, uuid, clan)
-            show(player, clanned.name, event.order, clanned.friendName)
+        clanTags.render(uuid, stillHere = { stillHere(player) }) { clan ->
+            val decorated = decorate(event.name, player.username, uuid, clan)
+            show(player, decorated.name, event.order, decorated.friendName)
         }
     }
 
     private suspend fun show(player: TabPlayer, name: Component, order: Int, friendName: Component) {
         val next = ShownEntry(player.audience, name, order, friendName)
+        val previous = shown.put(player.uuid, next)
 
-        if (shown.put(player.uuid, next)?.sameAs(next) == true) return
+        if (previous?.sameAs(next) == true) return
 
-        player.showTabOrder(order)
+        // The render suspended since it looked the player up; if they left meanwhile, forget() has
+        // already run and this entry would stay behind until the same UUID joins and quits again.
+        if (!stillHere(player)) {
+            shown.remove(player.uuid, next)
+            return
+        }
+
+        if (next.changesOrderOf(previous)) {
+            player.showTabOrder(order)
+        }
 
         for (viewer in TabPlatform.onlinePlayers()) {
             showTo(viewer, player, next)
@@ -282,24 +310,26 @@ class TabEntries {
             .build()
     )
 
-    private suspend fun resolveClan(uuid: UUID): Component? = try {
+    private suspend fun resolveClan(uuid: UUID): ClanLookup = try {
         withTimeout(clanLookupTimeout) {
-            ClanHook.getClanTag(uuid)?.let { tag ->
-                buildText {
-                    appendSpace()
-                    append(tag)
+            ClanLookup.Resolved(
+                ClanHook.getClanTag(uuid)?.let { tag ->
+                    buildText {
+                        appendSpace()
+                        append(tag)
+                    }
                 }
-            }
+            )
         }
     } catch (timeout: TimeoutCancellationException) {
         log.atWarning().withCause(timeout).log("Clan lookup for tablist entry %s timed out", uuid)
-        null
+        ClanLookup.Failed
     } catch (cancellation: CancellationException) {
         throw cancellation
     } catch (throwable: Throwable) {
         log.atWarning().withCause(throwable)
             .log("Failed to resolve clan tag for tablist entry %s", uuid)
-        null
+        ClanLookup.Failed
     }
 
     private fun vanishTag(uuid: UUID): TextComponent {

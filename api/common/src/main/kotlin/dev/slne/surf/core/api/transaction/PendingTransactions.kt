@@ -1,18 +1,21 @@
 package dev.slne.surf.core.api.transaction
 
 import kotlin.time.Duration
-import kotlin.time.Duration.Companion.seconds
+import kotlin.time.Duration.Companion.minutes
 
 /**
  * Shared configuration for pending financial transactions.
  */
 object PendingTransactions {
     /**
-     * The default lifetime of a pending reservation.
+     * The default lifetime of a pending reservation: five minutes.
      *
-     * Callers should choose a shorter or longer timeout when the external operation has a known
-     * service-level deadline.
+     * A reservation that expires before its commit arrives is final ([TransactionCommitResult.Expired])
+     * and frees the amount, even when the external operation already happened. The default
+     * therefore leaves room for the block plus a reservation and a commit RPC that each may take up
+     * to a minute; the price is that the amount of an abandoned reservation (crash, cancellation)
+     * stays blocked that long. Callers should choose a shorter or longer timeout when the external
+     * operation has a known service-level deadline.
      */
-    // slightly longer than the default rabbitmq request timeout
-    val DEFAULT_TIMEOUT: Duration = 62.seconds
+    val DEFAULT_TIMEOUT: Duration = 5.minutes
 }

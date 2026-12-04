@@ -2,6 +2,7 @@ package dev.slne.surf.monitoring.error
 
 import dev.slne.surf.monitoring.loki.LogErrorInfo
 import dev.slne.surf.monitoring.metrics.SurfMetrics
+import dev.slne.surf.monitoring.privacy.LogPrivacy
 import io.sentry.Sentry
 import io.sentry.SentryEvent
 import io.sentry.SentryLevel
@@ -15,11 +16,9 @@ import io.sentry.protocol.SentryId
 import io.sentry.protocol.User
 import java.nio.file.Path
 import java.util.*
-import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.Executors
 import java.util.concurrent.ScheduledExecutorService
 import java.util.concurrent.TimeUnit
-import java.util.concurrent.atomic.AtomicInteger
 import java.util.logging.Level
 import java.util.logging.Logger
 import kotlinx.coroutines.CancellationException
@@ -62,6 +61,9 @@ object SurfErrorReporter {
 
     /** Events of one fingerprint per minute that are sent; more are only counted (error storms). */
     private const val MAX_PER_FINGERPRINT_PER_MINUTE = 20
+
+    /** Command and connection failures, per fingerprint and player, see [ErrorThrottle]. */
+    private const val MAX_PER_PLAYER_PER_MINUTE = 5
 
     // java.util.logging on purpose: it is available on every platform without surf-api, and the
     // appender ignores this logger, so a reporter problem can never feed itself.
@@ -116,7 +118,7 @@ object SurfErrorReporter {
     private var detachAppender: (() -> Unit)? = null
 
     private val reported = ReportedThrowables()
-    private val throttle = ConcurrentHashMap<String, Window>()
+    private val throttle = ErrorThrottle(MAX_PER_FINGERPRINT_PER_MINUTE, MAX_PER_PLAYER_PER_MINUTE)
 
     /** Whether events are sent to a Sentry server (a DSN is configured and the SDK started). */
     val isSending: Boolean get() = sending
@@ -192,11 +194,23 @@ object SurfErrorReporter {
             isAttachStacktrace = false
             isSendDefaultPii = false
             addInAppInclude("dev.slne.surf")
+            // The SDK turns the throwable into exception values after buildEvent; those messages
+            // (Bukkit's CommandException carries the command line, a ConnectException the address)
+            // get the same redaction as the event message.
+            beforeSend = SentryOptions.BeforeSendCallback { event, _ -> redactExceptions(event) }
             if (environment(DEBUG_ENV).toBoolean()) {
                 isDebug = true
                 setLogger(SystemOutLogger())
             }
         }
+    }
+
+    /** [event] with IP addresses and private command arguments removed from its exception values. */
+    internal fun redactExceptions(event: SentryEvent): SentryEvent {
+        event.exceptions?.forEach { exception ->
+            exception.value?.let { exception.value = LogPrivacy.logLine(it) }
+        }
+        return event
     }
 
     /** Sends the events of the disk cache that could not be sent before. */
@@ -246,16 +260,26 @@ object SurfErrorReporter {
         reported.codeOf(throwable)?.let { return Report(it, null, duplicate = true) }
 
         val eventId = SentryId()
-        val code = codeOf(eventId)
+        var code = codeOf(eventId)
         reported.remember(throwable, code)
 
         return try {
             val current = setup
             val attribution = attribute(throwable, current)
+            val decision = if (sending && current != null) {
+                throttle.admit(capture, attribution.fingerprint, details.player?.uuid, code)
+            } else {
+                null
+            }
+            if (decision != null && decision.code != code) {
+                // a throttled repeat: the player gets the code of the event that was sent
+                code = decision.code
+                reported.remember(throwable, code)
+            }
             val plugin = pluginOf(details, attribution, current)
             reported.rememberPlugin(throwable, plugin)
             SurfMetrics.errorCaptured(plugin, capture.id)
-            if (sending && current != null && admit(capture, attribution)) {
+            if (decision?.send == true && current != null) {
                 Sentry.captureEvent(buildEvent(eventId, code, throwable, capture, details, attribution, current))
             }
             Report(code, attribution, duplicate = false)
@@ -327,7 +351,7 @@ object SurfErrorReporter {
         event.logger = details.logger
 
         details.message?.let { text ->
-            event.message = Message().apply { formatted = text.take(MAX_MESSAGE) }
+            event.message = Message().apply { formatted = LogPrivacy.logLine(text).take(MAX_MESSAGE) }
         }
         details.player?.let { player ->
             event.user = User().apply {
@@ -347,7 +371,10 @@ object SurfErrorReporter {
         (details.feature ?: attribution.feature)?.let { event.setTag("feature", it) }
         setup.server()?.let { event.setTag("server", it) }
         setup.serverCategory()?.let { event.setTag("server.category", it) }
-        details.tags.forEach { (key, value) -> event.setTag(key, value) }
+        details.tags.forEach { (key, value) ->
+            // no private messages, passwords or IP addresses in a report
+            event.setTag(key, if (key == "command") LogPrivacy.commandLine(value) else LogPrivacy.redactAddresses(value))
+        }
         return event
     }
 
@@ -385,24 +412,6 @@ object SurfErrorReporter {
         }
     } catch (_: Throwable) {
         null
-    }
-
-    /**
-     * Error storms (the same failure every tick) are cut to [MAX_PER_FINGERPRINT_PER_MINUTE] events
-     * per minute and fingerprint. Captures a player got a code for are always sent.
-     */
-    private fun admit(capture: Capture, attribution: Attribution): Boolean {
-        if (capture == Capture.COMMAND || capture == Capture.CONNECTION) return true
-        if (throttle.size > 10_000) throttle.clear()
-        val now = System.currentTimeMillis()
-        val window = throttle.compute(attribution.fingerprint.joinToString("|")) { _, existing ->
-            if (existing == null || now - existing.start >= 60_000) Window(now) else existing
-        }!!
-        return window.count.incrementAndGet() <= MAX_PER_FINGERPRINT_PER_MINUTE
-    }
-
-    private class Window(val start: Long) {
-        val count = AtomicInteger()
     }
 
     internal val currentSetup: Setup? get() = setup

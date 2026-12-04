@@ -7,8 +7,8 @@ import dev.slne.surf.core.velocity.plugin
 import dev.slne.surf.core.velocity.settings.listener.PlayerConnectionListener
 
 /**
- * Player settings (formerly the `surf-settings-velocity` plugin). Loaded first, since the other
- * features read the settings of their players.
+ * Player settings (formerly the `surf-settings-velocity` plugin). Loaded before the features that
+ * read the settings of their players (after core, config, i18n and join).
  */
 object SettingsVelocityFeature : VelocityFeature {
     override val id = "settings"

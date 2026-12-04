@@ -6,27 +6,38 @@ import kotlin.time.Duration
 /**
  * Defines when the value of a [TabPlaceholder] may have changed.
  *
- * The tab list evaluates a placeholder only when its update condition is triggered. The newly
- * resolved value is compared with the previously captured value, and dependent templates are
- * re-rendered only when the value actually changed.
+ * An update condition decides when the tab list *starts* an update of the header and the footer.
+ * It does not limit how often the placeholder itself is evaluated: every update reads the current
+ * value of every placeholder the templates contain, so a placeholder is also evaluated when a
+ * player joins or leaves, every minute while a template shows the clock, on the interval of another
+ * placeholder and after a configuration change, whatever its own condition says. The header and the
+ * footer are only sent to a player when the rendered result actually changed.
+ *
+ * [TabPlaceholder.value] must therefore be cheap; cache an expensive value yourself and refresh the
+ * cache when it changes.
  *
  * Multiple conditions can be combined using [plus].
  */
 sealed interface UpdateCondition {
 
     /**
-     * Indicates that the placeholder value never changes after its initial evaluation.
+     * Indicates that the placeholder value never changes. No update is started for it; it is still
+     * read whenever an update starts for another reason.
      */
     data object Never : UpdateCondition
 
     /**
      * Indicates that the placeholder value changes only when explicitly invalidated through
-     * [dev.slne.surf.core.api.tab.SurfTabApi.invalidate].
+     * [dev.slne.surf.core.api.tab.SurfTabApi.invalidate]. Only an invalidation starts an update for
+     * it; it is still read whenever an update starts for another reason.
      */
     data object OnDemand : UpdateCondition
 
     /**
-     * Re-evaluates the placeholder periodically after each [interval].
+     * Starts an update after each [interval].
+     *
+     * All periodic placeholders are refreshed together on the shortest interval among them, so a
+     * placeholder with a longer interval can be evaluated more often than it asks for.
      *
      * @property interval the interval between evaluations
      * @throws IllegalArgumentException if [interval] is not positive

@@ -6,29 +6,29 @@ import dev.slne.surf.api.minestom.dialog.noticeDialog
 import dev.slne.surf.api.minestom.dialog.type
 import dev.slne.surf.core.core.client.transaction.command.PayOutcome
 import dev.slne.surf.core.core.client.transaction.command.TransactionCommands
-import kotlin.coroutines.resume
-import kotlin.coroutines.suspendCoroutine
+import dev.slne.surf.core.core.client.transaction.command.awaitConfirmation
+import dev.slne.surf.core.api.transaction.currency.Currency
 import net.minestom.server.dialog.DialogAfterAction
 import net.minestom.server.entity.Player
 
 /**
- * Asks [sender] to confirm paying [amount] of the default currency to [receiverName]; `true` when
- * they confirmed.
+ * Asks [sender] to confirm paying [amount] of [currency] to [receiverName]; `true` when they
+ * confirmed, `false` when they declined or did not answer in time (see [awaitConfirmation]).
  */
-@Suppress("SuspendCoroutineLacksCancellationGuarantees")
 suspend fun payConfirmationDialog(
     sender: Player,
     receiverName: String,
     amount: Double,
+    currency: Currency,
     language: String
-) = suspendCoroutine { continuation ->
+): Boolean = awaitConfirmation(close = sender::closeDialog) { answer ->
     sender.showDialog(dialog {
         base {
             title(TransactionCommands.confirmationTitle(language))
             preventClosingWithEscape()
             afterAction(DialogAfterAction.WAIT_FOR_RESPONSE)
             body {
-                plainMessage(TransactionCommands.confirmationBody(language, receiverName, amount))
+                plainMessage(TransactionCommands.confirmationBody(language, receiverName, amount, currency))
             }
         }
         type {
@@ -38,7 +38,7 @@ suspend fun payConfirmationDialog(
                     action {
                         playerCallback {
                             it.closeDialog()
-                            continuation.resume(false)
+                            answer(false)
                         }
                     }
                 }
@@ -46,7 +46,7 @@ suspend fun payConfirmationDialog(
                     label(TransactionCommands.confirmationConfirm(language))
                     action {
                         playerCallback {
-                            continuation.resume(true)
+                            answer(true)
                         }
                     }
                 }

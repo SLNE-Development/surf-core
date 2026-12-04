@@ -15,12 +15,9 @@ import java.time.LocalDateTime
 import java.util.*
 import java.util.concurrent.ConcurrentHashMap
 import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.coroutineScope
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.sync.Semaphore
-import kotlinx.coroutines.sync.withPermit
 
-private const val MAX_CONCURRENT_FLUSHES = 32
+/** Running sessions saved per call by [PlaytimeService.flushAll]. */
+private const val FLUSH_BATCH_SIZE = 500
 
 private val log = logger()
 
@@ -149,42 +146,44 @@ object PlaytimeService {
     }
 
     /**
-     * Saves every running session up to now, and every ended session whose save failed before. A
-     * failed save of one session neither stops the others nor loses it: a running session is saved
-     * again with the next flush anyway, an ended one stays pending.
+     * Saves every running session up to now, in batches of [FLUSH_BATCH_SIZE] sessions per call,
+     * and every ended session whose save failed before. A failed batch neither stops the others nor
+     * loses its sessions: running sessions are saved again with the next flush anyway, ended ones
+     * stay pending.
      */
-    suspend fun flushAll(): Unit = coroutineScope {
+    suspend fun flushAll() {
+        val now = LocalDateTime.now()
         val sessions = activePlaytimeSessions
 
-        if (sessions.isNotEmpty()) {
-            val semaphore = Semaphore(MAX_CONCURRENT_FLUSHES)
+        for (session in sessions) {
+            // A session that ended meanwhile keeps its end time.
+            if (sessionsById.containsKey(session.sessionId)) {
+                session.endTime = now
+            }
+        }
 
-            for (session in sessions) {
-                launch {
-                    semaphore.withPermit {
-                        // A session that ended meanwhile keeps its end time.
-                        if (sessionsById.containsKey(session.sessionId)) {
-                            session.endTime = LocalDateTime.now()
-                        }
-                        try {
-                            saveSession(session)
-                        } catch (e: CancellationException) {
-                            throw e
-                        } catch (e: Exception) {
-                            log.atWarning().log(
-                                "Could not save the playtime session %s of %s, retrying with the next flush: %s",
-                                session.sessionId, session.playerUuid, e.toString()
-                            )
-                        }
-                    }
-                }
+        for (batch in sessions.chunked(FLUSH_BATCH_SIZE)) {
+            try {
+                playtimeRpcService.saveSessions(batch)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                log.atWarning().log(
+                    "Could not save %d playtime sessions, retrying with the next flush: %s",
+                    batch.size, e.toString()
+                )
             }
         }
 
         pendingSaves.retry()
     }
 
-    suspend fun updateAllActiveSessions() {
+    /**
+     * The per-second tick: moves the end of every running session to now and counts a second of
+     * paycheck playtime for every player who is not afk. Never waits for the microservice; due
+     * payouts run on their own (see [PayCheckService]).
+     */
+    fun updateAllActiveSessions() {
         val now = LocalDateTime.now()
 
         for (session in activeSessionsView) {

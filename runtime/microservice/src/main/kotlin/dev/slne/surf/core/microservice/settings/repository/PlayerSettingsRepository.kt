@@ -41,14 +41,23 @@ object PlayerSettingsRepository {
         }
 
     suspend fun savePlayerSetting(playerUuid: UUID, settingName: String, value: String) {
+        savePlayerSettings(playerUuid, mapOf(settingName to value))
+    }
+
+    /** Stores every value of [values] (setting name to value) of [playerUuid] in one transaction. */
+    suspend fun savePlayerSettings(playerUuid: UUID, values: Map<String, String>) {
+        if (values.isEmpty()) return
+
         suspendTransaction {
-            SettingEntriesTable.upsert(
-                SettingEntriesTable.settingName,
-                SettingEntriesTable.playerUuid
-            ) {
-                it[SettingEntriesTable.playerUuid] = playerUuid
-                it[SettingEntriesTable.settingName] = settingName
-                it[SettingEntriesTable.value] = value
+            for ((settingName, value) in values) {
+                SettingEntriesTable.upsert(
+                    SettingEntriesTable.settingName,
+                    SettingEntriesTable.playerUuid
+                ) {
+                    it[SettingEntriesTable.playerUuid] = playerUuid
+                    it[SettingEntriesTable.settingName] = settingName
+                    it[SettingEntriesTable.value] = value
+                }
             }
         }
     }

@@ -17,10 +17,12 @@ import dev.slne.surf.core.core.client.transaction.currency.ClientCurrencyService
 import dev.slne.surf.core.core.client.transaction.rpc.transactionRpcService
 import dev.slne.surf.core.core.common.transaction.ExternalDepositResult
 import dev.slne.surf.core.core.common.transaction.ExternalDeposits
+import dev.slne.surf.core.core.common.transaction.TransactionAmounts
 import dev.slne.surf.core.core.common.transaction.TransactionImpl
 import dev.slne.surf.core.core.common.transaction.rpc.BalanceRequest
 import dev.slne.surf.core.core.common.transaction.rpc.ExternalDepositRequest
-import dev.slne.surf.rabbitmq.api.exception.SurfRabbitRequestTimeoutException
+import dev.slne.surf.core.api.transaction.TransactionOutcomeUnknownException
+import dev.slne.surf.core.core.common.transaction.TransferIdentifiers
 import java.math.BigDecimal
 import java.util.*
 import kotlin.time.Duration
@@ -44,12 +46,13 @@ object ClientTransactionService {
         if (!ignoreDisabled && isDisabled(currency)) {
             return PendingTransactionResult.CurrencyDisabled(currency.name)
         }
+        invalidAmount(amount, currency)?.let { return PendingTransactionResult.InvalidRequest(it) }
         val timeoutMillis = timeout.timeoutMillisOrNull()
             ?: return PendingTransactionResult.InvalidTimeout
         val transaction = createTransaction(
             account = account,
             initiator = initiator,
-            amount = amount.abs(),
+            amount = amount,
             currency = currency,
             ignoreMinimum = ignoreMinimum,
             additionalData = additionalData.toSet(),
@@ -74,12 +77,13 @@ object ClientTransactionService {
         if (!ignoreDisabled && isDisabled(currency)) {
             return PendingTransactionResult.CurrencyDisabled(currency.name)
         }
+        invalidAmount(amount, currency)?.let { return PendingTransactionResult.InvalidRequest(it) }
         val timeoutMillis = timeout.timeoutMillisOrNull()
             ?: return PendingTransactionResult.InvalidTimeout
         val transaction = createTransaction(
             account = account,
             initiator = initiator,
-            amount = amount.abs().negate(),
+            amount = amount.negate(),
             currency = currency,
             ignoreMinimum = ignoreMinimum,
             additionalData = additionalData.toSet(),
@@ -110,6 +114,7 @@ object ClientTransactionService {
         if (isTransferLocked(currency)) {
             return PendingTransactionResult.TransfersLocked(currency.name)
         }
+        invalidAmount(amount, currency)?.let { return PendingTransactionResult.InvalidRequest(it) }
         val timeoutMillis = timeout.timeoutMillisOrNull()
             ?: return PendingTransactionResult.InvalidTimeout
         val (senderTransaction, receiverTransaction) = createTransferTransactions(
@@ -122,7 +127,8 @@ object ClientTransactionService {
             ignoreReceiverMinimum,
             additionalSenderData,
             additionalReceiverData,
-            ignoreDisabled
+            ignoreDisabled,
+            UUID.randomUUID()
         )
 
         return pendingRpcRequest(
@@ -139,23 +145,27 @@ object ClientTransactionService {
         currency: Currency,
         ignoreMinimum: Boolean,
         vararg additionalData: TransactionData,
-        ignoreDisabled: Boolean
+        ignoreDisabled: Boolean,
+        identifier: UUID = UUID.randomUUID()
     ): TransactionResult {
         if (!ignoreDisabled && isDisabled(currency)) {
             return TransactionResult.CurrencyDisabled(currency.name)
         }
+        invalidAmount(amount, currency)?.let { return TransactionResult.DatabaseError(it) }
         val transaction = createTransaction(
             account = account,
             initiator = initiator,
-            amount = amount.abs(),
+            amount = amount,
             currency = currency,
             ignoreMinimum = ignoreMinimum,
             additionalData = additionalData.toSet(),
-            ignoreDisabled = ignoreDisabled
+            ignoreDisabled = ignoreDisabled,
+            identifier = identifier
         )
 
-        return transactionRpcService.createTransaction(transaction)
-            .also { BalanceCache.balancesChanged(it.transactions) }
+        return immediateRpcRequest(setOf(transaction.identifier)) {
+            transactionRpcService.createTransaction(transaction)
+        }.also { BalanceCache.balancesChanged(it.transactions) }
     }
 
     suspend fun withdraw(
@@ -165,23 +175,27 @@ object ClientTransactionService {
         currency: Currency,
         ignoreMinimum: Boolean,
         vararg additionalData: TransactionData,
-        ignoreDisabled: Boolean
+        ignoreDisabled: Boolean,
+        identifier: UUID = UUID.randomUUID()
     ): TransactionResult {
         if (!ignoreDisabled && isDisabled(currency)) {
             return TransactionResult.CurrencyDisabled(currency.name)
         }
+        invalidAmount(amount, currency)?.let { return TransactionResult.DatabaseError(it) }
         val transaction = createTransaction(
             account = account,
             initiator = initiator,
-            amount = amount.abs().negate(),
+            amount = amount.negate(),
             currency = currency,
             ignoreMinimum = ignoreMinimum,
             additionalData = additionalData.toSet(),
-            ignoreDisabled = ignoreDisabled
+            ignoreDisabled = ignoreDisabled,
+            identifier = identifier
         )
 
-        return transactionRpcService.createTransaction(transaction)
-            .also { BalanceCache.balancesChanged(it.transactions) }
+        return immediateRpcRequest(setOf(transaction.identifier)) {
+            transactionRpcService.createTransaction(transaction)
+        }.also { BalanceCache.balancesChanged(it.transactions) }
     }
 
     suspend fun transfer(
@@ -194,7 +208,8 @@ object ClientTransactionService {
         ignoreReceiverMinimum: Boolean,
         additionalSenderData: Set<TransactionData>,
         additionalReceiverData: Set<TransactionData>,
-        ignoreDisabled: Boolean
+        ignoreDisabled: Boolean,
+        identifier: UUID = UUID.randomUUID()
     ): TransactionResult {
         if (!ignoreDisabled && isDisabled(currency)) {
             return TransactionResult.CurrencyDisabled(currency.name)
@@ -202,6 +217,7 @@ object ClientTransactionService {
         if (isTransferLocked(currency)) {
             return TransactionResult.TransfersLocked(currency.name)
         }
+        invalidAmount(amount, currency)?.let { return TransactionResult.DatabaseError(it) }
         val (senderTransaction, receiverTransaction) = createTransferTransactions(
             initiator,
             sender,
@@ -212,11 +228,13 @@ object ClientTransactionService {
             ignoreReceiverMinimum,
             additionalSenderData,
             additionalReceiverData,
-            ignoreDisabled
+            ignoreDisabled,
+            identifier
         )
 
-        return transactionRpcService.createTransfer(senderTransaction, receiverTransaction)
-            .also { BalanceCache.balancesChanged(it.transactions) }
+        return immediateRpcRequest(setOf(senderTransaction.identifier, receiverTransaction.identifier)) {
+            transactionRpcService.createTransfer(senderTransaction, receiverTransaction)
+        }.also { BalanceCache.balancesChanged(it.transactions) }
     }
 
     suspend fun balance(
@@ -258,11 +276,7 @@ object ClientTransactionService {
                             "characters without whitespace"
                 )
             )
-        if (amount.signum() <= 0) {
-            return ExternalDepositResult.InvalidRequest(
-                SerializableError("INVALID_AMOUNT", "External deposits must be positive")
-            )
-        }
+        invalidAmount(amount, currency)?.let { return ExternalDepositResult.InvalidRequest(it) }
 
         val account = ClientAccountService.getDefaultAccount(playerUuid)
         val result = transactionRpcService.externalDeposit(
@@ -296,9 +310,10 @@ object ClientTransactionService {
         currency: Currency,
         ignoreMinimum: Boolean,
         additionalData: Set<TransactionData>,
-        ignoreDisabled: Boolean
+        ignoreDisabled: Boolean,
+        identifier: UUID = UUID.randomUUID()
     ) = TransactionImpl(
-        identifier = UUID.randomUUID(),
+        identifier = identifier,
         senderAccountId = null,
         initiator = initiator,
         receiverAccountId = account.accountId,
@@ -321,14 +336,15 @@ object ClientTransactionService {
         ignoreReceiverMinimum: Boolean,
         additionalSenderData: Set<TransactionData>,
         additionalReceiverData: Set<TransactionData>,
-        ignoreDisabled: Boolean
+        ignoreDisabled: Boolean,
+        identifier: UUID
     ): Pair<TransactionImpl, TransactionImpl> {
         val senderTransaction = TransactionImpl(
             initiator = initiator,
-            identifier = UUID.randomUUID(),
+            identifier = identifier,
             senderAccountId = receiver.accountId,
             receiverAccountId = sender.accountId,
-            amount = amount.abs().negate(),
+            amount = amount.negate(),
             currencyName = currency.name,
             ignoreMinimumAmount = ignoreSenderMinimum,
             data = additionalSenderData.toSet(),
@@ -336,10 +352,10 @@ object ClientTransactionService {
         )
         val receiverTransaction = TransactionImpl(
             initiator = initiator,
-            identifier = UUID.randomUUID(),
+            identifier = TransferIdentifiers.receiverSide(identifier),
             senderAccountId = sender.accountId,
             receiverAccountId = receiver.accountId,
-            amount = amount.abs(),
+            amount = amount,
             currencyName = currency.name,
             ignoreMinimumAmount = ignoreReceiverMinimum,
             data = additionalReceiverData.toSet(),
@@ -362,18 +378,39 @@ object ClientTransactionService {
     private fun isTransferLocked(currency: Currency): Boolean =
         ClientCurrencyService.getCurrencyByName(currency.name)?.transferable == false
 
+    /**
+     * The error for an [amount] that cannot be booked in [currency] (see [TransactionAmounts]);
+     * the microservice checks it again against the stored scale.
+     */
+    private fun invalidAmount(amount: BigDecimal, currency: Currency) =
+        TransactionAmounts.errorOrNull(amount, currency.scale)
+
     private fun Duration.timeoutMillisOrNull(): Long? =
         takeIf { it.isFinite() && it.isPositive() }
             ?.inWholeMilliseconds
             ?.takeIf { it > 0 }
 
+    /**
+     * Sends a reservation; when its answer is lost (timeout, connection), the identifiers are
+     * handed to the caller in a [PendingReservationTimeoutException] for reconciliation.
+     */
     private suspend fun <T> pendingRpcRequest(
         transactionIdentifiers: Set<UUID>,
         request: suspend () -> T
-    ): T = try {
-        request()
-    } catch (cause: SurfRabbitRequestTimeoutException) {
-        throw PendingReservationTimeoutException(transactionIdentifiers, cause)
+    ): T = sendKeepingIdentifiers(transactionIdentifiers, request) {
+        PendingReservationTimeoutException(transactionIdentifiers, it)
+    }
+
+    /**
+     * Sends an immediate booking; when its answer is lost (timeout, connection), the identifiers
+     * are handed to the caller in a [TransactionOutcomeUnknownException]: the request may still be
+     * carried out, and repeating it with the same identifier is safe.
+     */
+    private suspend fun <T> immediateRpcRequest(
+        transactionIdentifiers: Set<UUID>,
+        request: suspend () -> T
+    ): T = sendKeepingIdentifiers(transactionIdentifiers, request) {
+        TransactionOutcomeUnknownException(transactionIdentifiers, it)
     }
 }
 

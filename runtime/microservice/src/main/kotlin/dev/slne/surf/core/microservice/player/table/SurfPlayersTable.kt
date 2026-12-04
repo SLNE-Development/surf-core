@@ -7,7 +7,8 @@ import dev.slne.surf.database.table.AuditableLongIdTable
 
 /**
  * Every player that ever joined the network (formerly surf-core's microservice, same schema and
- * table). Clan joins it for member activity.
+ * table). Clan joins it for member activity. Name lookups use the `lower(name)` index of
+ * [PlayerMigrations] v1.
  */
 object SurfPlayersTable : AuditableLongIdTable("${CoreSchemas.core}.surf_players") {
     val uuid = nativeUuid("uuid").uniqueIndex()

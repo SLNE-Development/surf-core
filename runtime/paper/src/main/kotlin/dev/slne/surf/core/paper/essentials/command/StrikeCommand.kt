@@ -1,9 +1,9 @@
 package dev.slne.surf.core.paper.essentials.command
 
+import dev.slne.surf.core.paper.command.visibleEntitySelectorArgumentManyPlayers
 import com.github.shynixn.mccoroutine.folia.launch
 import com.github.shynixn.mccoroutine.folia.regionDispatcher
 import dev.jorel.commandapi.kotlindsl.anyExecutor
-import dev.jorel.commandapi.kotlindsl.entitySelectorArgumentManyPlayers
 import dev.jorel.commandapi.kotlindsl.getValue
 import dev.slne.surf.core.core.client.i18n.sendTranslated
 import dev.slne.surf.core.core.common.permission.CorePermissions
@@ -19,7 +19,7 @@ fun strikeAction() = PaperAdminAction(
     "essentials.admin.help.strike",
     "<players>",
 ) {
-    entitySelectorArgumentManyPlayers("players", allowEmpty = false)
+    visibleEntitySelectorArgumentManyPlayers("players", allowEmpty = false)
 
     anyExecutor { sender, args ->
         val players: Collection<Player> by args

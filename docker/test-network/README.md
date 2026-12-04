@@ -6,7 +6,7 @@ every credential is a generated test value in `.env`.
 
 | Service               | Image / version                                    | Host port                |
 |-----------------------|----------------------------------------------------|--------------------------|
-| `velocity`            | itzg/mc-proxy, Velocity 4.3.1                      | `25565` (all interfaces) |
+| `velocity`            | itzg/mc-proxy, Velocity 4.3.1                      | `127.0.0.1:25565` (`PROXY_BIND_IP=0.0.0.0` for the LAN) |
 | `paper`               | itzg/minecraft-server, Paper 26.3 build 259        | none (behind the proxy)  |
 | `minestom`            | surf-minestom-lobby 2.1.0 (MC 26.3), temurin 25    | none (behind the proxy)  |
 | `microservice`        | local `surf-core-microservice` jar                 | none                     |

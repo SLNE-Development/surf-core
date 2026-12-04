@@ -94,8 +94,7 @@ private fun CommandSender.parse(args: CommandArguments): ActionArguments {
     } catch (_: IllegalArgumentException) {
         failCommand(translate("commandcontrol.admin.argument.invalid-scope"))
     }
-    val scopeGiven = raw.split(' ').any { it == "--server" || it == "--category" || it == "--global" }
-    return ActionArguments(parsed.words, parsed.scope, scopeGiven)
+    return ActionArguments(parsed.words, parsed.scope, parsed.scopeGiven)
 }
 
 private fun usage(sender: CommandSender, usage: String): Nothing =

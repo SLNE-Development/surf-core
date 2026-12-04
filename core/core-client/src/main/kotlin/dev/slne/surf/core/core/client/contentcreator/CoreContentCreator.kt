@@ -20,11 +20,19 @@ data class CoreContentCreator(
             field = value
         }
 
+    /**
+     * The numeric Twitch user id of the linked account. Streams and channel events are looked up
+     * by it; [twitchName] is only for display (it may be the id itself when the name could not be
+     * resolved).
+     */
+    @Volatile
+    var twitchId: String? = null
+
     override fun getStreamingPlatform(type: PlatformType): StreamingPlatform? = when (type) {
         PlatformType.TWITCH -> twitchPlatform
     }
 
     override fun toString(): String {
-        return "CoreContentCreator(minecraftUuid=$minecraftUuid, twitchName=$twitchName)"
+        return "CoreContentCreator(minecraftUuid=$minecraftUuid, twitchName=$twitchName, twitchId=$twitchId)"
     }
 }

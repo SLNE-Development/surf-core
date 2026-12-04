@@ -1,9 +1,10 @@
 package dev.slne.surf.core.core.client.chat.config
 
-import com.openai.core.LogLevel
+import dev.slne.surf.core.api.chat.message.MessageType
 import dev.slne.surf.api.core.config.constraints.NotBlank
 import dev.slne.surf.api.core.config.constraints.PositiveNumber
 import dev.slne.surf.api.core.config.constraints.Range
+import dev.slne.surf.core.core.client.chat.ai.OpenAiLogLevel
 import dev.slne.surf.core.core.client.config.ConfigStore
 import dev.slne.surf.core.core.client.config.StoredConfig
 import java.nio.file.Path
@@ -18,11 +19,18 @@ data class AiModerationConfig(
     @Comment("Whether AI-based chat moderation is enabled.")
     var enabled: Boolean = true,
 
-    @Comment("The webhook URL used to send AI moderation alerts.")
+    @Comment(
+        "The message types the AI moderation classifies, e.g. GLOBAL, CLAN_CHAT, DIRECT. " +
+                "Every classified message is sent to OpenAI as plain text and flagged messages are shown " +
+                "to the team and the webhook, so private messages (DIRECT) are only classified when listed."
+    )
+    val messageTypes: List<String> = listOf("GLOBAL", "CLAN_CHAT"),
+
+    @Comment("The webhook URL used to send AI moderation alerts. Empty: no webhook.")
     val webhookUrl: String = "",
 
-    @Comment("The log level for the OpenAI client. Set to OFF to disable logging. Available values: OFF, INFO, ERROR, DEBUG.")
-    val logLevel: LogLevel = LogLevel.OFF,
+    @Comment("The log level for the OpenAI client. Set to OFF to disable logging. Available values: OFF, ERROR, INFO, DEBUG (DEBUG logs the chat messages sent).")
+    val logLevel: OpenAiLogLevel = OpenAiLogLevel.OFF,
 
     @Comment("The avatar URL used for messages sent to the moderation webhook.")
     val webhookAvatarUrl: String = "https://i.imgur.com/4vEeYfH.png",
@@ -52,6 +60,9 @@ data class AiModerationConfig(
 ) {
     /** Whether messages are classified at all, see [isAiModerationActive]. */
     val isActive: Boolean get() = isAiModerationActive(enabled, openAiApiKey)
+
+    /** Whether messages of [type] are classified (and so sent to OpenAI), see [messageTypes]. */
+    fun moderates(type: MessageType): Boolean = messageTypes.any { it.equals(type.value, ignoreCase = true) }
 
     companion object {
         /** The environment variable holding the OpenAI API key (a secret, never in the store). */

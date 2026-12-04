@@ -3,12 +3,13 @@ package dev.slne.surf.core.core.client.transaction.command
 import dev.slne.surf.api.core.util.logger
 import dev.slne.surf.core.api.player.SurfPlayer
 import dev.slne.surf.core.api.transaction.SurfTransactionApi
+import dev.slne.surf.core.api.transaction.TransactionOutcomeUnknownException
 import dev.slne.surf.core.api.transaction.TransactionResult
 import dev.slne.surf.core.api.transaction.currency.Currency
 import dev.slne.surf.core.api.transaction.currency.CurrencyDisabledException
 import dev.slne.surf.core.api.transaction.currency.CurrencyScale
+import dev.slne.surf.core.api.transaction.currency.CurrencyScale.Companion.maxValue
 import dev.slne.surf.core.api.transaction.data.TransactionData
-import dev.slne.surf.core.core.client.SurfCoreClient
 import dev.slne.surf.core.core.client.command.CommandMessages
 import dev.slne.surf.core.core.client.command.CommandOutcome
 import dev.slne.surf.core.core.client.command.failure
@@ -17,21 +18,27 @@ import dev.slne.surf.core.core.client.config.ConfigStore
 import dev.slne.surf.core.core.client.i18n.translatedPagination
 import dev.slne.surf.core.core.client.transaction.ClientTransactionService
 import dev.slne.surf.core.core.client.transaction.TransactionClient
+import dev.slne.surf.core.core.client.transaction.TransactionEvents
 import dev.slne.surf.core.core.client.transaction.TransactionMessages
 import dev.slne.surf.core.core.client.transaction.TransactionMessages.translate
+import dev.slne.surf.core.core.client.transaction.account.ClientAccountService
 import dev.slne.surf.core.core.client.transaction.currency.ClientCurrencyService
 import dev.slne.surf.core.core.client.transaction.redis.events.pay.PaymentReceivedEvent
 import dev.slne.surf.core.core.client.transaction.redis.events.transaction.AdminTransactionEvent
+import dev.slne.surf.core.core.client.util.resolvePlayerName
 import dev.slne.surf.core.core.client.util.usernameOrUuid
 import dev.slne.surf.core.core.common.transaction.ExternalDepositResult
 import dev.slne.surf.core.core.common.transaction.ExternalDeposits
+import dev.slne.surf.core.core.common.transaction.TransactionAmounts
 import dev.slne.surf.core.core.common.transaction.currency.CurrencyCreateResult
 import dev.slne.surf.core.core.common.transaction.currency.CurrencyDefaultResult
 import dev.slne.surf.core.core.common.transaction.currency.CurrencyEnabledResult
 import dev.slne.surf.core.core.common.transaction.currency.CurrencyImpl
 import dev.slne.surf.core.core.common.transaction.currency.CurrencyTransferableResult
+import java.math.BigDecimal
 import java.util.*
 import kotlin.system.measureTimeMillis
+import kotlinx.coroutines.CancellationException
 import net.kyori.adventure.text.Component
 import net.kyori.adventure.text.event.ClickEvent
 import net.kyori.adventure.text.event.HoverEvent
@@ -50,6 +57,12 @@ sealed interface PayOutcome {
  */
 object TransactionCommands {
     private val log = logger()
+
+    /**
+     * The initiator of admin transactions made from the console (the nil UUID); an admin's own
+     * transactions carry the admin's UUID.
+     */
+    val CONSOLE_INITIATOR: UUID = UUID(0, 0)
 
     private fun fail(language: String, key: String, vararg placeholders: Pair<String, Any?>) =
         failure(translate(language, key, *placeholders))
@@ -74,7 +87,18 @@ object TransactionCommands {
         language: String
     ): CommandOutcome {
         val balance = try {
-            SurfPlayer(target).balance(currency, ignoreDisabled = seesDisabled)
+            if (target == viewer) {
+                SurfPlayer(target).balance(currency, ignoreDisabled = seesDisabled)
+            } else {
+                // Looking at someone else's balance must not create an account for them.
+                val account = ClientAccountService.findDefaultAccount(target)
+                if (account != null) {
+                    SurfTransactionApi.balance(account, currency, ignoreDisabled = seesDisabled)
+                } else {
+                    if (!currency.enabled && !seesDisabled) return failure(TransactionMessages.disabled(language, currency))
+                    BigDecimal.ZERO
+                }
+            }
         } catch (_: CurrencyDisabledException) {
             return failure(TransactionMessages.disabled(language, currency))
         }
@@ -110,15 +134,21 @@ object TransactionCommands {
     // ---------------------------------------------------------------------------------------
 
     /**
-     * Checks a payment of [amount] from [sender] to [receiver] in the default currency before the
+     * Checks a payment of [amount] of [currency] (the default currency, read once by the caller
+     * and passed on to [confirmationBody] and [pay]) from [sender] to [receiver] before the
      * confirmation dialog: `null` when it may go ahead, otherwise the failure.
      */
-    fun checkPayment(sender: UUID, receiver: UUID, amount: Double, language: String): CommandOutcome? {
+    fun checkPayment(
+        sender: UUID,
+        receiver: UUID,
+        amount: Double,
+        currency: Currency,
+        language: String
+    ): CommandOutcome? {
         if (sender == receiver) return fail(language, "transaction.pay.self")
 
         val config = TransactionClient.config.value
         if (amount < config.payMinimum || amount > config.payMaximum) {
-            val currency = SurfTransactionApi.defaultCurrency
             return fail(
                 language,
                 "transaction.pay.amount-out-of-range",
@@ -127,21 +157,38 @@ object TransactionCommands {
             )
         }
 
-        val currency = SurfTransactionApi.defaultCurrency
+        invalidAmount(language, currency, amount.toBigDecimal())?.let { return it }
         if (!currency.transferable) return failure(TransactionMessages.transfersLocked(language, currency))
 
         return null
+    }
+
+    /**
+     * The failure for an [amount] that cannot be booked in [currency] (not positive, more
+     * fractional digits than the currency has, too large; see [TransactionAmounts]), or `null`.
+     * Shown before anything is booked, so the amount a sender confirms is exactly the one booked.
+     */
+    private fun invalidAmount(language: String, currency: Currency, amount: BigDecimal): CommandOutcome? {
+        TransactionAmounts.problem(amount, currency.scale) ?: return null
+        return fail(
+            language,
+            "transaction.amount.invalid",
+            "amount" to amount.toPlainString(),
+            "currency" to currency.displayName,
+            "decimals" to currency.scale.fractionDigits,
+            "maximum" to currency.format(currency.scale.maxValue())
+        )
     }
 
     fun confirmationTitle(language: String) = translate(language, "transaction.pay.confirm-title")
     fun confirmationCancel(language: String) = translate(language, "transaction.pay.confirm-cancel")
     fun confirmationConfirm(language: String) = translate(language, "transaction.pay.confirm-confirm")
 
-    fun confirmationBody(language: String, receiverName: String, amount: Double) = translate(
+    fun confirmationBody(language: String, receiverName: String, amount: Double, currency: Currency) = translate(
         language,
         "transaction.pay.confirm-body",
         "receiver" to receiverName,
-        "amount" to SurfTransactionApi.defaultCurrency.format(amount)
+        "amount" to currency.format(amount)
     )
 
     /** The notice shown when the payment failed or was cancelled. */
@@ -150,27 +197,42 @@ object TransactionCommands {
         translate(language, "transaction.pay.failure-body")
     )
 
-    /** Transfers [amount] of the default currency from [sender] to [receiver] after confirming. */
+    /**
+     * Transfers [amount] of [currency] from [sender] to [receiver] after confirming; [currency] is
+     * the one the sender confirmed, even if the default currency changed meanwhile.
+     */
     suspend fun pay(
         sender: UUID,
         senderName: String,
         receiver: UUID,
         receiverName: String,
         amount: Double,
+        currency: Currency,
         language: String
     ): PayOutcome {
-        val currency = SurfTransactionApi.defaultCurrency
-        val result = SurfPlayer(sender).transfer(
-            amount = amount.toBigDecimal(),
-            currency = currency,
-            receiver = SurfPlayer(receiver).defaultAccount()
-        )
+        val identifier = UUID.randomUUID()
+        val result = try {
+            SurfPlayer(sender).transfer(
+                amount = amount.toBigDecimal(),
+                currency = currency,
+                receiver = SurfPlayer(receiver).defaultAccount(),
+                identifier = identifier
+            )
+        } catch (cause: TransactionOutcomeUnknownException) {
+            log.atWarning().withCause(cause)
+                .log("Outcome of the payment %s of %s (%s) to %s is unknown", identifier, senderName, sender, receiver)
+            return PayOutcome.Notice(
+                translate(language, "transaction.pay.unknown-title"),
+                translate(language, "transaction.pay.unknown-body")
+            )
+        }
 
         return when (result) {
             is TransactionResult.Success, is TransactionResult.TransferSuccess -> {
-                SurfCoreClient.redisApi
-                    .publishEvent(PaymentReceivedEvent(receiver, senderName, currency, amount))
-                    .await()
+                TransactionEvents.publish(
+                    PaymentReceivedEvent(receiver, senderName, currency, amount),
+                    "the payment notification of $senderName to $receiver"
+                )
                 PayOutcome.Notice(
                     translate(language, "transaction.pay.success-title"),
                     translate(
@@ -214,11 +276,16 @@ object TransactionCommands {
     // ---------------------------------------------------------------------------------------
 
     /**
-     * Adds ([add]) or removes [amount] of [currency] to or from [target]. [initiator] is the UUID
-     * of the admin or the console's name; [mayUseCurrency] is the per-currency permission.
+     * Adds ([add]) or removes [amount] of [currency] to or from [target]. [initiator] is the admin's
+     * UUID (`null` for the console, booked as [CONSOLE_INITIATOR]) and becomes the transaction's
+     * initiator; [mayUseCurrency] is the per-currency permission.
+     *
+     * The platforms run this without the interactive timeout: when the microservice does not
+     * answer within the RabbitMQ request timeout, the admin is told that the outcome is unknown and
+     * gets the transaction identifier instead of a failure that invites booking twice.
      */
     suspend fun adminChange(
-        initiator: String,
+        initiator: UUID?,
         initiatorName: String,
         target: UUID,
         currency: Currency,
@@ -230,23 +297,42 @@ object TransactionCommands {
         if (!mayUseCurrency) {
             return fail(language, "transaction.admin.no-currency-permission", "currency" to currency.name)
         }
+        invalidAmount(language, currency, amount.toBigDecimal())?.let { return it }
 
-        val user = SurfPlayer(target)
-        val result = if (add) {
-            user.deposit(
-                amount = amount.toBigDecimal(),
-                currency = currency,
-                ignoreDisabled = true,
-                additionalData = arrayOf(TransactionData.of("admin.transaction.add", initiator))
+        val identifier = UUID.randomUUID()
+        val account = SurfTransactionApi.defaultAccount(target)
+        val booker = initiator ?: CONSOLE_INITIATOR
+        // Kept as before: the admin's UUID, or the console's name.
+        val adminData = initiator?.toString() ?: initiatorName
+        val result = try {
+            if (add) {
+                SurfTransactionApi.deposit(
+                    account = account,
+                    initiator = booker,
+                    amount = amount.toBigDecimal(),
+                    currency = currency,
+                    additionalData = arrayOf(TransactionData.of("admin.transaction.add", adminData)),
+                    ignoreDisabled = true,
+                    identifier = identifier
+                )
+            } else {
+                SurfTransactionApi.withdraw(
+                    account = account,
+                    initiator = booker,
+                    amount = amount.toBigDecimal(),
+                    currency = currency,
+                    ignoreMinimum = true,
+                    additionalData = arrayOf(TransactionData.of("admin.transaction.remove", adminData)),
+                    ignoreDisabled = true,
+                    identifier = identifier
+                )
+            }
+        } catch (cause: TransactionOutcomeUnknownException) {
+            log.atWarning().withCause(cause).log(
+                "Outcome of %s %s %s for %s by %s is unknown (transaction %s); do not repeat it blindly",
+                if (add) "adding" else "removing", amount, currency.name, target, initiatorName, identifier
             )
-        } else {
-            user.withdraw(
-                amount = amount.toBigDecimal(),
-                currency = currency,
-                ignoreDisabled = true,
-                ignoreMinimum = true,
-                additionalData = arrayOf(TransactionData.of("admin.transaction.remove", initiator))
-            )
+            return fail(language, "transaction.admin.outcome-unknown", "id" to identifier.toString())
         }
 
         if (!result.success) {
@@ -256,9 +342,10 @@ object TransactionCommands {
             return fail(language, "transaction.admin.failure")
         }
 
-        SurfCoreClient.redisApi
-            .publishEvent(AdminTransactionEvent(target, currency, amount, initiatorName, add))
-            .await()
+        TransactionEvents.publish(
+            AdminTransactionEvent(target, currency, amount, initiatorName, add),
+            "the admin transaction notification for $target"
+        )
 
         return answer(
             language,
@@ -296,20 +383,42 @@ object TransactionCommands {
         }
 
         val depositAmount = amount.toBigDecimal()
-        val result = ClientTransactionService.depositExternal(playerUuid, currency, depositAmount, reference)
         val description =
             "external deposit '$reference' of $depositAmount ${currency.name} to $playerUuid by $senderName"
+        invalidAmount(language, currency, depositAmount)?.let {
+            // Tebex does not retry: the package was paid, so someone has to credit it by hand.
+            log.atSevere().log("Rejected %s: the amount does not fit the currency", description)
+            return it
+        }
+
+        // Tebex does not re-run a failed command: every failure has to name what to run again.
+        val retryCommand =
+            "surfcore transaction deposit $playerUuid ${currency.name} ${depositAmount.toPlainString()} $reference"
+        val result = try {
+            ClientTransactionService.depositExternal(playerUuid, currency, depositAmount, reference)
+        } catch (cause: CancellationException) {
+            log.atSevere().log("Interrupted %s; retry it with: %s", description, retryCommand)
+            throw cause
+        } catch (cause: Throwable) {
+            log.atSevere().withCause(cause).log("Failed %s; retry it with: %s", description, retryCommand)
+            throw cause
+        }
         val adminTag = "admin-tag" to TransactionMessages.adminTag(language)
 
         return when (result) {
             is ExternalDepositResult.Credited -> {
                 log.atInfo().log("Credited %s", description)
+                val playerName = resolvePlayerName(playerUuid)
+                if (playerName == null) {
+                    // Booked anyway (the purchase is paid), but probably a wrong UUID in the shop.
+                    log.atWarning().log("No player is known for %s; check the shop's player UUID", description)
+                }
                 answer(
                     language,
-                    "transaction.deposit.credited",
+                    if (playerName == null) "transaction.deposit.credited-unknown-player" else "transaction.deposit.credited",
                     adminTag,
                     "amount" to currency.format(depositAmount),
-                    "player" to usernameOrUuid(playerUuid),
+                    "player" to (playerName ?: playerUuid.toString()),
                     "reference" to reference
                 )
             }
@@ -332,7 +441,7 @@ object TransactionCommands {
             is ExternalDepositResult.DatabaseError -> {
                 log.atSevere()
                     .withCause(result.cause.buildFakeThrowable())
-                    .log("Failed %s; it can be retried with the same command", description)
+                    .log("Failed %s; retry it with: %s", description, retryCommand)
                 fail(language, "transaction.admin.failure")
             }
         }
@@ -373,7 +482,6 @@ object TransactionCommands {
         return when (ClientCurrencyService.createCurrency(currency)) {
             CurrencyCreateResult.SUCCESS -> answer(language, "transaction.currency.created", shown)
             CurrencyCreateResult.ALREADY_EXISTS -> fail(language, "transaction.currency.already-exists", shown)
-            CurrencyCreateResult.DEFAULT_ALREADY_EXISTS -> fail(language, "transaction.currency.default-exists")
             CurrencyCreateResult.INVALID_NAME -> fail(language, "transaction.currency.invalid-name", "name" to name)
             CurrencyCreateResult.INVALID_SYMBOL -> fail(language, "transaction.currency.invalid-symbol", "symbol" to symbol)
         }

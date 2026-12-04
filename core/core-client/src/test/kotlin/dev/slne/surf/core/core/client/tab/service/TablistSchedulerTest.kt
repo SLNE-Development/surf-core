@@ -71,4 +71,19 @@ class TablistSchedulerTest {
         assertEquals(TablistUpdateReason.CLOCK, tick.reason)
         assertEquals(2.seconds + 100.milliseconds, tick.delay)
     }
+
+    @Test
+    fun `a fallback of zero cannot make the loop spin`() {
+        val tick = TablistScheduler.nextTick(templates("<red>hello", "<player_ping>"), now, 0.seconds)
+
+        assertEquals(TablistUpdateReason.UnknownPlaceholders, tick.reason)
+        assertEquals(TablistScheduler.MIN_FALLBACK_INTERVAL, tick.delay)
+    }
+
+    @Test
+    fun `a negative fallback is raised to the minimum as well`() {
+        val tick = TablistScheduler.nextTick(templates("<red>hello", "<player_ping>"), now, (-5).seconds)
+
+        assertEquals(TablistScheduler.MIN_FALLBACK_INTERVAL, tick.delay)
+    }
 }

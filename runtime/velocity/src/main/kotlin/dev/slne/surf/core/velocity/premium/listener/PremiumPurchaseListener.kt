@@ -36,13 +36,18 @@ private val PURCHASE_SOUND = Sound.sound(
 
 class PremiumPurchaseListener(
     eventBus: EventBus,
-) {
+) : AutoCloseable {
     private val handledActions = ConcurrentHashMap<String, Long>()
     private val pendingPriorityNotifications = ConcurrentHashMap<UUID, ScheduledTask>()
     private val recentPremiumNotifications = ConcurrentHashMap<UUID, Long>()
 
-    init {
-        eventBus.subscribe(plugin, LogNotifyEvent::class.java, ::onLogNotify)
+    private val subscription = eventBus.subscribe(plugin, LogNotifyEvent::class.java, ::onLogNotify)
+
+    /** Unsubscribes from LuckPerms and drops notifications not sent yet. */
+    override fun close() {
+        subscription.close()
+        pendingPriorityNotifications.values.forEach(ScheduledTask::cancel)
+        pendingPriorityNotifications.clear()
     }
 
     private fun onLogNotify(event: LogNotifyEvent) {

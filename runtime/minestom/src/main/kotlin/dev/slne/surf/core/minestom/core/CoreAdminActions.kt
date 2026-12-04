@@ -19,8 +19,7 @@ import dev.slne.surf.core.minestom.command.playerExecutorSuspend
 fun coreAdminActions(): List<MinestomAdminAction> = listOf(
     MinestomAdminAction("reload", CorePermissions.Core.ADMIN_RELOAD, "core.admin.help.reload") {
         anyExecutor { sender, _ ->
-            CoreMinestomFeature.surfServerConfiguration.reload()
-            CoreAdminCommands.configReloaded(sender)
+            CoreAdminCommands.identityChecked(sender, CoreMinestomFeature.surfServerConfiguration.changesOnDisk())
         }
     },
 

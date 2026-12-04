@@ -1,6 +1,7 @@
 package dev.slne.surf.core.paper.settings.listener
 
-import com.github.shynixn.mccoroutine.folia.launch
+import dev.slne.surf.core.paper.coroutine.launchIo
+import dev.slne.surf.core.core.client.settings.menu.SettingsMenuDrafts
 import dev.slne.surf.core.core.client.settings.service.SettingsService
 import dev.slne.surf.core.paper.plugin
 import org.bukkit.event.EventHandler
@@ -12,7 +13,7 @@ object PlayerConnectionListener : Listener {
     @EventHandler
     fun onJoin(event: PlayerJoinEvent) {
         val player = event.player
-        plugin.launch {
+        plugin.launchIo {
             SettingsService.cacheJoinedPlayerSettings(player.uniqueId) { player.isOnline }
         }
     }
@@ -20,5 +21,6 @@ object PlayerConnectionListener : Listener {
     @EventHandler
     fun onQuit(event: PlayerQuitEvent) {
         SettingsService.invalidatePlayerSettingsCache(event.player.uniqueId)
+        SettingsMenuDrafts.discard(event.player.uniqueId)
     }
 }

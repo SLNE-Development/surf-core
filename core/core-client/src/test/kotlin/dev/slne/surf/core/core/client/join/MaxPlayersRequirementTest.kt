@@ -24,7 +24,8 @@ class MaxPlayersRequirementTest {
         override suspend fun hasPermission(permission: String) = permission in permissions
     }
 
-    private fun requirement(online: Int, max: Int) = MaxPlayersRequirement({ online }, { max })
+    private fun requirement(online: Int, max: Int, pending: Int = 0) =
+        MaxPlayersRequirement({ online }, { max }, { pending })
 
     private fun plain(component: Component?) =
         PlainTextComponentSerializer.plainText().serialize(component!!)
@@ -57,6 +58,12 @@ class MaxPlayersRequirementTest {
         val bypass = attempt(CorePermissions.Player.BYPASS_MAX_PLAYERS)
 
         assertNull(requirement(online = 12, max = 10).check(bypass))
+    }
+
+    @Test
+    fun `players on their way count as taken places`() = runBlocking {
+        assertEquals(MaxPlayersRequirement.serverFull("de"), requirement(online = 8, max = 10, pending = 2).check(attempt()))
+        assertNull(requirement(online = 8, max = 10, pending = 1).check(attempt()))
     }
 
     @Test

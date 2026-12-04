@@ -1,5 +1,6 @@
 package dev.slne.surf.core.paper.essentials.command.minecraft
 
+import dev.slne.surf.core.paper.command.visibleEntitySelectorArgumentManyPlayers
 import dev.jorel.commandapi.arguments.Argument
 import dev.jorel.commandapi.arguments.LocationType
 import dev.jorel.commandapi.executors.CommandArguments
@@ -70,7 +71,7 @@ fun soundCommand() = commandTree("sound") {
     literalArgument("stop") {
         stopExecutor()
 
-        entitySelectorArgumentManyPlayers("targets", allowEmpty = false) {
+        visibleEntitySelectorArgumentManyPlayers("targets", allowEmpty = false) {
             stopExecutor()
 
             soundSourceOrAnyArgument("source") {
@@ -90,7 +91,7 @@ fun soundCommand() = commandTree("sound") {
             soundSourceArgument("source") {
                 playExecutor()
 
-                entitySelectorArgumentManyPlayers("targets", allowEmpty = false) {
+                visibleEntitySelectorArgumentManyPlayers("targets", allowEmpty = false) {
                     playExecutor()
 
                     locationArgument("pos", LocationType.PRECISE_POSITION) {

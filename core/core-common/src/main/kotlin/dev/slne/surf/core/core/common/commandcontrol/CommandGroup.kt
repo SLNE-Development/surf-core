@@ -58,8 +58,37 @@ object CommandGroups {
             .flatMap { it.commands }
             .toSet()
 
-    /** [command] as stored: lowercase, without the leading `/` (so `//wand` becomes `/wand`). */
+    /**
+     * [command] as stored: lowercase, without the leading `/` (so `//wand` becomes `/wand`). Only
+     * for what a player or admin typed: a label the server already knows (command map, command
+     * tree) carries no command slash, use [label] for those.
+     */
     fun normalize(command: String): String = command.trim().removePrefix("/").lowercase()
+
+    /**
+     * A label as the server registers it (command map key, `PlayerCommandSendEvent` entry) in the
+     * stored form: only lowercased, its own `/` stays (WorldEdit's `//wand` is registered as `/wand`).
+     */
+    fun label(registered: String): String = registered.lowercase()
+
+    /**
+     * The labels opened by `allowSlashCommands`: every registered label starting with `/`
+     * (WorldEdit's `/wand`, typed `//wand`), as [label]s.
+     */
+    fun slashCommands(registered: Collection<String>): Set<String> =
+        registered.asSequence().filter { it.startsWith("/") }.map(::label).toSet()
+
+    /**
+     * Whether a command suggestion request ([request], the raw text of the packet, with or without
+     * the leading `/`) may be answered for a player who may use [allowed]. The server answers both
+     * forms, so the label is taken the same way for both. Requests for the root (no space: the
+     * label is still being typed) are refused: the vanilla client completes labels from its
+     * (filtered) command tree, and the server would answer with every label of the full tree.
+     */
+    fun suggestionAllowed(request: String, allowed: Set<String>): Boolean {
+        if (!request.trimStart().contains(' ')) return false
+        return request.commandLabel in allowed
+    }
 }
 
 /**

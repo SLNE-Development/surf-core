@@ -11,6 +11,7 @@ import dev.slne.surf.core.core.common.commandcontrol.CommandGroup
 import dev.slne.surf.core.core.common.commandcontrol.CommandGroups
 import dev.slne.surf.core.core.common.commandcontrol.rpc.CommandControlRpcService
 import dev.slne.surf.core.core.common.config.ConfigIdentity
+import dev.slne.surf.core.core.common.util.rethrowIfCancelled
 import dev.slne.surf.monitoring.error.SurfErrorReporter
 import java.nio.file.Path
 import java.util.concurrent.CopyOnWriteArrayList
@@ -46,6 +47,12 @@ object CommandControlStore {
             SurfErrorReporter.coroutineHandler("commandcontrol")
     )
     private val mutex = Mutex()
+
+    /**
+     * Held while a reload loads and applies, so of two changes in quick succession the one that
+     * loads later (and so sees the newer groups) is also applied later.
+     */
+    private val reloadMutex = Mutex()
     private val timeout = 10.seconds
 
     private val rpc by lazy { SurfCoreClient.rabbitApi.createRpcService<CommandControlRpcService>().timed() }
@@ -116,19 +123,20 @@ object CommandControlStore {
         CommandGroups.allowedCommands(groups, hasPermission)
 
     /** Reloads the groups from the microservice; `false` when it could not be reached. */
-    suspend fun reload(): Boolean {
+    suspend fun reload(): Boolean = reloadMutex.withLock {
         val loaded = try {
             withTimeout(timeout) { service.groupsFor(identity.server, identity.category) }
         } catch (e: Exception) {
+            rethrowIfCancelled(e)
             log.atWarning().log("commandcontrol groups not reachable (%s)", e.toString())
-            return false
+            return@withLock false
         }
         mutex.withLock {
             online = true
             apply(loaded)
             writeCache()
         }
-        return true
+        true
     }
 
     /**

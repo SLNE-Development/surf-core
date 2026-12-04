@@ -7,6 +7,7 @@ import dev.slne.surf.monitoring.loki.LokiAppender
 import dev.slne.surf.monitoring.loki.LokiOptions
 import dev.slne.surf.monitoring.loki.LokiShipper
 import dev.slne.surf.monitoring.metrics.MetricsHttpServer
+import dev.slne.surf.monitoring.privacy.LogPrivacy
 import dev.slne.surf.monitoring.metrics.SurfMetrics
 import java.util.logging.Level
 import java.util.logging.Logger
@@ -76,8 +77,9 @@ object MonitoringRuntime {
                 )
 
                 else -> {
-                    http = MetricsHttpServer.start(port, token) { registry.scrape() }
-                    log.info("Metrics endpoint on port $port (/metrics)")
+                    val bind = environment.metricsBind
+                    http = MetricsHttpServer.start(port, token, bind) { registry.scrape() }
+                    log.info("Metrics endpoint on ${bind ?: "all interfaces"}, port $port (/metrics)")
                 }
             }
         } catch (e: Exception) {
@@ -123,6 +125,7 @@ object MonitoringRuntime {
     fun configure(options: LokiOptions) {
         val sanitized = options.sanitized()
         shipper?.options = sanitized
+        LogPrivacy.privateCommands = sanitized.privateCommands
         setMinimumLevel?.invoke(sanitized.minimumLevel)
     }
 

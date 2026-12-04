@@ -47,16 +47,6 @@ object ClanMemberRepository {
         } > 0
     }
 
-    suspend fun findByUuid(uuid: UUID): ClanMemberImpl? = suspendTransaction {
-        ClanMembersTable
-            .leftJoin(SurfPlayersTable, { ClanMembersTable.uuid }, { SurfPlayersTable.uuid })
-            .selectAll()
-            .where { ClanMembersTable.uuid eq uuid }
-            .limit(1)
-            .singleOrNull()
-            ?.let(::memberFromRow)
-    }
-
     /** Whether [player] is a member of any clan. Must be called inside a transaction. */
     suspend fun isInAnyClan(player: UUID): Boolean = ClanMembersTable
         .select(ClanMembersTable.id)

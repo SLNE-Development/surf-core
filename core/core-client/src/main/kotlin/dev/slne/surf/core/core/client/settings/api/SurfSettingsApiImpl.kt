@@ -1,6 +1,7 @@
 package dev.slne.surf.core.core.client.settings.api
 
 import com.google.auto.service.AutoService
+import dev.slne.surf.api.core.util.logger
 import dev.slne.surf.core.api.settings.SurfSettingsApi
 import dev.slne.surf.core.api.settings.setting.PlayerSetting
 import dev.slne.surf.core.api.settings.setting.Setting
@@ -11,13 +12,16 @@ import it.unimi.dsi.fastutil.objects.ObjectSet
 import java.util.*
 import net.kyori.adventure.util.Services
 
+private val log = logger()
+
 @AutoService(SurfSettingsApi::class)
 class SurfSettingsApiImpl : SurfSettingsApi, Services.Fallback {
-    override fun <T : Any> getSettingValue(playerUuid: UUID, key: SettingKey<T>): T {
-        val value = SettingsService.getSettingValueOrDefault(playerUuid, key.name)
-            ?: return key.defaultValue
-        return key.deserialize(value)
-    }
+    /**
+     * The value [playerUuid] saved, otherwise [SettingKey.defaultValue]: the key's default is the
+     * typed truth of the code asking, also when the database still has an older default.
+     */
+    override fun <T : Any> getSettingValue(playerUuid: UUID, key: SettingKey<T>): T =
+        decode(key, SettingsService.getSettingForPlayer(playerUuid, key.name)?.settingValue)
 
     /**
      * Players whose settings are cached here (online on this server) are answered from the cache.
@@ -29,20 +33,19 @@ class SurfSettingsApiImpl : SurfSettingsApi, Services.Fallback {
             return getSettingValue(playerUuid, key)
         }
 
-        val value = SettingsService.loadSettingValueOrDefault(playerUuid, key.name)
-            ?: return key.defaultValue
-        return key.deserialize(value)
+        return decode(key, SettingsService.loadSettingValue(playerUuid, key.name))
     }
 
+    /**
+     * Stores [value]; registers the setting first if it is not known on this server yet (with
+     * [SettingKey.defaultValue]), so the value is never dropped.
+     */
     override suspend fun <T : Any> saveSetting(playerUuid: UUID, key: SettingKey<T>, value: T) {
-        save(playerUuid, key.name, key.serialize(value))
-    }
+        val setting = SettingsService.getSettingByName(key.name) ?: createSetting(key)
 
-    private suspend fun save(playerUuid: UUID, settingName: String, value: String) {
-        val setting = SettingsService.getSettingByName(settingName) ?: return
-        SettingsService.cacheAndSavePlayerSetting(
+        SettingsService.savePlayerSetting(
             playerUuid,
-            PlayerSetting(setting = setting, settingValue = value)
+            PlayerSetting(setting = setting, settingValue = key.serialize(value))
         )
     }
 
@@ -56,5 +59,23 @@ class SurfSettingsApiImpl : SurfSettingsApi, Services.Fallback {
 
     override fun openSettingsGui(playerUuid: UUID) {
         SettingsPlatform.openSettingsGui(playerUuid)
+    }
+
+    /**
+     * [value] read with [key], or [SettingKey.defaultValue] if there is none or it cannot be read
+     * (for example a value stored by an older version with another type), so a bad stored value
+     * never makes the caller fail.
+     */
+    internal fun <T : Any> decode(key: SettingKey<T>, value: String?): T {
+        value ?: return key.defaultValue
+
+        return try {
+            key.deserialize(value)
+        } catch (e: RuntimeException) {
+            log.atWarning().log(
+                "Stored value '%s' of setting %s cannot be read, using its default: %s", value, key.name, e.toString()
+            )
+            key.defaultValue
+        }
     }
 }

@@ -33,7 +33,7 @@ object HistoryRepository {
 
     suspend fun findHistories(filter: HistoryFilter): List<HistoryEntry> = suspendTransaction {
         val query = HistoryTable.selectAll()
-            .limit(filter.limit)
+            .limit(effectiveLimit(filter.limit))
 
         filter.senderUuid?.let { query.andWhere { HistoryTable.senderUuid eq it } }
         filter.receiverUuid?.let { query.andWhere { HistoryTable.receiverUuid eq it } }
@@ -73,6 +73,9 @@ object HistoryRepository {
             it[this.deletedAt] = deletedAt
         } > 0
     }
+
+    /** [requested] capped to `1..`[HistoryFilter.MAX_LIMIT]: a lookup never loads the whole table. */
+    internal fun effectiveLimit(requested: Int): Int = requested.coerceIn(1, HistoryFilter.MAX_LIMIT)
 
     /**
      * A LIKE pattern matching every text that contains [text] literally; `%`, `_` and the escape

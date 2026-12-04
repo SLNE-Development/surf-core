@@ -1,5 +1,7 @@
 package dev.slne.surf.core.paper.essentials.command
 
+import dev.slne.surf.core.paper.command.visibleEntitySelectorArgumentManyEntities
+import dev.slne.surf.core.paper.command.visibleEntitySelectorArgumentOneEntity
 import dev.jorel.commandapi.arguments.Argument
 import dev.jorel.commandapi.kotlindsl.*
 import dev.slne.surf.api.core.messages.Colors
@@ -38,26 +40,22 @@ fun effectCommand() = commandTree("effect") {
     // essentials addition: list the active effects of the source or of a target.
     literalArgument("list") {
         anyExecutor { executor, _ ->
-            val target = executor.commandSourceEntity() as? LivingEntity ?: run {
-                executor.sendTranslated("essentials.effect.list-no-target")
-                return@anyExecutor
-            }
+            val target = executor.commandSourceEntity() as? LivingEntity
+                ?: executor.failTranslated("essentials.effect.list-no-target")
             sendEffectList(executor, target)
         }
-        entitySelectorArgumentOneEntity("target") {
+        visibleEntitySelectorArgumentOneEntity("target") {
             anyExecutor { executor, args ->
                 val target: Entity by args
-                val living = target as? LivingEntity ?: run {
-                    executor.sendTranslated("essentials.effect.not-living", "entity" to target.name)
-                    return@anyExecutor
-                }
+                val living = target as? LivingEntity
+                    ?: executor.failTranslated("essentials.effect.not-living", "entity" to target.name)
                 sendEffectList(executor, living)
             }
         }
     }
 
     literalArgument("give") {
-        entitySelectorArgumentManyEntities("targets") {
+        visibleEntitySelectorArgumentManyEntities("targets") {
             potionEffectArgument("effect") {
                 giveExecutor(infinite = false)
                 integerArgument("seconds", 1, EFFECT_MAX_SECONDS) {
@@ -80,50 +78,43 @@ fun effectCommand() = commandTree("effect") {
 
     literalArgument("clear") {
         anyExecutor { executor, _ ->
-            val target = executor.commandSourceEntity() as? LivingEntity ?: run {
-                executor.sendTranslated("essentials.effect.clear-no-target")
-                return@anyExecutor
-            }
-            if (target.activePotionEffects.isEmpty()) {
-                executor.sendTranslated("essentials.effect.clear-self-none")
-                return@anyExecutor
-            }
+            val target = executor.commandSourceEntity() as? LivingEntity
+                ?: executor.failTranslated("essentials.effect.clear-no-target")
 
-            target.clearActivePotionEffects()
-
-            executor.sendTranslated("essentials.effect.clear-self")
+            executor.forEachOwned(listOf(target), { it.clearActivePotionEffects() }) { results ->
+                if (results.none { it.second }) executor.failTranslated("essentials.effect.clear-self-none")
+                executor.sendTranslated("essentials.effect.clear-self")
+            }
         }
 
-        entitySelectorArgumentManyEntities("targets") {
+        visibleEntitySelectorArgumentManyEntities("targets") {
             anyExecutor { executor, args ->
                 val targets: Collection<Entity> by args
-                val cleared = targets.filterIsInstance<LivingEntity>().filter { it.clearActivePotionEffects() }
+                executor.forEachOwned(targets.filterIsInstance<LivingEntity>(), { it.clearActivePotionEffects() }) { results ->
+                    val cleared = results.filter { it.second }.map { it.first }
+                    if (cleared.isEmpty()) executor.failTranslated("essentials.effect.clear-none")
 
-                if (cleared.isEmpty()) {
-                    executor.sendTranslated("essentials.effect.clear-none")
-                    return@anyExecutor
+                    executor.sendTranslated("essentials.effect.clear-all", "targets" to effectTargets(executor, cleared))
                 }
-
-                executor.sendTranslated("essentials.effect.clear-all", "targets" to effectTargets(executor, cleared))
             }
 
             potionEffectArgument("effect") {
                 anyExecutor { executor, args ->
                     val targets: Collection<Entity> by args
                     val effect: PotionEffectType by args
-                    val cleared = targets.filterIsInstance<LivingEntity>().filter { it.hasPotionEffect(effect) }
-                    cleared.forEach { it.removePotionEffect(effect) }
+                    val living = targets.filterIsInstance<LivingEntity>()
+                    executor.forEachOwned(living, { target ->
+                        target.hasPotionEffect(effect).also { if (it) target.removePotionEffect(effect) }
+                    }) { results ->
+                        val cleared = results.filter { it.second }.map { it.first }
+                        if (cleared.isEmpty()) executor.failTranslated("essentials.effect.clear-effect-none")
 
-                    if (cleared.isEmpty()) {
-                        executor.sendTranslated("essentials.effect.clear-effect-none")
-                        return@anyExecutor
+                        executor.sendTranslated(
+                            "essentials.effect.clear-effect",
+                            "effect" to effectName(effect),
+                            "targets" to effectTargets(executor, cleared),
+                        )
                     }
-
-                    executor.sendTranslated(
-                        "essentials.effect.clear-effect",
-                        "effect" to effectName(effect),
-                        "targets" to effectTargets(executor, cleared),
-                    )
                 }
             }
         }
@@ -140,48 +131,55 @@ private fun Argument<*>.giveExecutor(infinite: Boolean) {
 
         val duration = effectDurationTicks(seconds, infinite, effect.isInstant)
         val potionEffect = PotionEffect(effect, duration, amplifier, false, !hideParticles)
-        val affected = targets.filterIsInstance<LivingEntity>().filter { it.addPotionEffect(potionEffect) }
-
-        if (affected.isEmpty()) {
-            executor.sendTranslated("essentials.effect.give-none")
-            return@anyExecutor
+        executor.forEachOwned(targets.filterIsInstance<LivingEntity>(), { it.addPotionEffect(potionEffect) }) { results ->
+            val affected = results.filter { it.second }.map { it.first }
+            sendGiveSummary(executor, affected, effect, amplifier, infinite, seconds)
         }
-
-        val level = if (amplifier > 0) {
-            executor.translate("essentials.effect.give-level", "level" to amplifier + 1)
-        } else {
-            Component.empty()
-        }
-        val durationText = if (infinite) {
-            executor.translate("essentials.effect.duration-infinite")
-        } else {
-            executor.translate("essentials.effect.duration-seconds", "seconds" to (seconds ?: EFFECT_DEFAULT_SECONDS))
-        }
-
-        executor.sendTranslated(
-            "essentials.effect.give",
-            "effect" to effectName(effect),
-            "level" to level,
-            "duration" to durationText,
-            "targets" to effectTargets(executor, affected),
-        )
     }
 }
 
-private fun sendEffectList(executor: CommandSender, target: LivingEntity) {
-    val effects = target.activePotionEffects
-    if (effects.isEmpty()) {
-        executor.sendTranslated("essentials.effect.list-empty", "entity" to target.name)
-        return
+private fun sendGiveSummary(
+    executor: CommandSender,
+    affected: List<LivingEntity>,
+    effect: PotionEffectType,
+    amplifier: Int,
+    infinite: Boolean,
+    seconds: Int?,
+) {
+    if (affected.isEmpty()) executor.failTranslated("essentials.effect.give-none")
+
+    val level = if (amplifier > 0) {
+        executor.translate("essentials.effect.give-level", "level" to amplifier + 1)
+    } else {
+        Component.empty()
+    }
+    val durationText = if (infinite) {
+        executor.translate("essentials.effect.duration-infinite")
+    } else {
+        executor.translate("essentials.effect.duration-seconds", "seconds" to (seconds ?: EFFECT_DEFAULT_SECONDS))
     }
 
     executor.sendTranslated(
-        "essentials.effect.list",
-        "entity" to target.name,
-        "count" to effects.size,
-        "effects" to effects.joinToComponent { effectName(it.type) },
+        "essentials.effect.give",
+        "effect" to effectName(effect),
+        "level" to level,
+        "duration" to durationText,
+        "targets" to effectTargets(executor, affected),
     )
 }
+
+private fun sendEffectList(executor: CommandSender, target: LivingEntity) =
+    executor.forEachOwned(listOf(target), { it.activePotionEffects }) { results ->
+        val effects = results.singleOrNull()?.second.orEmpty()
+        if (effects.isEmpty()) executor.failTranslated("essentials.effect.list-empty", "entity" to target.name)
+
+        executor.sendTranslated(
+            "essentials.effect.list",
+            "entity" to target.name,
+            "count" to effects.size,
+            "effects" to effects.joinToComponent { effectName(it.type) },
+        )
+    }
 
 private fun effectName(effect: PotionEffectType): Component =
     Component.translatable(effect.translationKey(), Colors.VARIABLE_VALUE)

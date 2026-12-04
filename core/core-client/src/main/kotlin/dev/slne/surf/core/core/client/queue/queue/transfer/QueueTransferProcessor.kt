@@ -1,21 +1,13 @@
 package dev.slne.surf.core.core.client.queue.queue.transfer
 
 import dev.slne.surf.api.core.util.logger
-import dev.slne.surf.api.core.util.mutableObjectSetOf
-import dev.slne.surf.core.api.SurfCoreApi
-import dev.slne.surf.core.api.player.SurfPlayer
-import dev.slne.surf.core.api.queue.SurfQueueApi
-import dev.slne.surf.core.api.server.SurfServer
-import dev.slne.surf.core.core.client.queue.config.SurfQueueConfig
 import dev.slne.surf.core.core.client.queue.metrics.QueueMetrics
 import dev.slne.surf.core.core.common.monitoring.FeatureMetrics
-import dev.slne.surf.core.core.common.queue.QueueSystem
-import dev.slne.surf.core.core.common.queue.queue.RedisQueueLockManager
-import dev.slne.surf.core.core.common.queue.queue.RedisQueueScore
-import dev.slne.surf.core.core.common.queue.queue.RedisQueueStore
+import dev.slne.surf.core.core.common.queue.queue.QueueEntryStore
 import dev.slne.surf.core.core.common.queue.queue.entry.QueueEntry
 import dev.slne.surf.redis.libs.redisson.config.DecorrelatedJitterDelay
 import dev.slne.surf.redis.libs.redisson.config.DelayStrategy
+import it.unimi.dsi.fastutil.objects.Object2LongOpenHashMap
 import it.unimi.dsi.fastutil.objects.ObjectOpenHashSet
 import java.time.Duration
 import java.util.*
@@ -25,31 +17,56 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 import net.kyori.adventure.text.Component
 
+/**
+ * Moves the players of one queue to its server; runs on the queue's owner (the server itself).
+ *
+ * All state lives on the queue's single tick thread: [tick] and the transfers it launches on
+ * [scope] never run at the same time.
+ *
+ * A player who cannot be moved right now (offline within the grace period, switching proxies, a
+ * failed attempt) is skipped for [SKIP_MS] in memory: their place in the queue, and with it their
+ * priority band, stays as it is.
+ */
 class QueueTransferProcessor(
     private val serverName: String,
-    private val store: RedisQueueStore,
-    private val lockManager: RedisQueueLockManager,
+    private val store: QueueEntryStore,
     private val gracePeriodMs: Long,
     private val scope: CoroutineScope,
+    private val context: QueueTransferContext,
 ) {
-    private val transfer = QueueTransfer(serverName)
     private val inFlight = ObjectOpenHashSet<UUID>()
+    private val skippedUntil = Object2LongOpenHashMap<UUID>()
     private var delay = createDelay()
     private var attempts: Int = 0
-    private var nextTransferTime = System.currentTimeMillis()
+    private var nextTransferTime = Long.MIN_VALUE
 
     companion object {
         private val log = logger()
+
+        /** How long a skipped player is passed over before they are tried again. */
+        const val SKIP_MS = 5_000L
+
+        /** Attempts the server may kick a player before they leave the queue. */
+        const val MAX_KICKS = 5
+
+        /** Failed attempts (timeout, error, cancelled by a plugin) before a player leaves the queue. */
+        const val MAX_FAILURES = 3
+
+        const val REMOVED_AFTER_RETRIES_KEY = "queue.transfer.removed-after-retries"
+        const val REMOVED_AFTER_RETRIES_REASON_KEY = "queue.transfer.removed-after-retries-reason"
+        const val REFUSED_KEY = "queue.transfer.refused"
+        const val REFUSED_REASON_KEY = "queue.transfer.refused-reason"
+
         private fun createDelay(): DelayStrategy =
             DecorrelatedJitterDelay(Duration.ofSeconds(2), Duration.ofSeconds(5))
     }
 
     suspend fun tick() {
-        if (!QueueSystem.isLoaded) return
+        if (!context.isLoaded) return
 
         // Exponential backoff: decrease CPU usage and Redis commands when the
-        // queue is empty or the target server is full.
-        if (System.currentTimeMillis() < nextTransferTime) return
+        // queue is empty or the target server is full or closed.
+        if (context.now() < nextTransferTime) return
         if (store.isPaused()) return
 
         try {
@@ -59,7 +76,7 @@ class QueueTransferProcessor(
             } else {
                 attempts = 0
                 delay = createDelay()
-                nextTransferTime = System.currentTimeMillis()
+                nextTransferTime = context.now()
             }
 
         } catch (e: Exception) {
@@ -72,49 +89,55 @@ class QueueTransferProcessor(
 
     private fun backOff() {
         val delayDuration = delay.calcDelay(attempts)
-        nextTransferTime = System.currentTimeMillis() + delayDuration.toMillis()
+        nextTransferTime = context.now() + delayDuration.toMillis()
         attempts++
     }
 
     private suspend fun startTransfers(): Int {
-        val targetServer = SurfServer[serverName] ?: return 0
-        val availableSlots =
-            SurfQueueApi.availableSlotsProvider.getAvailableSlots(targetServer) - inFlight.size
+        val slots = context.availableSlots() ?: return 0
+        val availableSlots = slots - inFlight.size
 
         if (availableSlots <= 0) return 0
-        val maxTransfers = min(availableSlots, SurfQueueConfig.getConfig().maxTransfersPerSecond)
+        val maxTransfers = min(availableSlots, context.maxTransfersPerTick)
 
-        return lockManager.withTransferLock { acquired ->
+        return context.withTransferLock { acquired ->
             QueueMetrics.recordLockAttempt(acquired)
             if (acquired) {
-                doStartTransfers(maxTransfers, targetServer)
+                doStartTransfers(maxTransfers)
             } else {
                 0
             }
         }
     }
 
-    private suspend fun doStartTransfers(maxTransfers: Int, targetServer: SurfServer): Int {
+    private suspend fun doStartTransfers(maxTransfers: Int): Int {
         var started = 0
 
-        // In-flight entries remain at the head of the queue and are skipped
-        val candidates = store.topValues(maxTransfers * 3 + inFlight.size)
+        val now = context.now()
+        skippedUntil.object2LongEntrySet().removeIf { it.longValue <= now }
+
+        // In-flight and skipped entries keep their place at the head of the queue and are passed over.
+        val candidates = store.topValues(maxTransfers * 3 + inFlight.size + skippedUntil.size)
+            .filter { it !in inFlight && !skippedUntil.containsKey(it) }
+        // One read for all candidates instead of one per candidate.
+        val metas = store.getMetas(candidates)
 
         for (uuid in candidates) {
             if (started >= maxTransfers) break
-            if (uuid in inFlight) continue
 
-            val entry = store.getMeta(uuid)
+            val entry = metas[uuid]
             if (entry == null) {
                 store.removeAllFor(uuid)
                 continue
             }
 
-            when (val preparation = transfer.prepare(uuid)) {
-                is TransferPreparation.Ready -> {
+            when (val preparation = context.prepare(uuid)) {
+                TransferPreparation.Ready -> {
+                    // Online after all: a stale disconnect marker must not let the cleanup remove them.
+                    markPlayerSeen(uuid)
                     inFlight.add(uuid)
                     scope.launch {
-                        runTransfer(entry, preparation.player, targetServer)
+                        runTransfer(entry)
                     }
                     started++
                 }
@@ -126,9 +149,9 @@ class QueueTransferProcessor(
         return started
     }
 
-    private suspend fun runTransfer(entry: QueueEntry, player: SurfPlayer, targetServer: SurfServer) {
+    private suspend fun runTransfer(entry: QueueEntry) {
         try {
-            val (action, message) = transfer.connect(player, targetServer)
+            val (action, message) = context.connect(entry.uuid)
             handleResult(entry, action, message)
         } catch (e: Exception) {
             if (e is CancellationException) throw e
@@ -146,7 +169,7 @@ class QueueTransferProcessor(
             TransferAction.DONE -> {
                 store.dequeue(uuid)
                 QueueMetrics.recordTransfer(serverName)
-                FeatureMetrics.queueWait(serverName, Duration.ofMillis((System.currentTimeMillis() - entry.addedAt).coerceAtLeast(0)))
+                FeatureMetrics.queueWait(serverName, Duration.ofMillis((context.now() - entry.addedAt).coerceAtLeast(0)))
                 log.atInfo()
                     .log("Transferred %s to %s", uuid, serverName)
             }
@@ -170,45 +193,45 @@ class QueueTransferProcessor(
 
             TransferAction.PLAYER_KICKED_FROM_SERVER -> {
                 QueueMetrics.recordFailedTransfer(serverName)
-                retryEntry(uuid, maxRetries = 5) {
-                    sendConnectionResultMessage(uuid, message)
-                }
+                retryEntry(uuid, MAX_KICKS, message)
             }
 
-            TransferAction.PLUGIN_CANCELLED_TRANSFER,
+            TransferAction.PLUGIN_CANCELLED_TRANSFER -> {
+                QueueMetrics.recordFailedTransfer(serverName)
+                retryEntry(uuid, MAX_FAILURES, message)
+            }
+
+            // Mostly a disturbance between the nodes: slow the whole queue down as well.
             TransferAction.ERROR,
             TransferAction.TIMEOUT -> {
                 QueueMetrics.recordFailedTransfer(serverName)
-                retryEntry(uuid, maxRetries = 3) {
-                    sendConnectionResultMessage(uuid, message)
-                }
+                backOff()
+                retryEntry(uuid, MAX_FAILURES, message)
             }
 
-            TransferAction.NOT_WHITELISTED -> {
+            TransferAction.NOT_ALLOWED -> {
                 store.dequeue(uuid)
                 QueueMetrics.recordFailedTransfer(serverName)
                 QueueMetrics.recordDequeue(serverName)
-                sendConnectionResultMessage(uuid, message)
-                log.atWarning()
-                    .log(
-                        "Player %s removed from queue %s due to not being whitelisted",
-                        uuid,
-                        serverName
-                    )
+                notifyWithReason(uuid, REFUSED_KEY, REFUSED_REASON_KEY, message)
+                log.atInfo()
+                    .log("Player %s removed from queue %s: the server does not allow them", uuid, serverName)
             }
 
+            // Not the player's fault: the queue waits, nobody loses their place or gets a strike.
             TransferAction.SERVER_FULL,
+            TransferAction.SERVER_CLOSED,
             TransferAction.SERVER_NOT_FOUND -> backOff()
         }
     }
 
-    private suspend fun retryEntry(uuid: UUID, maxRetries: Int, onMaxRetriesReached: () -> Unit) {
+    private suspend fun retryEntry(uuid: UUID, maxRetries: Int, reason: Component?) {
         val retryCount = store.incrementRetryCount(uuid)
         if (retryCount >= maxRetries) {
             store.dequeue(uuid)
             QueueMetrics.recordRetryExhausted()
             QueueMetrics.recordDequeue(serverName)
-            onMaxRetriesReached()
+            notifyWithReason(uuid, REMOVED_AFTER_RETRIES_KEY, REMOVED_AFTER_RETRIES_REASON_KEY, reason)
             log.atWarning()
                 .log("Player %s removed from queue %s after %d failed transfer attempts", uuid, serverName, retryCount)
         } else {
@@ -225,7 +248,7 @@ class QueueTransferProcessor(
     }
 
     private suspend fun handlePlayerNotFound(uuid: UUID) {
-        val now = System.currentTimeMillis()
+        val now = context.now()
         val lastSeen = store.getLastSeen(uuid)
 
         if (lastSeen == null) {
@@ -250,44 +273,23 @@ class QueueTransferProcessor(
         store.clearLastSeen(uuid)
     }
 
-    /**
-     * Moves a queue entry behind the next entry in the sorted set so that
-     * players behind it are selected first on the next tick.
-     *
-     * The new score is derived from the *next* entry's packed score rather than from this
-     * entry's own priority: priority occupies the high bits, so re-packing inside the
-     * original priority band cannot move an entry past a lower-priority successor.
-     *
-     * Does nothing if the entry is no longer queued or is the last one in the queue.
-     */
-    private suspend fun skipEntry(uuid: UUID) {
-        val currentScore = store.getScore(uuid) ?: return
-
-        val nextEntries = store.entriesAfter(currentScore, limit = 1)
-        if (nextEntries.isEmpty()) {
-            // This entry is the last in the queue — nothing to skip past.
-            return
-        }
-
-        val newScore = RedisQueueScore(nextEntries.first().score).nextAfter()
-        if (newScore == null) {
-            log.atWarning()
-                .log("Cannot skip entry %s in queue %s: packed score space exhausted", uuid, serverName)
-            return
-        }
-
-        store.addOrUpdateScore(uuid, newScore)
+    /** Passes over [uuid] for [SKIP_MS]; their place in the queue stays. */
+    private fun skipEntry(uuid: UUID) {
+        skippedUntil.put(uuid, context.now() + SKIP_MS)
     }
 
-    private fun sendConnectionResultMessage(uuid: UUID, message: Component?) {
+    /** Tells [uuid] why they left the queue: [key], or [reasonKey] with the server's [reason]. */
+    private fun notifyWithReason(uuid: UUID, key: String, reasonKey: String, reason: Component?) {
         try {
-            if (message != null) {
-                SurfPlayer(uuid).sendText(message)
+            if (reason == null) {
+                context.notify(uuid, key, "server" to serverName)
+            } else {
+                context.notify(uuid, reasonKey, "server" to serverName, "reason" to reason)
             }
         } catch (e: Exception) {
             log.atWarning()
                 .withCause(e)
-                .log("Failed to send connection result message for player %s", uuid)
+                .log("Failed to tell player %s why they left queue %s", uuid, serverName)
         }
     }
 }

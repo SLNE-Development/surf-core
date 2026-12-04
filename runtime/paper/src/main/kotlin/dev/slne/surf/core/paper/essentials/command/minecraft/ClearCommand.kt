@@ -1,11 +1,14 @@
 package dev.slne.surf.core.paper.essentials.command.minecraft
 
+import dev.slne.surf.core.paper.command.visibleEntitySelectorArgumentManyPlayers
 import dev.jorel.commandapi.arguments.Argument
 import dev.jorel.commandapi.kotlindsl.*
 import dev.slne.surf.api.core.messages.Colors
 import dev.slne.surf.api.core.messages.joinToComponent
 import dev.slne.surf.core.core.client.i18n.sendTranslated
 import dev.slne.surf.core.core.common.permission.CorePermissions
+import dev.slne.surf.core.paper.essentials.command.failTranslated
+import dev.slne.surf.core.paper.essentials.command.forEachOwned
 import net.kyori.adventure.text.Component
 import org.bukkit.command.CommandSender
 import org.bukkit.entity.Player
@@ -20,20 +23,15 @@ fun clearCommand() = commandTree("clear") {
     withPermission(CorePermissions.Essentials.CLEAR_COMMAND)
     anyExecutor { executor, _ ->
         val player = executor.commandSourcePlayer()
-        if (player == null) {
-            executor.sendTranslated("essentials.clear.no-target")
-            return@anyExecutor
-        }
+            ?: executor.failTranslated("essentials.clear.no-target")
 
-        if (clearItems(player, null, null) == 0) {
-            executor.sendTranslated("essentials.clear.already-empty")
-            return@anyExecutor
+        executor.forEachOwned(listOf(player), { clearItems(it, null, null) }) { results ->
+            if (results.sumOf { it.second } == 0) executor.failTranslated("essentials.clear.already-empty")
+            executor.sendTranslated("essentials.clear.cleared")
         }
-
-        executor.sendTranslated("essentials.clear.cleared")
     }
 
-    entitySelectorArgumentManyPlayers("targets", allowEmpty = false) {
+    visibleEntitySelectorArgumentManyPlayers("targets", allowEmpty = false) {
         withPermission(CorePermissions.Essentials.CLEAR_COMMAND_OTHERS)
         clearExecutor()
 
@@ -61,9 +59,19 @@ private fun clearTargets(
     item: Predicate<ItemStack>?,
     maxCount: Int?,
 ) {
+    executor.forEachOwned(targets, { clearItems(it, item, maxCount) }) { results ->
+        sendClearSummary(executor, results.toMap(), item, maxCount)
+    }
+}
+
+private fun sendClearSummary(
+    executor: CommandSender,
+    counts: Map<Player, Int>,
+    item: Predicate<ItemStack>?,
+    maxCount: Int?,
+) {
     val sourcePlayer = executor.commandSourcePlayer()
     val countOnly = maxCount == 0
-    val counts = targets.associateWith { clearItems(it, item, maxCount) }
     val hits = counts.filterValues { it > 0 }
     val misses = counts.filterValues { it == 0 }.keys
 

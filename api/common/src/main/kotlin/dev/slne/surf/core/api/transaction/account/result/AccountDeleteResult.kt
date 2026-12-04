@@ -18,5 +18,11 @@ enum class AccountDeleteResult {
     /**
      * The account to be deleted could not be found.
      */
-    ACCOUNT_NOT_FOUND;
+    ACCOUNT_NOT_FOUND,
+
+    /**
+     * The account could not be deleted because transactions were booked on it. The ledger keeps
+     * every booking, so an account with a history stays.
+     */
+    HAS_TRANSACTIONS;
 }

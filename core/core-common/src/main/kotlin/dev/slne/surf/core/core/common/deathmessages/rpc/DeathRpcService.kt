@@ -28,12 +28,48 @@ interface DeathRpcService {
 
     /** Removes the death [deathUuid]; `true` if it existed. */
     suspend fun deleteDeath(deathUuid: UUID): Boolean
+
+    /**
+     * The newest deaths matching [query] (at most [DeathQuery.MAX_LIMIT]), newest first, filtered
+     * by the database. Without [DeathQuery.withItems] their [DeathRecord.lostItems] are empty.
+     */
+    suspend fun findDeaths(query: DeathQuery): List<DeathRecord>
+}
+
+/**
+ * A search for deaths, see [DeathRpcService.findDeaths]. Every filter that is `null` is left out.
+ *
+ * @property server only deaths recorded on this server; deaths recorded before the server was
+ *   stored (no server) count as this server's when they happened in one of [legacyWorlds]
+ * @property after only deaths after this moment
+ * @property radius only deaths within this distance of ([centerX], [centerY], [centerZ])
+ * @property withItems whether the inventories are loaded (lists do not show them)
+ */
+@Serializable
+data class DeathQuery(
+    val playerUuid: SerializableStringUUID? = null,
+    val server: String? = null,
+    val legacyWorlds: List<SerializableStringUUID> = emptyList(),
+    val worldUuid: SerializableStringUUID? = null,
+    val after: SerializableOffsetDateTime? = null,
+    val radius: Double? = null,
+    val centerX: Double = 0.0,
+    val centerY: Double = 0.0,
+    val centerZ: Double = 0.0,
+    val limit: Int = MAX_LIMIT,
+    val withItems: Boolean = false,
+) {
+    companion object {
+        /** The most deaths one search returns. */
+        const val MAX_LIMIT = 500
+    }
 }
 
 /**
  * One recorded death, platform independent: the Paper side maps it to its `Death` with a Bukkit
  * location and item stacks. [lostItems] are the items as serialized by Paper's
- * `ItemStack.serializeItemsAsBytes`, Base64 encoded.
+ * `ItemStack.serializeItemsAsBytes`, Base64 encoded (empty when not loaded). [server] is the
+ * server it happened on; `null` for deaths recorded before it was stored.
  */
 @Serializable
 data class DeathRecord(
@@ -47,4 +83,5 @@ data class DeathRecord(
     val reason: SerializableComponent?,
     val keepInventory: Boolean,
     val lostItems: String,
+    val server: String? = null,
 )

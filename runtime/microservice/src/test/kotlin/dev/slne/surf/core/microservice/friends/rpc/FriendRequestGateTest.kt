@@ -90,4 +90,34 @@ class FriendRequestGateTest {
 
         assertFalse(lookedUp)
     }
+
+    private fun conflict(alreadyFriends: Boolean = false, targetAlreadySent: Boolean = false) = runBlocking {
+        FriendRequestGate.conflict(
+            target,
+            alreadyFriends = { alreadyFriends },
+            targetAlreadySentRequest = { targetAlreadySent },
+        )
+    }
+
+    @Test
+    fun `a request between players without a friendship or a counter request does not conflict`() {
+        assertNull(conflict())
+    }
+
+    @Test
+    fun `friends cannot send each other a request`() {
+        assertEquals(FriendRequestCreateResult.AlreadyFriends(target), conflict(alreadyFriends = true))
+        assertEquals(
+            FriendRequestCreateResult.AlreadyFriends(target),
+            conflict(alreadyFriends = true, targetAlreadySent = true)
+        )
+    }
+
+    @Test
+    fun `a request the target already sent the other way is reported`() {
+        assertEquals(
+            FriendRequestCreateResult.AlreadyReceivedFriendRequest(target),
+            conflict(targetAlreadySent = true)
+        )
+    }
 }

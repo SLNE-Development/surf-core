@@ -421,7 +421,6 @@ fun spectateCommand() = commandTree("spectate") {
 private fun spectate(sender: CommandSender, player: Player, target: Entity) {
     if (player == target) sender.failTranslated("essentials.spectate.self")
     if (player.instance != target.instance) sender.failTranslated("essentials.spectate.other-world")
-    player.gameMode = GameMode.SPECTATOR
     SpectateService.start(player, target)
 }
 

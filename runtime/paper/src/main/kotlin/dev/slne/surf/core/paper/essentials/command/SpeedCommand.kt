@@ -1,9 +1,9 @@
 package dev.slne.surf.core.paper.essentials.command
 
+import dev.slne.surf.core.paper.command.visibleEntitySelectorArgumentManyPlayers
 import dev.jorel.commandapi.CommandAPICommand
 import dev.jorel.commandapi.kotlindsl.anyExecutor
 import dev.jorel.commandapi.kotlindsl.doubleArgument
-import dev.jorel.commandapi.kotlindsl.entitySelectorArgumentManyPlayers
 import dev.jorel.commandapi.kotlindsl.subcommand
 import dev.slne.surf.core.core.client.i18n.SurfTranslations
 import dev.slne.surf.core.core.client.i18n.language
@@ -54,7 +54,7 @@ fun speedAction() = PaperAdminAction(
 
 private fun CommandAPICommand.configureSpeed(kind: SpeedKind) {
     doubleArgument("speed", min = 0.0, max = MAX_SPEED, optional = true)
-    entitySelectorArgumentManyPlayers("players", allowEmpty = false, optional = true) {
+    visibleEntitySelectorArgumentManyPlayers("players", allowEmpty = false, optional = true) {
         when (kind) {
             SpeedKind.WALK -> withPermission(CorePermissions.Essentials.SPEED_COMMAND_WALK_OTHERS)
             SpeedKind.FLY -> withPermission(CorePermissions.Essentials.SPEED_COMMAND_FLY_OTHERS)

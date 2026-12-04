@@ -43,7 +43,8 @@ Follow the sections in order. Everything that changes behaviour after the switch
 - [ ] Download the release artifacts of the same version: `surf-core-paper-*-all.jar`,
       `surf-core-velocity-*-all.jar`, `surf-core-minestom-*-all.jar`,
       `surf-core-placeholder-expansion-*-all.jar`, `surf-core-launcher-server-*-all.jar` (if the
-      launcher is used) and the image `ghcr.io/slne-development/surf-core-microservice:<version>`.
+      launcher is used, on Paper, Velocity or Minestom; see [launcher.md](launcher.md)) and the
+      image `ghcr.io/slne-development/surf-core-microservice:<version>`.
 - [ ] Announce the downtime; enable maintenance on the old network if wanted.
 
 ## 2. Shut down and back up
@@ -76,6 +77,31 @@ Follow the sections in order. Everything that changes behaviour after the switch
       `surf-settings`, `surf-playtime`, old `surf-social`.
 - [ ] **Purge** the `surf-core` queue (it keeps its name, but now carries the RPC calls of every
       feature instead of surf-core 2.x's packets). Afterwards the only queue is `surf-core`.
+- [ ] **Lock Redis down.** Whoever can publish on Redis can send requests to every server, and
+      Redis holds the IP addresses of every online player (`surf-core:player:players`). Remote
+      console commands and shutdowns are signed (`SURF_CORE_REMOTE_COMMAND_SECRET`, §6), but
+      everything else on Redis is not. Infrastructure, outside this repository:
+  - Require a password on every Redis (`requirepass` or ACL users); the surf-redis config of
+    every process must carry it. Redis must not be reachable from outside the server network.
+  - Use ACL users: the servers and the microservice get full access; a web interface that edits
+    config or translations only needs `PUBLISH` on `surf-core:changes` (and read access to what
+    it shows), e.g. `ACL SETUSER web on >… resetchannels &surf-core:changes +publish`. It must
+    never get the server user.
+  - Enable TLS between the processes and Redis where the traffic leaves a single host.
+    surf-redis' `RedisConfig` has no TLS option yet (needs a surf-redis change); until then, keep
+    Redis on a private network or behind a TLS tunnel.
+
+- [ ] **Network and credentials.** RabbitMQ, Redis and PostgreSQL connections are not encrypted
+      (the surf libraries have no TLS option) and the microservice trusts every RPC caller
+      ([protocol.md](protocol.md)). They carry IP addresses, private messages, chat logs and
+      account balances, so:
+      - give RabbitMQ, Redis and PostgreSQL their own users with strong passwords; never the
+        library defaults (`guest`/`guest` for RabbitMQ, `root`/`1234` for the database) and
+        never a password-less Redis;
+      - reach the three only over the private network (WARP/WireGuard); none of their ports
+        may be reachable from the internet;
+      - only surf-core processes and admins get the RabbitMQ credentials: whoever has them can
+        call every RPC (transactions, IP history, deletions).
 
 ## 4. Microservice
 
@@ -104,14 +130,39 @@ Follow the sections in order. Everything that changes behaviour after the switch
 - [ ] Optional: friend request cooldowns via `SURF_CORE_FRIEND_REQUEST_DECLINE_COOLDOWN` (24h),
       `_WITHDRAW_COOLDOWN` (30m), `_COOLDOWN_ESCALATION_WINDOW` (30d), `_MAX_COOLDOWN` (7d)
       (formerly `SURF_PLAYER_FRIEND_REQUEST_*`).
+- [ ] Optional: `SURF_CORE_DEATH_RETENTION` (e.g. `90d`) deletes recorded deaths older than that
+      on start and every 6 hours; unset keeps every death. On start the microservice adds the
+      `server` column and the search indexes to `death_deaths` (idempotent). Deaths recorded before
+      have no server: a Paper server shows them as its own when their world exists there.
+- [ ] Optional: `SURF_CORE_PLAYTIME_ZONE` (default `Europe/Berlin`), the time zone in which the
+      microservice decides the day of a login for the login streaks. Set it to the zone the game
+      servers run in: the login days of stored sessions come from their start times, which the
+      servers record in their local time.
 - [ ] Error reporting: `SURF_CORE_SENTRY_DSN`, optional `SURF_CORE_SENTRY_ENVIRONMENT`
       (default `production`) and `SURF_CORE_SERVER_NAME` (default: `microservice`), see §6.
 - [ ] Configure the Discord bot token in `config/social.properties` of the microservice.
+- [ ] Size the database pool for the RPC load. The microservice handles up to
+      `SURF_RABBITMQ_SERVER_PREFETCH_COUNT` (default **128**) RPC calls at once, but the
+      surf-database-r2dbc pool defaults to **10** connections with a 10 s acquire timeout
+      (`SURF_DATABASE_POOL_MAX_ACQUIRE_TIME_MILLIS`); a call that waits longer fails. Since one
+      microservice now serves every feature, set `SURF_DATABASE_POOL_MAX_SIZE` to about 30-40 and
+      `SURF_RABBITMQ_SERVER_PREFETCH_COUNT` to the same order (e.g. 40), and keep
+      `max_connections` of PostgreSQL above the sum of all pools on that database. Watch the
+      pool metrics ([monitoring.md](monitoring.md)) after the switch.
 - [ ] Start the microservice **before any server** and wait for it to be ready. On its first start
       it creates the new tables (`config_entries`, `translations`, `command_control_groups`, the
       deathmessages table in its schema), seeds the default translations (de, en) and the default
       commandcontrol groups, and copies the clan invite opt-outs (§11). Check its log for errors
       before continuing.
+- [ ] Playtime schema migrations (`docs/schema-migrations.md`): version 1 creates
+      `playtime_payouts`; version 2 builds an index on `playtime_sessions (end_time)`, which blocks
+      writes to that table while it builds, so run it with the network stopped. Payout marks start
+      at the last interval boundary each player already passed on a server (first join after the
+      deploy), so nothing is paid retroactively. The same holds for a payout kind
+      (`paycheck`, `eventCoinPayout`) enabled in the config store while players are online: it
+      applies at once, and each online player gets their mark at the boundary they already passed
+      and is paid from the next one on, without rejoining. For this every join loads the
+      player's stored playtime on the server, also while all payout kinds are off.
 
 ## 5. Plugins
 
@@ -143,6 +194,14 @@ On **every** server and proxy:
       Change the plugin part to **`surf-core-paper`**
       (`generator: surf-core-paper:VoidWorldGenerator`); otherwise Paper cannot find the generator
       for those worlds. Worlds created after the switch get the new name automatically.
+- [ ] Nothing to do for the essentials data stored on players, items and worlds (`/fly` state,
+      special items, `/sign` signatures, world locks): essentials keeps the namespace of the old
+      plugin (`surf-essentials:flying`, `:special`, `:special_announced`, `:special_date`,
+      `:world_access`, `:signed_by`, `:signed_text`, `:signed_at`). Data that surf-core 3.0.x
+      wrote under `surf-core-paper:*` is still read and moved once to `surf-essentials:*`: worlds
+      when they load, players and their inventory/ender chest on join, other items when
+      essentials edits them. For fly, special items and world locks a `surf-core-paper` value
+      wins (it is newer); for signatures a `surf-essentials` one wins.
 - [ ] Move the old config files into the feature subfolders of the new plugin folder so the
       one-time migration of §7 finds them: `plugins/surf-player-<platform>/<feature>/` →
       `plugins/surf-core-<platform>/<feature>/` *(pre-surf-player: from the old plugin folders,
@@ -164,6 +223,9 @@ On **every** server and proxy:
       `halving-above-seconds`, `countdown-steps`). Keep a copy of those old files.
 - [ ] `plugins/surf-core-<platform>/config.yml` keeps the server identity (name, category, uuid)
       and `standalone`; the RabbitMQ/Redis/database connection and the launcher config stay files.
+      The launcher reads the server name from this file; its own `server-name`,
+      `server-display-name`, `server-category`, `server-uuid` and `personal-access-token` keys are
+      no longer used ([launcher.md](launcher.md)).
 
 ### Standalone servers (no proxy)
 
@@ -185,17 +247,23 @@ Secrets are no longer read from config files and are never stored in the databas
 | `SURF_CORE_SERVER_NAME` | microservice (optional) | server name in GlitchTip and Loki, default: `microservice` |
 | `SURF_CORE_CONTENTCREATOR_TWITCH_CLIENT_ID`, `SURF_CORE_CONTENTCREATOR_TWITCH_CLIENT_SECRET` | Paper, Minestom | content creator live detection |
 | `SURF_CORE_CONNECTION_MINECRAFT_AUTH_TOKEN` | Velocity | `/link` |
-| `SURF_CORE_CHAT_OPENAI_API_KEY` | Paper, Minestom | chat AI moderation (only with `enabled: true` in the store) |
-| `SURF_CORE_SCHEMA_*`, `SURF_CORE_FRIEND_REQUEST_*`, `SURF_REDIS_*` | microservice | §4 |
-| `SURF_GITHUB_TOKEN` | launcher (optional) | GitHub token for the plugin updater |
+| `SURF_CORE_CHAT_OPENAI_API_KEY` | Paper, Minestom | chat AI moderation (only with `enabled: true` in the store; classifies the types in `message-types`, by default `GLOBAL` and `CLAN_CHAT`, private messages only when `DIRECT` is listed) |
+| `SURF_CORE_SCHEMA_*`, `SURF_CORE_FRIEND_REQUEST_*`, `SURF_CORE_DEATH_RETENTION`, `SURF_CORE_PLAYTIME_ZONE`, `SURF_REDIS_*` | microservice | §4 |
+| `SURF_GITHUB_TOKEN` | launcher (optional) | GitHub token for the plugin updater ([launcher.md](launcher.md)); not passed on to the server |
+| `SURF_GITHUB_TOKEN_FILE` | launcher (optional) | file with the GitHub token, used when `SURF_GITHUB_TOKEN` is unset |
 | `SURF_CORE_LOKI_URL` | Paper, Velocity, Minestom, microservice | Loki push URL; log shipping is off when unset ([monitoring.md](monitoring.md)) |
 | `SURF_CORE_LOKI_USER`, `SURF_CORE_LOKI_PASSWORD` | all (optional) | basic auth for a Loki behind a reverse proxy |
 | `SURF_CORE_METRICS_PORT` | all | port of `GET /metrics` (a free port / extra Pterodactyl allocation) |
 | `SURF_CORE_METRICS_TOKEN` | all | bearer token of `/metrics`, same value as in the stack's `.env`; without it the endpoint does not start |
 | `SURF_CORE_METRICS_ADDRESS` | all (optional) | address Prometheus reaches this process under, when it is not its own IP (NAT, Pterodactyl) |
+| `SURF_CORE_METRICS_BIND` | all (optional) | local address the metrics endpoint listens on (e.g. the WARP address), default all interfaces |
 | `SURF_CORE_NETWORK` | all (optional) | `network` label, default `surf` |
+| `SURF_CORE_REMOTE_COMMAND_SECRET` | Paper, Velocity, Minestom | shared secret (at least 32 characters, e.g. `openssl rand -hex 32`, the same on every server and proxy) that signs remote console commands and shutdowns (`/surfcorevelocity core service … sudo\|shutdown`, `SurfServerService.executeCommand`/`shutdown`). Without it these are **off**: nothing is sent, and unsigned requests are rejected and logged ([protocol.md](protocol.md)) |
 
 - [ ] Set the variables above on every server.
+- [ ] Generate one `SURF_CORE_REMOTE_COMMAND_SECRET` and set it on every Paper, Minestom and
+      Velocity process. Anybody who can read it (or a server's environment) can run console
+      commands on every server: treat it like the Redis password.
 - [ ] Make sure the servers can reach GlitchTip; events of an outage wait in
       `plugins/surf-core-*/sentry-cache/` and are sent once it is reachable.
 
@@ -232,6 +300,14 @@ is already visible.
 
 - [ ] Start order: **microservice** (§4) → **Velocity proxies** → **one representative Paper or
       Minestom server per category** → all other servers.
+- [ ] On its start the microservice creates missing tables and then applies the versioned schema
+      migrations ([schema-migrations.md](schema-migrations.md)). The log shows
+      `Applying schema migration <schema> v<n> (...)` or `Schema <schema> is up to date`; a failing
+      migration aborts the start. The first 3.0 start builds new indexes on the player history
+      tables, which takes a moment on large tables. In the transaction schema it re-creates the
+      ledger foreign keys as `ON DELETE RESTRICT` (v2), which re-checks every row of
+      `transactions` while the table is locked, and builds a covering index for balances on
+      `transactions` (v4), which blocks writes to the ledger until it is done.
 - [ ] On its first start every server:
       - seeds the defaults of its features into the store (`updated_by = default`);
       - migrates its old feature YAML files (`plugins/surf-core-*/<feature>/*.yml`): values that
@@ -280,21 +356,32 @@ changed. The complete old → new mapping is in [command-migration.md](command-m
 
 - [ ] Run the LuckPerms migration script (kept outside this repository) for real, after the
       dry-run of §1 was reviewed. It replaces every old node by its new node(s).
-- [ ] Grant `surf.core.command.*` to the default group (player commands are not op-free
-      otherwise), including the new `surf.core.command.premium` (`/premium`).
+- [ ] Grant the default group the explicit list of player commands from
+      [command-migration.md](command-migration.md) ("What to do on the live network", step 1),
+      including the new `surf.core.command.premium` (`/premium`). **Never** grant the wildcard
+      `surf.core.command.*`: it also covers the premium perks and the branches that act on other
+      players (`/echest <player>`, `/suicide <player>`, `/hat <player>`, `/trash <player>`).
+      Check that no group below the team ranks has the wildcard
+      (`lp group default permission info`, `lp search surf.core.command.*`) and unset it there.
+- [ ] Premium group: the perk commands of [essentials-permissions.md](essentials-permissions.md)
+      (`surf.core.command.anvil`, `.cartographytable`, `.grindstone`, `.loom`, `.smithingtable`,
+      `.stonecutter`, `.workbench`, `.echest`, `.hat`, `.trash`, `.rename`, `.sign`), without
+      any `.others` node.
 - [ ] Team ranks: `surf.core.team.*` (or the single `surf.core.team.<name>` nodes) plus the
       bypasses they had before (`surf.core.chat.ignore.exempt`, `surf.core.vanish.bypass`,
       `surf.core.friends.cooldown.bypass`, `surf.core.maintenance.bypass`,
       `surf.core.commandcontrol.bypass`, …). Team ranks that use `/surfcore essentials …` tools
       also need `surf.core.admin` (to see `/surfcore`) plus the specific action nodes.
-- [ ] Transaction: `/balance` and `/pay` are below `surf.core.command.*`. Grant
+- [ ] Transaction: `/balance` and `/pay` (`surf.core.command.balance`, `.pay`) are part of the
+      default group's list. Grant
       `surf.core.team.balance.others` to the ranks that had `surf.transaction.command.balance.other`.
       Admins who add/remove/deposit need the action node **and** `surf.core.transaction.currency.<name>`
       per currency (was `surf.transaction.command.transaction.admin.<name>`), e.g.
       `surf.core.transaction.currency.funken`. The console has every node, so Tebex needs nothing.
 - [ ] Admin ranks: `surf.core.admin` and `surf.core.admin.*`.
 - [ ] Spot-check in game: a default player can run `/msg`, `/friend`, `/clan`, `/settings`,
-      `/premium`, `/balance`, `/pay`; a team member sees `/surfcore` only with the actions they hold.
+      `/premium`, `/balance`, `/pay`, but neither `/anvil` nor `/echest <player>` nor
+      `/suicide <player>`; a team member sees `/surfcore` only with the actions they hold.
 
 ## 10. Checks after the start
 
@@ -364,8 +451,10 @@ surf-core 3.0 is a hard cutover; a rollback means going back to the complete old
 2. Restore the database backup of §2 **if** anything was dropped (§11) or if data written during
    the 3.0 run is to be discarded. Without the clean-up of §11, the old versions keep working on
    the same schemas: 3.0 only added tables (`config_entries`, `translations`,
-   `command_control_groups`, the deathmessages table in the microservice) and the
-   `clan:invites` setting values.
+   `command_control_groups`, the deathmessages table in the microservice, one `schema_version`
+   table per migrated schema), the additive changes of its schema migrations
+   ([schema-migrations.md](schema-migrations.md#applied-migrations): indexes, columns with
+   defaults) and the `clan:invites` setting values.
 3. Restore the LuckPerms backup of §2 (the old nodes).
 4. Flush Redis again and purge/delete the `surf-core` queue (3.0's messages cannot be read by the
    old versions).
@@ -373,3 +462,22 @@ surf-core 3.0 is a hard cutover; a rollback means going back to the complete old
    renamed to `*.migrated`) and the old `bukkit.yml` generator names.
 6. Start the old microservices first, then the servers, in the old order.
 7. Consumer plugins built against 3.0 must be rolled back to their previous builds as well.
+
+## 14. Updating proxies within 3.0 (one at a time)
+
+A proxy that shuts down hands its players to another running proxy with a transfer, so proxies
+are usually restarted one after the other. The release after v3.0.9 moved the transfer token and
+the remembered server from the sync maps `surf-core:player:authentication` and
+`surf-core:player:last-server` to the map caches `surf-core:player:transfer-tokens` and
+`surf-core:player:transfer-last-server` ([protocol.md](protocol.md)).
+
+- [ ] Updating from v3.0.9 or older: the new proxies write and read both layouts, so transfers
+      between old and new proxies keep working while you restart them one at a time. Nothing to
+      do.
+- [ ] The legacy maps are dropped in a later release. Proxies on v3.0.9 or older must pass through
+      this release first; going straight to a release without them means updating every proxy at
+      once, or players moved from an old proxy are refused with "transfer not confirmed".
+- [ ] While old and new proxies run side by side, a token an old proxy used up stays in the new
+      map until it expires (at most 30 s), so the same client could use it once more on a new
+      proxy. The window ends once every proxy is updated.
+

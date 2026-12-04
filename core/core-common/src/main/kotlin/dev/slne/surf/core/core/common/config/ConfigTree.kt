@@ -65,6 +65,11 @@ object ConfigTree {
      * The effective config of [feature] for a server with [scopes]: [defaults], then every
      * matching entry, least specific scope first and, within a scope, shallower paths first.
      * Entries whose value is not valid JSON are skipped and reported through [onInvalid].
+     *
+     * Seeded defaults (global entries authored [ConfigEntry.DEFAULT_AUTHOR]) are skipped: they
+     * only show the defaults in the store, and each server applies the [defaults] of its own
+     * plugin version. Otherwise the last server to start (and seed) would decide the value of a
+     * key nobody edited, for every server, without anyone being told.
      */
     fun resolve(
         feature: String,
@@ -75,7 +80,7 @@ object ConfigTree {
     ): JsonObject {
         val precedence = scopes.associate { it.key to it.precedence }
         val applicable = entries
-            .filter { it.feature == feature && it.scope in precedence }
+            .filter { it.feature == feature && it.scope in precedence && !it.isSeededDefault }
             .sortedWith(compareBy({ precedence.getValue(it.scope) }, { it.key.count { c -> c == '.' } }, { it.key }))
 
         var result = defaults
@@ -86,6 +91,21 @@ object ConfigTree {
             } catch (e: IllegalArgumentException) {
                 onInvalid(entry, e)
             }
+        }
+        return result
+    }
+
+    /**
+     * The defaults of [feature] as seeded into the store (its global entries authored
+     * [ConfigEntry.DEFAULT_AUTHOR]). For a server that does not register [feature] itself and so
+     * has no defaults from a jar: the admin commands use these to show, export and compare the
+     * full config instead of only the edited keys. Entries that are not valid JSON are skipped.
+     */
+    fun seededDefaults(feature: String, entries: Collection<ConfigEntry>): JsonObject {
+        var result = JsonObject(emptyMap())
+        for (entry in entries.filter { it.feature == feature && it.isSeededDefault }.sortedBy { it.key.count { c -> c == '.' } }) {
+            val value = runCatching { json.parseToJsonElement(entry.value) }.getOrNull() ?: continue
+            result = with(result, entry.key, merge(get(result, entry.key), value))
         }
         return result
     }

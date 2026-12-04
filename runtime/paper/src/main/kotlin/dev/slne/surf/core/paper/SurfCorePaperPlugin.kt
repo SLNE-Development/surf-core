@@ -34,7 +34,9 @@ import dev.slne.surf.core.paper.vanish.PaperVanishFeature
 import dev.slne.surf.core.paper.discordlink.PaperDiscordLinkFeature
 import dev.slne.surf.core.paper.join.PaperJoinFeature
 import dev.slne.surf.core.paper.monitoring.PaperMonitoringFeature
+import dev.slne.surf.core.core.common.util.runShutdownSteps
 import java.util.logging.Level
+import org.bukkit.Bukkit
 import org.bukkit.generator.ChunkGenerator
 import org.bukkit.plugin.java.JavaPlugin
 
@@ -75,10 +77,30 @@ class SurfCorePaperPlugin : SuspendingJavaPlugin() {
         PaperMonitoringFeature,
     )
 
-    /** The features running on this server, see [FeatureSwitches]. */
-    private lateinit var features: List<PaperFeature>
+    /** The features running on this server, see [FeatureSwitches]. Empty until decided. */
+    private var features: List<PaperFeature> = emptyList()
+
+    /**
+     * Why the start failed, if it did. Paper logs a failing `onLoad` and still calls `onEnable`;
+     * without surf-core the server must not accept players (no join gates, no command control,
+     * not in the registry), so `onEnable` shuts it down instead.
+     */
+    private var startFailure: Throwable? = null
 
     override suspend fun onLoadAsync() {
+        try {
+            load()
+        } catch (e: Exception) {
+            startFailure = e
+            // Close what the failed start opened (connections, the config store's loop). No
+            // feature is disabled later: none was enabled.
+            features = emptyList()
+            SurfCoreClient.disable()
+            throw e
+        }
+    }
+
+    private suspend fun load() {
         // The one surf-core RabbitMQ/Redis connection every feature shares, see SurfCoreClient.
         SurfCoreClient.load(dataPath)
         SurfCoreClient.connectRabbit()
@@ -105,24 +127,40 @@ class SurfCorePaperPlugin : SuspendingJavaPlugin() {
     override suspend fun onEnableAsync() {
         PaperErrorReporting.enable(this)
 
-        for (feature in features) {
-            feature.onEnable()
+        startFailure?.let { failure ->
+            failStart("surf-core failed to load (${failure}), see the error above", null)
+            return
         }
 
-        PaperAdminCommand.register(features)
+        try {
+            for (feature in features) {
+                feature.onEnable()
+            }
+
+            PaperAdminCommand.register(features)
+
+            // Last: only now may the network send players here.
+            PaperCoreFeature.markRunning()
+        } catch (e: Exception) {
+            startFailure = e
+            failStart("surf-core failed to enable", e)
+        }
+    }
+
+    /** Logs [message] and stops the server: it must not run without surf-core. */
+    private fun failStart(message: String, cause: Throwable?) {
+        logger.log(Level.SEVERE, "$message. Shutting the server down.", cause)
+        Bukkit.shutdown()
     }
 
     override suspend fun onDisableAsync() {
-        for (feature in features.asReversed()) {
-            try {
-                feature.onDisable()
-            } catch (e: Exception) {
-                logger.log(Level.SEVERE, "Failed to disable feature ${feature.name}", e)
+        runShutdownSteps {
+            for (feature in features.asReversed()) {
+                step("feature ${feature.name}") { feature.onDisable() }
             }
+            step("surf-core connections") { SurfCoreClient.disable() }
+            step("error reporting") { PaperErrorReporting.shutdown() }
         }
-
-        SurfCoreClient.disable()
-        PaperErrorReporting.shutdown()
     }
 
     /** essentials' void generator, used for worlds whose generator is set to this plugin. */

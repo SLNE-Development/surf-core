@@ -1,12 +1,16 @@
 package dev.slne.surf.core.microservice.transaction.db.transaction.support
 
 import dev.slne.surf.api.core.util.SerializableError
-import dev.slne.surf.api.core.util.toSerializableError
+import dev.slne.surf.api.core.util.logger
+import dev.slne.surf.monitoring.error.Capture
+import dev.slne.surf.monitoring.error.ErrorDetails
+import dev.slne.surf.monitoring.error.SurfErrorReporter
 import dev.slne.surf.core.core.common.transaction.ExternalDeposits
 import dev.slne.surf.database.libs.io.r2dbc.spi.R2dbcDataIntegrityViolationException
 import java.util.*
 
 internal object TransactionErrors {
+    private val log = logger()
 
     fun invalidTransferPair() = SerializableError(
         "INVALID_TRANSFER_DATA",
@@ -24,11 +28,17 @@ internal object TransactionErrors {
         "Transaction identifier $identifier already belongs to different data or state"
     )
 
-    fun constraintViolation(violation: R2dbcDataIntegrityViolationException) = SerializableError(
-        "TRANSACTION_CONSTRAINT_VIOLATION",
-        "The transaction violates a database constraint${violation.sqlStateSuffix()}",
-        violation.toSerializableError()
-    )
+    /**
+     * A constraint other than the identifier uniqueness failed. The driver message (SQL, constraint
+     * names) stays in the microservice log; the caller gets the SQL state only.
+     */
+    fun constraintViolation(violation: R2dbcDataIntegrityViolationException): SerializableError {
+        log.atWarning().withCause(violation).log("A transaction write violated a database constraint")
+        return SerializableError(
+            "TRANSACTION_CONSTRAINT_VIOLATION",
+            "The transaction violates a database constraint${violation.sqlStateSuffix()}"
+        )
+    }
 
     fun invalidExternalDeposit() = SerializableError(
         "INVALID_EXTERNAL_DEPOSIT",
@@ -41,10 +51,23 @@ internal object TransactionErrors {
         "Unexpected write outcome $outcome"
     )
 
-    fun unexpected(cause: Exception) = SerializableError(
-        "DATABASE_ERROR",
-        cause.message ?: cause::class.qualifiedName.orEmpty()
-    )
+    /**
+     * An unexpected failure of [operation], reported and logged here, where the stack trace and the
+     * SQL are; the caller only gets the error code to find it (no exception details,
+     * SQL or driver messages cross the RPC boundary).
+     */
+    fun unexpected(cause: Exception, operation: String): SerializableError {
+        val code = SurfErrorReporter.report(
+            cause,
+            Capture.RPC,
+            ErrorDetails(feature = "transaction", tags = mapOf("transaction.operation" to operation))
+        )
+        log.atSevere().withCause(cause).log("Unexpected failure of %s (code %s)", operation, code)
+        return SerializableError(
+            "DATABASE_ERROR",
+            "Unexpected failure of $operation in the microservice (code $code)"
+        )
+    }
 
     private fun R2dbcDataIntegrityViolationException.sqlStateSuffix(): String =
         sqlState?.takeIf(String::isNotBlank)?.let { " (SQL state $it)" }.orEmpty()

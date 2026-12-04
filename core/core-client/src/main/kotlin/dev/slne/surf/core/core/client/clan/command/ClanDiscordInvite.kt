@@ -16,3 +16,12 @@ val DISCORD_LINK_SUGGESTIONS = listOf(
 )
 
 fun isValidDiscordInvite(link: String) = link.matches(DISCORD_LINK_REGEX)
+
+private val URL_SCHEME_REGEX = """^https?://""".toRegex(RegexOption.IGNORE_CASE)
+
+/**
+ * [link] as an absolute `https://` URL: a missing scheme is added and `http` is raised to `https`.
+ * Stored invites are normalized, so a click event always opens a valid URL; links stored before
+ * that are normalized again when they are rendered.
+ */
+fun normalizeDiscordInvite(link: String): String = "https://" + link.trim().replaceFirst(URL_SCHEME_REGEX, "")

@@ -5,6 +5,7 @@ import java.util.concurrent.ConcurrentHashMap
 import net.minestom.server.MinecraftServer
 import net.minestom.server.coordinate.Pos
 import net.minestom.server.entity.Entity
+import net.minestom.server.entity.GameMode
 import net.minestom.server.entity.Player
 import net.minestom.server.instance.Instance
 
@@ -45,11 +46,22 @@ object LastLocationService {
     }
 }
 
-/** Whom each player spectates through `/spectate`; Minestom does not expose the camera target. */
+/**
+ * Whom each player spectates through `/spectate` (Minestom does not expose the camera target) and
+ * the game mode they had before, which [stop] gives back.
+ */
 object SpectateService {
     private val targets = ConcurrentHashMap<UUID, Entity>()
+    private val previousModes = ConcurrentHashMap<UUID, GameMode>()
 
+    /**
+     * Switches [player] to spectator mode and spectates [target]. The mode they have is remembered
+     * unless they are in spectator mode already (the next target keeps the one from before); a mode
+     * remembered earlier is stale once their mode was changed since, so it is replaced.
+     */
     fun start(player: Player, target: Entity) {
+        if (player.gameMode != GameMode.SPECTATOR) previousModes[player.uuid] = player.gameMode
+        player.gameMode = GameMode.SPECTATOR
         targets[player.uuid] = target
         player.spectate(target)
     }
@@ -58,11 +70,13 @@ object SpectateService {
     fun stop(player: Player): Entity? {
         val target = targets.remove(player.uuid) ?: return null
         player.stopSpectating()
+        previousModes.remove(player.uuid)?.let { if (player.gameMode == GameMode.SPECTATOR) player.gameMode = it }
         return target
     }
 
     fun forget(uuid: UUID) {
         targets.remove(uuid)
+        previousModes.remove(uuid)
     }
 }
 

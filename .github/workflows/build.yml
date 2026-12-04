@@ -1,13 +1,15 @@
 name: Build and test
 
-# Builds every module and runs the unit tests. Publishes nothing: publishing lives in
-# publish.yml and only runs for version/* branches and v* tags.
+# Builds every module, runs the unit tests and verifies the release jars (verifyReleaseJar runs
+# after every shadowJar). Publishes nothing: publishing lives in publish.yml and only runs for
+# version/* branches and v* tags.
+#
+# Third-party actions are pinned to a commit; the comment names the release. Raise both together.
 on:
   pull_request:
   push:
     branches:
       - "feat/**"
-  workflow_call:
 
 permissions:
   contents: read
@@ -24,31 +26,33 @@ jobs:
 
     steps:
       - name: Check out repository
-        uses: actions/checkout@v6
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
 
       - name: Set up JDK
-        uses: actions/setup-java@v5
+        uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5.7.0
         with:
           distribution: temurin
           java-version: "25"
 
       - name: Set up Gradle
-        uses: gradle/actions/setup-gradle@v6
+        uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
 
       - name: Make gradlew executable
         run: chmod +x ./gradlew
 
-      # --no-parallel: KSP running in parallel in one daemon is the suspect for jars without
-      # generated service files.
-      - name: Build and run unit tests
-        run: ./gradlew build --no-parallel --no-scan --stacktrace
+      # Parallel project execution is off in gradle.properties (KSP running in parallel in one
+      # daemon is the suspect for jars without generated service files).
+      - name: Build, test and verify the release jars
+        run: ./gradlew build --no-scan --stacktrace
 
-      - name: Verify generated service files in the jars
-        run: bash .github/scripts/verify-jars.sh
+      - name: Check that the Grafana dashboards match their generator
+        run: |
+          python3 infra/monitoring/grafana/build_dashboards.py
+          git diff --exit-code -- infra/monitoring/grafana/dashboards
 
       - name: Upload test reports
         if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: test-reports
           path: "**/build/reports/tests/"

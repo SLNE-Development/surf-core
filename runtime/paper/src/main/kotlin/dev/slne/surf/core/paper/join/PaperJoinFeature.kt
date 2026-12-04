@@ -2,7 +2,6 @@ package dev.slne.surf.core.paper.join
 
 import dev.slne.surf.api.paper.event.register
 import dev.slne.surf.core.api.join.JoinRequirements
-import dev.slne.surf.core.core.client.join.BackendJoinChecks
 import dev.slne.surf.core.core.client.join.MaxPlayersRequirement
 import dev.slne.surf.core.paper.PaperFeature
 import org.bukkit.Bukkit
@@ -18,13 +17,8 @@ object PaperJoinFeature : PaperFeature {
     override val name = "join"
 
     override suspend fun onLoad() {
-        BackendJoinChecks.register()
-
         JoinRequirements.register(VanillaWhitelistRequirement.ID, VanillaWhitelistRequirement)
-        JoinRequirements.register(
-            MaxPlayersRequirement.ID,
-            MaxPlayersRequirement(onlinePlayers = { Bukkit.getOnlinePlayers().size }, maxPlayers = Bukkit::getMaxPlayers),
-        )
+        MaxPlayersRequirement.register(onlinePlayers = { Bukkit.getOnlinePlayers().size }, maxPlayers = Bukkit::getMaxPlayers)
     }
 
     override suspend fun onEnable() {
@@ -33,7 +27,7 @@ object PaperJoinFeature : PaperFeature {
 
     override suspend fun onDisable() {
         JoinRequirements.unregister(VanillaWhitelistRequirement.ID)
-        JoinRequirements.unregister(MaxPlayersRequirement.ID)
+        MaxPlayersRequirement.unregister()
     }
 
     override fun adminActions() = joinAdminActions()

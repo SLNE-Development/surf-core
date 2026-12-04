@@ -51,8 +51,12 @@ fun settingsCommand() = commandAPICommand("settings") {
                 return@playerExecutor
             }
 
-            val value = state?.let { SettingsCommandActions.set(player.uniqueId, player, setting, it) }
-                ?: SettingsCommandActions.toggle(player.uniqueId, player, setting)
+            val requestedState = state
+            val value = if (requestedState != null) {
+                SettingsCommandActions.set(player.uniqueId, player, setting, requestedState)
+            } else {
+                SettingsCommandActions.toggle(player.uniqueId, player, setting) ?: return@playerExecutor
+            }
             player.sendMessage(SettingsCommandMessages.changed(player.language(), setting.name, value))
         }
     }

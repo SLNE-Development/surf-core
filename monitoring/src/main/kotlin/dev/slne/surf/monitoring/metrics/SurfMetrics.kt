@@ -38,6 +38,10 @@ import java.util.concurrent.ConcurrentHashMap
  * Names follow Micrometer's dot notation below [prefix] (surf-core: `surf.core` → `surf_core_…`
  * in Prometheus); counters get `_total`, timers `_seconds_*`. Keep tag values low-cardinality (no
  * player names, no uuids).
+ *
+ * For surf-core's own modules only. Other plugins use [dev.slne.surf.monitoring.api.SurfMonitoring]:
+ * in the running surf-core jar Micrometer is relocated, so code compiled against the Micrometer
+ * types of this object would not link (the published POM does not export Micrometer for that reason).
  */
 object SurfMetrics {
     /** Prefix of every meter defined through this object; the host sets it before [start]. */

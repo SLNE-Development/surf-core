@@ -130,6 +130,36 @@ class SentryDeliveryTest {
         assertEquals(0, cachedEnvelopes(cache))
     }
 
+    @Test
+    fun `exception values lose private command arguments and addresses`(@TempDir dataDirectory: Path) {
+        val port = startEndpoint()
+        val environment = mapOf(SurfErrorReporter.DSN_ENV to "http://publickey@127.0.0.1:$port/1")
+        SurfErrorReporter.install(
+            SurfErrorReporter.Setup(
+                platform = "paper",
+                ownPlugin = "surf-core-paper",
+                dataDirectory = dataDirectory,
+                envPrefix = "",
+                server = { "test01" },
+                serverCategory = { "lobby" },
+            ),
+            captureLog = false,
+            environment = environment::get,
+        )
+
+        // its own stack, so the throttle does not count it with the other test's events
+        val failure = IllegalStateException("boom-private: Unhandled exception executing 'msg Alex my secret' in plugin Msg").apply {
+            stackTrace = arrayOf(StackTraceElement("com.example.msg.MsgCommand", "execute", "MsgCommand.kt", 7))
+            initCause(java.net.ConnectException("boom-cause /203.0.113.7:25565"))
+        }
+        SurfErrorReporter.report(failure, Capture.COMMAND)
+        val envelope = awaitEnvelope("boom-private", 15)
+        assertNotNull(envelope, "the event did not arrive")
+        assertTrue("executing 'msg <redacted>' in plugin Msg" in envelope!!, envelope)
+        assertTrue("boom-cause /<ip>:25565" in envelope, envelope)
+        assertTrue("secret" !in envelope && "203.0.113.7" !in envelope, envelope)
+    }
+
     private fun cachedEnvelopes(cache: Path): Int =
         if (!Files.exists(cache)) 0 else cache.walk().count { it.toString().endsWith(".envelope") }
 }

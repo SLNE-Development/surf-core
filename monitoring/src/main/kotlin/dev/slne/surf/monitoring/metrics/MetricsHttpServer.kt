@@ -68,12 +68,16 @@ class MetricsHttpServer private constructor(
         const val PROMETHEUS_TEXT = "text/plain; version=0.0.4; charset=utf-8"
         const val JSON = "application/json"
 
-        /** Starts the server on [port] (all interfaces) with `GET /metrics`. */
-        fun start(port: Int, token: String, metrics: () -> String): MetricsHttpServer {
+        /**
+         * Starts the server on [port] with `GET /metrics`, listening on [bind] (a local host name
+         * or IP) or on all interfaces when it is `null`.
+         */
+        fun start(port: Int, token: String, bind: String? = null, metrics: () -> String): MetricsHttpServer {
             val executor = Executors.newFixedThreadPool(2) { runnable ->
                 Thread(runnable, "surf-metrics-http").apply { isDaemon = true }
             }
-            val http = HttpServer.create(InetSocketAddress(port), 16)
+            val address = if (bind == null) InetSocketAddress(port) else InetSocketAddress(bind, port)
+            val http = HttpServer.create(address, 16)
             http.executor = executor
             val server = MetricsHttpServer(http, executor, token)
             server.route("/metrics") { Response(PROMETHEUS_TEXT, metrics()) }

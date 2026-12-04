@@ -7,8 +7,10 @@ import dev.slne.surf.database.columns.time.offsetDateTime
 import dev.slne.surf.database.libs.org.jetbrains.exposed.v1.core.dao.id.LongIdTable
 
 /**
- * The deaths recorded by the former surf-deathmessages plugin, unchanged (same table, columns and
- * schema), now owned by the microservice.
+ * The deaths recorded by the former surf-deathmessages plugin (same table and schema), now owned
+ * by the microservice and shared by every Paper server: [server] says where a death happened
+ * (`null` for deaths recorded before it was stored). The column and the indexes are added to an
+ * existing table by [DeathsTableMigration].
  */
 object DeathsTable : LongIdTable("${CoreSchemas.deathMessages}.death_deaths") {
     val deathId = nativeUuid("death_uuid").uniqueIndex()
@@ -23,4 +25,5 @@ object DeathsTable : LongIdTable("${CoreSchemas.deathMessages}.death_deaths") {
     val reason = component("reason").nullable()
     val isKeepInventory = bool("isKeepInventory")
     val lostItems = blob("lost_items")
+    val server = varchar("server", 64).nullable()
 }

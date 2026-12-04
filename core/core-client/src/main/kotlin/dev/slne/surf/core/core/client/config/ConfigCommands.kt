@@ -45,26 +45,43 @@ object ConfigCommands {
     /** The features to suggest: every config registered on this server plus the switches. */
     fun features(): List<String> = (ConfigStore.features() + FEATURE_SWITCHES).sorted()
 
-    /** The command line after the feature, split into words and the scope flag. */
-    data class Arguments(val words: List<String>, val scope: ConfigScope, val rest: String)
+    /**
+     * The command line after the feature: its [words] without the scope flag, the [scope], and
+     * [rest], the line without the flag exactly as typed (inner whitespace kept).
+     */
+    data class Arguments(
+        val words: List<String>,
+        val scope: ConfigScope,
+        val rest: String,
+        /** Whether the line ended in a scope flag (as opposed to the default global scope). */
+        val scopeGiven: Boolean = false,
+    ) {
+        /** The text after [path] (the first word) as typed, e.g. a value with several spaces. */
+        fun valueAfter(path: String): String = rest.removePrefix(path).removePrefix(" ")
+    }
 
+    /**
+     * Splits [arguments]. The scope flag is only read at the very end of the line (`--global`, or
+     * `--server <s>` / `--category <c>`), so a value that contains such a word stays intact.
+     */
     fun parse(arguments: String): Arguments {
-        val tokens = arguments.trim().split(' ').filter { it.isNotEmpty() }.toMutableList()
+        var line = arguments.trim()
+        val tokens = line.split(' ').filter { it.isNotEmpty() }
+        val last = tokens.lastOrNull()
+        val beforeLast = tokens.getOrNull(tokens.size - 2)
         var scope: ConfigScope = ConfigScope.Global
-        val flag = tokens.indexOfLast { it == "--server" || it == "--category" || it == "--global" }
-        if (flag >= 0) {
-            scope = when (tokens[flag]) {
-                "--global" -> ConfigScope.Global.also { tokens.removeAt(flag) }
-                else -> {
-                    val name = tokens.getOrNull(flag + 1) ?: throw IllegalArgumentException("${tokens[flag]} needs a name")
-                    val parsed = if (tokens[flag] == "--server") ConfigScope.Server(name) else ConfigScope.Category(name)
-                    tokens.removeAt(flag + 1)
-                    tokens.removeAt(flag)
-                    parsed
-                }
+        var scopeGiven = true
+        when {
+            last == "--global" -> line = line.removeSuffix(last)
+            beforeLast == "--server" || beforeLast == "--category" -> {
+                scope = if (beforeLast == "--server") ConfigScope.Server(last!!) else ConfigScope.Category(last!!)
+                line = line.removeSuffix(last).trimEnd().removeSuffix(beforeLast)
             }
+            last == "--server" || last == "--category" -> throw IllegalArgumentException("$last needs a name")
+            else -> scopeGiven = false
         }
-        return Arguments(tokens, scope, tokens.joinToString(" "))
+        line = line.trimEnd()
+        return Arguments(line.split(' ').filter { it.isNotEmpty() }, scope, line, scopeGiven)
     }
 
     /**
@@ -119,8 +136,11 @@ object ConfigCommands {
         if (args.words.size < 2) return failure(language, "config.set.usage")
         val path = args.words.first()
         if (!isValidPath(path)) return invalidPath(language, path)
-        val value = parseValue(args.rest.substringAfter(' '))
+        val value = parseValue(args.valueAfter(path))
 
+        // A typo in the feature name would write entries nobody reads: the feature must run here
+        // or have entries in the store (seeded by a server that runs it).
+        if (!isKnownFeature(feature)) return failure(language, "config.set.unknown-feature", "feature" to feature)
         validateLocally(language, feature, path, value)?.let { return failure(it) }
         ConfigStore.rpcService.set(feature, args.scope.key, path, value.toString(), author)
         return reply(
@@ -199,14 +219,17 @@ object ConfigCommands {
 
     private fun isValidPath(path: String) = runCatching { ConfigTree.segments(path) }.isSuccess
 
+    private suspend fun isKnownFeature(feature: String): Boolean =
+        feature in features() || ConfigStore.rpcService.entriesOf(feature).isNotEmpty()
+
     private fun invalidPath(language: String, path: String) = failure(language, "config.argument.invalid-path", "path" to path)
 
     /** The effective config of [feature] on this server (defaults included when registered here). */
     private fun effectiveTree(feature: String): JsonObject {
         val configs = ConfigStore.configsOf(feature)
-        val defaults = defaultsOf(feature)
         return if (configs.isEmpty()) {
-            ConfigTree.resolve(feature, defaults, ConfigStore.entries, ConfigStore.identity.scopes)
+            val entries = ConfigStore.entries
+            ConfigTree.resolve(feature, defaultsFor(feature, entries), entries, ConfigStore.identity.scopes)
         } else {
             configs.fold(JsonObject(emptyMap())) { tree, config ->
                 val value: JsonElement = config.json
@@ -223,8 +246,18 @@ object ConfigCommands {
             is ConfigScope.Category -> listOf(ConfigScope.Global, scope)
             is ConfigScope.Server -> if (scope.name == identity.server) identity.scopes else listOf(ConfigScope.Global, scope)
         }
-        return ConfigTree.resolve(feature, defaultsOf(feature), entries, scopes)
+        return ConfigTree.resolve(feature, defaultsFor(feature, entries), entries, scopes)
     }
+
+    /**
+     * The defaults layer for the admin commands: the jar defaults when [feature] is registered on
+     * this server, otherwise the defaults seeded into the store by the servers that run it.
+     * [ConfigTree.resolve] skips seeded entries, so without this a feature that is not registered
+     * here (e.g. `chat` on the proxy) would resolve to only its edited keys: `export` would write
+     * an incomplete file and `import` would take every unedited default as changed and pin it.
+     */
+    private fun defaultsFor(feature: String, entries: Collection<ConfigEntry>): JsonObject =
+        if (ConfigStore.configsOf(feature).isEmpty()) ConfigTree.seededDefaults(feature, entries) else defaultsOf(feature)
 
     private fun defaultsOf(feature: String): JsonObject =
         ConfigStore.configsOf(feature).fold(JsonObject(emptyMap())) { tree, config -> ConfigTree.merge(tree, config.treeDefaults) as JsonObject }

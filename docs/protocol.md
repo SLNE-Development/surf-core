@@ -13,10 +13,19 @@ plugin and the microservice):
   and then fail with the translated `common.command.service-unavailable` message;
   the 60 s request timeout stays for background work such as playtime saves.
 - **Redis** (surf-redis) between the client plugins: events and requests for live cross-server
-  messaging, synchronized structures and caches. The microservice does not use Redis.
+  messaging, synchronized structures and caches. The microservice connects to the same Redis
+  (`SURF_REDIS_*`) only to publish the change bus `surf-core:changes`
+  ([change-events.md](change-events.md)) after edits made through RPC, and reads the monitoring
+  targets from it ([monitoring.md](monitoring.md)); it subscribes to no feature events.
 
 The whole protocol is internal and may change in any release; the network is restarted as a
-whole and Redis may be flushed. Only two formats are consumed by external systems and must stay
+whole and Redis may be flushed. Nothing enforces that, so every client checks it once after
+connecting: `CoreInfoRpcService.protocolVersion()` (core-common `protocol`) returns the
+microservice's `CoreProtocol.VERSION`, and a client with a different version logs the mismatch as
+an error and reports it to GlitchTip (it keeps running). Bump `CoreProtocol.VERSION` with every
+change an older counterpart cannot handle: a removed or renamed RPC method, field or enum value, a
+new enum value or sealed subclass in a response, a changed meaning. Payloads are CBOR with
+`ignoreUnknownKeys`, so additive changes (a new field with a default, a new method) need no bump. Only two formats are consumed by external systems and must stay
 stable:
 
 | Format                                                       | Consumer     |
@@ -42,7 +51,7 @@ Domain verbs are kept where they describe a state transition (`acceptInvite`,
 `answerFriendRequest`, `revokeFriendRequest`, `calculateStreak`). Expected failures are sealed
 results; a `Boolean` is only returned where it has one documented meaning ("did it exist").
 A client never calls an RPC method in a loop; batch methods exist instead
-(`createSettings`, `updateLoginStreak`).
+(`createSettings`, `updateLoginStreaks`).
 
 **Redis keys** of every raw Redisson structure, cache and sync structure are
 `surf-core:<feature>:<name>` (`coreRedisKey(feature, name)` in core-common), in kebab-case
@@ -56,6 +65,22 @@ surf-redis turns it into `surf-redis:sync:<list|set|map|value>:<id with ':' repl
 `surf-core:vanish:vanished-players`, for example, lives in
 `surf-redis:sync:map:surf-core_vanish_vanished-players:stream`/`:version`. The tables below name
 the ids.
+
+**UUIDs, timestamps and components** have two serialized forms, and both are on the wire today:
+
+| Declared as                          | Serializer                                  | On Redis (JSON)               |
+|--------------------------------------|---------------------------------------------|-------------------------------|
+| `@Contextual UUID`                   | surf-redis's contextual `JavaUUIDStringSerializer` | `"8f0e…-…"` (string)    |
+| `SerializableUUID` (surf-api)        | fixed `JavaUUIDSerializer`                  | `[-113, 14, …]` (16 numbers)  |
+
+Rule for new types: anything that goes over **Redis** (events, requests, sync structures) declares
+`@Contextual UUID` (and `@Contextual` for `OffsetDateTime` and `Component`), so a reader outside
+surf-core (`redis-cli`, a web interface) sees readable values; **RPC** payloads (CBOR) use
+`SerializableUUID`. Existing Redis types still mix both (for example `PlayerSession` in
+`surf-core:player:players` and the friends and settings events use `SerializableUUID`, the transfer
+and chat requests `@Contextual`). Changing a field's form changes its wire format: old and new
+servers read the same structures, so such a change needs a release that every server and the
+microservice take at once.
 
 ## player, history, server, transfer (the core)
 
@@ -77,13 +102,38 @@ Redis:
 | sync map | `surf-core:player:players`               | uuid → `PlayerSession` of every online player (written by the proxy, or by a standalone Paper server) |
 | sync map | `surf-core:server:servers`               | name → `SurfServer`                                                     |
 | sync map | `surf-core:server:proxies`               | name → `SurfProxyServer`                                                |
-| sync map | `surf-core:player:authentication`        | Velocity login handshake data                                           |
-| sync map | `surf-core:player:last-server`           | Velocity: last backend per player                                       |
+| map cache| `surf-core:player:transfer-tokens`       | Velocity: hash of a proxy transfer's one-time token, 30 s per entry    |
+| map cache| `surf-core:player:transfer-last-server`  | Velocity: backend of a player in a proxy transfer, 30 s per entry      |
+| sync map | `surf-core:player:authentication`        | Velocity, legacy (v3.0.9 and older): token hash of a proxy transfer; still written and read for mixed versions, removed in the next release |
+| sync map | `surf-core:player:last-server`            | Velocity, legacy (v3.0.9 and older): backend of a player in a proxy transfer; as above |
+| bucket   | `surf-core:player:login-lock:<uuid>`     | Velocity: serializes the logins of one account across proxies, 5 s     |
 | set cache| `surf-core:transfer:transferring-uuids`  | players in a proxy transfer, 15 s                                       |
 
 Events/requests: `SurfEventFireRedisEvent` (network events such as `SurfPlayerConnectEvent`),
 `SurfPlayerMessageRedisEvent` (`SurfPlayer.sendText`), `SendPlayerToServerRequest` /
-`SendPlayerToProxyRequest` (transfers), `ShutdownServerRequest`, `ExecuteCommandServerRequest`.
+`SendPlayerToProxyRequest` (transfers), `ShutdownServerRequest`, `ExecuteCommandServerRequest`,
+`DuplicateLoginGuard.EvictRequest` (Velocity: the proxy owning an account's session drops that
+connection when the account logs in through another proxy).
+
+`ShutdownServerRequest` and `ExecuteCommandServerRequest` run as the console of the target, so
+they carry a `RemoteSignature(issuedAt, nonce, mac)`: HMAC-SHA256 with the shared secret
+`SURF_CORE_REMOTE_COMMAND_SECRET` over the kind (`shutdown` / `execute-command`), the target's
+UUID, the payload (the command line, or the plain text of the shutdown reason), `issuedAt` and
+`nonce` (each length-prefixed). The target rejects (and logs) requests without a valid signature,
+older or newer than 30 s, or with a nonce it already accepted (`RemoteRequestAuth` in
+core-common). Without the secret nothing is sent or accepted.
+
+Registry lifecycle, the same on Paper, Minestom and Velocity (`ServerLifecycle` in core-client):
+a server or proxy enters `surf-core:server:servers` / `:proxies` as `STARTING` right after Redis
+is connected (still while loading, so plugins loading after surf-core find it), becomes
+`RUNNING` only after its *last* feature is enabled, and on shutdown publishes the stopping event,
+sets `STOPPING` and removes itself, each write awaited for at most 3 s before Redis closes. The
+start and online events (`SurfServerStartEvent`, `SurfServerOnlineEvent`) are fired by the server
+itself unless the surf-core launcher started it (system property `LAUNCHED_BY_CORE`), which
+fires them instead. If surf-core fails to start, Paper and Velocity shut down (they must not take
+players without it); Minestom closes what it opened and leaves the decision to surf-api.
+surf-core does not support being disabled and enabled again in the same process (`/reload`,
+plugin managers): its connections and stores are closed for good on disable.
 
 ## chat
 
@@ -115,7 +165,8 @@ Redis:
 | map      | `surf-core:chat:reply-targets`                                                    | last direct message partner per player for `/reply`, 15 min TTL per entry                      |
 | sync set | `surf-core:chat:spies`                                                            | `SpyEntry(spy, observed)`: `/surfcore chat spy` network-wide; a spy's entries are removed when the spy leaves the network (`FriendConnectionRedisEvent` with `online = false`) or runs `/surfcore chat spy clear` |
 | event    | `PrivateMessageSpyRedisEvent(messageData, spies)`                                   | a delivered direct message (not blocked by a pre processor) for the spies of its sender or receiver; every server shows it to the spies it hosts |
-| event    | `TeamBroadcastRedisEvent(message, permission)`                                      | team chat messages and message deletion notices, shown on every server to players with permission |
+| event    | `TeamChatRedisEvent(messageData, senderName, senderPrefix)`                         | a team chat message; every server shows it to its team members, each in their own language |
+| event    | `MessageDeletedRedisEvent(messageData, senderName, deleterName?)`                   | a chat message was deleted (by `deleterName`, or automatically when `null`); every server tells its team members |
 | event    | `AiModerationNoticeRedisEvent(messageData, action)`                                 | AI moderation flag; every server renders the notice for its team itself, so the delete button's click callback is registered where it is clicked |
 | event    | `DeleteRemoteMessageRedisEvent(messageSignature)`                                   | deletes a signed chat message on every server; every chat deletion goes through it            |
 | request  | `SendDirectMessageRedisRequest` -> `SendDirectMessageHandledRedisResponse`         | delivers a direct message on the server hosting the receiver                                  |
@@ -132,7 +183,8 @@ RPC:
 - `ClanRpcService` (`update*`/`delete*` return `false` if the clan does not exist)
   - `createClan(name, tag, owner, tagForegroundColor, tagBackgroundColor, tagShadowColor, description, discordInvite): ClanCreationResult`
   - `deleteClan(clanId): Boolean`
-  - `findClansByMemberCount(): List<ClanImpl>` - without members, biggest first
+  - `findClansByMemberCount(): List<ClanImpl>` - without members (their `members` is empty and
+    `activeMemberCount` is 0), ordered by active members, most first; clients keep the list for 30 s
   - `findClanById(clanId)`, `findClanByMember(memberUuid)`, `findClanByTag(tag)`,
     `findClanByUuid(clanUuid)`: `ClanImpl?`
   - `findClanTagsByPrefix(prefix, limit): List<String>` - uppercase, alphabetical; a blank prefix
@@ -141,10 +193,14 @@ RPC:
   - `updateClanDiscordInvite(clanId, discordInvite): Boolean`
   - `updateClanTagColor(clanId, foreground, background, shadow): Boolean`
 - `ClanInviteRpcService`
-  - `acceptInvite(inviteId, invitee, invitedBy): ClanInviteAcceptance` -
-    `Accepted(clan)` / `AlreadyInClan` / `InviteNotFound`; the joined clan is returned directly
+  - `acceptInvite(inviteId, invitee): ClanInviteAcceptance` -
+    `Accepted(clan)` / `AlreadyInClan` / `InviteNotFound`; the joined clan is returned directly.
+    The invite row is locked while the membership is inserted with `ON CONFLICT DO NOTHING`, so
+    concurrent accepts end in `AlreadyInClan`/`InviteNotFound` instead of an exception; the member's
+    `added_by` is the inviter stored in the invite
   - `createInvite(clanId, invitee, invitedBy): ClanInviteResult` - the client checks the
-    invitee's setting `clan:invites` (`InvitationsDisabled`) before calling
+    invitee's setting `clan:invites` (`InvitationsDisabled`) before calling; the microservice
+    answers `InvitationsDisabled` as well when the invitee ignores the inviter
   - `deleteInvite(clanId, invitee): Boolean`
   - `findPendingInvitesOfClan(clanId): Set<ClanInviteImpl>`
   - `findPendingInvitesOfPlayer(invitee): List<ClanInviteImpl>`
@@ -159,32 +215,43 @@ Redis:
 | Kind            | Name                        | Purpose                                                                    |
 |-----------------|-----------------------------|----------------------------------------------------------------------------|
 | set cache       | `surf-core:clan:clans`    | `ClanImpl` by id, indexed by tag, uuid and member uuids; 15 min            |
+| event           | `ClanChangedRedisEvent(players)` | published after a clan was created, deleted, gained or lost a member (also by accepting an invite) or changed its tag colour; `players` are all affected players, removed and former members included. Every server forgets that they were clanless and re-renders their nametag and tab entry |
 
-Writes invalidate the affected cache entries; there are no clan events. Memberships
-(`findClanMember`) are read from the clan in this cache, so every server sees joins, leaves,
-kicks, role changes and deletions at once. The table `clan.clan_players` (column
-`accepts_clan_invites`) is no longer used; it is kept only so existing databases need no migration.
+Writes invalidate the affected cache entries. Memberships (`findClanMember`) are read from the clan
+in this cache, so every server reads joins, leaves, kicks, role changes and deletions at once; the
+nametag and tab list follow through `ClanChangedRedisEvent`. A player found in no clan is
+remembered per server for at most a minute (forgotten at once by that event), so clanless players
+cost no RPC per render. The `SurfClanApi` listeners stay local to the server that made the change.
+The table `clan.clan_players` (column `accepts_clan_invites`) is no longer written; it is only read
+at startup to carry the legacy opt-outs over into the `clan:invites` setting.
 
 ## connection
 
 RPC: `ConnectionRpcService` (reads and writes `public.account`)
 
 - `findDiscordConnection(minecraftUuid): DiscordConnection?`
+- `findDiscordAccountId(minecraftUuid): Long?` - only the id, without the name lookup (used by
+  the `discord-link` join gate)
 - `findTwitchConnection(minecraftUuid): TwitchConnection?`
 - `deleteMinecraftLink(minecraftUuid): UnlinkResult` - `NotLinked` / `Unlinked(discordId)`
 
 `public.account` (Auth.js): every row is `("userId", provider, "providerAccountId")`; the rows of
 one website user share `"userId"` (any text, not necessarily a uuid). The `minecraft` row holds the
 player's uuid (matched with or without dashes, in either case), the `discord` and `twitch` rows hold
-the **numeric** account id of that platform; the display name is fetched from Discord / ivr.fi by
-that id (cached 30 min, the id itself when the lookup fails). A non-numeric id is ignored with a
+the **numeric** account id of that platform; the name is fetched from Discord (display name) /
+ivr.fi (the Twitch **login**, shown as the channel name) by that id, cached 30 min; when
+the lookup fails the answer carries the id itself and nothing is cached. A non-numeric id is ignored with a
 warning in the microservice log. Nothing is cached between the database and the clients: every
-lookup reads the table.
+lookup reads the table. The microservice never creates or alters the table; if it does not exist
+at startup, every player counts as not linked (logged once at startup).
 
 The content creator feature reads a player's Twitch link when they join a server and keeps it for
 that session; a link made while the player is online is picked up on their next server join, or at
 once by `/surfcore contentcreator debug live|offline`, which reads it again for a player that has
-none cached.
+none cached. It looks streams up and watches channels by the numeric Twitch user id of the link
+(Helix `getStreams` by user id, twitch4j's stream event listener by id), so neither a failed name
+lookup nor a renamed channel breaks the live detection; the name is only displayed. Without
+`SURF_CORE_CONTENTCREATOR_TWITCH_CLIENT_ID`/`_SECRET` the Twitch client is not started at all.
 
 Redis:
 
@@ -196,24 +263,31 @@ Redis:
 
 RPC: `FriendsRpcService`. Clients check the preconditions against the synchronized lists (asking
 Redis when the local view lacks the entry, since the event about a request can arrive before the
-list change) and commit a new request or friendship to Redis before publishing its event; the
-microservice checks ignores, the target's setting `friend:requests` (read in-process from the
-settings tables) and cooldowns.
+list change) and commit a new request or friendship to Redis before publishing its event. The
+microservice checks the preconditions again in one transaction per call (two servers acting at
+once can both pass the client check), plus ignores, the target's setting `friend:requests` (read
+in-process from the settings tables) and cooldowns, and answers every expected failure with a
+sealed result. A client that gets "not found" back removes the stale entry from its list.
 
 - `findAllFriendRequests(): List<FriendRequest>`
 - `findAllFriendships(): List<Friendship>` - stored once per direction
 - `createFriendRequest(senderUuid, targetUuid, privileges): FriendRequestCreateResult` - checked in
-  the order `Blocked` (ignore), `RequestsDisabled` (`friend:requests` off), `OnCooldown`.
+  the order `AlreadyFriends`, `AlreadyReceivedFriendRequest`, `Blocked` (ignore), `RequestsDisabled`
+  (`friend:requests` off), `OnCooldown`, `AlreadySentFriendRequest` (insert with
+  `ON CONFLICT DO NOTHING`); sender and target must differ.
   `FriendRequestPrivileges(ignoreExempt, cooldownBypass)` is set by the client from the sender's
   permissions (`surf.core.chat.ignore.exempt`: the target ignoring the sender does not block;
   `surf.core.friends.cooldown.bypass`: no cooldown); the microservice trusts it
 - `deleteFriendRequestCooldowns(senderUuid, targetUuid?): Int` - the sender's cooldowns, only the
   one towards `targetUuid` if given (`/surfcore friends cooldown clear`)
-- `revokeFriendRequest(senderUuid, targetUuid): FriendRequestRemoveResult`
+- `revokeFriendRequest(senderUuid, targetUuid): FriendRequestRemoveResult` - `Success` /
+  `NotSentFriendRequest`
 - `answerFriendRequest(senderUuid, targetUuid, state): FriendRequestAnswer` - `Accepted(friendships)`
-  with both stored directions (clients add exactly these to the sync list, timestamps included) /
-  `Declined`
-- `deleteFriendship(senderUuid, targetUuid): FriendshipRemoveResult` - both directions
+  with both stored directions (clients add exactly these to the sync list, timestamps included; a
+  request in the other direction is removed too) / `Declined` / `NotFound` (nothing changed: the
+  request was already answered or withdrawn)
+- `deleteFriendship(senderUuid, targetUuid): FriendshipRemoveResult` - both directions; `Success` /
+  `NotFriends`
 
 Redis:
 
@@ -221,9 +295,9 @@ Redis:
 |-----------|-----------------------------------------------|-----------------------------------------------------------------------------------------------|
 | sync list | `surf-core:friends:requests`                | every pending `FriendRequest`                                                                 |
 | sync list | `surf-core:friends:friendships`             | every `Friendship`                                                                            |
-| lock      | `surf-core:friends:reload-lock`             | serializes the reload of both lists from the microservice that every server does on startup  |
+| lock      | `surf-core:friends:reload-lock`             | serializes the reconciliation of both lists with the microservice that every server does on startup (no lease: Redisson's watchdog holds it while the server lives). The lists are never cleared: entries the database no longer has are removed, rows older than 30 s missing from the list are added |
 | event     | `FriendsRedisEvent(action, executorUuid, targetUuid)` | `REQUEST_SENT`, `REQUEST_REVOKED`, `REQUEST_ACCEPTED`, `REQUEST_DECLINED`, `FRIENDSHIP_REMOVED`; the servers hosting either player notify them |
-| event     | `FriendConnectionRedisEvent(playerUuid, online, serverName?)` | published by Velocity on a network join (first server connection, `serverName` = that server) and a network quit; server switches publish nothing. Every server notifies the friends it hosts; the server named `serverName` also greets the player |
+| event     | `FriendConnectionRedisEvent(playerUuid, online, serverName?)` | published by the Velocity core feature (also with friends switched off on the proxy, the chat needs it) on a network join (first server connection, `serverName` = that server) and a network quit; server switches publish nothing. Every server notifies the friends it hosts; the server named `serverName` also greets the player |
 
 Whether the target of `REQUEST_SENT` is notified is decided by the server hosting the target,
 the only one that has the target's settings cached. Likewise every server applies the friend
@@ -234,14 +308,29 @@ notification and sound settings (`friend:notifications`, `friend:sounds`) of the
 RPC: `PlaytimeRpcService`. Clients track running sessions and persist them through `saveSession`.
 
 - `saveSession(session): Boolean` - sessions shorter than one minute are not stored
+- `saveSessions(sessions): Int` - the same for the periodic flush of a server, one call per 500
+  running sessions instead of one per session
 - `findSessions(playerUuid): Set<PlaytimeSession>`
 - `findPlaytimeSeconds(playerUuid, server?, category?, excludedSessionId?): Long` - summed by
   the database; the caller adds its running session and excludes its stored save
 - `findPlaytimePerPlayer(filter): Map<UUID, Long>`
+- `createMissingPayoutMarks(playerUuid, server, initialMarks): Map<PlaytimePayoutKind, Long>` -
+  the paid-out marks of a joining player (playtime on that server in seconds up to which each
+  payout kind was paid); kinds without a stored mark get the given initial one (the last interval
+  boundary already passed, so nothing is paid retroactively)
+- `claimPayout(playerUuid, server, kind, boundarySeconds): Boolean` - moves the mark to the
+  boundary in one conditional update; only a caller that moved it pays out, so a rejoin or a
+  second server cannot pay the same interval again. The client claims before depositing and
+  never in the per-second tick (see `PayCheckService`)
 - `findStreak(playerUuid): PlaytimeStreak?`
-- `calculateStreak(playerUuid): Int` - not stored
-- `updateLoginStreak(playerUuid, today): LoginStreakUpdate` - `Created` / `Updated`; the whole
-  login streak update of a join (load, pauses, calculate, store) in one call
+- `calculateStreak(playerUuid): Int` - the current streak as of today (`0` once expired), not
+  stored
+- `updateLoginStreak(playerUuid): LoginStreakUpdate` - `Created` / `Updated`; the whole
+  login streak update of a join (load, pauses, calculate, store) in one call. The microservice
+  decides the day (`SURF_CORE_PLAYTIME_ZONE`, default `Europe/Berlin`); a day before the stored
+  last login leaves the streak unchanged
+- `updateLoginStreaks(playerUuids): Map<UUID, LoginStreakUpdate>` - the same for every player
+  playing on a server, sent every 5 minutes so a player online across midnight keeps the streak
 - `recalculateStreak(playerUuid): PlaytimeStreak?`, `recalculateAllStreaks(): Int`
 - `findStreakPauses()`, `createStreakPause(startDate, endDate)`, `deleteStreakPause(pauseId): Boolean`
 
@@ -255,10 +344,10 @@ No RPC. The queues live in Redis, one set of keys per target server:
 |-------------------|---------------------------------------------------------|-------------------------------------------------|
 | scored sorted set | `surf-core:queue:servers:<server>:entries`            | queued players by priority score                |
 | map               | `surf-core:queue:servers:<server>:meta`               | `QueueEntry` per queued player                  |
-| map               | `surf-core:queue:servers:<server>:last-seen`          | last heartbeat per queued player                |
+| map               | `surf-core:queue:servers:<server>:last-seen`          | when a queued player was last seen disconnecting (a hint: the cleanup keeps players who are online) |
 | map               | `surf-core:queue:servers:<server>:retry-count`        | failed transfer attempts per player             |
 | bucket            | `surf-core:queue:servers:<server>:paused`             | whether the queue is paused                     |
-| bucket            | `surf-core:queue:servers:<server>:epoch-ms`           | creation time; its existence marks a queue, discovered by key scan every 30 s |
+| bucket            | `surf-core:queue:servers:<server>:epoch-ms`           | creation time; its existence marks a queue, discovered by key scan every 30 s (an empty queue of a server the registry does not know is skipped, so nodes stop ticking it; the key itself stays) |
 | semaphore         | `surf-core:queue:servers:<server>:transfer-semaphore` | one transfer at a time                          |
 | semaphore         | `surf-core:queue:servers:<server>:cleanup-semaphore`  | one cleanup at a time                           |
 | map cache         | `surf-core:queue:reconnects`                          | server a disconnected player is re-queued for, with per-entry TTL (Velocity) |
@@ -269,17 +358,27 @@ RPC: `SettingsRpcService`
 
 - `findAllSettings(): List<Setting>`
 - `createSettings(defaultValues: Map<String, String>): List<Setting>` - registers several
-  settings in one transaction; every platform registers its built-in settings with one call
-- `findPlayerSettings(playerUuid): Map<String, String>` - only values differing from the default
+  settings in one transaction and replaces the default of existing ones (logged when it changes);
+  every platform registers its built-in settings with one call. Clients send only the settings
+  whose default is new to them, so a default changed in the code reaches the database
+- `findPlayerSettings(playerUuid): Map<String, String>` - every value the player saved (setting
+  name to value), also one equal to the default; settings without a saved value are missing
 - `savePlayerSetting(playerUuid, settingName, value)`
+- `savePlayerSettings(playerUuid, values: Map<String, String>)` - several values in one
+  transaction (the settings menu saves all its changes with one call)
 
 Player settings are cached per server (and on the proxy) for the players online there; values of
 players not cached on a server (`getCachedValueOrLoad`) are loaded with `findPlayerSettings`
-without being cached. The microservice reads `friend:requests` directly from its tables.
+without being cached. A joining player's values are loaded in the background and retried with a
+growing delay while they are online (the proxy lets the login wait at most 3 s for them); until
+they are loaded, reads answer with the defaults and `/settings toggle` and the menu refuse to save.
+Values are stored first and cached afterwards, so a failed save changes no cache. The microservice
+reads `friend:requests` directly from its tables.
 
 | Kind  | Name                                                         | Purpose                                                                                     |
 |-------|--------------------------------------------------------------|---------------------------------------------------------------------------------------------|
-| event | `PlayerSettingChangedRedisEvent(playerUuid, settingName, value)` | published after every `savePlayerSetting`; every server and proxy that has the player's settings cached updates its cache |
+| event | `PlayerSettingChangedRedisEvent(playerUuid, settingName, value)` | published after every stored value; every server and proxy that has the player's settings cached updates its cache |
+| event | `SettingsRegisteredRedisEvent(settingNames)` | published after `createSettings` registered new settings or new defaults; every server and proxy reloads its registry |
 
 The listener (`SettingsRedisListener`) is subscribed by `SurfCoreClient.load` on every platform.
 
@@ -310,9 +409,16 @@ Who sees a vanished player is decided by one rule, `VanishSight.canSee` in core-
 player themself, holders of `surf.core.vanish.bypass`, the console, and viewers whose own
 priority (highest `surf.core.vanish.priority.<n>`, 0 with `surf.core.team.vanish`, none
 otherwise) is at least the stored priority. It applies on every platform to in-game visibility,
-tab list, maps, command suggestions and name lookups (`PlayerVisibility`), the friend list,
-friend online/offline notices and the friend count in the join greeting. Minestom and Velocity read
-the viewer's permission nodes from LuckPerms.
+tab list, nametags, maps, command suggestions and name lookups (`PlayerVisibility`), entity
+selectors of the Paper commands, `/network lastseen`, death messages, the friend list, friend
+online/offline notices and the friend count in the join greeting. Minestom and Velocity read the
+viewer's permission nodes from LuckPerms.
+
+Paper hides players with `hidePlayer`, a vanished player who joins inside the join event (before
+Paper announces them). Minestom has no such call: its `vanish` feature (`MinestomVanishVisibility`)
+decides while a player is configured, gives every player a viewable rule and drops the player info
+packets (tab list entries) about players hidden from the receiving viewer; it re-evaluates on every
+change of the sync map and on LuckPerms changes of a player on the server.
 
 ## config, i18n, commandcontrol (stored in the microservice, announced on the change bus)
 
@@ -323,7 +429,7 @@ announces an edit. Tables in surf-core's schema (`SURF_CORE_SCHEMA_CORE`, defaul
 | Feature | RPC service | Methods | Table |
 |---|---|---|---|
 | config ([config-store.md](config-store.md)) | `ConfigRpcService` | `entriesFor(server, category)`, `entriesOf(feature)`, `seedDefaults`, `set`, `setAll`, `reset` | `config_entries` |
-| i18n ([translations.md](translations.md)) | `TranslationsRpcService` | `findAllTranslations`, `findTranslations(language, keys)`, `setTranslation`, `announceReload` | `translations` |
+| i18n ([translations.md](translations.md)) | `TranslationsRpcService` | `findAllTranslations`, `findTranslations(language, keys)`, `setTranslation`, `seedDefaults(namespace, texts)`, `announceReload` | `translations` |
 | commandcontrol ([commandcontrol.md](commandcontrol.md)) | `CommandControlRpcService` | `groupsFor(server, category)`, `allGroups`, `setGroup`, `deleteGroup`, `migrateLegacy`, `announceReload` | `command_control_groups` |
 
 ## deathmessages
@@ -363,12 +469,14 @@ See [join-requirements.md](join-requirements.md) for the flow.
 | request | `BackendJoinCheck.Request` / `.Response` (core-common `join`) | the proxy asks the target backend whether a player may join (with the player's language) |
 | sync value | `maintenance:global` | network-wide maintenance state (Velocity), 365 days TTL |
 | sync set | `maintenance:servers` | backends in maintenance (Velocity), 365 days TTL |
-| events | `MaintenanceKickRedisEvent`, `MaintenanceServerKickRedisEvent`, `MaintenanceMessageRedisEvent` | kicks and countdown messages across proxies |
+| sync value | `maintenance:initialized` | the maintenance state exists in Redis (tells a flush apart from "no server in maintenance"), 365 days TTL |
+| sync map | `maintenance:countdowns` | running countdowns, `*` (network) or server → start and due time, 365 days TTL |
+| events | `MaintenanceKickRedisEvent`, `MaintenanceServerKickRedisEvent`, `MaintenanceMessageRedisEvent` | kicks and cancelled countdowns across proxies (countdown messages: only from older proxies) |
 | request | `DiscordMemberShipRequest` / `DiscordMemberShipResponse` (core-common `discordlink`) | **external**, answered by surf-discord, which identifies it by class name: the package must stay `dev.slne.surf.core.core.common.discordlink` |
 
 The maintenance keys predate the `surf-core:<feature>:<name>` scheme and keep their names. Each
-proxy writes the state to its local `maintenance/config.yml` on shutdown and seeds Redis from it
-when Redis lost the state (flush, no persistence).
+proxy writes the state to its local `maintenance/config.yml` on every change and on shutdown and
+seeds Redis from it only when Redis lost the state (flush, no persistence).
 
 ## Features without protocol
 

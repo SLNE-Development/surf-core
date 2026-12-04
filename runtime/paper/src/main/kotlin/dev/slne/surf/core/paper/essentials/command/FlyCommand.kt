@@ -1,9 +1,9 @@
 package dev.slne.surf.core.paper.essentials.command
 
+import dev.slne.surf.core.paper.command.visibleEntitySelectorArgumentManyPlayers
 import dev.jorel.commandapi.CommandAPICommand
 import dev.jorel.commandapi.kotlindsl.anyExecutor
 import dev.jorel.commandapi.kotlindsl.commandAPICommand
-import dev.jorel.commandapi.kotlindsl.entitySelectorArgumentManyPlayers
 import dev.slne.surf.core.core.client.i18n.sendTranslated
 import dev.slne.surf.core.core.common.permission.CorePermissions
 import dev.slne.surf.core.paper.command.PaperAdminAction
@@ -24,7 +24,7 @@ fun flyCommand() = commandAPICommand("fly") {
 }
 
 private fun CommandAPICommand.configureFly() {
-    entitySelectorArgumentManyPlayers("players", allowEmpty = false, optional = true) {
+    visibleEntitySelectorArgumentManyPlayers("players", allowEmpty = false, optional = true) {
         withPermission(CorePermissions.Essentials.FLY_COMMAND_OTHERS)
     }
 
@@ -32,10 +32,11 @@ private fun CommandAPICommand.configureFly() {
         val players = args.playersOrSelf(sender)
 
         // Every target follows the first one, so a group ends up in the same state.
-        val allowFlight = !players.first().allowFlight
+        val allowFlight = !flyService.isFlyEnabled(players.first())
 
         for (player in players) {
-            player.runOwned { flyService.setFlying(it, allowFlight, save = true) }
+            val selfGranted = sender.isIssuedBy(player)
+            player.runOwned { flyService.setFlying(it, allowFlight, save = true, selfGranted = selfGranted) }
 
             player.sendTranslated(if (allowFlight) "essentials.fly.enabled" else "essentials.fly.disabled")
         }

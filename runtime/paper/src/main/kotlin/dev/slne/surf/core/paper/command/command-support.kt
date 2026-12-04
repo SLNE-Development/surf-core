@@ -1,6 +1,6 @@
 package dev.slne.surf.core.paper.command
 
-import com.github.shynixn.mccoroutine.folia.launch
+import dev.slne.surf.core.paper.coroutine.launchIo
 import com.github.shynixn.mccoroutine.folia.scope
 import dev.jorel.commandapi.BukkitExecutable
 import dev.jorel.commandapi.CommandAPICommand
@@ -28,6 +28,7 @@ import dev.slne.surf.core.core.client.i18n.translate
 import dev.slne.surf.core.core.client.command.serviceUnavailableMessage
 import dev.slne.surf.core.i18n.Languages
 import dev.slne.surf.monitoring.error.ErrorPlayer
+import io.papermc.paper.command.brigadier.MessageComponentSerializer
 import com.mojang.brigadier.exceptions.CommandSyntaxException
 import dev.jorel.commandapi.exceptions.WrapperCommandSyntaxException
 import net.kyori.adventure.text.Component
@@ -76,13 +77,15 @@ suspend fun <T> serviceCall(
 
 /**
  * surf-api's `anyExecutorSuspend` with the executor run as a [serviceCall]: every suspending
- * command of surf-player reports an unreachable microservice the same way, after [timeout].
+ * command of surf-core reports an unreachable microservice the same way, after [timeout].
  */
 fun BukkitExecutable<*>.anyExecutorSuspend(
     timeout: KotlinDuration? = INTERACTIVE_RPC_TIMEOUT,
     executor: suspend CoroutineScope.(CommandSender, CommandArguments) -> Unit,
 ) = surfAnyExecutorSuspend({ plugin.scope }) { sender, arguments ->
-    reportedCommand(sender, arguments) { serviceCall(timeout, sender::language) { executor(sender, arguments) } }
+    keepingFailureMessage(sender) {
+        reportedCommand(sender, arguments) { serviceCall(timeout, sender::language) { executor(sender, arguments) } }
+    }
 }
 
 /**
@@ -93,7 +96,22 @@ fun BukkitExecutable<*>.playerExecutorSuspend(
     timeout: KotlinDuration? = INTERACTIVE_RPC_TIMEOUT,
     executor: suspend CoroutineScope.(Player, CommandArguments) -> Unit,
 ) = surfPlayerExecutorSuspend({ plugin.scope }) { player, arguments ->
-    reportedCommand(player, arguments) { serviceCall(timeout, player::language) { executor(player, arguments) } }
+    keepingFailureMessage(player) {
+        reportedCommand(player, arguments) { serviceCall(timeout, player::language) { executor(player, arguments) } }
+    }
+}
+
+/**
+ * Sends the message of a [failCommand] thrown by a suspending executor as it was built. surf-api
+ * would only send its plain text in the error colour, without the prefix and the colours of the
+ * placeholders.
+ */
+private suspend fun keepingFailureMessage(sender: CommandSender, block: suspend () -> Unit) {
+    try {
+        block()
+    } catch (e: WrapperCommandSyntaxException) {
+        sender.sendMessage(MessageComponentSerializer.message().deserialize(e.rawMessage))
+    }
 }
 
 /**
@@ -138,7 +156,7 @@ fun playerClickEvent(
     onClick: suspend CoroutineScope.(Player) -> Unit
 ): ClickEvent<*> = ClickEvent.callback(
     ClickCallback.widen({ clicked ->
-        plugin.launch { runServiceAction(clicked) { onClick(clicked) } }
+        plugin.launchIo { runServiceAction(clicked) { onClick(clicked) } }
     }, Player::class.java)
 ) { it.lifetime(lifetime) }
 

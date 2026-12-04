@@ -4,6 +4,7 @@ import dev.slne.surf.api.core.messages.Colors
 import dev.slne.surf.api.core.messages.adventure.buildText
 import dev.slne.surf.api.core.messages.pagination.Pagination
 import dev.slne.surf.core.api.clan.clan.Clan
+import dev.slne.surf.core.api.clan.clan.ClanView
 import dev.slne.surf.core.api.clan.member.ClanMemberRole
 import dev.slne.surf.core.api.player.PlayerViewer
 import dev.slne.surf.core.core.client.clan.components.ClanComponents
@@ -13,7 +14,6 @@ import dev.slne.surf.core.core.client.i18n.formatDateTime
 import dev.slne.surf.core.core.client.i18n.translatedPagination
 import dev.slne.surf.core.core.client.util.usernameOrUuid
 import dev.slne.surf.core.core.client.vanish.PlayerVisibility
-import dev.slne.surf.core.core.common.clan.clan.ClanImpl
 import java.time.Duration
 import java.time.OffsetDateTime
 import kotlinx.coroutines.launch
@@ -89,7 +89,7 @@ suspend fun collectClanMemberData(clan: Clan, viewer: PlayerViewer): List<ClanMe
     return data.filterNotNull().sortedWith(MEMBER_ORDER)
 }
 
-suspend fun clanMembersPagination(clan: ClanImpl, language: String): Pagination<ClanMemberData> {
+suspend fun clanMembersPagination(clan: ClanView, language: String): Pagination<ClanMemberData> {
     val clanInformationHover = ClanComponents.renderClanInformationHover(clan, language)
     val now = OffsetDateTime.now()
 

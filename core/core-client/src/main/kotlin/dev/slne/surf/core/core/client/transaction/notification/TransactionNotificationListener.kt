@@ -9,7 +9,9 @@ import dev.slne.surf.redis.event.OnRedisEvent
 
 /**
  * Notifies the players on this server whose balance another player (`/pay`) or an administrator
- * (`/surfcore transaction add|remove`) changed, in their language.
+ * (`/surfcore transaction add|remove`) changed, in their language. Subscribed only on platforms
+ * that [deliver notifications][dev.slne.surf.core.core.client.transaction.platform.TransactionPlatform.deliversNotifications],
+ * so each player is told once.
  */
 object TransactionNotificationListener {
 

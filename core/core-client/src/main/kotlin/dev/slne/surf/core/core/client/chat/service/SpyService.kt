@@ -57,6 +57,25 @@ class SpyRegistry(private val store: SpyStore) {
 
         return spies
     }
+
+    /**
+     * The [spies] that [mayStillSpy] (i.e. still have the spy permission); everything the others
+     * spied on is removed, so a former team member stops reading along even if the network quit
+     * that normally ends spying got lost.
+     */
+    fun authorizedSpies(spies: Collection<UUID>, mayStillSpy: (UUID) -> Boolean): List<UUID> {
+        val authorized = ArrayList<UUID>(spies.size)
+
+        for (spy in spies) {
+            if (mayStillSpy(spy)) {
+                authorized += spy
+            } else {
+                clear(spy)
+            }
+        }
+
+        return authorized
+    }
 }
 
 /**
@@ -81,6 +100,8 @@ object SpyService {
     fun removePrivateMessageSpy(spy: UUID, observed: UUID) = spies.remove(spy, observed)
     fun clearPrivateMessageSpies(spy: UUID) = spies.clear(spy)
     fun spiesOf(sender: UUID, receiver: UUID?) = spies.spiesOf(sender, receiver)
+    fun authorizedSpies(spies: Collection<UUID>, mayStillSpy: (UUID) -> Boolean) =
+        this.spies.authorizedSpies(spies, mayStillSpy)
 
     private class SyncSetSpyStore(private val set: SyncSet<SpyEntry>) : SpyStore {
         override fun snapshot(): Set<SpyEntry> = set.snapshot()

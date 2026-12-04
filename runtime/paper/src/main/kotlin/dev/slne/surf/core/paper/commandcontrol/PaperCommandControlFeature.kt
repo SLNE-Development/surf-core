@@ -1,5 +1,6 @@
 package dev.slne.surf.core.paper.commandcontrol
 
+import dev.slne.surf.core.core.common.util.rethrowIfCancelled
 import dev.slne.surf.api.core.util.logger
 import dev.slne.surf.api.paper.event.register
 import dev.slne.surf.api.paper.nms.NmsUseWithCaution
@@ -68,9 +69,8 @@ object PaperCommandControlFeature : PaperFeature {
     fun allowedCommands(sender: CommandSender): Set<String> {
         val allowed = CommandControlStore.allowedCommands(sender::hasPermission)
         if (!settings.value.allowSlashCommands) return allowed
-        // WorldEdit-style `//wand`: the label is `/wand`
-        val slashCommands = Bukkit.getCommandMap().knownCommands.keys.filter { it.startsWith("/") }
-        return allowed + slashCommands.map(CommandGroups::normalize)
+        // WorldEdit-style `//wand`: the registered label is `/wand`, stored as such
+        return allowed + CommandGroups.slashCommands(Bukkit.getCommandMap().knownCommands.keys)
     }
 
     fun bypasses(sender: CommandSender) = sender.hasPermission(CorePermissions.CommandControl.BYPASS)
@@ -78,9 +78,10 @@ object PaperCommandControlFeature : PaperFeature {
     private fun applyGroups(groups: List<CommandGroup>) {
         groups.forEach(::declarePermission)
         if (!plugin.isEnabled) return
-        Bukkit.getScheduler().runTask(plugin, Runnable {
-            Bukkit.getOnlinePlayers().forEach { it.updateCommands() }
-        })
+        // per player on its own scheduler: the Bukkit scheduler throws on Folia
+        Bukkit.getOnlinePlayers().forEach { player ->
+            player.scheduler.run(plugin, { player.updateCommands() }, null)
+        }
     }
 
     private fun declarePermission(group: CommandGroup) {
@@ -128,6 +129,7 @@ object PaperCommandControlFeature : PaperFeature {
                 file, result.global, result.server, result.unchanged
             )
         } catch (e: Exception) {
+            rethrowIfCancelled(e)
             log.atSevere().withCause(e).log("Migrating %s failed; it is tried again on the next start", file)
         }
     }

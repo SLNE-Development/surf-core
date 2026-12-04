@@ -1,6 +1,6 @@
 package dev.slne.surf.core.paper.chat
 
-import com.github.shynixn.mccoroutine.folia.launch
+import dev.slne.surf.core.paper.coroutine.launchIo
 import com.google.auto.service.AutoService
 import dev.slne.surf.api.paper.extensions.server
 import dev.slne.surf.core.core.client.chat.platform.ChatPlatform
@@ -57,7 +57,7 @@ class PaperChatPlatform : ChatPlatform {
     }
 
     override fun launchAsync(block: suspend CoroutineScope.() -> Unit) {
-        plugin.launch { block() }
+        plugin.launchIo { block() }
     }
 
     override suspend fun sendSignedMessage(

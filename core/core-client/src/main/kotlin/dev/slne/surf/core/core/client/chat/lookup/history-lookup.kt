@@ -6,6 +6,7 @@ import dev.slne.surf.api.core.messages.adventure.clickOpensUrl
 import dev.slne.surf.core.api.chat.entry.HistoryEntry
 import dev.slne.surf.core.api.chat.entry.HistoryFilter
 import dev.slne.surf.core.api.chat.message.MessageType
+import dev.slne.surf.core.api.player.SurfPlayer
 import dev.slne.surf.core.core.client.chat.message.format.appendLinePrefix
 import dev.slne.surf.core.core.client.chat.util.formatAgo
 import dev.slne.surf.core.core.client.chat.util.formatTime
@@ -21,6 +22,11 @@ import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
 import net.kyori.adventure.text.format.TextDecoration
 
+/**
+ * One row of the lookup.
+ *
+ * @property senderNames the names of the senders and deleters of the entries, see [resolveSenderNames]
+ */
 data class RenderData(
     val senderNames: Map<UUID, String>,
     val entry: HistoryEntry
@@ -58,7 +64,7 @@ fun lookupPagination(language: String) = translatedPagination<RenderData>(langua
                         hoverEvent(
                             SurfTranslations.translate(
                                 language, "chat.lookup.deleted-hover",
-                                "deleter" to (entry.deletedBy?.toString()
+                                "deleter" to (entry.deletedBy?.let { senderNames[it] ?: it.toString() }
                                     ?: SurfTranslations.translator.raw("chat.lookup.deleted-by-system", language)),
                                 "time" to (entry.deletedAt?.formatTime() ?: "-"),
                             )
@@ -72,7 +78,7 @@ fun lookupPagination(language: String) = translatedPagination<RenderData>(langua
                     val name = senderNames[entry.senderUuid]
                         ?: SurfTranslations.translator.raw("chat.lookup.unknown-sender", language)
                     variableValue(name)
-                    if (entry.deletedBy != null) {
+                    if (entry.deleted) {
                         decorate(TextDecoration.STRIKETHROUGH)
                     }
                     hoverEvent(SurfTranslations.translate(language, "chat.lookup.profile-hover"))
@@ -81,7 +87,7 @@ fun lookupPagination(language: String) = translatedPagination<RenderData>(langua
                 appendSpace()
                 append {
                     append(SurfTranslations.translate(language, "chat.lookup.wrote"))
-                    if (entry.deletedBy != null) {
+                    if (entry.deleted) {
                         decorate(TextDecoration.STRIKETHROUGH)
                     }
                     hoverEvent(SurfTranslations.translate(language, "chat.lookup.server-hover", "server" to entry.server))
@@ -92,7 +98,7 @@ fun lookupPagination(language: String) = translatedPagination<RenderData>(langua
                     if (entry.message.length > 20) {
                         text("...", Colors.GRAY)
                     }
-                    if (entry.deletedBy != null) {
+                    if (entry.deleted) {
                         decorate(TextDecoration.STRIKETHROUGH)
                     }
 
@@ -109,23 +115,25 @@ fun lookupPagination(language: String) = translatedPagination<RenderData>(langua
     }
 }
 
+/** The names of the senders and deleters of the entries of [history]. */
 suspend fun resolveSenderNames(history: List<HistoryEntry>): Map<UUID, String> {
-    val senderNames = ConcurrentHashMap<UUID, String>()
+    val names = ConcurrentHashMap<UUID, String>()
 
     coroutineScope {
         val pending = ObjectOpenHashSet<UUID>()
 
         for (entry in history) {
-            val senderUuid = entry.senderUuid
-            if (!pending.add(senderUuid)) continue
+            for (uuid in listOfNotNull(entry.senderUuid, entry.deletedBy)) {
+                if (!pending.add(uuid)) continue
 
-            launch {
-                senderNames[senderUuid] = entry.sender().lastKnownNameOrUuid()
+                launch {
+                    names[uuid] = SurfPlayer(uuid).lastKnownNameOrUuid()
+                }
             }
         }
     }
 
-    return senderNames
+    return names
 }
 
 private val rangeRegex = Regex("""(\d+)([smhdw])""", RegexOption.IGNORE_CASE)
@@ -158,11 +166,16 @@ val playerFilterKeys = listOf("--sender", "--receiver", "--deletedBy")
 sealed interface ParsedLookupFilters {
     data class Valid(val filter: HistoryFilter) : ParsedLookupFilters
     data class UnknownPlayer(val key: String, val name: String) : ParsedLookupFilters
+
+    /** The [value] of the filter [key] cannot be parsed; no query may run without that filter. */
+    data class Invalid(val key: String, val value: String) : ParsedLookupFilters
 }
 
 /**
- * Parses the lookup filters; player names are resolved with [resolvePlayer]. An unknown player
- * name never silently drops its filter, it makes the whole query [ParsedLookupFilters.UnknownPlayer].
+ * Parses the lookup filters; player names are resolved with [resolvePlayer]. No filter is ever
+ * silently dropped: an unknown player name makes the whole query
+ * [ParsedLookupFilters.UnknownPlayer], any other value that cannot be parsed
+ * [ParsedLookupFilters.Invalid]. `--limit` is capped at [HistoryFilter.MAX_LIMIT].
  */
 suspend fun Map<String, String>.parseFilters(
     resolvePlayer: suspend (String) -> UUID?,
@@ -174,25 +187,31 @@ suspend fun Map<String, String>.parseFilters(
             ?: return ParsedLookupFilters.UnknownPlayer(key, name)
     }
 
-    val senderUuid = players["--sender"]
-    val receiverUuid = players["--receiver"]
-    val deleted = this["--deleted"]?.toBoolean()
-    val deletedBy = players["--deletedBy"]
+    fun <T : Any> parse(key: String, parser: (String) -> T?): T? {
+        val value = this[key]?.trim() ?: return null
+        return parser(value) ?: throw InvalidFilter(key, value)
+    }
 
-    return ParsedLookupFilters.Valid(HistoryFilter(
-        messageUuid = this["--messageUuid"]?.let { runCatching { UUID.fromString(it) }.getOrNull() },
-        senderUuid = senderUuid,
-        receiverUuid = receiverUuid,
-        messageType = this["--type"]?.let { runCatching { MessageType(it.uppercase()) }.getOrNull() },
-        after = this["--range"]?.let {
-            parseRangeToMillis(it)?.let { amountToSubtract ->
-                OffsetDateTime.now().minus(amountToSubtract, ChronoUnit.MILLIS)
-            }
-        },
-        server = this["--server"],
-        deleted = deleted,
-        deletedBy = deletedBy,
-        limit = this["--limit"]?.toIntOrNull() ?: 50,
-        message = this["--message"]?.trim()?.removeSurrounding("\"")?.takeIf { it.isNotEmpty() },
-    ))
+    return try {
+        ParsedLookupFilters.Valid(HistoryFilter(
+            messageUuid = parse("--messageUuid") { runCatching { UUID.fromString(it) }.getOrNull() },
+            senderUuid = players["--sender"],
+            receiverUuid = players["--receiver"],
+            messageType = parse("--type") { it.takeIf(String::isNotEmpty)?.let { type -> MessageType(type.uppercase()) } },
+            after = parse("--range") { range ->
+                parseRangeToMillis(range)?.let { OffsetDateTime.now().minus(it, ChronoUnit.MILLIS) }
+            },
+            server = this["--server"],
+            deleted = parse("--deleted") { it.lowercase().toBooleanStrictOrNull() },
+            deletedBy = players["--deletedBy"],
+            limit = parse("--limit") { limit ->
+                limit.toIntOrNull()?.takeIf { it > 0 }?.coerceAtMost(HistoryFilter.MAX_LIMIT)
+            } ?: 50,
+            message = this["--message"]?.trim()?.removeSurrounding("\"")?.takeIf { it.isNotEmpty() },
+        ))
+    } catch (e: InvalidFilter) {
+        ParsedLookupFilters.Invalid(e.key, e.value)
+    }
 }
+
+private class InvalidFilter(val key: String, val value: String) : RuntimeException(null, null, false, false)

@@ -16,6 +16,8 @@ data class RestartConfig(
     val halvingAboveSeconds: Long = 600,
     @param:Comment("Remaining seconds at which the countdown is announced (below the countdown length).")
     val countdownSteps: List<Long> = listOf(300, 180, 120, 60, 30, 15, 10, 5, 3, 2, 1),
+    @param:Comment("Joins are refused during this many last seconds of a countdown (and while shutting down).")
+    val joinBlockSeconds: Long = 30,
 )
 
 object RestartConfigFile {

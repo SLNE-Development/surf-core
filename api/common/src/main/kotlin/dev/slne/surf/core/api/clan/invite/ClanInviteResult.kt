@@ -33,7 +33,8 @@ sealed interface ClanInviteResult {
     data object AlreadyInClan : ClanInviteResult
 
     /**
-     * Indicates that the player has disabled receiving clan invitations.
+     * Indicates that the player has disabled receiving clan invitations, or ignores the inviter
+     * (deliberately not told apart, so the inviter cannot see that they are ignored).
      */
     @Serializable
     data object InvitationsDisabled : ClanInviteResult

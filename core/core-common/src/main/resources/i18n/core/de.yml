@@ -1,7 +1,7 @@
 # The core: /surfcore core …, /surfcorevelocity core …, connection and shutdown messages
 # (docs/translations.md). Keys: core.<area>.<name>.
-core.admin.help.reload: 'Lädt die Server-Konfiguration (config.yml) neu'
-core.admin.help.clearplayercache: 'Leert die Spieler-Caches und synchronisiert alle Server neu'
+core.admin.help.reload: 'Prüft die Server-Konfiguration (config.yml) auf Änderungen, die einen Neustart brauchen'
+core.admin.help.clearplayercache: 'Synchronisiert die Spieler-Sitzungen auf allen Proxys neu'
 core.admin.help.testsend: 'Testet das Senden mit Rückmeldung auf einen Server oder Proxy'
 core.admin.help.version: 'Zeigt die Version von surf-core auf diesem Proxy'
 core.admin.help.statusmessages: 'Schaltet die Service-Statusnachrichten für dich an oder aus'
@@ -10,8 +10,8 @@ core.admin.help.player: 'Sucht einen Spieler, zeigt seine Daten oder sendet ihm 
 core.admin.help.services: 'Zeigt alle Server im Netzwerk'
 core.admin.help.service: 'Zeigt einen Server, fährt ihn herunter oder führt einen Befehl darauf aus'
 
-core.admin.reloaded: '<success-prefix/><success>Die Konfiguration wurde neu geladen.</success>'
-core.admin.player-cache-cleared: '<success-prefix/><success>Die Spieler-Caches wurden geleert.</success>'
+core.admin.reload-unchanged: '<success-prefix/><success>Die config.yml ist unverändert.</success>'
+core.admin.reload-restart-required: '<info-prefix/><info>Geändert in der config.yml: </info><var>{fields}</var><info>. Diese Werte gelten erst nach einem Neustart.</info>'
 core.admin.player-resync: '<info-prefix/><info>Die Spieler werden nun auf allen Servern neu synchronisiert.</info>'
 
 core.version.running: '<info-prefix/><info>Dieser Proxy läuft mit </info><var>surf-core-velocity</var><info> Version </info><var>{version}</var><info> auf </info><var>{platform} {platform-version}</var><info> von </info><var>{vendor}</var><info>.</info>'
@@ -55,6 +55,7 @@ core.service.sudo-failed: '<error-prefix/><error>Der Befehl konnte nicht auf dem
 
 core.status.unreachable: '<error-prefix/><error>Der Server </error><var>{server}</var><error> hat derzeit Verbindungsprobleme!</error>'
 core.status.crashed: '<error-prefix/><error>Der Server </error><var>{server}</var><error> hat die Verbindung verloren! (CRASH?)</error>'
+core.status.reachable: '<success-prefix/><success>Der Server </success><var>{server}</var><success> ist wieder erreichbar.</success>'
 core.status.repeated: '<error-prefix/><error>Der Server </error><var>{server}</var><error> hat derzeit Verbindungsprobleme! Check server logs. (x{count} {status})</error>'
 
 core.proxy.restart-notice: '<info-prefix/><error><bold>SYSTEM-NEUSTART</bold></error><spacer>: Derzeit werden Hintergrundsysteme neugestartet. Bitte habt Verständnis, sollten in diesem Zeitraum Probleme auftreten!</spacer>'

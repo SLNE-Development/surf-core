@@ -38,7 +38,9 @@ fun gameModeOfflineAction() = PaperAdminAction(
         if (online != null) {
             online.runOwned { it.gameMode = gamemode }
         } else {
-            Bukkit.getOfflinePlayer(surfPlayer.uuid).setOfflineGameMode(gamemode)
+            if (!Bukkit.getOfflinePlayer(surfPlayer.uuid).setOfflineGameMode(gamemode)) {
+                sender.failTranslated("essentials.offline.no-data", "player" to surfPlayer.lastKnownNameOrUuid())
+            }
         }
 
         sender.sendTranslated(

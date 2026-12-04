@@ -25,6 +25,7 @@ import dev.slne.surf.core.minestom.essentials.service.LastLocationService
 import dev.slne.surf.core.minestom.essentials.service.teleportTracked
 import dev.slne.surf.core.minestom.essentials.util.displayName
 import dev.slne.surf.core.minestom.essentials.util.failTranslated
+import dev.slne.surf.core.minestom.essentials.util.recordCooldown
 import dev.slne.surf.core.minestom.essentials.util.requireItemInHand
 import dev.slne.surf.core.minestom.essentials.util.senderName
 import dev.slne.surf.core.minestom.essentials.util.wrapWords
@@ -200,6 +201,8 @@ private const val MAX_SIGN_TEXT_LENGTH = 50
 /** The item lore does not know who views it, so the signature is in the fallback language (as on Paper). */
 private const val SIGN_LORE_LANGUAGE = Languages.FALLBACK
 private val SIGN_COOLDOWN = 30.minutes
+
+/** The last signature time per player; entries older than [SIGN_COOLDOWN] are dropped on every write. */
 private val signCooldowns = ConcurrentHashMap<UUID, Long>()
 
 /** The lore lines the item had before it was signed, so signing again replaces the signature. */
@@ -282,7 +285,7 @@ private fun sign(player: Player, text: String?) {
 
     player.sendTranslated("essentials.sign.signed")
 
-    signCooldowns[player.uuid] = now
+    signCooldowns.recordCooldown(player.uuid, now, SIGN_COOLDOWN.inWholeMilliseconds)
 }
 
 private fun suicideCommand() = commandTree("suicide") {

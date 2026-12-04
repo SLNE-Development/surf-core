@@ -8,10 +8,12 @@ import dev.slne.surf.redis.libs.redisson.api.RTopic
 import dev.slne.surf.redis.libs.redisson.client.codec.StringCodec
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.CopyOnWriteArrayList
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineName
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancelChildren
 import kotlinx.coroutines.future.await
 import kotlinx.coroutines.launch
 import kotlinx.serialization.json.JsonObject
@@ -74,6 +76,18 @@ object Changes {
     }
 
     /**
+     * Stops listening, cancels the handlers still running and removes every handler. Called once
+     * on shutdown (by `SurfCoreClient.disable` and the microservice), before Redis is closed, so
+     * no handler runs against a closed connection afterwards.
+     */
+    @Synchronized
+    fun close() {
+        disconnect()
+        scope.coroutineContext.cancelChildren()
+        handlers.clear()
+    }
+
+    /**
      * Calls [handler] for every message of [type] (also the ones this process published itself).
      * Handlers run on a background dispatcher; an exception is logged and does not affect others.
      */
@@ -118,6 +132,9 @@ object Changes {
             scope.launch {
                 try {
                     handler.onChange(change)
+                } catch (e: CancellationException) {
+                    // close() on shutdown, not a failure of the handler.
+                    throw e
                 } catch (e: Exception) {
                     log.atSevere().withCause(e).log("Change handler for '%s' failed on %s", change.type, raw)
                 }

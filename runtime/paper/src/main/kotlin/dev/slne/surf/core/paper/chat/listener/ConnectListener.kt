@@ -15,12 +15,19 @@ import org.bukkit.event.Listener
 import org.bukkit.event.player.PlayerJoinEvent
 
 object ConnectListener : Listener {
+    /**
+     * Loads the ignore list while the player configures, bounded like the other configure
+     * handlers (see [IgnoreService.loadOnConnect]): a slow or unreachable microservice must not
+     * hold every login for the RPC library's 60 s. Without an answer in time the list is loaded
+     * in the background instead.
+     */
     @EventHandler
     fun onAsyncPlayerConnectionConfigure(event: AsyncPlayerConnectionConfigureEvent) {
-        runBlocking {
-            val uuid = event.connection.profile.id ?: error("Player has no UUID")
-            IgnoreService.loadIgnoreList(uuid)
-        }
+        val uuid = event.connection.profile.id ?: return
+
+        // Bounded: a missing microservice delays the join by a few seconds at most, the list is
+        // then loaded in the background.
+        runBlocking { IgnoreService.loadOnConnect(uuid) }
     }
 
     /**

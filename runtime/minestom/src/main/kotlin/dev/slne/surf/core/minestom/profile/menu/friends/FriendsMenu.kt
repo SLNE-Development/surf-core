@@ -27,6 +27,7 @@ import dev.slne.surf.core.core.client.friends.platform.FriendsPlatform
 import dev.slne.surf.core.core.client.profile.menu.friends.FriendMenuEntry
 import dev.slne.surf.core.core.client.profile.menu.friends.FriendRequestMenuEntry
 import dev.slne.surf.core.core.client.profile.menu.friends.FriendsMenuContent
+import dev.slne.surf.core.core.client.profile.menu.friends.OneLoadPerPlayer
 import dev.slne.surf.core.core.client.profile.menu.friends.SentFriendRequestMenuEntry
 import dev.slne.surf.core.core.common.permission.CorePermissions
 import dev.slne.surf.core.minestom.profile.menu.own.ownProfileMenu
@@ -164,48 +165,63 @@ val friendRequestsView: AbstractPaginatedSurfView = paginatedSurfView("Freundsch
 }
 
 /**
- * Closes the open inventory of this player and opens the friends menu with their current friends.
+ * Loads the friends of this player, then opens the friends menu in place of the open inventory.
  */
 fun Player.openFriendsMenu() {
-    openMenu {
-        val friends = FriendsMenuContent.friends(uuid)
-        FriendSkins.preload(friends.map { it.uuid })
+    openMenu { showFriendsMenu() }
+}
 
-        friendsView.open(
-            this,
-            mapOf(
-                FRIENDS_STATE to friends,
-                REQUEST_COUNT_STATE to FriendsMenuContent.requests(uuid).size,
-                SENT_COUNT_STATE to FriendsMenuContent.sentRequests(uuid).size,
-            )
-        )
+private suspend fun Player.showFriendsMenu() {
+    val friends = FriendsMenuContent.friends(uuid)
+    FriendSkins.preload(friends.map { it.uuid })
+
+    val state = mapOf(
+        FRIENDS_STATE to friends,
+        REQUEST_COUNT_STATE to FriendsMenuContent.receivedRequestCount(uuid),
+        SENT_COUNT_STATE to FriendsMenuContent.sentRequestCount(uuid),
+    )
+    show { friendsView.open(this, state) }
+}
+
+/**
+ * Loads the friend requests this player received, then opens their menu in place of the open inventory.
+ */
+fun Player.openFriendRequestsMenu() {
+    openMenu { showFriendRequestsMenu() }
+}
+
+private suspend fun Player.showFriendRequestsMenu() {
+    val requests = FriendsMenuContent.requests(uuid)
+    FriendSkins.preload(requests.map { it.senderUuid })
+    show { friendRequestsView.open(this, mapOf(REQUESTS_STATE to requests)) }
+}
+
+private fun Player.answerFriendRequest(entry: FriendRequestMenuEntry, accept: Boolean) {
+    openMenu {
+        FriendsMenuContent.answerRequest(uuid, entry.senderUuid, accept, this)
+        showFriendRequestsMenu()
     }
 }
 
 /**
- * Closes the open inventory of this player and opens the menu of the friend requests they received.
+ * Loads the data of a menu (or runs a menu action) off the click handler. The open menu stays until
+ * the next one is ready; clicks while a load of this player is still running are ignored (see
+ * [OneLoadPerPlayer]).
  */
-fun Player.openFriendRequestsMenu() {
-    openMenu {
-        val requests = FriendsMenuContent.requests(uuid)
-        FriendSkins.preload(requests.map { it.senderUuid })
-        friendRequestsView.open(this, mapOf(REQUESTS_STATE to requests))
-    }
-}
-
-private fun Player.answerFriendRequest(entry: FriendRequestMenuEntry, accept: Boolean) {
-    FriendsPlatform.INSTANCE.launch {
-        FriendsMenuContent.answerRequest(uuid, entry.senderUuid, accept, this@answerFriendRequest)
-        openFriendRequestsMenu()
-    }
-}
-
-/** Loads the data of a menu off the click handler, then opens it for this player. */
 private fun Player.openMenu(open: suspend Player.() -> Unit) {
-    FriendsPlatform.INSTANCE.launch {
-        closeInventory()
-        open()
-    }
+    OneLoadPerPlayer.FRIENDS_MENUS.launch(
+        uuid,
+        { block -> FriendsPlatform.INSTANCE.launch { block() } },
+        { open() }
+    )
+}
+
+/** Replaces the open inventory with the menu [open] opens, unless this player left meanwhile. */
+private fun Player.show(open: Player.() -> Unit) {
+    if (!isOnline) return
+
+    closeInventory()
+    open()
 }
 
 /** Shows the skin of the player identified by [uuid] on this head; offline players keep the default head. */
@@ -268,17 +284,19 @@ val sentFriendRequestsView: AbstractPaginatedSurfView = paginatedSurfView("Gesen
  * Closes the open inventory of this player and opens the menu of the friend requests they sent.
  */
 fun Player.openSentFriendRequestsMenu() {
-    openMenu {
-        val sent = FriendsMenuContent.sentRequests(uuid)
-        FriendSkins.preload(sent.map { it.targetUuid })
-        sentFriendRequestsView.open(this, mapOf(SENT_REQUESTS_STATE to sent))
-    }
+    openMenu { showSentFriendRequestsMenu() }
+}
+
+private suspend fun Player.showSentFriendRequestsMenu() {
+    val sent = FriendsMenuContent.sentRequests(uuid)
+    FriendSkins.preload(sent.map { it.targetUuid })
+    show { sentFriendRequestsView.open(this, mapOf(SENT_REQUESTS_STATE to sent)) }
 }
 
 private fun Player.revokeFriendRequest(entry: SentFriendRequestMenuEntry) {
-    FriendsPlatform.INSTANCE.launch {
-        FriendsMenuContent.revokeRequest(uuid, entry.targetUuid, this@revokeFriendRequest)
-        openSentFriendRequestsMenu()
+    openMenu {
+        FriendsMenuContent.revokeRequest(uuid, entry.targetUuid, this)
+        showSentFriendRequestsMenu()
     }
 }
 
@@ -383,7 +401,7 @@ val friendRemoveView = surfView("Freundschaft beenden?") {
 fun Player.openFriendMenu(entry: FriendMenuEntry) {
     openMenu {
         FriendSkins.preload(listOf(entry.uuid))
-        friendDetailView.open(this, mapOf(FRIEND_STATE to entry))
+        show { friendDetailView.open(this, mapOf(FRIEND_STATE to entry)) }
     }
 }
 
@@ -391,12 +409,12 @@ fun Player.openFriendMenu(entry: FriendMenuEntry) {
  * Closes the open inventory of this player and asks them to confirm ending the friendship with [entry].
  */
 fun Player.openFriendRemoveMenu(entry: FriendMenuEntry) {
-    openMenu { friendRemoveView.open(this, mapOf(FRIEND_STATE to entry)) }
+    openMenu { show { friendRemoveView.open(this, mapOf(FRIEND_STATE to entry)) } }
 }
 
 private fun Player.removeFriend(entry: FriendMenuEntry) {
-    FriendsPlatform.INSTANCE.launch {
-        FriendsMenuContent.removeFriend(uuid, entry.uuid, this@removeFriend)
-        openFriendsMenu()
+    openMenu {
+        FriendsMenuContent.removeFriend(uuid, entry.uuid, this)
+        showFriendsMenu()
     }
 }

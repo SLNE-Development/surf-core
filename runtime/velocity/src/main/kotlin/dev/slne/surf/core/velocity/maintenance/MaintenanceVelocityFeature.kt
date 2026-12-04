@@ -1,5 +1,6 @@
 package dev.slne.surf.core.velocity.maintenance
 
+import dev.slne.surf.api.core.util.logger
 import dev.slne.surf.core.api.join.JoinRequirements
 import dev.slne.surf.core.velocity.VelocityFeature
 import dev.slne.surf.core.velocity.maintenance.command.maintenanceAdminActions
@@ -14,12 +15,14 @@ import dev.slne.surf.core.velocity.plugin
  * ([MaintenanceRequirement]); the commands are `/surfcorevelocity maintenance …`.
  *
  * The state lives in Redis on surf-core's shared connection ([MaintenanceService]). The proxy keeps
- * a copy in `maintenance/config.yml` ([MaintenanceConfig]), written on shutdown, which seeds Redis
- * when it lost the state (no persistence, flush), so a network in maintenance does not open by
- * accident.
+ * a copy in `maintenance/config.yml` ([MaintenanceConfig]), written on every change (also those of
+ * other proxies) and on shutdown, which seeds Redis only when it lost the state (no persistence,
+ * flush; told apart from "no server in maintenance" by the `maintenance:initialized` marker), so a
+ * network in maintenance does not open by accident.
  */
 object MaintenanceVelocityFeature : VelocityFeature {
     override val id = "maintenance"
+    private val log = logger()
 
     override suspend fun onLoad() {
         MaintenanceTextsFile.init()
@@ -30,6 +33,9 @@ object MaintenanceVelocityFeature : VelocityFeature {
         plugin.eventManager.register(plugin, ProxyPingListener)
 
         MaintenanceService.seedServers(MaintenanceConfig.getConfig().serversInMaintenance)
+        // Keeps the local copy current, also for changes made on other proxies.
+        MaintenanceService.onStateChange { saveToConfig() }
+        MaintenanceService.startCountdowns()
         JoinRequirements.register(MaintenanceRequirement.ID, MaintenanceRequirement)
     }
 
@@ -42,9 +48,13 @@ object MaintenanceVelocityFeature : VelocityFeature {
     override fun adminActions() = maintenanceAdminActions()
 
     private fun saveToConfig() {
-        MaintenanceConfig.edit {
-            this.enabled = MaintenanceService.globalEnabled
-            this.serversInMaintenance = MaintenanceService.snapshotServerStates().toMutableSet()
+        try {
+            MaintenanceConfig.edit {
+                this.enabled = MaintenanceService.globalEnabled
+                this.serversInMaintenance = MaintenanceService.snapshotServerStates().toMutableSet()
+            }
+        } catch (e: Exception) {
+            log.atWarning().withCause(e).log("Failed to write the local maintenance state")
         }
     }
 }

@@ -5,11 +5,8 @@ import dev.slne.surf.core.core.common.transaction.currency.CurrencyDefaultResult
 import dev.slne.surf.core.core.common.transaction.currency.CurrencyEnabledResult
 import dev.slne.surf.core.core.common.transaction.currency.CurrencyImpl
 import dev.slne.surf.core.core.common.transaction.currency.CurrencyTransferableResult
-import dev.slne.surf.database.libs.org.jetbrains.exposed.v1.r2dbc.Query
 
 interface CurrencyRepository {
-
-    fun findCurrencyIDByNameQuery(name: String): Query
 
     suspend fun findAllAndCreateDefaultCurrencyIfMissing(): List<CurrencyImpl>
 
@@ -26,7 +23,5 @@ interface CurrencyRepository {
      */
     suspend fun isCurrencyEnabled(currencyName: String): Boolean?
 
-    companion object : CurrencyRepository by CurrencyRepositoryImpl() {
-        fun init() = Unit
-    }
+    companion object : CurrencyRepository by CurrencyRepositoryImpl()
 }

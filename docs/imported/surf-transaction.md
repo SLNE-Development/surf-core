@@ -224,9 +224,12 @@ with that identifier exists.
 * a pending transfer reserves the sender without crediting the receiver;
 * rollback or expiration releases a reservation.
 
-The microservice locks all affected account rows in database ID order before checking balances and
-inserting reservations. This serializes competing writers across microservice instances and avoids
-transfer deadlocks. Commit and rollback update only rows still in `PENDING`, so retries cannot apply
+A write that debits an account (and does not ignore the minimum) first locks all affected account
+rows (`FOR UPDATE`, in database ID order), then inserts its rows and checks the minimum balance
+afterwards, rolling everything back when it is violated; the insert comes first so an idempotent
+retry is recognized by the unique identifier before a reservation could be counted twice. Writes
+that only credit take no locks. The locks serialize competing debits across microservice instances
+and avoid transfer deadlocks. Commit and rollback update only rows still in `PENDING`, so retries cannot apply
 effects twice or report a failed compare-and-set transition as successful.
 
 ### Timeout, exceptions, and cancellation

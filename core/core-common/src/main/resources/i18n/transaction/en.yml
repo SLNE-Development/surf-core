@@ -28,7 +28,6 @@ transaction.currency.transfers-locked: '<error-prefix/><error>The currency </err
 transaction.currency.already-exists: '<error-prefix/><error>The currency </error>{currency}<error> already exists!</error>'
 transaction.currency.already-default: '<error-prefix/><error>The currency </error>{currency}<error> already is the default currency.</error>'
 transaction.currency.created: '<success-prefix/><success>The currency </success>{currency}<success> was created.</success>'
-transaction.currency.default-exists: '<error-prefix/><error>A default currency already exists!</error>'
 transaction.currency.invalid-name: '<error-prefix/><error>The name </error><var>{name}</var><error> is invalid!</error>'
 transaction.currency.invalid-symbol: '<error-prefix/><error>The symbol </error><var>{symbol}</var><error> is invalid!</error>'
 transaction.currency.default-changed: '<success-prefix/>{currency}<success> is now the default currency.</success>'

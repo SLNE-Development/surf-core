@@ -86,9 +86,4 @@ object ClientAccountService {
 
         return result
     }
-
-    suspend fun completeAccountNameSuggestions(
-        input: String,
-        maxSuggestions: Int
-    ): List<String> = accountRpcService.completeNames(input.lowercase(), maxSuggestions)
 }

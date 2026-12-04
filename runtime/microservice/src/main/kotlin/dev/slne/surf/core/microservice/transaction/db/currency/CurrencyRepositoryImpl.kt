@@ -17,10 +17,6 @@ import kotlinx.coroutines.flow.toList
 
 
 class CurrencyRepositoryImpl : CurrencyRepository {
-    override fun findCurrencyIDByNameQuery(name: String): Query = CurrencyTable.select(CurrencyTable.id)
-        .where { CurrencyTable.name eq name }
-        .limit(1)
-
     override suspend fun findAllAndCreateDefaultCurrencyIfMissing() = suspendTransaction {
         val defaultExists = CurrencyTable
             .select(CurrencyTable.id)

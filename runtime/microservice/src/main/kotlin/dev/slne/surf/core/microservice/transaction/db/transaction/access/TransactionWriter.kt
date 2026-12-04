@@ -44,6 +44,19 @@ import java.util.*
  */
 internal class TransactionWriter(private val reader: TransactionReader) {
 
+    companion object {
+        /**
+         * Locks the rows of [accountIds] (`FOR UPDATE`) in a stable order (by id, so concurrent
+         * transfers cannot deadlock) and reads the database time with them. Serializes every write
+         * that needs a minimum-balance check on these accounts. `TransactionSqlTest` pins its SQL.
+         */
+        fun lockAccountsQuery(accountIds: Set<UUID>) = AccountTable
+            .select(AccountTable.id, AccountTable.accountId, CurrentTimestamp)
+            .where { AccountTable.accountId inList accountIds }
+            .orderBy(AccountTable.id, SortOrder.ASC)
+            .forUpdate()
+    }
+
     suspend fun writeCommitted(transactions: List<TransactionImpl>): TransactionWriteResult =
         write(transactions, TransactionState.COMMITTED, timeoutMillis = null)
 
@@ -214,13 +227,7 @@ internal class TransactionWriter(private val reader: TransactionReader) {
         accountIds: Set<UUID>,
         currencyName: String
     ): WriteContext? {
-        // Lock in a stable order to avoid deadlocks between concurrent transfers
-        val accountRows = AccountTable
-            .select(AccountTable.id, AccountTable.accountId, CurrentTimestamp)
-            .where { AccountTable.accountId inList accountIds }
-            .orderBy(AccountTable.id, SortOrder.ASC)
-            .forUpdate()
-            .toList()
+        val accountRows = lockAccountsQuery(accountIds).toList()
         if (accountRows.size != accountIds.size) return null
 
         val currencyRow = CurrencyTable
@@ -450,13 +457,3 @@ private fun TransactionImpl.sameWriteDataAs(other: TransactionImpl): Boolean =
             amount.compareTo(other.amount) == 0 &&
             data == other.data &&
             ignoreMinimumAmount == other.ignoreMinimumAmount
-
-private fun TransactionImpl.hasSameIdentityAs(other: TransactionImpl): Boolean {
-    return identifier == other.identifier && initiator == other.initiator
-}
-
-private fun TransactionImpl.hasSameRoutingAs(other: TransactionImpl): Boolean {
-    return senderAccountId == other.senderAccountId &&
-            receiverAccountId == other.receiverAccountId &&
-            currencyName == other.currencyName
-}

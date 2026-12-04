@@ -16,11 +16,6 @@ import java.util.*
 
 class AccountRepositoryImpl : AccountRepository {
 
-    override fun findAccountIDByIdQuery(accountId: UUID): Query =
-        AccountTable.select(AccountTable.id)
-            .where { AccountTable.accountId eq accountId }
-            .limit(1)
-
     override suspend fun findAccountByAccountId(
         accountId: UUID
     ): AccountImpl? = suspendTransaction {
@@ -191,18 +186,6 @@ class AccountRepositoryImpl : AccountRepository {
 
         AccountTable.deleteWhere { AccountTable.id eq id }
         AccountDeleteResult.SUCCESS
-    }
-
-    override suspend fun completeAccountNameSuggestions(
-        input: String,
-        maxSuggestions: Int
-    ): List<String> = suspendTransaction {
-        AccountTable.select(AccountTable.name)
-            .where { AccountTable.name like "$input%" }
-            .orderBy(AccountTable.updatedAt)
-            .limit(maxSuggestions)
-            .map { it[AccountTable.name] }
-            .toList()
     }
 
     private fun fromResultRow(row: ResultRow, members: Set<UUID> = emptySet()): AccountImpl =

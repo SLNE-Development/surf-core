@@ -5,7 +5,7 @@ import dev.slne.surf.core.core.common.transaction.TransactionImpl
 import dev.slne.surf.core.microservice.transaction.db.transaction.table.TransactionTable
 import dev.slne.surf.database.libs.org.jetbrains.exposed.v1.core.*
 import dev.slne.surf.database.libs.org.jetbrains.exposed.v1.javatime.CurrentTimestamp
-import dev.slne.surf.core.microservice.transaction.db.ledgerTransaction
+import dev.slne.surf.database.libs.org.jetbrains.exposed.v1.r2dbc.transactions.suspendTransaction
 import dev.slne.surf.database.libs.org.jetbrains.exposed.v1.r2dbc.update
 import java.util.*
 
@@ -30,7 +30,7 @@ internal class TransactionLifecycle(private val reader: TransactionReader) {
         targetState: TransactionState
     ): LifecycleTransition? {
         require(targetState == TransactionState.COMMITTED || targetState == TransactionState.ROLLED_BACK) { "Cannot transition to $targetState" }
-        return ledgerTransaction {
+        return suspendTransaction {
             handleTransactionStateChange(identifier, targetState)
         }
     }
@@ -76,7 +76,7 @@ internal class TransactionLifecycle(private val reader: TransactionReader) {
         return LifecycleTransition(applied = false, snapshot = latest)
     }
 
-    suspend fun expireAllDue(): Int = ledgerTransaction {
+    suspend fun expireAllDue(): Int = suspendTransaction {
         TransactionTable.update({
             duePendingPredicate()
         }) {

@@ -7,7 +7,6 @@ import dev.slne.surf.core.microservice.transaction.db.transaction.table.Transact
 import dev.slne.surf.core.core.common.transaction.account.AccountImpl
 import dev.slne.surf.database.libs.org.jetbrains.exposed.v1.core.*
 import dev.slne.surf.database.libs.org.jetbrains.exposed.v1.r2dbc.*
-import dev.slne.surf.core.microservice.transaction.db.ledgerTransaction
 import dev.slne.surf.database.libs.org.jetbrains.exposed.v1.r2dbc.transactions.suspendTransaction
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.single
@@ -173,7 +172,7 @@ class AccountRepositoryImpl : AccountRepository {
             .singleOrNull()
             ?.let { row -> row[AccountTable.id].value to row[AccountTable.ownerId] }
 
-    override suspend fun deleteAccount(accountId: UUID): AccountDeleteResult = ledgerTransaction {
+    override suspend fun deleteAccount(accountId: UUID): AccountDeleteResult = suspendTransaction {
         // Locks the account so no booking can reference it between the check and the delete; a
         // bare DELETE of a referenced account would fail on the foreign key and abort the
         // transaction instead of returning a result.
@@ -183,10 +182,10 @@ class AccountRepositoryImpl : AccountRepository {
             .limit(1)
             .forUpdate()
             .singleOrNull()
-            ?: return@ledgerTransaction AccountDeleteResult.ACCOUNT_NOT_FOUND
+            ?: return@suspendTransaction AccountDeleteResult.ACCOUNT_NOT_FOUND
 
         if (account[AccountTable.defaultAccount]) {
-            return@ledgerTransaction AccountDeleteResult.DEFAULT_ACCOUNT_CANNOT_BE_DELETED
+            return@suspendTransaction AccountDeleteResult.DEFAULT_ACCOUNT_CANNOT_BE_DELETED
         }
 
         val id = account[AccountTable.id]
@@ -195,7 +194,7 @@ class AccountRepositoryImpl : AccountRepository {
             .where { (TransactionTable.receiver eq id) or (TransactionTable.sender eq id) }
             .limit(1)
             .singleOrNull() != null
-        if (booked) return@ledgerTransaction AccountDeleteResult.HAS_TRANSACTIONS
+        if (booked) return@suspendTransaction AccountDeleteResult.HAS_TRANSACTIONS
 
         AccountTable.deleteWhere { AccountTable.id eq id }
         AccountDeleteResult.SUCCESS

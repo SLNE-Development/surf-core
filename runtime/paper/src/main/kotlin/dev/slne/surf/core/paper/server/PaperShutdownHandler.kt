@@ -1,5 +1,6 @@
 package dev.slne.surf.core.paper.server
 
+import dev.slne.surf.core.core.common.server.remote.RemoteRequestAuth
 import com.google.auto.service.AutoService
 import dev.slne.surf.api.paper.util.forEachPlayer
 import dev.slne.surf.core.api.server.CommonSurfServer
@@ -17,8 +18,9 @@ import dev.slne.surf.core.api.SurfCoreApi
 @AutoService(ServerShutdownHandler::class)
 class PaperShutdownHandler : ServerShutdownHandler {
     override suspend fun shutdown(commonSurfServer: CommonSurfServer, reason: Component?): Boolean? {
-        // The name is the identity; servers cloned from one template may share the config uuid.
-        if (commonSurfServer.name != SurfCoreApi.currentServer().name) {
+        // Kind and name are the identity (and what the request's signature covers); servers cloned
+        // from one template may share the config uuid, and a proxy may share a backend's name.
+        if (RemoteRequestAuth.target(commonSurfServer) != RemoteRequestAuth.target(SurfCoreApi.currentServer())) {
             return null
         }
 

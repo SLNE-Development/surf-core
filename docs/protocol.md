@@ -129,8 +129,8 @@ connection when the account logs in through another proxy).
 
 `ShutdownServerRequest` and `ExecuteCommandServerRequest` run as the console of the target, so
 they carry a `RemoteSignature(issuedAt, nonce, mac)`: HMAC-SHA256 with the shared secret
-`SURF_CORE_REMOTE_COMMAND_SECRET` over the kind (`shutdown` / `execute-command`), the target's
-UUID, the payload (the command line, or the plain text of the shutdown reason), `issuedAt` and
+`SURF_CORE_REMOTE_COMMAND_SECRET` over the kind (`shutdown` / `execute-command`), the target
+(`server:<name>` or `proxy:<name>`, the identity the receivers route on), the payload (the command line, or the plain text of the shutdown reason), `issuedAt` and
 `nonce` (each length-prefixed). The target rejects (and logs) requests without a valid signature,
 older or newer than 30 s, or with a nonce it already accepted (`RemoteRequestAuth` in
 core-common). Without the secret nothing is sent or accepted.

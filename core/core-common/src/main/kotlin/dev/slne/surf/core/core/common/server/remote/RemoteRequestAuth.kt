@@ -1,11 +1,12 @@
 package dev.slne.surf.core.core.common.server.remote
 
 import dev.slne.surf.api.core.util.logger
+import dev.slne.surf.core.api.server.CommonSurfServer
+import dev.slne.surf.core.api.server.SurfProxyServer
 import java.nio.ByteBuffer
 import java.security.MessageDigest
 import java.security.SecureRandom
 import java.util.HexFormat
-import java.util.UUID
 import java.util.concurrent.ConcurrentHashMap
 import javax.crypto.Mac
 import javax.crypto.spec.SecretKeySpec
@@ -20,7 +21,8 @@ import kotlin.time.Duration.Companion.seconds
  * a request is only carried out when it carries a valid HMAC-SHA256 [RemoteSignature] made with
  * the shared secret [SECRET_ENV].
  *
- * The signature covers the kind of request, the target server's UUID, the payload (command line or
+ * The signature covers the kind of request, the target ([target]: proxy or server, and the name the
+ * receivers route on), the payload (command line or
  * shutdown reason), the issue time and a random nonce. A receiver rejects requests older or newer
  * than [MAX_CLOCK_SKEW] and nonces it has seen before, so a captured request cannot be replayed or
  * changed.
@@ -69,8 +71,15 @@ object RemoteRequestAuth {
         return value.toByteArray(Charsets.UTF_8)
     }
 
+    /**
+     * The signed identity of [server]: its kind and name. Receivers pick the target by name, so the
+     * name is what the signature binds (the config uuid is not unique across cloned servers).
+     */
+    fun target(server: CommonSurfServer): String =
+        (if (server is SurfProxyServer) "proxy:" else "server:") + server.name
+
     /** Signs a request of [kind] to [target] with [payload]; `null` when no secret is configured. */
-    fun sign(kind: String, target: UUID, payload: String, now: Long = System.currentTimeMillis()): RemoteSignature? {
+    fun sign(kind: String, target: String, payload: String, now: Long = System.currentTimeMillis()): RemoteSignature? {
         val key = secret ?: return null
         val nonce = ByteArray(16).also(random::nextBytes).let(hex::formatHex)
         return RemoteSignature(now, nonce, mac(key, kind, target, payload, now, nonce))
@@ -85,7 +94,7 @@ object RemoteRequestAuth {
      */
     fun verify(
         kind: String,
-        target: UUID,
+        target: String,
         payload: String,
         signature: RemoteSignature?,
         now: Long = System.currentTimeMillis(),
@@ -107,10 +116,10 @@ object RemoteRequestAuth {
     }
 
     /** HMAC over the length-prefixed fields, so no two different requests share an input. */
-    private fun mac(key: ByteArray, kind: String, target: UUID, payload: String, issuedAt: Long, nonce: String): String {
+    private fun mac(key: ByteArray, kind: String, target: String, payload: String, issuedAt: Long, nonce: String): String {
         val mac = Mac.getInstance(ALGORITHM)
         mac.init(SecretKeySpec(key, ALGORITHM))
-        for (field in listOf(kind, target.toString(), payload, issuedAt.toString(), nonce)) {
+        for (field in listOf(kind, target, payload, issuedAt.toString(), nonce)) {
             val bytes = field.toByteArray(Charsets.UTF_8)
             mac.update(ByteBuffer.allocate(Int.SIZE_BYTES).putInt(bytes.size).array())
             mac.update(bytes)

@@ -11,7 +11,7 @@ object ExecuteCommandRedisListener {
     suspend fun handleExecuteCommandRequest(context: RequestContext<ExecuteCommandServerRequest.Request>) {
         val request = context.request
         val verdict = RemoteRequestAuth.verify(
-            ExecuteCommandServerRequest.KIND, request.commonSurfServer.uuid, request.command, request.signature
+            ExecuteCommandServerRequest.KIND, RemoteRequestAuth.target(request.commonSurfServer), request.command, request.signature
         )
         if (verdict != RemoteRequestAuth.Verdict.VALID) {
             log.atWarning().log(

@@ -6,7 +6,7 @@ import dev.slne.surf.api.minestom.event.EventRegistrar
 import dev.slne.surf.api.minestom.extension.addListener
 import dev.slne.surf.api.minestom.permission.hasPermission
 import dev.slne.surf.api.minestom.player.event.AsyncPlayerCountEvent
-import dev.slne.surf.core.api.server.connection.SurfProxyServerConnectionResult
+import dev.slne.surf.core.core.common.transfer.SurfProxyServerConnectionResult
 import dev.slne.surf.core.api.feature.SurfFeatures
 import dev.slne.surf.core.api.join.JoinRequirements
 import dev.slne.surf.core.core.client.join.BackendJoinChecks

@@ -4,7 +4,7 @@ import dev.slne.surf.core.paper.coroutine.launchIo
 import dev.slne.surf.api.core.messages.adventure.uuid
 import dev.slne.surf.api.core.messages.adventure.uuidOrNull
 import dev.slne.surf.core.api.server.SurfServer
-import dev.slne.surf.core.api.server.connection.SurfProxyServerConnectionResult
+import dev.slne.surf.core.core.common.transfer.SurfProxyServerConnectionResult
 import dev.slne.surf.core.core.client.player.PlayerSessionLifecycle
 import dev.slne.surf.core.core.common.CoreInstance
 import dev.slne.surf.core.core.client.connection.ConnectionKickMessages

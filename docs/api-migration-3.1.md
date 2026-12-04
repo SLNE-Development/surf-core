@@ -137,3 +137,32 @@ The old `SurfCoreApi` names and the companion helpers still exist, deprecated wi
 entry at lookup time; `players`, `playerCount` and `freeSlots` are live (see the KDoc of
 `CommonSurfServer`). Two snapshots of one server taken before and after a state change are not
 equal: compare servers by `name`.
+
+## Moving players: one result type, groups and permissions
+
+`PresenceCapability.send(server)` and `send(proxy)` (and `SurfPresenceApi.send`) return one sealed
+type, `dev.slne.surf.core.api.server.connection.SurfConnectResult`, for servers and proxies.
+
+| 3.0 (`SurfServerConnectResult` / `SurfProxyServerConnectionResult`) | 3.1 `SurfConnectResult` |
+|------------------------------------------------------|----------------------------------------------|
+| `isSuccessful()`, `SUCCESS`                          | `isSuccessful` (property), `Connected`       |
+| `ALREADY_CONNECTED`                                  | `AlreadyConnected`                           |
+| `CONNECTION_IN_PROGRESS`, `ALREADY_TRANSFERRING`     | `InProgress`                                 |
+| `SERVER_NOT_FOUND`                                   | `ServerNotFound`                             |
+| `NO_PROXY`                                           | `NoProxy`                                    |
+| `CONNECTION_CANCELLED` + `deniedBy` + `velocityMessage` | `Denied(requirement, reason)`; `isServerFull` for `max-players` |
+| `SERVER_DISCONNECTED` + `velocityMessage`            | `Kicked(reason)`                             |
+| `UNKNOWN_ERROR`, `ERR_UNKNOWN`                       | `Failed(reason)`                             |
+| — (was `UNKNOWN_ERROR`)                              | `PlayerOffline`                              |
+| `SurfTeleportResult.TransferFailed(result: SurfServerConnectResult)` | `TransferFailed(result: SurfConnectResult)` |
+
+New variants may be added in minor releases: give every `when` over the result an `else` branch.
+The old classes are surf-core's internal wire format now.
+
+New on `PresenceCapability` / `SurfPresenceApi`:
+
+- `sendToCategory(category)`: sends the player to the joinable server of the group with the
+  fewest players that has a free slot (chosen by surf-core, no own selection needed).
+- `hasPermission(permission)`: the player's permission in the network, online or offline
+  (LuckPerms).
+- `isOn(server)` and `isInCategory(category)`: where the player is, without comparing names.

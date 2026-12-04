@@ -46,7 +46,7 @@ object HubCommands {
 
         val sent = withTimeoutOrNull(HUB_TOTAL_TIMEOUT) {
             servers.any { server ->
-                withTimeoutOrNull(HUB_ATTEMPT_TIMEOUT) { player.send(server) }?.isSuccessful() == true
+                withTimeoutOrNull(HUB_ATTEMPT_TIMEOUT) { player.send(server) }?.isSuccessful == true
             }
         } == true
         audience.sendTranslated(if (sent) "hub.hub.success" else "hub.hub.no-server")

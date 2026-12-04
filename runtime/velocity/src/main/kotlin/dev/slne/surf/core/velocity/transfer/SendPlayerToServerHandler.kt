@@ -4,7 +4,7 @@ import com.github.shynixn.mccoroutine.velocity.launch
 import com.velocitypowered.api.proxy.ConnectionRequestBuilder
 import com.velocitypowered.api.proxy.Player
 import com.velocitypowered.api.proxy.server.RegisteredServer
-import dev.slne.surf.core.api.server.connection.SurfServerConnectResult
+import dev.slne.surf.core.core.common.transfer.SurfServerConnectResult
 import dev.slne.surf.core.core.common.CoreInstance
 import dev.slne.surf.core.core.common.transfer.SendPlayerToServerRequest
 import dev.slne.surf.core.velocity.plugin

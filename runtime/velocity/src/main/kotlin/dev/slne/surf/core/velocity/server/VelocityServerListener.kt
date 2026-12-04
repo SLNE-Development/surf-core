@@ -7,7 +7,7 @@ import com.velocitypowered.api.event.proxy.ProxyPreShutdownEvent
 import com.velocitypowered.api.proxy.Player
 import dev.slne.surf.core.api.server.SurfProxyServer
 import dev.slne.surf.core.api.server.state.SurfServerState
-import dev.slne.surf.core.api.server.connection.SurfProxyServerConnectionResult
+import dev.slne.surf.core.core.common.transfer.SurfProxyServerConnectionResult
 import dev.slne.surf.core.api.velocity.util.surfPlayer
 import dev.slne.surf.core.core.client.i18n.SurfTranslations
 import dev.slne.surf.core.core.client.player.ConnectionMessages
@@ -23,6 +23,7 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.supervisorScope
 import dev.slne.surf.core.api.SurfCoreApi
+import dev.slne.surf.core.core.common.transfer.PlayerTransferService
 
 @Suppress("UnstableApiUsage")
 object VelocityServerListener {
@@ -71,7 +72,7 @@ object VelocityServerListener {
                             }
 
                             try {
-                                val result = player.surfPlayer.send(target)
+                                val result = PlayerTransferService.send(player.uniqueId, target)
 
                                 if (result.status == SurfProxyServerConnectionResult.Status.SUCCESS) {
                                     successCount.incrementAndGet()

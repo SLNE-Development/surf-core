@@ -41,7 +41,10 @@ interface SurfContentCreatorApi {
      *
      * @param space whether the tag is prefixed with a space
      */
-    fun liveTag(playerUuid: UUID, space: Boolean = true): Component
+    fun liveTag(playerUuid: UUID, space: Boolean): Component
+
+    /** [liveTag] prefixed with a space. */
+    fun liveTag(playerUuid: UUID): Component = liveTag(playerUuid, true)
 
     companion object : SurfContentCreatorApi by instance {
         val INSTANCE: SurfContentCreatorApi get() = instance

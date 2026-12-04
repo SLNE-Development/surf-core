@@ -25,8 +25,7 @@ data class HistoryFilter(
         /** The most entries one lookup returns, whatever [limit] asks for. */
         const val MAX_LIMIT = 500
 
-        fun empty() = HistoryFilter(
-            null, null, null, null, null, null, null, null, 50
-        )
+        /** A filter that matches every message, with the default [limit] (100, newest first). */
+        fun empty(): HistoryFilter = HistoryFilter(null, null, null, null, null, null, null, null)
     }
 }

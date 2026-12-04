@@ -29,9 +29,6 @@ object OpenAiService {
     /** Bounds one request; a chat message should not wait longer for its classification. */
     private val REQUEST_TIMEOUT: Duration = Duration.ofSeconds(5)
 
-    /** How often a failed request (I/O error, timeout, HTTP 408/409/429/5xx) is sent again. */
-    private const val MAX_RETRIES = 1
-
     /** Stops asking OpenAI for a minute after five failed classifications in a row. */
     private val breaker = CircuitBreaker(failureThreshold = 5, openFor = 1.minutes)
 
@@ -113,7 +110,18 @@ object OpenAiService {
             .POST(HttpRequest.BodyPublishers.ofString(body))
             .build()
         val started = System.nanoTime()
-        val response = send(request)
+        val response = OpenAiRetry.send(
+            status = { it.statusCode() },
+            retryAfterMs = { it.headers().firstValue("retry-after-ms").orElse(null) },
+            retryAfter = { it.headers().firstValue("retry-after").orElse(null) },
+            onRetry = { retry, reason, wait ->
+                if (logLevel >= OpenAiLogLevel.INFO) {
+                    log.atInfo().log("OpenAI moderation retry %d after %s, waiting %s", retry, reason, wait)
+                }
+            },
+        ) {
+            http.sendAsync(request, HttpResponse.BodyHandlers.ofString()).await()
+        }
         val millis = (System.nanoTime() - started) / 1_000_000
         val status = response.statusCode()
 
@@ -129,26 +137,6 @@ object OpenAiService {
 
         return OpenAiModeration.categoryScores(response.body())
     }
-
-    /** Sends [request], again up to [MAX_RETRIES] times after an I/O error or a retryable status. */
-    private suspend fun send(request: HttpRequest): HttpResponse<String> {
-        var attempt = 0
-        while (true) {
-            val response = try {
-                http.sendAsync(request, HttpResponse.BodyHandlers.ofString()).await()
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: IOException) {
-                if (attempt++ < MAX_RETRIES) continue
-                throw e
-            }
-            if (isRetryable(response.statusCode()) && attempt++ < MAX_RETRIES) continue
-            return response
-        }
-    }
-
-    private fun isRetryable(status: Int): Boolean =
-        status == 408 || status == 409 || status == 429 || status >= 500
 
     private fun decideAction(categories: Set<ModerationCategory>): ModerationClassificationAction {
         for (action in ModerationClassificationAction.reversedEntries) {

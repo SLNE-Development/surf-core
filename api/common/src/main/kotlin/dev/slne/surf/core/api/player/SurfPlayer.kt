@@ -54,7 +54,7 @@ import kotlinx.serialization.Serializable
  */
 @JvmInline
 @Serializable(with = SurfPlayerSerializer::class)
-value class SurfPlayer(override val uuid: UUID) :
+public value class SurfPlayer(override val uuid: UUID) :
     PresenceCapability,
     HistoryCapability,
     ChatCapability,

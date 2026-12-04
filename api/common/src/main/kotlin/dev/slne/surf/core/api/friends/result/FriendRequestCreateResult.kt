@@ -6,24 +6,24 @@ import kotlin.time.Duration
 import kotlinx.serialization.Serializable
 
 @Serializable
-sealed class FriendRequestCreateResult {
+public sealed class FriendRequestCreateResult {
     @Serializable
-    data class Success(
+    public data class Success(
         val friendRequest: FriendRequest
     ) : FriendRequestCreateResult()
 
     @Serializable
-    data class AlreadySentFriendRequest(
+    public data class AlreadySentFriendRequest(
         val targetUuid: SerializableUUID
     ) : FriendRequestCreateResult()
 
     @Serializable
-    data class AlreadyFriends(
+    public data class AlreadyFriends(
         val targetUuid: SerializableUUID
     ) : FriendRequestCreateResult()
 
     @Serializable
-    data class AlreadyReceivedFriendRequest(
+    public data class AlreadyReceivedFriendRequest(
         val targetUuid: SerializableUUID
     ) : FriendRequestCreateResult()
 
@@ -32,7 +32,7 @@ sealed class FriendRequestCreateResult {
      * declined or the sender withdrew an earlier request.
      */
     @Serializable
-    data class OnCooldown(
+    public data class OnCooldown(
         val targetUuid: SerializableUUID,
         val remaining: Duration
     ) : FriendRequestCreateResult()
@@ -42,7 +42,7 @@ sealed class FriendRequestCreateResult {
      * tell this apart from other reasons the request could not be delivered.
      */
     @Serializable
-    data class Blocked(
+    public data class Blocked(
         val targetUuid: SerializableUUID
     ) : FriendRequestCreateResult()
 
@@ -52,7 +52,7 @@ sealed class FriendRequestCreateResult {
      * and accepts no friend requests.
      */
     @Serializable
-    data class RequestsDisabled(
+    public data class RequestsDisabled(
         val targetUuid: SerializableUUID
     ) : FriendRequestCreateResult()
 }

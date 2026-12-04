@@ -14,7 +14,7 @@ import kotlinx.serialization.Serializable
  * the ignored user's details, and the timestamp of when the ignore action was created.
  */
 @Serializable
-data class IgnoreListEntry(
+public data class IgnoreListEntry(
     /**
      * Represents the unique identifier of a user in the ignore list entry.
      *

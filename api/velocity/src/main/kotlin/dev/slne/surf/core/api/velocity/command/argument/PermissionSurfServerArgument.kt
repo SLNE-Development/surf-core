@@ -21,7 +21,7 @@ import net.kyori.adventure.audience.Audience
  * `surf.core.server.<name>` or `surf.core.server.*`. Suggests only those servers; any other name
  * fails like an unknown server. Same as on Paper and Minestom.
  */
-open class PermissionSurfServerArgument(nodeName: String) :
+public open class PermissionSurfServerArgument(nodeName: String) :
     Argument<CommonSurfServer>(nodeName, StringArgumentType::string) {
     override fun getPrimitiveType(): Class<CommonSurfServer> = CommonSurfServer::class.java
 
@@ -52,7 +52,7 @@ open class PermissionSurfServerArgument(nodeName: String) :
     }
 }
 
-inline fun CommandTree.permissionSurfServerArgument(
+public inline fun CommandTree.permissionSurfServerArgument(
     nodeName: String,
     optional: Boolean = false,
     block: Argument<*>.() -> Unit = {}
@@ -60,7 +60,7 @@ inline fun CommandTree.permissionSurfServerArgument(
     PermissionSurfServerArgument(nodeName).setOptional(optional).apply(block)
 )
 
-inline fun Argument<*>.permissionSurfServerArgument(
+public inline fun Argument<*>.permissionSurfServerArgument(
     nodeName: String,
     optional: Boolean = false,
     block: Argument<*>.() -> Unit = {}
@@ -68,7 +68,7 @@ inline fun Argument<*>.permissionSurfServerArgument(
     PermissionSurfServerArgument(nodeName).setOptional(optional).apply(block)
 )
 
-inline fun CommandAPICommand.permissionSurfServerArgument(
+public inline fun CommandAPICommand.permissionSurfServerArgument(
     nodeName: String,
     optional: Boolean = false,
     block: Argument<*>.() -> Unit = {}

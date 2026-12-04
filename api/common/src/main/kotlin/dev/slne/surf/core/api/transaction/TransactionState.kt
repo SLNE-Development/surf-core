@@ -10,7 +10,7 @@ import kotlinx.serialization.Serializable
  * as audit records but no longer reserve or contribute funds.
  */
 @Serializable
-enum class TransactionState {
+public enum class TransactionState {
     /** The transaction is reserved and may still be committed or rolled back. */
     PENDING,
 

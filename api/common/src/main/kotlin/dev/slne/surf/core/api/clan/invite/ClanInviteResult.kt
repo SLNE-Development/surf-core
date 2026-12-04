@@ -11,31 +11,31 @@ import kotlinx.serialization.Serializable
  * @see ClanInvite
  */
 @Serializable
-sealed interface ClanInviteResult {
+public sealed interface ClanInviteResult {
     /**
      * Indicates that the invitation was successfully sent.
      *
      * @property invite the newly created invitation
      */
     @Serializable
-    data class Success(val invite: ClanInvite) : ClanInviteResult
+    public data class Success(val invite: ClanInvite) : ClanInviteResult
 
     /**
      * Indicates that the player already has a pending invitation from this clan.
      */
     @Serializable
-    data object AlreadyInvited : ClanInviteResult
+    public data object AlreadyInvited : ClanInviteResult
 
     /**
      * Indicates that the player is already a member of this or another clan.
      */
     @Serializable
-    data object AlreadyInClan : ClanInviteResult
+    public data object AlreadyInClan : ClanInviteResult
 
     /**
      * Indicates that the player has disabled receiving clan invitations, or ignores the inviter
      * (deliberately not told apart, so the inviter cannot see that they are ignored).
      */
     @Serializable
-    data object InvitationsDisabled : ClanInviteResult
+    public data object InvitationsDisabled : ClanInviteResult
 }

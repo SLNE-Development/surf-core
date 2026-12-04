@@ -13,7 +13,7 @@ import net.kyori.adventure.text.Component
  * This differs from unknown placeholders, whose changes cannot be observed directly and therefore
  * require periodic per-player rendering.
  */
-interface TabPlaceholder {
+public interface TabPlaceholder {
 
     /**
      * The tag name used to reference this placeholder from a template, without angle brackets.
@@ -21,12 +21,12 @@ interface TabPlaceholder {
      * Tag names must be lowercase and unique among all registered placeholders. Names reserved by
      * built-in placeholders cannot be registered.
      */
-    val tagName: String
+    public val tagName: String
 
     /**
      * Defines when this placeholder's value may have changed and should be evaluated again.
      */
-    val updates: UpdateCondition
+    public val updates: UpdateCondition
 
     /**
      * Resolves the current value of this placeholder.
@@ -36,7 +36,7 @@ interface TabPlaceholder {
      *
      * @return the current placeholder value
      */
-    fun value(): Component
+    public fun value(): Component
 }
 
 /**
@@ -47,7 +47,7 @@ interface TabPlaceholder {
  * @param value resolves the current placeholder value
  * @return a placeholder using the supplied configuration and value provider
  */
-fun tabPlaceholder(
+public fun tabPlaceholder(
     tagName: String,
     updates: UpdateCondition,
     value: () -> Component

@@ -11,39 +11,39 @@ import kotlinx.serialization.Serializable
  * @see dev.slne.surf.core.api.clan.SurfClanApi.createClan
  */
 @Serializable
-sealed interface ClanCreationResult {
+public sealed interface ClanCreationResult {
     /**
      * Indicates that the clan name or tag failed validation.
      *
      * @property reason the specific validation failure
      */
     @Serializable
-    data class InvalidTagOrName(val reason: ClanValidationResult) : ClanCreationResult
+    public data class InvalidTagOrName(val reason: ClanValidationResult) : ClanCreationResult
 
     /**
      * Indicates that the clan could not be created because the owner is already
      * a member of another clan.
      */
     @Serializable
-    data object OwnerIsAlreadyInClan : ClanCreationResult
+    public data object OwnerIsAlreadyInClan : ClanCreationResult
 
     /**
      * Indicates that a clan with the same name and tag already exists.
      */
     @Serializable
-    data object ClanAlreadyExists : ClanCreationResult
+    public data object ClanAlreadyExists : ClanCreationResult
 
     /**
      * Indicates that a clan with the same tag already exists.
      */
     @Serializable
-    data object ClanTagAlreadyExists : ClanCreationResult
+    public data object ClanTagAlreadyExists : ClanCreationResult
 
     /**
      * Indicates that a clan with the same name already exists.
      */
     @Serializable
-    data object ClanNameAlreadyExists : ClanCreationResult
+    public data object ClanNameAlreadyExists : ClanCreationResult
 
     /**
      * Indicates that the clan was successfully created.
@@ -51,5 +51,5 @@ sealed interface ClanCreationResult {
      * @property clan the newly created clan
      */
     @Serializable
-    data class Success(val clan: Clan) : ClanCreationResult
+    public data class Success(val clan: Clan) : ClanCreationResult
 }

@@ -10,6 +10,7 @@ import kotlin.time.Duration.Companion.days
 import net.kyori.adventure.text.format.ShadowColor
 import net.kyori.adventure.text.format.TextColor
 import org.jetbrains.annotations.ApiStatus
+import kotlin.time.Duration
 
 /**
  * Represents a mutable clan with the ability to perform administrative actions.
@@ -20,7 +21,7 @@ import org.jetbrains.annotations.ApiStatus
  * @see ClanView
  */
 @ApiStatus.NonExtendable
-interface Clan : ClanView {
+public interface Clan : ClanView {
     /**
      * The members of this clan as an immutable set; read the property again for the members after
      * a change (the set itself never changes).
@@ -32,16 +33,16 @@ interface Clan : ClanView {
      *
      * @param description the new description, or `null` to remove it
      */
-    suspend fun setDescription(description: String?)
+    public suspend fun setDescription(description: String?)
 
     /**
      * Updates the clan's Discord invite link.
      *
      * @param discordInvite the new Discord invite URL, or `null` to remove it
      */
-    suspend fun setDiscordInvite(discordInvite: String?)
+    public suspend fun setDiscordInvite(discordInvite: String?)
 
-    suspend fun changeClanTagColor(update: ClanTagColorUpdate)
+    public suspend fun changeClanTagColor(update: ClanTagColorUpdate)
 
     /**
      * Retrieves all pending invitations sent by this clan.
@@ -57,7 +58,7 @@ interface Clan : ClanView {
      * @param invitedBy the UUID of the member sending the invitation
      * @return a [ClanInviteResult] indicating the outcome of the invitation attempt
      */
-    suspend fun invite(invitee: UUID, invitedBy: UUID): ClanInviteResult
+    public suspend fun invite(invitee: UUID, invitedBy: UUID): ClanInviteResult
 
     /**
      * Revokes a pending invitation.
@@ -65,7 +66,7 @@ interface Clan : ClanView {
      * @param uuid the UUID of the invited player
      * @return `true` if the invitation was successfully revoked, `false` otherwise
      */
-    suspend fun revokeInvite(uuid: UUID): Boolean
+    public suspend fun revokeInvite(uuid: UUID): Boolean
 
     /**
      * Adds a new member to the clan.
@@ -75,7 +76,7 @@ interface Clan : ClanView {
      * @param addedBy the UUID of the member who added this player, or `null` if added by the system
      * @return a [ClanMemberAddResult] indicating the outcome of the add operation
      */
-    suspend fun addMember(uuid: UUID, role: ClanMemberRole, addedBy: UUID?): ClanMemberAddResult
+    public suspend fun addMember(uuid: UUID, role: ClanMemberRole, addedBy: UUID?): ClanMemberAddResult
 
     /**
      * Removes a member from the clan.
@@ -83,7 +84,7 @@ interface Clan : ClanView {
      * @param member the member to remove
      * @return `true` if the member was successfully removed, `false` otherwise
      */
-    suspend fun removeMember(member: ClanMember): Boolean
+    public suspend fun removeMember(member: ClanMember): Boolean
 
     /**
      * Removes a member from the clan by their UUID.
@@ -91,7 +92,7 @@ interface Clan : ClanView {
      * @param uuid the UUID of the member to remove
      * @return `true` if the member was successfully removed, `false` otherwise
      */
-    suspend fun removeMember(uuid: UUID): Boolean
+    public suspend fun removeMember(uuid: UUID): Boolean
 
     /**
      * Retrieves a specific member of this clan.
@@ -108,7 +109,7 @@ interface Clan : ClanView {
      *
      * @return `true` if the clan was successfully deleted, `false` otherwise
      */
-    suspend fun delete(): Boolean
+    public suspend fun delete(): Boolean
 
     /**
      * Returns a read-only view of this clan.
@@ -118,19 +119,19 @@ interface Clan : ClanView {
      *
      * @return an immutable view of this clan
      */
-    fun view(): ClanView
+    public fun view(): ClanView
 
-    companion object {
+    public companion object {
         /**
          * The default color for clan tags when no custom color is set.
          */
-        val DEFAULT_CLAN_TAG_BACKGROUND_COLOR: TextColor = TextColor.fromHexString("#39434f")
+        public val DEFAULT_CLAN_TAG_BACKGROUND_COLOR: TextColor = TextColor.fromHexString("#39434f")
             ?: error("Failed to parse default clan tag background color")
-        val DEFAULT_CLAN_TAG_FOREGROUND_COLOR: TextColor = TextColor.fromHexString("#f0f4f7")
+        public val DEFAULT_CLAN_TAG_FOREGROUND_COLOR: TextColor = TextColor.fromHexString("#f0f4f7")
             ?: error("Failed to parse default clan tag foreground color")
-        val DEFAULT_CLAN_TAG_SHADOW_COLOR: ShadowColor = ShadowColor.none()
+        public val DEFAULT_CLAN_TAG_SHADOW_COLOR: ShadowColor = ShadowColor.none()
 
-        val DEFAULT_CLAN_TAG_COLORS = ClanTagColor(
+        public val DEFAULT_CLAN_TAG_COLORS: ClanTagColor = ClanTagColor(
             DEFAULT_CLAN_TAG_FOREGROUND_COLOR,
             DEFAULT_CLAN_TAG_BACKGROUND_COLOR,
             DEFAULT_CLAN_TAG_SHADOW_COLOR
@@ -139,7 +140,7 @@ interface Clan : ClanView {
         /**
          * The minimum number of members required before a Discord link can be set.
          */
-        const val DISCORD_LINK_REQUIRED_MEMBERS = 30
+        public const val DISCORD_LINK_REQUIRED_MEMBERS: Int = 30
 
         /*
          * The clan tag is shown with growing reach the more active members a clan has (a whitelisted
@@ -149,13 +150,13 @@ interface Clan : ClanView {
          */
 
         /** Active members a clan needs before its tag is shown in the nametag above its members. */
-        const val NAMETAG_TAG_REQUIRED_ACTIVE_MEMBERS = 1
+        public const val NAMETAG_TAG_REQUIRED_ACTIVE_MEMBERS: Int = 1
 
         /** Active members a clan needs before its tag is shown behind its members in the tab list. */
-        const val TAB_TAG_REQUIRED_ACTIVE_MEMBERS = 10
+        public const val TAB_TAG_REQUIRED_ACTIVE_MEMBERS: Int = 10
 
         /** Active members a clan needs before its tag is shown in chat (the clan placeholders). */
-        const val CHAT_TAG_REQUIRED_ACTIVE_MEMBERS = 30
+        public const val CHAT_TAG_REQUIRED_ACTIVE_MEMBERS: Int = 30
 
         /**
          * A member counts as inactive once it has not been online anywhere on the network for
@@ -164,32 +165,32 @@ interface Clan : ClanView {
          * Must stay in sync with the threshold used by surf-web, which derives the same
          * distinction from `"surf-core".surf_players.last_seen`.
          */
-        val INACTIVE_AFTER = 90.days
+        public val INACTIVE_AFTER: Duration = 90.days
 
         /**
          * The minimum allowed length for a clan name.
          */
-        const val MIN_NAME_LENGTH = 3
+        public const val MIN_NAME_LENGTH: Int = 3
 
         /**
          * The maximum allowed length for a clan name.
          */
-        const val MAX_NAME_LENGTH = 16
+        public const val MAX_NAME_LENGTH: Int = 16
 
         /**
          * The minimum allowed length for a clan tag.
          */
-        const val MIN_TAG_LENGTH = 3
+        public const val MIN_TAG_LENGTH: Int = 3
 
         /**
          * The maximum allowed length for a clan tag.
          */
-        const val MAX_TAG_LENGTH = 4
+        public const val MAX_TAG_LENGTH: Int = 4
     }
 }
 
-suspend inline fun Clan.changeClanTagColor(
+public suspend inline fun Clan.changeClanTagColor(
     update: ClanTagColorUpdateBuilder.() -> Unit
-) = changeClanTagColor(
+): Unit = changeClanTagColor(
     ClanTagColor.update(update)
 )

@@ -12,7 +12,7 @@ import java.util.UUID
  * Called on a background thread (the streaming platform client's event thread or surf-core's
  * state sync), not necessarily the server's main thread; it must not block. An exception is logged and does not stop the other listeners.
  */
-fun interface StateChangeListener {
+public fun interface StateChangeListener {
 
     /**
      * Called when the state of a [StreamingPlatform] of a content creator has changed.
@@ -21,6 +21,6 @@ fun interface StateChangeListener {
      * @param streamingPlatform the streaming platform whose state changed
      * @param newState the new state
      */
-    fun onStateChanged(playerUuid: UUID, streamingPlatform: StreamingPlatform, newState: PlatformState)
+    public fun onStateChanged(playerUuid: UUID, streamingPlatform: StreamingPlatform, newState: PlatformState)
 
 }

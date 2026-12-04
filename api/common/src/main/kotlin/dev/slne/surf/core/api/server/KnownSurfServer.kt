@@ -16,7 +16,7 @@ import java.time.OffsetDateTime
  * @property firstSeen when it registered for the first time (since 3.1)
  * @property lastSeen when it was last seen running (updated on start and every 10 minutes)
  */
-data class KnownSurfServer(
+public data class KnownSurfServer(
     val name: String,
     val displayName: String,
     val category: String,
@@ -25,5 +25,5 @@ data class KnownSurfServer(
     val lastSeen: OffsetDateTime,
 ) {
     /** The live registry entry if the server is running now, `null` otherwise. */
-    fun running(): CommonSurfServer? = SurfCoreApi.commonServer(name)
+    public fun running(): CommonSurfServer? = SurfCoreApi.commonServer(name)
 }

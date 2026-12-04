@@ -6,18 +6,18 @@ import net.kyori.adventure.text.format.ShadowColor
 import net.kyori.adventure.text.format.TextColor
 
 @Serializable
-data class ClanTagColor(
+public data class ClanTagColor(
     val foregroundColor: @Contextual TextColor = Clan.DEFAULT_CLAN_TAG_FOREGROUND_COLOR,
     val backgroundColor: @Contextual TextColor = Clan.DEFAULT_CLAN_TAG_BACKGROUND_COLOR,
     val shadowColor: @Contextual ShadowColor = Clan.DEFAULT_CLAN_TAG_SHADOW_COLOR
 ) {
 
-    companion object {
-        inline fun update(block: ClanTagColorUpdateBuilder.() -> Unit): ClanTagColorUpdate {
+    public companion object {
+        public inline fun update(block: ClanTagColorUpdateBuilder.() -> Unit): ClanTagColorUpdate {
             return ClanTagColorUpdateBuilder().apply(block).build()
         }
 
-        fun clanTagColorOrNull(
+        public fun clanTagColorOrNull(
             foreground: TextColor?,
             background: TextColor?,
             shadow: ShadowColor?
@@ -32,7 +32,7 @@ data class ClanTagColor(
         }
     }
 
-    fun applyUpdate(update: ClanTagColorUpdate): ClanTagColor = copy(
+    public fun applyUpdate(update: ClanTagColorUpdate): ClanTagColor = copy(
         foregroundColor = update.foreground.resolve(
             foregroundColor,
             Clan.DEFAULT_CLAN_TAG_FOREGROUND_COLOR
@@ -49,5 +49,5 @@ data class ClanTagColor(
 }
 
 /** Applies [update] to this color, starting from the default colors when no color is set yet. */
-fun ClanTagColor?.update(update: ClanTagColorUpdate): ClanTagColor =
+public fun ClanTagColor?.update(update: ClanTagColorUpdate): ClanTagColor =
     (this ?: ClanTagColor()).applyUpdate(update)

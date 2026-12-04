@@ -18,22 +18,22 @@ import kotlinx.serialization.Serializable
  */
 @ConsistentCopyVisibility
 @Serializable
-data class TransactionData private constructor(val key: String, val value: String) {
+public data class TransactionData private constructor(val key: String, val value: String) {
 
-    companion object {
+    public companion object {
         /**
          * Creates a new [TransactionData] instance from the given key and value.
          *
          * @param key the metadata key
          * @param value the metadata value
          */
-        fun of(key: String, value: String) = TransactionData(key, value)
+        public fun of(key: String, value: String): TransactionData = TransactionData(key, value)
 
         /**
          * Creates a new [TransactionData] instance from a key-value [Pair].
          *
          * @param pair the key-value pair to convert
          */
-        fun byPair(pair: Pair<String, String>) = TransactionData(pair.first, pair.second)
+        public fun byPair(pair: Pair<String, String>): TransactionData = TransactionData(pair.first, pair.second)
     }
 }

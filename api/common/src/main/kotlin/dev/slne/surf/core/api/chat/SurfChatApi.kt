@@ -22,36 +22,36 @@ private val instance = requiredFeatureService<SurfChatApi>("chat")
  *
  * Everything about a single player is also available through [ChatCapability].
  */
-interface SurfChatApi {
+public interface SurfChatApi {
     /**
      * Adds [processor] to the chat pipeline of this server, ordered by [PreChatProcessor.order].
      * Unregister it with the returned handle when the plugin is disabled.
      */
-    fun registerChatProcessor(processor: PreChatProcessor): SurfRegistration
+    public fun registerChatProcessor(processor: PreChatProcessor): SurfRegistration
 
     /**
      * Adds [processor] to the end of the chat pipeline of this server. Unregister it with the
      * returned handle when the plugin is disabled.
      */
-    fun registerChatProcessor(processor: PostChatProcessor): SurfRegistration
+    public fun registerChatProcessor(processor: PostChatProcessor): SurfRegistration
 
     /**
      * Adds [redirector], which receives every chat message sent on this server. Unregister it with
      * the returned handle when the plugin is disabled.
      */
-    fun registerMessageRedirector(redirector: MessageRedirector): SurfRegistration
+    public fun registerMessageRedirector(redirector: MessageRedirector): SurfRegistration
 
     /** The ignore list of the player identified by [uuid] as cached on this server. */
-    fun cachedIgnoreList(uuid: UUID): List<IgnoreListEntry>
+    public fun cachedIgnoreList(uuid: UUID): List<IgnoreListEntry>
 
     /** Loads the ignore list of the player identified by [uuid] and caches it on this server. */
-    suspend fun ignoreList(uuid: UUID): List<IgnoreListEntry>
+    public suspend fun ignoreList(uuid: UUID): List<IgnoreListEntry>
 
     /** Deletes the signed message with [signature] for every player on this server. */
-    fun deleteMessage(signature: SignedMessage.Signature)
+    public fun deleteMessage(signature: SignedMessage.Signature)
 
     /** Deletes [messageData] on every server and marks it deleted by [deleter] in the history. */
-    suspend fun deleteRemoteMessage(deleter: UUID?, messageData: MessageData)
+    public suspend fun deleteRemoteMessage(deleter: UUID?, messageData: MessageData)
 
     /**
      * The chat history entries matching [filter], newest first, at most [HistoryFilter.limit].
@@ -60,20 +60,20 @@ interface SurfChatApi {
      *   expected failure; show the player a "try again" text)
      */
     @Throws(TimeoutCancellationException::class)
-    suspend fun lookupHistory(filter: HistoryFilter): ObjectList<HistoryEntry>
+    public suspend fun lookupHistory(filter: HistoryFilter): ObjectList<HistoryEntry>
 
     /**
      * Sends [signedMessage] from the player identified by [senderUuid], who must be on this
      * server, to the player identified by [targetUuid] anywhere in the network.
      */
-    suspend fun sendSignedMessage(
+    public suspend fun sendSignedMessage(
         senderUuid: UUID,
         targetUuid: UUID,
         signedMessage: SignedMessage,
         contentComponent: Component
     )
 
-    companion object : SurfChatApi by instance {
-        val INSTANCE: SurfChatApi get() = instance
+    public companion object : SurfChatApi by instance {
+        public val INSTANCE: SurfChatApi get() = instance
     }
 }

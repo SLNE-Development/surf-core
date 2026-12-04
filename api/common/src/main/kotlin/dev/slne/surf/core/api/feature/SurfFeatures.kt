@@ -13,9 +13,9 @@ import dev.slne.surf.core.api.InternalSurfCoreApi
  * instead of silently getting wrong values. Also thrown on a platform that does not provide the
  * feature's API at all (see the README's feature table), instead of a `ServiceConfigurationError`.
  */
-class FeatureDisabledException @JvmOverloads constructor(
-    val feature: String,
-    val server: String,
+public class FeatureDisabledException @JvmOverloads constructor(
+    public val feature: String,
+    public val server: String,
     message: String = "$feature is disabled on $server",
 ) : IllegalStateException(message)
 
@@ -24,7 +24,7 @@ class FeatureDisabledException @JvmOverloads constructor(
  * category in the config store; a switched-off feature loads nothing and its API throws
  * [FeatureDisabledException].
  */
-object SurfFeatures {
+public object SurfFeatures {
     @Volatile
     private var server: String = "unknown"
 
@@ -43,16 +43,16 @@ object SurfFeatures {
      * network-wide vanish state on Velocity), this is `true`. `false` for a feature whose API this
      * platform does not provide, once that API was first used.
      */
-    fun isEnabled(feature: String): Boolean = feature !in disabled && feature !in unavailable
+    public fun isEnabled(feature: String): Boolean = feature !in disabled && feature !in unavailable
 
     /** The features running on this server (empty until decided). */
-    fun enabledFeatures(): Set<String> = enabled.orEmpty()
+    public fun enabledFeatures(): Set<String> = enabled.orEmpty()
 
     /** The features this platform hosts but that are off on this server. */
-    fun disabledFeatures(): Set<String> = disabled
+    public fun disabledFeatures(): Set<String> = disabled
 
     /** Throws [FeatureDisabledException] when [feature] is off on this server. */
-    fun requireEnabled(feature: String) {
+    public fun requireEnabled(feature: String) {
         if (feature in disabled) throw FeatureDisabledException(feature, server)
         if (feature in unavailable) {
             throw FeatureDisabledException(feature, server, "$feature is not available on this platform ($server)")
@@ -61,7 +61,7 @@ object SurfFeatures {
 
     /** Called once by the surf-core platform plugin when it decided its features. */
     @InternalSurfCoreApi
-    fun install(server: String, enabled: Set<String>, disabled: Set<String>) {
+    public fun install(server: String, enabled: Set<String>, disabled: Set<String>) {
         this.server = server
         this.enabled = enabled
         this.disabled = disabled
@@ -73,7 +73,7 @@ object SurfFeatures {
      * implementation) makes [feature] unavailable: every call throws [FeatureDisabledException].
      */
     @InternalSurfCoreApi
-    fun <T : Any> guard(feature: String, type: Class<T>, target: T?): T {
+    public fun <T : Any> guard(feature: String, type: Class<T>, target: T?): T {
         if (target == null) unavailable += feature
         val proxy = Proxy.newProxyInstance(type.classLoader, arrayOf(type)) { proxy, method, args ->
             if (method.declaringClass == Any::class.java && target == null) {
@@ -101,7 +101,7 @@ object SurfFeatures {
  * catch it), not the `ServiceConfigurationError` of `requiredService`.
  */
 @InternalSurfCoreApi
-inline fun <reified T : Any> requiredFeatureService(feature: String): T {
+public inline fun <reified T : Any> requiredFeatureService(feature: String): T {
     val target = try {
         requiredService<T>()
     } catch (_: ServiceConfigurationError) {

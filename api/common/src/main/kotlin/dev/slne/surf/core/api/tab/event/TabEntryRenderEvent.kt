@@ -26,10 +26,10 @@ import net.kyori.adventure.text.Component
  * vanished player, so viewers allowed to see vanished players find them at the top. Paper only
  * accepts non-negative orders and lists a negative order as 0.
  */
-class TabEntryRenderEvent(
-    val playerUuid: UUID,
-    var name: Component,
-    var order: Int
+public class TabEntryRenderEvent(
+    public val playerUuid: UUID,
+    public var name: Component,
+    public var order: Int
 ) : SurfAsyncEvent(), SurfCancellableEvent {
 
     override var isCancelled: Boolean = false
@@ -40,5 +40,5 @@ class TabEntryRenderEvent(
      * When enabled, decorations may be added after
      * this event has been handled. Set this to `false` to use [name] exactly as provided by listeners.
      */
-    var decorate: Boolean = true
+    public var decorate: Boolean = true
 }

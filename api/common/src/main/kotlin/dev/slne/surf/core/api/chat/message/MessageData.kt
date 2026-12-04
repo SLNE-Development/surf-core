@@ -13,7 +13,7 @@ import net.kyori.adventure.text.Component
  * Represents a message in the chat system, including its content, metadata, and context.
  */
 @Serializable
-data class MessageData(
+public data class MessageData(
     /**
      * Represents the textual content of a message.
      *
@@ -85,12 +85,12 @@ data class MessageData(
      */
     val type: MessageType
 ) {
-    val plainMessage by lazy {
+    val plainMessage: String by lazy {
         message.plain()
     }
 
-    fun senderUser() = SurfPlayer(sender)
-    fun receiverUser() = receiver?.let(::SurfPlayer)
+    public fun senderUser(): SurfPlayer = SurfPlayer(sender)
+    public fun receiverUser(): SurfPlayer? = receiver?.let(::SurfPlayer)
 
-    fun withReceiver(receiver: UUID?) = copy(receiver = receiver)
+    public fun withReceiver(receiver: UUID?): MessageData = copy(receiver = receiver)
 }

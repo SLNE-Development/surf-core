@@ -11,4 +11,4 @@ import java.util.*
  * global server state but must schedule work on the player's entity scheduler to touch the player.
  * On Minestom it is fired directly from the player's tick.
  */
-class AfkStateChangeEvent(val playerUuid: UUID, val isAfk: Boolean) : SurfSyncEvent()
+public class AfkStateChangeEvent(public val playerUuid: UUID, public val isAfk: Boolean) : SurfSyncEvent()

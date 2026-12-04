@@ -6,7 +6,7 @@ import kotlin.time.Duration.Companion.minutes
 /**
  * Shared configuration for pending financial transactions.
  */
-object PendingTransactions {
+public object PendingTransactions {
     /**
      * The default lifetime of a pending reservation: five minutes.
      *
@@ -17,5 +17,5 @@ object PendingTransactions {
      * stays blocked that long. Callers should choose a shorter or longer timeout when the external
      * operation has a known service-level deadline.
      */
-    val DEFAULT_TIMEOUT: Duration = 5.minutes
+    public val DEFAULT_TIMEOUT: Duration = 5.minutes
 }

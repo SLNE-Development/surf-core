@@ -19,28 +19,28 @@ import java.math.BigDecimal
  * `currencies`); they are never created by plugins.
  */
 @ApiStatus.NonExtendable
-interface Currency : ComponentLike {
+public interface Currency : ComponentLike {
     /**
      * The unique technical name of this currency.
      *
      * This value is used for identification and lookup and must not exceed
      * [CURRENCY_NAME_MAX_LENGTH] characters.
      */
-    val name: String
+    public val name: String
 
     /**
      * The human-readable display name of this currency.
      *
      * This component is used when the currency itself is rendered as text.
      */
-    val displayName: Component
+    public val displayName: Component
 
     /**
      * Whether this currency is the default currency of the system.
      *
      * The default currency is `SurfTransactionApi.defaultCurrency`.
      */
-    val defaultCurrency: Boolean
+    public val defaultCurrency: Boolean
 
     /**
      * Whether this currency is enabled.
@@ -48,7 +48,7 @@ interface Currency : ComponentLike {
      * Operations on a disabled currency fail unless the caller passes `ignoreDisabled = true`.
      * The default currency is always enabled.
      */
-    val enabled: Boolean
+    public val enabled: Boolean
 
     /**
      * Whether amounts of this currency may be transferred between accounts.
@@ -59,7 +59,7 @@ interface Currency : ComponentLike {
      * Deposits and withdrawals are not affected. Premium currencies that are only bought with real
      * money and spent on the server are typically locked.
      */
-    val transferable: Boolean
+    public val transferable: Boolean
         get() = true
 
     /**
@@ -67,14 +67,14 @@ interface Currency : ComponentLike {
      *
      * This value must not exceed [CURRENCY_SYMBOL_MAX_LENGTH] characters.
      */
-    val symbol: String
+    public val symbol: String
 
     /**
      * The formatted component representation of the currency symbol.
      *
      * This component is typically used when formatting amounts.
      */
-    val symbolDisplay: Component
+    public val symbolDisplay: Component
 
     /**
      * The scale configuration of this currency.
@@ -82,7 +82,7 @@ interface Currency : ComponentLike {
      * The scale defines how many fractional digits are supported and how
      * values are rounded or normalized.
      */
-    val scale: CurrencyScale
+    public val scale: CurrencyScale
 
     /**
      * The minimum balance of an account in this currency (usually zero).
@@ -91,7 +91,7 @@ interface Currency : ComponentLike {
      * balance below this value, unless its minimum check is ignored. It does not limit the amount
      * of a single transaction.
      */
-    val minimumAmount: BigDecimal
+    public val minimumAmount: BigDecimal
 
     /**
      * Formats the given [amount] as a currency component.
@@ -103,10 +103,10 @@ interface Currency : ComponentLike {
      * @param color the text color applied to the numeric value
      * @return a formatted currency component
      */
-    fun format(amount: BigDecimal, color: TextColor): Component
+    public fun format(amount: BigDecimal, color: TextColor): Component
 
     /** [format] with the default value color. */
-    fun format(amount: BigDecimal): Component = format(amount, Colors.VARIABLE_VALUE)
+    public fun format(amount: BigDecimal): Component = format(amount, Colors.VARIABLE_VALUE)
 
     /**
      * Formats the given [amount] as a currency component.
@@ -118,23 +118,23 @@ interface Currency : ComponentLike {
      * @param color the text color applied to the numeric value
      * @return a formatted currency component
      */
-    fun format(amount: Double, color: TextColor): Component =
+    public fun format(amount: Double, color: TextColor): Component =
         format(amount.toBigDecimal(), color)
 
     /** [format] with the default value color. */
-    fun format(amount: Double): Component = format(amount.toBigDecimal(), Colors.VARIABLE_VALUE)
+    public fun format(amount: Double): Component = format(amount.toBigDecimal(), Colors.VARIABLE_VALUE)
 
     override fun asComponent(): Component = displayName
 
-    companion object {
+    public companion object {
         /**
          * The maximum allowed length of a currency name.
          */
-        const val CURRENCY_NAME_MAX_LENGTH = 16
+        public const val CURRENCY_NAME_MAX_LENGTH: Int = 16
 
         /**
          * The maximum allowed length of a currency symbol.
          */
-        const val CURRENCY_SYMBOL_MAX_LENGTH = 16
+        public const val CURRENCY_SYMBOL_MAX_LENGTH: Int = 16
     }
 }

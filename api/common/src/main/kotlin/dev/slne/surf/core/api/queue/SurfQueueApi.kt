@@ -11,28 +11,28 @@ private val instance = requiredFeatureService<SurfQueueApi>("queue")
  *
  * Every server has exactly one [SurfQueue]; it is created on first access.
  */
-interface SurfQueueApi {
+public interface SurfQueueApi {
 
     /** The queue of players waiting to join the server named [serverName]. */
-    fun queue(serverName: String): SurfQueue
+    public fun queue(serverName: String): SurfQueue
 
     /** The queue of players waiting to join [server]. */
-    fun queue(server: SurfServer): SurfQueue = queue(server.name)
+    public fun queue(server: SurfServer): SurfQueue = queue(server.name)
 
     /**
      * Resolves how many players may currently be sent to a server. Game servers use it to decide
      * how many queued players to transfer; replace it with [replaceAvailableSlotsProvider].
      */
-    val availableSlotsProvider: SurfQueueAvailableSlotsProvider
+    public val availableSlotsProvider: SurfQueueAvailableSlotsProvider
 
     /**
      * Makes [provider] the [availableSlotsProvider] of this server. Unregistering the returned
      * handle puts back the provider that was in use before, unless another plugin replaced
      * [provider] in the meantime (then only that later provider stays).
      */
-    fun replaceAvailableSlotsProvider(provider: SurfQueueAvailableSlotsProvider): SurfRegistration
+    public fun replaceAvailableSlotsProvider(provider: SurfQueueAvailableSlotsProvider): SurfRegistration
 
-    companion object : SurfQueueApi by instance {
-        val INSTANCE: SurfQueueApi get() = instance
+    public companion object : SurfQueueApi by instance {
+        public val INSTANCE: SurfQueueApi get() = instance
     }
 }

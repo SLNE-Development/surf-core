@@ -4,7 +4,7 @@ import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
 @Serializable
-data class TexturesProperty(
+public data class TexturesProperty(
     @SerialName("SKIN")
     val skin: TextureProperty? = null,
 

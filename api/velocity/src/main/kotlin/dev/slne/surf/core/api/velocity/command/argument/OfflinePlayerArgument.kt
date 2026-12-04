@@ -24,9 +24,9 @@ import java.util.*
  * known player names; a vanished player the sender may not see only appears among the known names,
  * exactly like an offline player.
  *
- * The value is a lookup that starts when the command awaits it ([CommandArgumentLookups.lookupOfflinePlayer]):
+ * The value is a running lookup ([CommandArgumentLookups.lookupOfflinePlayer]):
  * `args.get<Deferred<SurfPlayer?>>("target").await()` in a suspending executor. A failing lookup
- * is thrown by `await()`; a command that never awaits causes no lookup.
+ * is thrown by `await()` and is lost if the command never awaits it.
  */
 @Suppress("UNCHECKED_CAST")
 open class OfflinePlayerArgument(nodeName: String) :

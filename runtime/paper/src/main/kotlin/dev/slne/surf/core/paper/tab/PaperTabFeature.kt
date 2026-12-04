@@ -58,7 +58,8 @@ object PaperTabFeature : PaperFeature {
     /**
      * Gives back what this feature subscribed to itself. The Bukkit [PlayerListener] goes with the
      * plugin (Paper unregisters a disabled plugin's listeners); the clan, content creator and
-     * friends hooks live in the shared client and end with its connections, as on Minestom.
+     * friends hooks are in-memory listeners of the shared client that are not removed (also not on
+     * Minestom) and do nothing once the tab list is stopped.
      */
     override suspend fun onDisable() {
         SurfEventBus.unregisterListeners(VanishListener)

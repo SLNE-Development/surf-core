@@ -215,7 +215,8 @@ results may grow in minor releases: give every `when` over them an `else` branch
 ## Players: history and playtime
 
 - New: `HistoryCapability.hasPlayedBefore()` (whether the network knows the uuid) and
-  `lastServerName()` (current server, or the server the player left from).
+  `lastServerName()` / `lastServer()` (current server, or the server the player left from; the
+  latter as `KnownSurfServer`).
 - New: `NameHistory.latest` and `name in nameHistory` (ignoring case).
 - `PlaytimeCapability.totalPlaytime()`, `playtimeOnServer(...)` and `playtimeInCategory(...)`
   return `kotlin.time.Duration` instead of seconds as `Long`

@@ -239,7 +239,7 @@ The API audit (API-04 … API-27) proposed more than 3.1 contains. What is decid
 - **More player actions (API-24, API-25).** `sendOrQueue(server)` (connect, or enqueue with the
   position as `SurfConnectResult` variant), `disconnect(reason)` with a result, a forwarding
   `audience()` for titles, action bars and sounds instead of making `SurfPlayer` an `Audience`.
-- **Offline players (API-26).** `lastServer()` as `KnownSurfServer` is a one-liner over
-  `lastServerName()` and `SurfCoreApi.knownServer`; LuckPerms meta stays out of `api/common`.
+- **Offline players (API-26).** Name history lookups by time (`at(time)`) need the first use of a
+  name, which the history does not store; LuckPerms meta stays out of `api/common`.
 - **Playtime queries (API-27).** A `since` parameter on the capability sums and `topServers(limit,
   since)` need new RPC queries in the microservice (server-side aggregation).

@@ -53,6 +53,8 @@ object ChatLinks {
 
         Locale.getISOCountries().mapTo(this) { it.lowercase(Locale.ROOT) }
         addAll(listOf("uk", "eu", "ac", "su"))
+        // Not delegated, but links before this list was complete; kept so nothing is found less.
+        addAll(listOf("web", "server", "gaming"))
     }
 
     /**

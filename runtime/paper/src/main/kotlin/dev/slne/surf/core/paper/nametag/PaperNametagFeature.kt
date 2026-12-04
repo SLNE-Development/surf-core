@@ -29,6 +29,8 @@ import org.bukkit.event.player.PlayerQuitEvent
 object PaperNametagFeature : PaperFeature {
     override val name = "nametag"
 
+    private var luckPermsSubscription: AutoCloseable? = null
+
     override suspend fun onLoad() {
         NametagConfig.init()
     }
@@ -36,10 +38,15 @@ object PaperNametagFeature : PaperFeature {
     override suspend fun onEnable() {
         NametagListener.register()
 
-        subscribeToLuckPermsUserChanges(LuckPermsHook::updatePlayer)
+        luckPermsSubscription = subscribeToLuckPermsUserChanges(LuckPermsHook::updatePlayer)
 
         ClanHook.createListeners()
         ContentCreatorHook.registerListener()
+    }
+
+    override suspend fun onDisable() {
+        luckPermsSubscription?.close()
+        luckPermsSubscription = null
     }
 
     /** After the core verified the session, like every feature hook (and as on Minestom). */

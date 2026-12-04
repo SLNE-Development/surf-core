@@ -295,6 +295,7 @@ private fun suicideCommand() = commandTree("suicide") {
     playerExecutor { player, _ ->
         player.inventory.clear()
         player.exp = 0f
+        player.level = 0
         player.kill()
 
         player.sendTranslated("essentials.suicide.self")
@@ -306,6 +307,7 @@ private fun suicideCommand() = commandTree("suicide") {
             val player: Player = args.get("player")
             player.inventory.clear()
             player.exp = 0f
+            player.level = 0
             player.kill()
 
             // As on Paper: the target learns who did it, the executor gets a summary (unless they

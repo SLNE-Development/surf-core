@@ -1,6 +1,7 @@
 package dev.slne.surf.core.core.client
 
 import dev.slne.surf.core.core.client.player.KnownPlayerNames
+import dev.slne.surf.core.core.client.protocol.ProtocolVersionCheck
 import dev.slne.surf.core.core.client.settings.redis.SettingsRedisListener
 import dev.slne.surf.core.core.client.vanish.VanishedPlayers
 import dev.slne.surf.core.core.common.CORE_CONNECTION_NAME
@@ -108,8 +109,12 @@ object SurfCoreClient {
         connectRedis()
     }
 
-    /** Starts the background work every platform needs once connected (name suggestions cache). */
+    /**
+     * Starts the background work every platform needs once connected: the protocol version check
+     * against the microservice and the name suggestions cache.
+     */
     fun start(scope: CoroutineScope) {
+        ProtocolVersionCheck.start(scope)
         KnownPlayerNames.startPulling(scope)
     }
 

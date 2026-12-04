@@ -34,8 +34,8 @@ interface QueueCapability {
     suspend fun isQueued(serverName: String): Boolean = SurfQueueApi.queue(serverName).isQueued(uuid)
 
     /**
-     * The 0-based position of this player in the queue of the server named [serverName], or `null`
-     * if they are not queued there.
+     * The 1-based position of this player in the queue of the server named [serverName] (1 = next to
+     * be sent), or `null` if they are not queued there.
      */
     suspend fun queuePosition(serverName: String): Int? =
         SurfQueueApi.queue(serverName).getPosition(uuid)

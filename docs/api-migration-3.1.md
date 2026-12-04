@@ -223,3 +223,9 @@ results may grow in minor releases: give every `when` over them an `else` branch
   seconds-based functions.
 - `SurfPlayer` stays a value class (see `docs/api-conventions.md`); its KDoc now says when it is
   boxed and that it is meant for Kotlin, not Java.
+
+## Queue positions are 1-based
+
+`SurfQueue.getPosition(uuid)` and `QueueCapability.queuePosition(serverName)` return the 1-based
+position (1 = next to be sent), like `getAllUuidsWithPosition` always did and like players see it.
+3.0 returned the 0-based Redis rank: remove a `+ 1` you added for display.

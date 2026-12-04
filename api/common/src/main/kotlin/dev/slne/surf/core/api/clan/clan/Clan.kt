@@ -22,7 +22,8 @@ import org.jetbrains.annotations.ApiStatus
 @ApiStatus.NonExtendable
 interface Clan : ClanView {
     /**
-     * A mutable set of all members in this clan.
+     * The members of this clan as an immutable set; read the property again for the members after
+     * a change (the set itself never changes).
      */
     override val members: Set<ClanMember>
 

@@ -7,7 +7,10 @@ import net.kyori.adventure.text.Component
 interface ContentCreatorCapability {
     val uuid: UUID
 
-    /** This player as a content creator, or `null` if they have no linked streaming platform. */
+    /**
+     * This player as a content creator, or `null` if they have no linked streaming platform or are
+     * not on this server (creators are only loaded where they are online).
+     */
     fun contentCreator(): ContentCreator? = SurfContentCreatorApi.contentCreator(uuid)
 
     /** Whether this player is currently live on any platform. */

@@ -51,7 +51,8 @@ interface SurfQueue {
     suspend fun isQueued(uuid: UUID): Boolean
 
     /**
-     * Returns the 0-based position of [uuid] in the queue, or `null` if not queued.
+     * Returns the 1-based position of [uuid] in the queue (1 = next to be sent), or `null` if not
+     * queued. Since 3.1; 3.0 returned the 0-based Redis rank.
      */
     suspend fun getPosition(uuid: UUID): Int?
 

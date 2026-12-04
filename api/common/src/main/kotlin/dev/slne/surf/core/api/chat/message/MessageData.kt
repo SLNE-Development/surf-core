@@ -33,14 +33,7 @@ data class MessageData(
     val messageUuid: @Contextual UUID,
 
     /**
-     * Represents the sender of the message within the chat system.
-     *
-     * This property refers to a `User` instance that encapsulates the details of the user
-     * who sent the message, including their unique identifier, name, and other related properties.
-     *
-     * It is used throughout various messaging operations, such as formatting and validating
-     * messages in different contexts, determining sender permissions, and providing additional
-     * sender-specific interactions.
+     * The UUID of the player who sent the message ([senderUser] gives the [SurfPlayer]).
      */
     val sender: @Contextual UUID,
 
@@ -57,7 +50,7 @@ data class MessageData(
     val receiver: @Contextual UUID?,
 
     /**
-     * Represents the timestamp when the message was sent, measured in milliseconds since the epoch (January 1, 1970, 00:00:00 GMT).
+     * When the message was sent.
      */
     val sentAt: @Contextual OffsetDateTime,
 

@@ -1,6 +1,6 @@
 package dev.slne.surf.core.api.player
 
-import dev.slne.surf.core.api.server.connection.SurfServerConnectResult
+import dev.slne.surf.core.api.server.connection.SurfConnectResult
 
 /** The outcome of [PresenceCapability.teleportTo] / [SurfPresenceApi.teleport]. */
 sealed interface SurfTeleportResult {
@@ -27,5 +27,5 @@ sealed interface SurfTeleportResult {
     data object TargetNotHere : SurfTeleportResult
 
     /** Moving the player to the target's server failed; [result] says why. */
-    data class TransferFailed(val result: SurfServerConnectResult) : SurfTeleportResult
+    data class TransferFailed(val result: SurfConnectResult) : SurfTeleportResult
 }

@@ -2,7 +2,7 @@ package dev.slne.surf.core.core.common.transfer
 
 import dev.slne.surf.core.api.player.SurfPlayer
 import dev.slne.surf.core.api.server.SurfServer
-import dev.slne.surf.core.api.server.connection.SurfServerConnectResult
+import dev.slne.surf.core.core.common.transfer.SurfServerConnectResult
 import dev.slne.surf.core.core.common.CoreInstance
 import dev.slne.surf.redis.event.RedisEvent
 import dev.slne.surf.redis.request.RedisRequest

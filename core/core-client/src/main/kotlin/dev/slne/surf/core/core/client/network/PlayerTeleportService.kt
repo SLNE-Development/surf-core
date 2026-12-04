@@ -3,7 +3,7 @@ package dev.slne.surf.core.core.client.network
 import dev.slne.surf.core.api.player.SurfPlayer
 import dev.slne.surf.core.api.player.SurfTeleportResult
 import dev.slne.surf.core.api.server.SurfServer
-import dev.slne.surf.core.api.server.connection.SurfServerConnectResult
+import dev.slne.surf.core.api.server.connection.SurfConnectResult
 import dev.slne.surf.core.core.common.CoreInstance
 import dev.slne.surf.core.core.common.transfer.redis.SurfPlayerTeleportRequestRedisEvent
 
@@ -40,7 +40,7 @@ object PlayerTeleportService {
         playerOnline: Boolean,
         playerServer: SurfServer?,
         targetServer: SurfServer?,
-        send: suspend (SurfServer) -> SurfServerConnectResult,
+        send: suspend (SurfServer) -> SurfConnectResult,
         requestTeleport: () -> Unit,
         teleportLocally: (suspend () -> Boolean)?,
     ): SurfTeleportResult {
@@ -49,7 +49,7 @@ object PlayerTeleportService {
 
         if (playerServer != targetServer) {
             val result = send(targetServer)
-            if (!result.isSuccessful()) return SurfTeleportResult.TransferFailed(result)
+            if (!result.isSuccessful) return SurfTeleportResult.TransferFailed(result)
             requestTeleport()
             return SurfTeleportResult.Requested
         }

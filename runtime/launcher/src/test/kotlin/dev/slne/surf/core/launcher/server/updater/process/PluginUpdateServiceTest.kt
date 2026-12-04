@@ -180,5 +180,23 @@ class PluginUpdateServiceTest {
         })
     }
 
+    @Test
+    fun `a staged update of a plugin the check no longer considers is dropped`() = runBlocking {
+        publish("v3.0.10", "surf-core-paper-3.0.10-all.jar" to TestJars.paper(source.resolve("a.jar"), "surf-core-paper", "3.0.10"))
+        val plugin = installed("surf-core-paper", "3.0.9")
+        service(latestTag = "v3.0.10").update(listOf(plugin), null)
+
+        // A manifest that does not list the plugin leaves it alone: also its staged update.
+        val manifest = UpdateManifest.parse("plugins:\n  surf-redis-paper: 1.12.1\n")
+        assertTrue(service().update(listOf(plugin), manifest).isEmpty())
+        assertTrue(StagedUpdates(plugins).applyAll().isEmpty())
+
+        // Same for a plugin that is now ignored (the scanner leaves it out).
+        service(latestTag = "v3.0.10").update(listOf(plugin), null)
+        assertTrue(service(latestTag = "v3.0.10").update(emptyList(), null).isEmpty())
+        assertTrue(StagedUpdates(plugins).applyAll().isEmpty())
+        assertTrue(Files.isRegularFile(plugin.jarPath))
+    }
+
     private fun v(value: String) = checkNotNull(Version.parse(value))
 }

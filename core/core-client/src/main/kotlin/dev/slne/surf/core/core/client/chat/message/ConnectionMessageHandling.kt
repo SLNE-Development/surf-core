@@ -1,7 +1,8 @@
 package dev.slne.surf.core.core.client.chat.message
 
 /**
- * How the chat feature handles the vanilla join or quit message of a player on Paper.
+ * How the chat feature handles the join or quit message of a player: on Paper including the
+ * vanilla message, on Minestom (which has none) with `vanillaMessagePresent = true`.
  *
  * A message another plugin removed is left alone, and
  * the announcement (the surf `PlayerJoinMessageEvent` / `PlayerQuitMessageEvent`, our message and,

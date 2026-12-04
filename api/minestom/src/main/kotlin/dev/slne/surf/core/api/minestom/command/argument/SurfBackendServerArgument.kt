@@ -1,5 +1,6 @@
 package dev.slne.surf.core.api.minestom.command.argument
 
+import dev.slne.surf.core.api.command.CommandArgumentLookups
 import dev.slne.surf.api.core.messages.adventure.buildText
 import dev.slne.surf.api.minestom.command.CommandAPI
 import dev.slne.surf.api.minestom.command.CommandAPICommand
@@ -22,10 +23,7 @@ class SurfBackendServerArgument(nodeName: String) :
     init {
         replaceSuggestions(
             ArgumentSuggestions.stringCollection {
-                SurfCoreApi
-                    .getServers()
-                    .filter { it.isBackend() }
-                    .map { it.name }
+                CommandArgumentLookups.backendServerNames()
             }
         )
     }

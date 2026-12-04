@@ -1,5 +1,6 @@
 package dev.slne.surf.core.velocity.maintenance
 
+import dev.slne.surf.core.core.client.essentials.logic.countdownThresholds
 import dev.slne.surf.api.core.util.logger
 import dev.slne.surf.core.core.client.SurfCoreClient
 import dev.slne.surf.core.velocity.maintenance.redis.event.MaintenanceKickRedisEvent
@@ -225,21 +226,13 @@ data class MaintenanceCountdown(val server: String?, val startedAt: Long, val en
     }
 
     companion object {
-        /** Whether [remainingSeconds] of a countdown of [totalSeconds] is announced. */
-        fun shouldNotify(remainingSeconds: Long, totalSeconds: Long): Boolean {
-            val thresholds = mutableSetOf<Long>()
-
-            var current = totalSeconds
-            while (current > 600) {
-                current /= 2
-                thresholds.add(current)
-            }
-
-            val finerSteps = listOf(300L, 180L, 120L, 60L, 30L, 15L, 10L, 5L, 3L, 2L, 1L)
-            thresholds.addAll(finerSteps.filter { it < totalSeconds })
-
-            return remainingSeconds in thresholds
-        }
+        /**
+         * Whether [remainingSeconds] of a countdown of [totalSeconds] is announced: the shared
+         * [countdownThresholds] with their defaults (the proxy does not read the Paper/Minestom
+         * `essentials/restart` config). The start is announced by [announcement] itself.
+         */
+        fun shouldNotify(remainingSeconds: Long, totalSeconds: Long): Boolean =
+            remainingSeconds in countdownThresholds(totalSeconds)
     }
 }
 

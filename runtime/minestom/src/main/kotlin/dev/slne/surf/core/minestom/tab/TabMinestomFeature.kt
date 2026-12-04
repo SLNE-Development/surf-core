@@ -20,20 +20,26 @@ object TabMinestomFeature : MinestomFeature {
 
     private var luckPermsSubscription: AutoCloseable? = null
 
+    /** Only what must exist before Redis is frozen, as on Paper. */
     override suspend fun onLoad() {
         TablistConfigFile.init()
         TabRedisLoader.register()
+    }
 
+    /**
+     * Starts rendering in the same phase as on Paper: after Redis is connected and every earlier
+     * feature (clan, content creator, vanish) is enabled.
+     */
+    override suspend fun onEnable() {
         TablistService.start()
 
         luckPermsSubscription = subscribeToLuckPermsUserChanges(LuckPermsHook::updatePlayerInTablist)
+        SurfEventBus.registerListeners(AfkListener)
+
+        // Clans and content creators are bundled in the same plugin and enabled before tab.
         ClanHook.createListeners()
         ContentCreatorHook.registerListener()
         FriendsHook.createListeners()
-    }
-
-    override suspend fun onEnable() {
-        SurfEventBus.registerListeners(AfkListener)
     }
 
     override fun adminActions() = tabAdminActions()

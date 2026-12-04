@@ -1,5 +1,6 @@
 package dev.slne.surf.core.api.velocity.command.argument
 
+import dev.slne.surf.core.api.command.CommandArgumentLookups
 import com.mojang.brigadier.arguments.StringArgumentType
 import com.mojang.brigadier.context.CommandContext
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType
@@ -47,10 +48,7 @@ open class PlayerArgument(nodeName: String) :
     init {
         replaceSuggestions(
             ArgumentSuggestions.stringCollection { info ->
-                val input = info.currentArg.orEmpty()
-                SurfCoreApi.onlinePlayers(info.sender.asPlayerViewer()).mapNotNull { player ->
-                    player.name?.takeIf { it.startsWith(input, ignoreCase = true) }
-                }
+                CommandArgumentLookups.onlinePlayerSuggestions(info.sender.asPlayerViewer(), info.currentArg.orEmpty())
             }
         )
     }

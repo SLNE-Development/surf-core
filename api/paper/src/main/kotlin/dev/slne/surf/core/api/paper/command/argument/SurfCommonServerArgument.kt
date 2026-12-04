@@ -1,5 +1,6 @@
 package dev.slne.surf.core.api.paper.command.argument
 
+import dev.slne.surf.core.api.command.CommandArgumentLookups
 import dev.jorel.commandapi.CommandAPICommand
 import dev.jorel.commandapi.CommandTree
 import dev.jorel.commandapi.arguments.Argument
@@ -20,7 +21,7 @@ class SurfServerArgument(nodeName: String) :
     init {
         this.replaceSuggestions(
             ArgumentSuggestions.stringCollection {
-                SurfCoreApi.getCommonServers().map { it.name }
+                CommandArgumentLookups.serverNames()
             }
         )
     }

@@ -10,8 +10,8 @@ import com.velocitypowered.api.event.proxy.ProxyShutdownEvent
 import com.velocitypowered.api.plugin.PluginContainer
 import com.velocitypowered.api.plugin.annotation.DataDirectory
 import com.velocitypowered.api.proxy.ProxyServer
+import dev.slne.surf.core.core.client.ClientStartup
 import dev.slne.surf.core.core.client.SurfCoreClient
-import dev.slne.surf.core.core.client.config.ConfigStore
 import dev.slne.surf.core.core.client.feature.FeatureSwitches
 import dev.slne.surf.core.core.common.config.ConfigIdentity
 import dev.slne.surf.core.velocity.config.ConfigVelocityFeature
@@ -96,27 +96,20 @@ class SurfCoreVelocityPlugin @Inject constructor(
         eventManager.register(this, VelocityErrorReporting.Listener)
 
         try {
-            // The one RabbitMQ/Redis connection of surf-core, shared by every feature, see
-            // SurfCoreClient.
-            SurfCoreClient.load(dataPath)
-            SurfCoreClient.connectRabbit()
-
-            // The config store decides which features run here (from its cache file when the
-            // microservice is not reachable yet), so it starts before any feature loads.
-            ConfigStore.start(ConfigIdentity(surfServerConfig.serverName, surfServerConfig.serverCategory), dataPath)
-            val decision = FeatureSwitches.load(allFeatures.map { it.descriptor }, dataPath)
-            features = allFeatures.filter { it.id in decision.enabled }
-
-            // Features register everything Redis needs here, before Redis is frozen.
-            features = features.filter { feature -> runPhase(feature, "load") { feature.onLoad() } }
-            if (shuttingDown) return
-
-            try {
-                SurfCoreClient.connectRedis()
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: Exception) {
-                return failStartup("Redis could not be connected", e)
+            // Connections, config store, feature switches, feature load, Redis: see ClientStartup.
+            // Unlike Paper and Minestom, a failing feature is left out (runPhase) unless it is
+            // critical; then the start is aborted before Redis is connected.
+            features = try {
+                ClientStartup<VelocityFeature>(
+                    dataPath,
+                    identity = { ConfigIdentity(surfServerConfig.serverName, surfServerConfig.serverCategory) },
+                    descriptor = { it.descriptor },
+                ).load(allFeatures) { enabled ->
+                    enabled.filter { feature -> runPhase(feature, "load") { feature.onLoad() } }
+                        .takeUnless { shuttingDown }
+                } ?: return
+            } catch (e: ClientStartup.RedisConnectFailure) {
+                return failStartup("Redis could not be connected", e.cause as Exception)
             }
 
             // The core (first feature) registers this proxy in its onEnable, before any other

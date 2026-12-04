@@ -12,7 +12,7 @@ import dev.slne.surf.core.core.client.friends.command.*
 import dev.slne.surf.core.core.client.friends.friendRequestAnswerFailureMessage
 import dev.slne.surf.core.core.client.i18n.language
 import dev.slne.surf.core.core.common.permission.CorePermissions
-import dev.slne.surf.core.paper.command.CONFIRMATION_LIFETIME
+import dev.slne.surf.core.core.client.command.CONFIRMATION_LIFETIME
 import dev.slne.surf.core.paper.command.helpExecutor
 import dev.slne.surf.core.paper.command.page
 import dev.slne.surf.core.paper.command.pageArgument

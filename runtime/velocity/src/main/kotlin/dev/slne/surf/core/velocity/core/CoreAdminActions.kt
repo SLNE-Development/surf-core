@@ -1,5 +1,6 @@
 package dev.slne.surf.core.velocity.core
 
+import dev.slne.surf.core.core.client.command.CONFIRMATION_LIFETIME
 import com.velocitypowered.api.proxy.Player
 import dev.slne.surf.api.core.util.logger
 import com.github.shynixn.mccoroutine.velocity.launch
@@ -325,7 +326,10 @@ private suspend fun shutdownService(source: CommandSource, service: CommonSurfSe
                 "server" to service.name, "count" to service.getPlayerCount(),
             ),
             SurfTranslations.translator.raw("core.service.shutdown-warning", language),
-            ClickEvent.callback { plugin.container.launch { performShutdown(source, service, reason) } },
+            // Valid as long as every other confirmation button (it used Adventure's default).
+            ClickEvent.callback({ plugin.container.launch { performShutdown(source, service, reason) } }) {
+                it.lifetime(CONFIRMATION_LIFETIME)
+            },
         )
     )
 }

@@ -27,9 +27,9 @@ object ConnectionListener : Listener {
         val player = event.player
 
         pendingFlyRestore.add(player.uniqueId)
-        VanishService.syncQueue(player)
+        val vanished = VanishService.restoreOnJoin(player)
 
-        if (player.isVanished) {
+        if (vanished) {
             event.joinMessage(null)
             VanishService.refreshPriority(player)
         }
@@ -40,7 +40,7 @@ object ConnectionListener : Listener {
             }
         }
 
-        if (player.isVanished) {
+        if (vanished) {
             if (VanishService.isSpectating(player.uniqueId)) {
                 VanishService.createAndShowScoreboard(player)
             }

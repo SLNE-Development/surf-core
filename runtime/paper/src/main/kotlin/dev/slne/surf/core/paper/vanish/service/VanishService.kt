@@ -4,7 +4,6 @@ import dev.slne.surf.core.paper.coroutine.FeatureLane
 import dev.slne.surf.api.core.font.toSmallCaps
 import dev.slne.surf.api.core.messages.Colors
 import dev.slne.surf.api.core.messages.adventure.buildText
-import dev.slne.surf.api.core.minimessage.miniMessage
 import dev.slne.surf.api.core.util.toObjectList
 import dev.slne.surf.api.core.util.toObjectSet
 import dev.slne.surf.api.paper.glow.SurfGlowingApi
@@ -14,12 +13,18 @@ import dev.slne.surf.api.paper.util.forEachPlayerInRegion
 import dev.slne.surf.core.api.vanish.event.PlayerReappearEvent
 import dev.slne.surf.core.api.vanish.event.PlayerVanishEvent
 import dev.slne.surf.core.core.client.SurfCoreClient
+import dev.slne.surf.core.core.client.chat.config.chatConfig
+import dev.slne.surf.core.core.client.chat.config.isChatConfigLoaded
+import dev.slne.surf.core.core.client.chat.message.format.buildConnectionMessage
 import dev.slne.surf.core.core.client.i18n.SurfTranslations
 import dev.slne.surf.core.core.client.i18n.language
 import dev.slne.surf.core.core.client.i18n.sendTranslated
 import dev.slne.surf.core.core.client.i18n.translate
 import dev.slne.surf.core.core.client.util.luckPermsPrefix
 import dev.slne.surf.core.core.client.vanish.VanishedPlayers
+import dev.slne.surf.core.core.common.permission.CorePermissions
+import dev.slne.surf.core.paper.chat.listener.alwaysShowsConnectionMessages
+import dev.slne.surf.core.paper.chat.listener.receivesConnectionMessage
 import dev.slne.surf.core.paper.plugin
 import dev.slne.surf.core.paper.vanish.config.vanishConfig
 import dev.slne.surf.core.paper.vanish.listener.HotkeyListener
@@ -74,7 +79,7 @@ object VanishService {
             createAndShowScoreboard(player)
         }
 
-        val spoofMessage = spoofedConnectionMessage(player, "<red>-")
+        val spoofMessage = spoofedConnectionMessage(player, joined = false)
 
         vanishLane.launch(plugin) {
             forEachPlayerInRegion(plugin, { onlinePlayer ->
@@ -87,7 +92,7 @@ object VanishService {
                         onlinePlayer.hidePlayer(plugin, player)
                     }
 
-                    spoofMessage?.let(onlinePlayer::sendMessage)
+                    spoofMessage?.sendTo(onlinePlayer)
                 } else {
                     onlinePlayer.sendTranslated("vanish.notify.vanished", "player" to player.name)
                 }
@@ -113,7 +118,7 @@ object VanishService {
 
         hideAndDeleteScoreboard(player)
 
-        val spoofMessage = spoofedConnectionMessage(player, "<green>+")
+        val spoofMessage = spoofedConnectionMessage(player, joined = true)
 
         vanishLane.launch(plugin) {
             forEachPlayerInRegion(plugin, { onlinePlayer ->
@@ -126,7 +131,7 @@ object VanishService {
                         onlinePlayer.showPlayer(plugin, player)
                     }
 
-                    spoofMessage?.let(onlinePlayer::sendMessage)
+                    spoofMessage?.sendTo(onlinePlayer)
                 } else {
                     onlinePlayer.sendTranslated("vanish.notify.reappeared", "player" to player.name)
                 }
@@ -136,14 +141,42 @@ object VanishService {
         PlayerReappearEvent(player.uniqueId).call()
     }
 
-    private fun spoofedConnectionMessage(player: Player, sign: String): Component? {
+    /**
+     * The fake quit ([joined] `false`) or join message other players get when [player] vanishes or
+     * reappears, so it looks like they left or came back: the same message, to the same viewers, as
+     * a real one (the chat feature's format and its `chat:connection-messages` setting and config
+     * switch; the vanilla message where the chat feature is off). `null` if spoofing is off or no
+     * real message would be sent.
+     */
+    private fun spoofedConnectionMessage(player: Player, joined: Boolean): SpoofedConnectionMessage? {
         if (!vanishConfig.spoofConnectionMessages) {
             return null
         }
 
-        return miniMessage.deserialize(
-            "<dark_gray>[$sign<dark_gray>] ${luckPermsPrefix(player.uniqueId)}${player.name}"
+        if (!isChatConfigLoaded) {
+            val key = if (joined) "multiplayer.player.joined" else "multiplayer.player.left"
+            return SpoofedConnectionMessage(
+                Component.translatable(key, NamedTextColor.YELLOW, player.displayName()),
+                alwaysShow = true
+            )
+        }
+
+        if (!chatConfig.connectionMessageConfig.enabled) {
+            return null
+        }
+
+        return SpoofedConnectionMessage(
+            buildConnectionMessage(player.name, luckPermsPrefix(player.uniqueId), joined),
+            alwaysShow = alwaysShowsConnectionMessages(player)
         )
+    }
+
+    private class SpoofedConnectionMessage(private val message: Component, private val alwaysShow: Boolean) {
+        fun sendTo(viewer: Player) {
+            if (receivesConnectionMessage(alwaysShow, viewer)) {
+                viewer.sendMessage(message)
+            }
+        }
     }
 
     fun isVanished(playerUuid: UUID) = vanishedPlayers.containsKey(playerUuid)
@@ -198,8 +231,13 @@ object VanishService {
             Bukkit.getOfflinePlayer(it)
         }
 
-    /** The spectate scoreboard of [player], in their language (it has a single viewer). */
+    /**
+     * The spectate scoreboard of [player], in their language (it has a single viewer). Replaces
+     * (and disables) one they already have, so its updater does not keep running unreachable.
+     */
     fun createAndShowScoreboard(player: Player) {
+        hideAndDeleteScoreboard(player)
+
         val language = player.language()
         fun text(key: String, vararg placeholders: Pair<String, Any?>) =
             SurfTranslations.translate(language, key, *placeholders)
@@ -239,8 +277,7 @@ object VanishService {
     }
 
     fun hideAndDeleteScoreboard(player: Player) {
-        scoreboards[player.uniqueId]?.disable()
-        scoreboards.remove(player.uniqueId)
+        scoreboards.remove(player.uniqueId)?.disable()
     }
 
     fun setFlyState(uuid: UUID, canFly: Boolean) {
@@ -266,6 +303,24 @@ object VanishService {
         } else {
             playerQueues.remove(player.uniqueId)
         }
+    }
+
+    /**
+     * Brings the local state of a joining [player] in line with the network wide vanish state, as
+     * [vanish] would have set it on this server: a vanished player who lost the permission to
+     * vanish (demoted while vanished or offline) becomes visible, otherwise they get their spectate
+     * queue and the `vanished` metadata other plugins check. Returns whether they stay vanished.
+     */
+    fun restoreOnJoin(player: Player): Boolean {
+        if (isVanished(player.uniqueId) && !player.hasPermission(CorePermissions.Vanish.TEAM_VANISH)) {
+            vanishedPlayers.remove(player.uniqueId)
+        }
+
+        syncQueue(player)
+
+        val vanished = isVanished(player.uniqueId)
+        player.setMetaVanished(vanished)
+        return vanished
     }
 
     fun isSpectating(playerUuid: UUID) = spectateModePlayers.contains(playerUuid)

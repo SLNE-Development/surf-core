@@ -1,5 +1,10 @@
 package dev.slne.surf.core.paper.clan.command
 
+import dev.slne.surf.core.core.client.chat.platform.ChatPlatform
+import dev.slne.surf.core.api.chat.message.MessageContext
+import dev.slne.surf.core.core.client.chat.processor.post.AiModerationPostChatProcessor
+import dev.slne.surf.core.core.client.chat.processor.post.LogPostChatProcessor
+import dev.slne.surf.core.core.client.chat.processor.runPostProcessors
 import dev.jorel.commandapi.CommandAPICommand
 import dev.jorel.commandapi.arguments.ArgumentSuggestions
 import dev.jorel.commandapi.kotlindsl.anyExecutor
@@ -11,7 +16,6 @@ import dev.jorel.commandapi.kotlindsl.subcommand
 import dev.slne.surf.api.core.command.args.awaiting
 import dev.slne.surf.api.core.command.args.awaitingOrNull
 import dev.slne.surf.api.paper.command.args.asyncSignedMessageArgument
-import dev.slne.surf.core.api.chat.SurfChatApi
 import dev.slne.surf.core.api.chat.message.MessageData
 import dev.slne.surf.core.api.chat.message.MessageType
 import dev.slne.surf.core.api.clan.SurfClanApi
@@ -274,8 +278,14 @@ private fun clanChatCommand(name: String) = CommandAPICommand(name).apply {
             type = MessageType("CLAN_CHAT")
         )
 
-        SurfChatApi.logMessage(messageData)
-        SurfChatApi.passAutoMod(messageData)
+        // In the background and isolated from each other: the command must not wait for the
+        // history and OpenAI. The history entry comes first, the AI moderation marks it deleted.
+        ChatPlatform.launchAsync {
+            runPostProcessors(
+                MessageContext(messageData, false, mutableSetOf()),
+                listOf(LogPostChatProcessor, AiModerationPostChatProcessor),
+            )
+        }
     }
 }
 

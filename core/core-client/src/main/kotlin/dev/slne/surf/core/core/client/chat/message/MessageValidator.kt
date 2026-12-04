@@ -37,36 +37,56 @@ fun hasTooManyCapsInARow(message: String, maxInRow: Int): Boolean {
 inline fun isBlockedByDisabledChat(type: MessageType, localChatEnabled: Boolean, hasBypass: () -> Boolean): Boolean =
     type == MessageType.GLOBAL && !localChatEnabled && !hasBypass()
 
+/**
+ * Validates a [message] of [type]. The auto disabling and the disabled chat have bypasses of
+ * their own ([autoDisabled] and [bypassesDisabledChat] account for them); the filter bypass
+ * ([bypassesFilter]) only skips the content checks (capitals, empty message).
+ */
+inline fun validateMessage(
+    type: MessageType,
+    message: String,
+    maxUppercaseCharsInRow: Int,
+    bypassesFilter: Boolean,
+    autoDisabled: () -> Boolean,
+    localChatEnabled: Boolean,
+    bypassesDisabledChat: () -> Boolean,
+): MessageValidationResult {
+    if (autoDisabled()) {
+        return MessageValidationResult.Failure(MessageValidationError.AutoDisabled())
+    }
+
+    if (isBlockedByDisabledChat(type, localChatEnabled, bypassesDisabledChat)) {
+        return MessageValidationResult.Failure(MessageValidationError.ChatDisabled())
+    }
+
+    if (bypassesFilter) {
+        return MessageValidationResult.Success()
+    }
+
+    if (hasTooManyCapsInARow(message, maxUppercaseCharsInRow)) {
+        return MessageValidationResult.Failure(MessageValidationError.TooManyCaps())
+    }
+
+    if (message.isBlank()) {
+        return MessageValidationResult.Failure(MessageValidationError.EmptyContent())
+    }
+
+    return MessageValidationResult.Success()
+}
+
 object MessageValidator {
     fun validate(messageData: MessageData): MessageValidationResult {
         val sender = messageData.sender
-        val message = messageData.plainMessage
 
-        if (sender.hasPermission(CorePermissions.Chat.BYPASS_FILTER)) {
-            return MessageValidationResult.Success()
-        }
-
-        if (this.checkAutoDisabling(sender)) {
-            return MessageValidationResult.Failure(MessageValidationError.AutoDisabled())
-        }
-
-        if (isBlockedByDisabledChat(
-                messageData.type,
-                FunctionalityService.getFunctionalities().localChatEnabled
-            ) { sender.hasPermission(CorePermissions.Chat.BYPASS_FUNCTIONALITY) }
-        ) {
-            return MessageValidationResult.Failure(MessageValidationError.ChatDisabled())
-        }
-
-        if (hasTooManyCapsInARow(message, chatConfig.spamConfig.maxUppercaseCharsInRow)) {
-            return MessageValidationResult.Failure(MessageValidationError.TooManyCaps())
-        }
-
-        if (message.isBlank()) {
-            return MessageValidationResult.Failure(MessageValidationError.EmptyContent())
-        }
-
-        return MessageValidationResult.Success()
+        return validateMessage(
+            type = messageData.type,
+            message = messageData.plainMessage,
+            maxUppercaseCharsInRow = chatConfig.spamConfig.maxUppercaseCharsInRow,
+            bypassesFilter = sender.hasPermission(CorePermissions.Chat.BYPASS_FILTER),
+            autoDisabled = { checkAutoDisabling(sender) },
+            localChatEnabled = FunctionalityService.getFunctionalities().localChatEnabled,
+            bypassesDisabledChat = { sender.hasPermission(CorePermissions.Chat.BYPASS_FUNCTIONALITY) },
+        )
     }
 
     fun checkAutoDisabling(player: UUID): Boolean {

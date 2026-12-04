@@ -17,15 +17,23 @@ import java.net.http.HttpClient
 import java.net.http.HttpRequest
 import java.net.http.HttpResponse
 import java.time.Duration
+import kotlin.coroutines.cancellation.CancellationException
 import kotlin.time.Duration.Companion.hours
+import kotlin.time.Duration.Companion.minutes
 import kotlin.time.toJavaDuration
 import kotlinx.coroutines.future.await
 
 object OpenAiService {
     private val log = logger()
 
+    /** Bounds one request; a chat message should not wait longer for its classification. */
+    private val REQUEST_TIMEOUT: Duration = Duration.ofSeconds(5)
+
+    /** Stops asking OpenAI for a minute after five failed classifications in a row. */
+    private val breaker = CircuitBreaker(failureThreshold = 5, openFor = 1.minutes)
+
     private val http: HttpClient = HttpClient.newBuilder()
-        .connectTimeout(Duration.ofSeconds(10))
+        .connectTimeout(REQUEST_TIMEOUT)
         .build()
 
     private val endpoint = URI.create(OpenAiModeration.ENDPOINT)
@@ -38,18 +46,35 @@ object OpenAiService {
             fetchCategoryScores(it)
         }
 
+    /**
+     * Classifies [message] of [messageType]; `null` while OpenAI is considered unavailable after
+     * repeated failures (see [CircuitBreaker]), so an outage neither piles up requests nor logs a
+     * stack trace per message.
+     *
+     * @throws Exception if the request to OpenAI fails
+     */
     suspend fun classifyChatMessage(
         message: String,
         messageType: String
-    ): ModerationClassificationResult {
+    ): ModerationClassificationResult? {
         val config = aiModerationConfig
-        val categoryScores = scoreCache.get(
-            ModerationInput(
-                model = config.model,
-                message = message,
-                messageType = messageType
-            )
-        )
+        val input = ModerationInput(model = config.model, message = message, messageType = messageType)
+
+        val cached = scoreCache.getIfPresent(input)
+        val categoryScores = if (cached != null) {
+            cached
+        } else {
+            if (!breaker.allowsRequest()) return null
+
+            try {
+                scoreCache.get(input).also { breaker.recordSuccess() }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                breaker.recordFailure()
+                throw e
+            }
+        }
 
         val flaggedScores = Object2DoubleOpenHashMap<ModerationCategory>()
         for (category in ModerationCategory.entries) {
@@ -79,7 +104,7 @@ object OpenAiService {
         if (logLevel >= OpenAiLogLevel.DEBUG) log.atInfo().log("OpenAI moderation request: %s", body)
 
         val request = HttpRequest.newBuilder(endpoint)
-            .timeout(Duration.ofSeconds(30))
+            .timeout(REQUEST_TIMEOUT)
             .header("Authorization", "Bearer $openAiApiKey")
             .header("Content-Type", "application/json")
             .POST(HttpRequest.BodyPublishers.ofString(body))

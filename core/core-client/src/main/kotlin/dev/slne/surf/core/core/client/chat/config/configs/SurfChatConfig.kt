@@ -13,6 +13,11 @@ data class SurfChatConfig(
     @Setting("joinMotd")
     val chatMotdConfig: ChatMotdConfig = ChatMotdConfig(),
 
+    /**
+     * The links players may post: a host (allowing its subdomains too), optionally followed by a
+     * path prefix that only allows that path and the paths below it, see
+     * [dev.slne.surf.core.core.client.chat.util.AllowedLink].
+     */
     val allowedDomains: List<String> = mutableListOf(
         "castcrafter.de",
         "twitch.tv/castcrafter",

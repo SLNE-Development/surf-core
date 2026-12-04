@@ -11,7 +11,6 @@ import dev.slne.surf.database.libs.org.jetbrains.exposed.v1.core.eq
 import dev.slne.surf.database.libs.org.jetbrains.exposed.v1.core.statements.UpdateBuilder
 import dev.slne.surf.database.libs.org.jetbrains.exposed.v1.r2dbc.*
 import dev.slne.surf.database.libs.org.jetbrains.exposed.v1.r2dbc.transactions.suspendTransaction
-import dev.slne.surf.database.utils.asDataIntegrityViolation
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.singleOrNull
 import kotlinx.coroutines.flow.toList
@@ -41,16 +40,14 @@ class CurrencyRepositoryImpl : CurrencyRepository {
             .toList()
     }
 
+    /**
+     * `INSERT ... ON CONFLICT DO NOTHING`: catching a unique violation inside the transaction would
+     * leave PostgreSQL's transaction aborted, so its commit fails and the caller gets an exception
+     * instead of [CurrencyCreateResult.ALREADY_EXISTS].
+     */
     override suspend fun createCurrency(currency: CurrencyImpl): CurrencyCreateResult = suspendTransaction {
-        try {
-            CurrencyTable.insert {
-                insertCurrency(currency, it)
-            }
-            CurrencyCreateResult.SUCCESS
-        } catch (e: ExposedR2dbcException) {
-            e.asDataIntegrityViolation()
-            CurrencyCreateResult.ALREADY_EXISTS
-        }
+        val inserted = CurrencyTable.insertIgnore { insertCurrency(currency, it) }.insertedCount
+        if (inserted == 0) CurrencyCreateResult.ALREADY_EXISTS else CurrencyCreateResult.SUCCESS
     }
 
     override suspend fun makeDefaultCurrency(currencyName: String): CurrencyDefaultResult = suspendTransaction {

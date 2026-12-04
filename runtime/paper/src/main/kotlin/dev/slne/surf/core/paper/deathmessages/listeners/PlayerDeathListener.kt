@@ -1,11 +1,10 @@
 package dev.slne.surf.core.paper.deathmessages.listeners
 
-import com.github.benmanes.caffeine.cache.Caffeine
 import com.github.shynixn.mccoroutine.folia.launch
-import com.sksamuel.aedile.core.expireAfterWrite
 import dev.slne.surf.api.core.messages.Colors
 import dev.slne.surf.api.paper.event.common.death.PlayerDeathMessageEvent
 import dev.slne.surf.api.paper.util.forEachPlayer
+import dev.slne.surf.core.core.client.config.ConfigStore
 import dev.slne.surf.core.core.client.i18n.SurfTranslations
 import dev.slne.surf.core.i18n.Languages
 import dev.slne.surf.core.paper.deathmessages.database.Death
@@ -14,8 +13,7 @@ import dev.slne.surf.core.paper.deathmessages.deathmessages.DeathMessageProvider
 import dev.slne.surf.core.paper.deathmessages.hook.SettingsHook
 import dev.slne.surf.core.paper.plugin
 import java.time.OffsetDateTime
-import java.util.*
-import kotlin.time.Duration.Companion.minutes
+import java.util.concurrent.ConcurrentHashMap
 import net.kyori.adventure.text.Component
 import org.bukkit.entity.Entity
 import org.bukkit.entity.LivingEntity
@@ -27,40 +25,49 @@ import org.bukkit.event.EventPriority
 import org.bukkit.event.Listener
 import org.bukkit.event.entity.EntityDamageEvent
 import org.bukkit.event.entity.PlayerDeathEvent
-import org.bukkit.inventory.ItemStack
 
+/**
+ * Records every death and replaces the vanilla death message by the translated random one.
+ *
+ * On [EventPriority.HIGH] the message is only prepared: the vanilla broadcast is suppressed by
+ * clearing [PlayerDeathEvent.deathMessage] (not `showDeathMessages`, which also empties the death
+ * screen) and the death screen shows the new message in the player's language. Recording and
+ * broadcasting happen on [EventPriority.MONITOR] once no plugin cancelled the death any more. The
+ * inventory is read there too: Paper clears it only after the event.
+ */
 object PlayerDeathListener : Listener {
 
-    private val inventorySnapshots = Caffeine.newBuilder()
-        .expireAfterWrite(3.minutes)
-        .maximumSize(10_000)
-        .build<UUID, Array<ItemStack?>>()
+    /** What [onPlayerDeath] prepared for [onPlayerDeathFinal]; removed there, cancelled or not. */
+    private class Prepared(val vanillaMessage: Component?, val broadcast: Broadcast?)
 
-    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
-    fun onDamage(event: EntityDamageEvent) {
-        val player = event.entity as? Player ?: return
+    /** The message to broadcast: [replaced] by a listener of [PlayerDeathMessageEvent] or rendered per receiver. */
+    private class Broadcast(val replaced: Component?, val render: (String) -> Component)
 
-        val snapshot = player.inventory.contents.clone()
-        inventorySnapshots.put(player.uniqueId, snapshot)
-    }
+    private val prepared = ConcurrentHashMap<PlayerDeathEvent, Prepared>()
 
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
     fun onPlayerDeath(event: PlayerDeathEvent) {
-        saveDeath(
-            event.player,
-            event.deathMessage(),
-            event.keepInventory
-        )
+        val vanillaMessage = event.deathMessage()
+        prepared[event] = Prepared(vanillaMessage, prepareBroadcast(event, vanillaMessage))
+    }
 
-        broadcastDeathMessage(event)
+    @EventHandler(priority = EventPriority.MONITOR)
+    fun onPlayerDeathFinal(event: PlayerDeathEvent) {
+        val state = prepared.remove(event)
+        if (event.isCancelled) return
+
+        // no state: the death was cancelled on HIGH and revived later; record it all the same
+        saveDeath(event.player, state?.vanillaMessage ?: event.deathMessage(), event.keepInventory)
+        state?.broadcast?.let(::broadcast)
     }
 
     /**
-     * Sends the death message to every player who has death messages enabled, each in their own
-     * language (the variant is chosen once). The vanilla message is the hover.
+     * Picks the message of this death and lets listeners of [PlayerDeathMessageEvent] replace it;
+     * `null` when nothing is to be broadcast (death messages off by game rule, or the event was
+     * cancelled).
      */
-    private fun broadcastDeathMessage(event: PlayerDeathEvent) {
-        if (!event.showDeathMessages) return
+    private fun prepareBroadcast(event: PlayerDeathEvent, vanillaMessage: Component?): Broadcast? {
+        if (!event.showDeathMessages) return null
 
         val player = event.player
         val damageCause = player.lastDamageCause?.cause
@@ -73,21 +80,27 @@ object PlayerDeathListener : Listener {
             }
 
         val deathMessage = DeathMessageProvider.choose(player, damageCause, killerEntity)
-        val vanillaMessage = event.deathMessage()?.colorIfAbsent(Colors.GRAY)
-        fun render(language: String) = deathMessage.render(language).hoverEvent(vanillaMessage)
+        val hover = vanillaMessage?.colorIfAbsent(Colors.GRAY)
+        val render = { language: String -> deathMessage.render(language).hoverEvent(hover) }
 
         // Listeners of the event see (and may replace) the message in the fallback language.
         val original = render(Languages.FALLBACK)
         val messageEvent = PlayerDeathMessageEvent(player, original, damageCause ?: EntityDamageEvent.DamageCause.CUSTOM)
-        event.showDeathMessages = false
-        if (!messageEvent.call()) return
+        // no vanilla broadcast; the death screen still shows the vanilla message, or the new one below
+        event.deathMessage(null)
+        event.deathScreenMessageOverride(vanillaMessage)
+        if (!messageEvent.call()) return null
 
         val replaced = messageEvent.message.takeIf { it !== original }
-        event.deathMessage(replaced ?: original)
+        event.deathScreenMessageOverride(replaced ?: render(SurfTranslations.language(player.uniqueId)))
+        return Broadcast(replaced, render)
+    }
 
+    /** Sends the message to every player who has death messages enabled, in their own language. */
+    private fun broadcast(message: Broadcast) {
         forEachPlayer { receiver ->
             if (SettingsHook.hasDeathMessagesEnabled(receiver.uniqueId)) {
-                receiver.sendMessage(replaced ?: render(SurfTranslations.language(receiver.uniqueId)))
+                receiver.sendMessage(message.replaced ?: message.render(SurfTranslations.language(receiver.uniqueId)))
             }
         }
     }
@@ -96,16 +109,22 @@ object PlayerDeathListener : Listener {
         val uuid = player.uniqueId
         val location = player.location
         val now = OffsetDateTime.now()
+        // a deep copy on the event thread: the live stacks are dropped (or cleared) right after the event
+        val inventory = player.inventory.contents.map { it?.clone() }.toTypedArray()
 
         plugin.launch {
             val death = Death(
                 playerUuid = uuid,
                 deathUuid = DeathRepository.createDeathUuid(),
-                location = location,
+                worldUuid = location.world.uid,
+                x = location.x,
+                y = location.y,
+                z = location.z,
+                server = ConfigStore.identity.server,
                 diedAt = now,
                 reason = originalMessage,
                 isKeepInventory = isKeepInventory,
-                deathInventory = inventorySnapshots.getIfPresent(uuid) ?: emptyArray()
+                deathInventory = inventory,
             )
 
             DeathRepository.saveDeath(death)

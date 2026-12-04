@@ -30,4 +30,24 @@ class TranslationSeedPlanTest {
         assertEquals(listOf(SeedText("de", "demo.new", "Neu hinzugefügt")), plan.missing)
         assertEquals(listOf(SeedText("de", "demo.old", "Neu")), plan.changed)
     }
+
+    @Test
+    fun `edited texts whose placeholders drifted from the default are reported, not touched`() {
+        val stored = mapOf(
+            ("de" to "demo.greeting") to StoredText("Hallo {player}!", edited = true),
+            ("de" to "demo.same") to StoredText("Moin {player}!", edited = true),
+        )
+        val defaults = mapOf(
+            "de" to mapOf(
+                "demo.greeting" to "Hallo {name}, willkommen!",
+                "demo.same" to "Hallo {player}!",
+            )
+        )
+
+        val plan = TranslationRepository.plan(stored, defaults)
+
+        assertEquals(listOf(SeedText("de", "demo.greeting", "Hallo {name}, willkommen!")), plan.drifted)
+        assertEquals(emptyList<SeedText>(), plan.changed)
+        assertEquals(emptyList<SeedText>(), plan.missing)
+    }
 }

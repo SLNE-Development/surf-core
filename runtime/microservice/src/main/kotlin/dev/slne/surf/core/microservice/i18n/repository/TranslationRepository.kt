@@ -1,5 +1,6 @@
 package dev.slne.surf.core.microservice.i18n.repository
 
+import dev.slne.surf.core.i18n.text.TextParser
 import dev.slne.surf.core.microservice.i18n.table.TranslationsTable
 import dev.slne.surf.database.libs.org.jetbrains.exposed.v1.core.and
 import dev.slne.surf.database.libs.org.jetbrains.exposed.v1.core.eq
@@ -21,8 +22,14 @@ object TranslationRepository {
      * @property inserted texts of keys the table did not have
      * @property refreshed unedited texts whose default changed
      * @property changedKeys the keys inserted or refreshed, language to keys
+     * @property drifted edited texts whose placeholders no longer match their default
      */
-    data class SeedResult(val inserted: Int, val refreshed: Int, val changedKeys: Map<String, List<String>>)
+    data class SeedResult(
+        val inserted: Int,
+        val refreshed: Int,
+        val changedKeys: Map<String, List<String>>,
+        val drifted: List<SeedText> = emptyList(),
+    )
 
     /** One text of one language. */
     data class SeedText(val language: String, val key: String, val text: String)
@@ -32,8 +39,11 @@ object TranslationRepository {
      *
      * @property missing texts of keys the table does not have
      * @property changed unedited texts whose default differs
+     * @property drifted edited texts (kept as they are) whose placeholders differ from their
+     *   default's, so the edit shows a removed placeholder literally or misses a new one; the
+     *   [SeedText.text] is the new default
      */
-    data class SeedPlan(val missing: List<SeedText>, val changed: List<SeedText>)
+    data class SeedPlan(val missing: List<SeedText>, val changed: List<SeedText>, val drifted: List<SeedText> = emptyList())
 
     /** A stored text and whether somebody edited it. */
     data class StoredText(val text: String, val edited: Boolean)
@@ -49,6 +59,7 @@ object TranslationRepository {
     fun plan(stored: Map<Pair<String, String>, StoredText>, defaults: Map<String, Map<String, String>>): SeedPlan {
         val missing = mutableListOf<SeedText>()
         val changed = mutableListOf<SeedText>()
+        val drifted = mutableListOf<SeedText>()
 
         for ((language, texts) in defaults) {
             for ((key, text) in texts) {
@@ -56,10 +67,13 @@ object TranslationRepository {
                 when {
                     current == null -> missing += SeedText(language, key, text)
                     !current.edited && current.text != text -> changed += SeedText(language, key, text)
+                    current.edited && current.text != text &&
+                            TextParser.parse(current.text).placeholderNames != TextParser.parse(text).placeholderNames ->
+                        drifted += SeedText(language, key, text)
                 }
             }
         }
-        return SeedPlan(missing, changed)
+        return SeedPlan(missing, changed, drifted)
     }
 
     /** Every stored text, language to key to text. */
@@ -103,7 +117,7 @@ object TranslationRepository {
         }
 
         val now = OffsetDateTime.now()
-        val (missing, changed) = plan(stored, defaults)
+        val (missing, changed, drifted) = plan(stored, defaults)
 
         if (missing.isNotEmpty()) {
             TranslationsTable.batchInsert(missing, ignore = true, shouldReturnGeneratedValues = false) { (language, key, text) ->
@@ -126,7 +140,7 @@ object TranslationRepository {
         }
 
         val changedKeys = (missing + changed).groupBy({ it.language }, { it.key })
-        return SeedResult(missing.size, changed.size, changedKeys)
+        return SeedResult(missing.size, changed.size, changedKeys, drifted)
     }
 
     /** Whether any language has a text for [key] (a seeded default or an edit). */

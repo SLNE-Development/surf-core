@@ -30,7 +30,10 @@ import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.CoroutineName
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -47,7 +50,9 @@ import net.kyori.adventure.text.Component
  * Lifecycle, driven by the platform's `i18n` feature:
  * 1. [load] once RabbitMQ is connected: the defaults of the jar, then the cache file of the last
  *    start on top, then the texts of the microservice (which also rewrites the cache file). If the
- *    microservice is unreachable the server starts with the defaults and the cache.
+ *    microservice is unreachable the server starts with the defaults and the cache and retries
+ *    every [RETRY_INTERVAL] until a full load succeeded (the same for failed seeds of plugin
+ *    namespaces).
  * 2. [connectChangeBus]: every server reloads the texts named by a `translation` change on
  *    [Changes] (`docs/change-events.md`).
  *
@@ -70,6 +75,9 @@ object SurfTranslations {
     /** How long the start waits for the microservice before using the cache file. */
     private val LOAD_TIMEOUT = 10.seconds
 
+    /** How often a failed full load or a failed seed is tried again. */
+    private val RETRY_INTERVAL = 30.seconds
+
     private val cacheJson = Json { prettyPrint = true }
     private val cacheSerializer = MapSerializer(String.serializer(), MapSerializer(String.serializer(), String.serializer()))
 
@@ -86,6 +94,12 @@ object SurfTranslations {
 
     /** Serialises reloads, so a change that arrives during a full reload is applied after it. */
     private val reloadLock = Mutex()
+
+    /**
+     * Guards every write of [remote] and [bundle], so a reload and a plugin registering its
+     * namespace at the same time cannot overwrite each other's texts.
+     */
+    private val bundleLock = Any()
 
     /** The defaults of surf-core's jar, language to key to text. */
     private val coreDefaults: Map<String, Map<String, String>> by lazy { DefaultTranslations.load(javaClass.classLoader) }
@@ -124,6 +138,16 @@ object SurfTranslations {
     @Volatile
     private var cacheFile: Path? = null
 
+    /** Whether a full load from the microservice ([reloadAll]) succeeded since the start. */
+    @Volatile
+    private var online = false
+
+    /** Plugin namespaces whose last seed failed (microservice unreachable), seeded again by [retry]. */
+    private val pendingSeeds: MutableSet<String> = ConcurrentHashMap.newKeySet()
+
+    @Volatile
+    private var retryJob: Job? = null
+
     /**
      * Loads the texts, see the lifecycle above. [pluginDataPath] is the root of the plugin folder;
      * the cache file is `cache/translations.json` in it.
@@ -146,6 +170,35 @@ object SurfTranslations {
 
         loaded = true
         pluginDefaults.keys.forEach(::seedLater)
+        startRetrying()
+    }
+
+    /** Runs [retry] every [RETRY_INTERVAL] for the rest of the process (cheap while nothing is pending). */
+    private fun startRetrying() = synchronized(bundleLock) {
+        if (retryJob != null) return
+        retryJob = seedScope.launch {
+            while (isActive) {
+                delay(RETRY_INTERVAL)
+                retry()
+            }
+        }
+    }
+
+    /**
+     * Tries again what failed: the full load while it never succeeded, then the seeds of
+     * [pendingSeeds]. Does nothing when nothing failed.
+     */
+    internal suspend fun retry() {
+        if (!online) {
+            try {
+                reloadAll()
+                log.atInfo().log("Translations loaded from the microservice after it was unreachable on start")
+            } catch (e: Exception) {
+                log.atFine().log("Translations still not reachable: %s", e.toString())
+                return
+            }
+        }
+        pendingSeeds.toList().forEach { seed(it) }
     }
 
     /**
@@ -204,9 +257,14 @@ object SurfTranslations {
      * is connected.
      */
     internal suspend fun seed(namespace: String) {
-        val texts = pluginDefaults[namespace] ?: return
+        val texts = pluginDefaults[namespace] ?: run {
+            pendingSeeds.remove(namespace)
+            return
+        }
         try {
             val result = withTimeout(LOAD_TIMEOUT) { rpc.seedDefaults(namespace, texts) }
+            // refused texts do not get better by sending them again
+            pendingSeeds.remove(namespace)
             if (result.status != TranslationSeedResult.Status.SEEDED) {
                 log.atWarning().log("The microservice refused the texts of '%s': %s", namespace, result.problems)
                 return
@@ -217,8 +275,10 @@ object SurfTranslations {
             )
             for ((language, keys) in texts) reload(language, keys.keys.toList())
         } catch (e: Exception) {
+            pendingSeeds.add(namespace)
             log.atWarning().log(
-                "Could not seed the translations of '%s', using the defaults of its jar: %s", namespace, e.toString()
+                "Could not seed the translations of '%s', using the defaults of its jar and trying again in %s: %s",
+                namespace, RETRY_INTERVAL, e.toString()
             )
         }
     }
@@ -226,9 +286,12 @@ object SurfTranslations {
     /** Reloads every text from the microservice and rewrites the cache file. Returns the number of texts. */
     suspend fun reloadAll(): Int = reloadLock.withLock {
         val texts = withTimeout(LOAD_TIMEOUT) { rpc.findAllTranslations() }
-        remote.clear()
-        texts.forEach { (language, keys) -> remote[language] = ConcurrentHashMap(keys) }
-        publishBundle()
+        synchronized(bundleLock) {
+            remote.clear()
+            texts.forEach { (language, keys) -> remote[language] = ConcurrentHashMap(keys) }
+            publishBundle()
+        }
+        online = true
         writeCache()
         FeatureMetrics.translationsReloaded()
         texts.values.sumOf { it.size }
@@ -236,22 +299,26 @@ object SurfTranslations {
 
     /** Reloads [keys] of [language] (every key if empty) from the microservice. */
     suspend fun reload(language: String, keys: List<String>) = reloadLock.withLock {
-        val texts = rpc.findTranslations(language, keys)
-        val defaults = defaults
+        val texts = withTimeout(LOAD_TIMEOUT) { rpc.findTranslations(language, keys) }
         FeatureMetrics.translationsReloaded()
-        val stored = remote.getOrPut(language) { ConcurrentHashMap() }
 
-        if (keys.isEmpty()) {
-            stored.clear()
-            stored.putAll(texts)
-            bundle.replaceLanguage(language, (defaults[language].orEmpty()) + texts)
-        } else {
-            for (key in keys) {
-                val text = texts[key]
-                if (text != null) stored[key] = text else stored.remove(key)
+        // the defaults are read under the lock, after the RPC: a namespace registered meanwhile is in them
+        synchronized(bundleLock) {
+            val defaults = defaults
+            val stored = remote.getOrPut(language) { ConcurrentHashMap() }
 
-                val effective = text ?: defaults[language]?.get(key)
-                if (effective != null) bundle.set(language, key, effective) else bundle.remove(language, key)
+            if (keys.isEmpty()) {
+                stored.clear()
+                stored.putAll(texts)
+                bundle.replaceLanguage(language, (defaults[language].orEmpty()) + texts)
+            } else {
+                for (key in keys) {
+                    val text = texts[key]
+                    if (text != null) stored[key] = text else stored.remove(key)
+
+                    val effective = text ?: defaults[language]?.get(key)
+                    if (effective != null) bundle.set(language, key, effective) else bundle.remove(language, key)
+                }
             }
         }
         writeCache()
@@ -300,7 +367,7 @@ object SurfTranslations {
     fun translate(uuid: UUID, key: String, vararg placeholders: Pair<String, Any?>): Component =
         translator.translate(key, language(uuid), placeholders.toMap())
 
-    private fun publishBundle() = synchronized(this) {
+    private fun publishBundle() = synchronized(bundleLock) {
         val defaults = defaults
         val languages = defaults.keys + remote.keys
         bundle.replaceAll(languages.associateWith { language -> defaults[language].orEmpty() + remote[language].orEmpty() })

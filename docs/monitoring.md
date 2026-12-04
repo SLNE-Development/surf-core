@@ -105,10 +105,12 @@ Alloy with `sys.env`.
   Loki (`LOKI_PUBLISH=0.0.0.0:3100`) with a firewall that admits only the game servers, or —
   better — put a reverse proxy (Caddy, nginx, Traefik) with TLS and basic auth in front of
   `/loki/api/v1/push` only, and set `SURF_CORE_LOKI_USER` / `SURF_CORE_LOKI_PASSWORD` on the
-  servers. Never expose Loki's query API publicly: the logs contain player uuids.
+  servers. Never expose Loki's query API publicly: the logs contain personal data (see "Personal
+  data" under "Logs in Loki").
 - **Prometheus** must reach the microservice's metrics port and every server's metrics address.
-  Open the metrics ports to the monitoring host only; the token protects them, but there is no
-  reason for anyone else to reach them. If the microservice runs in another compose project on
+  Open the metrics ports to the monitoring host only (or bind them to a private address with
+  `SURF_CORE_METRICS_BIND`); the token protects them, but it is sent in plain HTTP and the
+  microservice's port also serves the server topology (`/monitoring/targets`). If the microservice runs in another compose project on
   the same host, attach `prometheus` to that project's network in a compose override.
 - **Grafana** behind a reverse proxy with TLS on `GRAFANA_PUBLIC_URL`.
 
@@ -212,6 +214,7 @@ reporting) and secrets never go into the store.
 | `SURF_CORE_METRICS_PORT` | port of `GET /metrics` (and on the microservice also `GET /monitoring/targets`); **not set: no metrics endpoint** |
 | `SURF_CORE_METRICS_TOKEN` | bearer token required on that port. **Fail closed: without a token the metrics endpoint does not start**, even with a port set |
 | `SURF_CORE_METRICS_ADDRESS` | `host:port` the server announces in the server registry for Prometheus; default the process's own IP address (`InetAddress.getLocalHost()`) plus the metrics port. Set it when Prometheus reaches the server under another address (NAT, Pterodactyl allocation, Docker port mapping) |
+| `SURF_CORE_METRICS_BIND` | local address the metrics endpoint listens on, default all interfaces. Bind it to the WARP (or other private) address where the host has a public address and no restrictive firewall: the token travels in plain HTTP |
 | `SURF_CORE_NETWORK` | value of the `network` label on every metric and log line, default `surf`. Use one per network (e.g. `surf`, `surf-test`) when several share the stack |
 | `SURF_CORE_SERVER_NAME` | microservice only: its `server` in logs and errors, default `microservice`. Prometheus always labels its series `server="microservice"`, so `up` and the metrics stay one row |
 
@@ -237,6 +240,9 @@ The config-store section `monitoring` (see [config-store.md](config-store.md)), 
 | `lokiFlushMillis` | `1000` | push at least this often (ms) |
 | `lokiBufferSize` | `10000` | lines kept in memory while Loki is unreachable; the oldest are dropped beyond it (`surf_core_log_lines_dropped_total`) |
 | `lokiMinimumLevel` | `INFO` | lowest level shipped (`TRACE`, `DEBUG`, `INFO`, `WARN`, `ERROR`, `FATAL`) |
+| `lokiExcludedLoggers` | `[]` | loggers never shipped: exact names, or prefixes ending in `.` |
+| `lokiRedact` | `true` | remove IP addresses and the arguments of `privateCommands` from shipped lines |
+| `privateCommands` | private message and login commands | commands whose arguments are never shipped (see "Personal data") |
 | `worldMetrics` | `true` | export chunks, entities, tile entities and players per world (Paper); switch off on servers with very many worlds |
 
 ## Logs in Loki
@@ -272,6 +278,24 @@ Examples (Grafana → Explore → Loki):
 {network="surf", level="ERROR"} | plugin="surf-core"
 sum by (server) (count_over_time({network="surf", level="ERROR"}[5m]))
 ```
+
+### Personal data
+
+What the server software and other plugins log ends up in Loki: player names and uuids, chat
+lines, the commands players run, plugin messages. surf-core removes before shipping (config
+`lokiRedact`, default `true`; class `LogPrivacy`):
+
+- IPv4 and IPv6 addresses (Paper's login line `Name[/<ip>:port] logged in …`);
+- the arguments of private commands in "issued server command" and command failure lines
+  (`/msg <redacted>`): `privateCommands`, default private messages (`msg`, `tell`, `w`, `r`, …)
+  and login plugins (`login`, `register`, …).
+
+Loggers listed in `lokiExcludedLoggers` (exact names, or prefixes ending in `.`) are not shipped
+at all, e.g. a chat plugin's logger. Error reports (GlitchTip) always (regardless of `lokiRedact`)
+get IP addresses and the arguments of `privateCommands` removed from their message and tags (the
+`command` tag of a private command keeps only its label); the player
+uuid and name stay there on purpose. Lines are kept 30 days in Loki, events 90 days in GlitchTip:
+document both in the network's privacy notice, and restrict Grafana and GlitchTip to the team.
 
 Infrastructure containers shipped by Alloy have `stack="surf-core-infra"`, `container`,
 `compose_service`, `compose_project` and, where the line has one, `level`.
@@ -560,6 +584,12 @@ surf-core's feature APIs, because the callers are third-party plugins.
   metric tags.
 - **Your own log lines** already carry `plugin`. Fields put into the Log4j2 `ThreadContext`
   become metadata too.
+
+Only `dev.slne.surf.monitoring.api.*` is a stable API for other plugins. The rest of
+`surf-core-monitoring` (`SurfMetrics`, `SurfErrorReporter`, `io.sentry.*`, `io.micrometer.*`)
+is visible at compile time but relocated inside surf-core's runtime jars
+(`dev.slne.surf.core.libs.*`): a plugin calling it compiles and then fails at runtime with
+`NoSuchMethodError`/`NoClassDefFoundError`.
 
 ### Example: a fingerprint check
 

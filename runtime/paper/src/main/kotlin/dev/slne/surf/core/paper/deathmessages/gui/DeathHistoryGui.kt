@@ -4,7 +4,6 @@ import dev.slne.surf.api.core.messages.Colors
 import dev.slne.surf.api.paper.builder.buildItem
 import dev.slne.surf.api.paper.builder.displayName
 import dev.slne.surf.api.paper.builder.lore
-import dev.slne.surf.api.paper.extensions.server
 import dev.slne.surf.core.core.client.i18n.SurfTranslations
 import dev.slne.surf.core.core.client.i18n.formatDateTime
 import dev.slne.surf.core.paper.deathmessages.database.Death
@@ -13,6 +12,7 @@ import me.devnatan.inventoryframework.ViewConfigBuilder
 import me.devnatan.inventoryframework.context.OpenContext
 import me.devnatan.inventoryframework.context.RenderContext
 import me.devnatan.inventoryframework.state.State
+import org.bukkit.Bukkit
 import org.bukkit.Material
 import org.bukkit.inventory.ItemStack
 
@@ -91,7 +91,7 @@ object DeathHistoryView : View() {
         render.layoutSlot('I', death.buildInfoItem(language))
     }
 
-    private fun Death.playerName(): String = server.getOfflinePlayer(playerUuid).name ?: playerUuid.toString()
+    private fun Death.playerName(): String = Bukkit.getOfflinePlayer(playerUuid).name ?: playerUuid.toString()
 
     private fun Death.buildInfoItem(language: String): ItemStack {
         fun line(key: String, vararg placeholders: Pair<String, Any?>) =
@@ -103,7 +103,7 @@ object DeathHistoryView : View() {
             lore(
                 line("info-player", "player" to playerName()),
                 line("info-time", "time" to diedAt.formatDateTime(language)),
-                line("info-coordinates", "coordinates" to "${location.blockX}, ${location.blockY}, ${location.blockZ}"),
+                line("info-coordinates", "coordinates" to blockCoordinates(", ")),
                 line("info-reason", "reason" to (reason?.colorIfAbsent(Colors.VARIABLE_VALUE) ?: line("info-reason-none"))),
                 line("info-keep-inventory", "value" to SurfTranslations.translator.raw(
                     if (isKeepInventory) "deathmessages.gui.yes" else "deathmessages.gui.no", language

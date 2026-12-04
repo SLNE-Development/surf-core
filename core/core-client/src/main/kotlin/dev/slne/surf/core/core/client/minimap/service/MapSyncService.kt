@@ -20,6 +20,15 @@ import java.util.*
  */
 object MapSyncService {
 
+    /** Bounds the answers to client requests, the one path where unauthenticated client data causes server work. */
+    private val requests = RequestLimiter()
+
+    /**
+     * Whether a request [playerUuid] sent on [channel] may be answered, at most a few per channel and second.
+     * The platforms check this before they schedule [answer], so a flood costs neither tasks nor packets.
+     */
+    fun mayAnswer(playerUuid: UUID, channel: String): Boolean = requests.tryAcquire(playerUuid, channel)
+
     /**
      * Sends [player] everything each map mod needs for their current world. JourneyMap shows only the players the
      * server sends while a tracker switch is on and the platform [tracksPlayers].
@@ -74,6 +83,7 @@ object MapSyncService {
 
     fun forget(playerUuid: UUID) {
         XaeroSyncService.forget(playerUuid)
+        requests.forget(playerUuid)
     }
 
     private fun playerRadar(settings: CompanionSettings, tracksPlayers: Boolean) = tracksPlayers && settings.config.tracker.isEnabled

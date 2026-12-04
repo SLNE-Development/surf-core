@@ -1,6 +1,7 @@
 package dev.slne.surf.core.core.client.nametag.service
 
 import dev.slne.surf.api.core.minimessage.miniMessage
+import dev.slne.surf.api.core.util.logger
 import dev.slne.surf.core.api.nametag.nametag.Nametag
 import dev.slne.surf.core.api.nametag.nametag.NametagVisibility
 import dev.slne.surf.core.api.nametag.nametag.nametag
@@ -15,22 +16,66 @@ import dev.slne.surf.core.core.client.settings.service.SettingsService
 import dev.slne.surf.core.core.client.util.luckPermsPrefix
 import java.util.*
 import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.atomic.AtomicLong
+import kotlin.time.Duration.Companion.seconds
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.TimeoutCancellationException
+import kotlinx.coroutines.withTimeout
 import net.kyori.adventure.text.Component
 
+private val log = logger()
+
+/** How long a nametag render waits for the clan tag before it keeps the last known one. */
+private val clanLookupTimeout = 2.seconds
+
+/**
+ * Renders the nametags of the players on this server and sends them to every viewer as a team of
+ * that viewer's own (see [teamName]).
+ *
+ * What each viewer holds is tracked in [NametagViews], so teams are created before they are updated,
+ * unchanged nametags are not sent again and a slower, older render never overwrites a newer one.
+ * The last render of each player is kept, so a joining viewer gets everybody's nametag without a
+ * clan lookup per player.
+ *
+ * A player whose nametag updates are prevented ([preventUpdates]) is skipped in both directions:
+ * their nametag is not sent to anyone and they are not sent anyone else's, so another plugin can
+ * manage the teams of that player. [allowUpdates] sends everything that was skipped meanwhile.
+ */
 object NametagService {
     private val preventNametagUpdateUuids = ConcurrentHashMap.newKeySet<UUID>()
     private val visibilityOverrides = ConcurrentHashMap<UUID, NametagVisibility>()
+
+    private val views = NametagViews()
+
+    /** Orders renders: taken before a render reads any data, so a later render is always newer. */
+    private val generations = AtomicLong()
+
+    private class Rendered(val nametag: Nametag, val clanTag: Component, val generation: Long)
+
+    /** The last render of every player on this server. */
+    private val rendered = ConcurrentHashMap<UUID, Rendered>()
 
     private val clanTagSpacer by lazy { NametagPlatform.shift(4) }
 
     private fun isPrevented(player: NametagPlayer) = player.uuid in preventNametagUpdateUuids
 
+    /**
+     * Stops sending the nametag of [uuid] to anyone and anyone's nametag to [uuid]; the teams already
+     * sent stay as they are.
+     */
     fun preventUpdates(uuid: UUID) {
         preventNametagUpdateUuids.add(uuid)
     }
 
+    /**
+     * Sends nametags of and to [uuid] again, and catches up on everything skipped since
+     * [preventUpdates]: their current nametag goes to every viewer and every nametag to them.
+     */
     fun allowUpdates(uuid: UUID) {
-        preventNametagUpdateUuids.remove(uuid)
+        if (!preventNametagUpdateUuids.remove(uuid)) return
+
+        val player = NametagPlatform.player(uuid) ?: return
+        NametagPlatform.launch { catchUp(player) }
     }
 
     /**
@@ -88,7 +133,7 @@ object NametagService {
         NametagPlatform.launch { handleDataUpdate(player) }
     }
 
-    /** Re-renders every nametag [viewerUuid] sees, after their [SettingKeys.SHOW_NAMETAGS] changed. */
+    /** Re-sends every nametag [viewerUuid] sees, after their [SettingKeys.SHOW_NAMETAGS] changed. */
     private fun refreshViewer(viewerUuid: UUID) {
         val viewer = NametagPlatform.player(viewerUuid) ?: return
 
@@ -99,19 +144,29 @@ object NametagService {
             for (player in NametagPlatform.onlinePlayers()) {
                 if (player.uuid == viewerUuid || isPrevented(player)) continue
 
-                val nametag = createNameTag(player, clanTag(player))
+                val render = lastOrRender(player)
                 if (!viewer.isOnline) return@launch
 
-                viewer.updateNametag(
-                    teamName(player.name, viewer.name),
-                    nametag,
-                    configFor(player.uuid, viewerUuid, config)
-                )
+                sendTo(viewer, player, render, config)
             }
         }
     }
 
-    private suspend fun clanTag(player: NametagPlayer) = ClanHook.getClanTag(player.uuid)
+    /**
+     * The clan tag of [player], or the one of their last render (none on the first) if the lookup
+     * fails or takes longer than [clanLookupTimeout], so a hanging clan service cannot hold up a join.
+     */
+    private suspend fun clanTag(player: NametagPlayer): Component = try {
+        withTimeout(clanLookupTimeout) { ClanHook.getClanTag(player.uuid) }
+    } catch (timeout: TimeoutCancellationException) {
+        log.atWarning().log("Clan lookup for the nametag of %s timed out", player.uuid)
+        rendered[player.uuid]?.clanTag ?: Component.empty()
+    } catch (cancellation: CancellationException) {
+        throw cancellation
+    } catch (exception: Exception) {
+        log.atWarning().withCause(exception).log("Failed to resolve the clan tag of %s", player.uuid)
+        rendered[player.uuid]?.clanTag ?: Component.empty()
+    }
 
     private fun createNameTag(player: NametagPlayer, clanTag: Component): Nametag {
         val playerUuid = player.uuid
@@ -135,15 +190,53 @@ object NametagService {
         }
     }
 
+    /**
+     * Renders the nametag of [player] from their current data and remembers it, unless a newer render
+     * was remembered meanwhile.
+     */
+    private suspend fun render(player: NametagPlayer): Rendered {
+        val generation = generations.incrementAndGet()
+        val clanTag = clanTag(player)
+        val render = Rendered(createNameTag(player, clanTag), clanTag, generation)
+
+        rendered.merge(player.uuid, render) { old, new -> if (new.generation > old.generation) new else old }
+        // A render that finished after the player left must not stay behind.
+        if (!player.isOnline) rendered.remove(player.uuid, render)
+
+        return render
+    }
+
+    private suspend fun lastOrRender(player: NametagPlayer): Rendered = rendered[player.uuid] ?: render(player)
+
+    private fun sendTo(viewer: NametagPlayer, player: NametagPlayer, render: Rendered, config: NametagConfig) {
+        views.show(
+            viewer,
+            teamName(player.name, viewer.name),
+            render.nametag,
+            configFor(player.uuid, viewer.uuid, config),
+            render.generation
+        )
+    }
+
+    /**
+     * [player] joined: their client holds no team yet, so whatever was remembered for them as a viewer
+     * (a send that raced their previous quit) is dropped, then [catchUp] sends everything.
+     */
     suspend fun handleJoin(player: NametagPlayer) {
+        views.forgetViewer(player.uuid)
+        catchUp(player)
+    }
+
+    /**
+     * Sends the current nametag of [player] to every viewer (themselves included) and every other
+     * player's nametag to [player], as far as they do not hold it already.
+     */
+    private suspend fun catchUp(player: NametagPlayer) {
         if (isPrevented(player) || !player.isOnline) {
             return
         }
 
-        val playerUuid = player.uuid
-        val playerName = player.name
-
-        val playerNametag = createNameTag(player, clanTag(player))
+        val playerNametag = render(player)
         val config = NametagConfig.getConfig()
 
         for (viewer in NametagPlatform.onlinePlayers()) {
@@ -155,95 +248,82 @@ object NametagService {
                 continue
             }
 
-            val viewerName = viewer.name
-            viewer.showNametag(
-                teamName(playerName, viewerName),
-                playerNametag,
-                configFor(playerUuid, viewer.uuid, config)
-            )
+            sendTo(viewer, player, playerNametag, config)
 
-            if (viewer.uuid != playerUuid) {
-                val viewerNametag = createNameTag(viewer, clanTag(viewer))
+            if (viewer.uuid != player.uuid) {
+                // The last render of everybody else, without a clan lookup per player.
+                val viewerNametag = lastOrRender(viewer)
 
                 if (viewer.isOnline) {
-                    player.showNametag(
-                        teamName(viewerName, playerName),
-                        viewerNametag,
-                        configFor(viewer.uuid, playerUuid, config)
-                    )
+                    sendTo(player, viewer, viewerNametag, config)
                 }
             }
         }
     }
 
+    /** Sends the nametag of [player] to [viewer], who can see them again. */
     suspend fun handleJoin(player: NametagPlayer, viewer: NametagPlayer) {
         if (isPrevented(player) || isPrevented(viewer)) {
             return
         }
 
-        val nameTag = createNameTag(player, clanTag(player))
+        val nameTag = lastOrRender(player)
 
         if (!player.isOnline) {
             return
         }
 
-        viewer.showNametag(
-            teamName(player.name, viewer.name),
-            nameTag,
-            configFor(player.uuid, viewer.uuid, NametagConfig.getConfig())
-        )
+        sendTo(viewer, player, nameTag, NametagConfig.getConfig())
     }
 
+    /** Renders the nametag of [player] again and sends it to every viewer it changed for. */
     suspend fun handleDataUpdate(player: NametagPlayer) {
         if (isPrevented(player)) {
             return
         }
 
-        val nameTag = createNameTag(player, clanTag(player))
+        val nameTag = render(player)
 
         if (!player.isOnline) {
             return
         }
 
         val config = NametagConfig.getConfig()
-        val playerName = player.name
 
         for (viewer in NametagPlatform.onlinePlayers()) {
             if (isPrevented(viewer)) {
                 continue
             }
 
-            viewer.updateNametag(
-                teamName(playerName, viewer.name),
-                nameTag,
-                configFor(player.uuid, viewer.uuid, config)
-            )
+            sendTo(viewer, player, nameTag, config)
         }
     }
 
+    /**
+     * Removes the nametag of [player], who left, from every viewer holding it - also while their
+     * updates are prevented - and forgets everything about them.
+     */
     fun handleLeave(player: NametagPlayer) {
-        if (!isPrevented(player)) {
-            val playerName = player.name
+        val playerName = player.name
 
-            for (viewer in NametagPlatform.onlinePlayers()) {
-                if (isPrevented(viewer)) {
-                    continue
-                }
-
-                viewer.hideNametag(teamName(playerName, viewer.name))
-            }
+        for (viewer in NametagPlatform.onlinePlayers()) {
+            if (viewer.uuid == player.uuid) continue
+            views.hide(viewer, teamName(playerName, viewer.name))
         }
 
-        allowUpdates(player.uuid)
+        views.forgetViewer(player.uuid)
+        rendered.remove(player.uuid)
+        preventNametagUpdateUuids.remove(player.uuid)
         visibilityOverrides.remove(player.uuid)
     }
 
+    /** Removes the nametag of [player] from [viewer], who can no longer see them. */
     fun handleLeave(player: NametagPlayer, viewer: NametagPlayer) {
         if (isPrevented(player) || isPrevented(viewer)) {
             return
         }
 
-        viewer.hideNametag(teamName(player.name, viewer.name))
+        views.hide(viewer, teamName(player.name, viewer.name))
     }
 }
 

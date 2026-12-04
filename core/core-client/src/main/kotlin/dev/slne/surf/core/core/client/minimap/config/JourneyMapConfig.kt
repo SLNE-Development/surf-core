@@ -5,7 +5,7 @@ import org.spongepowered.configurate.objectmapping.ConfigSerializable
 import org.spongepowered.configurate.objectmapping.meta.Comment
 
 /**
- * What `journeymap.yml` holds: the JourneyMap settings this server enforces.
+ * What the section `journeymap` holds (the former `journeymap.yml`): the JourneyMap settings this server enforces.
  */
 @ConfigSerializable
 data class JourneyMapConfig(

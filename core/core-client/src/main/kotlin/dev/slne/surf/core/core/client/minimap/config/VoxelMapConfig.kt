@@ -5,7 +5,7 @@ import org.spongepowered.configurate.objectmapping.ConfigSerializable
 import org.spongepowered.configurate.objectmapping.meta.Comment
 
 /**
- * What `voxelmap.yml` holds: the VoxelMap settings this server enforces.
+ * What the section `voxelmap` holds (the former `voxelmap.yml`): the VoxelMap settings this server enforces.
  */
 @ConfigSerializable
 data class VoxelMapConfig(

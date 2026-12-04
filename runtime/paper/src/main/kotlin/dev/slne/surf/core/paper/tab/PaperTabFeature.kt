@@ -8,12 +8,10 @@ import dev.slne.surf.core.core.client.tab.config.TablistConfigFile
 import dev.slne.surf.core.core.client.tab.hook.ClanHook
 import dev.slne.surf.core.core.client.tab.hook.ContentCreatorHook
 import dev.slne.surf.core.core.client.tab.hook.FriendsHook
-import dev.slne.surf.core.core.client.tab.hook.LuckPermsHook
 import dev.slne.surf.core.core.client.tab.listener.AfkListener
 import dev.slne.surf.core.core.client.tab.redis.TabRedisLoader
 import dev.slne.surf.core.core.client.tab.service.TablistService
 import dev.slne.surf.core.paper.PaperFeature
-import dev.slne.surf.core.paper.hook.subscribeToLuckPermsUserChanges
 import dev.slne.surf.core.paper.plugin
 import dev.slne.surf.core.paper.tab.command.tabAdminActions
 import dev.slne.surf.core.paper.tab.listener.PlayerListener
@@ -40,7 +38,8 @@ object PaperTabFeature : PaperFeature {
 
     override suspend fun onEnable() {
         TablistService.start()
-        subscribeToLuckPermsUserChanges(LuckPermsHook::updatePlayerInTablist)
+        // The only LuckPerms subscription of the tab list on Paper: node changes end in a
+        // recalculation, and the entry is rendered from the display name this one sets first.
         subscribeToDisplayNameChanges()
         PlayerListener.register()
 
@@ -80,7 +79,13 @@ object PaperTabFeature : PaperFeature {
         player.displayName(player.getPrefixedName())
     }
 
-    /** Keeps the display name in step with the LuckPerms prefix, then refreshes the entry. */
+    /**
+     * Keeps the display name in step with the LuckPerms prefix, then refreshes the entry once.
+     *
+     * `NodeAddEvent` and `NodeRemoveEvent` are not subscribed: every node change of a loaded user
+     * ends in a `UserDataRecalculateEvent`, and an entry rendered on the node event would still
+     * read the old display name (and so the old prefix) before this listener updated it.
+     */
     private fun subscribeToDisplayNameChanges() {
         LuckPermsAccess.luckperms.eventBus.subscribe(
             plugin,

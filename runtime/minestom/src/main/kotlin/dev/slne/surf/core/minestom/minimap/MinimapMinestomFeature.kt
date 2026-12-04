@@ -1,5 +1,6 @@
 package dev.slne.surf.core.minestom.minimap
 
+import dev.slne.surf.api.core.util.logger
 import dev.slne.surf.core.core.client.minimap.config.CompanionConfigs
 import dev.slne.surf.core.core.client.minimap.service.MapSyncService
 import dev.slne.surf.core.minestom.minimap.platform.MinestomMinimapPlayer
@@ -17,8 +18,27 @@ import net.minestom.server.entity.Player
 object MinimapMinestomFeature : MinestomFeature {
     override val id = "minimap"
 
+    private val log = logger()
+
     override suspend fun onLoad() {
         CompanionConfigs.init()
+        warnIfLevelIdsCollide()
+    }
+
+    /**
+     * Minestom instances have no world UUID, so a world is identified by its dimension name alone. Without a
+     * server ID of its own, this server's worlds get the same level IDs as those of every other Minestom server
+     * with the same dimension, and map mods draw their maps into one another. The ID is not derived automatically,
+     * since that would move every player's existing maps.
+     */
+    private fun warnIfLevelIdsCollide() {
+        if (CompanionConfigs.current.config.serverId.isNotBlank()) return
+
+        log.atWarning().log(
+            "minimap server-id is empty: the level IDs of this server's worlds depend on their dimension name " +
+                    "only and collide with every other Minestom server (and instance) using the same dimension. " +
+                    "Set one per server: /surfcore config set minimap config.server-id <id> --server <name>"
+        )
     }
 
     override suspend fun onEnable() {

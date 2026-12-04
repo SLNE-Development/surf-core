@@ -215,7 +215,8 @@ SurfCoreApi.player(uuid).broadcastTabEntryUpdate()
 
 Registered placeholders are available as `<online_staff>` in tab list templates. Use
 `UpdateCondition.OnDemand` with `SurfTabApi.invalidate(...)` for values that only change on known
-events. `TabEntryRenderEvent` lets you change a player's tab list name and order.
+events. The condition only decides when an update starts: every update reads every placeholder in
+the templates, so `value()` must be cheap. `TabEntryRenderEvent` lets you change a player's tab list name and order.
 
 ### Nametags
 
@@ -225,6 +226,11 @@ val player = SurfCoreApi.player(uuid)
 player.setNametagVisibility(NametagVisibility.NEVER)
 player.resetNametagVisibility()
 ```
+
+Nametags are per-viewer scoreboard teams with one player each, so only `ALWAYS` and `NEVER` (and
+the collision rules `ALWAYS`/`NEVER`) make a difference; the team-relative values collapse to them.
+A player that another plugin puts into a real scoreboard team conflicts with the nametag team: the
+client keeps a name in one team only, so the team packet sent last wins.
 
 ### Vanish
 

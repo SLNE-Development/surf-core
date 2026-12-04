@@ -130,4 +130,45 @@ class LookupFilterParsingTest {
 
         assertEquals(keviro, queriedSender)
     }
+
+    @ParameterizedTest
+    @ValueSource(strings = ["--messageUuid=abc", "--range=gestern", "--deleted=ja", "--limit=viele", "--limit=-5", "--type="])
+    fun `a value that cannot be parsed is reported instead of dropping the filter`(pair: String) {
+        val (key, value) = pair.split('=', limit = 2)
+
+        assertEquals(ParsedLookupFilters.Invalid(key, value), parse(mapOf(key to value)))
+    }
+
+    @Test
+    fun `valid values of the other filters are parsed`() {
+        val uuid = UUID.randomUUID()
+        val filter = (parse(mapOf("--messageUuid" to uuid.toString(), "--range" to "1d", "--deleted" to "TRUE"))
+                as ParsedLookupFilters.Valid).filter
+
+        assertEquals(uuid, filter.messageUuid)
+        assertTrue(filter.after != null)
+        assertEquals(true, filter.deleted)
+    }
+
+    @Test
+    fun `the limit is capped`() {
+        val filter = (parse(mapOf("--limit" to "100000000")) as ParsedLookupFilters.Valid).filter
+
+        assertEquals(dev.slne.surf.core.api.chat.entry.HistoryFilter.MAX_LIMIT, filter.limit)
+    }
+
+    @Test
+    fun `the lookup fails with the invalid filter and runs no query`() {
+        var queried = false
+
+        val outcome = runBlocking {
+            ChatCommands.lookup(mapOf("--messageUuid" to "abc"), "de", resolve) {
+                queried = true
+                emptyList()
+            }
+        }
+
+        assertTrue(outcome is CommandOutcome.Failure)
+        assertFalse(queried)
+    }
 }

@@ -11,6 +11,7 @@ import dev.slne.surf.core.api.chat.message.MessageData
 import dev.slne.surf.core.api.settings.SurfSettingsApi
 import dev.slne.surf.core.api.settings.setting.SettingKeys
 import dev.slne.surf.core.core.client.chat.message.format.MentionRules
+import dev.slne.surf.core.core.client.chat.message.format.GlobalMessageClicks
 import dev.slne.surf.core.core.client.chat.message.format.appendDelete
 import dev.slne.surf.core.core.client.chat.message.format.appendName
 import dev.slne.surf.core.api.minestom.util.asPlayerViewer
@@ -24,7 +25,6 @@ import dev.slne.surf.core.core.common.permission.CorePermissions
 import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap
 import java.util.*
 import java.util.concurrent.atomic.AtomicLong
-import java.util.regex.Pattern
 import net.kyori.adventure.text.Component
 import net.kyori.adventure.text.TextReplacementConfig
 import net.kyori.adventure.text.format.TextDecoration
@@ -52,7 +52,12 @@ object MinestomMessageFormatter {
         return pattern.matcher(plainMessage).find()
     }
 
-    fun formatGlobal(messageData: MessageData, viewer: UUID, highlightMentions: Boolean) = buildText {
+    fun formatGlobal(
+        messageData: MessageData,
+        viewer: UUID,
+        highlightMentions: Boolean,
+        clicks: GlobalMessageClicks,
+    ) = buildText {
         val senderPlayer = ConnectionManager.getOnlinePlayerByUuid(messageData.sender)
             ?: return Component.empty()
 
@@ -60,7 +65,7 @@ object MinestomMessageFormatter {
         val language = SurfTranslations.language(viewer)
 
         if (viewerPlayer != null && viewerPlayer.hasPermission(CorePermissions.Chat.DELETE_MESSAGE)) {
-            appendDelete(messageData, language)
+            appendDelete(clicks.delete, language)
         }
 
         appendName(
@@ -69,6 +74,7 @@ object MinestomMessageFormatter {
             luckPermsPrefix(senderPlayer.uuid),
             showTeleportButton = viewerPlayer != null && viewerPlayer.hasPermission(CorePermissions.Chat.TELEPORT),
             language,
+            clicks.teleportToSender,
         )
         darkSpacer(":")
         appendSpace()
@@ -110,24 +116,15 @@ object MinestomMessageFormatter {
 
         val players = ConnectionManager.onlinePlayers
         val playersByName = Object2ObjectOpenHashMap<String, Player>(players.size * 2)
-        val patternBuilder = StringBuilder(players.size * 24)
 
         for (player in players) {
             val name = player.username
             playersByName[name.lowercase()] = player
-
-            if (patternBuilder.isNotEmpty()) {
-                patternBuilder.append('|')
-            }
-            patternBuilder.append(Pattern.quote(name))
         }
 
         val rebuilt = MentionCache(
             generation,
-            if (players.isEmpty()) null else Pattern.compile(
-                "@?($patternBuilder)\\b",
-                Pattern.CASE_INSENSITIVE
-            ),
+            MentionRules.mentionPattern(playersByName.keys),
             playersByName
         )
 

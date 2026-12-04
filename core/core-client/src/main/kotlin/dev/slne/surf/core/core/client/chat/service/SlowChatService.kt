@@ -31,7 +31,8 @@ object SlowChatService {
         handleSlowChatModeChange(enabled)
     }
 
-    fun checkPlayer(uuid: UUID): Boolean {
+    /** Whether [uuid] may send a message now; starts no cooldown, see [startCooldown]. */
+    fun mayChat(uuid: UUID): Boolean {
         if (!isSlowChat()) {
             return true
         }
@@ -40,7 +41,20 @@ object SlowChatService {
             return true
         }
 
-        return cooldowns.putIfAbsent(uuid, true) == null
+        return !cooldowns.containsKey(uuid)
+    }
+
+    /** Starts the cooldown of [uuid], who just sent a message, if the slow chat is on and applies to them. */
+    fun startCooldown(uuid: UUID) {
+        if (!isSlowChat()) {
+            return
+        }
+
+        if (ChatPlatform.hasPermission(uuid, CorePermissions.Chat.SLOW_CHAT_BYPASS)) {
+            return
+        }
+
+        cooldowns.putIfAbsent(uuid, true)
     }
 
     /** Announces the new slow chat mode to every player on this server, each in their language. */

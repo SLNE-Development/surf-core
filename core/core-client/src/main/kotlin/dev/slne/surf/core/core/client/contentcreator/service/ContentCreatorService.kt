@@ -61,6 +61,7 @@ object ContentCreatorService {
         connection ?: return
 
         val creator = CoreContentCreator(playerUuid).also { c ->
+            c.twitchId = connection.twitchId.toString()
             c.twitchName = connection.twitchName
         }
 
@@ -93,6 +94,14 @@ object ContentCreatorService {
     fun registerStateChangeListener(listener: StateChangeListener) {
         stateChangeListeners.add(listener)
     }
+
+    /** Removes a listener added with [registerStateChangeListener]; returns whether it was registered. */
+    fun unregisterStateChangeListener(listener: StateChangeListener): Boolean =
+        stateChangeListeners.remove(listener)
+
+    /** The cached creator whose Twitch account has the user id [twitchId], or `null`. */
+    fun findByTwitchId(twitchId: String): CoreContentCreator? =
+        coreCreators.values.firstOrNull { it.twitchId == twitchId }
 
     /**
      * Notifies every registered [StateChangeListener] that [streamingPlatform] of [playerUuid]

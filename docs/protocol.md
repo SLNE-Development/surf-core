@@ -239,7 +239,7 @@ RPC: `ConnectionRpcService` (reads and writes `public.account`)
 one website user share `"userId"` (any text, not necessarily a uuid). The `minecraft` row holds the
 player's uuid (matched with or without dashes, in either case), the `discord` and `twitch` rows hold
 the **numeric** account id of that platform; the name is fetched from Discord (display name) /
-ivr.fi (the Twitch **login**, which clients use as the channel name) by that id, cached 30 min; when
+ivr.fi (the Twitch **login**, shown as the channel name) by that id, cached 30 min; when
 the lookup fails the answer carries the id itself and nothing is cached. A non-numeric id is ignored with a
 warning in the microservice log. Nothing is cached between the database and the clients: every
 lookup reads the table. The microservice never creates or alters the table; if it does not exist
@@ -248,7 +248,10 @@ at startup, every player counts as not linked (logged once at startup).
 The content creator feature reads a player's Twitch link when they join a server and keeps it for
 that session; a link made while the player is online is picked up on their next server join, or at
 once by `/surfcore contentcreator debug live|offline`, which reads it again for a player that has
-none cached.
+none cached. It looks streams up and watches channels by the numeric Twitch user id of the link
+(Helix `getStreams` by user id, twitch4j's stream event listener by id), so neither a failed name
+lookup nor a renamed channel breaks the live detection; the name is only displayed. Without
+`SURF_CORE_CONTENTCREATOR_TWITCH_CLIENT_ID`/`_SECRET` the Twitch client is not started at all.
 
 Redis:
 

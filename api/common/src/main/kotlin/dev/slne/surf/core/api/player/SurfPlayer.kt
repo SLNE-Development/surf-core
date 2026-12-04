@@ -21,9 +21,12 @@ import kotlinx.serialization.Serializable
 /**
  * A player of the network, online or offline, seen through every surf-core feature.
  *
- * This is a value class around the player's [uuid]: creating one is free, it holds no state and is
- * never cached, so two instances with the same uuid are equal. Everything about the player is read
- * through its capabilities when it is asked for:
+ * This is a value class around the player's [uuid]: it holds no state and is never cached, so two
+ * instances with the same uuid are equal. Used directly it is the bare `UUID` at runtime; inside
+ * collections (`List<SurfPlayer>`), as a nullable `SurfPlayer?` or through a capability interface
+ * it is boxed like any small object. Any uuid makes a `SurfPlayer`; [hasPlayedBefore] tells whether
+ * the network knows the player. Everything about the player is read through its capabilities when
+ * it is asked for:
  *
  * - [PresenceCapability]: whether and where the player is online right now (non-suspending, from
  *   the network's shared session map), sending messages and transfers;
@@ -37,6 +40,13 @@ import kotlinx.serialization.Serializable
  * player.clan()
  * player.firstSeen()
  * ```
+ *
+ * **Compatibility.** `SurfPlayer` stays a value class (decided for 3.x, see `docs/api-conventions.md`,
+ * "`SurfPlayer` is a value class"): functions taking or returning it have mangled JVM names and
+ * are meant for Kotlin, not Java. Capability members become members of `SurfPlayer`, so a new member
+ * silently wins over a plugin's extension function of the same name; capability members are
+ * therefore named after their feature (`clanInvites()`, `playtimeSession()`), and plugins should
+ * give their own extensions on `SurfPlayer` a plugin-specific name.
  *
  * Obtain players with [dev.slne.surf.core.api.SurfCoreApi.player],
  * [dev.slne.surf.core.api.SurfCoreApi.onlinePlayers] or the platform helpers

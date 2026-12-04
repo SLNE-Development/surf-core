@@ -60,8 +60,11 @@ Every command of surf-core follows these rules, on Paper, Minestom and Velocity 
   selectors or name lookups that bypass these arguments. Where a vanilla-style command needs a
   selector (`@a`, `@e[…]`) on Paper, use the `visibleEntitySelectorArgument…` variants
   (`paper/command/visible-selector-arguments.kt`): they drop the players the sender (for
-  `execute as …` the caller) may not see, and fail with vanilla's "No player was found" when only
-  such players matched. Lists of local players (`/list`, `/surfcore essentials tpr`) filter
+  `execute as …` the caller) may not see before the selector's sort and limit choose: when vanilla
+  picked a hidden player (`@p`, `@r`, `@n`, `limit=…`), the selector is resolved again with
+  `name=!"<hidden>"` added, so `@r` picks another visible player and `limit=3` still returns three.
+  They fail with vanilla's "No player was found" only when nothing but such players matched. On
+  that second resolution an entity named exactly like a hidden player is left out too. Lists of local players (`/list`, `/surfcore essentials tpr`) filter
   through the same rule.
 - Destructive actions (`/clan delete`, `/clan leave`, `/friend remove`) ask for confirmation with a
   clickable button.

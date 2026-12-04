@@ -20,7 +20,7 @@ object AccountRpcServiceImpl : AccountRpcService {
     override suspend fun findAllByOwner(ownerId: UUID): Set<AccountImpl> =
         AccountRepository.findAccountsByOwner(ownerId)
 
-    override suspend fun create(ownerId: UUID, name: String, defaultAccount: Boolean): AccountImpl =
+    override suspend fun create(ownerId: UUID, name: String, defaultAccount: Boolean): AccountImpl? =
         AccountRepository.createAccount(
             ownerId = ownerId,
             name = name,

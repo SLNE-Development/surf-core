@@ -36,6 +36,12 @@ object TransactionMigrations {
             CoreSchemas.transaction, 2, "transactions: restrict deleting accounts and currencies",
             restrictLedgerForeignKeys(),
         ),
+        // The non-unique index of the baseline stays; account ids are random UUIDs, so existing
+        // data has no duplicates.
+        sqlMigration(
+            CoreSchemas.transaction, 3, "accounts: unique account id",
+            "CREATE UNIQUE INDEX IF NOT EXISTS ${AccountTable.ACCOUNT_ID_INDEX} ON $accounts (account_id)",
+        ),
     )
 
     /**

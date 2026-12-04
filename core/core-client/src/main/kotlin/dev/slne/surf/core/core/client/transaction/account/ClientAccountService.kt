@@ -40,6 +40,7 @@ object ClientAccountService {
         }
 
         val created = accountRpcService.create(ownerUuid, normalizedName, false)
+            ?: return AccountCreationResult.Failed(FailureReason.NAME_ALREADY_EXISTS)
         return AccountCreationResult.Success(created)
     }
 

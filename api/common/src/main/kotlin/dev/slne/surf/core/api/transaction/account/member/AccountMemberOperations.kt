@@ -22,7 +22,8 @@ interface AccountMemberOperations {
     /**
      * Adds a new member to the account.
      *
-     * @param executor the UUID of the entity performing the operation
+     * @param executor the UUID of the entity performing the operation; must be the account owner
+     *   ([AccountMemberResult.NOT_OWNER] otherwise)
      * @param target the UUID of the player to be added as a member
      *
      * @return the result of the member addition attempt
@@ -35,7 +36,8 @@ interface AccountMemberOperations {
     /**
      * Removes a member from the account.
      *
-     * @param executor the UUID of the entity performing the operation
+     * @param executor the UUID of the entity performing the operation; must be the account owner
+     *   ([AccountMemberResult.NOT_OWNER] otherwise)
      * @param target the UUID of the player to be removed from the account
      *
      * @return the result of the member removal attempt

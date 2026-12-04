@@ -11,8 +11,9 @@ import kotlinx.serialization.Serializable
  * after the change was stored, and turned into surf-api events on every node by
  * [dev.slne.surf.core.core.common.event.NetworkEventRelay].
  *
- * The groups (server categories) are resolved by the publisher: a receiver may no longer know a
- * server that has just stopped.
+ * The groups (server categories) are resolved by the publisher, from the group stored in the
+ * session when the player reached the server (`PlayerSession.currentGroup`): neither the publisher
+ * nor a receiver may still know a server that has just stopped.
  */
 sealed interface PlayerPresenceRedisEvent {
     val uuid: UUID

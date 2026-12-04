@@ -21,7 +21,7 @@ class PlayerSessionLifecycleTest {
     private val store = InMemoryPlayerSessionService()
     private val published = mutableListOf<RedisEvent>()
     private val leaves = mutableListOf<UUID>()
-    private val groups = mapOf("lobby-1" to "lobby", "lobby-2" to "lobby", "survival-1" to "survival")
+    private val groups = mutableMapOf("lobby-1" to "lobby", "lobby-2" to "lobby", "survival-1" to "survival", "survival-2" to "survival")
     private val uuid = UUID.randomUUID()
 
     @BeforeEach
@@ -116,4 +116,35 @@ class PlayerSessionLifecycleTest {
         assertNull(store.find(uuid))
     }
 
+    @Test
+    fun `a switch away from a stopped server still names its group`() = runBlocking {
+        val arrived = PlayerSessionLifecycle.arrive(connect(), "survival-1", from = null)!!
+        groups.remove("survival-1") // stopped: no longer in the live registry
+        published.clear()
+
+        PlayerSessionLifecycle.arrive(arrived, "lobby-1", from = "survival-1")
+        val switch = published.single() as PlayerServerSwitchRedisEvent
+        assertEquals("survival" to "lobby", switch.fromGroup to switch.toGroup)
+    }
+
+    @Test
+    fun `a fallback within the group of a stopped server is no group change`() = runBlocking {
+        val arrived = PlayerSessionLifecycle.arrive(connect(), "survival-1", from = null)!!
+        groups.remove("survival-1")
+        published.clear()
+
+        PlayerSessionLifecycle.arrive(arrived, "survival-2", from = "survival-1")
+        val switch = published.single() as PlayerServerSwitchRedisEvent
+        assertEquals("survival" to "survival", switch.fromGroup to switch.toGroup)
+    }
+
+    @Test
+    fun `the leave from a stopped server still names its group`() = runBlocking {
+        val arrived = PlayerSessionLifecycle.arrive(connect(), "survival-1", from = null)!!
+        groups.remove("survival-1")
+        published.clear()
+
+        assertTrue(PlayerSessionLifecycle.disconnect(arrived))
+        assertEquals("survival", (published.single() as PlayerNetworkQuitRedisEvent).lastGroup)
+    }
 }

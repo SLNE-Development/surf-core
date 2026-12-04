@@ -5,10 +5,16 @@ import dev.slne.surf.api.minestom.extension.addListener
 import dev.slne.surf.core.core.client.playtime.afk.AfkTracker
 import net.minestom.server.event.Event
 import net.minestom.server.event.EventNode
+import net.minestom.server.event.inventory.InventoryPreClickEvent
+import net.minestom.server.event.player.PlayerBlockInteractEvent
+import net.minestom.server.event.player.PlayerChatEvent
+import net.minestom.server.event.player.PlayerCommandEvent
 import net.minestom.server.event.player.PlayerMoveEvent
+import net.minestom.server.event.player.PlayerUseItemEvent
 
 /**
- * Records players looking around as activity for the afk detection.
+ * Records the activity of players for the afk detection: looking around, chatting, running
+ * commands, clicking in inventories (menus) and using blocks or items.
  */
 object PlayerAfkListener : EventRegistrar {
     override fun register(node: EventNode<Event>) {
@@ -22,5 +28,10 @@ object PlayerAfkListener : EventRegistrar {
 
             AfkTracker.recordActivity(event.player.uuid)
         }
+        node.addListener<PlayerChatEvent> { AfkTracker.recordActivity(it.player.uuid) }
+        node.addListener<PlayerCommandEvent> { AfkTracker.recordActivity(it.player.uuid) }
+        node.addListener<InventoryPreClickEvent> { AfkTracker.recordActivity(it.player.uuid) }
+        node.addListener<PlayerBlockInteractEvent> { AfkTracker.recordActivity(it.player.uuid) }
+        node.addListener<PlayerUseItemEvent> { AfkTracker.recordActivity(it.player.uuid) }
     }
 }

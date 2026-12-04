@@ -17,6 +17,9 @@ object PlaytimeConfigManager {
 
     val config: PlaytimeConfig get() = stored.value
 
+    /** Whether [load] ran, so [config] can be read. */
+    val isLoaded: Boolean get() = ::stored.isInitialized
+
     suspend fun load(dataPath: Path) {
         stored = ConfigStore.register(FEATURE, legacyFile = dataPath.resolve("config.yml"))
     }

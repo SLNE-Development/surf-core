@@ -45,6 +45,14 @@ interface SurfClanApi {
 | transaction    | `SurfTransactionApi`    | `TransactionCapability`    |
 | vanish         | `SurfVanishApi`         | `VanishCapability`         |
 | i18n           | `SurfTranslationsApi`   | — (texts are per receiver) |
+| player         | `SurfPresenceApi`       | `PresenceCapability`       |
+| player         | `SurfHistoryApi`        | `HistoryCapability`        |
+| join           | `JoinRequirements`      | — (gates of this server)   |
+| bitmap         | `BitmapProvider`        | — (rendering helpers)      |
+
+**player** has two entry points: `SurfPresenceApi` (online state, non-suspending) and
+`SurfHistoryApi` (stored records, suspending); both are implemented by every `SurfPlayer`.
+**join** and **bitmap** are older shapes (an `object` with functions) that predate this rule.
 
 **i18n** has no capability: a text depends on the receiver's language, not on a player's data,
 and is rendered for an `Audience`, a `UUID` or a language (`SurfTranslationsApi`, also
@@ -60,7 +68,7 @@ interface ClanCapability {
     val uuid: UUID
 
     suspend fun clan(): Clan? = SurfClanApi.findClanByPlayer(uuid)
-    suspend fun clanInvites(): List<ClanInvite> = SurfClanApi.findInvitesOf(uuid)
+    suspend fun clanInvites(): List<ClanInvite> = SurfClanApi.findClanInvites(uuid)
 }
 ```
 
@@ -109,7 +117,13 @@ check `SurfFeatures.isEnabled` or catch it. The README's feature table lists the
   `api.<feature>.event`; this includes the network-wide events (`api.player.event`,
   `api.server.event`), which the core relays from Redis to the local surf-api bus. There is no
   second event system and plugins cannot fire core events.
-- Listeners are `fun interface`s.
+- Listeners are `fun interface`s (unless they need a property such as `PreChatProcessor.order`).
+  Their KDoc says on which thread or dispatcher they are called, whether they may block or
+  suspend, in which order they run and what an exception does.
+- Everything a plugin registers can be unregistered: `register…` returns a `SurfRegistration`
+  (or there is a symmetric `unregister…`). No global `var` a plugin assigns.
+- Members that only surf-core itself may call are `@InternalSurfCoreApi` (a compile error for
+  other plugins) or live outside the API modules.
 - No nested classes except the variants of a sealed type and companions.
 
 ## 5. Implementation side (core-client and runtime modules)
@@ -148,3 +162,84 @@ to their CommandAPI flavour.
 The value type of the Velocity backend argument, the `open` modifier and the file names
 (`PermissionCommonSurfServerArgument.kt`, `SurfCommonServerArgument.kt`) are left as they are
 until the next major version, because changing them breaks compiled plugins.
+
+## 7. API evolution
+
+The API modules are compiled with `explicitApi()`, and their public ABI is recorded in
+`api/<module>/api/*.api`. `./gradlew build` runs `checkKotlinAbi` and fails when the ABI differs
+from the dump. After an intended change run `./gradlew updateKotlinAbi`, commit the new dump and
+list the change in the migration notes (`docs/api-migration-3.1.md` for 3.1). Rules that keep the
+dump stable:
+
+- **Interfaces for what surf-core creates.** Types the core creates and plugins only read
+  (servers, clans, transactions) are interfaces marked `@ApiStatus.NonExtendable`, implemented in
+  core-common/core-client. New members are added with a default implementation. `data class` is
+  only used for values a plugin creates itself (`JoinDenial`, `UpdateCondition`) and for the
+  variants of a sealed result with one or two fields; new information is a new variant, never a
+  new constructor parameter (`copy`, `componentN` and the constructor are ABI).
+- **No mutable state behind value semantics.** A type with a `var` is not a `data class`;
+  `equals`/`hashCode` use the identity (an id, a name) and never a field that changes. Fields only
+  surf-core changes have an `@InternalSurfCoreApi` setter.
+- **No default arguments in interface methods.** A default creates a `$default` bridge that
+  changes with every added parameter. Offer an overload with the short signature instead
+  (`knownPlayerNames(prefix)` next to `knownPlayerNames(prefix, limit)`), or a request object for
+  long parameter lists. No `vararg` before other parameters.
+- **Enums and sealed results grow.** A new state or result variant may come in any minor release;
+  consumers write an `else` branch. Results document every variant.
+- **The wire format is not API.** `@Serializable` on an API type (`PlaytimeSession`,
+  `HistoryFilter`, the friend and transaction results) is surf-core's transport format; its
+  serial form may change between releases. Persist ids (a player's UUID, a server's name), not
+  serialized API objects. `SurfPlayer` serializes as its UUID and stays that way. New API types do
+  not get `@Serializable`; the transport form lives in core-common (as `SurfServerData` does for
+  `SurfServer`).
+- **stdlib collections, immutable snapshots.** Return `List`/`Set`/`Map`, documented as immutable
+  snapshots; fastutil types in older signatures are kept until their next breaking change.
+- **Names.** Short names without `get` (`server(name)`, `servers()`, `currentServer()`); renamed
+  members stay as `@Deprecated(ReplaceWith(...))` for one minor version.
+
+### `SurfPlayer` is a value class
+
+`SurfPlayer` stays a `@JvmInline value class` for all of 3.x. Turning it into an interface later
+would change the JVM signature of every function that takes or returns it, so the decision is
+fixed now: the API is for Kotlin (functions with `SurfPlayer` have mangled JVM names and cannot be
+called from Java). Because every capability member is a member of `SurfPlayer`, it wins over a
+plugin's extension function of the same name without a compiler error. Capability members are
+therefore named after their feature (`clanInvites()`, `playtimeSession()`,
+`transactionAccounts()` style), and plugins should name their own `SurfPlayer` extensions after
+their plugin.
+
+### Open design points (not in 3.1)
+
+The API audit (API-04 … API-27) proposed more than 3.1 contains. What is decided but not yet done:
+
+- **Remaining read models as interfaces (API-04, API-07).** Friend requests and friendships, the
+  name/IP/texture histories, `HistoryEntry`, `IgnoreListEntry`, `MessageData`, `KnownSurfServer`,
+  `DiscordConnection`/`TwitchConnection` and `Setting` are still `data class`es, most of them
+  `@Serializable` for RPC. Each becomes an interface with a core-common DTO the next time its
+  feature changes; until then the "wire format is not API" rule applies.
+- **Transaction requests (API-09).** `deposit`, `withdraw` and the pending variants have
+  `vararg additionalData` in the middle of defaulted parameters. They get a request object
+  (`TransactionRequest` with a builder) together with the next change of the transaction API;
+  the transaction cluster owns that API.
+- **Results instead of `Boolean` (API-14).** `Clan.delete()`, `Clan.revokeInvite`,
+  `Clan.removeMember`, `ClanInvite.revoke()`, `ClanMember.changeRole` and
+  `SurfQueue.enqueue/dequeue` answer `Boolean`; `SurfTransactionApi.balance` throws
+  `CurrencyDisabledException`. They become small sealed results when their features are next
+  changed.
+- **fastutil and package names (API-15).** `ObjectSet`/`ObjectList`/`Object2LongMap` in the
+  playtime, chat and queue signatures, the packages `clan.clan`, `nametag.nametag` and
+  `connection.impl` stay until the next major version (renaming them breaks every import).
+- **Server index (API-22).** `players`/`playerCount` scan the session map (O(online players));
+  a per-server index in the session service would make them O(1).
+- **Server operations (API-23).** A network broadcast (`SurfCoreApi.broadcast(text,
+  permission)`, per category and per server) needs a new Redis event and a delivery listener on
+  every platform; `sendAll(from, to)` should return counts of `SurfConnectResult`s.
+  `shutdown`/`executeCommand` stay internal (security relevant) or go into a separate
+  `SurfServerAdminApi` behind `@InternalSurfCoreApi`.
+- **More player actions (API-24, API-25).** `sendOrQueue(server)` (connect, or enqueue with the
+  position as `SurfConnectResult` variant), `disconnect(reason)` with a result, a forwarding
+  `audience()` for titles, action bars and sounds instead of making `SurfPlayer` an `Audience`.
+- **Offline players (API-26).** `lastServer()` as `KnownSurfServer` is a one-liner over
+  `lastServerName()` and `SurfCoreApi.knownServer`; LuckPerms meta stays out of `api/common`.
+- **Playtime queries (API-27).** A `since` parameter on the capability sums and `topServers(limit,
+  since)` need new RPC queries in the microservice (server-side aggregation).

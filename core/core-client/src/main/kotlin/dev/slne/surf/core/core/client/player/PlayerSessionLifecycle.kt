@@ -27,8 +27,9 @@ import java.util.*
  * - the join when the player arrived on their first server ([arrive], or [connect] when the
  *   server is known right away), not at login;
  * - a switch when an announced player arrived on another server;
- * - the leave when an announced session was removed by [disconnect]. Removing an outdated session
- *   (a newer one replaced it) announces nothing, so each join is followed by exactly one leave.
+ * - the leave when an announced session was removed by [disconnect], or replaced by a newer
+ *   session of the same player in [connect] (re-login, proxy transfer). Removing an outdated session
+ *   later announces nothing, so each join is followed by exactly one leave.
  */
 object PlayerSessionLifecycle {
     private val log = logger()
@@ -56,6 +57,10 @@ object PlayerSessionLifecycle {
      * Records the join with the microservice (player record and histories) and stores the new
      * [PlayerSession] in the shared map. If [server] is known already (standalone Paper), the
      * player has arrived and the join is announced; otherwise [arrive] announces it.
+     *
+     * If the store held an announced session of an earlier connection (the old proxy has not
+     * removed it yet), its leave is announced here, before the new join: the old proxy's
+     * [disconnect] will find it replaced and announce nothing.
      *
      * @param beforeStore runs with the new session right before it is stored, so the caller can
      *   track it locally (and clean it up) even if storing is interrupted
@@ -89,7 +94,8 @@ object PlayerSessionLifecycle {
         )
 
         beforeStore(session)
-        sessions().put(session)
+        val replaced = sessions().put(session)
+        if (replaced != null && replaced.sessionId != session.sessionId) announceSuperseded(replaced)
         if (server != null) announceJoin(session, server)
         return session
     }
@@ -130,8 +136,8 @@ object PlayerSessionLifecycle {
     }
 
     /**
-     * Removes [session] from the shared map unless a newer session replaced it. Only if it was
-     * removed, the leave is recorded with the microservice and (if the join was announced)
+     * Removes [session] from the shared map unless a newer session replaced it (then [connect]
+     * announced its leave already). Only if it was removed, the leave is recorded with the microservice and (if the join was announced)
      * announced; a failure of either is logged and does not undo the removal.
      *
      * @return whether [session] was still the stored session and got removed
@@ -146,20 +152,29 @@ object PlayerSessionLifecycle {
             log.atWarning().withCause(e).log("Failed to record the leave of %s", session.uuid)
         }
 
-        if (session.announced) {
-            publish(
-                PlayerNetworkQuitRedisEvent(
-                    uuid = session.uuid,
-                    name = session.name,
-                    sessionId = session.sessionId,
-                    proxy = session.currentProxyName,
-                    lastServer = session.currentServerName,
-                    lastGroup = session.currentServerName?.let { groupOfStored(session, it) },
-                )
-            )
-        }
+        if (session.announced) publishQuit(session)
         return true
     }
+
+    /**
+     * Announces the leave of [replaced], a session a newer connection of the player replaced. Its
+     * leave is not recorded with the microservice: the player has not left, and the new join was
+     * recorded already (a leave record would overwrite their latest proxy and server with the old).
+     */
+    private fun announceSuperseded(replaced: PlayerSession) {
+        if (replaced.announced) publishQuit(replaced)
+    }
+
+    private fun publishQuit(session: PlayerSession) = publish(
+        PlayerNetworkQuitRedisEvent(
+            uuid = session.uuid,
+            name = session.name,
+            sessionId = session.sessionId,
+            proxy = session.currentProxyName,
+            lastServer = session.currentServerName,
+            lastGroup = session.currentServerName?.let { groupOfStored(session, it) },
+        )
+    )
 
     private fun announceJoin(session: PlayerSession, server: String) = publish(
         PlayerNetworkJoinRedisEvent(

@@ -16,7 +16,7 @@ object ClanInviteRpcServiceImpl : ClanInviteRpcService {
         return ClanInviteRepository.acceptInvite(
             inviteID = inviteId,
             invitee = invitee,
-            invitedBy = invitedBy
+            claimedInvitedBy = invitedBy
         )
     }
 

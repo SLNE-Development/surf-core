@@ -13,10 +13,19 @@ plugin and the microservice):
   and then fail with the translated `common.command.service-unavailable` message;
   the 60 s request timeout stays for background work such as playtime saves.
 - **Redis** (surf-redis) between the client plugins: events and requests for live cross-server
-  messaging, synchronized structures and caches. The microservice does not use Redis.
+  messaging, synchronized structures and caches. The microservice connects to the same Redis
+  (`SURF_REDIS_*`) only to publish the change bus `surf-core:changes`
+  ([change-events.md](change-events.md)) after edits made through RPC, and reads the monitoring
+  targets from it ([monitoring.md](monitoring.md)); it subscribes to no feature events.
 
 The whole protocol is internal and may change in any release; the network is restarted as a
-whole and Redis may be flushed. Only two formats are consumed by external systems and must stay
+whole and Redis may be flushed. Nothing enforces that, so every client checks it once after
+connecting: `CoreInfoRpcService.protocolVersion()` (core-common `protocol`) returns the
+microservice's `CoreProtocol.VERSION`, and a client with a different version logs the mismatch as
+an error and reports it to GlitchTip (it keeps running). Bump `CoreProtocol.VERSION` with every
+change an older counterpart cannot handle: a removed or renamed RPC method, field or enum value, a
+new enum value or sealed subclass in a response, a changed meaning. Payloads are CBOR with
+`ignoreUnknownKeys`, so additive changes (a new field with a default, a new method) need no bump. Only two formats are consumed by external systems and must stay
 stable:
 
 | Format                                                       | Consumer     |
@@ -115,7 +124,8 @@ Redis:
 | map      | `surf-core:chat:reply-targets`                                                    | last direct message partner per player for `/reply`, 15 min TTL per entry                      |
 | sync set | `surf-core:chat:spies`                                                            | `SpyEntry(spy, observed)`: `/surfcore chat spy` network-wide; a spy's entries are removed when the spy leaves the network (`FriendConnectionRedisEvent` with `online = false`) or runs `/surfcore chat spy clear` |
 | event    | `PrivateMessageSpyRedisEvent(messageData, spies)`                                   | a delivered direct message (not blocked by a pre processor) for the spies of its sender or receiver; every server shows it to the spies it hosts |
-| event    | `TeamBroadcastRedisEvent(message, permission)`                                      | team chat messages and message deletion notices, shown on every server to players with permission |
+| event    | `TeamChatRedisEvent(messageData, senderName, senderPrefix)`                         | a team chat message; every server shows it to its team members, each in their own language |
+| event    | `MessageDeletedRedisEvent(messageData, senderName, deleterName?)`                   | a chat message was deleted (by `deleterName`, or automatically when `null`); every server tells its team members |
 | event    | `AiModerationNoticeRedisEvent(messageData, action)`                                 | AI moderation flag; every server renders the notice for its team itself, so the delete button's click callback is registered where it is clicked |
 | event    | `DeleteRemoteMessageRedisEvent(messageSignature)`                                   | deletes a signed chat message on every server; every chat deletion goes through it            |
 | request  | `SendDirectMessageRedisRequest` -> `SendDirectMessageHandledRedisResponse`         | delivers a direct message on the server hosting the receiver                                  |
@@ -163,13 +173,16 @@ Redis:
 Writes invalidate the affected cache entries; there are no clan events. Memberships
 (`findClanMember`) are read from the clan in this cache, so every server sees joins, leaves,
 kicks, role changes and deletions at once. The table `clan.clan_players` (column
-`accepts_clan_invites`) is no longer used; it is kept only so existing databases need no migration.
+`accepts_clan_invites`) is no longer written; it is only read at startup to carry the legacy
+opt-outs over into the `clan:invites` setting.
 
 ## connection
 
 RPC: `ConnectionRpcService` (reads and writes `public.account`)
 
 - `findDiscordConnection(minecraftUuid): DiscordConnection?`
+- `findDiscordAccountId(minecraftUuid): Long?` - only the id, without the name lookup (used by
+  the `discord-link` join gate)
 - `findTwitchConnection(minecraftUuid): TwitchConnection?`
 - `deleteMinecraftLink(minecraftUuid): UnlinkResult` - `NotLinked` / `Unlinked(discordId)`
 
@@ -179,7 +192,8 @@ player's uuid (matched with or without dashes, in either case), the `discord` an
 the **numeric** account id of that platform; the display name is fetched from Discord / ivr.fi by
 that id (cached 30 min, the id itself when the lookup fails). A non-numeric id is ignored with a
 warning in the microservice log. Nothing is cached between the database and the clients: every
-lookup reads the table.
+lookup reads the table. The microservice never creates or alters the table; if it does not exist
+at startup, every player counts as not linked (logged once at startup).
 
 The content creator feature reads a player's Twitch link when they join a server and keeps it for
 that session; a link made while the player is online is picked up on their next server join, or at
@@ -270,7 +284,8 @@ RPC: `SettingsRpcService`
 - `findAllSettings(): List<Setting>`
 - `createSettings(defaultValues: Map<String, String>): List<Setting>` - registers several
   settings in one transaction; every platform registers its built-in settings with one call
-- `findPlayerSettings(playerUuid): Map<String, String>` - only values differing from the default
+- `findPlayerSettings(playerUuid): Map<String, String>` - every value the player saved (setting
+  name to value), also one equal to the default; settings without a saved value are missing
 - `savePlayerSetting(playerUuid, settingName, value)`
 
 Player settings are cached per server (and on the proxy) for the players online there; values of
@@ -323,7 +338,7 @@ announces an edit. Tables in surf-core's schema (`SURF_CORE_SCHEMA_CORE`, defaul
 | Feature | RPC service | Methods | Table |
 |---|---|---|---|
 | config ([config-store.md](config-store.md)) | `ConfigRpcService` | `entriesFor(server, category)`, `entriesOf(feature)`, `seedDefaults`, `set`, `setAll`, `reset` | `config_entries` |
-| i18n ([translations.md](translations.md)) | `TranslationsRpcService` | `findAllTranslations`, `findTranslations(language, keys)`, `setTranslation`, `announceReload` | `translations` |
+| i18n ([translations.md](translations.md)) | `TranslationsRpcService` | `findAllTranslations`, `findTranslations(language, keys)`, `setTranslation`, `seedDefaults(namespace, texts)`, `announceReload` | `translations` |
 | commandcontrol ([commandcontrol.md](commandcontrol.md)) | `CommandControlRpcService` | `groupsFor(server, category)`, `allGroups`, `setGroup`, `deleteGroup`, `migrateLegacy`, `announceReload` | `command_control_groups` |
 
 ## deathmessages

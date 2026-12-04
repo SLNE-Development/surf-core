@@ -29,8 +29,8 @@ private fun sqlLiteral(value: String) = "'" + value.replace("'", "''") + "'"
 
 /**
  * Converts UUID columns created by the legacy MariaDB schema as text into native PostgreSQL UUID
- * columns. Exposed's SchemaUtils creates missing tables and columns, but it does not change the type
- * of an existing column.
+ * columns. Exposed's `SchemaUtils.create` only creates missing tables; it neither adds columns to
+ * nor changes the type of an existing table's columns.
  *
  * The clan tables are schema-qualified (see [dev.slne.surf.core.microservice.CoreSchemas]), so
  * the lookup and the `ALTER TABLE` use each table's own schema instead of `current_schema()`, which

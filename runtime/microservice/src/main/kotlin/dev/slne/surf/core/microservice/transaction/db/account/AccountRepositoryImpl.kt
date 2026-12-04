@@ -2,6 +2,8 @@ package dev.slne.surf.core.microservice.transaction.db.account
 
 import dev.slne.surf.api.core.util.mutableObjectSetOf
 import dev.slne.surf.core.api.transaction.account.member.results.AccountMemberResult
+import dev.slne.surf.core.api.transaction.account.result.AccountDeleteResult
+import dev.slne.surf.core.microservice.transaction.db.transaction.table.TransactionTable
 import dev.slne.surf.core.core.common.transaction.account.AccountImpl
 import dev.slne.surf.database.libs.org.jetbrains.exposed.v1.core.*
 import dev.slne.surf.database.libs.org.jetbrains.exposed.v1.r2dbc.*
@@ -163,8 +165,32 @@ class AccountRepositoryImpl : AccountRepository {
             .singleOrNull()
             ?.let { row -> row[AccountTable.id].value to row[AccountTable.ownerId] }
 
-    override suspend fun deleteAccount(accountId: UUID): Int = suspendTransaction {
-        AccountTable.deleteWhere { AccountTable.accountId eq accountId }
+    override suspend fun deleteAccount(accountId: UUID): AccountDeleteResult = suspendTransaction {
+        // Locks the account so no booking can reference it between the check and the delete; a
+        // bare DELETE of a referenced account would fail on the foreign key and abort the
+        // transaction instead of returning a result.
+        val account = AccountTable
+            .select(AccountTable.id, AccountTable.defaultAccount)
+            .where { AccountTable.accountId eq accountId }
+            .limit(1)
+            .forUpdate()
+            .singleOrNull()
+            ?: return@suspendTransaction AccountDeleteResult.ACCOUNT_NOT_FOUND
+
+        if (account[AccountTable.defaultAccount]) {
+            return@suspendTransaction AccountDeleteResult.DEFAULT_ACCOUNT_CANNOT_BE_DELETED
+        }
+
+        val id = account[AccountTable.id]
+        val booked = TransactionTable
+            .select(TransactionTable.id)
+            .where { (TransactionTable.receiver eq id) or (TransactionTable.sender eq id) }
+            .limit(1)
+            .singleOrNull() != null
+        if (booked) return@suspendTransaction AccountDeleteResult.HAS_TRANSACTIONS
+
+        AccountTable.deleteWhere { AccountTable.id eq id }
+        AccountDeleteResult.SUCCESS
     }
 
     override suspend fun completeAccountNameSuggestions(

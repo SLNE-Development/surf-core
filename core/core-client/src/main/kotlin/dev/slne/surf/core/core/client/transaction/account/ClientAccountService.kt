@@ -68,11 +68,7 @@ object ClientAccountService {
             return AccountDeleteResult.DEFAULT_ACCOUNT_CANNOT_BE_DELETED
         }
 
-        if (accountRpcService.delete(account.accountId) == 0L) {
-            return AccountDeleteResult.ACCOUNT_NOT_FOUND
-        }
-
-        return AccountDeleteResult.SUCCESS
+        return accountRpcService.delete(account.accountId)
     }
 
     suspend fun addMemberToAccount(

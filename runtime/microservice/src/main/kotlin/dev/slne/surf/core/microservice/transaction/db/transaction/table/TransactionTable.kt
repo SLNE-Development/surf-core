@@ -13,28 +13,39 @@ import dev.slne.surf.database.libs.org.jetbrains.exposed.v1.javatime.timestamp
 import dev.slne.surf.database.table.AuditableLongIdTable
 
 object TransactionTable : AuditableLongIdTable("${CoreSchemas.transaction}.transactions") {
+    const val SENDER_FK = "transactions_sender_account_fkey"
+    const val RECEIVER_FK = "transactions_receiver_account_fkey"
+    const val CURRENCY_FK = "transactions_currency_fkey"
+
     val identifier = nativeUuid("identifier")
         .uniqueIndex()
 
     val initiator = nativeUuid("initiator_id")
         .nullable()
 
+    // The ledger is append-only: deleting an account or currency must never take ledger rows with
+    // it (both sides of a transfer would disappear and change the counter account's balance), so
+    // the foreign keys restrict deletes. The constraint names are the ones TransactionMigrations
+    // v2 gives existing databases.
     val sender = optReference(
         "sender_account", AccountTable,
         onUpdate = ReferenceOption.CASCADE,
-        onDelete = ReferenceOption.CASCADE
+        onDelete = ReferenceOption.RESTRICT,
+        fkName = SENDER_FK
     ).clientDefault { null }
 
     val receiver = optReference(
         "receiver_account", AccountTable,
         onUpdate = ReferenceOption.CASCADE,
-        onDelete = ReferenceOption.CASCADE
+        onDelete = ReferenceOption.RESTRICT,
+        fkName = RECEIVER_FK
     ).clientDefault { null }
 
     val currency = reference(
         "currency", CurrencyTable,
         onUpdate = ReferenceOption.CASCADE,
-        onDelete = ReferenceOption.CASCADE
+        onDelete = ReferenceOption.RESTRICT,
+        fkName = CURRENCY_FK
     )
 
     val amount = decimal("amount", 20, 10)

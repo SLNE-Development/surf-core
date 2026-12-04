@@ -1,6 +1,7 @@
 package dev.slne.surf.core.microservice.transaction.db.account
 
 import dev.slne.surf.core.api.transaction.account.member.results.AccountMemberResult
+import dev.slne.surf.core.api.transaction.account.result.AccountDeleteResult
 import dev.slne.surf.core.core.common.transaction.account.AccountImpl
 import dev.slne.surf.database.libs.org.jetbrains.exposed.v1.r2dbc.Query
 import java.util.*
@@ -75,11 +76,11 @@ interface AccountRepository {
     ): Pair<AccountMemberResult, UUID?>
 
     /**
-     * Deletes the account identified by [accountId].
-     *
-     * @return number of deleted rows.
+     * Deletes the account identified by [accountId]. Default accounts and accounts that
+     * transactions were booked on are kept: the ledger is append-only and its foreign keys restrict
+     * deleting a referenced account.
      */
-    suspend fun deleteAccount(accountId: UUID): Int
+    suspend fun deleteAccount(accountId: UUID): AccountDeleteResult
 
     /**
      * Returns up to [maxSuggestions] account names containing [input], ordered by last update.

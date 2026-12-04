@@ -32,20 +32,8 @@ object ClientAccountService {
         accountRpcService.findByName(accountName.lowercase())
 
     suspend fun createAccount(ownerUuid: UUID, name: String): AccountCreationResult {
-        val normalizedName = name.trim().replace(" ", "_").lowercase()
-
-        if (normalizedName.length < Account.MIN_NAME_LENGTH) {
-            return AccountCreationResult.Failed(FailureReason.NAME_TOO_SHORT)
-        }
-
-        if (normalizedName.length > Account.MAX_NAME_LENGTH) {
-            return AccountCreationResult.Failed(FailureReason.NAME_TOO_LONG)
-        }
-
-        // Kept from surf-transaction: a name that does NOT parse as a UUID is rejected here.
-        if (runCatching { UUID.fromString(normalizedName) }.isFailure) {
-            return AccountCreationResult.Failed(FailureReason.NAME_IS_UUID)
-        }
+        val normalizedName = AccountNameRules.normalize(name)
+        AccountNameRules.problem(normalizedName)?.let { return AccountCreationResult.Failed(it) }
 
         if (accountRpcService.existsByName(normalizedName)) {
             return AccountCreationResult.Failed(FailureReason.NAME_ALREADY_EXISTS)

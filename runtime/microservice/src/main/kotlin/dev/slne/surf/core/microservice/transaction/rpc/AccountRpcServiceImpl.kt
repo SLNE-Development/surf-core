@@ -30,6 +30,9 @@ object AccountRpcServiceImpl : AccountRpcService {
     override suspend fun findOrCreateDefault(playerUuid: UUID): AccountImpl =
         AccountRepository.findOrCreateDefaultAccount(playerUuid)
 
+    override suspend fun findDefault(playerUuid: UUID): AccountImpl? =
+        AccountRepository.findDefaultAccount(playerUuid)
+
     override suspend fun delete(accountId: UUID): AccountDeleteResult =
         AccountRepository.deleteAccount(accountId)
 

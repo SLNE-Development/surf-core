@@ -3,6 +3,7 @@ package dev.slne.surf.core.core.client.transaction.balance
 import com.github.benmanes.caffeine.cache.AsyncLoadingCache
 import com.github.benmanes.caffeine.cache.Cache
 import com.github.benmanes.caffeine.cache.Caffeine
+import com.github.benmanes.caffeine.cache.Expiry
 import dev.slne.surf.api.core.util.logger
 import dev.slne.surf.core.api.transaction.Transaction
 import dev.slne.surf.core.api.transaction.TransactionState
@@ -55,11 +56,22 @@ object BalanceCache {
                 SurfErrorReporter.coroutineHandler("transaction")
     )
 
-    private val defaultAccountIds: AsyncLoadingCache<UUID, UUID> = Caffeine.newBuilder()
-        .expireAfterAccess(expireAfterAccess)
+    /**
+     * The default account id per player; empty while the player has none. Looked up without
+     * creating an account, so placeholders for arbitrary players (NPCs, typos) leave nothing
+     * behind; a missing account is looked up again after [MISSING_ACCOUNT_LIFETIME].
+     */
+    private val defaultAccountIds: AsyncLoadingCache<UUID, Optional<UUID>> = Caffeine.newBuilder()
+        .expireAfter(Expiry.creating<UUID, Optional<UUID>> { _, accountId -> accountIdLifetime(accountId) })
         .buildAsync { playerUuid, _ ->
-            scope.future { ClientAccountService.getDefaultAccount(playerUuid).accountId }
+            scope.future { Optional.ofNullable(ClientAccountService.findDefaultAccount(playerUuid)?.accountId) }
         }
+
+    private val MISSING_ACCOUNT_LIFETIME = 30.seconds
+
+    /** How long a looked-up default account id is kept. */
+    internal fun accountIdLifetime(accountId: Optional<UUID>): Duration =
+        (if (accountId.isPresent) 10.minutes else MISSING_ACCOUNT_LIFETIME).toJavaDuration()
 
     private val balances: Cache<BalanceKey, CachedBalance> = Caffeine.newBuilder()
         .expireAfterAccess(expireAfterAccess)
@@ -69,7 +81,8 @@ object BalanceCache {
      * Returns the cached balance of the default account of [playerUuid] in [currency].
      *
      * Returns `null` while the balance is not cached yet and starts loading it in the background,
-     * and while [currency] is disabled unless [ignoreDisabled] is set. Entries of a disabled
+     * and while [currency] is disabled unless [ignoreDisabled] is set. A player without an account
+     * has a balance of zero. Entries of a disabled
      * currency are kept and refreshed, so they are available again as soon as it is re-enabled.
      */
     fun cachedBalance(
@@ -80,7 +93,8 @@ object BalanceCache {
         val disabled = ClientCurrencyService.getCurrencyByName(currency.name)?.enabled == false
         if (disabled && !ignoreDisabled) return null
         val accountId = defaultAccountIds.get(playerUuid).getNowOrNull() ?: return null
-        val key = BalanceKey(accountId, currency.name)
+        if (accountId.isEmpty) return BigDecimal.ZERO
+        val key = BalanceKey(accountId.get(), currency.name)
 
         val entry = balances.get(key) { CachedBalance().also { refresh(key, it) } }
         if (entry.isStale(System.nanoTime(), MAX_AGE)) refresh(key, entry)

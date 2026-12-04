@@ -164,6 +164,8 @@ private inline fun TransactionWriteResult.asTransactionResult(
     TransactionWriteResult.UnknownAccountOrCurrency ->
         TransactionResult.DatabaseError(TransactionErrors.unknownAccountOrCurrency())
 
+    is TransactionWriteResult.InvalidAmount -> TransactionResult.DatabaseError(error)
+
     is TransactionWriteResult.CurrencyDisabled -> TransactionResult.CurrencyDisabled(currencyName)
 
     is TransactionWriteResult.TransfersLocked -> TransactionResult.TransfersLocked(currencyName)
@@ -184,6 +186,8 @@ private inline fun TransactionWriteResult.asPendingResult(
     TransactionWriteResult.UnknownAccountOrCurrency -> PendingTransactionResult.InvalidRequest(
         TransactionErrors.unknownAccountOrCurrency()
     )
+
+    is TransactionWriteResult.InvalidAmount -> PendingTransactionResult.InvalidRequest(error)
 
     is TransactionWriteResult.CurrencyDisabled ->
         PendingTransactionResult.CurrencyDisabled(currencyName)
@@ -218,6 +222,8 @@ internal fun TransactionWriteResult.asExternalDepositResult(
 
     TransactionWriteResult.UnknownAccountOrCurrency ->
         ExternalDepositResult.InvalidRequest(TransactionErrors.unknownAccountOrCurrency())
+
+    is TransactionWriteResult.InvalidAmount -> ExternalDepositResult.InvalidRequest(error)
 
     // External deposits bypass the disabled state and never debit or transfer; these outcomes
     // can only result from a programming error and are reported as such.

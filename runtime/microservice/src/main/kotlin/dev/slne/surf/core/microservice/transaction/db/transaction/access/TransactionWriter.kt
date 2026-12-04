@@ -1,6 +1,8 @@
 package dev.slne.surf.core.microservice.transaction.db.transaction.access
 
+import dev.slne.surf.api.core.util.SerializableError
 import dev.slne.surf.core.api.transaction.TransactionState
+import dev.slne.surf.core.api.transaction.currency.CurrencyScale
 import dev.slne.surf.core.api.transaction.data.TransactionData
 import dev.slne.surf.core.core.common.transaction.TransactionImpl
 import dev.slne.surf.core.microservice.transaction.db.account.AccountTable
@@ -84,6 +86,9 @@ internal class TransactionWriter(private val reader: TransactionReader) {
         require(transactions.isNotEmpty()) { "Cannot write an empty transaction list" }
 
         val context = writeContext(transactions) ?: return UnknownAccountOrCurrency
+        TransactionRules.invalidAmount(context.scale, transactions)?.let {
+            return TransactionWriteResult.InvalidAmount(it)
+        }
         if (TransactionRules.rejectsDisabledCurrency(context.currencyEnabled, transactions)) {
             return TransactionWriteResult.CurrencyDisabled(transactions.first().currencyName)
         }
@@ -222,6 +227,7 @@ internal class TransactionWriter(private val reader: TransactionReader) {
             .select(
                 CurrencyTable.id,
                 CurrencyTable.minimumAmount,
+                CurrencyTable.scale,
                 CurrencyTable.enabled,
                 CurrencyTable.transferable
             )
@@ -236,6 +242,7 @@ internal class TransactionWriter(private val reader: TransactionReader) {
             },
             currencyId = currencyRow[CurrencyTable.id],
             minimumAmount = currencyRow[CurrencyTable.minimumAmount],
+            scale = currencyRow[CurrencyTable.scale],
             currencyEnabled = currencyRow[CurrencyTable.enabled],
             currencyTransferable = currencyRow[CurrencyTable.transferable],
             now = accountRows.first()[CurrentTimestamp]
@@ -252,6 +259,7 @@ internal class TransactionWriter(private val reader: TransactionReader) {
                 AccountTable.id,
                 AccountTable.accountId,
                 CurrencyTable.id,
+                CurrencyTable.scale,
                 CurrencyTable.enabled,
                 CurrencyTable.transferable,
                 CurrentTimestamp
@@ -273,6 +281,7 @@ internal class TransactionWriter(private val reader: TransactionReader) {
             currencyId = firstRow[CurrencyTable.id],
             // No minimum-balance check is needed, so the currency's minimum is irrelevant
             minimumAmount = BigDecimal.ZERO,
+            scale = firstRow[CurrencyTable.scale],
             currencyEnabled = firstRow[CurrencyTable.enabled],
             currencyTransferable = firstRow[CurrencyTable.transferable],
             now = firstRow[CurrentTimestamp]
@@ -387,6 +396,9 @@ internal sealed interface TransactionWriteResult {
     /** A referenced account or currency does not exist. */
     data object UnknownAccountOrCurrency : TransactionWriteResult
 
+    /** An amount is zero, has more fractional digits than the currency or is too large. */
+    data class InvalidAmount(val error: SerializableError) : TransactionWriteResult
+
     /** The currency is disabled and not every transaction bypasses it; nothing was written. */
     data class CurrencyDisabled(val currencyName: String) : TransactionWriteResult
 
@@ -406,6 +418,7 @@ private data class WriteContext(
     val accounts: Map<UUID, EntityID<ULong>>,
     val currencyId: EntityID<ULong>,
     val minimumAmount: BigDecimal,
+    val scale: CurrencyScale,
     val currencyEnabled: Boolean,
     val currencyTransferable: Boolean,
     val now: Instant

@@ -31,6 +31,13 @@ private val instance = requiredFeatureService<SurfTransactionApi>("transaction")
  * exceptions are retained in [PendingExecutionResult] so the external and financial outcomes can
  * be reconciled together.
  *
+ * Amounts are always positive; the operation gives the direction (`withdraw` debits, `deposit`
+ * credits). An amount that is zero or negative, has more fractional digits than
+ * [Currency.scale] allows ([dev.slne.surf.core.api.transaction.currency.CurrencyScale.fractionDigits])
+ * or exceeds its maximum is rejected, never rounded or sign-corrected: immediate operations return
+ * [TransactionResult.DatabaseError], pending ones [PendingTransactionResult.InvalidRequest], both
+ * with the error type `INVALID_AMOUNT`.
+ *
  * ```kotlin
  * val coins = SurfTransactionApi.defaultCurrency
  * val result = SurfTransactionApi.deposit(account, initiator, 100.toBigDecimal(), coins)

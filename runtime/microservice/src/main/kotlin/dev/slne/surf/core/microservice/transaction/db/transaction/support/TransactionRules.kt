@@ -1,8 +1,11 @@
 package dev.slne.surf.core.microservice.transaction.db.transaction.support
 
+import dev.slne.surf.api.core.util.SerializableError
 import dev.slne.surf.core.api.transaction.TransactionCommitResult
 import dev.slne.surf.core.api.transaction.TransactionRollbackResult
 import dev.slne.surf.core.api.transaction.TransactionState
+import dev.slne.surf.core.api.transaction.currency.CurrencyScale
+import dev.slne.surf.core.core.common.transaction.TransactionAmounts
 import dev.slne.surf.core.core.common.transaction.TransactionImpl
 import dev.slne.surf.core.microservice.transaction.db.transaction.support.TransactionRules.contributesToAvailableBalance
 import dev.slne.surf.core.microservice.transaction.db.transaction.table.TransactionTable
@@ -62,6 +65,14 @@ internal object TransactionRules {
 
         return (TransactionTable.state eq TransactionState.COMMITTED) or activePendingReservation
     }
+
+    /**
+     * The error for the first transaction whose amount cannot be booked in a currency of [scale]
+     * ([TransactionAmounts]; the sign gives the direction, so its absolute value is checked), or
+     * `null` when all are valid. The client checks the same; this guards direct RPC callers.
+     */
+    fun invalidAmount(scale: CurrencyScale, transactions: List<TransactionImpl>): SerializableError? =
+        transactions.firstNotNullOfOrNull { TransactionAmounts.errorOrNull(it.amount.abs(), scale) }
 
     /**
      * Returns whether a write of [transactions] must be rejected because the currency is disabled.

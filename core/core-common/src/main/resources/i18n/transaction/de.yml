@@ -42,6 +42,7 @@ transaction.currency.list-title: '<primary>Währungen</primary>'
 transaction.currency.list-entry: '<dark>—</dark> {currency} <dark>—</dark><key> Standard: </key>{default}<key> Aktiviert: </key>{enabled}<key> Überweisbar: </key>{transferable}'
 
 # /pay
+transaction.amount.invalid: '<error-prefix/><var>{amount}</var><error> ist kein gültiger Betrag in </error>{currency}<error>: Er muss größer als 0 sein, darf höchstens {decimals} Nachkommastellen haben und höchstens </error>{maximum}<error> betragen.</error>'
 transaction.pay.self: '<error-prefix/><error>Du kannst dir kein Geld selbst überweisen!</error>'
 transaction.pay.amount-out-of-range: '<error-prefix/><error>Du kannst zwischen </error>{minimum}<error> und </error>{maximum}<error> überweisen.</error>'
 transaction.pay.confirm-title: '<primary>Überweisung überprüfen</primary>'

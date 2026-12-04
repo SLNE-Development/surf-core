@@ -39,23 +39,24 @@ class EssentialsStateTest {
     }
 
     @Test
+    fun `stored fly without the self-granted flag is dropped once the permission is gone`() {
+        val state = FakePlayerState()
+        val player = fakePlayer(state)
+        // data written before the flag existed: only FLYING is stored
+        EssentialsKeys.FLY.set(player.persistentDataContainer, EssentialsKeys.FLYING, true)
+
+        fly.updateFlying(player)
+
+        assertFalse(state.allowFlight)
+        assertFalse(fly.isFlyingSaved(player))
+    }
+
+    @Test
     fun `fly given by staff stays without the permission`() {
         val state = FakePlayerState()
         val player = fakePlayer(state)
         fly.setFlying(player, flying = true, save = true, selfGranted = false)
         state.allowFlight = false // reset by the game (world change)
-
-        fly.updateFlying(player)
-
-        assertTrue(state.allowFlight)
-        assertTrue(fly.isFlyingSaved(player))
-    }
-
-    @Test
-    fun `stored fly from before the self-granted flag stays without the permission`() {
-        val state = FakePlayerState()
-        val player = fakePlayer(state)
-        state.data[EssentialsKeys.FLYING.legacy] = true // written by surf-core 3.0.x
 
         fly.updateFlying(player)
 

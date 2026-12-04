@@ -104,7 +104,8 @@ A `/fly` or `/god` a player switched on **for themselves** is bound to `surf.cor
 `surf.core.team.god`: once the node is gone, the stored `/fly` ends at the next join, respawn,
 world or game mode change, and `/god` at the next join. One given by someone else
 (`/fly <player>`, `/god <player>`, console) is kept without the node, as in 3.0.x, which had no
-check at all; so is a stored `/fly` written before the check existed. The latest grant decides:
+check at all. A stored `/fly` written before the check existed carries no flag and counts as
+self-granted, so it ends without the node; staff have to grant it again with `/fly <player>`. The latest grant decides:
 staff switching it on again for a player unbinds it, the player switching it on again binds it.
 On Paper this is the PDC flag `surf-essentials:flying_self_granted` (fly) and
 `surf-essentials:god` (god).

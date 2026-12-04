@@ -105,8 +105,9 @@ object CoreVelocityFeature : VelocityFeature {
         permissionRegistration = LuckPermsPermissionRegistrar.attach()
         registerProxy()
 
-        // Under the launcher, the launcher announces start and online itself.
-        if (!LauncherConstants.isLaunchedByCore()) {
+        // Under the launcher, the launcher announces start and online itself; older launchers
+        // (system property only) never see Velocity as online, so only the current one counts here.
+        if (!LauncherConstants.launcherAnnouncesOnline()) {
             SurfEventBus.fire(SurfServerOnlineEvent(surfServerConfig.serverName))
         }
         plugin.eventManager.register(plugin, AuthenticationListener)

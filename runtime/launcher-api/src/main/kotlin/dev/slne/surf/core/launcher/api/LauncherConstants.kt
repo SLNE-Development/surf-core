@@ -16,4 +16,17 @@ object LauncherConstants {
     fun isLaunchedByCore(): Boolean =
         System.getProperty(PROPERTY_LAUNCHED_BY_CORE) != null ||
                 !System.getenv(ENV_LAUNCHED_BY_CORE).isNullOrBlank()
+
+    /**
+     * Whether the launcher publishes this server's online event itself. Only launchers that set
+     * [ENV_LAUNCHED_BY_CORE] do so for every platform; older launchers (system property only)
+     * announce "online" only at Paper's `For help, type "help"` line, so on Velocity and Minestom
+     * the plugin must keep announcing it under them.
+     */
+    @JvmStatic
+    fun launcherAnnouncesOnline(): Boolean = announcesOnline(System.getenv(ENV_LAUNCHED_BY_CORE))
+
+    /** [launcherAnnouncesOnline] for a given value of [ENV_LAUNCHED_BY_CORE]. */
+    @JvmStatic
+    fun announcesOnline(environmentValue: String?): Boolean = !environmentValue.isNullOrBlank()
 }

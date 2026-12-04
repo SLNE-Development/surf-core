@@ -69,7 +69,9 @@ object CoreMinestomFeature : MinestomFeature {
         }
         SurfServerService.addServer(server)
 
-        if (!launchedByCore) {
+        // Older launchers (system property only) never see Minestom as online: only the current
+        // launcher, which sets the environment variable, announces it.
+        if (!LauncherConstants.launcherAnnouncesOnline()) {
             SurfEventBus.fire(SurfServerOnlineEvent(server.name))
         }
         SurfServerService.changeState(server, SurfServerState.RUNNING)

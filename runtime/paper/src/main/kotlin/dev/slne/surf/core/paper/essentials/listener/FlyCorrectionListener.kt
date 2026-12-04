@@ -4,8 +4,6 @@ import com.destroystokyo.paper.event.player.PlayerPostRespawnEvent
 import dev.slne.surf.core.paper.essentials.service.allowsFlight
 import dev.slne.surf.core.paper.essentials.service.flyService
 import dev.slne.surf.core.paper.plugin
-import java.util.*
-import java.util.concurrent.ConcurrentHashMap
 import org.bukkit.entity.Player
 import org.bukkit.event.EventHandler
 import org.bukkit.event.EventPriority
@@ -18,18 +16,13 @@ import org.bukkit.event.player.PlayerQuitEvent
 /**
  * Keeps the flight ability across the moments the game resets it (join, respawn, game mode and
  * world change). The one source of truth for `/fly` is the stored state ([flyService]); a flight
- * ability granted otherwise is remembered while the player is in creative or spectator mode and
- * given back when they leave it.
+ * ability granted otherwise is remembered by [flyService] while the player is in creative or
+ * spectator mode and given back when they leave it, unless a `/fly` choice replaced it.
  *
  * Everything runs on the player's own thread: the events fire there, and the follow-up one tick
  * later goes through the player's scheduler (which drops it when the player left).
  */
 object FlyCorrectionListener : Listener {
-    /** Flight state from before creative/spectator mode, for players without a stored `/fly`. */
-    private val remembered = ConcurrentHashMap<UUID, FlightState>()
-
-    private data class FlightState(val allowFlight: Boolean, val flying: Boolean)
-
     @EventHandler
     fun onPlayerJoin(event: PlayerJoinEvent) {
         flyService.updateFlying(event.player)
@@ -42,23 +35,14 @@ object FlyCorrectionListener : Listener {
         val isFlightMode = event.newGameMode.allowsFlight()
 
         if (!wasFlightMode && isFlightMode) {
-            if (player.allowFlight) {
-                remembered[player.uniqueId] = FlightState(allowFlight = true, flying = player.isFlying)
-            }
+            flyService.enteredFlightMode(player)
             return
         }
 
-        val previous = if (wasFlightMode && !isFlightMode) remembered.remove(player.uniqueId) else null
+        val previous = if (wasFlightMode && !isFlightMode) flyService.takeRemembered(player) else null
 
         // The event fires before the game mode (and with it the flight ability) changes.
-        nextTick(player) {
-            if (flyService.isFlyingSaved(it)) {
-                flyService.updateFlying(it)
-            } else if (previous != null && !it.gameMode.allowsFlight()) {
-                it.allowFlight = previous.allowFlight
-                it.isFlying = previous.flying && previous.allowFlight
-            }
-        }
+        nextTick(player) { flyService.leftFlightMode(it, previous) }
     }
 
     @EventHandler
@@ -73,7 +57,7 @@ object FlyCorrectionListener : Listener {
 
     @EventHandler
     fun onQuit(event: PlayerQuitEvent) {
-        remembered.remove(event.player.uniqueId)
+        flyService.forget(event.player.uniqueId)
     }
 
     private fun nextTick(player: Player, block: (Player) -> Unit) {

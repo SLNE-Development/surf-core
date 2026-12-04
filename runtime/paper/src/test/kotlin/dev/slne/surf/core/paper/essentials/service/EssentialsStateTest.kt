@@ -49,6 +49,61 @@ class EssentialsStateTest {
         assertFalse(fly.isFlyEnabled(player))
     }
 
+    /** The game mode change as [FlyCorrectionListener] drives it, without the one tick delay. */
+    private fun changeGameMode(state: FakePlayerState, player: org.bukkit.entity.Player, mode: GameMode) {
+        val was = state.gameMode.allowsFlight()
+        val will = mode.allowsFlight()
+        if (!was && will) {
+            fly.enteredFlightMode(player)
+            state.gameMode = mode
+            return
+        }
+        val previous = if (was && !will) fly.takeRemembered(player) else null
+        state.gameMode = mode
+        if (was && !will) state.allowFlight = false // the game takes the flight of the mode away
+        fly.leftFlightMode(player, previous)
+    }
+
+    @Test
+    fun `fly off in creative stays off after leaving creative`() {
+        val state = FakePlayerState(permissions = mutableSetOf(CorePermissions.Essentials.FLY_COMMAND))
+        val player = fakePlayer(state)
+        fly.setFlying(player, flying = true, save = true)
+
+        changeGameMode(state, player, GameMode.CREATIVE)
+        assertTrue(fly.isFlyEnabled(player))
+        fly.setFlying(player, flying = false, save = true)
+        changeGameMode(state, player, GameMode.SURVIVAL)
+
+        assertFalse(state.allowFlight)
+        assertFalse(fly.isFlyingSaved(player))
+    }
+
+    @Test
+    fun `fly choice in creative replaces flight granted otherwise`() {
+        val state = FakePlayerState(allowFlight = true, permissions = mutableSetOf(CorePermissions.Essentials.FLY_COMMAND))
+        val player = fakePlayer(state) // flight from another plugin, no stored /fly
+
+        changeGameMode(state, player, GameMode.CREATIVE)
+        fly.setFlying(player, flying = true, save = true)
+        fly.setFlying(player, flying = false, save = true)
+        changeGameMode(state, player, GameMode.SURVIVAL)
+
+        assertFalse(state.allowFlight)
+    }
+
+    @Test
+    fun `flight granted otherwise comes back after creative`() {
+        val state = FakePlayerState(allowFlight = true, flying = true)
+        val player = fakePlayer(state)
+
+        changeGameMode(state, player, GameMode.CREATIVE)
+        changeGameMode(state, player, GameMode.SURVIVAL)
+
+        assertTrue(state.allowFlight)
+        assertTrue(state.flying)
+    }
+
     @Test
     fun `fly toggles from the flight ability in survival`() {
         val player = fakePlayer(FakePlayerState(allowFlight = true))

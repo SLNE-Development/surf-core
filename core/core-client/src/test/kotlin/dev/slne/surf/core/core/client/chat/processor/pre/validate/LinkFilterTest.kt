@@ -61,6 +61,25 @@ class LinkFilterTest {
     }
 
     @Test
+    fun `dot segments do not lead out of an allowed path`() {
+        for (link in listOf(
+            "discord.gg/castcrafter/../scaminvite",
+            "discord.gg/castcrafter/%2e%2e/scaminvite",
+            "discord.gg/castcrafter/.%2E/scaminvite",
+            "https://twitch.tv/castcrafter/../x",
+            "twitch.tv/castcrafter/./../other",
+            "discord.gg/castcrafter\\..\\scaminvite",
+            "discord.gg/castcrafter%2f..%2fscaminvite",
+        )) {
+            assertEquals(link, blocked(link), link)
+        }
+
+        assertNull(blocked("twitch.tv/castcrafter/videos?x=../y"))
+        assertNull(blocked("twitch.tv/castcrafter/videos#../y"))
+        assertNull(blocked("twitch.tv/castcrafter/v1.2/clip..x"))
+    }
+
+    @Test
     fun `sentence punctuation after a link is not part of it`() {
         assertNull(blocked("Schau mal auf https://castcrafter.de, da gibts mehr"))
         assertNull(blocked("(https://castcrafter.de)"))

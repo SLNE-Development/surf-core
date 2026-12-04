@@ -137,7 +137,8 @@ object ChatLinks {
  * The host allows itself and its subdomains (`castcrafter.de` allows `shop.castcrafter.de`, but
  * not `evilcastcrafter.de`); the path prefix only allows that path and the paths below it
  * (`twitch.tv/castcrafter` allows `twitch.tv/castcrafter/videos`, but not `twitch.tv/castcrafterx`
- * or `twitch.tv/other`).
+ * or `twitch.tv/other`). A path with a `.` or `..` segment never matches a path prefix, see
+ * [hasDotSegment].
  */
 class AllowedLink private constructor(private val host: String, private val pathPrefix: String) {
     fun allows(link: ChatLink): Boolean {
@@ -146,6 +147,7 @@ class AllowedLink private constructor(private val host: String, private val path
         if (pathPrefix.isEmpty()) return true
 
         val path = link.path.lowercase(Locale.ROOT)
+        if (hasDotSegment(path)) return false
         if (!path.startsWith(pathPrefix)) return false
 
         val next = path.getOrNull(pathPrefix.length) ?: return true
@@ -153,6 +155,20 @@ class AllowedLink private constructor(private val host: String, private val path
     }
 
     companion object {
+        /**
+         * Whether [path] (lowercase) has a `.` or `..` segment, also percent encoded (`%2e`) or
+         * between backslashes or encoded slashes. Browsers resolve them, so
+         * `discord.gg/castcrafter/../invite` opens `discord.gg/invite`: a path prefix only holds
+         * for a path without them.
+         */
+        private fun hasDotSegment(path: String): Boolean =
+            path.substringBefore('?').substringBefore('#')
+                .replace("%2e", ".")
+                .replace("%2f", "/")
+                .replace("%5c", "/")
+                .split('/', '\\')
+                .any { it == "." || it == ".." }
+
         fun parse(entry: String): AllowedLink? {
             val trimmed = entry.trim().lowercase(Locale.ROOT)
                 .replace(Regex("^[a-z][a-z0-9+.\\-]*://"), "")

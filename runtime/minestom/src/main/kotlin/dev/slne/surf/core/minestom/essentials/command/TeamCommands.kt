@@ -30,12 +30,12 @@ import dev.slne.surf.core.minestom.essentials.util.TargetNoun
 import dev.slne.surf.core.minestom.essentials.util.displayName
 import dev.slne.surf.core.minestom.essentials.util.failTranslated
 import dev.slne.surf.core.minestom.essentials.util.hasEmptyInventory
-import dev.slne.surf.core.minestom.essentials.util.itemsToRemove
+import dev.slne.surf.core.core.client.essentials.logic.itemsToRemove
 import dev.slne.surf.core.minestom.essentials.util.requirePlayer
 import dev.slne.surf.core.minestom.essentials.util.speedToMinestom
 import dev.slne.surf.core.minestom.essentials.util.targetPlaceholders
 import dev.slne.surf.core.minestom.essentials.util.targetsComponent
-import dev.slne.surf.core.minestom.essentials.util.topStandingY
+import dev.slne.surf.core.core.client.essentials.logic.topStandingY
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import net.kyori.adventure.text.Component

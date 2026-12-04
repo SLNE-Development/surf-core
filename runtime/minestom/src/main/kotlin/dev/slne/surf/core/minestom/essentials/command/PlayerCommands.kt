@@ -25,10 +25,10 @@ import dev.slne.surf.core.minestom.essentials.service.LastLocationService
 import dev.slne.surf.core.minestom.essentials.service.teleportTracked
 import dev.slne.surf.core.minestom.essentials.util.displayName
 import dev.slne.surf.core.minestom.essentials.util.failTranslated
-import dev.slne.surf.core.minestom.essentials.util.recordCooldown
+import dev.slne.surf.core.core.client.essentials.logic.recordCooldown
 import dev.slne.surf.core.minestom.essentials.util.requireItemInHand
 import dev.slne.surf.core.minestom.essentials.util.senderName
-import dev.slne.surf.core.minestom.essentials.util.wrapWords
+import dev.slne.surf.core.core.client.essentials.logic.wrapWords
 import java.time.Instant
 import java.time.OffsetDateTime
 import java.time.ZoneId

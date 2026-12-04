@@ -14,12 +14,13 @@ import dev.slne.surf.core.core.client.i18n.language
 import dev.slne.surf.core.core.client.i18n.sendTranslated
 import dev.slne.surf.core.core.client.i18n.translate
 import dev.slne.surf.core.core.common.permission.CorePermissions
-import dev.slne.surf.core.minestom.essentials.util.INFINITE_DURATION
+import dev.slne.surf.core.core.client.essentials.logic.INFINITE_DURATION
 import dev.slne.surf.core.minestom.essentials.util.broadcastTranslated
-import dev.slne.surf.core.minestom.essentials.util.countdownParts
+import dev.slne.surf.core.core.client.essentials.logic.countdown
+import dev.slne.surf.core.core.client.essentials.config.restartConfig
 import dev.slne.surf.core.minestom.essentials.util.failTranslated
 import dev.slne.surf.core.minestom.essentials.util.senderName
-import dev.slne.surf.core.minestom.essentials.util.shouldAnnounceRestart
+import dev.slne.surf.core.core.client.essentials.logic.shouldAnnounceRestart
 import java.time.Duration
 import kotlin.system.exitProcess
 import net.kyori.adventure.sound.Sound
@@ -29,18 +30,6 @@ import net.minestom.server.command.CommandSender
 import net.minestom.server.sound.SoundEvent
 import net.minestom.server.timer.Task
 import net.minestom.server.timer.TaskSchedule
-
-/**
- * This duration in [language] with every non-zero part down to seconds ("1 Minute, 5 Sekunden"),
- * in the variable value colour; [INFINITE_DURATION] reads as unlimited.
- */
-internal fun Duration.countdown(language: String): Component {
-    val parts = countdownParts()
-        ?: return SurfTranslations.translate(language, "essentials.duration.unlimited").color(Colors.VARIABLE_VALUE)
-    return parts.joinToComponent { (key, value) ->
-        SurfTranslations.translate(language, key, "count" to value).color(Colors.VARIABLE_VALUE)
-    }
-}
 
 /** `/stop`: notifies the holders of the stop notification, kicks everybody and ends the process. */
 fun stopCommand() = commandTree("stop") {
@@ -109,7 +98,8 @@ object RestartService {
 
             val remainingDuration = Duration.ofSeconds(remaining)
             val players = MinecraftServer.getConnectionManager().onlinePlayers
-            if (shouldAnnounceRestart(remaining, total)) {
+            val config = restartConfig
+            if (shouldAnnounceRestart(remaining, total, config.halvingAboveSeconds, config.countdownSteps)) {
                 players.forEach {
                     val time = remainingDuration.countdown(it.language())
                     if (reason != null) {

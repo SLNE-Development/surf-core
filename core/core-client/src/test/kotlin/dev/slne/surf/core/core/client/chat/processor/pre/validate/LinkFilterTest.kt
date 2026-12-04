@@ -82,7 +82,7 @@ class LinkFilterTest {
 
     @Test
     fun `the top level domain list is loaded`() {
-        for (tld in listOf("com", "de", "sbs", "party", "quest", "uk", "xn--p1ai")) {
+        for (tld in listOf("com", "de", "sbs", "party", "quest", "uk", "xn--p1ai", "web", "server", "gaming")) {
             assertTrue(tld in ChatLinks.topLevelDomains, tld)
         }
         assertFalse("danke" in ChatLinks.topLevelDomains)

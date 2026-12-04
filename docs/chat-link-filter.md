@@ -22,7 +22,8 @@ Such a link is always blocked and never clickable.
 ### Known top level domains (policy)
 
 The known top level domains are every ASCII top level domain of the Public Suffix List, plus every
-ISO 3166 country code and `uk`, `eu`, `ac`, `su`. The list is the resource
+ISO 3166 country code, `uk`, `eu`, `ac`, `su`, and `web`, `server`, `gaming` (not delegated, but
+links before the list was complete). The list is the resource
 `core/core-client/src/main/resources/dev/slne/surf/core/core/client/chat/util/top-level-domains.txt`.
 Its header says where it comes from. Update it when new top level domains matter.
 

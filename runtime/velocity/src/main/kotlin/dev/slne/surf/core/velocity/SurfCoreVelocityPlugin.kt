@@ -72,7 +72,10 @@ class SurfCoreVelocityPlugin @Inject constructor(
     /** The features running on this proxy, see [FeatureSwitches]. Decided on initialization. */
     private var features: List<VelocityFeature> = emptyList()
 
-    /** The features whose [VelocityFeature.onEnable] completed; only they are disabled again. */
+    /**
+     * The features whose [VelocityFeature.onEnable] ran (completed or failed halfway); only they
+     * are disabled again, in reverse order.
+     */
     @Volatile
     private var enabledFeatures: List<VelocityFeature> = emptyList()
 
@@ -120,9 +123,10 @@ class SurfCoreVelocityPlugin @Inject constructor(
             // feature enables, and dispatches network joins and quits to the enabled features.
             CoreVelocityFeature.useFeatures(features)
             features = features.filter { feature ->
-                runPhase(feature, "enable") { feature.onEnable() }.also { enabled ->
-                    if (enabled) enabledFeatures = enabledFeatures + feature
-                }
+                // Recorded before onEnable: a feature that fails halfway (e.g. the core after it
+                // registered this proxy) is still disabled on shutdown to undo what it did.
+                if (!shuttingDown) enabledFeatures = enabledFeatures + feature
+                runPhase(feature, "enable") { feature.onEnable() }
             }
             if (shuttingDown) return
             CoreVelocityFeature.useFeatures(features)
@@ -178,7 +182,7 @@ class SurfCoreVelocityPlugin @Inject constructor(
     @Subscribe
     suspend fun onProxyShutdown(event: ProxyShutdownEvent) {
         runShutdownSteps {
-            // Only the features whose onEnable completed, in reverse order.
+            // Only the features whose onEnable ran, in reverse order.
             for (feature in enabledFeatures.asReversed()) {
                 step("feature ${feature.id}") { feature.onDisable() }
             }

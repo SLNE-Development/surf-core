@@ -32,8 +32,10 @@ class FlyService {
         if (save) {
             val pdc = player.persistentDataContainer
             EssentialsKeys.FLY.set(pdc, EssentialsKeys.FLYING, flying)
-            if (flying && selfGranted) {
-                EssentialsKeys.FLY.set(pdc, EssentialsKeys.FLYING_SELF_GRANTED, true)
+            if (flying) {
+                // Stored explicitly both ways: a missing flag (data written before the flag
+                // existed) counts as self-granted, so it stays bound to the permission.
+                EssentialsKeys.FLY.set(pdc, EssentialsKeys.FLYING_SELF_GRANTED, selfGranted)
             } else {
                 EssentialsKeys.FLY.remove(pdc, EssentialsKeys.FLYING_SELF_GRANTED)
             }
@@ -56,7 +58,8 @@ class FlyService {
      * Restores the stored `/fly` state after the game reset the flight ability (join, respawn,
      * game mode or world change). A player who switched it on for themselves and lost
      * [CorePermissions.Essentials.FLY_COMMAND] since loses the stored state and the flight it
-     * granted instead; a `/fly` given by someone else stays. Call on the player's thread.
+     * granted instead; a `/fly` given by someone else stays. A stored `/fly` without the flag
+     * (written before it existed) counts as self-granted: it fails closed. Call on the player's thread.
      */
     fun updateFlying(player: Player) {
         if (!isFlyingSaved(player)) return
@@ -69,7 +72,7 @@ class FlyService {
     }
 
     private fun isSelfGranted(player: Player): Boolean =
-        EssentialsKeys.FLY.get(player.persistentDataContainer, EssentialsKeys.FLYING_SELF_GRANTED) ?: false
+        EssentialsKeys.FLY.get(player.persistentDataContainer, EssentialsKeys.FLYING_SELF_GRANTED) ?: true
 
     /**
      * Call when [player] enters creative or spectator mode (before the game mode changes): keeps

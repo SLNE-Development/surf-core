@@ -3,6 +3,7 @@ package dev.slne.surf.core.microservice.clan.db.repository
 import dev.slne.surf.core.api.clan.invite.ClanInviteResult
 import dev.slne.surf.core.core.common.clan.invite.ClanInviteImpl
 import dev.slne.surf.core.core.common.clan.rpc.ClanInviteAcceptance
+import dev.slne.surf.core.microservice.chat.repository.ignore.IgnoreRepository
 import dev.slne.surf.core.microservice.clan.db.table.ClanInvitesTable
 import dev.slne.surf.core.microservice.clan.db.table.ClanMembersTable
 import dev.slne.surf.core.microservice.clan.db.table.ClansTable
@@ -55,6 +56,12 @@ object ClanInviteRepository {
         // Whether the invitee accepts invites (setting `clan:invites`) is checked by the client.
         if (ClanMemberRepository.isInAnyClan(invitee)) return@suspendTransaction ClanInviteResult.AlreadyInClan
 
+        // An invitee who ignores the inviter gets no invites from them. Answered like disabled
+        // invites, so the inviter cannot tell that they are ignored (as for friend requests).
+        if (IgnoreRepository.isIgnoring(invitee, invitedBy)) {
+            return@suspendTransaction ClanInviteResult.InvitationsDisabled
+        }
+
         // ON CONFLICT DO NOTHING rather than catching the constraint violation: PostgreSQL aborts the
         // whole transaction on a failed statement, so catching one and returning normally makes the
         // following COMMIT fail with PostgresqlRollbackException. No row back means the unique index
@@ -75,29 +82,36 @@ object ClanInviteRepository {
     }
 
     /**
-     * Accepts invite [inviteID] of [invitee]. The member's `added_by` is the inviter stored with
-     * the invite, not a value the caller claims; [claimedInvitedBy] is only kept for the RPC
-     * signature and ignored.
+     * Makes [invitee] a member of the clan that invited them with [inviteID] and deletes the invite.
+     *
+     * The invite row is locked first (`SELECT … FOR UPDATE`), so a concurrent accept or revoke of the
+     * same invite waits and then finds it gone. The membership is inserted with ON CONFLICT DO
+     * NOTHING: when [invitee] joined another clan at the same moment, the unique index on the member
+     * uuid answers [ClanInviteAcceptance.AlreadyInClan] instead of aborting the transaction, and the
+     * invite is kept. Who added the member is taken from the invite row, not from the caller.
      */
     suspend fun acceptInvite(
         inviteID: ULong,
         invitee: UUID,
-        @Suppress("UNUSED_PARAMETER") claimedInvitedBy: UUID
     ): ClanInviteAcceptance = suspendTransaction {
         if (ClanMemberRepository.isInAnyClan(invitee)) {
             return@suspendTransaction ClanInviteAcceptance.AlreadyInClan
         }
 
-        val deletedRow = ClanInvitesTable.deleteReturning {
-            ClanInvitesTable.id eq inviteID and (ClanInvitesTable.invited eq invitee)
-        }.singleOrNull() ?: return@suspendTransaction ClanInviteAcceptance.InviteNotFound
+        val inviteRow = ClanInvitesTable
+            .selectAll()
+            .where { ClanInvitesTable.id eq inviteID and (ClanInvitesTable.invited eq invitee) }
+            .forUpdate()
+            .singleOrNull() ?: return@suspendTransaction ClanInviteAcceptance.InviteNotFound
 
-        val clanId = deletedRow[ClanInvitesTable.clanId]
-        ClanMembersTable.insert {
+        val clanId = inviteRow[ClanInvitesTable.clanId]
+        ClanMembersTable.insertReturning(ignoreErrors = true) {
             it[uuid] = invitee
-            it[addedBy] = deletedRow[ClanInvitesTable.invitedBy]
+            it[addedBy] = inviteRow[ClanInvitesTable.invitedBy]
             it[this.clanId] = clanId
-        }
+        }.singleOrNull() ?: return@suspendTransaction ClanInviteAcceptance.AlreadyInClan
+
+        ClanInvitesTable.deleteWhere { ClanInvitesTable.id eq inviteID }
 
         val clan = ClanRepository.findClanByID(clanId.value) ?: error("Clan ${clanId.value} vanished while accepting an invite")
         ClanInviteAcceptance.Accepted(clan)

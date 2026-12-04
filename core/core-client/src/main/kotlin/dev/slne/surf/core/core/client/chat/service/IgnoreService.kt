@@ -50,8 +50,11 @@ object IgnoreService {
                 reloadInBackground(uuid)
             }
 
-            // The microservice already deleted these requests while storing the ignore.
-            FriendsClient.removeFriendRequestsBetween(uuid, ignoredUUID)
+            // The microservice already deleted these requests while storing the ignore. Without the
+            // friends feature this server keeps no friend requests.
+            if (FriendsClient.isLoaded) {
+                FriendsClient.removeFriendRequestsBetween(uuid, ignoredUUID)
+            }
         }
 
         return ignored

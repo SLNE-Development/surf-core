@@ -12,9 +12,6 @@ import java.util.concurrent.CompletableFuture.completedFuture
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
 
-/** Active members a clan needs before its tag is shown. */
-private const val MIN_ACTIVE_MEMBERS_FOR_TAG = 30
-
 object ClanDataCache : ClanUpdatedListener {
     private val cache = Caffeine.newBuilder()
         .refreshAfterWrite(30.seconds)
@@ -55,5 +52,5 @@ object ClanDataCache : ClanUpdatedListener {
     }
 
     private fun Clan.toCachedData() =
-        CachedClanData.Loaded(name, tag, renderClanTag(minSize = MIN_ACTIVE_MEMBERS_FOR_TAG))
+        CachedClanData.Loaded(name, tag, renderClanTag(minSize = Clan.CHAT_TAG_REQUIRED_ACTIVE_MEMBERS))
 }

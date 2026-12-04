@@ -6,6 +6,7 @@ import dev.slne.surf.core.paper.PaperFeature
 import dev.slne.surf.core.paper.friends.command.friendAdminActions
 import dev.slne.surf.core.paper.friends.command.registerFriendCommands
 import org.bukkit.event.player.PlayerJoinEvent
+import org.bukkit.event.player.PlayerQuitEvent
 
 object PaperFriendsFeature : PaperFeature {
     override val name = "friends"
@@ -26,6 +27,10 @@ object PaperFriendsFeature : PaperFeature {
      */
     override fun onPlayerJoin(event: PlayerJoinEvent) {
         FriendConnectionNotifier.onJoinedThisServer(event.player.uniqueId)
+    }
+
+    override fun onPlayerQuit(event: PlayerQuitEvent) {
+        FriendConnectionNotifier.onQuitThisServer(event.player.uniqueId)
     }
 
     override fun adminActions() = friendAdminActions()

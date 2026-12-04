@@ -9,7 +9,6 @@ import dev.slne.surf.core.core.client.SurfCoreClient
 import dev.slne.surf.core.core.client.clan.components.ClanComponents
 import dev.slne.surf.core.core.client.clan.components.render
 import dev.slne.surf.core.core.client.i18n.SurfTranslations
-import dev.slne.surf.core.core.common.clan.clan.ClanImpl
 import dev.slne.surf.redis.event.RedisEvent
 import java.util.*
 import kotlinx.serialization.Serializable
@@ -94,7 +93,7 @@ object ClanNotifications {
     }
 
     private suspend fun renderClan(reference: ClanReference, language: String): Component {
-        val clan = SurfClanApi.findClanByUuid(reference.uuid) as? ClanImpl
+        val clan = SurfClanApi.findClanByUuid(reference.uuid)
             ?: return buildText { variableValue(reference.name) }
 
         return ClanComponents.renderClanInformationHover(clan, language)

@@ -32,7 +32,16 @@ object EssentialsKeys {
     val SIGNED_AT = EssentialsKey("signed_at", PersistentDataType.LONG)
 
     // New in this version (no legacy data exists, the groups only keep the access uniform).
-    /** Set by `/god`; the invulnerability itself is stored by Bukkit. */
+    /**
+     * Set when a player switched `/fly` on for themselves: only such a stored `/fly` is bound to
+     * the permission. A stored `/fly` without it (given by staff, or written before) is kept.
+     */
+    val FLYING_SELF_GRANTED = EssentialsKey("flying_self_granted", PersistentDataType.BOOLEAN)
+
+    /**
+     * Set when a player made themselves invulnerable with `/god`, which binds it to the permission;
+     * the invulnerability itself is stored by Bukkit.
+     */
     val GOD = EssentialsKey("god", PersistentDataType.BOOLEAN)
 
     /** The game mode a player had before `/spectate <target>` switched them to spectator. */
@@ -42,7 +51,7 @@ object EssentialsKeys {
 
     // 3.0.x wrote these with the legacy namespace only, so a legacy value is newer than a
     // `surf-essentials` one left by the old plugin.
-    val FLY = KeyGroup(legacyWins = true, FLYING)
+    val FLY = KeyGroup(legacyWins = true, FLYING, FLYING_SELF_GRANTED)
     val WORLD = KeyGroup(legacyWins = true, WORLD_ACCESS)
     val SPECIAL_ITEM = KeyGroup(legacyWins = true, SPECIAL, SPECIAL_ANNOUNCED, SPECIAL_DATE)
 

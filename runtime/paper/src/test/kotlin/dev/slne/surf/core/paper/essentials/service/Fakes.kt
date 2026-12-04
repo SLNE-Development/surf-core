@@ -1,6 +1,7 @@
 package dev.slne.surf.core.paper.essentials.service
 
 import java.lang.reflect.Proxy
+import java.util.*
 import org.bukkit.GameMode
 import org.bukkit.NamespacedKey
 import org.bukkit.entity.Player
@@ -28,6 +29,7 @@ class FakePlayerState(
     var invulnerable: Boolean = false,
     val permissions: MutableSet<String> = mutableSetOf(),
     val data: MutableMap<NamespacedKey, Any> = mutableMapOf(),
+    val uniqueId: UUID = UUID.randomUUID(),
 )
 
 /** A player of [state] that supports the calls of the essentials services. */
@@ -36,6 +38,7 @@ fun fakePlayer(state: FakePlayerState): Player {
     return Proxy.newProxyInstance(Player::class.java.classLoader, arrayOf(Player::class.java)) { proxy, method, args ->
         when (method.name) {
             "getPersistentDataContainer" -> pdc
+            "getUniqueId" -> state.uniqueId
             "getGameMode" -> state.gameMode
             "setGameMode" -> { state.gameMode = args[0] as GameMode; null }
             "getAllowFlight" -> state.allowFlight

@@ -28,6 +28,7 @@ import dev.slne.surf.core.core.client.i18n.translate
 import dev.slne.surf.core.core.client.command.serviceUnavailableMessage
 import dev.slne.surf.core.i18n.Languages
 import dev.slne.surf.monitoring.error.ErrorPlayer
+import io.papermc.paper.command.brigadier.MessageComponentSerializer
 import com.mojang.brigadier.exceptions.CommandSyntaxException
 import dev.jorel.commandapi.exceptions.WrapperCommandSyntaxException
 import net.kyori.adventure.text.Component
@@ -82,7 +83,9 @@ fun BukkitExecutable<*>.anyExecutorSuspend(
     timeout: KotlinDuration? = INTERACTIVE_RPC_TIMEOUT,
     executor: suspend CoroutineScope.(CommandSender, CommandArguments) -> Unit,
 ) = surfAnyExecutorSuspend({ plugin.scope }) { sender, arguments ->
-    reportedCommand(sender, arguments) { serviceCall(timeout, sender::language) { executor(sender, arguments) } }
+    keepingFailureMessage(sender) {
+        reportedCommand(sender, arguments) { serviceCall(timeout, sender::language) { executor(sender, arguments) } }
+    }
 }
 
 /**
@@ -93,7 +96,22 @@ fun BukkitExecutable<*>.playerExecutorSuspend(
     timeout: KotlinDuration? = INTERACTIVE_RPC_TIMEOUT,
     executor: suspend CoroutineScope.(Player, CommandArguments) -> Unit,
 ) = surfPlayerExecutorSuspend({ plugin.scope }) { player, arguments ->
-    reportedCommand(player, arguments) { serviceCall(timeout, player::language) { executor(player, arguments) } }
+    keepingFailureMessage(player) {
+        reportedCommand(player, arguments) { serviceCall(timeout, player::language) { executor(player, arguments) } }
+    }
+}
+
+/**
+ * Sends the message of a [failCommand] thrown by a suspending executor as it was built. surf-api
+ * would only send its plain text in the error colour, without the prefix and the colours of the
+ * placeholders.
+ */
+private suspend fun keepingFailureMessage(sender: CommandSender, block: suspend () -> Unit) {
+    try {
+        block()
+    } catch (e: WrapperCommandSyntaxException) {
+        sender.sendMessage(MessageComponentSerializer.message().deserialize(e.rawMessage))
+    }
 }
 
 /**

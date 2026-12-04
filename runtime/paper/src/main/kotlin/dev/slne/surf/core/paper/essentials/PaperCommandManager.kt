@@ -67,7 +67,7 @@ object PaperCommandManager {
         pingCommand()
         echestCommand()
 
-        // Replaced by other sessions (network /broadcast, /info, /maxplayers)
+        // Local to this server; the network-wide variants are /surfcore network broadcast and info.
         broadcastCommand()
         infoCommand()
     }

@@ -9,6 +9,7 @@ import dev.jorel.commandapi.kotlindsl.*
 import dev.jorel.commandapi.wrappers.NativeProxyCommandSender
 import dev.jorel.commandapi.wrappers.Rotation
 import dev.slne.surf.core.api.paper.util.asPlayerViewer
+import dev.slne.surf.core.core.client.command.runServiceAction
 import dev.slne.surf.core.core.client.i18n.language
 import dev.slne.surf.core.core.client.i18n.sendTranslated
 import dev.slne.surf.core.core.client.i18n.translate
@@ -117,7 +118,8 @@ fun teleportCommand() = commandTree("teleport") {
                     val target = PlayerVisibility.network.findOnlinePlayer(sender.caller.asPlayerViewer(), destination.name)
                         ?: sender.failTranslated("common.command.player-not-found")
 
-                    plugin.launch { TeleportManager.teleport(player, target) }
+                    // NetworkCommands answers the player; an unreachable microservice is reported too.
+                    plugin.launch { runServiceAction(player) { TeleportManager.teleport(player, target) } }
                 }
             }
         }
@@ -135,6 +137,7 @@ fun teleportCommand() = commandTree("teleport") {
                 teleportToEntity(targets, destination)
 
                 sender.sendTeleportSummary(targets, destination.name)
+                targets.forEach { it.sendTranslated("essentials.teleport.teleported", "destination" to destination.name) }
             }
         }
 

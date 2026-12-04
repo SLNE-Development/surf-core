@@ -74,7 +74,7 @@ rendered with `JoinAttempt.language()` (core-client): the language the attempt c
 | `maintenance` | Velocity | network login during global maintenance; connections to a server in maintenance | `surf.core.maintenance.bypass` |
 | `whitelist` | Paper | players not on the vanilla whitelist while it is on (operators pass, as in vanilla) | — |
 | `discord-link` | Paper | players without a linked Discord account (and, if required, without membership on the Discord server) on servers where it is enabled | `surf.core.discordlink.bypass` |
-| `restart` | Paper (essentials) | everyone while a `/restart` countdown runs or the restart shutdown has begun | — |
+| `restart` | Paper (essentials) | everyone during the last `joinBlockSeconds` (config store `essentials`/`restart`, default 30) of a `/restart` countdown and once the restart shutdown has begun | — |
 | `max-players` | Paper, Minestom | players while the server is full; the vanilla/Minestom full checks always pass now | `surf.core.bypassmaxplayers` |
 
 `/surfcore join requirements` (`/surfcorevelocity join requirements`) lists the requirements of

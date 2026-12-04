@@ -3,6 +3,7 @@ package dev.slne.surf.core.paper.essentials.command
 import dev.jorel.commandapi.CommandAPICommand
 import dev.jorel.commandapi.arguments.BooleanArgument
 import dev.jorel.commandapi.arguments.LongArgument
+import dev.jorel.commandapi.arguments.MultiLiteralArgument
 import dev.jorel.commandapi.arguments.StringArgument
 import dev.jorel.commandapi.kotlindsl.anyExecutor
 import dev.jorel.commandapi.kotlindsl.getValue
@@ -21,9 +22,7 @@ import dev.slne.surf.core.paper.essentials.command.argument.world.WorldTypeArgum
 import dev.slne.surf.core.paper.essentials.command.argument.world.WorldsArgument
 import dev.slne.surf.core.paper.essentials.service.WorldService
 import dev.slne.surf.core.paper.essentials.util.util.isFolia
-import dev.slne.surf.core.paper.essentials.util.world.INVALID_WORLD_FOLDER_NAME_KEY
-import dev.slne.surf.core.paper.essentials.util.world.invalidWorldFolderNamePlaceholder
-import dev.slne.surf.core.paper.essentials.util.world.isValidWorldFolderName
+import net.kyori.adventure.text.Component
 import net.kyori.adventure.text.event.ClickEvent
 import org.bukkit.Bukkit
 import org.bukkit.World
@@ -38,7 +37,7 @@ fun worldAction() = PaperAdminAction(
     "world",
     CorePermissions.Essentials.WORLD_COMMAND,
     "essentials.admin.help.world",
-    "list | join|delete|unload|lock|unlock <world> | create <name> [environment] [type] [structures] [hardcore] [seed] | load <folder>",
+    "list | join|unload|lock|unlock <world> | delete <world> [confirm] | create <name> [environment] [type] [structures] [hardcore] [seed] | load <folder>",
 ) {
     subcommand("list") {
         withPermission(CorePermissions.Essentials.WORLD_COMMAND_LIST)
@@ -70,10 +69,6 @@ fun worldAction() = PaperAdminAction(
             val name: String by args
             sender.failOnFolia()
 
-            if (!isValidWorldFolderName(name)) {
-                sender.failTranslated(INVALID_WORLD_FOLDER_NAME_KEY, invalidWorldFolderNamePlaceholder)
-            }
-
             WorldService.create(
                 sender,
                 name,
@@ -89,11 +84,25 @@ fun worldAction() = PaperAdminAction(
     subcommand("delete") {
         withPermission(CorePermissions.Essentials.WORLD_COMMAND_DELETE)
         worldArgument()
+        // Deleting cannot be undone: without the trailing `confirm` the command only asks.
+        withOptionalArguments(MultiLiteralArgument(CONFIRM, CONFIRM))
 
         // Deleting a world may take longer than an interactive call.
         anyExecutorSuspend(timeout = null) { sender, args ->
             val world: World by args
             sender.failOnFolia()
+            if (WorldService.isMainWorld(world)) sender.failTranslated("essentials.world-service.main-world")
+
+            if (args.getOptional(CONFIRM).isEmpty) {
+                val command = "/surfcore essentials world delete ${world.name} $CONFIRM"
+                sender.sendTranslated(
+                    "essentials.world.delete-confirm",
+                    "world" to world.name,
+                    "command" to Component.text(command).clickEvent(ClickEvent.suggestCommand(command)),
+                )
+                return@anyExecutorSuspend
+            }
+
             WorldService.delete(sender, world)
         }
     }
@@ -153,6 +162,8 @@ fun worldAction() = PaperAdminAction(
         }
     }
 }
+
+private const val CONFIRM = "confirm"
 
 private fun CommandAPICommand.worldArgument() = withArguments(WorldsArgument("world"))
 

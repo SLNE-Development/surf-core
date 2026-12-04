@@ -20,7 +20,8 @@ fun teleportRandomAction() = PaperAdminAction(
             .secureRandomOrNull()
             ?: sender.failTranslated("essentials.tpr.no-player")
 
-        player.teleportAsync(selected.location)
+        // The location of the selected player is read on their own thread.
+        selected.runOwned { player.teleportAsync(it.location) }
         player.sendTranslated("essentials.tpr.teleported", "player" to selected.name)
     }
 }

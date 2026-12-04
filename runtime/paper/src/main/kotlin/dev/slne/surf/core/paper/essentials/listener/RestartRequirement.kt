@@ -8,8 +8,8 @@ import dev.slne.surf.core.paper.essentials.command.minecraft.isRestartJoinBlocke
 import net.kyori.adventure.text.Component
 
 /**
- * The `restart` join gate: nobody joins while a `/restart` countdown runs or the server is
- * shutting down for it.
+ * The `restart` join gate: nobody joins during the last seconds of a `/restart` countdown
+ * (`joinBlockSeconds` of the restart config, 30 by default) or while the server shuts down for it.
  */
 object RestartRequirement : JoinRequirement {
     const val ID = "restart"

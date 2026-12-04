@@ -33,7 +33,7 @@ gets the stop/restart notifications). See [surf-core-merge-plan.md](surf-core-me
 | /ping | `ping.command` | `surf.core.command.ping` | player | def |
 | | `ping.command.other` | `surf.core.command.ping.others` | player | sup |
 | /back | `back.command` | `surf.core.command.back` | player | sup, event |
-| /teleporttop (/tptop) | `teleport.top.command` | `surf.core.command.top` | player | sup, event |
+| /teleporttop (/tptop) → `/surfcore essentials top [players]` | `teleport.top.command` | `surf.core.command.top` (an admin action: also needs `surf.core.admin`) | player | sup, event |
 | | `teleport.top.command.others` | `surf.core.command.top.others` | team | — |
 | /anvil | `anvil.command` | `surf.core.command.anvil` | player | prem |
 | /cartographytable | `cartographytable.command` | `surf.core.command.cartographytable` | player | prem |
@@ -57,8 +57,8 @@ gets the stop/restart notifications). See [surf-core-merge-plan.md](surf-core-me
 | | `sign.command.bypass.length` | `surf.core.essentials.sign.bypass.length` | player | — |
 | /suicide | `suicide.command` | `surf.core.command.suicide` | player | — |
 | | `suicide.command.others` | `surf.core.command.suicide.others` | admin-ish (team node) | — |
-| /list | `list.command` | `surf.core.command.list` (merged with `/nlist`) | player | — (vanilla: everyone; propose def) |
-| | `list.command.world` | `surf.core.command.list.server` (world → server, plan §3) | player | — |
+| /list [uuids] | `list.command` | `surf.core.command.list` (players on this server) | player | — (vanilla: everyone; propose def) |
+| /list <world> | `list.command.world` | `surf.core.command.list.server` (the node keeps the planned name, the argument is a world) | player | — |
 
 ### Team commands
 
@@ -94,17 +94,27 @@ gets the stop/restart notifications). See [surf-core-merge-plan.md](surf-core-me
 | | `teleport.random.bypass` (never chosen as target) | `surf.core.essentials.teleportrandom.bypass` | team | sup, event |
 | /spectate | `spectate.command` | `surf.core.team.spectate` | team | — |
 | | `spectate.command.others` | `surf.core.team.spectate.others` | team | — |
-| /pinfo → /info player | `info.command` | `surf.core.team.info` (merged with `/ninfo`) | team | — |
+| /pinfo | `info.command` | `surf.core.team.info` (still a Paper command; the network-wide variant is `/surfcore network info`) | team | — |
 | /clear | `clear.command` | `surf.core.team.clear` | team | — |
 | | `clear.command.others` | `surf.core.team.clear.others` | team | — |
 | /skin | `skinchange.command` | `surf.core.team.skin` | team | — |
 | | `skinchange.command.others` | `surf.core.team.skin.others` | team | — |
 
+A `/fly` or `/god` a player switched on **for themselves** is bound to `surf.core.team.fly` /
+`surf.core.team.god`: once the node is gone, the stored `/fly` ends at the next join, respawn,
+world or game mode change, and `/god` at the next join. One given by someone else
+(`/fly <player>`, `/god <player>`, console) is kept without the node, as in 3.0.x, which had no
+check at all. A stored `/fly` written before the check existed carries no flag and counts as
+self-granted, so it ends without the node; staff have to grant it again with `/fly <player>`. The latest grant decides:
+staff switching it on again for a player unbinds it, the player switching it on again binds it.
+On Paper this is the PDC flag `surf-essentials:flying_self_granted` (fly) and
+`surf-essentials:god` (god).
+
 ### Admin commands (own roots, vanilla overrides and cheat/debug tools)
 
 | Command | Old node (`surf.essentials.` …) | New node | Groups |
 |---|---|---|---|
-| /broadcast | `broadcast.command` | `surf.core.admin.broadcast` (merged with `/nbroadcast`) | — |
+| /broadcast | `broadcast.command` | `surf.core.admin.broadcast` (still a Paper command for this server; the network-wide variant is `/surfcore network broadcast`) | — |
 | /changeslot → `/surfcore join maxplayers` | `changeslot.command` | `surf.core.admin.maxplayers` | — |
 | /stop | `stop.command` | `surf.core.admin.stop` | — |
 | | `stop.notify` | `surf.core.essentials.stop.notify` | — (propose all team groups) |
@@ -145,13 +155,14 @@ gets the stop/restart notifications). See [surf-core-merge-plan.md](surf-core-me
 | | `itemedit.command.name` / `.lore` / `.enchant` | `surf.core.admin.itemedit.name` / `.lore` / `.enchant` | — |
 | /tool | `tool.command` | `surf.core.admin.tool` | — |
 | | `tool.command.upgrade` / `.downgrade` | `surf.core.admin.tool.upgrade` / `.downgrade` | — |
+| | `tool repair` (new: same as `/repair`; the Minestom `[player]` branch also needs `.repair.others`) | `surf.core.admin.tool` and `surf.core.admin.repair` | — |
 | /makespecial | `makespecial.command` | `surf.core.admin.makespecial` | — |
 | /knight | `knight.command` | `surf.core.admin.knight` | — |
 | /spawner | `spawner.command` | `surf.core.admin.spawner` | — |
 | /serializeitem | `serializeitem.command` | `surf.core.admin.serializeitem` | — |
 | /world | `world.command` | `surf.core.admin.world` | — |
 | | `world.command.list` / `.join` / `.create` / `.delete` / `.load` / `.unload` / `.lock` / `.unlock` | `surf.core.admin.world.<same action>` | — |
-| | `world.bypass` (enter locked worlds) | `surf.core.essentials.world.bypass` | — |
+| | `world.bypass` (enter locked worlds by portal or any teleport) | `surf.core.essentials.world.bypass` | — |
 | /sendranks | `sendranks.command` | removed (plan §3) | — |
 
 Findings while collecting:

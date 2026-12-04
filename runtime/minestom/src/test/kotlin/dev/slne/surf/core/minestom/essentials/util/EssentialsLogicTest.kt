@@ -33,6 +33,22 @@ class EssentialsLogicTest {
     }
 
     @Test
+    fun `set points is refused when one target cannot hold them`() {
+        assertTrue(ExperienceMath.pointsFitAll(listOf(0, 15), 6))
+        assertFalse(ExperienceMath.pointsFitAll(listOf(15, 0), 7))
+        assertTrue(ExperienceMath.pointsFitAll(emptyList(), 1000))
+    }
+
+    @Test
+    fun `cooldowns drop expired entries when a new one is recorded`() {
+        val cooldowns = mutableMapOf("old" to 0L, "recent" to 900L)
+
+        cooldowns.recordCooldown("new", now = 1000L, cooldownMillis = 500L)
+
+        assertEquals(mapOf("recent" to 900L, "new" to 1000L), cooldowns)
+    }
+
+    @Test
     fun `levels never drop below zero`() {
         assertEquals(0, ExperienceMath.addLevels(3, -10))
         assertEquals(13, ExperienceMath.addLevels(3, 10))

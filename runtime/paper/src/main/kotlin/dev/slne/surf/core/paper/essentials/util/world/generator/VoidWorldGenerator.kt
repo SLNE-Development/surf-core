@@ -15,13 +15,17 @@ object VoidWorldGenerator : ChunkGenerator() {
 
     private val GENERATOR_NAME = "${plugin.name}:${VoidWorldGenerator::class.java.simpleName}"
 
-    fun addGeneratorToBukkitYml(worldName: String) {
-        val worldContainer = plugin.server.worldContainer
-        val bukkitYmlFile = worldContainer.parentFile?.let { File(it, "bukkit.yml") }
-            ?: File(worldContainer, "bukkit.yml")
+    /**
+     * The server's `bukkit.yml`: relative to the working directory of the server (Paper's default
+     * of `--bukkit-settings`), not to the world container, which may live elsewhere.
+     */
+    private fun bukkitYml(): File = File("bukkit.yml").absoluteFile
 
+    fun addGeneratorToBukkitYml(worldName: String) {
+        val bukkitYmlFile = bukkitYml()
         if (!bukkitYmlFile.exists()) {
-            bukkitYmlFile.createNewFile()
+            plugin.logger.warning("${bukkitYmlFile.path} not found: the void generator of $worldName is not stored")
+            return
         }
 
         val config = YamlConfiguration.loadConfiguration(bukkitYmlFile)
@@ -31,10 +35,7 @@ object VoidWorldGenerator : ChunkGenerator() {
     }
 
     fun removeGeneratorFromBukkitYml(worldName: String) {
-        val worldContainer = plugin.server.worldContainer
-        val bukkitYmlFile = worldContainer.parentFile?.let { File(it, "bukkit.yml") }
-            ?: File(worldContainer, "bukkit.yml")
-
+        val bukkitYmlFile = bukkitYml()
         if (!bukkitYmlFile.exists()) {
             return
         }

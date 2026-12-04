@@ -21,20 +21,22 @@ fun trashCommand() = commandTree("trash") {
             type(org.bukkit.Sound.BLOCK_BARREL_OPEN)
         }, Sound.Emitter.self())
     }
-    withPermission(CorePermissions.Essentials.TRASH_COMMAND_OTHERS)
     entitySelectorArgumentOnePlayer("player") {
+        // Only the <player> branch needs the others node; on the tree it would replace the base node.
+        withPermission(CorePermissions.Essentials.TRASH_COMMAND_OTHERS)
         anyExecutor { executor, args ->
             val player: Player by args
 
-            player.openInventory(Bukkit.createInventory(player, 54, player.translate("essentials.trash.title")))
+            player.runOwned {
+                it.openInventory(Bukkit.createInventory(it, 54, it.translate("essentials.trash.title")))
+                it.playSound(sound {
+                    source(Sound.Source.UI)
+                    type(org.bukkit.Sound.BLOCK_BARREL_OPEN)
+                }, Sound.Emitter.self())
+            }
 
             player.sendTranslated("essentials.trash.target", "player" to executor.name)
             executor.sendTranslated("essentials.trash.executor", "player" to player.name)
-
-            player.playSound(sound {
-                source(Sound.Source.UI)
-                type(org.bukkit.Sound.BLOCK_BARREL_OPEN)
-            }, Sound.Emitter.self())
         }
     }
 }

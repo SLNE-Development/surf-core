@@ -6,7 +6,9 @@ import dev.slne.surf.core.core.client.i18n.language
 import dev.slne.surf.core.core.client.i18n.sendTranslated
 import dev.slne.surf.core.core.common.permission.CorePermissions
 import dev.slne.surf.core.paper.essentials.command.TargetNoun
+import dev.slne.surf.core.paper.essentials.command.forEachOwned
 import dev.slne.surf.core.paper.essentials.command.targetPlaceholders
+import org.bukkit.command.CommandSender
 import org.bukkit.enchantments.Enchantment
 import org.bukkit.entity.Entity
 import org.bukkit.entity.LivingEntity
@@ -48,27 +50,35 @@ private fun Argument<*>.enchantExecutor() = anyExecutor { executor, args ->
     val level = args.getOptional("level").orElse(null) as Int?
     val enchantmentLevel = level ?: 1
 
-    val successful = mutableListOf<LivingEntity>()
-    val problems = mutableMapOf<Entity, EnchantTargetProblem>()
-
-    for (target in targets) {
+    // The item in hand is read and changed on the thread that owns each target.
+    executor.forEachOwned(targets, { target ->
         val living = target as? LivingEntity
         val item = living?.equipment?.itemInMainHand
         val problem = enchantTargetProblem(living != null, item != null && !item.isEmpty)
-        if (problem != null) {
-            problems[target] = problem
-            continue
+        if (problem == null) {
+            if (enchantmentLevel == 0) {
+                item!!.removeEnchantment(enchantment)
+            } else {
+                item!!.addUnsafeEnchantment(enchantment, enchantmentLevel)
+            }
+            living!!.equipment!!.setItemInMainHand(item)
         }
-
-        if (enchantmentLevel == 0) {
-            item!!.removeEnchantment(enchantment)
-        } else {
-            item!!.addUnsafeEnchantment(enchantment, enchantmentLevel)
-        }
-        living!!.equipment!!.setItemInMainHand(item)
-        successful.add(living)
+        problem
+    }) { results ->
+        val successful = results.filter { it.second == null }.map { it.first as LivingEntity }
+        val problems = results.mapNotNull { (target, problem) -> problem?.let { target to it } }.toMap()
+        sendEnchantSummary(executor, enchantment, level, successful, problems)
     }
+}
 
+private fun sendEnchantSummary(
+    executor: CommandSender,
+    enchantment: Enchantment,
+    level: Int?,
+    successful: List<LivingEntity>,
+    problems: Map<Entity, EnchantTargetProblem>,
+) {
+    val enchantmentLevel = level ?: 1
     if (successful.isEmpty()) {
         val single = problems.entries.singleOrNull()
         when (single?.value) {
@@ -80,7 +90,7 @@ private fun Argument<*>.enchantExecutor() = anyExecutor { executor, args ->
 
             null -> executor.sendTranslated("essentials.enchantment.failed")
         }
-        return@anyExecutor
+        return
     }
 
     val targetPlaceholders = targetPlaceholders(executor.language(), successful, TargetNoun.ENTITIES)

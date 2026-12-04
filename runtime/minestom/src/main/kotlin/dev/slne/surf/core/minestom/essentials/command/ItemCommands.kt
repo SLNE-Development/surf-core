@@ -248,7 +248,11 @@ internal fun CommandAPICommand.configureItemEdit() {
 // ---------------------------------------------------------------- tool
 
 internal fun CommandAPICommand.configureTool() {
-    withSubcommand(subcommand("repair") { configureRepair() })
+    // The same action as `/surfcore essentials repair`, so it needs that node as well (as on Paper).
+    withSubcommand(subcommand("repair") {
+        withPermission(CorePermissions.Essentials.REPAIR_COMMAND)
+        configureRepair()
+    })
 
     withSubcommand(subcommand("upgrade") {
         withPermission(CorePermissions.Essentials.TOOL_COMMAND_UPGRADE)

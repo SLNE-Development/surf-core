@@ -9,7 +9,7 @@ import dev.slne.surf.core.core.client.i18n.sendTranslated
 import dev.slne.surf.core.core.common.permission.CorePermissions
 
 fun broadcastCommand() = commandTree("broadcast") {
-    withPermission(CorePermissions.Essentials.BROADCAST_COMAMND)
+    withPermission(CorePermissions.Essentials.BROADCAST_COMMAND)
     literalArgument("chat") {
         greedyStringArgument("message") {
             anyExecutor { executor, args ->

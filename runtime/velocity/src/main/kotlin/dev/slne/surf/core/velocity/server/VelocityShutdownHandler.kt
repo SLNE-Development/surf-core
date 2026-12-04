@@ -11,7 +11,8 @@ import dev.slne.surf.core.api.SurfCoreApi
 @AutoService(ServerShutdownHandler::class)
 class VelocityShutdownHandler : ServerShutdownHandler {
     override suspend fun shutdown(commonSurfServer: CommonSurfServer, reason: Component?): Boolean? {
-        if (commonSurfServer.uuid != SurfCoreApi.currentProxy().uuid) {
+        // The name is the identity; servers cloned from one template may share the config uuid.
+        if (commonSurfServer.name != SurfCoreApi.currentProxy().name) {
             return null
         }
 

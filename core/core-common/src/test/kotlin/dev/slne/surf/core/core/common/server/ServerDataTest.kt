@@ -28,7 +28,7 @@ class ServerDataTest {
     )
 
     @Test
-    fun `keeps the 3_0 serial names, so 3_0 and 3_1 servers read each other's entries`() {
+    fun `keeps the 3_0 serial names as the JSON discriminator`() {
         val json = Json.encodeToJsonElement(ServerData.serializer(), backend).jsonObject
         assertEquals("dev.slne.surf.core.api.server.SurfServer", json["type"]?.jsonPrimitive?.content)
 

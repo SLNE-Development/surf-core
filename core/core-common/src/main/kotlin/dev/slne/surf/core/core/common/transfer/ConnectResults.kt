@@ -3,8 +3,8 @@ package dev.slne.surf.core.core.common.transfer
 import dev.slne.surf.core.api.server.connection.SurfConnectResult
 
 /**
- * This wire result as the API's [SurfConnectResult]. The wire types keep their 3.0 shape (servers
- * of both versions answer each other's transfer requests); only the API changed.
+ * This wire result as the API's [SurfConnectResult]. The wire types are internal and only
+ * shared by nodes of the same version.
  */
 fun SurfServerConnectResult.toApi(): SurfConnectResult = when (status) {
     SurfServerConnectResult.Status.SUCCESS -> SurfConnectResult.Connected

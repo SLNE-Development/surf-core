@@ -16,7 +16,8 @@ import dev.slne.surf.core.api.SurfCoreApi
 @AutoService(ServerShutdownHandler::class)
 class MinestomShutdownHandler : ServerShutdownHandler {
     override suspend fun shutdown(commonSurfServer: CommonSurfServer, reason: Component?): Boolean? {
-        if (commonSurfServer.uuid != SurfCoreApi.currentServer().uuid) {
+        // The name is the identity; servers cloned from one template may share the config uuid.
+        if (commonSurfServer.name != SurfCoreApi.currentServer().name) {
             return null
         }
 

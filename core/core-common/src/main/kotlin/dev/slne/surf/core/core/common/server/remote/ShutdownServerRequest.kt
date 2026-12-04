@@ -11,6 +11,8 @@ import kotlin.time.Duration.Companion.seconds
 import kotlinx.serialization.Serializable
 import net.kyori.adventure.text.Component
 import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer
+import dev.slne.surf.core.core.common.server.ServerData
+import dev.slne.surf.core.core.common.server.toData
 
 /** Shuts another server or proxy down, see [RemoteRequestAuth]. */
 object ShutdownServerRequest {
@@ -21,7 +23,7 @@ object ShutdownServerRequest {
 
     @Serializable
     data class Request(
-        val commonSurfServer: CommonSurfServer,
+        val commonSurfServer: ServerData,
         val reason: SerializableComponent?,
         /** `null` (rejected) when the sender has no secret. */
         val signature: RemoteSignature? = null,
@@ -41,13 +43,13 @@ object ShutdownServerRequest {
      * within 10 s, or remote requests are off (no [RemoteRequestAuth.SECRET_ENV] here).
      */
     suspend fun createRequest(commonSurfServer: CommonSurfServer, reason: Component?): Response {
-        val signature = RemoteRequestAuth.sign(KIND, commonSurfServer.uuid, payload(reason)) ?: run {
+        val signature = RemoteRequestAuth.sign(KIND, RemoteRequestAuth.target(commonSurfServer), payload(reason)) ?: run {
             log.atWarning().log("Not sending a remote shutdown: %s is not set", RemoteRequestAuth.SECRET_ENV)
             return Response(false)
         }
         return runCatchingCancellable {
             CoreInstance.redisApi.sendRequest<Response>(
-                Request(commonSurfServer, reason, signature),
+                Request(commonSurfServer.toData(), reason, signature),
                 10.seconds.inWholeMilliseconds
             )
         }.getOrNull() ?: Response(false)

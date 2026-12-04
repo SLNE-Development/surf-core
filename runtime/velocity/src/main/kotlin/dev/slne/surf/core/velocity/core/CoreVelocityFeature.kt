@@ -30,6 +30,8 @@ import dev.slne.surf.core.velocity.transfer.SendPlayerToProxyHandler
 import dev.slne.surf.core.velocity.transfer.SendPlayerToServerHandler
 import java.net.InetSocketAddress
 import java.time.OffsetDateTime
+import dev.slne.surf.core.api.SurfCoreApi
+import dev.slne.surf.core.core.common.server.SurfProxyServerData
 
 /**
  * The former surf-core Velocity plugin: proxy registration, player sessions and authentication,
@@ -93,7 +95,7 @@ object CoreVelocityFeature : VelocityFeature {
 
     /** Registers this proxy as starting; needs a connected Redis. */
     private fun registerProxy() {
-        val server = SurfProxyServer(
+        val server = SurfProxyServerData(
             name = surfServerConfig.serverName,
             displayName = surfServerConfig.serverDisplayName,
             category = surfServerConfig.serverCategory,
@@ -112,7 +114,7 @@ object CoreVelocityFeature : VelocityFeature {
 
     /** Sets this proxy to `RUNNING` and announces it; called after the last feature is enabled. */
     fun markRunning() {
-        ServerLifecycle.markRunning(SurfProxyServer.current(), onlineAnnouncedByLauncher = ServerLifecycle.launcherAnnouncesOnline)
+        ServerLifecycle.markRunning(SurfCoreApi.currentProxy(), onlineAnnouncedByLauncher = ServerLifecycle.launcherAnnouncesOnline)
     }
 
     override suspend fun onEnable() {
@@ -152,7 +154,7 @@ object CoreVelocityFeature : VelocityFeature {
         // this feature, so wait for them (bounded) before this proxy leaves the registry.
         awaitOwnSessionsClosed()
 
-        ServerLifecycle.unregister(SurfProxyServer.current())
+        ServerLifecycle.unregister(SurfCoreApi.currentProxy())
 
         permissionRegistration?.close()
         permissionRegistration = null

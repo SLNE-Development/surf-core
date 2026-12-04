@@ -50,7 +50,7 @@ object PaperChatFeature : PaperFeature {
         ConnectListener.register()
         AdvancementMessageListener.register()
 
-        FunctionalityService.fetch(SurfCoreApi.getCurrentServerName())
+        FunctionalityService.fetch(SurfCoreApi.currentServerName())
     }
 
     override fun onPlayerJoin(event: PlayerJoinEvent) {

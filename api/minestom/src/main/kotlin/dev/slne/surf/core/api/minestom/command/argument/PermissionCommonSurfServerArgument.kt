@@ -14,7 +14,7 @@ import dev.slne.surf.core.api.SurfCoreApi
 import dev.slne.surf.core.api.minestom.util.permission
 import dev.slne.surf.core.api.server.CommonSurfServer
 
-class PermissionSurfServerArgument(nodeName: String) :
+public class PermissionSurfServerArgument(nodeName: String) :
     CustomArgument<CommonSurfServer, String>(StringArgument(nodeName), { info ->
         CommandArgumentLookups.permittedServer(info.currentInput, info.sender::hasPermission)
             ?: CommandAPI.failWithMessage(SurfCoreApi.translate(info.sender, "common.command.server-not-found"))
@@ -29,7 +29,7 @@ class PermissionSurfServerArgument(nodeName: String) :
     }
 }
 
-inline fun CommandTree.permissionSurfServerArgument(
+public inline fun CommandTree.permissionSurfServerArgument(
     nodeName: String,
     optional: Boolean = false,
     block: Argument<*>.() -> Unit = {}
@@ -37,7 +37,7 @@ inline fun CommandTree.permissionSurfServerArgument(
     PermissionSurfServerArgument(nodeName).setOptional(optional).apply(block)
 )
 
-inline fun Argument<*>.permissionSurfServerArgument(
+public inline fun Argument<*>.permissionSurfServerArgument(
     nodeName: String,
     optional: Boolean = false,
     block: Argument<*>.() -> Unit = {}
@@ -45,7 +45,7 @@ inline fun Argument<*>.permissionSurfServerArgument(
     PermissionSurfServerArgument(nodeName).setOptional(optional).apply(block)
 )
 
-inline fun CommandAPICommand.permissionSurfServerArgument(
+public inline fun CommandAPICommand.permissionSurfServerArgument(
     nodeName: String,
     optional: Boolean = false,
     block: Argument<*>.() -> Unit = {}

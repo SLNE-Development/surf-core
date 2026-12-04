@@ -7,10 +7,10 @@ import net.minestom.server.MinecraftServer
 import net.minestom.server.entity.Player
 
 /** This player as a [SurfPlayer]; never fails, the player may not be registered in the network yet. */
-val Player.surfPlayer: SurfPlayer get() = SurfPlayer(uuid)
+public val Player.surfPlayer: SurfPlayer get() = SurfPlayer(uuid)
 
 /** The Minestom player of this [SurfPlayer] if they are online on this server, `null` otherwise. */
-val SurfPlayer.minestomPlayer: Player?
+public val SurfPlayer.minestomPlayer: Player?
     get() = MinecraftServer.getConnectionManager().getOnlinePlayerByUuid(uuid)
 
-val CommonSurfServer.permission: String get() = CommandArgumentLookups.serverPermission(this)
+public val CommonSurfServer.permission: String get() = CommandArgumentLookups.serverPermission(this)

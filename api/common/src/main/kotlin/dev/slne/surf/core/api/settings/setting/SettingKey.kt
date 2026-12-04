@@ -11,19 +11,19 @@ import net.kyori.adventure.key.Key
  * @param serializer converts a value of type [T] to a [String]
  * @param deserializer converts a [String] back to a value of type [T]
  */
-class SettingKey<T : Any>(
-    val key: Key,
-    val defaultValue: T,
-    val serializer: (T) -> String,
-    val deserializer: (String) -> T
+public class SettingKey<T : Any>(
+    public val key: Key,
+    public val defaultValue: T,
+    public val serializer: (T) -> String,
+    public val deserializer: (String) -> T
 ) {
     /**
      * The string representation of the key, used for storage.
      */
-    val name: String = key.asString()
+    public val name: String = key.asString()
 
-    fun serialize(value: T): String = serializer(value)
-    fun deserialize(value: String): T = deserializer(value)
+    public fun serialize(value: T): String = serializer(value)
+    public fun deserialize(value: String): T = deserializer(value)
 
     override fun equals(other: Any?): Boolean {
         if (this === other) return true
@@ -34,36 +34,36 @@ class SettingKey<T : Any>(
     override fun hashCode(): Int = key.hashCode()
     override fun toString(): String = "SettingKey($key)"
 
-    companion object {
+    public companion object {
         /**
          * Creates a [SettingKey] for [Boolean] values.
          */
-        fun ofBoolean(key: Key, defaultValue: Boolean = false): SettingKey<Boolean> =
+        public fun ofBoolean(key: Key, defaultValue: Boolean = false): SettingKey<Boolean> =
             SettingKey(key, defaultValue, { it.toString() }, { it.toBoolean() })
 
         /**
          * Creates a [SettingKey] for [Int] values.
          */
-        fun ofInt(key: Key, defaultValue: Int = 0): SettingKey<Int> =
+        public fun ofInt(key: Key, defaultValue: Int = 0): SettingKey<Int> =
             SettingKey(key, defaultValue, { it.toString() }, { it.toInt() })
 
         /**
          * Creates a [SettingKey] for [Double] values.
          */
-        fun ofDouble(key: Key, defaultValue: Double = 0.0): SettingKey<Double> =
+        public fun ofDouble(key: Key, defaultValue: Double = 0.0): SettingKey<Double> =
             SettingKey(key, defaultValue, { it.toString() }, { it.toDouble() })
 
         /**
          * Creates a [SettingKey] for [String] values.
          */
-        fun ofString(key: Key, defaultValue: String = ""): SettingKey<String> =
+        public fun ofString(key: Key, defaultValue: String = ""): SettingKey<String> =
             SettingKey(key, defaultValue, { it }, { it })
 
         /**
          * Creates a [SettingKey] for the constants of the enum [E], stored by name. A stored value
          * that names no constant of [E] reads as [defaultValue].
          */
-        inline fun <reified E : Enum<E>> ofEnum(key: Key, defaultValue: E): SettingKey<E> =
+        public inline fun <reified E : Enum<E>> ofEnum(key: Key, defaultValue: E): SettingKey<E> =
             SettingKey(
                 key,
                 defaultValue,

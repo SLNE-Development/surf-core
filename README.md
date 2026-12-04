@@ -119,7 +119,7 @@ functions (servers, proxies, online players, events).
 | Minimap           | `SurfMinimapApi`        | `MinimapCapability`        | ✓     | ✓        |          |
 | Content creators  | `SurfContentCreatorApi` | `ContentCreatorCapability` | ✓     | ✓        |          |
 | Account links     | `SurfConnectionApi`     | `ConnectionCapability`     | ✓     | ✓        | ✓        |
-| Transactions      | `TransactionUser`, `Currency` (own shape) | `TransactionCapability` | ✓ | ✓  | ✓        |
+| Transactions      | `SurfTransactionApi`    | `TransactionCapability`    | ✓     | ✓        | ✓        |
 | Texts (i18n)      | `SurfTranslationsApi`   | —                          | ✓     | ✓        | ✓        |
 
 ¹ Players vanish only on Paper (`/vanish`); Minestom hides them as well, and every platform reads
@@ -139,7 +139,11 @@ implemented in shared code), but only the marked platforms are supported.
 - **`suspend` means network.** Members that may talk to the microservice or Redis are `suspend`;
   call them from a coroutine, never blocking on the main thread. Non-suspending members answer
   from state cached on the current server.
-- **Expected failures are sealed results**, so the compiler makes you handle every case.
+- **Expected failures are sealed results**, so the compiler makes you handle every case; results
+  and enums may gain variants in minor releases, so keep an `else` branch.
+- **Registrations return a `SurfRegistration`**: unregister it when your plugin is disabled.
+- **`@InternalSurfCoreApi` is not for you**: using such a member is a compile error, and opting
+  in means your plugin may break with any update.
 - **Events extend surf-api `SurfEvent`** and are received through the surf-api event bus.
 - **Listeners are `fun interface`s**, so a lambda is enough.
 
@@ -287,7 +291,7 @@ SurfCoreApi.player(uuid).openProfileMenu()
 val player = SurfCoreApi.player(uuid)
 
 player.enqueue("survival")
-player.queuePosition("survival")   // 0-based, null if not queued
+player.queuePosition("survival")   // 1-based (1 = next in line), null if not queued
 
 SurfQueueApi.queue("survival").pause()
 ```

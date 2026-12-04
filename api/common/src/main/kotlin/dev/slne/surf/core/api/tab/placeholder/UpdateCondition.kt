@@ -18,20 +18,20 @@ import kotlin.time.Duration
  *
  * Multiple conditions can be combined using [plus].
  */
-sealed interface UpdateCondition {
+public sealed interface UpdateCondition {
 
     /**
      * Indicates that the placeholder value never changes. No update is started for it; it is still
      * read whenever an update starts for another reason.
      */
-    data object Never : UpdateCondition
+    public data object Never : UpdateCondition
 
     /**
      * Indicates that the placeholder value changes only when explicitly invalidated through
      * [dev.slne.surf.core.api.tab.SurfTabApi.invalidate]. Only an invalidation starts an update for
      * it; it is still read whenever an update starts for another reason.
      */
-    data object OnDemand : UpdateCondition
+    public data object OnDemand : UpdateCondition
 
     /**
      * Starts an update after each [interval].
@@ -42,7 +42,7 @@ sealed interface UpdateCondition {
      * @property interval the interval between evaluations
      * @throws IllegalArgumentException if [interval] is not positive
      */
-    data class Every(val interval: Duration) : UpdateCondition {
+    public data class Every(val interval: Duration) : UpdateCondition {
         init {
             require(interval.isPositive()) { "interval must be positive but was $interval" }
         }
@@ -56,11 +56,11 @@ sealed interface UpdateCondition {
      * @property type the event class to observe
      * @property matches determines whether a received event should trigger an update
      */
-    class OnEvent<E : SurfEvent>(
-        val type: Class<E>,
-        val matches: (E) -> Boolean = { true }
+    public class OnEvent<E : SurfEvent>(
+        public val type: Class<E>,
+        public val matches: (E) -> Boolean = { true }
     ) : UpdateCondition {
-        override fun toString() = "OnEvent(${type.simpleName})"
+        override fun toString(): String = "OnEvent(${type.simpleName})"
     }
 
     /**
@@ -70,7 +70,7 @@ sealed interface UpdateCondition {
      *
      * @property conditions the conditions that can trigger an update
      */
-    data class AnyOf(val conditions: List<UpdateCondition>) : UpdateCondition
+    public data class AnyOf(val conditions: List<UpdateCondition>) : UpdateCondition
 
     /**
      * Combines this condition with [other].
@@ -80,9 +80,9 @@ sealed interface UpdateCondition {
      * @param other the condition to combine with this one
      * @return a condition triggered whenever either condition is triggered
      */
-    operator fun plus(other: UpdateCondition): UpdateCondition = AnyOf(flatten(this) + flatten(other))
+    public operator fun plus(other: UpdateCondition): UpdateCondition = AnyOf(flatten(this) + flatten(other))
 
-    companion object {
+    public companion object {
 
         /**
          * Creates an [OnEvent] condition for events of type [E].
@@ -91,9 +91,9 @@ sealed interface UpdateCondition {
          * @param matches determines whether a received event should trigger an update
          * @return an event-based update condition
          */
-        inline fun <reified E : SurfEvent> onEvent(
+        public inline fun <reified E : SurfEvent> onEvent(
             noinline matches: (E) -> Boolean = { true }
-        ) = OnEvent(E::class.java, matches)
+        ): OnEvent<E> = OnEvent(E::class.java, matches)
 
         /**
          * Returns all leaf conditions contained in [condition].
@@ -104,7 +104,7 @@ sealed interface UpdateCondition {
          * @param condition the condition to flatten
          * @return the flattened leaf conditions
          */
-        fun flatten(condition: UpdateCondition): List<UpdateCondition> = when (condition) {
+        public fun flatten(condition: UpdateCondition): List<UpdateCondition> = when (condition) {
             is AnyOf -> condition.conditions.flatMap(::flatten)
             else -> listOf(condition)
         }

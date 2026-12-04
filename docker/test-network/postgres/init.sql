@@ -1,8 +1,8 @@
 -- Runs once, when the postgres volume is created (docker compose down -v resets it).
 --
 -- surf-core-microservice creates its own schemas (surf-chat, surf-clan, surf-friends,
--- surf-shrieker, surf-settings, surf-playtime) and public.account itself. In production
--- public.account belongs to the website; here the microservice's SchemaUtils.create makes it.
+-- surf-shrieker, surf-settings, surf-playtime) itself. public.account belongs to the website and is
+-- not created by the microservice: without it, Discord/Twitch account links are off (logged at start).
 --
 -- surf-core-microservice connects with SURF_DATABASE_SCHEMA=public (compose.yml) and qualifies
 -- every feature table with its schema from CoreSchemas (default "surf-core", "surf-chat", ...).

@@ -7,18 +7,18 @@ import dev.slne.surf.core.api.clan.clan.Clan
  *
  * @see ClanInvite.accept
  */
-sealed interface ClanInviteAcceptResult {
+public sealed interface ClanInviteAcceptResult {
     /**
      * Indicates that the invitation could not be accepted because the player
      * is already a member of a clan.
      */
-    data object AlreadyInClan : ClanInviteAcceptResult
+    public data object AlreadyInClan : ClanInviteAcceptResult
 
     /**
      * Indicates that the invitation no longer exists: it was revoked, already accepted or its clan
      * was deleted.
      */
-    data object InviteNotFound : ClanInviteAcceptResult
+    public data object InviteNotFound : ClanInviteAcceptResult
 
     /**
      * Indicates that the invitation was successfully accepted and the player
@@ -26,5 +26,5 @@ sealed interface ClanInviteAcceptResult {
      *
      * @property clan the clan that the player has joined
      */
-    data class Accepted(val clan: Clan) : ClanInviteAcceptResult
+    public data class Accepted(val clan: Clan) : ClanInviteAcceptResult
 }

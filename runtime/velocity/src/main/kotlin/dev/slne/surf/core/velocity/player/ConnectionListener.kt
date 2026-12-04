@@ -20,6 +20,7 @@ import kotlin.coroutines.cancellation.CancellationException
 import kotlin.jvm.optionals.getOrNull
 import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.withTimeoutOrNull
+import dev.slne.surf.core.api.SurfCoreApi
 
 /**
  * Opens, updates and closes the network session of every player connecting through this proxy
@@ -220,7 +221,7 @@ object ConnectionListener {
                 textureValue = textureProperty?.value,
                 textureSignature = textureProperty?.signature,
                 server = player.currentServer.getOrNull()?.serverInfo?.name,
-                proxy = SurfProxyServer.current().name,
+                proxy = SurfCoreApi.currentProxy().name,
                 transferred = transferred,
                 // Registered before it is stored: a login timeout while storing still finds and removes it.
                 beforeStore = { session -> VelocityPlayerSessionRegistry.register(player, session) },

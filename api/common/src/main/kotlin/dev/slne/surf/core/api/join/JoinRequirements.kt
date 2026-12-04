@@ -23,13 +23,13 @@ import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer
  * connecting the player there. A backend checks its requirements itself only for players the proxy
  * did not check (no proxy in front, or the proxy could not reach it).
  */
-object JoinRequirements {
+public object JoinRequirements {
     /**
      * The feature that evaluates the requirements. Where it is switched off nobody checks them, so
      * [register] and [check] throw [dev.slne.surf.core.api.feature.FeatureDisabledException]
      * (check [SurfFeatures.isEnabled] first when registering from an optional integration).
      */
-    const val FEATURE = "join"
+    public const val FEATURE: String = "join"
 
     private val log = logger()
 
@@ -38,14 +38,14 @@ object JoinRequirements {
     private var requirements: Map<String, JoinRequirement> = emptyMap()
 
     /** The ids of the registered requirements, in registration order. */
-    val ids: List<String> get() = requirements.keys.toList()
+    public val ids: List<String> get() = requirements.keys.toList()
 
     /**
      * Registers [requirement] as [id]. An existing requirement with the same id is replaced (it keeps
      * its position).
      */
     @Synchronized
-    fun register(id: String, requirement: JoinRequirement) {
+    public fun register(id: String, requirement: JoinRequirement) {
         SurfFeatures.requireEnabled(FEATURE)
         require(id.isNotBlank()) { "Join requirement id must not be blank" }
         requirements = LinkedHashMap(requirements).apply { put(id, requirement) }
@@ -53,16 +53,16 @@ object JoinRequirements {
 
     /** Removes the requirement [id]; does nothing if there is none. */
     @Synchronized
-    fun unregister(id: String) {
+    public fun unregister(id: String) {
         if (id in requirements) {
             requirements = LinkedHashMap(requirements).apply { remove(id) }
         }
     }
 
-    fun isRegistered(id: String) = id in requirements.keys
+    public fun isRegistered(id: String): Boolean = id in requirements.keys
 
     /** Checks [attempt] against every requirement; `null` when the player may join. */
-    suspend fun check(attempt: JoinAttempt): JoinDenial? {
+    public suspend fun check(attempt: JoinAttempt): JoinDenial? {
         SurfFeatures.requireEnabled(FEATURE)
         for ((id, requirement) in requirements) {
             val reason = try {

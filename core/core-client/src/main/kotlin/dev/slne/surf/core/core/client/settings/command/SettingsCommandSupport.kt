@@ -1,7 +1,7 @@
 package dev.slne.surf.core.core.client.settings.command
 
 import dev.slne.surf.api.core.messages.joinToComponent
-import dev.slne.surf.core.api.settings.setting.PlayerSetting
+import dev.slne.surf.core.core.client.settings.PlayerSetting
 import dev.slne.surf.core.api.settings.setting.Setting
 import dev.slne.surf.core.core.client.command.runServiceAction
 import dev.slne.surf.core.core.client.i18n.SurfTranslations

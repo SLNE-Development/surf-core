@@ -1,6 +1,6 @@
 package dev.slne.surf.core.core.client.queue.queue.transfer
 
-import dev.slne.surf.core.api.server.connection.SurfServerConnectResult.Status
+import dev.slne.surf.core.core.common.transfer.SurfServerConnectResult.Status
 import dev.slne.surf.core.core.client.queue.platform.TransferKickReason
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.params.ParameterizedTest

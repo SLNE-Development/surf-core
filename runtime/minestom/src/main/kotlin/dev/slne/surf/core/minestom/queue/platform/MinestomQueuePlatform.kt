@@ -9,10 +9,11 @@ import dev.slne.surf.core.core.client.queue.platform.TransferKickReason
 import java.util.*
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
+import dev.slne.surf.core.api.SurfCoreApi
 
 @AutoService(QueuePlatform::class)
 class MinestomQueuePlatform : QueuePlatform {
-    override fun maxPlayers() = SurfServer.current().maxPlayers
+    override fun maxPlayers() = SurfCoreApi.currentServer().maxPlayers
 
     override fun onlinePlayerCount() = ConnectionManager.onlinePlayerCount
 

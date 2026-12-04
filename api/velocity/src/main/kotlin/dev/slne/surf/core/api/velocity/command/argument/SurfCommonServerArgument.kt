@@ -15,7 +15,7 @@ import net.kyori.adventure.audience.Audience
 import dev.slne.surf.core.api.SurfCoreApi
 import dev.slne.surf.core.api.server.CommonSurfServer
 
-open class SurfServerArgument(nodeName: String) :
+public open class SurfServerArgument(nodeName: String) :
     Argument<CommonSurfServer>(nodeName, StringArgumentType::string) {
     override fun getPrimitiveType(): Class<CommonSurfServer> {
         return CommonSurfServer::class.java
@@ -38,7 +38,7 @@ open class SurfServerArgument(nodeName: String) :
         key: String,
         previousArgs: CommandArguments,
     ): CommonSurfServer =
-        SurfCoreApi.getCommonServerByName(StringArgumentType.getString(cmdCtx, key))
+        SurfCoreApi.commonServer(StringArgumentType.getString(cmdCtx, key))
             ?: throw SimpleCommandExceptionType(
                 VelocityBrigadierMessage.tooltip(
                     SurfCoreApi.translate(cmdCtx.source as? Audience ?: Audience.empty(), "common.command.server-not-found")
@@ -46,7 +46,7 @@ open class SurfServerArgument(nodeName: String) :
             ).create()
 }
 
-inline fun CommandTree.surfServerArgument(
+public inline fun CommandTree.surfServerArgument(
     nodeName: String,
     optional: Boolean = false,
     block: Argument<*>.() -> Unit = {}
@@ -54,7 +54,7 @@ inline fun CommandTree.surfServerArgument(
     SurfServerArgument(nodeName).setOptional(optional).apply(block)
 )
 
-inline fun Argument<*>.surfServerArgument(
+public inline fun Argument<*>.surfServerArgument(
     nodeName: String,
     optional: Boolean = false,
     block: Argument<*>.() -> Unit = {}
@@ -62,7 +62,7 @@ inline fun Argument<*>.surfServerArgument(
     SurfServerArgument(nodeName).setOptional(optional).apply(block)
 )
 
-inline fun CommandAPICommand.surfServerArgument(
+public inline fun CommandAPICommand.surfServerArgument(
     nodeName: String,
     optional: Boolean = false,
     block: Argument<*>.() -> Unit = {}

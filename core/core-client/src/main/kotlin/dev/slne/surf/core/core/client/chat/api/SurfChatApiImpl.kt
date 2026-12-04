@@ -13,7 +13,6 @@ import dev.slne.surf.core.core.client.SurfCoreClient
 import dev.slne.surf.core.core.client.chat.message.MessageRedirectorRegistry
 import dev.slne.surf.core.core.client.chat.platform.ChatPlatform
 import dev.slne.surf.core.core.client.chat.processor.ChatProcessorRegistry
-import dev.slne.surf.core.core.client.chat.processor.post.AiModerationPostChatProcessor
 import dev.slne.surf.core.core.client.chat.redis.event.DeleteRemoteMessageRedisEvent
 import dev.slne.surf.core.core.client.chat.service.HistoryService
 import dev.slne.surf.core.core.client.chat.service.IgnoreService
@@ -22,23 +21,23 @@ import java.util.*
 import net.kyori.adventure.chat.SignedMessage
 import net.kyori.adventure.text.Component
 import net.kyori.adventure.util.Services
+import dev.slne.surf.core.api.SurfRegistration
 
 @AutoService(SurfChatApi::class)
 class SurfChatApiImpl : SurfChatApi, Services.Fallback {
-    override suspend fun logMessage(data: MessageData) {
-        HistoryService.logMessage(data)
-    }
-
-    override fun registerChatProcessor(processor: PreChatProcessor) {
+    override fun registerChatProcessor(processor: PreChatProcessor): SurfRegistration {
         ChatProcessorRegistry.register(processor)
+        return SurfRegistration.once { ChatProcessorRegistry.unregister(processor) }
     }
 
-    override fun registerChatProcessor(processor: PostChatProcessor) {
+    override fun registerChatProcessor(processor: PostChatProcessor): SurfRegistration {
         ChatProcessorRegistry.register(processor)
+        return SurfRegistration.once { ChatProcessorRegistry.unregister(processor) }
     }
 
-    override fun registerMessageRedirector(redirector: MessageRedirector) {
+    override fun registerMessageRedirector(redirector: MessageRedirector): SurfRegistration {
         MessageRedirectorRegistry.register(redirector)
+        return SurfRegistration.once { MessageRedirectorRegistry.unregister(redirector) }
     }
 
     override fun cachedIgnoreList(uuid: UUID): List<IgnoreListEntry> =
@@ -67,8 +66,4 @@ class SurfChatApiImpl : SurfChatApi, Services.Fallback {
         signedMessage: SignedMessage,
         contentComponent: Component
     ) = ChatPlatform.sendSignedMessage(senderUuid, targetUuid, signedMessage, contentComponent)
-
-    override suspend fun passAutoMod(messageData: MessageData) {
-        AiModerationPostChatProcessor.processMessage(messageData)
-    }
 }

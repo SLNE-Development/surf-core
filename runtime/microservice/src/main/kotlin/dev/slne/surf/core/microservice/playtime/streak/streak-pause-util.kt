@@ -1,6 +1,6 @@
 package dev.slne.surf.core.microservice.playtime.streak
 
-import dev.slne.surf.core.api.playtime.session.PlaytimeStreakPause
+import dev.slne.surf.core.core.common.playtime.PlaytimeStreakPause
 import java.time.LocalDate
 
 /**

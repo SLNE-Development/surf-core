@@ -6,11 +6,11 @@ import dev.slne.surf.core.api.player.SurfPlayer
 import kotlinx.serialization.Serializable
 
 @Serializable
-data class Friendship(
+public data class Friendship(
     val playerUuid: SerializableUUID,
     val friendUuid: SerializableUUID,
     val createdAt: SerializableOffsetDateTime
 ) {
-    val player get() = SurfPlayer(playerUuid)
-    val friend get() = SurfPlayer(friendUuid)
+    val player: SurfPlayer get() = SurfPlayer(playerUuid)
+    val friend: SurfPlayer get() = SurfPlayer(friendUuid)
 }

@@ -22,7 +22,7 @@ import net.minestom.server.command.CommandSender
  *
  * @param viewerOf how a command sender is judged, [asPlayerViewer] by default
  */
-class PlayerArgument(
+public class PlayerArgument(
     nodeName: String,
     viewerOf: (CommandSender) -> PlayerViewer = CommandSender::asPlayerViewer,
 ) : CustomArgument<SurfPlayer, String>(StringArgument(nodeName), { info ->
@@ -40,7 +40,7 @@ class PlayerArgument(
     }
 }
 
-inline fun CommandTree.playerArgument(
+public inline fun CommandTree.playerArgument(
     nodeName: String,
     optional: Boolean = false,
     block: Argument<*>.() -> Unit = {}
@@ -48,7 +48,7 @@ inline fun CommandTree.playerArgument(
     PlayerArgument(nodeName).setOptional(optional).apply(block)
 )
 
-inline fun Argument<*>.playerArgument(
+public inline fun Argument<*>.playerArgument(
     nodeName: String,
     optional: Boolean = false,
     block: Argument<*>.() -> Unit = {}
@@ -56,7 +56,7 @@ inline fun Argument<*>.playerArgument(
     PlayerArgument(nodeName).setOptional(optional).apply(block)
 )
 
-inline fun CommandAPICommand.playerArgument(
+public inline fun CommandAPICommand.playerArgument(
     nodeName: String,
     optional: Boolean = false,
     block: Argument<*>.() -> Unit = {}

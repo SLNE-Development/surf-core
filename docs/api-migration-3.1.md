@@ -184,3 +184,12 @@ Source code that ignored the old `Unit` result compiles unchanged; compiled plug
 rebuilt. `MessageRedirector` and `SurfQueueAvailableSlotsProvider` are `fun interface`s now, so a
 lambda is enough. `SurfTranslationsApi.registerTranslations` needs no handle: the texts are read
 once (the class loader is not kept) and registering the namespace again replaces them.
+
+## Mutable API objects
+
+| 3.0                                                       | 3.1                                                                |
+|-----------------------------------------------------------|--------------------------------------------------------------------|
+| `MessageContext` data class (`copy`, `componentN`, value `equals`) | a plain class: create a new `MessageContext(...)` instead of `copy` (the old `copy` shared the `viewers` set anyway) |
+| `StreamingPlatform` data class, `state` settable by plugins, `equals` includes `state` | a plain class; `equals`/`hashCode` by `type` and `name`; `state` is read-only for plugins |
+| `PlaytimeSession.endTime` settable by plugins, `equals` includes the moving `endTime` | `endTime` is read-only for plugins; `equals`/`hashCode` by `sessionId`; new: `duration` (`kotlin.time.Duration`) |
+| `ClanCreateBuilder` data class (`copy` lost the builder state) | a plain class                                                    |

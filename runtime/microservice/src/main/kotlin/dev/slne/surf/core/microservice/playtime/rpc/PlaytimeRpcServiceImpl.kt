@@ -18,6 +18,9 @@ object PlaytimeRpcServiceImpl : PlaytimeRpcService {
     override suspend fun saveSession(session: PlaytimeSession): Boolean =
         PlaytimeRepository.saveSession(session)
 
+    override suspend fun saveSessions(sessions: List<PlaytimeSession>): Int =
+        PlaytimeRepository.saveSessions(sessions)
+
     override suspend fun findSessions(playerUuid: UUID): Set<PlaytimeSession> =
         PlaytimeRepository.loadSessions(playerUuid)
 

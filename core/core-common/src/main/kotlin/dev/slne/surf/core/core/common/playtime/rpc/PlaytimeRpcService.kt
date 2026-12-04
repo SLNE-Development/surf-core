@@ -24,6 +24,12 @@ interface PlaytimeRpcService {
      */
     suspend fun saveSession(session: PlaytimeSession): Boolean
 
+    /**
+     * [saveSession] for several sessions in one transaction (the periodic flush of a server);
+     * returns how many were stored.
+     */
+    suspend fun saveSessions(sessions: List<PlaytimeSession>): Int
+
     /** Every stored session of [playerUuid]. */
     suspend fun findSessions(playerUuid: UUID): Set<PlaytimeSession>
 

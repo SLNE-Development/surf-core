@@ -154,6 +154,11 @@ Follow the sections in order. Everything that changes behaviour after the switch
       deathmessages table in its schema), seeds the default translations (de, en) and the default
       commandcontrol groups, and copies the clan invite opt-outs (§11). Check its log for errors
       before continuing.
+- [ ] Playtime schema migrations (`docs/schema-migrations.md`): version 1 creates
+      `playtime_payouts`; version 2 builds an index on `playtime_sessions (end_time)`, which blocks
+      writes to that table while it builds, so run it with the network stopped. Payout marks start
+      at the last interval boundary each player already passed on a server (first join after the
+      deploy), so nothing is paid retroactively.
 
 ## 5. Plugins
 

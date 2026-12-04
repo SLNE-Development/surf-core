@@ -305,6 +305,8 @@ notification and sound settings (`friend:notifications`, `friend:sounds`) of the
 RPC: `PlaytimeRpcService`. Clients track running sessions and persist them through `saveSession`.
 
 - `saveSession(session): Boolean` - sessions shorter than one minute are not stored
+- `saveSessions(sessions): Int` - the same for the periodic flush of a server, one call per 500
+  running sessions instead of one per session
 - `findSessions(playerUuid): Set<PlaytimeSession>`
 - `findPlaytimeSeconds(playerUuid, server?, category?, excludedSessionId?): Long` - summed by
   the database; the caller adds its running session and excludes its stored save

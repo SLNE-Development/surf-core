@@ -32,6 +32,17 @@ class PlaytimeMigrationsTest {
     }
 
     @Test
+    fun `version 2 indexes the sessions by end time`() {
+        val migration = PlaytimeMigrations.all.single { it.version == 2 }
+
+        assertEquals(CoreSchemas.playtime, migration.schema)
+        assertEquals(
+            listOf("CREATE INDEX IF NOT EXISTS playtime_sessions_end_time_idx ON $schema.\"playtime_sessions\" (end_time)"),
+            migration.statements
+        )
+    }
+
+    @Test
     fun `index names fit into a PostgreSQL identifier`() {
         PlaytimeMigrations.all.flatMap { it.statements }
             .filter { "INDEX" in it }

@@ -34,6 +34,7 @@ import net.kyori.adventure.text.Component
 import net.kyori.adventure.text.format.NamedTextColor
 import org.bukkit.Bukkit
 import org.bukkit.OfflinePlayer
+import org.bukkit.entity.Mob
 import org.bukkit.entity.Player
 
 /** The color a spectating player sees their current target glowing in. */
@@ -69,6 +70,7 @@ object VanishService {
         playerQueues[player.uniqueId] = AuditableQueue()
 
         player.setMetaVanished(true)
+        applyWorldState(player, vanished = true)
 
         if (isSpectating(player.uniqueId)) {
             createAndShowScoreboard(player)
@@ -108,6 +110,7 @@ object VanishService {
 
         player.sendActionBar(Component.empty())
         player.setMetaVanished(false)
+        applyWorldState(player, vanished = false)
 
         playerQueues.remove(player.uniqueId)
 
@@ -134,6 +137,29 @@ object VanishService {
         }
 
         PlayerReappearEvent(player.uniqueId).call()
+    }
+
+    /** How far around a player who vanishes mobs forget them as their target. */
+    private const val TARGET_RESET_RADIUS = 64.0
+
+    /**
+     * The traces of [player] in the world besides being seen: while vanished they do not count for
+     * skipping the night, do not make mobs spawn, cannot be pushed or block arrows, and mobs already
+     * after them lose them as their target (new targets are refused by `SilencePlayerListener`).
+     * Called on vanish, reappear and when a vanished player joins (the state is per server); must
+     * run on the player's own thread.
+     */
+    fun applyWorldState(player: Player, vanished: Boolean) {
+        player.isSleepingIgnored = vanished
+        player.affectsSpawning = !vanished
+        player.isCollidable = !vanished
+
+        if (vanished) {
+            player.getNearbyEntities(TARGET_RESET_RADIUS, TARGET_RESET_RADIUS, TARGET_RESET_RADIUS)
+                .filterIsInstance<Mob>()
+                .filter { it.target == player }
+                .forEach { it.target = null }
+        }
     }
 
     private fun spoofedConnectionMessage(player: Player, sign: String): Component? {

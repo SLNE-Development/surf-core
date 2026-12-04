@@ -48,6 +48,7 @@ object ConnectionListener : Listener {
 
         // Permission changes since the vanish count from here on, for this hide as well.
         VanishService.refreshPriority(player)
+        VanishService.applyWorldState(player, vanished = true)
 
         for (onlinePlayer in Bukkit.getOnlinePlayers()) {
             if (onlinePlayer.uniqueId == player.uniqueId || !Bukkit.isOwnedByCurrentRegion(onlinePlayer)) continue

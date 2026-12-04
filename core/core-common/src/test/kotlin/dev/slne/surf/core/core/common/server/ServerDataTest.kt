@@ -37,6 +37,20 @@ class ServerDataTest {
     }
 
     @Test
+    fun `decodes an entry written by a 3_0 server`() {
+        // The 3.0 data class wrote exactly these keys; the uuid and startedAt formats are taken from
+        // the surf-api serializers both versions share.
+        val encoded = Json.encodeToJsonElement(ServerData.serializer(), backend).jsonObject
+        val encodedUuid = encoded["uuid"]
+        val encodedStart = encoded["startedAt"]
+        val written30 = """{"type":"dev.slne.surf.core.api.server.SurfServer","name":"lobby01","displayName":"Lobby 1",""" +
+            """"category":"lobby","uuid":$encodedUuid,"state":"RUNNING","maxPlayers":50,"startedAt":$encodedStart}"""
+        assertEquals(backend, Json.decodeFromString(ServerData.serializer(), written30))
+
+        assertEquals(setOf("type", "name", "displayName", "category", "uuid", "state", "maxPlayers", "startedAt"), encoded.keys)
+    }
+
+    @Test
     fun `round-trips both kinds through the polymorphic wire form`() {
         for (server in listOf<ServerData>(backend, proxy)) {
             val decoded = Json.decodeFromString(ServerData.serializer(), Json.encodeToString(ServerData.serializer(), server))

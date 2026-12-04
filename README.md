@@ -291,7 +291,7 @@ SurfCoreApi.player(uuid).openProfileMenu()
 val player = SurfCoreApi.player(uuid)
 
 player.enqueue("survival")
-player.queuePosition("survival")   // 0-based, null if not queued
+player.queuePosition("survival")   // 1-based (1 = next in line), null if not queued
 
 SurfQueueApi.queue("survival").pause()
 ```

@@ -21,7 +21,7 @@ list the modules you need (the platform modules include `surf-core-api-common`):
 
 ```toml
 [versions]
-surf-core = "3.0.0"
+surf-core = "<newest version>"
 
 [libraries]
 surf-core-api-common = { module = "dev.slne.surf.core:surf-core-api-common", version.ref = "surf-core" }

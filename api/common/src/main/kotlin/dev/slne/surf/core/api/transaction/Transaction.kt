@@ -32,18 +32,19 @@ interface Transaction {
     val initiator: UUID?
 
     /**
-     * The account ID of the sender.
+     * The counterparty of a transfer: on the sender side the account that receives the amount, on
+     * the receiver side the account it comes from.
      *
-     * This is `null` for transactions without a sender
-     * (e.g. deposits).
+     * This is `null` for deposits and withdrawals, which have no counterparty.
      */
     val senderAccountId: UUID?
 
     /**
-     * The account ID of the receiver.
+     * The account this row books [amount] on, for every kind of transaction: a deposit adds a
+     * positive amount, a withdrawal and the sender side of a transfer a negative one.
      *
-     * This is `null` for transactions without a receiver
-     * (e.g. withdrawals).
+     * Despite the name it is never `null` for a booking and, on the sender side of a transfer,
+     * it is the sender's account.
      */
     val receiverAccountId: UUID?
 

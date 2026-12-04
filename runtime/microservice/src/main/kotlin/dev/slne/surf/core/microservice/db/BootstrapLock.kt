@@ -15,8 +15,10 @@ import dev.slne.surf.database.libs.org.jetbrains.exposed.v1.r2dbc.transactions.T
  * until the transaction closes, so the session lock covers the whole bootstrap. A second instance
  * blocks in [withLock] until the first one is done.
  *
- * On failure the transaction is rolled back and the lock released explicitly before the
- * connection goes back to the pool; if the process dies, PostgreSQL releases it with the session.
+ * On failure the lock is released explicitly before the connection goes back to the pool (after a
+ * rollback, which only matters if the failure happened before the first commit; later statements
+ * autocommit and each schema migration rolls itself back); if the process dies, PostgreSQL
+ * releases it with the session.
  */
 object BootstrapLock {
     private val log = logger()

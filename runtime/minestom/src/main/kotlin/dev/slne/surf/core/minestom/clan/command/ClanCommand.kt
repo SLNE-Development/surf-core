@@ -127,9 +127,8 @@ fun registerClanCommands() {
             withPermission(CorePermissions.Clan.COMMAND_ACCEPT)
             withArguments(clanInviteArgument(CLAN))
             playerExecutorSuspend { player, args ->
-                if (SurfClanApi.findClanByPlayer(player.uuid) != null) {
-                    failCommand(player.translate("clan.common.already-in-clan"))
-                }
+                // Before the invitation is awaited, as Paper's argument does.
+                ClanCommands.alreadyInClan(player.uuid, player.language())?.let { failCommand(it.message) }
                 player.reply(ClanCommands.accept(player.username, args.clanInvite(CLAN, player), player.language()))
             }
         })

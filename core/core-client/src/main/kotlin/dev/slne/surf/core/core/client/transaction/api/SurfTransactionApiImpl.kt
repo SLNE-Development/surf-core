@@ -97,7 +97,8 @@ class SurfTransactionApiImpl : CoreTransactionApi {
         currency: Currency,
         ignoreMinimum: Boolean,
         vararg additionalData: TransactionData,
-        ignoreDisabled: Boolean
+        ignoreDisabled: Boolean,
+        identifier: UUID
     ): TransactionResult = ClientTransactionService.deposit(
         account,
         initiator,
@@ -105,7 +106,8 @@ class SurfTransactionApiImpl : CoreTransactionApi {
         currency,
         ignoreMinimum,
         *additionalData,
-        ignoreDisabled = ignoreDisabled
+        ignoreDisabled = ignoreDisabled,
+        identifier = identifier
     )
 
     override suspend fun withdraw(
@@ -115,7 +117,8 @@ class SurfTransactionApiImpl : CoreTransactionApi {
         currency: Currency,
         ignoreMinimum: Boolean,
         vararg additionalData: TransactionData,
-        ignoreDisabled: Boolean
+        ignoreDisabled: Boolean,
+        identifier: UUID
     ): TransactionResult = ClientTransactionService.withdraw(
         account,
         initiator,
@@ -123,7 +126,8 @@ class SurfTransactionApiImpl : CoreTransactionApi {
         currency,
         ignoreMinimum,
         *additionalData,
-        ignoreDisabled = ignoreDisabled
+        ignoreDisabled = ignoreDisabled,
+        identifier = identifier
     )
 
     override suspend fun transfer(
@@ -136,7 +140,8 @@ class SurfTransactionApiImpl : CoreTransactionApi {
         ignoreReceiverMinimum: Boolean,
         additionalSenderData: Set<TransactionData>,
         additionalReceiverData: Set<TransactionData>,
-        ignoreDisabled: Boolean
+        ignoreDisabled: Boolean,
+        identifier: UUID
     ): TransactionResult = ClientTransactionService.transfer(
         initiator,
         sender,
@@ -147,7 +152,8 @@ class SurfTransactionApiImpl : CoreTransactionApi {
         ignoreReceiverMinimum,
         additionalSenderData,
         additionalReceiverData,
-        ignoreDisabled
+        ignoreDisabled,
+        identifier
     )
 
     // ---------------------------------------------------------------- pending reservations

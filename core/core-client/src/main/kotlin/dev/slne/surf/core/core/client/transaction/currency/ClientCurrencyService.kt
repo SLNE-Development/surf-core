@@ -4,7 +4,7 @@ import dev.slne.surf.api.core.messages.adventure.plain
 import dev.slne.surf.api.core.util.logger
 import dev.slne.surf.api.core.util.toObjectSet
 import dev.slne.surf.core.api.transaction.currency.Currency
-import dev.slne.surf.core.core.client.SurfCoreClient
+import dev.slne.surf.core.core.client.transaction.TransactionEvents
 import dev.slne.surf.core.core.client.transaction.redis.events.currency.ChangedDefaultCurrencyEvent
 import dev.slne.surf.core.core.client.transaction.redis.events.currency.CurrencyCreatedEvent
 import dev.slne.surf.core.core.client.transaction.redis.events.currency.CurrencyEnabledChangedEvent
@@ -79,7 +79,9 @@ object ClientCurrencyService {
 
         val result = currencyRpcService.create(currency)
         if (result == CurrencyCreateResult.SUCCESS) {
-            SurfCoreClient.redisApi.publishEvent(CurrencyCreatedEvent(currency)).await()
+            // Applied here first: the event that tells the other servers is best-effort.
+            if (isLoaded()) cacheCurrency(currency)
+            TransactionEvents.publish(CurrencyCreatedEvent(currency), "the creation of currency ${currency.name}")
         }
 
         return result
@@ -108,7 +110,8 @@ object ClientCurrencyService {
 
         val result = currencyRpcService.makeDefault(currency.name)
         if (result == CurrencyDefaultResult.SUCCESS) {
-            SurfCoreClient.redisApi.publishEvent(ChangedDefaultCurrencyEvent(currency.name)).await()
+            if (isLoaded()) updateDefaultCurrency(currency.name)
+            TransactionEvents.publish(ChangedDefaultCurrencyEvent(currency.name), "the new default currency ${currency.name}")
         }
 
         return result
@@ -122,7 +125,11 @@ object ClientCurrencyService {
 
         val result = currencyRpcService.setEnabled(currency.name, enabled)
         if (result == CurrencyEnabledResult.SUCCESS) {
-            SurfCoreClient.redisApi.publishEvent(CurrencyEnabledChangedEvent(currency.name, enabled)).await()
+            if (isLoaded()) updateCurrencyEnabled(currency.name, enabled)
+            TransactionEvents.publish(
+                CurrencyEnabledChangedEvent(currency.name, enabled),
+                "the enabled state of currency ${currency.name}"
+            )
         }
 
         return result
@@ -134,13 +141,17 @@ object ClientCurrencyService {
     ): CurrencyTransferableResult {
         val result = currencyRpcService.setTransferable(currency.name, transferable)
         if (result == CurrencyTransferableResult.SUCCESS) {
-            SurfCoreClient.redisApi
-                .publishEvent(CurrencyTransferableChangedEvent(currency.name, transferable))
-                .await()
+            if (isLoaded()) updateCurrencyTransferable(currency.name, transferable)
+            TransactionEvents.publish(
+                CurrencyTransferableChangedEvent(currency.name, transferable),
+                "the transfer lock of currency ${currency.name}"
+            )
         }
 
         return result
     }
+
+    private fun isLoaded() = registry.get() != null
 
     private fun loadedRegistry(): CurrencyRegistry = registry.get()
         ?: error("Currencies have not been cached yet")

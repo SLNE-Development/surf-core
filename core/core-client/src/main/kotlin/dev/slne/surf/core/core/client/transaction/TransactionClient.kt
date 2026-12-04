@@ -62,5 +62,6 @@ object TransactionClient {
 
     fun disable() {
         BalanceCache.disposeScope()
+        TransactionEvents.dispose()
     }
 }

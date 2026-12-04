@@ -80,8 +80,12 @@ reference and is unique), so it also holds when a command is run twice on differ
 
 ### When a deposit fails
 
-If the microservice is unreachable, the command fails and logs
-`Failed external deposit '<reference>' ...; it can be retried with the same command`.
-Tebex does not re-run a command because it failed, so run the logged command again from the
-console. Because of the reference this is always safe, even if the first attempt was credited
-after all.
+Whenever a deposit fails (microservice or RabbitMQ unreachable, no answer within the RabbitMQ
+request timeout, a database error, the server stopping meanwhile), the server logs at SEVERE
+`Failed external deposit '<reference>' ...; retry it with: surfcore transaction deposit <uuid> <currency> <amount> <reference>`
+(`Interrupted ...` when the server stopped). The command waits for the microservice up to the
+RabbitMQ request timeout (60 s by default), not the 10 s of interactive commands. Tebex does not
+re-run a command because it failed, so run the logged command again from the console. Because of
+the reference this is always safe, even if the first attempt was credited after all. An amount
+with more decimals than the currency allows is rejected before anything is booked and logged as
+`Rejected external deposit ...`; credit such a package by hand.

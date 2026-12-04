@@ -53,6 +53,8 @@ transaction.pay.success-title: '<success>Überweisung erfolgreich</success>'
 transaction.pay.success-body: '<info>Du hast </info>{amount}<info> an </info><var>{receiver}</var><info> überwiesen.</info>'
 transaction.pay.failure-title: '<error>Überweisung fehlgeschlagen</error>'
 transaction.pay.failure-body: '<error>Bei der Überweisung ist ein Fehler aufgetreten.</error>'
+transaction.pay.unknown-title: '<warning>Überweisung unklar</warning>'
+transaction.pay.unknown-body: '<warning>Der Server hat nicht rechtzeitig geantwortet. Die Überweisung kann trotzdem noch ausgeführt werden. Prüfe deinen Kontostand, bevor du erneut überweist.</warning>'
 transaction.pay.insufficient-title: '<warning>Kontostand zu niedrig</warning>'
 transaction.pay.sender-insufficient: '<warning>Du hast nicht genügend </warning>{currency}<warning>.</warning>'
 transaction.pay.receiver-insufficient: '<var>{receiver}</var><warning> hat nicht genügend </warning>{currency}<warning>.</warning>'
@@ -60,6 +62,7 @@ transaction.pay.received: '<info-prefix/><info>Du hast </info>{amount}<info> von
 
 # /surfcore transaction add|remove
 transaction.admin.failure: '<error-prefix/><error>Es ist ein Fehler aufgetreten!</error>'
+transaction.admin.outcome-unknown: '<error-prefix/><error>Der Microservice hat nicht rechtzeitig geantwortet. Die Buchung kann trotzdem noch ausgeführt werden (Transaktion </error><var>{id}</var><error>). Wiederhole sie nicht, bevor du den Kontostand geprüft hast.</error>'
 transaction.admin.no-currency-permission: '<error-prefix/><error>Du hast keine Berechtigung, um Transaktionen in der Währung </error><var>{currency}</var><error> durchzuführen.</error>'
 transaction.admin.added: '<success-prefix/>{admin-tag}<success>Du hast </success>{amount}<success> an </success><var>{player}</var><success> gesendet!</success>'
 transaction.admin.removed: '<success-prefix/>{admin-tag}<success>Du hast </success>{amount}<success> von </success><var>{player}</var><success> abgezogen!</success>'

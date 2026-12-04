@@ -10,6 +10,7 @@ import dev.slne.surf.core.core.common.permission.CorePermissions
 import dev.slne.surf.core.paper.essentials.command.argument.EntityTypeSelection
 import dev.slne.surf.core.paper.essentials.command.argument.hashTagEntityTypeArgument
 import dev.slne.surf.core.paper.essentials.command.failTranslated
+import dev.slne.surf.core.paper.essentials.command.runOwned
 import dev.slne.surf.core.paper.plugin
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
@@ -40,7 +41,7 @@ fun killCommand() = commandTree("kill") {
         val self = sender.callee as? Entity
             ?: sender.failTranslated("essentials.common.entities-only")
 
-        killEntity(self)
+        self.runOwned(::killEntity)
 
         sender.sendTranslated("essentials.kill.self")
     }
@@ -57,7 +58,7 @@ fun killCommand() = commandTree("kill") {
             }
 
             targets.forEach {
-                killEntity(it)
+                it.runOwned(::killEntity)
                 if (it is Player) {
                     it.sendTranslated("essentials.kill.killed-by", "player" to sender.caller.name)
                 }

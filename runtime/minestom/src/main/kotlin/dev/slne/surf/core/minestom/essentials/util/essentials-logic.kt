@@ -29,6 +29,12 @@ object ExperienceMath {
     fun pointsToProgress(level: Int, points: Int): Float =
         (points.toFloat() / pointsForNextLevel(level)).coerceIn(0f, 1f)
 
+    /**
+     * Whether `/experience set <n> points` may set [points] at every one of [levels]: vanilla refuses
+     * more points than the current level holds, and the command changes no target unless all fit.
+     */
+    fun pointsFitAll(levels: Iterable<Int>, points: Int): Boolean = levels.all { points < pointsForNextLevel(it) }
+
     /** A player's experience as level and points within that level. */
     data class State(val level: Int, val points: Int)
 
@@ -236,4 +242,13 @@ private fun stepItemKey(key: String, step: Int): String? {
         if (index >= 0) return chain.getOrNull(index + step)
     }
     return null
+}
+
+/**
+ * Records [now] as the last use of [key] and drops every entry older than [cooldownMillis], so the map
+ * holds only the players whose cooldown still runs.
+ */
+fun <K> MutableMap<K, Long>.recordCooldown(key: K, now: Long, cooldownMillis: Long) {
+    values.removeIf { now - it >= cooldownMillis }
+    this[key] = now
 }

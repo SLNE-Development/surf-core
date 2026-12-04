@@ -12,9 +12,19 @@ import dev.slne.surf.core.api.feature.SurfFeatures
 import dev.slne.surf.core.api.join.JoinRequirements
 import dev.slne.surf.core.paper.essentials.listener.CanvasListener
 import dev.slne.surf.core.paper.essentials.listener.RestartRequirement
-import dev.slne.surf.core.paper.essentials.service.SignService
+import dev.slne.surf.core.paper.essentials.listener.WorldLockListener
+import dev.slne.surf.core.paper.essentials.handler.LegacySignVisualHandler
+import dev.slne.surf.core.paper.essentials.service.EssentialsKeys
+import dev.slne.surf.core.paper.essentials.service.GodService
+import dev.slne.surf.core.paper.essentials.service.SpectateService
+import dev.slne.surf.core.paper.essentials.service.WorldService
+import dev.slne.surf.core.paper.essentials.service.lastLocationService
 import dev.slne.surf.core.paper.monitoring.EssentialsCommandMetrics
 import dev.slne.surf.core.paper.plugin
+import org.bukkit.Bukkit
+import org.bukkit.event.player.PlayerJoinEvent
+import org.bukkit.event.player.PlayerQuitEvent
+import org.bukkit.inventory.Inventory
 
 /**
  * The former surf-essentials Paper plugin. Its void world generator is now the default world
@@ -31,14 +41,14 @@ object PaperEssentialsFeature : PaperFeature {
     override suspend fun onEnable() {
         EssentialsCommandMetrics.track { PaperCommandManager.registerAll() }
         PaperListenerManager.registerAll()
-        SurfPaperPacketApi.registerPacketLoreListener(
-            plugin,
-            SignService.keySignedBy,
-            SignVisualHandler
-        )
+        SurfPaperPacketApi.registerPacketLoreListener(plugin, EssentialsKeys.SIGNED_BY.key, SignVisualHandler)
+        SurfPaperPacketApi.registerPacketLoreListener(plugin, EssentialsKeys.SIGNED_BY.legacy, LegacySignVisualHandler)
+        Bukkit.getWorlds().forEach(WorldService::migrateKeys)
 
         if (SurfApiPaper.isCanvasMc) {
             CanvasListener.register()
+        } else {
+            WorldLockListener.register()
         }
 
         if (SurfFeatures.isEnabled(JoinRequirements.FEATURE)) {
@@ -48,6 +58,34 @@ object PaperEssentialsFeature : PaperFeature {
 
     override suspend fun onDisable() {
         JoinRequirements.unregister(RestartRequirement.ID)
+    }
+
+    /**
+     * Moves the essentials data surf-core 3.0.x wrote under `surf-core-paper:*` on the player and
+     * the items in their inventory and ender chest (see [EssentialsKeys]), takes `/god` away from
+     * a player who lost its permission and ends a `/spectate` the player left during. Runs on the
+     * player's thread.
+     */
+    override fun onPlayerJoin(event: PlayerJoinEvent) {
+        val player = event.player
+        EssentialsKeys.FLY.migrate(player.persistentDataContainer)
+        migrateItems(player.inventory)
+        migrateItems(player.enderChest)
+        GodService.checkPermission(player)
+        SpectateService.restore(player)
+    }
+
+    override fun onPlayerQuit(event: PlayerQuitEvent) {
+        lastLocationService.forget(event.player.uniqueId)
+    }
+
+    private fun migrateItems(inventory: Inventory) {
+        for (slot in 0 until inventory.size) {
+            val item = inventory.getItem(slot) ?: continue
+            if (EssentialsKeys.ITEM_GROUPS.none { it.needsMigration(item.persistentDataContainer) }) continue
+            EssentialsKeys.migrateItem(item)
+            inventory.setItem(slot, item)
+        }
     }
 
     override fun adminActions() = essentialsAdminActions()

@@ -1,9 +1,5 @@
 package dev.slne.surf.core.paper.essentials.listener
 
-import dev.slne.surf.api.paper.event.cancel
-import dev.slne.surf.core.core.client.i18n.sendTranslated
-import dev.slne.surf.core.core.common.permission.CorePermissions
-import dev.slne.surf.core.paper.essentials.service.WorldService
 import dev.slne.surf.core.paper.essentials.service.lastLocationService
 import io.canvasmc.canvas.event.EntityPortalAsyncEvent
 import io.canvasmc.canvas.event.EntityTeleportAsyncEvent
@@ -14,25 +10,15 @@ import org.bukkit.event.Listener
 import org.bukkit.event.player.PlayerTeleportEvent
 
 object CanvasListener : Listener {
-    @EventHandler
+    /** The world lock for every entity, see [WorldLockListener]. */
+    @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
     fun onPortal(event: EntityPortalAsyncEvent) {
-        val world = event.to
+        if (denyWorldEntry(event.entity, event.from, event.to, portal = true)) event.isCancelled = true
+    }
 
-        if (!WorldService.isLocked(world)) {
-            return
-        }
-
-        val player = event.entity as? Player ?: run {
-            event.cancel()
-            return
-        }
-
-        if (!player.hasPermission(CorePermissions.Essentials.WORLD_BYPASS)) {
-            event.cancel()
-            player.sendTranslated(portalLockedKey(world))
-        } else {
-            player.sendTranslated("essentials.listener.portal-bypassed")
-        }
+    @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
+    fun onTeleport(event: EntityTeleportAsyncEvent) {
+        if (denyWorldEntry(event.entity, event.from.world, event.to.world, portal = false)) event.isCancelled = true
     }
 
     @EventHandler(priority = EventPriority.HIGHEST)

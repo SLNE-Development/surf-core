@@ -1,40 +1,32 @@
 package dev.slne.surf.core.paper.essentials.service
 
-import dev.slne.surf.core.paper.plugin
-import org.bukkit.NamespacedKey
+import dev.slne.surf.core.paper.essentials.service.EssentialsKeys.SPECIAL
+import dev.slne.surf.core.paper.essentials.service.EssentialsKeys.SPECIAL_ANNOUNCED
+import dev.slne.surf.core.paper.essentials.service.EssentialsKeys.SPECIAL_DATE
+import dev.slne.surf.core.paper.essentials.service.EssentialsKeys.SPECIAL_ITEM
 import org.bukkit.inventory.ItemStack
-import org.bukkit.persistence.PersistentDataType
 
 class SpecialItemService {
-    private val specialKey = NamespacedKey(plugin, "special")
-    private val specialAnnounced = NamespacedKey(plugin, "special_announced")
-    private val specializedDate = NamespacedKey(plugin, "special_date")
-
     fun makeSpecial(item: ItemStack) = item.editPersistentDataContainer {
-        it.set(specialKey, PersistentDataType.BOOLEAN, true)
+        SPECIAL_ITEM.set(it, SPECIAL, true)
     }
 
     fun setSpecializedDate(item: ItemStack, unix: Long) = item.editPersistentDataContainer {
-        it.set(specializedDate, PersistentDataType.LONG, unix)
+        SPECIAL_ITEM.set(it, SPECIAL_DATE, unix)
     }
 
-    fun isSpecial(item: ItemStack): Boolean = item.itemMeta.persistentDataContainer.getOrDefault(
-        specialKey,
-        PersistentDataType.BOOLEAN, false
-    )
+    // ItemStack.persistentDataContainer is a read-only view; itemMeta would copy the whole meta.
+    fun isSpecial(item: ItemStack): Boolean = SPECIAL_ITEM.get(item.persistentDataContainer, SPECIAL) ?: false
 
     fun markAsAnnounced(item: ItemStack) = item.editPersistentDataContainer {
-        it.set(specialAnnounced, PersistentDataType.BOOLEAN, true)
+        SPECIAL_ITEM.set(it, SPECIAL_ANNOUNCED, true)
     }
 
     fun unMarkAsAnnounced(item: ItemStack) = item.editPersistentDataContainer {
-        it.remove(specialAnnounced)
+        SPECIAL_ITEM.remove(it, SPECIAL_ANNOUNCED)
     }
 
-    fun isAnnounced(item: ItemStack) = item.itemMeta.persistentDataContainer.has(
-        specialAnnounced,
-        PersistentDataType.BOOLEAN
-    )
+    fun isAnnounced(item: ItemStack) = SPECIAL_ITEM.has(item.persistentDataContainer, SPECIAL_ANNOUNCED)
 
     companion object {
         val INSTANCE = SpecialItemService()

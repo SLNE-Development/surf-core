@@ -4,6 +4,8 @@ import dev.jorel.commandapi.kotlindsl.*
 import dev.slne.surf.core.core.client.i18n.language
 import dev.slne.surf.core.core.client.i18n.sendTranslated
 import dev.slne.surf.core.core.common.permission.CorePermissions
+import dev.slne.surf.core.paper.essentials.command.failTranslated
+import dev.slne.surf.core.paper.essentials.command.runOwned
 import dev.slne.surf.core.paper.essentials.command.targetPlaceholders
 import kotlin.random.Random
 import net.kyori.adventure.text.Component
@@ -31,7 +33,7 @@ internal fun splitIntoStacks(count: Int, maxStackSize: Int): List<Int> {
  */
 fun giveCommand() = commandTree("give") {
     withPermission(CorePermissions.Essentials.GIVE_COMMAND)
-    entitySelectorArgumentManyPlayers("targets") {
+    entitySelectorArgumentManyPlayers("targets", allowEmpty = false) {
         itemStackArgument("item") {
             anyExecutor { executor, args ->
                 val targets: Collection<Player> by args
@@ -55,11 +57,10 @@ private fun give(executor: CommandSender, targets: Collection<Player>, item: Ite
     val itemName = Component.translatable(item.type.translationKey())
     val maxCount = maxGiveCount(item.maxStackSize)
     if (count > maxCount) {
-        executor.sendTranslated("essentials.give.too-many", "max" to maxCount, "item" to itemName)
-        return
+        executor.failTranslated("essentials.give.too-many", "max" to maxCount, "item" to itemName)
     }
 
-    targets.forEach { player ->
+    targets.forEach { target -> target.runOwned { player ->
         var allAdded = true
         for (stackSize in splitIntoStacks(count, item.maxStackSize)) {
             val stack = item.clone().apply { amount = stackSize }
@@ -82,7 +83,7 @@ private fun give(executor: CommandSender, targets: Collection<Player>, item: Ite
         }
 
         player.sendTranslated("essentials.give.received", "amount" to count, "item" to itemName)
-    }
+    } }
 
     executor.sendTranslated(
         "essentials.give.given",

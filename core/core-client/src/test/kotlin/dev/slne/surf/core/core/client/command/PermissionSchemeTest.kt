@@ -59,7 +59,9 @@ class PermissionSchemeTest {
 
     @Test
     fun `perks are not below the player command root`() {
-        // The default group gets surf.core.command.*; perks must not be granted with it.
+        // Perks outside essentials are not below surf.core.command, so a grant of player commands
+        // never includes them. (The essentials perks are below it, which is why the default group
+        // gets an explicit list and never the wildcard, see docs/command-migration.md.)
         val perks = listOf(
             CorePermissions.Clan.TAG_COLOR_FOREGROUND,
             CorePermissions.Clan.TAG_COLOR_BACKGROUND,

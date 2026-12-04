@@ -17,6 +17,7 @@ import dev.slne.surf.core.minestom.essentials.service.teleportTracked
 import dev.slne.surf.core.minestom.essentials.util.TargetNoun
 import dev.slne.surf.core.minestom.essentials.util.checkTargetCap
 import dev.slne.surf.core.minestom.essentials.util.displayName
+import dev.slne.surf.core.minestom.essentials.util.failTranslated
 import dev.slne.surf.core.minestom.essentials.util.requirePlayer
 import dev.slne.surf.core.minestom.essentials.util.targetPlaceholders
 import net.kyori.adventure.text.Component
@@ -133,6 +134,7 @@ private fun teleportTargets(
     location: Vec,
     rotation: (Entity) -> Pair<Float, Float>?,
 ) {
+    if (targets.isEmpty()) sender.failTranslated("essentials.teleport.no-entity")
     checkTargetCap(sender, targets, MAX_TELEPORT_ENTITIES, CorePermissions.Essentials.TELEPORT_COMMAND_MANY, TOO_MANY_KEY)
     val instance = (sender as? Entity)?.instance ?: targets.first().instance ?: return
 

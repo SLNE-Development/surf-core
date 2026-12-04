@@ -42,8 +42,18 @@ mojang_uuid() {
 }
 
 # Player commands need explicit permissions (Bukkit's default for unknown nodes is op-only), so the
-# default group gets every player command of surf-player; see docs/command-migration.md.
-rcon "lp group default permission set surf.core.command.* true"
+# default group gets the explicit player command list of docs/command-migration.md. Never the
+# wildcard surf.core.command.*: it also covers the premium perks and the branches that act on other
+# players (echest.others, suicide.others, ...). An x.* node does not match x itself.
+DEFAULT_COMMANDS=(
+    hub whereami msg reply
+    ignore 'ignore.*' friend 'friend.*' clan 'clan.*' settings 'settings.*'
+    link unlink playtime profile premium balance pay ping list spawn
+)
+rcon "lp group default permission unset surf.core.command.*"
+for node in "${DEFAULT_COMMANDS[@]}"; do
+    rcon "lp group default permission set surf.core.command.$node true"
+done
 
 rcon "lp creategroup admin"
 rcon "lp group admin setweight 100"

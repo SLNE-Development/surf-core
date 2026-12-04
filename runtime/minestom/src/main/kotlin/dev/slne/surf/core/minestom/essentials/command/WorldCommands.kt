@@ -18,6 +18,7 @@ import net.minestom.server.command.CommandSender
 import net.minestom.server.entity.Entity
 import net.minestom.server.instance.Instance
 import net.minestom.server.instance.Weather
+import net.minestom.server.tag.Tag
 import net.minestom.server.timer.TaskSchedule
 
 /** The instance a world command acts on: the sender's, or every instance for the console. */
@@ -141,8 +142,11 @@ private fun Weather.type(): WeatherType = when {
     else -> WeatherType.CLEAR
 }
 
-/** Bumped on every `/weather` change, so an old timed change does not revert a newer one. */
-private val weatherGeneration = java.util.concurrent.ConcurrentHashMap<java.util.UUID, Int>()
+/**
+ * Bumped on every `/weather` change, so an old timed change does not revert a newer one. Kept on the
+ * instance itself (transient, never saved), so it goes away with the instance.
+ */
+private val WEATHER_GENERATION = Tag.Transient<Int>("surf_core_weather_generation").defaultValue(0)
 
 /**
  * `/weather clear|rain|thunder [<duration>]` per instance. Minestom has no weather cycle: without a
@@ -178,10 +182,10 @@ private fun setWeather(sender: CommandSender, type: WeatherType, duration: Durat
 
     for (instance in instances) {
         instance.weather = type.weather
-        val generation = weatherGeneration.merge(instance.uuid, 1, Int::plus)!!
+        val generation = instance.updateAndGetTag(WEATHER_GENERATION) { it + 1 }
         if (duration != null && type != WeatherType.CLEAR) {
             instance.scheduler().buildTask {
-                if (weatherGeneration[instance.uuid] == generation) instance.weather = Weather.CLEAR
+                if (instance.getTag(WEATHER_GENERATION) == generation) instance.weather = Weather.CLEAR
             }.delay(TaskSchedule.duration(duration)).schedule()
         }
     }

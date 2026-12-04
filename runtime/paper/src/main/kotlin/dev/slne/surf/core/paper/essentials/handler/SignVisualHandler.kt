@@ -8,7 +8,10 @@ import dev.slne.surf.api.paper.packet.lore.SurfPaperPacketLorePriority
 import dev.slne.surf.core.core.client.i18n.SurfTranslations
 import dev.slne.surf.core.core.client.i18n.formatDateTime
 import dev.slne.surf.core.i18n.Languages
-import dev.slne.surf.core.paper.essentials.service.SignService
+import dev.slne.surf.core.paper.essentials.service.EssentialsKeys.SIGN
+import dev.slne.surf.core.paper.essentials.service.EssentialsKeys.SIGNED_AT
+import dev.slne.surf.core.paper.essentials.service.EssentialsKeys.SIGNED_BY
+import dev.slne.surf.core.paper.essentials.service.EssentialsKeys.SIGNED_TEXT
 import io.papermc.paper.persistence.PersistentDataContainerView
 import java.time.Instant
 import java.time.OffsetDateTime
@@ -17,7 +20,6 @@ import net.kyori.adventure.text.Component
 import net.kyori.adventure.text.format.TextDecoration
 import org.apache.commons.text.WordUtils
 import org.bukkit.inventory.ItemStack
-import org.bukkit.persistence.PersistentDataType
 
 object SignVisualHandler : SurfPaperPacketLoreHandler {
 
@@ -33,9 +35,9 @@ object SignVisualHandler : SurfPaperPacketLoreHandler {
         pdc: PersistentDataContainerView,
         itemStack: ItemStack
     ) {
-        val signerName = pdc.get(SignService.keySignedBy, PersistentDataType.STRING) ?: return
-        val signedText = pdc.get(SignService.keySignedText, PersistentDataType.STRING)
-        val signedAt = pdc.get(SignService.keySignedAt, PersistentDataType.LONG) ?: return
+        val signerName = SIGN.get(pdc, SIGNED_BY) ?: return
+        val signedText = SIGN.get(pdc, SIGNED_TEXT)
+        val signedAt = SIGN.get(pdc, SIGNED_AT) ?: return
 
         val signedAtFormatted = OffsetDateTime.ofInstant(Instant.ofEpochMilli(signedAt), ZoneId.systemDefault())
             .formatDateTime(LANGUAGE)
@@ -77,4 +79,22 @@ object SignVisualHandler : SurfPaperPacketLoreHandler {
             .decoration(TextDecoration.ITALIC, false)
             .append(SurfTranslations.translate(LANGUAGE, key, *placeholders))
             .build()
+}
+
+/**
+ * [SignVisualHandler] for items signed under 3.0.x, which carry only the legacy
+ * `surf-core-paper:signed_by` key (see [dev.slne.surf.core.paper.essentials.service.EssentialsKeys]).
+ * Items with a current signature are drawn by [SignVisualHandler] alone.
+ */
+object LegacySignVisualHandler : SurfPaperPacketLoreHandler {
+    override val priority = SignVisualHandler.priority
+
+    override fun handleLore(
+        loreToDisplay: MutableList<Component>,
+        pdc: PersistentDataContainerView,
+        itemStack: ItemStack
+    ) {
+        if (pdc.has(SIGNED_BY.key)) return
+        SignVisualHandler.handleLore(loreToDisplay, pdc, itemStack)
+    }
 }

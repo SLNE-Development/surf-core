@@ -20,7 +20,7 @@ import kotlin.time.Duration
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.withTimeout
+import kotlinx.coroutines.withTimeoutOrNull
 
 private val log = logger()
 
@@ -29,6 +29,19 @@ private val RETRY_DELAY = 30.seconds
 
 /** How long a payout load waits for this server's first catalog registration before it is retried. */
 private val CATALOG_WAIT = 10.seconds
+
+/**
+ * Waits up to [timeout] for this server's first catalog registration ([ServerCatalog]); throws an
+ * [IllegalStateException] if it did not happen in time, so a `retryWithBackoff` caller retries.
+ * A plain `withTimeout` would throw a `CancellationException`, which ends the retry silently.
+ */
+internal suspend fun awaitCatalogRegistration(
+    timeout: Duration = CATALOG_WAIT,
+    awaitRegistered: suspend () -> Unit = { ServerCatalog.awaitRegistered() },
+) {
+    withTimeoutOrNull(timeout) { awaitRegistered() }
+        ?: throw IllegalStateException("This server is not registered in the server catalog yet")
+}
 
 /** How long a misconfigured payout (feature off, unknown currency) waits before the next attempt. */
 private val MISCONFIGURED_RETRY_DELAY = 10.minutes
@@ -80,9 +93,8 @@ object PayCheckService {
      */
     suspend fun loadPayoutState(playerUuid: UUID) {
         val epoch = PlayerSessionEpochs.current(playerUuid) ?: return
-        // The stored playtime is only complete once the legacy rows were mapped (SPV-04); the
-        // timeout makes the caller retry.
-        withTimeout(CATALOG_WAIT) { ServerCatalog.awaitRegistered() }
+        // The stored playtime is only complete once the legacy rows were mapped (SPV-04).
+        awaitCatalogRegistration()
         val intervals = enabledIntervals()
 
         val server = SurfServer.current().name

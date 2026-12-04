@@ -1,8 +1,8 @@
 package dev.slne.surf.core.paper.essentials.command
 
+import dev.slne.surf.core.paper.command.visibleEntitySelectorArgumentManyPlayers
 import dev.jorel.commandapi.kotlindsl.anyExecutor
 import dev.jorel.commandapi.kotlindsl.commandAPICommand
-import dev.jorel.commandapi.kotlindsl.entitySelectorArgumentManyPlayers
 import dev.slne.surf.core.core.client.i18n.sendTranslated
 import dev.slne.surf.core.core.common.permission.CorePermissions
 import java.util.*
@@ -16,7 +16,7 @@ import org.bukkit.event.entity.PlayerDeathEvent
 /** `/suicide [players]` */
 fun suicideCommand() = commandAPICommand("suicide") {
     withPermission(CorePermissions.Essentials.SUICIDE_COMMAND)
-    entitySelectorArgumentManyPlayers("players", allowEmpty = false, optional = true) {
+    visibleEntitySelectorArgumentManyPlayers("players", allowEmpty = false, optional = true) {
         withPermission(CorePermissions.Essentials.SUICIDE_COMMAND_OTHERS)
     }
 

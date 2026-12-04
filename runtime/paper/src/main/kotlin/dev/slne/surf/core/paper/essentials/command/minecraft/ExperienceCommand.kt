@@ -1,5 +1,7 @@
 package dev.slne.surf.core.paper.essentials.command.minecraft
 
+import dev.slne.surf.core.paper.command.visibleEntitySelectorArgumentManyPlayers
+import dev.slne.surf.core.paper.command.visibleEntitySelectorArgumentOnePlayer
 import dev.jorel.commandapi.arguments.Argument
 import dev.jorel.commandapi.kotlindsl.*
 import dev.slne.surf.core.core.client.i18n.language
@@ -18,7 +20,7 @@ fun experienceCommand() = commandTree("experience") {
     withPermission(CorePermissions.Essentials.EXPERIENCE_COMMAND)
 
     literalArgument("add") {
-        entitySelectorArgumentManyPlayers("targets") {
+        visibleEntitySelectorArgumentManyPlayers("targets") {
             integerArgument("amount") {
                 addExecutor(ExperienceUnit.POINTS, sign = 1)
                 literalArgument("levels") { addExecutor(ExperienceUnit.LEVELS, sign = 1) }
@@ -29,7 +31,7 @@ fun experienceCommand() = commandTree("experience") {
 
     // essentials addition: the same as `add` with a negative amount.
     literalArgument("remove") {
-        entitySelectorArgumentManyPlayers("targets") {
+        visibleEntitySelectorArgumentManyPlayers("targets") {
             integerArgument("amount") {
                 addExecutor(ExperienceUnit.POINTS, sign = -1)
                 literalArgument("levels") { addExecutor(ExperienceUnit.LEVELS, sign = -1) }
@@ -39,7 +41,7 @@ fun experienceCommand() = commandTree("experience") {
     }
 
     literalArgument("query") {
-        entitySelectorArgumentOnePlayer("target") {
+        visibleEntitySelectorArgumentOnePlayer("target") {
             // essentials addition: levels and points in one message.
             anyExecutor { executor, args ->
                 val target: Player by args
@@ -74,7 +76,7 @@ fun experienceCommand() = commandTree("experience") {
     }
 
     literalArgument("set") {
-        entitySelectorArgumentManyPlayers("targets") {
+        visibleEntitySelectorArgumentManyPlayers("targets") {
             integerArgument("amount", min = 0) {
                 setExecutor(ExperienceUnit.POINTS)
                 literalArgument("levels") { setExecutor(ExperienceUnit.LEVELS) }

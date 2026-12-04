@@ -1,5 +1,6 @@
 package dev.slne.surf.core.paper.essentials.command.minecraft
 
+import dev.slne.surf.core.paper.command.visibleEntitySelectorArgumentOneEntity
 import dev.jorel.commandapi.arguments.Argument
 import dev.jorel.commandapi.arguments.ArgumentSuggestions
 import dev.jorel.commandapi.arguments.CustomArgument
@@ -7,7 +8,6 @@ import dev.jorel.commandapi.arguments.NamespacedKeyArgument
 import dev.jorel.commandapi.executors.CommandArguments
 import dev.jorel.commandapi.kotlindsl.anyExecutor
 import dev.jorel.commandapi.kotlindsl.commandTree
-import dev.jorel.commandapi.kotlindsl.entitySelectorArgumentOneEntity
 import dev.jorel.commandapi.kotlindsl.floatArgument
 import dev.jorel.commandapi.kotlindsl.literalArgument
 import dev.jorel.commandapi.kotlindsl.locationArgument
@@ -51,7 +51,7 @@ private fun Argument<*>.damageTypeArgument(nodeName: String, block: Argument<*>.
 fun damageCommand() = commandTree("damage") {
     withPermission(CorePermissions.Essentials.HURT_COMMAND)
 
-    entitySelectorArgumentOneEntity("target") {
+    visibleEntitySelectorArgumentOneEntity("target") {
         floatArgument("amount", min = 0.0f) {
             anyExecutor { sender, args -> damage(sender, args) { DamageSource.builder(DamageType.GENERIC).build() } }
 
@@ -68,7 +68,7 @@ fun damageCommand() = commandTree("damage") {
                 }
 
                 literalArgument("by") {
-                    entitySelectorArgumentOneEntity("entity") {
+                    visibleEntitySelectorArgumentOneEntity("entity") {
                         anyExecutor { sender, args ->
                             val entity = args["entity"] as Entity
                             damage(sender, args) {
@@ -77,7 +77,7 @@ fun damageCommand() = commandTree("damage") {
                         }
 
                         literalArgument("from") {
-                            entitySelectorArgumentOneEntity("cause") {
+                            visibleEntitySelectorArgumentOneEntity("cause") {
                                 anyExecutor { sender, args ->
                                     val entity = args["entity"] as Entity
                                     val cause = args["cause"] as Entity

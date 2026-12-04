@@ -2,8 +2,8 @@ package dev.slne.surf.core.core.client.chat.message
 
 import dev.slne.surf.core.api.chat.message.MessageData
 import dev.slne.surf.core.api.chat.message.MessageType
-import dev.slne.surf.core.api.chat.message.MessageValidationError
-import dev.slne.surf.core.api.chat.message.MessageValidationResult
+import dev.slne.surf.core.core.client.chat.message.MessageValidationError
+import dev.slne.surf.core.core.client.chat.message.MessageValidationResult
 import dev.slne.surf.core.core.client.chat.config.chatConfig
 import dev.slne.surf.core.core.client.chat.platform.ChatPlatform
 import dev.slne.surf.core.core.client.chat.service.FunctionalityService

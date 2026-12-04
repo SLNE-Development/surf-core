@@ -11,7 +11,7 @@ import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.async
-import org.jetbrains.annotations.ApiStatus
+import dev.slne.surf.core.api.InternalSurfCoreApi
 
 /**
  * The platform-neutral part of the command arguments of `surf-core-api-paper`, `-velocity` and
@@ -22,7 +22,7 @@ import org.jetbrains.annotations.ApiStatus
  *
  * Not meant for plugins; use the argument classes of your platform.
  */
-@ApiStatus.Internal
+@InternalSurfCoreApi
 object CommandArgumentLookups {
     /** The most names an argument suggests at once. */
     const val SUGGESTION_LIMIT = 500

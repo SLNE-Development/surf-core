@@ -1,7 +1,7 @@
 package dev.slne.surf.core.core.client.playtime.command
 
 import dev.slne.surf.api.core.messages.adventure.buildText
-import dev.slne.surf.core.api.playtime.session.PlaytimeStreakPause
+import dev.slne.surf.core.core.common.playtime.PlaytimeStreakPause
 import dev.slne.surf.core.core.client.i18n.SurfTranslations
 import dev.slne.surf.core.core.client.i18n.language
 import dev.slne.surf.core.core.client.i18n.sendTranslated

@@ -1,7 +1,7 @@
 package dev.slne.surf.core.paper.nametag.platform
 
 import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerTeams
-import dev.slne.surf.core.api.nametag.nametag.Nametag
+import dev.slne.surf.core.core.client.nametag.Nametag
 import dev.slne.surf.core.core.client.nametag.config.NametagConfig
 import dev.slne.surf.core.core.client.nametag.platform.NametagPlayer
 import dev.slne.surf.core.core.client.nametag.service.teamDisplayName

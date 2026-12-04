@@ -22,9 +22,6 @@ private val instance = requiredFeatureService<SurfChatApi>("chat")
  * Everything about a single player is also available through [ChatCapability].
  */
 interface SurfChatApi {
-    /** Stores [data] in the chat history and the moderation cache. */
-    suspend fun logMessage(data: MessageData)
-
     /** Adds [processor] to the chat pipeline, ordered by [PreChatProcessor.order]. */
     fun registerChatProcessor(processor: PreChatProcessor)
 
@@ -60,9 +57,6 @@ interface SurfChatApi {
         signedMessage: SignedMessage,
         contentComponent: Component
     )
-
-    /** Runs the AI moderation on [messageData]. */
-    suspend fun passAutoMod(messageData: MessageData)
 
     companion object : SurfChatApi by instance {
         val INSTANCE: SurfChatApi get() = instance

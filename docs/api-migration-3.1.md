@@ -83,3 +83,25 @@ The display name is only for showing; the `uuid` may change when the config file
 Renaming a server's display name no longer splits its playtime. Stored sessions are mapped to the
 name when the server starts with 3.1; sessions of display names no server uses any more keep
 their display name as `server`.
+
+## API shape: removed, moved and internal types
+
+3.1 tightens what the API modules publish (see `docs/api-conventions.md`, "API evolution").
+
+| 3.0                                                                 | 3.1                                                                     |
+|---------------------------------------------------------------------|-------------------------------------------------------------------------|
+| `api.shrieker.Report`, `api.shrieker.type.ReportType`               | removed (shrieker has no API; nothing created or read reports)          |
+| `api.server.type.SurfServerType`                                    | removed (unused); use `CommonSurfServer.isProxy()` / `isBackend()`      |
+| `api.nametag.nametag.Nametag`, `nametag { }`, `NametagDsl`          | removed from the API (no API method took or returned them)              |
+| `api.chat.message.MessageValidationResult`, `MessageValidationError` | removed from the API (only surf-core's chat validation used them)       |
+| `api.chat.functionality.Functionalities`                            | removed from the API (wire format of the chat settings per server)      |
+| `api.settings.setting.PlayerSetting`                                | removed from the API; read values with `SurfSettingsApi` / `SettingsCapability` |
+| `api.playtime.session.PlaytimeStreakPause`                          | removed from the API (no API method returned it)                        |
+| `api.server.state.SurfServiceStatus`                                | moved to `surf-core-launcher-api` (`dev.slne.surf.core.launcher.api`)   |
+| `SurfChatApi.logMessage(data)`, `SurfChatApi.passAutoMod(data)`     | removed: surf-core logs and moderates every chat message itself         |
+| Paper: `PluginManager.getOrCreatePermission(name)`                  | removed; `CommonSurfServer.permission` is the plain string `surf.core.server.<name>` on every platform and no longer registers a Bukkit permission (unregistered permissions default to operators, as the registered ones did) |
+| `SurfFeatures.install`, `SurfFeatures.guard`, `requiredFeatureService`, `CommandArgumentLookups`, `SignedMessageSignatureSerializer` | `@InternalSurfCoreApi`: using them is a compile error unless the plugin opts in with `@OptIn(InternalSurfCoreApi::class)`, accepting that they change without notice |
+
+`surf-core-api-common` no longer puts surf-redis on the compile classpath of plugins (the API has
+no Redis types since the network events moved to surf-api). A plugin that uses surf-redis itself
+declares it, e.g. with `surfCoreApi { withSurfRedis() }` / `surfPaperPluginApi { withSurfRedis() }`.

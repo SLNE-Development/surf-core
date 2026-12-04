@@ -1,5 +1,6 @@
-package dev.slne.surf.core.api.settings.setting
+package dev.slne.surf.core.core.client.settings
 
+import dev.slne.surf.core.api.settings.setting.Setting
 import kotlinx.serialization.Serializable
 
 @Serializable

@@ -109,8 +109,8 @@ declares it, e.g. with `surfCoreApi { withSurfRedis() }` / `surfPaperPluginApi {
 ## Servers: interfaces, new names, live player counts
 
 `SurfServer`, `SurfProxyServer` and `CommonSurfServer` are interfaces now (3.0: `@Serializable`
-data classes). Only surf-core creates them; their wire format is internal (servers on 3.0 and 3.1
-still read each other's registry entries).
+data classes). Only surf-core creates them; their wire format is internal. 3.0 and 3.1 nodes do
+not work together (other Redis keys and payloads): update the whole network at once.
 
 | 3.0                                                     | 3.1                                                                      |
 |---------------------------------------------------------|--------------------------------------------------------------------------|

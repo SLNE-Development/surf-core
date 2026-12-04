@@ -16,7 +16,8 @@ class PaperRemoteCommandListener : RemoteCommandExecutor {
         commonSurfServer: CommonSurfServer,
         command: String
     ): Boolean? {
-        if (commonSurfServer.uuid != SurfCoreApi.currentServer().uuid) {
+        // The name is the identity; servers cloned from one template may share the config uuid.
+        if (commonSurfServer.name != SurfCoreApi.currentServer().name) {
             return null
         }
 

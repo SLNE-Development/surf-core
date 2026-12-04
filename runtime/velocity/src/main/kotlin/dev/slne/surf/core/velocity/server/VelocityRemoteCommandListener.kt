@@ -15,7 +15,8 @@ class VelocityRemoteCommandListener : RemoteCommandExecutor {
         commonSurfServer: CommonSurfServer,
         command: String
     ): Boolean? {
-        if (commonSurfServer.uuid != SurfCoreApi.currentProxy().uuid) {
+        // The name is the identity; servers cloned from one template may share the config uuid.
+        if (commonSurfServer.name != SurfCoreApi.currentProxy().name) {
             return null
         }
 

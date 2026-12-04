@@ -10,24 +10,47 @@ import dev.slne.surf.core.api.bitmap.head.texture.decodeTextureString
 import dev.slne.surf.core.api.bitmap.head.texture.getTextureStringByUuid
 import dev.slne.surf.core.api.bitmap.utils.Pixels
 import dev.slne.surf.core.api.bitmap.utils.calculateGlyphSpacing
+import java.awt.Image
 import java.net.URI
+import java.net.URL
 import java.util.*
+import java.util.concurrent.TimeUnit
 import net.kyori.adventure.text.Component
 import net.kyori.adventure.text.format.ShadowColor
 import net.kyori.adventure.text.format.TextColor
 
+/**
+ * The skin drawn for accounts that have none (or whose profile carries no skin): the default skin.
+ */
+internal const val DEFAULT_SKIN_URL =
+    "https://textures.minecraft.net/texture/e5290797345e361e4aa8279086a78e24902e17ecf5520920fe921874360bdf4c"
+
+/**
+ * Heads by player, bounded and refreshed after a while so changed skins show up and the cache does
+ * not grow with every player ever asked for. A failed load is not cached.
+ */
 private val headPixelCache =
-    Caffeine.newBuilder().asLoadingCache<UUID, HeadResponse> { uuid ->
-        val textures = getTextureStringByUuid(uuid) ?: TODO("Implement steves")
-        val textureProperty = decodeTextureString(textures)
-        val skinUrl = textureProperty.textures.skin?.url ?: TODO("Implement steves")
-        val skinImage = getImageFromUrl(URI.create(skinUrl).toURL())
+    Caffeine.newBuilder()
+        .maximumSize(1_000)
+        .expireAfterWrite(30, TimeUnit.MINUTES)
+        .asLoadingCache<UUID, HeadResponse> { uuid ->
+            loadHead(uuid, ::getTextureStringByUuid, ::getImageFromUrl)
+        }
 
-        val firstLayer = getFirstHeadPixelsFromImage(skinImage)
-        val secondLayer = getSecondHeadPixelsFromImage(skinImage)
+/**
+ * Loads the head of [uuid]: its skin from [textures] (the profile's textures property), or the
+ * default skin if the account has no textures or no skin, read through [image].
+ */
+internal suspend fun loadHead(
+    uuid: UUID,
+    textures: suspend (UUID) -> String?,
+    image: suspend (URL) -> Image,
+): HeadResponse {
+    val skinUrl = textures(uuid)?.let { decodeTextureString(it).textures.skin?.url } ?: DEFAULT_SKIN_URL
+    val skinImage = image(URI.create(skinUrl).toURL())
 
-        HeadResponse(firstLayer, secondLayer)
-    }
+    return HeadResponse(getFirstHeadPixelsFromImage(skinImage), getSecondHeadPixelsFromImage(skinImage))
+}
 
 fun composeHead(rows: List<Component>, text: List<Component> = listOf()) = buildText {
     rows.forEachIndexed { i, row ->
@@ -46,9 +69,15 @@ fun composeHead(rows: List<Component>, text: List<Component> = listOf()) = build
 }
 
 
+/**
+ * Renders the head of the skin in [base64Texture] (a profile's textures property) at [scale]; the
+ * default skin if it names none.
+ *
+ * @throws java.io.IOException if the skin cannot be downloaded
+ */
 suspend fun renderHead(base64Texture: String, scale: Int = 1): List<Component> {
     val textureProperty = decodeTextureString(base64Texture)
-    val skinUrl = textureProperty.textures.skin?.url ?: "https://textures.minecraft.net/texture/e5290797345e361e4aa8279086a78e24902e17ecf5520920fe921874360bdf4c"
+    val skinUrl = textureProperty.textures.skin?.url ?: DEFAULT_SKIN_URL
     val skinImage = getImageFromUrl(URI.create(skinUrl).toURL())
 
     val firstLayer = getFirstHeadPixelsFromImage(skinImage)
@@ -57,6 +86,13 @@ suspend fun renderHead(base64Texture: String, scale: Int = 1): List<Component> {
     return getHeadRowsByLayers(listOf(firstLayer, secondLayer), scale)
 }
 
+/**
+ * Renders the head of the player [uuid] at [scale], from their skin on Mojang's session server (the
+ * default skin if they have none). Heads are cached for a while.
+ *
+ * @throws java.io.IOException if Mojang cannot be reached, answers with an error (unknown account,
+ * rate limit) or does not answer in time
+ */
 suspend fun getHeadRowsByUuid(uuid: UUID, scale: Int = 1): List<Component> {
     val (firstLayer, secondLayer) = headPixelCache.get(uuid)
 

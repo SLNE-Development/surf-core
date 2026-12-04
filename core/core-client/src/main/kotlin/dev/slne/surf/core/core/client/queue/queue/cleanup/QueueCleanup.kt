@@ -1,19 +1,37 @@
 package dev.slne.surf.core.core.client.queue.queue.cleanup
 
 import dev.slne.surf.api.core.util.logger
+import dev.slne.surf.core.api.player.SurfPlayer
 import dev.slne.surf.core.core.client.queue.metrics.QueueMetrics
 import dev.slne.surf.core.core.client.queue.queue.OwnedClientQueueImpl
 import dev.slne.surf.core.core.common.queue.queue.AbstractQueue
+import dev.slne.surf.core.core.common.queue.queue.QueueEntryStore
 import dev.slne.surf.core.core.common.queue.queue.RedisQueueLockManager
-import dev.slne.surf.core.core.common.queue.queue.RedisQueueStore
 import java.util.*
 import kotlin.coroutines.cancellation.CancellationException
 
+/**
+ * Removes players whose disconnect marker (`last-seen`) is older than the grace period.
+ *
+ * The marker is only a hint: proxies write it on every disconnect and nothing orders those writes
+ * against a later login elsewhere. A player who is online again keeps their place; only the marker
+ * goes.
+ */
 class QueueCleanup(
-    private val queue: AbstractQueue,
-    private val store: RedisQueueStore,
-    private val lockManager: RedisQueueLockManager
+    private val serverName: String,
+    private val store: QueueEntryStore,
+    private val dequeue: suspend (UUID) -> Boolean,
+    private val withCleanupLock: suspend (suspend () -> Unit) -> Unit,
+    private val isOnline: (UUID) -> Boolean = { SurfPlayer(it).isOnline },
+    private val clock: () -> Long = System::currentTimeMillis,
 ) {
+    constructor(queue: AbstractQueue, store: QueueEntryStore, lockManager: RedisQueueLockManager) : this(
+        serverName = queue.serverName,
+        store = store,
+        dequeue = queue::dequeue,
+        withCleanupLock = lockManager::withCleanupLock,
+    )
+
     companion object {
         private val log = logger()
         private const val CLEANUP_INTERVAL_TICKS = 10L
@@ -26,14 +44,15 @@ class QueueCleanup(
 
     suspend fun tick(tickCount: Long) {
         if (tickCount % CLEANUP_INTERVAL_TICKS == 0L) {
-            lockManager.withCleanupLock {
+            withCleanupLock {
                 cleanupExpiredEntries()
             }
         }
     }
 
-    suspend fun cleanupExpiredEntries() {
-        val now = System.currentTimeMillis()
+    /** @return how many entries were removed */
+    suspend fun cleanupExpiredEntries(): Int {
+        val now = clock()
         val allLastSeen = store.readAllLastSeen()
         var removals = 0
 
@@ -47,16 +66,22 @@ class QueueCleanup(
             if (e is CancellationException) throw e
             log.atWarning()
                 .withCause(e)
-                .log("Failed to cleanup expired entries for queue %s", queue.serverName)
+                .log("Failed to cleanup expired entries for queue %s", serverName)
         }
 
         QueueMetrics.recordCleanupCycle(removals)
+        return removals
     }
 
     private suspend fun processExpiredEntry(uuid: UUID): Int = try {
-        if (queue.dequeue(uuid)) {
+        if (isOnline(uuid)) {
+            store.clearLastSeen(uuid)
             log.atInfo()
-                .log("Cleanup: removed expired entry %s from queue %s", uuid, queue.serverName)
+                .log("Cleanup: %s is online, kept in queue %s and cleared the stale disconnect marker", uuid, serverName)
+            0
+        } else if (dequeue(uuid)) {
+            log.atInfo()
+                .log("Cleanup: removed expired entry %s from queue %s", uuid, serverName)
             1
         } else {
             0
@@ -65,7 +90,7 @@ class QueueCleanup(
         if (e is CancellationException) throw e
         log.atWarning()
             .withCause(e)
-            .log("Cleanup: dequeue failed for %s in queue %s, attempting forced removal", uuid, queue.serverName)
+            .log("Cleanup: dequeue failed for %s in queue %s, attempting forced removal", uuid, serverName)
         forceRemoveEntry(uuid)
     }
 
@@ -76,7 +101,7 @@ class QueueCleanup(
         if (e is CancellationException) throw e
         log.atWarning()
             .withCause(e)
-            .log("Cleanup: forced removal also failed for %s in queue %s", uuid, queue.serverName)
+            .log("Cleanup: forced removal also failed for %s in queue %s", uuid, serverName)
         0
     }
 }

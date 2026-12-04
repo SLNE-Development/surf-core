@@ -17,6 +17,7 @@ import dev.slne.surf.core.microservice.friends.db.repository.FriendRequestCooldo
 import dev.slne.surf.core.microservice.friends.db.repository.FriendRequestRepository
 import dev.slne.surf.core.microservice.friends.db.repository.FriendshipsRepository
 import dev.slne.surf.core.microservice.settings.repository.PlayerSettingsRepository
+import dev.slne.surf.database.libs.org.jetbrains.exposed.v1.r2dbc.transactions.suspendTransaction
 import java.time.OffsetDateTime
 import java.util.*
 
@@ -28,7 +29,15 @@ object FriendsRpcServiceImpl : FriendsRpcService {
         senderUuid: UUID,
         targetUuid: UUID,
         privileges: FriendRequestPrivileges
-    ): FriendRequestCreateResult {
+    ): FriendRequestCreateResult = suspendTransaction {
+        require(senderUuid != targetUuid) { "A player cannot send themselves a friend request" }
+
+        FriendRequestGate.conflict(
+            targetUuid,
+            alreadyFriends = { FriendshipsRepository.existsFriendship(senderUuid, targetUuid) },
+            targetAlreadySentRequest = { FriendRequestRepository.existsFriendRequest(targetUuid, senderUuid) },
+        )?.let { return@suspendTransaction it }
+
         FriendRequestGate.refusal(
             targetUuid,
             privileges,
@@ -36,7 +45,7 @@ object FriendsRpcServiceImpl : FriendsRpcService {
             targetIgnoresSender = { IgnoreRepository.isIgnoring(targetUuid, senderUuid) },
             targetAcceptsRequests = { acceptsFriendRequests(targetUuid) },
             remainingCooldown = { FriendRequestCooldowns.remaining(senderUuid, targetUuid) },
-        )?.let { return it }
+        )?.let { return@suspendTransaction it }
 
         val friendRequest = FriendRequest(
             senderUuid = senderUuid,
@@ -44,40 +53,44 @@ object FriendsRpcServiceImpl : FriendsRpcService {
             createdAt = OffsetDateTime.now(),
         )
 
-        FriendRequestRepository.createFriendRequest(friendRequest)
-        return FriendRequestCreateResult.Success(friendRequest)
+        if (!FriendRequestRepository.createFriendRequest(friendRequest)) {
+            return@suspendTransaction FriendRequestCreateResult.AlreadySentFriendRequest(targetUuid)
+        }
+
+        FriendRequestCreateResult.Success(friendRequest)
     }
 
     override suspend fun deleteFriendRequestCooldowns(senderUuid: UUID, targetUuid: UUID?): Int =
         FriendRequestCooldownRepository.deleteCooldowns(senderUuid, targetUuid)
 
-    override suspend fun revokeFriendRequest(senderUuid: UUID, targetUuid: UUID): FriendRequestRemoveResult {
-        if (FriendRequestRepository.deleteFriendRequest(senderUuid, targetUuid)) {
-            FriendRequestCooldowns.record(senderUuid, targetUuid, FriendRequestCooldownKind.WITHDRAW)
+    override suspend fun revokeFriendRequest(
+        senderUuid: UUID,
+        targetUuid: UUID
+    ): FriendRequestRemoveResult = suspendTransaction {
+        if (!FriendRequestRepository.deleteFriendRequest(senderUuid, targetUuid)) {
+            return@suspendTransaction FriendRequestRemoveResult.NotSentFriendRequest(targetUuid)
         }
 
-        return FriendRequestRemoveResult.Success
+        FriendRequestCooldowns.record(senderUuid, targetUuid, FriendRequestCooldownKind.WITHDRAW)
+        FriendRequestRemoveResult.Success
     }
 
     override suspend fun answerFriendRequest(
         senderUuid: UUID,
         targetUuid: UUID,
         state: FriendRequestState
-    ): FriendRequestAnswer {
-        val existed = FriendRequestRepository.deleteFriendRequest(senderUuid, targetUuid)
-
-        return when (state) {
-            FriendRequestState.ACCEPT -> FriendRequestAnswer.Accepted(
+    ): FriendRequestAnswer = suspendTransaction {
+        FriendRequestAnswering.answer(
+            state,
+            deleteRequest = { FriendRequestRepository.deleteFriendRequest(senderUuid, targetUuid) },
+            deleteCounterRequest = { FriendRequestRepository.deleteFriendRequest(targetUuid, senderUuid) },
+            createFriendship = {
                 FriendshipsRepository.createFriendship(senderUuid, targetUuid, OffsetDateTime.now())
-            )
-
-            FriendRequestState.DECLINE -> {
-                if (existed) {
-                    FriendRequestCooldowns.record(senderUuid, targetUuid, FriendRequestCooldownKind.DECLINE)
-                }
-                FriendRequestAnswer.Declined
-            }
-        }
+            },
+            recordDeclineCooldown = {
+                FriendRequestCooldowns.record(senderUuid, targetUuid, FriendRequestCooldownKind.DECLINE)
+            },
+        )
     }
 
     /** Whether [targetUuid] accepts friend requests (setting [SettingKeys.FRIEND_REQUESTS]). */
@@ -92,8 +105,10 @@ object FriendsRpcServiceImpl : FriendsRpcService {
     override suspend fun findAllFriendships(): List<Friendship> =
         FriendshipsRepository.fetchFriendships()
 
-    override suspend fun deleteFriendship(senderUuid: UUID, targetUuid: UUID): FriendshipRemoveResult {
-        FriendshipsRepository.deleteFriendship(senderUuid, targetUuid)
-        return FriendshipRemoveResult.Success
-    }
+    override suspend fun deleteFriendship(senderUuid: UUID, targetUuid: UUID): FriendshipRemoveResult =
+        if (FriendshipsRepository.deleteFriendship(senderUuid, targetUuid)) {
+            FriendshipRemoveResult.Success
+        } else {
+            FriendshipRemoveResult.NotFriends(targetUuid)
+        }
 }

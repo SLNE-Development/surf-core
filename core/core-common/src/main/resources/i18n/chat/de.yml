@@ -103,6 +103,7 @@ chat.moderation.delete-failed: '<error-prefix/><error>Die Nachricht konnte nicht
 # /surfcore chat lookup
 chat.lookup.searching: '<info-prefix/><info>Es wird nach Ergebnissen gesucht...</info>'
 chat.lookup.timeout: '<error-prefix/><error>Die Suche hat zu lange gedauert und wurde abgebrochen.</error>'
+chat.lookup.invalid-filter: '<error-prefix/><error>Der Wert </error><var>{value}</var><error> ist für </error><var>{filter}</var><error> ungültig.</error>'
 chat.lookup.empty: '<info-prefix/><info>Es wurden keine Ergebnisse gefunden.</info>'
 chat.lookup.title: '<info><bold><smallcaps>Suchergebnisse</smallcaps></bold></info>'
 chat.lookup.deleted-hover: "<error>Gelöscht von {deleter}\nGelöscht am {time}</error>"
@@ -124,5 +125,5 @@ chat.filters.server: 'Server, auf dem die Nachricht geschrieben wurde'
 chat.filters.deleted: 'Nur gelöschte (true) oder nicht gelöschte (false) Nachrichten'
 chat.filters.deleted-by: 'Spieler, der die Nachricht gelöscht hat'
 chat.filters.message-uuid: 'UUID der Nachricht'
-chat.filters.limit: 'Höchstzahl der Ergebnisse, neueste zuerst (Standard: 50)'
+chat.filters.limit: 'Höchstzahl der Ergebnisse, neueste zuerst (Standard: 50, höchstens 500)'
 chat.filters.page: 'Seite der Ergebnisse'

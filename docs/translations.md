@@ -24,11 +24,18 @@ Translator: player language → German → the key itself
 - **Defaults** ship in the jar. On start the microservice inserts every key that is missing and
   refreshes texts nobody edited (`edited = false`) whose default changed. A text edited with
   `/surfcore i18n set` (or by a web interface, which must set `edited = true`) is never
-  overwritten. Other plugins add their own namespaces with the same rules (§9).
+  overwritten; when its placeholders no longer match a changed default, seeding logs a warning
+  (there is no reset command yet: set the text again, or reset the row in SQL with the default
+  text and `edited = false`). Other plugins add their own namespaces with the same rules (§9). Once the change
+  bus is connected the microservice announces what this seeding changed (one `translation` change
+  per language, without `keys` above 200 keys), so running servers pick up new and corrected texts
+  without a restart.
 - **Clients** (Paper, Minestom, Velocity; feature `i18n`, loaded right after `core`) load the
   defaults of the jar, then `plugins/<plugin>/cache/translations.json`, then everything from the
   microservice (which rewrites the cache). Without a microservice a server starts with the cache
-  or, on its very first start, with the defaults.
+  or, on its very first start, with the defaults, and tries the full load again every 30 s until it
+  succeeds (failed seeds of plugin namespaces as well). Changes missed while Redis was down are not
+  replayed: `/surfcore i18n reload` resyncs every server.
 - **Live changes**: the microservice publishes `{"type":"translation","language":"de","keys":[…]}`
   on the Redis pub/sub channel `surf-core:changes` after every edit; every server reloads exactly
   those keys. A missing or empty `keys` list means "every key of that language"
@@ -174,7 +181,9 @@ SurfTranslations.translator.raw(key, language)          // plain text without re
   without arguments, `name`, `displayName`) are kept for plugins compiled against older versions;
   `MessageValidationError.errorMessage` and `.name` are deprecated.
 - **Dates and durations**: `moment.formatDateTime(language)` (pattern in
-  `common.time.date-time-pattern`), `duration.formatDuration(language)` (instead of
+  `common.time.date-time-pattern`, a `DateTimeFormatter` pattern: `/surfcore i18n set` refuses an
+  unusable one, and an unusable stored one falls back to `dd.MM.yyyy HH:mm`; see
+  `DateTimePatterns`), `duration.formatDuration(language)` (instead of
   `CommonComponents.formatTime`).
 - Shared texts of `CommandMessages` exist as `common.command.*`; add more there when a second
   feature needs the same text.

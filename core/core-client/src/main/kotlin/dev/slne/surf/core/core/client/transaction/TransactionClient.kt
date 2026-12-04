@@ -9,6 +9,7 @@ import dev.slne.surf.core.core.client.transaction.balance.BalanceEventsListener
 import dev.slne.surf.core.core.client.transaction.currency.ClientCurrencyService
 import dev.slne.surf.core.core.client.transaction.currency.CurrencyEventsListener
 import dev.slne.surf.core.core.client.transaction.notification.TransactionNotificationListener
+import dev.slne.surf.core.core.client.transaction.platform.transactionPlatform
 import dev.slne.surf.core.core.client.util.usernameOrUuid
 import dev.slne.surf.core.core.common.transaction.account.AccountDisplay
 import dev.slne.surf.core.core.common.transaction.config.TransactionConfig
@@ -36,7 +37,9 @@ object TransactionClient {
 
         SurfCoreClient.redisApi.subscribeToEvents(CurrencyEventsListener)
         SurfCoreClient.redisApi.subscribeToEvents(BalanceEventsListener)
-        SurfCoreClient.redisApi.subscribeToEvents(TransactionNotificationListener)
+        if (transactionPlatform.deliversNotifications) {
+            SurfCoreClient.redisApi.subscribeToEvents(TransactionNotificationListener)
+        }
 
         AccountDisplay.renderer = { account ->
             val language = Languages.FALLBACK
@@ -55,12 +58,17 @@ object TransactionClient {
         }
     }
 
-    /** Loads the currencies; needs the RabbitMQ connection. */
+    /**
+     * Loads the currencies and keeps reloading them in the background (retrying until the first
+     * load succeeds); needs the RabbitMQ connection.
+     */
     suspend fun enable() {
-        ClientCurrencyService.loadCurrencies()
+        ClientCurrencyService.startSync(ClientCurrencyService.loadCurrencies())
     }
 
     fun disable() {
+        ClientCurrencyService.stopSync()
         BalanceCache.disposeScope()
+        TransactionEvents.dispose()
     }
 }

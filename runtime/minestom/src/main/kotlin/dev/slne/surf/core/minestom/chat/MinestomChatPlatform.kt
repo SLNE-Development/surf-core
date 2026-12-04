@@ -65,7 +65,14 @@ class MinestomChatPlatform : ChatPlatform {
         val whoPlayer = ConnectionManager.getOnlinePlayerByUuid(who) ?: return
         val targetPlayer = ConnectionManager.getOnlinePlayerByUuid(target) ?: return
 
-        whoPlayer.teleport(targetPlayer.position)
+        val targetInstance = targetPlayer.instance ?: return
+
+        // Into the target's instance, like Paper's teleport into the target's world.
+        if (whoPlayer.instance != targetInstance) {
+            whoPlayer.setInstance(targetInstance, targetPlayer.position)
+        } else {
+            whoPlayer.teleport(targetPlayer.position)
+        }
     }
 
     override fun launchAsync(block: suspend CoroutineScope.() -> Unit) {
@@ -95,9 +102,8 @@ class MinestomChatPlatform : ChatPlatform {
             return
         }
 
+        // Normal for clan chat, which is sent to every member: nothing to deliver, as on Paper.
         if (!SurfCoreApi.player(targetUuid).isOnline) {
-            log.atWarning()
-                .log("Tried to send signed message from $senderUuid to offline player $targetUuid!")
             return
         }
 

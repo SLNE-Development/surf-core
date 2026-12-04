@@ -45,10 +45,11 @@ Example: `/warp` only on the event servers, for everybody:
 On start the microservice seeds `CommandControlDefaults` (core-common) into `global`: one group
 per surf-core command (player commands, essentials player commands, team commands, `/surfcore`),
 each requiring that command's own permission node. So a fresh network shows every player exactly
-the surf-core commands their LuckPerms group grants (`surf.core.command.*` for the default group)
-and nothing else. Seeded rows that nobody edited (`updated_by = default`) follow changed defaults
+the surf-core commands their LuckPerms group grants (for the default group the explicit player
+command list of [command-migration.md](command-migration.md)) and nothing else. Seeded rows that nobody edited (`updated_by = default`) follow changed defaults
 of newer versions; edited rows are never touched. Deleting a default group globally keeps it as an
-edited row without commands, so it is not seeded again.
+edited row without commands, so it is not seeded again. Groups seeding inserted or refreshed are announced as one `commandcontrol`
+change (scope `global`) once the change bus is connected, so running servers reload them.
 
 ## On the servers
 
@@ -58,7 +59,7 @@ edited row without commands, so it is not seeded again.
   groups: only bypass holders see commands) and retries every 30 s.
 - **Change**: a `commandcontrol` message whose `scope` applies (or without `scope`) reloads all
   groups of the server, declares their permissions (`CorePermissions.create`) and resends the
-  command tree to every online player. No restart.
+  command tree to every online player (on the player's own scheduler, so also on Folia). No restart.
 - **Legacy file**: `plugins/surf-core-paper/commandcontrol/config.yml` (the phase A copy of the old
   plugin's config) is migrated once on the first start with the microservice reachable: a group
   nobody defined globally yet (or still a seeded default) goes to `global`, a group that differs
@@ -66,6 +67,20 @@ edited row without commands, so it is not seeded again.
   entry `commandcontrol.allowSlashCommands = true` for this server. Then the file is renamed
   `config.yml.migrated`. A custom `bypass-permission` is not migrated (logged): grant
   `surf.core.commandcontrol.bypass` instead.
+
+## Filtering
+
+- **Command tree** (`PlayerCommandSendEvent`, `MONITOR`): labels outside the player's groups are
+  removed. The tree carries registered labels, so WorldEdit's `//wand` is the entry `/wand`, which
+  matches the stored `"/wand"`.
+- **Running** (`PlayerCommandPreprocessEvent`): checked on `LOWEST` (before other plugins run
+  commands themselves) and once more on `HIGHEST` (after alias plugins rewrote the line). Commands
+  another plugin already cancelled are left alone.
+- **Tab completion** (serverbound suggestion packet): answered only when the label of the request,
+  with or without the leading `/`, is allowed. Requests for the root (no space yet) are never
+  answered for filtered players: the vanilla client completes labels from its filtered tree.
+- Only the label is checked. Do not put commands that run other commands (`execute`, sudo-like
+  commands) into a group: everything behind them would be reachable.
 
 ## Commands
 

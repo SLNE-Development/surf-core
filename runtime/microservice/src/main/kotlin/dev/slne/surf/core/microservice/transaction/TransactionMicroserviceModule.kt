@@ -1,5 +1,6 @@
 package dev.slne.surf.core.microservice.transaction
 
+import dev.slne.surf.api.core.util.logger
 import dev.slne.surf.api.core.util.runWithFixedDelay
 import dev.slne.surf.core.core.common.transaction.rpc.AccountRpcService
 import dev.slne.surf.core.core.common.transaction.rpc.CurrencyRpcService
@@ -8,7 +9,6 @@ import dev.slne.surf.core.microservice.CoreSchemas
 import dev.slne.surf.core.microservice.MicroserviceModule
 import dev.slne.surf.core.microservice.createSchemaWithTables
 import dev.slne.surf.core.microservice.error.registerReportedRpcService
-import dev.slne.surf.core.microservice.transaction.db.SchemaMigrations
 import dev.slne.surf.core.microservice.transaction.db.account.AccountMemberTable
 import dev.slne.surf.core.microservice.transaction.db.account.AccountTable
 import dev.slne.surf.core.microservice.transaction.db.currency.CurrencyTable
@@ -21,6 +21,7 @@ import dev.slne.surf.core.microservice.transaction.rpc.TransactionRpcServiceImpl
 import dev.slne.surf.monitoring.error.SurfErrorReporter
 import dev.slne.surf.rabbitmq.api.ServerRabbitMQApi
 import kotlin.time.Duration.Companion.seconds
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineName
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -38,7 +39,8 @@ object TransactionMicroserviceModule : MicroserviceModule {
         SupervisorJob() + Dispatchers.Default + CoroutineName("surf-core-transaction-expiration") +
                 SurfErrorReporter.coroutineHandler("transaction")
     )
-    private var expirationJob: Job? = null
+    private val log = logger()
+    private var expirationJobs: List<Job> = emptyList()
 
     override suspend fun createTables() {
         createSchemaWithTables(
@@ -49,7 +51,6 @@ object TransactionMicroserviceModule : MicroserviceModule {
             TransactionTable,
             TransactionDataTable
         )
-        SchemaMigrations.migrate()
     }
 
     override fun registerRpcServices(rabbit: ServerRabbitMQApi) {
@@ -59,19 +60,32 @@ object TransactionMicroserviceModule : MicroserviceModule {
     }
 
     /**
-     * Expires overdue pending reservations now and then every 90 seconds. Failures are reported
-     * and never stop the microservice from starting.
+     * Expires overdue pending reservations now and then every 90 seconds. Failures are logged and
+     * reported (the next run tries again) and never stop the microservice from starting.
      */
     override suspend fun start() {
-        expirationScope.launch { TransactionRepository.expireTransactions() }
-        expirationJob =
+        expirationJobs = listOf(
+            expirationScope.launch { expireDue() },
             expirationScope.runWithFixedDelay(90.seconds, taskName = "Transaction expiration") {
-                TransactionRepository.expireTransactions()
+                expireDue()
             }
+        )
+    }
+
+    private suspend fun expireDue() {
+        try {
+            val expired = TransactionRepository.expireTransactions()
+            if (expired > 0) log.atInfo().log("Expired %d pending transactions", expired)
+        } catch (cause: CancellationException) {
+            throw cause
+        } catch (cause: Exception) {
+            // ERROR with a throwable: the log appender reports it (docs/error-reporting.md).
+            log.atSevere().withCause(cause).log("Could not expire the overdue pending transactions")
+        }
     }
 
     override suspend fun stop() {
-        expirationJob?.cancelAndJoin()
-        expirationJob = null
+        expirationJobs.forEach { it.cancelAndJoin() }
+        expirationJobs = emptyList()
     }
 }

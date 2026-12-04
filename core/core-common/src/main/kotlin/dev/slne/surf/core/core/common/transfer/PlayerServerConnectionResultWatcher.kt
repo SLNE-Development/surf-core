@@ -29,6 +29,11 @@ object PlayerServerConnectionResultWatcher {
         return pendingRequests.get(requestId) { CompletableDeferred() }
     }
 
+    /** Drops the pending request [requestId] without completing it; its caller stopped waiting. */
+    fun forget(requestId: UUID) {
+        pendingRequests.invalidate(requestId)
+    }
+
     fun complete(requestId: UUID, result: SurfServerConnectResult) {
         val deferred = pendingRequests.asMap().remove(requestId)
         deferred?.complete(result)

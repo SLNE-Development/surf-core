@@ -89,16 +89,15 @@ private fun add(sender: CommandSender, players: List<Player>, amount: Int, unit:
 }
 
 private fun set(sender: CommandSender, players: List<Player>, amount: Int, unit: XpUnit) {
+    // Vanilla sets the points within the current level and refuses more than the level holds. Every
+    // target is checked before any is changed, so a refusal leaves all of them as they were.
+    if (unit == XpUnit.POINTS && !ExperienceMath.pointsFitAll(players.map { it.level }, amount)) {
+        sender.failTranslated("essentials.experience.points-too-high")
+    }
     for (player in players) {
-        when (unit) {
-            XpUnit.LEVELS -> player.experience = player.experience.copy(level = amount)
-            XpUnit.POINTS -> {
-                // Vanilla sets the points within the current level and refuses more than the level holds.
-                if (amount >= ExperienceMath.pointsForNextLevel(player.level)) {
-                    sender.failTranslated("essentials.experience.points-too-high")
-                }
-                player.experience = player.experience.copy(points = amount)
-            }
+        player.experience = when (unit) {
+            XpUnit.LEVELS -> player.experience.copy(level = amount)
+            XpUnit.POINTS -> player.experience.copy(points = amount)
         }
     }
 

@@ -89,7 +89,7 @@ deathmessages.killer.shulker.1: '<dark>[</dark><error>☠</error><dark>]</dark> 
 deathmessages.help.title: 'Tode'
 deathmessages.help.last: 'Zeigt den letzten Tod eines Spielers'
 deathmessages.help.info: 'Zeigt die Details eines Todes'
-deathmessages.help.lookup: 'Sucht Tode nach Spieler, Zeit, Radius und Welt'
+deathmessages.help.lookup: 'Sucht Tode nach Spieler, Zeit, Radius, Welt und Server'
 deathmessages.help.inventory: 'Zeigt das Inventar eines Todes'
 
 # Arguments
@@ -107,6 +107,8 @@ deathmessages.info.player-hover: '<info>Klicke, um den Namen </info><var>{value}
 deathmessages.info.player-last-hover: '<info>Klicke, um den Namen </info><var>{value}</var><info> zu kopieren.</info>'
 deathmessages.info.time: '<info-prefix/><info>Zeitpunkt: </info>{value}'
 deathmessages.info.time-hover: '<info>Klicke, um den Zeitpunkt </info><var>{value}</var><info> zu kopieren.</info>'
+deathmessages.info.server: '<info-prefix/><info>Server: </info>{value}'
+deathmessages.info.server-hover: '<info>Klicke, um den Servernamen </info><var>{value}</var><info> zu kopieren.</info>'
 deathmessages.info.world: '<info-prefix/><info>Welt: </info>{value}'
 deathmessages.info.world-hover: '<info>Klicke, um den Weltnamen </info><var>{value}</var><info> zu kopieren.</info>'
 deathmessages.info.coordinates: '<info-prefix/><info>Koordinaten: </info>{value}'
@@ -119,12 +121,15 @@ deathmessages.info.reason-unknown: '<spacer>Todesursache unbekannt</spacer>'
 deathmessages.info.buttons: '<info-prefix/>{teleport} {inventory}'
 deathmessages.info.teleport-button: '<spacer>[Zu Todesort teleportieren]</spacer>'
 deathmessages.info.teleport-hover: '<info>Klicke um dich zum Todesort zu teleportieren.</info>'
+deathmessages.info.teleport-unavailable: '<spacer><strikethrough>[Zu Todesort teleportieren]</strikethrough></spacer>'
+deathmessages.info.teleport-unavailable-hover: '<info>Dieser Tod war auf dem Server </info><var>{server}</var><info>, nicht auf diesem.</info>'
 deathmessages.info.inventory-button: '<spacer>[Inventar ansehen]</spacer>'
 deathmessages.info.inventory-hover: '<info>Klicke um das Inventar anzusehen.</info>'
 
 # /death lookup
 deathmessages.lookup.searching: '<info>Es wird nach Todes-Einträgen gesucht…</info>'
 deathmessages.lookup.empty: '<error-prefix/><error>Es wurden keine Tode gefunden.</error>'
+deathmessages.lookup.invalid-argument: '<error-prefix/><var>{value}</var><error> ist kein gültiger Wert für </error><var>{argument}</var><error>.</error>'
 deathmessages.lookup.unknown-world: "<error-prefix/><error>Die Welt </error><var>{world}</var><error> existiert nicht.</error>\n<info>Verfügbare Welten: </info>{worlds}"
 deathmessages.lookup.title: '<info><bold><smallcaps>Suchergebnisse</smallcaps></bold></info>'
 deathmessages.lookup.row: '<dark>»</dark> {ago}<spacer> - </spacer>{player}{location}'

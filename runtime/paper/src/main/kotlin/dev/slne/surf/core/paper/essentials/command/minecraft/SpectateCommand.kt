@@ -1,40 +1,47 @@
 package dev.slne.surf.core.paper.essentials.command.minecraft
 
+import dev.slne.surf.core.paper.command.visibleEntitySelectorArgumentOneEntity
+import dev.slne.surf.core.paper.command.visibleEntitySelectorArgumentOnePlayer
 import dev.jorel.commandapi.kotlindsl.anyExecutor
 import dev.jorel.commandapi.kotlindsl.commandTree
-import dev.jorel.commandapi.kotlindsl.entitySelectorArgumentOneEntity
-import dev.jorel.commandapi.kotlindsl.entitySelectorArgumentOnePlayer
 import dev.jorel.commandapi.kotlindsl.getValue
 import dev.slne.surf.core.core.client.i18n.sendTranslated
 import dev.slne.surf.core.core.common.permission.CorePermissions
-import org.bukkit.GameMode
+import dev.slne.surf.core.paper.essentials.command.failTranslated
+import dev.slne.surf.core.paper.essentials.command.runOwned
+import dev.slne.surf.core.paper.essentials.service.SpectateService
 import org.bukkit.command.CommandSender
 import org.bukkit.entity.Entity
 import org.bukkit.entity.Player
 
-/** `spectate [<target>] [<player>]` like vanilla; essentials switches the player to spectator mode first. */
+/**
+ * `spectate [<target>] [<player>]` like vanilla; essentials switches the player to spectator mode
+ * first and `spectate` without arguments gives the previous game mode back ([SpectateService]).
+ */
 fun spectateCommand() = commandTree("spectate") {
     withPermission(CorePermissions.Essentials.SPECTATE_COMMAND)
     anyExecutor { executor, _ ->
-        val player = executor.sourcePlayer() ?: return@anyExecutor
-        val target = player.spectatorTarget ?: run {
-            executor.sendTranslated("essentials.spectate.not-spectating")
-            return@anyExecutor
+        val player = executor.spectatingPlayer()
+        val target = player.spectatorTarget
+        if (target == null && !SpectateService.isSpectating(player)) {
+            executor.failTranslated("essentials.spectate.not-spectating")
         }
 
-        player.spectatorTarget = null
+        player.runOwned {
+            it.spectatorTarget = null
+            SpectateService.restore(it)
+        }
 
-        executor.sendTranslated("essentials.spectate.stopped", "target" to target.name)
+        if (target != null) executor.sendTranslated("essentials.spectate.stopped", "target" to target.name)
     }
 
-    entitySelectorArgumentOneEntity("target") {
+    visibleEntitySelectorArgumentOneEntity("target") {
         anyExecutor { executor, args ->
             val target: Entity by args
-            val player = executor.sourcePlayer() ?: return@anyExecutor
-            spectate(executor, player, target)
+            spectate(executor, executor.spectatingPlayer(), target)
         }
 
-        entitySelectorArgumentOnePlayer("player") {
+        visibleEntitySelectorArgumentOnePlayer("player") {
             withPermission(CorePermissions.Essentials.SPECTATE_COMMAND_OTHERS)
             anyExecutor { executor, args ->
                 val target: Entity by args
@@ -46,13 +53,12 @@ fun spectateCommand() = commandTree("spectate") {
 }
 
 private fun spectate(executor: CommandSender, player: Player, target: Entity) {
-    if (player == target) {
-        executor.sendTranslated("essentials.spectate.self")
-        return
-    }
+    if (player == target) executor.failTranslated("essentials.spectate.self")
 
-    player.gameMode = GameMode.SPECTATOR
-    player.spectatorTarget = target
+    player.runOwned {
+        SpectateService.enterSpectator(it)
+        it.spectatorTarget = target
+    }
 
     if (executor.commandSourceCallee() != player) {
         executor.sendTranslated("essentials.spectate.success", "player" to player.name, "target" to target.name)
@@ -61,8 +67,6 @@ private fun spectate(executor: CommandSender, player: Player, target: Entity) {
     player.sendTranslated("essentials.spectate.target", "target" to target.name)
 }
 
-private fun CommandSender.sourcePlayer(): Player? {
-    val player = commandSourceCallee() as? Player
-    if (player == null) sendTranslated("essentials.spectate.no-player")
-    return player
-}
+/** The player the command runs as; fails with a hint to name the player otherwise. */
+private fun CommandSender.spectatingPlayer(): Player =
+    commandSourcePlayer() ?: failTranslated("essentials.spectate.no-player")

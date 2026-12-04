@@ -1,6 +1,6 @@
 package dev.slne.surf.core.paper.tab.platform
 
-import com.github.shynixn.mccoroutine.folia.launch
+import dev.slne.surf.core.paper.coroutine.FeatureLane
 import com.google.auto.service.AutoService
 import dev.slne.surf.core.core.client.tab.platform.TabPlatform
 import dev.slne.surf.core.paper.plugin
@@ -24,5 +24,10 @@ class PaperTabPlatform : TabPlatform {
 
     override fun isVanished(playerUuid: UUID) = VanishService.isVanished(playerUuid)
 
-    override fun launch(block: suspend CoroutineScope.() -> Unit) = plugin.launch(block = block)
+    /** The tab list renders on a lane of its own, in order, without waiting for other features. */
+    override fun launch(block: suspend CoroutineScope.() -> Unit) = lane.launch(plugin, block)
+
+    private companion object {
+        val lane = FeatureLane()
+    }
 }

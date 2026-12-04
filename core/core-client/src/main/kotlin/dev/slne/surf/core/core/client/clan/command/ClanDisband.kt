@@ -8,7 +8,6 @@ import dev.slne.surf.core.core.client.clan.notify.ClanNotifications
 import dev.slne.surf.core.core.client.i18n.SurfTranslations
 import dev.slne.surf.core.core.client.i18n.language
 import dev.slne.surf.core.core.client.i18n.sendTranslated
-import dev.slne.surf.core.core.common.clan.clan.ClanImpl
 import java.util.*
 import net.kyori.adventure.audience.Audience
 import net.kyori.adventure.text.Component
@@ -48,7 +47,7 @@ fun Clan.canBeDisbandedBy(playerUuid: UUID): DisbandError? {
 suspend fun disbandConfirmationMessage(clan: Clan, language: String, click: ClickEvent<*>): Component =
     SurfTranslations.translate(
         language, "clan.delete.question",
-        "clan" to ClanComponents.renderClanInformationHover(clan as ClanImpl, language),
+        "clan" to ClanComponents.renderClanInformationHover(clan, language),
         "button" to SurfTranslations.translate(language, "clan.common.confirm-button")
             .hoverEvent(SurfTranslations.translate(language, "clan.delete.hover"))
             .clickEvent(click),

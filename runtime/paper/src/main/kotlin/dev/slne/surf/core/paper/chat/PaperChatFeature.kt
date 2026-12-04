@@ -6,15 +6,6 @@ import dev.slne.surf.core.core.client.SurfCoreClient
 import dev.slne.surf.core.core.client.chat.config.AiModerationConfig
 import dev.slne.surf.core.core.client.chat.config.initChatConfig
 import dev.slne.surf.core.core.client.chat.processor.ChatProcessorRegistry
-import dev.slne.surf.core.core.client.chat.processor.post.AiModerationPostChatProcessor
-import dev.slne.surf.core.core.client.chat.processor.post.LogPostChatProcessor
-import dev.slne.surf.core.core.client.chat.processor.post.PrivateMessageSpyPostChatProcessor
-import dev.slne.surf.core.core.client.chat.processor.pre.IgnorePreChatProcessor
-import dev.slne.surf.core.core.client.chat.processor.pre.SlowChatPreChatProcessor
-import dev.slne.surf.core.core.client.chat.processor.pre.ValidatorPreChatProcessor
-import dev.slne.surf.core.core.client.chat.processor.pre.validate.CharPreChatProcessor
-import dev.slne.surf.core.core.client.chat.processor.pre.validate.LinkPreChatProcessor
-import dev.slne.surf.core.core.client.chat.processor.pre.validate.SpamPreChatProcessor
 import dev.slne.surf.core.core.client.chat.redis.ChatRedisListener
 import dev.slne.surf.core.core.client.chat.service.FunctionalityService
 import dev.slne.surf.core.core.client.chat.service.SpyService
@@ -45,18 +36,7 @@ object PaperChatFeature : PaperFeature {
         SurfCoreClient.redisApi.subscribeToEvents(ChatRedisListener)
         SurfCoreClient.redisApi.registerRequestHandler(RedisEventListener)
 
-        ChatProcessorRegistry.register(CharPreChatProcessor)
-        ChatProcessorRegistry.register(LinkPreChatProcessor)
-        ChatProcessorRegistry.register(SpamPreChatProcessor)
-        ChatProcessorRegistry.register(CorrectViewersPreChatProcessor)
-        ChatProcessorRegistry.register(FormatPreChatProcessor)
-        ChatProcessorRegistry.register(IgnorePreChatProcessor)
-        ChatProcessorRegistry.register(ValidatorPreChatProcessor)
-        ChatProcessorRegistry.register(SlowChatPreChatProcessor)
-
-        ChatProcessorRegistry.register(LogPostChatProcessor)
-        ChatProcessorRegistry.register(AiModerationPostChatProcessor)
-        ChatProcessorRegistry.register(PrivateMessageSpyPostChatProcessor)
+        ChatProcessorRegistry.registerDefaults(CorrectViewersPreChatProcessor, FormatPreChatProcessor)
     }
 
     override suspend fun onEnable() {

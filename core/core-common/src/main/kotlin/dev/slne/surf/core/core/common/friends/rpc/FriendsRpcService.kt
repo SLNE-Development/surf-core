@@ -12,8 +12,9 @@ import java.util.*
  * Friend requests and friendships stored by the microservice.
  *
  * The clients check the preconditions (already friends, request already sent, ...) against their
- * synchronized state before calling. Only the checks that need data the clients do not have
- * (ignores, cooldowns) are done here.
+ * synchronized state before calling, to answer without a round trip. The microservice checks them
+ * again against the database, which is the only place two servers acting at once cannot both pass,
+ * and answers every expected failure with a sealed result instead of an exception.
  */
 @RpcService
 interface FriendsRpcService {
@@ -21,11 +22,14 @@ interface FriendsRpcService {
     suspend fun findAllFriendRequests(): List<FriendRequest>
 
     /**
-     * Stores a request from [senderUuid] to [targetUuid], unless one of both ignores the other
+     * Stores a request from [senderUuid] to [targetUuid], unless both are already friends
+     * ([FriendRequestCreateResult.AlreadyFriends]), [targetUuid] already sent [senderUuid] one
+     * ([FriendRequestCreateResult.AlreadyReceivedFriendRequest]), one of both ignores the other
      * ([FriendRequestCreateResult.Blocked]), [targetUuid] turned off the setting `friend:requests`
-     * ([FriendRequestCreateResult.RequestsDisabled]) or [senderUuid] is on cooldown for
-     * [targetUuid] ([FriendRequestCreateResult.OnCooldown]), checked in this order. [privileges]
-     * lift the ignore of [targetUuid] and the cooldown.
+     * ([FriendRequestCreateResult.RequestsDisabled]), [senderUuid] is on cooldown for [targetUuid]
+     * ([FriendRequestCreateResult.OnCooldown]) or the request is already pending
+     * ([FriendRequestCreateResult.AlreadySentFriendRequest]), checked in this order. [privileges]
+     * lift the ignore of [targetUuid] and the cooldown. [senderUuid] and [targetUuid] must differ.
      */
     suspend fun createFriendRequest(
         senderUuid: UUID,
@@ -39,13 +43,18 @@ interface FriendsRpcService {
      */
     suspend fun deleteFriendRequestCooldowns(senderUuid: UUID, targetUuid: UUID?): Int
 
-    /** Removes the request from [senderUuid] to [targetUuid] and puts [senderUuid] on the withdraw cooldown. */
+    /**
+     * Removes the request from [senderUuid] to [targetUuid] and puts [senderUuid] on the withdraw
+     * cooldown; [FriendRequestRemoveResult.NotSentFriendRequest] if there was none.
+     */
     suspend fun revokeFriendRequest(senderUuid: UUID, targetUuid: UUID): FriendRequestRemoveResult
 
     /**
-     * Removes the request from [senderUuid] to [targetUuid]; [FriendRequestState.ACCEPT] also creates
-     * the friendship and returns both stored directions ([FriendRequestAnswer.Accepted]),
-     * [FriendRequestState.DECLINE] puts [senderUuid] on the decline cooldown.
+     * Removes the request from [senderUuid] to [targetUuid], in one transaction with the rest:
+     * [FriendRequestState.ACCEPT] also removes a request in the other direction and creates the
+     * friendship, returning both stored directions ([FriendRequestAnswer.Accepted]);
+     * [FriendRequestState.DECLINE] puts [senderUuid] on the decline cooldown. Without a pending
+     * request nothing happens ([FriendRequestAnswer.NotFound]).
      */
     suspend fun answerFriendRequest(
         senderUuid: UUID,
@@ -56,6 +65,9 @@ interface FriendsRpcService {
     /** Every friendship, stored once per direction. */
     suspend fun findAllFriendships(): List<Friendship>
 
-    /** Removes the friendship between [senderUuid] and [targetUuid] in both directions. */
+    /**
+     * Removes the friendship between [senderUuid] and [targetUuid] in both directions;
+     * [FriendshipRemoveResult.NotFriends] if there was none.
+     */
     suspend fun deleteFriendship(senderUuid: UUID, targetUuid: UUID): FriendshipRemoveResult
 }

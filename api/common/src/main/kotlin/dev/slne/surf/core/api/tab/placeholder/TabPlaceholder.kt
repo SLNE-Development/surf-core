@@ -5,10 +5,10 @@ import net.kyori.adventure.text.Component
 /**
  * Represents a value that can be referenced from tab list header and footer templates.
  *
- * Registered placeholders are known to the tab list and can therefore be updated selectively.
- * Templates referencing this placeholder are re-rendered only when [updates] indicates that its value
- * may have changed. The newly resolved value is compared with the previously captured value so
- * unchanged placeholders do not cause unnecessary output updates.
+ * Registered placeholders are known to the tab list: [updates] tells it when their value may have
+ * changed, so it starts an update then instead of polling. An update reads every placeholder the
+ * templates contain (see [UpdateCondition]), and a player is only sent the header and the footer
+ * when the rendered result changed.
  *
  * This differs from unknown placeholders, whose changes cannot be observed directly and therefore
  * require periodic per-player rendering.
@@ -31,8 +31,8 @@ interface TabPlaceholder {
     /**
      * Resolves the current value of this placeholder.
      *
-     * The returned component is compared with the previously captured value to determine whether
-     * templates referencing this placeholder need to produce an update.
+     * Called synchronously during every tab list update, not only when [updates] fires, so it has to
+     * be cheap and must not block.
      *
      * @return the current placeholder value
      */

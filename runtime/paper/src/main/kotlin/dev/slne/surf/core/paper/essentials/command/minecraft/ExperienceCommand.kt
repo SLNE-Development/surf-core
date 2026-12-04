@@ -1,10 +1,15 @@
 package dev.slne.surf.core.paper.essentials.command.minecraft
 
+import dev.slne.surf.core.paper.command.visibleEntitySelectorArgumentManyPlayers
+import dev.slne.surf.core.paper.command.visibleEntitySelectorArgumentOnePlayer
 import dev.jorel.commandapi.arguments.Argument
 import dev.jorel.commandapi.kotlindsl.*
 import dev.slne.surf.core.core.client.i18n.language
 import dev.slne.surf.core.core.client.i18n.sendTranslated
 import dev.slne.surf.core.core.common.permission.CorePermissions
+import dev.slne.surf.core.paper.essentials.command.failTranslated
+import dev.slne.surf.core.paper.essentials.command.forEachOwned
+import dev.slne.surf.core.paper.essentials.command.runOwned
 import dev.slne.surf.core.paper.essentials.command.targetPlaceholders
 import org.bukkit.entity.Player
 
@@ -15,7 +20,7 @@ fun experienceCommand() = commandTree("experience") {
     withPermission(CorePermissions.Essentials.EXPERIENCE_COMMAND)
 
     literalArgument("add") {
-        entitySelectorArgumentManyPlayers("targets") {
+        visibleEntitySelectorArgumentManyPlayers("targets") {
             integerArgument("amount") {
                 addExecutor(ExperienceUnit.POINTS, sign = 1)
                 literalArgument("levels") { addExecutor(ExperienceUnit.LEVELS, sign = 1) }
@@ -26,7 +31,7 @@ fun experienceCommand() = commandTree("experience") {
 
     // essentials addition: the same as `add` with a negative amount.
     literalArgument("remove") {
-        entitySelectorArgumentManyPlayers("targets") {
+        visibleEntitySelectorArgumentManyPlayers("targets") {
             integerArgument("amount") {
                 addExecutor(ExperienceUnit.POINTS, sign = -1)
                 literalArgument("levels") { addExecutor(ExperienceUnit.LEVELS, sign = -1) }
@@ -36,7 +41,7 @@ fun experienceCommand() = commandTree("experience") {
     }
 
     literalArgument("query") {
-        entitySelectorArgumentOnePlayer("target") {
+        visibleEntitySelectorArgumentOnePlayer("target") {
             // essentials addition: levels and points in one message.
             anyExecutor { executor, args ->
                 val target: Player by args
@@ -71,7 +76,7 @@ fun experienceCommand() = commandTree("experience") {
     }
 
     literalArgument("set") {
-        entitySelectorArgumentManyPlayers("targets") {
+        visibleEntitySelectorArgumentManyPlayers("targets") {
             integerArgument("amount", min = 0) {
                 setExecutor(ExperienceUnit.POINTS)
                 literalArgument("levels") { setExecutor(ExperienceUnit.LEVELS) }
@@ -88,10 +93,12 @@ private fun Argument<*>.addExecutor(unit: ExperienceUnit, sign: Int) {
         val targets: Collection<Player> by args
         val amount: Int by args
 
-        targets.forEach {
-            when (unit) {
-                ExperienceUnit.POINTS -> it.giveExp(amount * sign)
-                ExperienceUnit.LEVELS -> it.giveExpLevels(amount * sign)
+        targets.forEach { target ->
+            target.runOwned {
+                when (unit) {
+                    ExperienceUnit.POINTS -> it.giveExp(amount * sign)
+                    ExperienceUnit.LEVELS -> it.giveExpLevels(amount * sign)
+                }
             }
         }
 
@@ -110,26 +117,28 @@ private fun Argument<*>.setExecutor(unit: ExperienceUnit) {
         val targets: Collection<Player> by args
         val amount: Int by args
 
-        val changed = when (unit) {
-            ExperienceUnit.LEVELS -> targets.onEach { it.level = amount }
-            // Vanilla: points within the current level; players whose level needs fewer points are skipped.
-            ExperienceUnit.POINTS -> targets.filter { player ->
-                val progress = experienceProgressForPoints(amount, player.experiencePointsNeededForNextLevel)
-                    ?: return@filter false
-                player.exp = progress
-                true
+        executor.forEachOwned(targets, { player ->
+            when (unit) {
+                ExperienceUnit.LEVELS -> {
+                    player.level = amount
+                    true
+                }
+                // Vanilla: points within the current level; players whose level needs fewer points are skipped.
+                ExperienceUnit.POINTS -> {
+                    val progress = experienceProgressForPoints(amount, player.experiencePointsNeededForNextLevel)
+                    if (progress != null) player.exp = progress
+                    progress != null
+                }
             }
-        }
+        }) { results ->
+            val changed = results.filter { it.second }.map { it.first }
+            if (changed.isEmpty()) executor.failTranslated("essentials.experience.points-too-high")
 
-        if (changed.isEmpty()) {
-            executor.sendTranslated("essentials.experience.points-too-high")
-            return@anyExecutor
+            executor.sendTranslated(
+                if (unit == ExperienceUnit.LEVELS) "essentials.experience.set-levels" else "essentials.experience.set-points",
+                *targetPlaceholders(executor.language(), changed),
+                "amount" to amount,
+            )
         }
-
-        executor.sendTranslated(
-            if (unit == ExperienceUnit.LEVELS) "essentials.experience.set-levels" else "essentials.experience.set-points",
-            *targetPlaceholders(executor.language(), changed),
-            "amount" to amount,
-        )
     }
 }

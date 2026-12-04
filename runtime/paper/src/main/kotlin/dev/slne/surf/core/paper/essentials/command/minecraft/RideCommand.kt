@@ -1,5 +1,9 @@
 package dev.slne.surf.core.paper.essentials.command.minecraft
 
+import dev.slne.surf.core.paper.command.visibleEntitySelectorArgumentOneEntity
+import org.bukkit.Bukkit
+import dev.slne.surf.core.paper.essentials.command.forEachOwned
+import dev.slne.surf.core.paper.essentials.command.failTranslated
 import dev.jorel.commandapi.kotlindsl.*
 import dev.slne.surf.core.core.client.i18n.sendTranslated
 import dev.slne.surf.core.core.common.permission.CorePermissions
@@ -48,29 +52,28 @@ internal fun <T> selfAndPassengers(root: T, passengersOf: (T) -> Collection<T>):
  */
 fun rideCommand() = commandTree("ride") {
     withPermission(CorePermissions.Essentials.RIDE_COMMAND)
-    entitySelectorArgumentOneEntity("target") {
+    visibleEntitySelectorArgumentOneEntity("target") {
         anyExecutor { executor, args ->
             val target: Entity by args
             val rider = executor.commandSourceEntity()
-            if (rider == null) {
-                executor.sendTranslated("essentials.ride.entities-only")
-                return@anyExecutor
+                ?: executor.failTranslated("essentials.ride.entities-only")
+
+            executor.forEachOwned(listOf(rider), { mount(executor, it, target, allowPlayerVehicle = true) }) { results ->
+                if (results.any { it.second }) executor.sendTranslated("essentials.ride.riding", "vehicle" to target.name)
             }
-
-            if (!mount(executor, rider, target, allowPlayerVehicle = true)) return@anyExecutor
-
-            executor.sendTranslated("essentials.ride.riding", "vehicle" to target.name)
         }
 
         literalArgument("mount") {
-            entitySelectorArgumentOneEntity("vehicle") {
+            visibleEntitySelectorArgumentOneEntity("vehicle") {
                 anyExecutor { executor, args ->
                     val target: Entity by args
                     val vehicle: Entity by args
 
-                    if (!mount(executor, target, vehicle, allowPlayerVehicle = false)) return@anyExecutor
-
-                    executor.sendTranslated("essentials.ride.mounted", "rider" to target.name, "vehicle" to vehicle.name)
+                    executor.forEachOwned(listOf(target), { mount(executor, it, vehicle, allowPlayerVehicle = false) }) { results ->
+                        if (results.any { it.second }) {
+                            executor.sendTranslated("essentials.ride.mounted", "rider" to target.name, "vehicle" to vehicle.name)
+                        }
+                    }
                 }
             }
         }
@@ -78,16 +81,11 @@ fun rideCommand() = commandTree("ride") {
         literalArgument("dismount") {
             anyExecutor { executor, args ->
                 val target: Entity by args
-                val vehicle = target.vehicle
 
-                if (vehicle == null) {
-                    executor.sendTranslated("essentials.ride.not-riding", "rider" to target.name)
-                    return@anyExecutor
+                executor.forEachOwned(listOf(target), { it.leaveVehicle() }) { results ->
+                    if (results.none { it.second }) executor.failTranslated("essentials.ride.not-riding", "rider" to target.name)
+                    executor.sendTranslated("essentials.ride.dismounted", "rider" to target.name)
                 }
-
-                vehicle.removePassenger(target)
-
-                executor.sendTranslated("essentials.ride.dismounted", "rider" to target.name)
             }
         }
     }
@@ -123,7 +121,8 @@ private fun mount(executor: CommandSender, rider: Entity, vehicle: Entity, allow
         return false
     }
 
-    if (!vehicle.addPassenger(rider)) {
+    // Folia: an entity can only mount a vehicle of its own region, this runs on the rider's thread.
+    if (!Bukkit.isOwnedByCurrentRegion(vehicle) || !vehicle.addPassenger(rider)) {
         executor.sendTranslated("essentials.ride.mount-failed", "rider" to rider.name, "vehicle" to vehicle.name)
         return false
     }

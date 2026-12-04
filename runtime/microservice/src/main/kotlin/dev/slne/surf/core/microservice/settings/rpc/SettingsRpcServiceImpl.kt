@@ -18,4 +18,8 @@ object SettingsRpcServiceImpl : SettingsRpcService {
     override suspend fun savePlayerSetting(playerUuid: UUID, settingName: String, value: String) {
         PlayerSettingsRepository.savePlayerSetting(playerUuid, settingName, value)
     }
+
+    override suspend fun savePlayerSettings(playerUuid: UUID, values: Map<String, String>) {
+        PlayerSettingsRepository.savePlayerSettings(playerUuid, values)
+    }
 }

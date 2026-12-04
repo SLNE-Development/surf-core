@@ -1,6 +1,6 @@
 package dev.slne.surf.core.paper.contentcreator.listener
 
-import com.github.shynixn.mccoroutine.folia.launch
+import dev.slne.surf.core.paper.coroutine.launchIo
 import dev.slne.surf.core.core.client.contentcreator.client.ContentClientManager
 import dev.slne.surf.core.core.client.contentcreator.service.ContentCreatorService
 import dev.slne.surf.core.paper.plugin
@@ -16,7 +16,7 @@ object PlayerConnectionListener : Listener {
 
         ContentCreatorService.beginSession(playerUuid)
 
-        plugin.launch {
+        plugin.launchIo {
             ContentCreatorService.cacheCreator(playerUuid)
             ContentClientManager.enableStreamEventListener(playerUuid)
         }
@@ -26,7 +26,7 @@ object PlayerConnectionListener : Listener {
     fun onDisconnect(event: PlayerQuitEvent) {
         val creator = ContentCreatorService.endSession(event.player.uniqueId) ?: return
 
-        plugin.launch {
+        plugin.launchIo {
             ContentClientManager.disableStreamEventListener(creator)
         }
     }

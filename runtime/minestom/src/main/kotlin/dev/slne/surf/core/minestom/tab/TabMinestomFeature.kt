@@ -18,13 +18,15 @@ import net.minestom.server.entity.Player
 object TabMinestomFeature : MinestomFeature {
     override val id = "tab"
 
+    private var luckPermsSubscription: AutoCloseable? = null
+
     override suspend fun onLoad() {
         TablistConfigFile.init()
         TabRedisLoader.register()
 
         TablistService.start()
 
-        subscribeToLuckPermsUserChanges(LuckPermsHook::updatePlayerInTablist)
+        luckPermsSubscription = subscribeToLuckPermsUserChanges(LuckPermsHook::updatePlayerInTablist)
         ClanHook.createListeners()
         ContentCreatorHook.registerListener()
         FriendsHook.createListeners()
@@ -38,6 +40,8 @@ object TabMinestomFeature : MinestomFeature {
 
     override suspend fun onDisable() {
         SurfEventBus.unregisterListeners(AfkListener)
+        luckPermsSubscription?.close()
+        luckPermsSubscription = null
         TablistService.stop()
     }
 

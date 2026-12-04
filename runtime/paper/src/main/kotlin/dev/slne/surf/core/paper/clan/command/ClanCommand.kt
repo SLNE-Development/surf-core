@@ -11,9 +11,6 @@ import dev.jorel.commandapi.kotlindsl.subcommand
 import dev.slne.surf.api.core.command.args.awaiting
 import dev.slne.surf.api.core.command.args.awaitingOrNull
 import dev.slne.surf.api.paper.command.args.asyncSignedMessageArgument
-import dev.slne.surf.core.api.chat.SurfChatApi
-import dev.slne.surf.core.api.chat.message.MessageData
-import dev.slne.surf.core.api.chat.message.MessageType
 import dev.slne.surf.core.api.clan.SurfClanApi
 import dev.slne.surf.core.api.clan.clan.Clan
 import dev.slne.surf.core.api.clan.clan.ClanTagColor
@@ -27,9 +24,9 @@ import dev.slne.surf.core.api.player.SurfPlayer
 import dev.slne.surf.core.core.common.player.lastKnownNameOrUuid
 import dev.slne.surf.core.api.server.SurfServer
 import dev.slne.surf.core.core.client.clan.chat.formatClanChatMessage
-import dev.slne.surf.core.core.client.clan.chat.sendClanChatMessage
 import dev.slne.surf.core.core.client.clan.command.ClanAdminActor
 import dev.slne.surf.core.core.client.clan.command.ClanAdminCommands
+import dev.slne.surf.core.core.client.clan.chat.sendClanChat
 import dev.slne.surf.core.core.client.clan.command.ClanCommands
 import dev.slne.surf.core.core.client.clan.command.DISCORD_LINK_SUGGESTIONS
 import dev.slne.surf.core.core.client.clan.command.REMOVE_DISCORD_LINK
@@ -40,7 +37,6 @@ import dev.slne.surf.core.core.client.clan.command.handleLeaveClick
 import dev.slne.surf.core.core.client.clan.command.ClanArgumentNames
 import dev.slne.surf.core.core.client.i18n.language
 import dev.slne.surf.core.core.client.i18n.translate
-import dev.slne.surf.core.core.client.util.prefixedName
 import dev.slne.surf.core.core.common.permission.CorePermissions
 import dev.slne.surf.core.paper.command.CONFIRMATION_LIFETIME
 import dev.slne.surf.core.paper.command.PaperAdminAction
@@ -53,10 +49,8 @@ import dev.slne.surf.core.paper.command.playerClickEvent
 import dev.slne.surf.core.paper.command.playerExecutorSuspend
 import dev.slne.surf.core.paper.command.reply
 import dev.slne.surf.core.paper.command.toggleArgument
-import java.time.OffsetDateTime
 import java.util.*
 import net.kyori.adventure.chat.SignedMessage
-import net.kyori.adventure.text.Component
 import net.kyori.adventure.text.format.ShadowColor
 import net.kyori.adventure.text.format.TextColor
 import org.bukkit.command.CommandSender
@@ -266,23 +260,7 @@ private fun clanChatCommand(name: String) = CommandAPICommand(name).apply {
     playerExecutorSuspend { player, args ->
         val clan = SurfClanApi.findClanByPlayer(player.uniqueId) ?: failCommand(player.translate("clan.common.not-in-clan"))
         val message = args.awaiting<SignedMessage>(MESSAGE)
-        val formatted = formatClanChatMessage(message.message(), prefixedName(player.uniqueId, player.name))
-
-        sendClanChatMessage(player.uniqueId, clan, message, formatted)
-
-        val messageData = MessageData(
-            message = Component.text(message.message()),
-            messageUuid = UUID.randomUUID(),
-            sender = player.uniqueId,
-            receiver = null,
-            sentAt = OffsetDateTime.now(),
-            server = SurfServer.current().name,
-            signature = message.signature(),
-            type = MessageType("CLAN_CHAT")
-        )
-
-        SurfChatApi.logMessage(messageData)
-        SurfChatApi.passAutoMod(messageData)
+        sendClanChat(player.uniqueId, player.name, clan, message)
     }
 }
 

@@ -4,11 +4,16 @@ import com.google.auto.service.AutoService
 import dev.slne.surf.core.core.common.CORE_CONNECTION_NAME
 import dev.slne.surf.core.core.common.CoreSerializerModule
 import dev.slne.surf.core.core.common.change.Changes
+import dev.slne.surf.core.core.common.protocol.CoreInfoRpcService
+import dev.slne.surf.core.core.common.util.runShutdownSteps
 import dev.slne.surf.core.microservice.chat.ChatMicroserviceModule
 import dev.slne.surf.core.microservice.clan.ClanMicroserviceModule
 import dev.slne.surf.core.microservice.commandcontrol.CommandControlMicroserviceModule
 import dev.slne.surf.core.microservice.config.ConfigMicroserviceModule
 import dev.slne.surf.core.microservice.connection.ConnectionMicroserviceModule
+import dev.slne.surf.core.microservice.db.BootstrapLock
+import dev.slne.surf.core.microservice.db.migration.CoreMigrations
+import dev.slne.surf.core.microservice.db.migration.SchemaMigrationRunner
 import dev.slne.surf.core.microservice.deathmessages.DeathMessagesMicroserviceModule
 import dev.slne.surf.core.microservice.error.MicroserviceErrorReporting
 import dev.slne.surf.core.microservice.friends.FriendsMicroserviceModule
@@ -16,6 +21,7 @@ import dev.slne.surf.core.microservice.i18n.TranslationsMicroserviceModule
 import dev.slne.surf.core.microservice.monitoring.MicroserviceMonitoring
 import dev.slne.surf.core.microservice.player.PlayerMicroserviceModule
 import dev.slne.surf.core.microservice.playtime.PlaytimeMicroserviceModule
+import dev.slne.surf.core.microservice.protocol.CoreInfoRpcServiceImpl
 import dev.slne.surf.core.microservice.settings.SettingsMicroserviceModule
 import dev.slne.surf.core.microservice.shrieker.ShriekerMicroserviceModule
 import dev.slne.surf.core.microservice.transaction.TransactionMicroserviceModule
@@ -84,7 +90,10 @@ class CoreMicroservice : Microservice() {
         modules.forEach { it.loadConfig(dataPath) }
 
         suspendTransaction {
-            modules.forEach { it.createTables() }
+            BootstrapLock.withLock {
+                modules.forEach { it.createTables() }
+                SchemaMigrationRunner.migrate(CoreMigrations.all)
+            }
         }
 
         MicroserviceMonitoring.registerRedis(redisApi)
@@ -92,6 +101,7 @@ class CoreMicroservice : Microservice() {
         Changes.connect(redisApi)
         MicroserviceMonitoring.start(redisApi, databaseApi)
 
+        rabbitApi.registerRpcService<CoreInfoRpcService>(CoreInfoRpcServiceImpl)
         modules.forEach { it.registerRpcServices(rabbitApi) }
 
         rabbitApi.freezeAndConnect()
@@ -100,15 +110,26 @@ class CoreMicroservice : Microservice() {
         modules.forEach { it.start() }
     }
 
+    /**
+     * Also called after a failed bootstrap (on connections that never opened). Every step runs
+     * even when an earlier one throws, so one failing module never leaves RabbitMQ, Redis or the
+     * database open.
+     */
     override suspend fun onDisable() {
-        modules.forEach { it.stop() }
-        MicroserviceMonitoring.rabbitConnected(false)
-        MicroserviceMonitoring.stop()
-        rabbitApi.disconnect()
-        Changes.disconnect()
-        withContext(Dispatchers.IO) { redisApi.disconnect() }
-        redisInstance.shutdown()
-        databaseApi.shutdown()
-        MicroserviceErrorReporting.shutdown()
+        runShutdownSteps {
+            for (module in modules) {
+                step("module ${module::class.simpleName}") { module.stop() }
+            }
+            step("monitoring") {
+                MicroserviceMonitoring.rabbitConnected(false)
+                MicroserviceMonitoring.stop()
+            }
+            step("rabbitmq") { rabbitApi.disconnect() }
+            step("change bus") { Changes.close() }
+            step("redis") { withContext(Dispatchers.IO) { redisApi.disconnect() } }
+            step("redis instance") { redisInstance.shutdown() }
+            step("database") { databaseApi.shutdown() }
+            step("error reporting") { MicroserviceErrorReporting.shutdown() }
+        }
     }
 }

@@ -1,12 +1,10 @@
 package dev.slne.surf.core.minestom.core
 
 import dev.slne.surf.api.minestom.player.PlayerLimit
-import dev.slne.surf.core.api.event.SurfServerOnlineEvent
-import dev.slne.surf.core.api.event.SurfServerStartEvent
-import dev.slne.surf.core.api.event.SurfServerStoppingEvent
 import dev.slne.surf.core.api.server.SurfServer
 import dev.slne.surf.core.api.server.state.SurfServerState
 import dev.slne.surf.core.core.client.SurfCoreClient
+import dev.slne.surf.core.core.client.server.ServerLifecycle
 import dev.slne.surf.core.core.client.permission.LuckPermsPermissionRegistrar
 import dev.slne.surf.core.core.common.event.SurfEventBus
 import dev.slne.surf.core.core.common.server.SurfServerService
@@ -47,10 +45,11 @@ object CoreMinestomFeature : MinestomFeature {
     }
 
     /**
-     * Registers this server in the network (starting, then running). Called by the plugin right
-     * after Redis is connected, before any feature is enabled.
+     * Registers this server in the network as starting. Called by the plugin right after Redis is
+     * connected, still while loading (other plugins may rely on this server existing); it becomes
+     * running in [markRunning], after the last feature is enabled.
      */
-    suspend fun registerServer() {
+    fun registerServer() {
         val server = SurfServer(
             name = surfServerConfig.serverName,
             displayName = surfServerConfig.serverDisplayName,
@@ -61,11 +60,14 @@ object CoreMinestomFeature : MinestomFeature {
             startedAt = OffsetDateTime.now(),
         )
 
-        SurfEventBus.fire(SurfServerStartEvent(server.name))
-        SurfServerService.addServer(server)
+        ServerLifecycle.registerStarting(server)
+    }
 
-        SurfEventBus.fire(SurfServerOnlineEvent(server.name))
-        SurfServerService.changeState(server, SurfServerState.RUNNING)
+    /** Sets this server to `RUNNING` and announces it; called after the last feature is enabled. */
+    fun markRunning() {
+        val server = SurfServerService.getServerByName(surfServerConfig.serverName)
+            ?: error("Server ${surfServerConfig.serverName} is not registered")
+        ServerLifecycle.markRunning(server, onlineAnnouncedByLauncher = ServerLifecycle.launcherAnnouncesOnline)
     }
 
     override suspend fun onEnable() {
@@ -82,11 +84,7 @@ object CoreMinestomFeature : MinestomFeature {
     override suspend fun onDisable() {
         val server = SurfServerService.getServerByName(surfServerConfig.serverName)
 
-        if (server != null) {
-            SurfEventBus.fire(SurfServerStoppingEvent(server.name))
-            SurfServerService.changeState(server, SurfServerState.STOPPING)
-            SurfServerService.removeServer(server)
-        }
+        if (server != null) ServerLifecycle.unregister(server)
 
         permissionRegistration?.close()
         permissionRegistration = null

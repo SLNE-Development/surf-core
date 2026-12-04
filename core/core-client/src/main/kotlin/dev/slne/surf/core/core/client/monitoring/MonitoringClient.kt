@@ -13,6 +13,7 @@ import dev.slne.surf.monitoring.MonitoringRuntime
 import dev.slne.surf.monitoring.error.SurfErrorReporter
 import dev.slne.surf.monitoring.loki.LokiOptions
 import dev.slne.surf.monitoring.metrics.SurfMetrics
+import dev.slne.surf.monitoring.privacy.LogPrivacy
 import java.util.*
 import java.util.concurrent.ConcurrentHashMap
 import kotlin.time.Duration.Companion.seconds
@@ -43,8 +44,17 @@ data class MonitoringConfig(
     val lokiMinimumLevel: String = "INFO",
     /** Loaded chunks, entities and players per world (Paper). */
     val worldMetrics: Boolean = true,
+    /** Loggers whose lines are never shipped: exact names, or prefixes ending in `.`. */
+    val lokiExcludedLoggers: List<String> = emptyList(),
+    /** Removes IP addresses and the arguments of [privateCommands] from shipped lines and error reports' log lines. */
+    val lokiRedact: Boolean = true,
+    /** Commands whose arguments are never shipped to Loki (private messages, login plugins). */
+    val privateCommands: List<String> = LogPrivacy.DEFAULT_PRIVATE_COMMANDS.sorted(),
 ) {
-    fun lokiOptions() = LokiOptions(lokiBatchSize, lokiFlushMillis, lokiBufferSize, lokiMinimumLevel)
+    fun lokiOptions() = LokiOptions(
+        lokiBatchSize, lokiFlushMillis, lokiBufferSize, lokiMinimumLevel,
+        lokiExcludedLoggers.toSet(), lokiRedact, privateCommands.toSet(),
+    )
 }
 
 /**
@@ -83,7 +93,8 @@ object MonitoringClient {
 
     /**
      * Samples the length of every queue every [QUEUE_SAMPLE_SECONDS] (`surf_core_queue_length`).
-     * Started by the proxy only, which runs the queues, so each queue has one series.
+     * Started by proxies only: the lengths are read from Redis and the same on every node, so the
+     * backends (which own the queues and run their transfers) would only repeat them.
      */
     fun startQueueSampler() {
         queueSampler?.cancel()

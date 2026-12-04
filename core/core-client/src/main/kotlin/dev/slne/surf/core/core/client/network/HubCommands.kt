@@ -12,11 +12,19 @@ import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.util.*
+import kotlin.time.Duration.Companion.seconds
+import kotlinx.coroutines.withTimeoutOrNull
 import net.kyori.adventure.audience.Audience
 
 /** The player commands `/hub` and `/whereami` of Paper and Minestom. */
 object HubCommands {
     private val berlinZone = ZoneId.of("Europe/Berlin")
+
+    /** How long one lobby may take to accept the player before the next one is tried. */
+    private val HUB_ATTEMPT_TIMEOUT = 8.seconds
+
+    /** How long `/hub` tries in total. */
+    private val HUB_TOTAL_TIMEOUT = 20.seconds
 
     /**
      * Sends [player] (who is [audience]) to the lobby server with the fewest players that accepts
@@ -32,7 +40,11 @@ object HubCommands {
         val playerCounts = PlayerSessionService.countsByServer()
         val servers = SurfCoreApi.getServerByCategory("lobby").sortedBy { playerCounts.getInt(it.name) }
 
-        val sent = servers.any { server -> player.send(server).isSuccessful() }
+        val sent = withTimeoutOrNull(HUB_TOTAL_TIMEOUT) {
+            servers.any { server ->
+                withTimeoutOrNull(HUB_ATTEMPT_TIMEOUT) { player.send(server) }?.isSuccessful() == true
+            }
+        } == true
         audience.sendTranslated(if (sent) "hub.hub.success" else "hub.hub.no-server")
     }
 

@@ -2,6 +2,7 @@ package dev.slne.surf.core.microservice.i18n.rpc
 
 import dev.slne.surf.core.core.common.change.ChangeTypes
 import dev.slne.surf.core.core.common.change.Changes
+import dev.slne.surf.core.core.common.i18n.DateTimePatterns
 import dev.slne.surf.core.core.common.i18n.rpc.TranslationSetResult
 import dev.slne.surf.core.core.common.i18n.rpc.TranslationSeedResult
 import dev.slne.surf.core.core.common.i18n.rpc.TranslationSeedResult.Status as TranslationSeedStatus
@@ -10,6 +11,7 @@ import dev.slne.surf.core.core.common.i18n.rpc.TranslationsRpcService
 import dev.slne.surf.core.i18n.Languages
 import dev.slne.surf.core.i18n.TranslationNamespaces
 import dev.slne.surf.core.i18n.text.TextParser
+import dev.slne.surf.core.microservice.i18n.TranslationsMicroserviceModule
 import dev.slne.surf.core.microservice.i18n.repository.TranslationRepository
 import dev.slne.surf.database.libs.org.jetbrains.exposed.v1.r2dbc.transactions.suspendTransaction
 
@@ -41,6 +43,11 @@ class TranslationsRpcServiceImpl(
             )
         }
 
+        // a pattern key holds a DateTimeFormatter pattern: a broken one would fail every caller
+        if (key in DateTimePatterns.KEYS) {
+            DateTimePatterns.problem(text)?.let { return TranslationSetResult(Status.INVALID_TEXT, listOf("date-time pattern: $it")) }
+        }
+
         val warnings = placeholderWarnings(lang, key, parsed.placeholderNames)
 
         TranslationRepository.set(lang, key, text)
@@ -66,6 +73,7 @@ class TranslationsRpcServiceImpl(
         val skipped = (texts.keys - supported.keys).sorted().map { "language '$it' is not supported" }
 
         val result = suspendTransaction { TranslationRepository.seed(supported, namespace) }
+        TranslationsMicroserviceModule.warnDrifted(result.drifted)
         for ((language, keys) in result.changedKeys) Changes.publish(ChangeTypes.translation(language, keys))
 
         return TranslationSeedResult(TranslationSeedStatus.SEEDED, result.inserted, result.refreshed, skipped)

@@ -12,6 +12,8 @@ import java.net.URI
  * @property metricsToken the bearer token of the metrics endpoint; without it the endpoint does
  *   not start (fail closed)
  * @property metricsAddress what this process announces as its scrape target (`host:port`)
+ * @property metricsBind the local address the metrics endpoint listens on (e.g. the WARP
+ *   address); all interfaces when `null`
  * @property network the `network` label of every log line and metric
  */
 data class MonitoringEnvironment(
@@ -23,6 +25,7 @@ data class MonitoringEnvironment(
     val metricsAddress: String? = null,
     val network: String = DEFAULT_NETWORK,
     val prefix: String = DEFAULT_PREFIX,
+    val metricsBind: String? = null,
 ) {
     val logShipping: Boolean get() = lokiPushUrl != null
     val metricsEndpoint: Boolean get() = metricsPort != null && metricsToken != null
@@ -37,6 +40,7 @@ data class MonitoringEnvironment(
         const val METRICS_PORT = "METRICS_PORT"
         const val METRICS_TOKEN = "METRICS_TOKEN"
         const val METRICS_ADDRESS = "METRICS_ADDRESS"
+        const val METRICS_BIND = "METRICS_BIND"
         const val NETWORK = "NETWORK"
 
         const val DEFAULT_PREFIX = "SURF_"
@@ -54,6 +58,7 @@ data class MonitoringEnvironment(
                 metricsAddress = value(METRICS_ADDRESS),
                 network = value(NETWORK) ?: DEFAULT_NETWORK,
                 prefix = prefix,
+                metricsBind = value(METRICS_BIND),
             )
         }
 

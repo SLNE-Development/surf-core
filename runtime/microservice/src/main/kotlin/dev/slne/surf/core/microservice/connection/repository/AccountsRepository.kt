@@ -43,19 +43,20 @@ object AccountsRepository {
 
     private val json = Json { ignoreUnknownKeys = true }
 
-    private val discordNameCache = Caffeine.newBuilder()
-        .maximumSize(10_000)
-        .expireAfterWrite(30, TimeUnit.MINUTES)
-        .asLoadingCache<Long, String> { fetchDiscordName(it) }
+    /**
+     * Whether the website's [AccountsTable] exists, checked at startup by
+     * [dev.slne.surf.core.microservice.connection.ConnectionMicroserviceModule]. Without it every
+     * player counts as not linked.
+     */
+    @Volatile
+    var tableAvailable = true
 
-    private val twitchNameCache = Caffeine.newBuilder()
-        .maximumSize(10_000)
-        .expireAfterWrite(30, TimeUnit.MINUTES)
-        .asLoadingCache<Long, String> { fetchTwitchName(it) }
+    private val discordNames = AccountNames { fetchDiscordName(it) }
+    private val twitchNames = AccountNames { fetchTwitchName(it) }
 
     suspend fun findDiscordConnection(minecraftUuid: UUID): DiscordConnection? {
         val discordId = findLinkedProviderAccountId(PROVIDER_DISCORD, minecraftUuid) ?: return null
-        return DiscordConnection(discordId = discordId, discordName = discordNameCache.get(discordId))
+        return DiscordConnection(discordId = discordId, discordName = discordNames.nameOrId(discordId))
     }
 
     suspend fun findDiscordAccountId(minecraftUuid: UUID): Long? =
@@ -63,7 +64,7 @@ object AccountsRepository {
 
     suspend fun findTwitchConnection(minecraftUuid: UUID): TwitchConnection? {
         val twitchId = findLinkedProviderAccountId(PROVIDER_TWITCH, minecraftUuid) ?: return null
-        return TwitchConnection(twitchId = twitchId, twitchName = twitchNameCache.get(twitchId))
+        return TwitchConnection(twitchId = twitchId, twitchName = twitchNames.nameOrId(twitchId))
     }
 
     /**
@@ -71,6 +72,13 @@ object AccountsRepository {
      * linked to the same user, so the caller can update it.
      */
     suspend fun unlinkMinecraftAccount(
+        minecraftUuid: UUID
+    ): UnlinkResult {
+        if (!tableAvailable) return UnlinkResult.NotLinked
+        return unlinkLinkedMinecraftAccount(minecraftUuid)
+    }
+
+    private suspend fun unlinkLinkedMinecraftAccount(
         minecraftUuid: UUID
     ): UnlinkResult = suspendTransaction {
         val deletedMinecraftAccount = AccountsTable
@@ -102,7 +110,7 @@ object AccountsRepository {
     private suspend fun findLinkedProviderAccountId(
         provider: String,
         minecraftUuid: UUID
-    ): Long? = suspendTransaction {
+    ): Long? = if (!tableAvailable) null else suspendTransaction {
         val accountId = AccountsTable
             .select(AccountsTable.providerAccountId)
             .where(linkedAccountCondition(provider, minecraftUuid))
@@ -142,15 +150,21 @@ object AccountsRepository {
             user.stringOrNull("global_name") ?: user.stringOrNull("username")
         }
 
+    /**
+     * The Twitch **login** (lower-case channel name): clients look streams and channels up by it
+     * (`TwitchConnection.twitchName`), which a localized display name would break.
+     */
     private suspend fun fetchTwitchName(twitchId: Long): String =
         fetchDisplayName("Twitch", twitchId, "https://api.ivr.fi/v2/twitch/user?id=$twitchId") { body ->
             val user = (body as? JsonArray)?.firstOrNull()?.jsonObject
-            user?.stringOrNull("displayName") ?: user?.stringOrNull("login")
+            user?.stringOrNull("login") ?: user?.stringOrNull("displayName")
         }
 
+    private class NameNotFetched(message: String) : Exception(message, null, false, false)
+
     /**
-     * Fetches the display name of account [id] on [platform] from [url]. Falls back to the id itself
-     * when the request fails or the response carries no name.
+     * Fetches the display name of account [id] on [platform] from [url]. Throws when the request
+     * fails or the response carries no name, so the cache does not keep a failure.
      */
     private suspend fun fetchDisplayName(
         platform: String,
@@ -173,16 +187,15 @@ object AccountsRepository {
                 .await()
 
             if (response.statusCode() != 200) {
-                log.atWarning().log("%s API returned status %s for user %s", platform, response.statusCode(), id)
-                return id.toString()
+                throw NameNotFetched("status ${response.statusCode()}")
             }
 
-            parseName(json.parseToJsonElement(response.body())) ?: id.toString()
+            parseName(json.parseToJsonElement(response.body())) ?: throw NameNotFetched("no name in the response")
         } catch (cancellation: CancellationException) {
             throw cancellation
         } catch (e: Exception) {
             log.atWarning().log("Failed to fetch %s name for id %s: %s", platform, id, e.message)
-            id.toString()
+            throw e as? NameNotFetched ?: NameNotFetched(e.message ?: e.javaClass.simpleName)
         }
     }
 
@@ -199,4 +212,25 @@ internal fun minecraftAccountIds(uuid: UUID): List<String> {
     val plain = dashed.replace("-", "")
 
     return listOf(dashed, plain, dashed.uppercase(), plain.uppercase())
+}
+
+/**
+ * Names of the accounts of one platform by account id, cached for 30 minutes. [fetch] throws when
+ * it cannot get a name; such a failure is not cached, so the next lookup tries again instead of
+ * serving the id as a name for half an hour.
+ */
+internal class AccountNames(fetch: suspend (Long) -> String) {
+    private val cache = Caffeine.newBuilder()
+        .maximumSize(10_000)
+        .expireAfterWrite(30, TimeUnit.MINUTES)
+        .asLoadingCache<Long, String> { fetch(it) }
+
+    /** The name of account [id], or the id itself when it cannot be fetched now. */
+    suspend fun nameOrId(id: Long): String = try {
+        cache.get(id)
+    } catch (cancellation: CancellationException) {
+        throw cancellation
+    } catch (_: Exception) {
+        id.toString()
+    }
 }

@@ -16,4 +16,13 @@ data class SurfServerConfig(
                 "that need the proxy (server switch, transfer, /send, /hub) answer with a message instead."
     )
     val standalone: Boolean = false,
-)
+) {
+    /** The names of the fields whose value differs in [other]. */
+    fun differencesTo(other: SurfServerConfig): List<String> = buildList {
+        if (serverName != other.serverName) add("serverName")
+        if (serverDisplayName != other.serverDisplayName) add("serverDisplayName")
+        if (serverCategory != other.serverCategory) add("serverCategory")
+        if (serverUuid != other.serverUuid) add("serverUuid")
+        if (standalone != other.standalone) add("standalone")
+    }
+}

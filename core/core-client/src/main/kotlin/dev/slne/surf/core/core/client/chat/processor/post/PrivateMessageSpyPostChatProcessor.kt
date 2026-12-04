@@ -9,6 +9,8 @@ import dev.slne.surf.core.core.client.chat.message.format.formatPmSpy
 import dev.slne.surf.core.core.client.chat.platform.ChatPlatform
 import dev.slne.surf.core.core.client.chat.redis.event.PrivateMessageSpyRedisEvent
 import dev.slne.surf.core.core.client.chat.service.SpyService
+import dev.slne.surf.core.core.client.util.hasNetworkPermission
+import dev.slne.surf.core.core.common.permission.CorePermissions
 import java.util.*
 
 /**
@@ -29,6 +31,14 @@ object PrivateMessageSpyPostChatProcessor : PostChatProcessor {
             return
         }
 
+        // Team members cannot be spied on, neither as sender nor as receiver.
+        val receiver = messageData.receiver
+        if (hasNetworkPermission(messageData.sender, CorePermissions.Chat.BYPASS_SPY) ||
+            (receiver != null && hasNetworkPermission(receiver, CorePermissions.Chat.BYPASS_SPY))
+        ) {
+            return
+        }
+
         // Handled by every server including this one, see ChatRedisListener.
         redisApi.publishEvent(PrivateMessageSpyRedisEvent(messageData, spies.toList())).await()
     }
@@ -37,10 +47,16 @@ object PrivateMessageSpyPostChatProcessor : PostChatProcessor {
     fun showsToSpies(context: MessageContext): Boolean =
         !context.isCancelled && context.messageData.type == MessageType.DIRECT
 
-    /** Shows [messageData] to the [spies] on this server. */
+    /**
+     * Shows [messageData] to the [spies] on this server who still have the spy permission; a spy
+     * without it stops spying altogether.
+     */
     suspend fun showToLocalSpies(messageData: MessageData, spies: Collection<UUID>) {
-        for (spy in spies) {
-            if (!ChatPlatform.isOnline(spy)) continue
+        val localSpies = SpyService.authorizedSpies(spies.filter(ChatPlatform::isOnline)) {
+            ChatPlatform.hasPermission(it, CorePermissions.Chat.TEAM_SPY)
+        }
+
+        for (spy in localSpies) {
 
             ChatPlatform.sendMessage(spy, formatPmSpy(messageData, spy))
         }

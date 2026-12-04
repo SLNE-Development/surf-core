@@ -49,6 +49,7 @@ maintenance.broadcast.countdown-global: '<error><bold>⚠ MAINTENANCE</bold></er
 maintenance.broadcast.countdown-server: '<error><bold>⚠ MAINTENANCE</bold></error> <dark>|</dark> Maintenance of the server <var>{server}</var> starts in <var>{time}</var>.'
 maintenance.broadcast.cancelled-global: '<error><bold>⚠ MAINTENANCE</bold></error> <dark>|</dark> The maintenance has been cancelled.'
 maintenance.broadcast.cancelled-server: '<error><bold>⚠ MAINTENANCE</bold></error> <dark>|</dark> The maintenance countdown for the server <var>{server}</var> has been cancelled.'
+maintenance.broadcast.moved-server: '<error><bold>⚠ MAINTENANCE</bold></error> <dark>|</dark> The server <var>{server}</var> is now in maintenance, you were moved to <var>{target}</var>.'
 
 # Countdown durations, parts joined with a space ("1 minute 30 seconds")
 maintenance.time.hours: '{count, plural, one {# hour} other {# hours}}'

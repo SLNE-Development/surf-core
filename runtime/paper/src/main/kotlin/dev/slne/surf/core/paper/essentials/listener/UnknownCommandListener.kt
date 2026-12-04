@@ -12,7 +12,8 @@ import org.bukkit.event.Listener
 import org.bukkit.event.command.UnknownCommandEvent
 
 object UnknownCommandListener : Listener {
-    @EventHandler(priority = EventPriority.MONITOR)
+    // HIGHEST: the last priority that may change the event (MONITOR is for observing only).
+    @EventHandler(priority = EventPriority.HIGHEST)
     fun onUnknownCommand(event: UnknownCommandEvent) {
         if (event.sender is ConsoleCommandSender || event.sender is RemoteConsoleCommandSender) {
             return

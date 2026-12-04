@@ -3,15 +3,21 @@ package dev.slne.surf.core.api.feature
 import dev.slne.surf.api.core.util.requiredService
 import java.lang.reflect.InvocationTargetException
 import java.lang.reflect.Proxy
+import java.util.ServiceConfigurationError
+import java.util.concurrent.ConcurrentHashMap
 import org.jetbrains.annotations.ApiStatus
 
 /**
  * Thrown by every call of a feature's API on a server where that feature is switched off (or
  * refused to start because a feature it needs is off), so a plugin relying on it notices at once
- * instead of silently getting wrong values.
+ * instead of silently getting wrong values. Also thrown on a platform that does not provide the
+ * feature's API at all (see the README's feature table), instead of a `ServiceConfigurationError`.
  */
-class FeatureDisabledException(val feature: String, val server: String) :
-    IllegalStateException("$feature is disabled on $server")
+class FeatureDisabledException @JvmOverloads constructor(
+    val feature: String,
+    val server: String,
+    message: String = "$feature is disabled on $server",
+) : IllegalStateException(message)
 
 /**
  * Which surf-core features run on this server. Features can be switched off per server or
@@ -28,11 +34,16 @@ object SurfFeatures {
     @Volatile
     private var disabled: Set<String> = emptySet()
 
+    /** Features whose API this platform does not provide at all, see [guard]. */
+    private val unavailable: MutableSet<String> = ConcurrentHashMap.newKeySet()
+
     /**
      * Whether [feature] runs on this server. Before the server decided its features, and for
-     * features this platform does not host at all, this is `true`.
+     * features this platform does not host but whose API it still answers (e.g. reading the
+     * network-wide vanish state on Velocity), this is `true`. `false` for a feature whose API this
+     * platform does not provide, once that API was first used.
      */
-    fun isEnabled(feature: String): Boolean = feature !in disabled
+    fun isEnabled(feature: String): Boolean = feature !in disabled && feature !in unavailable
 
     /** The features running on this server (empty until decided). */
     fun enabledFeatures(): Set<String> = enabled.orEmpty()
@@ -43,6 +54,9 @@ object SurfFeatures {
     /** Throws [FeatureDisabledException] when [feature] is off on this server. */
     fun requireEnabled(feature: String) {
         if (feature in disabled) throw FeatureDisabledException(feature, server)
+        if (feature in unavailable) {
+            throw FeatureDisabledException(feature, server, "$feature is not available on this platform ($server)")
+        }
     }
 
     /** Called once by the surf-core platform plugin when it decided its features. */
@@ -55,11 +69,20 @@ object SurfFeatures {
 
     /**
      * [target] behind a proxy that calls [requireEnabled] for [feature] before every method of
-     * [type] (not for `equals`, `hashCode`, `toString`).
+     * [type] (not for `equals`, `hashCode`, `toString`). A `null` [target] (this platform has no
+     * implementation) makes [feature] unavailable: every call throws [FeatureDisabledException].
      */
     @ApiStatus.Internal
-    fun <T : Any> guard(feature: String, type: Class<T>, target: T): T {
-        val proxy = Proxy.newProxyInstance(type.classLoader, arrayOf(type)) { _, method, args ->
+    fun <T : Any> guard(feature: String, type: Class<T>, target: T?): T {
+        if (target == null) unavailable += feature
+        val proxy = Proxy.newProxyInstance(type.classLoader, arrayOf(type)) { proxy, method, args ->
+            if (method.declaringClass == Any::class.java && target == null) {
+                return@newProxyInstance when (method.name) {
+                    "equals" -> proxy === args?.firstOrNull()
+                    "hashCode" -> System.identityHashCode(proxy)
+                    else -> "${type.simpleName}($feature unavailable)"
+                }
+            }
             if (method.declaringClass != Any::class.java) requireEnabled(feature)
             try {
                 method.invoke(target, *(args ?: emptyArray()))
@@ -73,8 +96,16 @@ object SurfFeatures {
 
 /**
  * The implementation of the API [T] of [feature], guarded by [SurfFeatures.guard]: the API
- * entry points (`SurfTabApi`, `SurfChatApi`, …) use this instead of `requiredService`.
+ * entry points (`SurfTabApi`, `SurfChatApi`, …) use this instead of `requiredService`. On a
+ * platform without an implementation every call throws [FeatureDisabledException] (a plugin can
+ * catch it), not the `ServiceConfigurationError` of `requiredService`.
  */
 @ApiStatus.Internal
-inline fun <reified T : Any> requiredFeatureService(feature: String): T =
-    SurfFeatures.guard(feature, T::class.java, requiredService<T>())
+inline fun <reified T : Any> requiredFeatureService(feature: String): T {
+    val target = try {
+        requiredService<T>()
+    } catch (_: ServiceConfigurationError) {
+        null
+    }
+    return SurfFeatures.guard(feature, T::class.java, target)
+}

@@ -37,7 +37,7 @@ object CommandControlDefaults {
             group("back", CorePermissions.Essentials.BACK_COMMAND, "back"),
             group("top", CorePermissions.Essentials.TELEPORT_TOP_COMMAND, "top"),
             group("anvil", CorePermissions.Essentials.ANVIL_COMMAND, "anvil"),
-            group("cartographytable", CorePermissions.Essentials.CARTOGRAPY_TABLE_COMMAND, "cartographytable"),
+            group("cartographytable", CorePermissions.Essentials.CARTOGRAPHY_TABLE_COMMAND, "cartographytable"),
             group("grindstone", CorePermissions.Essentials.GRINDSTONE_COMMAND, "grindstone"),
             group("loom", CorePermissions.Essentials.LOOM_COMMAND, "loom"),
             group("smithingtable", CorePermissions.Essentials.SMITHING_TABLE_COMMAND, "smithingtable"),

@@ -14,6 +14,7 @@ config.get.not-set: '(not set)'
 config.get.entry: '<info-prefix/><spacer>{scope} </spacer><key>{key}</key><spacer> = </spacer><var>{value}</var><spacer> ({author})</spacer>'
 config.get.more: '<info-prefix/><info>… and {count, plural, one {# more entry} other {# more entries}}</info>'
 
+config.set.unknown-feature: '<error-prefix/><error>Unknown feature </error><var>{feature}</var><error>: no server runs it and the store has no entries for it.</error>'
 config.set.usage: '<error-prefix/><error>Usage: set \<feature> \<path> \<value> [--server \<s>|--category \<c>]</error>'
 config.set.done: '<success-prefix/><key>{path}</key><success> is now </success><var>{value}</var><success> in </success><var>{scope}</var><success>.</success>'
 config.set.done-switch: '<success-prefix/><key>{path}</key><success> is now </success><var>{value}</var><success> in </success><var>{scope}</var><success>. Takes effect after the affected servers restart.</success>'

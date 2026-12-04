@@ -70,4 +70,12 @@ class StreakPauseUtilTest {
             )
         )
     }
+
+    @Test
+    fun `does not bridge when today is not after the last login`() {
+        val pauses = listOf(pause(1, "2026-02-01", "2026-02-01"))
+
+        assertFalse(isGapBridgedByPauses(pauses, LocalDate.parse("2026-01-05"), LocalDate.parse("2026-01-03")))
+        assertFalse(isGapBridgedByPauses(pauses, LocalDate.parse("2026-01-05"), LocalDate.parse("2026-01-05")))
+    }
 }

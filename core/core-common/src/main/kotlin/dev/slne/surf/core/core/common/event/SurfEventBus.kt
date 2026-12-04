@@ -64,6 +64,11 @@ object SurfEventBus {
         CoreInstance.redisApi.publishEvent(SurfEventFireRedisEvent(event))
     }
 
+    /** [fire], returning once Redis accepted the event (for the shutdown path). */
+    suspend fun fireAndAwait(event: SurfEvent) {
+        CoreInstance.redisApi.publishEvent(SurfEventFireRedisEvent(event)).await()
+    }
+
     private fun handlersFor(eventClass: KClass<out SurfEvent>) =
         listeners.computeIfAbsent(eventClass) { CopyOnWriteArrayList() }
 }

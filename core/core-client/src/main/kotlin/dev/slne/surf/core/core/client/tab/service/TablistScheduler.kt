@@ -1,5 +1,6 @@
 package dev.slne.surf.core.core.client.tab.service
 
+import dev.slne.surf.api.core.util.logger
 import dev.slne.surf.core.api.tab.placeholder.TabPlaceholder
 import dev.slne.surf.core.api.tab.placeholder.UpdateCondition
 import dev.slne.surf.core.core.client.tab.platform.TabPlatform
@@ -9,7 +10,9 @@ import java.time.temporal.ChronoUnit
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.minutes
+import kotlin.time.Duration.Companion.seconds
 import kotlin.time.toKotlinDuration
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
@@ -27,6 +30,21 @@ import kotlinx.coroutines.isActive
  * configuration changes can take effect without restarting the scheduler.
  */
 object TablistScheduler {
+
+    private val log = logger()
+
+    /**
+     * The shortest fallback interval [nextTick] accepts. The config rejects intervals below one
+     * second already; this floor keeps a value that slipped past it (or a broken store) from turning
+     * the loop into one that never suspends and occupies the thread it runs on.
+     */
+    internal val MIN_FALLBACK_INTERVAL = 1.seconds
+
+    /**
+     * How long the loop waits before it tries again after a pass failed, so that a failure that
+     * repeats every pass (a template that no longer parses, for example) cannot spin.
+     */
+    private val RETRY_AFTER_FAILURE = 5.seconds
 
     /**
      * Additional delay after the start of a minute before clock-based templates are invalidated.
@@ -60,16 +78,29 @@ object TablistScheduler {
         task = null
     }
 
+    /**
+     * Runs until cancelled. A failing pass is logged and retried after [RETRY_AFTER_FAILURE]
+     * instead of ending the scheduler until the next restart.
+     */
     private suspend fun run() {
         while (currentCoroutineContext().isActive) {
-            val tick = nextTick(
-                TablistService.templates(),
-                ZonedDateTime.now(),
-                TablistService.refreshInterval()
-            )
+            try {
+                val tick = nextTick(
+                    TablistService.templates(),
+                    ZonedDateTime.now(),
+                    TablistService.refreshInterval()
+                )
 
-            delay(tick.delay)
-            tick.reason?.let { TablistService.invalidateAll(it) }
+                delay(tick.delay)
+                tick.reason?.let { TablistService.invalidateAll(it) }
+            } catch (cancellation: CancellationException) {
+                throw cancellation
+            } catch (throwable: Throwable) {
+                log.atWarning()
+                    .withCause(throwable)
+                    .log("Tablist scheduler pass failed, trying again in %s", RETRY_AFTER_FAILURE)
+                delay(RETRY_AFTER_FAILURE)
+            }
         }
     }
 
@@ -90,7 +121,8 @@ object TablistScheduler {
      *
      * @param templates the currently active tab list templates
      * @param now the current time used to calculate the next clock boundary
-     * @param fallbackInterval the refresh interval for per-player templates with unobservable values
+     * @param fallbackInterval the refresh interval for per-player templates with unobservable values;
+     * raised to [MIN_FALLBACK_INTERVAL] if shorter
      * @return the next scheduler tick
      */
     fun nextTick(
@@ -110,7 +142,10 @@ object TablistScheduler {
         }
 
         if (templates.rendersPerPlayer) {
-            ticks += Tick(fallbackInterval, TablistUpdateReason.UnknownPlaceholders)
+            ticks += Tick(
+                fallbackInterval.coerceAtLeast(MIN_FALLBACK_INTERVAL),
+                TablistUpdateReason.UnknownPlaceholders
+            )
         }
 
         return ticks.minByOrNull { it.delay } ?: Tick(IDLE, null)

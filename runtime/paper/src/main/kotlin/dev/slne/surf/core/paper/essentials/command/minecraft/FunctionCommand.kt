@@ -1,5 +1,6 @@
 package dev.slne.surf.core.paper.essentials.command.minecraft
 
+import dev.slne.surf.core.paper.command.visibleEntitySelectorArgumentOneEntity
 import dev.jorel.commandapi.arguments.Argument
 import dev.jorel.commandapi.arguments.LocationType
 import dev.jorel.commandapi.executors.CommandArguments
@@ -49,7 +50,7 @@ fun functionCommand() = commandTree("function") {
                 }
             }
             literalArgument("entity") {
-                entitySelectorArgumentOneEntity("source") {
+                visibleEntitySelectorArgumentOneEntity("source") {
                     macroWithExecutor { args ->
                         val source: Entity by args
                         "entity ${source.uniqueId}"
@@ -80,7 +81,7 @@ fun functionCommand() = commandTree("function") {
 
         // essentials addition: run the functions as another entity.
         literalArgument("as") {
-            entitySelectorArgumentOneEntity("entity") {
+            visibleEntitySelectorArgumentOneEntity("entity") {
                 anyExecutor { executor, args ->
                     if (rejectOnFolia(executor)) return@anyExecutor
 

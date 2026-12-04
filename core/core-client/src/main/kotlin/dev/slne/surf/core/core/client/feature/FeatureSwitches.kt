@@ -10,6 +10,7 @@ import dev.slne.surf.core.core.client.config.ConfigStore
 import dev.slne.surf.core.core.common.config.ConfigScope
 import dev.slne.surf.core.core.common.config.ConfigTree
 import dev.slne.surf.core.core.common.config.FEATURE_SWITCHES
+import dev.slne.surf.core.core.common.util.rethrowIfCancelled
 import java.nio.file.Path
 import kotlin.io.path.exists
 import kotlin.io.path.moveTo
@@ -75,6 +76,12 @@ object FeatureDependencies {
 object FeatureSwitches {
     private val log = logger()
 
+    /** What [load] decided from, for [recheck]. */
+    private class Loaded(val features: List<FeatureDescriptor>, val legacy: Map<String, Boolean>, val decision: FeatureDecision)
+
+    @Volatile
+    private var loaded: Loaded? = null
+
     /** Pure decision, see [FeatureSwitches]. [switches] overrides [FeatureDescriptor.enabledByDefault]. */
     fun decide(features: List<FeatureDescriptor>, switches: Map<String, Boolean>): FeatureDecision {
         val hosted = features.map { it.name }.toSet()
@@ -110,16 +117,18 @@ object FeatureSwitches {
                     ConfigStore.rpcService.seedDefaults(FEATURE_SWITCHES, ConfigTree.topLevel(defaults))
                 }
             } catch (e: Exception) {
+                rethrowIfCancelled(e)
                 log.atWarning().log("Could not seed the feature switch defaults (%s)", e.toString())
             }
         }
 
-        val resolved = ConfigTree.resolve(FEATURE_SWITCHES, defaults, ConfigStore.entries, identity.scopes)
-        val switches = resolved.mapNotNull { (name, value) ->
-            (value as? JsonPrimitive)?.booleanOrNull?.let { name to it }
-        }.toMap() + legacy
-
-        val decision = decide(features, switches)
+        val decision = decide(features, switches(switchable, legacy))
+        loaded = Loaded(features, legacy, decision)
+        if (!ConfigStore.online && ConfigStore.entries.none { it.feature == FEATURE_SWITCHES }) {
+            log.atWarning().log(
+                "Feature switches decided without the config store and without a cache: every feature runs with its default. They are checked again once the store is reachable."
+            )
+        }
         SurfFeatures.install(identity.server, decision.enabled.toSet(), decision.disabled)
         FeatureMetrics.featureStates(decision.enabled, decision.disabled)
         if (CoreMonitoring.FEATURE in decision.disabled) CoreMonitoring.switchOff()
@@ -135,6 +144,39 @@ object FeatureSwitches {
             )
         }
         return decision
+    }
+
+    /** The switches of [switchable] features from the store's current entries, plus [legacy]. */
+    private fun switches(switchable: List<FeatureDescriptor>, legacy: Map<String, Boolean>): Map<String, Boolean> {
+        val defaults = JsonObject(switchable.filter { it.switchable }.associate { it.name to JsonPrimitive(it.enabledByDefault) })
+        val resolved = ConfigTree.resolve(FEATURE_SWITCHES, defaults, ConfigStore.entries, ConfigStore.identity.scopes)
+        return resolved.mapNotNull { (name, value) ->
+            (value as? JsonPrimitive)?.booleanOrNull?.let { name to it }
+        }.toMap() + legacy
+    }
+
+    /**
+     * Decides again from the store's current entries (called by the [ConfigStore] once it reaches
+     * the microservice after a start without it, and when it heals missed switch changes). The
+     * running features do not change: a different outcome is logged as SEVERE with the restart it
+     * needs and counted in the `feature.switches.outdated` metric. Returns the new decision when
+     * it differs, else `null`.
+     */
+    fun recheck(): FeatureDecision? {
+        val loaded = loaded ?: return null
+        val now = decide(loaded.features, switches(loaded.features, loaded.legacy))
+        if (now.enabled == loaded.decision.enabled) return null
+        FeatureMetrics.featureSwitchesOutdated()
+        log.atSevere().log(
+            "The feature switches of %s differ from the ones it started with (running: %s; store: %s). Restart the server to apply them.",
+            ConfigStore.identity.server, loaded.decision.enabled.joinToString(", "), now.enabled.joinToString(", ")
+        )
+        return now
+    }
+
+    /** Forgets the last decision, for tests. */
+    internal fun resetForTests() {
+        loaded = null
     }
 
     /**
@@ -173,6 +215,7 @@ object FeatureSwitches {
             log.atInfo().log("Imported %s into the config store: %s", file, values)
             return emptyMap()
         } catch (e: Exception) {
+            rethrowIfCancelled(e)
             log.atSevere().withCause(e).log("Importing %s failed; using it for this start", file)
             return values
         }

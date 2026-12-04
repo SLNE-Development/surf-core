@@ -13,6 +13,7 @@ import dev.slne.surf.core.core.client.i18n.formatDateTime
 import dev.slne.surf.core.core.client.i18n.translate
 import dev.slne.surf.core.core.client.i18n.translatedPagination
 import dev.slne.surf.core.core.client.i18n.unknownPageMessage
+import dev.slne.surf.core.core.client.config.ConfigStore
 import dev.slne.surf.core.core.common.permission.CorePermissions
 import dev.slne.surf.core.paper.command.failCommand
 import dev.slne.surf.core.paper.command.playerExecutorSuspend
@@ -34,7 +35,6 @@ import org.bukkit.World
 import org.bukkit.entity.Player
 
 private const val RESULTS_PER_PAGE = 10
-private const val DEFAULT_LIMIT = 50
 
 /** One row of the results: the death and the names of the players found (`null`: unknown). */
 private data class DeathRenderData(
@@ -48,7 +48,6 @@ private fun deathPagination(language: String) = translatedPagination<DeathRender
 
     rowRenderer { (names, record), _ ->
         val name = names[record.playerUuid]
-        val location = record.location
 
         val ago = record.diedAt.formatAgo(language).hoverEvent(
             SurfTranslations.translate(language, "deathmessages.lookup.row-time-hover", "date" to record.diedAt.formatDateTime(language))
@@ -61,8 +60,9 @@ private fun deathPagination(language: String) = translatedPagination<DeathRender
 
         val locationText = SurfTranslations.translate(
             language, "deathmessages.lookup.row-location",
-            "coordinates" to "${location.blockX} ${location.blockY} ${location.blockZ}",
-            "world" to location.world.name,
+            "coordinates" to record.blockCoordinates(),
+            // a death on another server shows that server instead of a world of this one
+            "world" to (record.world?.name ?: record.server ?: unknownText(language)),
         )
             .hoverEvent(SurfTranslations.translate(language, "deathmessages.lookup.row-location-hover"))
             .clickEvent(ClickEvent.callback { audience ->
@@ -79,7 +79,10 @@ private fun deathPagination(language: String) = translatedPagination<DeathRender
     }
 }
 
-/** `/death lookup [--player name] [--time 2h] [--radius 30] [--world name] [--limit 50] [--page 1]`. */
+/**
+ * `/death lookup [--player name] [--time 2h] [--radius 30] [--world name] [--server name|all]
+ * [--limit 50] [--page 1]`. Without `--server` only the deaths of this server are searched.
+ */
 fun lookupCommand() = subcommand("lookup") {
     withPermission(CorePermissions.DeathMessages.TEAM_DEATH_LOOKUP)
 
@@ -87,7 +90,7 @@ fun lookupCommand() = subcommand("lookup") {
         MapArgumentBuilder<String, String>("query", ' ')
             .withKeyMapper { it.lowercase() }
             .withValueMapper { it }
-            .withKeyList(listOf("--player", "--time", "--radius", "--page", "--limit", "--world"))
+            .withKeyList(listOf("--player", "--time", "--radius", "--page", "--limit", "--world", "--server"))
             .withoutValueList(true)
             .build()
     )
@@ -96,12 +99,12 @@ fun lookupCommand() = subcommand("lookup") {
         val query: Map<String, String>? by args
         val language = player.language()
 
-        val filter = query?.parseDeathFilters(player) ?: DeathLookupFilter.empty(player)
-        val page = query?.get("--page")?.toIntOrNull() ?: 1
+        val filter = (query ?: emptyMap()).parseDeathFilters(player)
+        val page = query?.get("--page")?.let { LookupArguments.page(it) ?: player.invalidArgument("--page", it) } ?: 1
 
         player.sendMessage(SurfTranslations.translate(language, "deathmessages.lookup.searching"))
 
-        val deaths = DeathLookupService.lookup(filter)
+        val deaths = DeathLookupService.lookup(filter, ConfigStore.identity.server, server.worlds.map { it.uid })
         if (deaths.isEmpty()) failCommand(SurfTranslations.translate(language, "deathmessages.lookup.empty"))
         unknownPageMessage(language, page, deaths.size, RESULTS_PER_PAGE)?.let { failCommand(it) }
 
@@ -117,34 +120,26 @@ fun lookupCommand() = subcommand("lookup") {
     }
 }
 
-private val rangeRegex by lazy { Regex("""(\d+)([smhdw])""", RegexOption.IGNORE_CASE) }
-
 private fun resolveWorld(name: String): World? =
     server.getWorld(name) ?: server.worlds.firstOrNull { it.name.equals(name, ignoreCase = true) }
 
-/** The filter of this query; the command fails on an unknown player or world. */
+/** Fails the command: [value] is no valid value of [argument]. */
+private fun Player.invalidArgument(argument: String, value: String): Nothing =
+    failCommand(translate("deathmessages.lookup.invalid-argument", "argument" to argument, "value" to value))
+
+/** The filter of this query; the command fails on an unknown player or world or a value that does not parse. */
 private suspend fun Map<String, String>.parseDeathFilters(player: Player): DeathLookupFilter {
     val playerUuid = this["--player"]?.let { name ->
         PlayerLookupService.getUuid(name) ?: failCommand(player.translate("common.command.player-not-found"))
     }
 
-    val radius = this["--radius"]?.toDoubleOrNull()
-
-    val after = this["--time"]?.let { rangeStr ->
-        val match = rangeRegex.find(rangeStr.trim()) ?: return@let null
-        val (valueStr, unit) = match.destructured
-        val value = valueStr.toLongOrNull() ?: return@let null
-
-        val seconds = when (unit.lowercase()) {
-            "s" -> value
-            "m" -> value * 60
-            "h" -> value * 3600
-            "d" -> value * 86400
-            "w" -> value * 604800
-            else -> 0L
-        }
-        OffsetDateTime.now().minusSeconds(seconds)
+    val radius = this["--radius"]?.let { LookupArguments.radius(it) ?: player.invalidArgument("--radius", it) }
+    val after = this["--time"]?.let { text ->
+        val duration = LookupArguments.duration(text) ?: player.invalidArgument("--time", text)
+        OffsetDateTime.now().minusSeconds(duration.inWholeSeconds)
     }
+    val limit = this["--limit"]?.let { LookupArguments.limit(it) ?: player.invalidArgument("--limit", it) }
+        ?: LookupArguments.DEFAULT_LIMIT
 
     val requestedWorld = this["--world"]
     val world = when {
@@ -160,6 +155,11 @@ private suspend fun Map<String, String>.parseDeathFilters(player: Player): Death
         else -> null
     }
 
+    // a world or radius is one of this server's; otherwise this server unless --server says else
+    val ownServer = ConfigStore.identity.server
+    val requestedServer = this["--server"]?.let(LookupArguments::server)
+    val serverFilter = if (world != null) ownServer else if (this.containsKey("--server")) requestedServer else ownServer
+
     return DeathLookupFilter(
         playerUuid = playerUuid,
         after = after,
@@ -167,28 +167,10 @@ private suspend fun Map<String, String>.parseDeathFilters(player: Player): Death
         centerX = player.location.x,
         centerY = player.location.y,
         centerZ = player.location.z,
-        world = world,
-        limit = this["--limit"]?.toIntOrNull() ?: DEFAULT_LIMIT
+        worldUuid = world?.uid,
+        server = serverFilter,
+        limit = limit,
     )
-}
-
-data class DeathLookupFilter(
-    val playerUuid: UUID?,
-    val after: OffsetDateTime?,
-    val radius: Double?,
-    val centerX: Double,
-    val centerY: Double,
-    val centerZ: Double,
-    val world: World?,
-    val limit: Int
-) {
-    companion object {
-        fun empty(player: Player) = DeathLookupFilter(
-            null, null, null,
-            player.location.x, player.location.y, player.location.z,
-            null, DEFAULT_LIMIT
-        )
-    }
 }
 
 /** How long ago this was, compact: `vor 1.05h` / `1.05h ago` (one hour, five minutes). */

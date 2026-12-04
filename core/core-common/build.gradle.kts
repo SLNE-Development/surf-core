@@ -21,6 +21,12 @@ dependencies {
     // Error reporting, logs and metrics (docs/monitoring.md); also reaches plugins through
     // surf-core-api-common for its public API.
     api(projects.surfCoreMonitoring)
+    // surf-core's own meters use Micrometer types with SurfMetrics (Tags); core-common is not
+    // published, so this reaches only surf-core's modules.
+    api(libs.micrometer.core)
+
+    // LuckpermsPriorityResolver (queue priority); the server provides LuckPerms.
+    compileOnly(libs.luckperms.api)
     testImplementation(libs.log4j.core)
 }
 
@@ -53,9 +59,4 @@ tasks.processResources {
     filesMatching("surf-core-build.properties") {
         expand("version" to version)
     }
-}
-
-sourceSets.test {
-    compileClasspath += sourceSets.main.get().compileClasspath
-    runtimeClasspath += sourceSets.main.get().compileClasspath
 }

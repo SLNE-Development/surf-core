@@ -19,15 +19,27 @@ object CommandListener : Listener {
         if (PaperCommandControlFeature.bypasses(player)) return
 
         val allowed = PaperCommandControlFeature.allowedCommands(player)
-        event.commands.removeIf { CommandGroups.normalize(it) !in allowed }
+        // the tree carries registered labels (no command slash): WorldEdit's `//wand` is `/wand`
+        event.commands.removeIf { CommandGroups.label(it) !in allowed }
     }
 
     /**
      * Refuses commands outside the player's groups with vanilla's "unknown command" text, so a
-     * hidden command looks like one that does not exist.
+     * hidden command looks like one that does not exist. Runs first ([EventPriority.LOWEST]) so
+     * listeners that run commands themselves on a later priority never see a refused one; a
+     * command another listener already refused (and answered) is left alone.
      */
-    @EventHandler
-    fun onCommandPreprocess(event: PlayerCommandPreprocessEvent) {
+    @EventHandler(priority = EventPriority.LOWEST, ignoreCancelled = true)
+    fun onCommandPreprocess(event: PlayerCommandPreprocessEvent) = check(event)
+
+    /**
+     * Checks again what is finally run: alias plugins may rewrite [PlayerCommandPreprocessEvent.message]
+     * after [onCommandPreprocess].
+     */
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
+    fun onCommandPreprocessFinal(event: PlayerCommandPreprocessEvent) = check(event)
+
+    private fun check(event: PlayerCommandPreprocessEvent) {
         val player = event.player
         if (PaperCommandControlFeature.bypasses(player)) return
         if (event.message.commandLabel in PaperCommandControlFeature.allowedCommands(player)) return

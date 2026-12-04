@@ -5,6 +5,7 @@ import dev.slne.surf.core.api.clan.invite.ClanInviteAcceptResult
 import dev.slne.surf.core.api.clan.invite.ClanInviteResult
 import dev.slne.surf.core.api.settings.SurfSettingsApi
 import dev.slne.surf.core.api.settings.setting.SettingKeys
+import dev.slne.surf.core.core.client.clan.redis.ClanChanges
 import dev.slne.surf.core.core.client.clan.rpc.clanInviteRpcService
 import dev.slne.surf.core.core.common.clan.invite.ClanInviteImpl
 import dev.slne.surf.core.core.common.clan.rpc.ClanInviteAcceptance
@@ -55,10 +56,12 @@ object ClientClanInviteService {
 
     /** Accepts [invite]. */
     suspend fun acceptInvite(invite: ClanInviteImpl): ClanInviteAcceptResult {
-        return when (val acceptance = clanInviteRpcService.acceptInvite(invite.id, invite.invited, invite.invitedBy)) {
+        return when (val acceptance = clanInviteRpcService.acceptInvite(invite.id, invite.invited)) {
             is ClanInviteAcceptance.Accepted -> {
                 ClientClanService.invalidateCachedClanByID(invite.clanID)
                 ClientClanService.invalidateCachedClanByMember(invite.invited)
+                ClanChanges.publish(acceptance.clan.members.map { it.uuid } + invite.invited)
+                ClientClanService.callClanMemberUpdatedListeners(acceptance.clan, invite.invited, true)
                 ClanInviteAcceptResult.Accepted(acceptance.clan)
             }
 

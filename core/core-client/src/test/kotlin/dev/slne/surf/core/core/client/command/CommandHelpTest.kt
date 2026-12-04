@@ -30,6 +30,10 @@ class CommandHelpTest {
         assertEquals(null, Toggle.parse("an"))
         assertEquals(null, Toggle.parse("aus"))
         assertEquals(null, Toggle.parse("maybe"))
+        // Only the documented values, no synonyms.
+        assertEquals(null, Toggle.parse("true"))
+        assertEquals(null, Toggle.parse("enable"))
+        assertEquals(null, Toggle.parse("disable"))
     }
 
     @Test

@@ -7,6 +7,7 @@ import dev.slne.surf.core.core.client.friends.connection.FriendConnectionNotifie
 import dev.slne.surf.core.core.client.friends.platform.FriendsPlatform
 import dev.slne.surf.core.core.client.friends.redis.event.FriendsAction
 import dev.slne.surf.core.core.client.friends.redis.event.FriendsRedisEvent
+import dev.slne.surf.core.core.client.friends.util.commandArgument
 import dev.slne.surf.core.core.client.friends.util.displayName
 import dev.slne.surf.core.core.client.friends.util.resolveUsername
 import dev.slne.surf.core.core.client.i18n.SurfTranslations
@@ -66,8 +67,8 @@ object FriendsRedisListener {
 
         if (target != null && SurfFriendsApi.friendRequestNotificationsEnabled(targetUuid)) {
             val executorName = displayNameOf(executorUuid)
-            // The buttons run the commands, which find the request by the sender's name.
-            val executorCommandName = resolveUsername(executorUuid) ?: executorUuid.toString()
+            // The buttons run the commands, which find the request by the sender's name or UUID.
+            val executorCommandName = commandArgument(resolveUsername(executorUuid), executorUuid)
             val language = SurfTranslations.language(targetUuid)
 
             if (SurfFriendsApi.friendSoundsEnabled(targetUuid)) {
@@ -99,7 +100,7 @@ object FriendsRedisListener {
                     language, "friends.request.sent",
                     "player" to displayName(targetName),
                     "revoke" to SurfTranslations.translate(language, "friends.request.revoke-button")
-                        .clickEvent(ClickEvent.runCommand("/friend revoke $targetName")),
+                        .clickEvent(ClickEvent.runCommand("/friend revoke ${commandArgument(targetName, targetUuid)}")),
                 )
             )
         }

@@ -4,7 +4,7 @@ import dev.slne.surf.api.core.messages.adventure.plain
 import dev.slne.surf.api.core.util.logger
 import dev.slne.surf.api.core.util.toObjectSet
 import dev.slne.surf.core.api.transaction.currency.Currency
-import dev.slne.surf.core.core.client.SurfCoreClient
+import dev.slne.surf.core.core.client.transaction.TransactionEvents
 import dev.slne.surf.core.core.client.transaction.redis.events.currency.ChangedDefaultCurrencyEvent
 import dev.slne.surf.core.core.client.transaction.redis.events.currency.CurrencyCreatedEvent
 import dev.slne.surf.core.core.client.transaction.redis.events.currency.CurrencyEnabledChangedEvent
@@ -17,16 +17,42 @@ import dev.slne.surf.core.core.common.transaction.currency.CurrencyEnabledResult
 import dev.slne.surf.core.core.common.transaction.currency.CurrencyImpl
 import dev.slne.surf.core.core.common.transaction.currency.CurrencyTransferableResult
 import it.unimi.dsi.fastutil.objects.ObjectArrayList
+import dev.slne.surf.monitoring.error.SurfErrorReporter
 import java.util.concurrent.atomic.AtomicReference
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.minutes
+import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineName
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.isActive
+import kotlinx.coroutines.launch
 
 /**
  * The currencies as seen by a client: loaded from the microservice when the feature starts and
  * kept current through the currency events on the shared Redis connection.
+ *
+ * Because the microservice may not answer yet when a server starts and an event can be lost,
+ * [startSync] keeps loading them in the background: with a growing delay until the first load
+ * succeeds, then every [RELOAD_INTERVAL].
  */
 object ClientCurrencyService {
     private val log = logger()
     private val registry = AtomicReference<CurrencyRegistry>()
+
+    /** How often the loaded currencies are replaced by a fresh copy from the microservice. */
+    val RELOAD_INTERVAL = 5.minutes
+    private val FIRST_RETRY = 5.seconds
+    private val MAX_RETRY = 1.minutes
+
+    private val syncScope = CoroutineScope(
+        Dispatchers.IO + SupervisorJob() + CoroutineName("surf-core-transaction-currencies") +
+                SurfErrorReporter.coroutineHandler("transaction")
+    )
 
     val defaultCurrency: CurrencyImpl get() = loadedRegistry().defaultCurrency
     val currencies: Set<CurrencyImpl> get() = loadedRegistry().currencies
@@ -35,41 +61,76 @@ object ClientCurrencyService {
 
     /**
      * Loads every currency from the microservice (creating the default currency if none exists)
-     * and declares the per-currency permission nodes.
+     * and declares the per-currency permission nodes. Returns whether it succeeded; a failure is
+     * logged and keeps the currencies loaded before, if any.
      */
-    suspend fun loadCurrencies() {
-        try {
+    suspend fun loadCurrencies(): Boolean {
+        return try {
             val currencies = currencyRpcService.findAllAndCreateDefault()
 
             registry.set(CurrencyRegistry(currencies, currencies.single { it.defaultCurrency }))
             currencies.forEach { CorePermissions.Transaction.currency(it.name) }
+            true
         } catch (cause: CancellationException) {
             throw cause
         } catch (cause: Throwable) {
-            log.atSevere().withCause(cause).log("Failed to load the currency cache")
+            if (isLoaded()) {
+                log.atWarning().withCause(cause).log("Failed to reload the currencies; keeping the loaded ones")
+            } else {
+                log.atSevere().withCause(cause).log("Failed to load the currencies; retrying in the background")
+            }
+            false
         }
     }
 
+    /**
+     * Keeps loading the currencies in the background; [loaded] is the outcome of the load that
+     * ran just before.
+     */
+    fun startSync(loaded: Boolean) {
+        syncScope.launch {
+            var retry = FIRST_RETRY
+            var succeeded = loaded
+            while (isActive) {
+                if (succeeded) {
+                    retry = FIRST_RETRY
+                    delay(RELOAD_INTERVAL)
+                } else {
+                    delay(retry)
+                    retry = nextRetry(retry)
+                }
+                succeeded = loadCurrencies()
+            }
+        }
+    }
+
+    fun stopSync() {
+        syncScope.cancel("Disposing the currency sync")
+    }
+
+    /** The delay before the next attempt after a failed one that waited [current]. */
+    internal fun nextRetry(current: Duration): Duration = minOf(current * 2, MAX_RETRY)
+
+    // The event handlers below do nothing until the currencies are loaded: the load that follows
+    // contains the change.
+
     fun cacheCurrency(currency: CurrencyImpl) {
-        loadedRegistry()
-        registry.updateAndGet { current -> current.plus(currency) }
-        CorePermissions.Transaction.currency(currency.name)
+        if (registry.updateAndGet { current -> current?.plus(currency) } != null) {
+            CorePermissions.Transaction.currency(currency.name)
+        }
     }
 
     fun updateDefaultCurrency(newDefaultName: String) {
-        loadedRegistry()
-        registry.updateAndGet { current -> current.withDefault(newDefaultName) ?: current }
+        registry.updateAndGet { current -> current?.let { it.withDefault(newDefaultName) ?: it } }
     }
 
     fun updateCurrencyEnabled(name: String, enabled: Boolean) {
-        loadedRegistry()
-        registry.updateAndGet { current -> current.withEnabled(name, enabled) ?: current }
+        registry.updateAndGet { current -> current?.let { it.withEnabled(name, enabled) ?: it } }
     }
 
     fun updateCurrencyTransferable(name: String, transferable: Boolean) {
-        loadedRegistry()
         registry.updateAndGet { current ->
-            current.withTransferable(name, transferable) ?: current
+            current?.let { it.withTransferable(name, transferable) ?: it }
         }
     }
 
@@ -79,7 +140,9 @@ object ClientCurrencyService {
 
         val result = currencyRpcService.create(currency)
         if (result == CurrencyCreateResult.SUCCESS) {
-            SurfCoreClient.redisApi.publishEvent(CurrencyCreatedEvent(currency)).await()
+            // Applied here first: the event that tells the other servers is best-effort.
+            if (isLoaded()) cacheCurrency(currency)
+            TransactionEvents.publish(CurrencyCreatedEvent(currency), "the creation of currency ${currency.name}")
         }
 
         return result
@@ -108,7 +171,8 @@ object ClientCurrencyService {
 
         val result = currencyRpcService.makeDefault(currency.name)
         if (result == CurrencyDefaultResult.SUCCESS) {
-            SurfCoreClient.redisApi.publishEvent(ChangedDefaultCurrencyEvent(currency.name)).await()
+            if (isLoaded()) updateDefaultCurrency(currency.name)
+            TransactionEvents.publish(ChangedDefaultCurrencyEvent(currency.name), "the new default currency ${currency.name}")
         }
 
         return result
@@ -122,7 +186,11 @@ object ClientCurrencyService {
 
         val result = currencyRpcService.setEnabled(currency.name, enabled)
         if (result == CurrencyEnabledResult.SUCCESS) {
-            SurfCoreClient.redisApi.publishEvent(CurrencyEnabledChangedEvent(currency.name, enabled)).await()
+            if (isLoaded()) updateCurrencyEnabled(currency.name, enabled)
+            TransactionEvents.publish(
+                CurrencyEnabledChangedEvent(currency.name, enabled),
+                "the enabled state of currency ${currency.name}"
+            )
         }
 
         return result
@@ -134,16 +202,20 @@ object ClientCurrencyService {
     ): CurrencyTransferableResult {
         val result = currencyRpcService.setTransferable(currency.name, transferable)
         if (result == CurrencyTransferableResult.SUCCESS) {
-            SurfCoreClient.redisApi
-                .publishEvent(CurrencyTransferableChangedEvent(currency.name, transferable))
-                .await()
+            if (isLoaded()) updateCurrencyTransferable(currency.name, transferable)
+            TransactionEvents.publish(
+                CurrencyTransferableChangedEvent(currency.name, transferable),
+                "the transfer lock of currency ${currency.name}"
+            )
         }
 
         return result
     }
 
+    private fun isLoaded() = registry.get() != null
+
     private fun loadedRegistry(): CurrencyRegistry = registry.get()
-        ?: error("Currencies have not been cached yet")
+        ?: error("The currencies are not loaded yet (the microservice did not answer); retrying in the background")
 }
 
 internal class CurrencyRegistry(

@@ -93,6 +93,11 @@ same type for online and offline players; its data always comes from the capabil
 fields. `SurfCoreApi` is the entry point of the core itself and also lists every feature entry
 point (`SurfCoreApi.clans`, `SurfCoreApi.tab`, …).
 
+`SurfPlayer` implements every capability on every platform. A capability (or entry point) of a
+feature the running platform does not provide, or that is switched off on this server, throws
+`FeatureDisabledException` (never an `Error` such as `ServiceConfigurationError`), so callers can
+check `SurfFeatures.isEnabled` or catch it. The README's feature table lists the platforms.
+
 ## 4. Common rules
 
 - Players are identified by `UUID`; the API never exposes platform types (Bukkit `Player`,

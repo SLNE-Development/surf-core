@@ -10,6 +10,12 @@ import java.util.UUID
 interface TransactionPlatform {
 
     /**
+     * Whether this platform tells players about payments and admin changes. A player is online on
+     * a proxy and a backend at once, so only the backends (which can also play the sound) do.
+     */
+    val deliversNotifications: Boolean get() = true
+
+    /**
      * Runs [block] for the player [uuid] belongs to, on whichever context that platform requires
      * for sending them messages, and does nothing when they are not online.
      */

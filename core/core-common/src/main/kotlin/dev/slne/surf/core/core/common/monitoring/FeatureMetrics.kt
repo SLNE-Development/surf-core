@@ -19,6 +19,7 @@ object FeatureMetrics {
 
     fun changeEvent(type: String) = SurfMetrics.counter("change.events", Tags.of("type", type)).increment()
     fun configReloaded(feature: String) = SurfMetrics.counter("config.reloads", Tags.of("feature", feature)).increment()
+    fun featureSwitchesOutdated() = SurfMetrics.counter("feature.switches.outdated").increment()
     fun translationsReloaded() = SurfMetrics.counter("translation.reloads").increment()
 
     /** Which features run on this server (1) and which are switched off (0). */

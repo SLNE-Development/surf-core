@@ -47,8 +47,4 @@ class PlayerSessionServiceImpl : PlayerSessionService {
         }
         return counts
     }
-
-    override fun clear() {
-        map.clear()
-    }
 }

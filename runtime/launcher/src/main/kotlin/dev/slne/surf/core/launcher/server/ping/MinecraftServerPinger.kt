@@ -1,105 +1,90 @@
 package dev.slne.surf.core.launcher.server.ping
 
-import dev.slne.surf.core.api.server.state.SurfServiceStatus
-import dev.slne.surf.core.launcher.api.redis.ServiceStatusRedisEvent
-import dev.slne.surf.core.launcher.server.CoreLauncher
-import dev.slne.surf.core.launcher.server.CoreLauncherEnvironment
-import dev.slne.surf.core.launcher.server.LOG_PREFIX
 import java.io.DataInputStream
 import java.io.DataOutputStream
 import java.net.InetSocketAddress
 import java.net.Socket
-import kotlin.time.Duration.Companion.seconds
-import kotlinx.coroutines.*
-import kotlinx.coroutines.flow.first
+import kotlin.time.Duration
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.isActive
+import kotlinx.coroutines.withContext
+import kotlin.coroutines.coroutineContext
 
-object MinecraftServerPinger {
-    suspend fun monitor(process: Process): Unit = coroutineScope {
-        launch {
-            val exitCode = process.waitFor()
-            if (CoreLauncher.isShuttingDown()) {
-                return@launch
+/**
+ * Pings the server with a Minecraft status request.
+ *
+ * - Until the server is online, the first successful ping calls [onFirstReachable] (the online
+ *   signal for platforms without a known console line, e.g. Minestom).
+ * - Afterwards a [ReachabilityTracker] turns ping results into state changes; only those reach
+ *   [onTransition] (unreachable after `failureThreshold` failures in a row, reachable again after
+ *   the next success).
+ *
+ * The process exit is not watched here: `main` waits for it and reports a crash itself.
+ */
+class MinecraftServerPinger(
+    private val host: String,
+    private val port: Int,
+    private val interval: Duration,
+    private val timeoutMillis: Int,
+    failureThreshold: Int,
+    private val ping: (String, Int, Int) -> Boolean = ::isMinecraftReady
+) {
+    private val tracker = ReachabilityTracker(failureThreshold)
+
+    suspend fun monitor(
+        isAlive: () -> Boolean,
+        isOnline: () -> Boolean,
+        onFirstReachable: suspend () -> Unit,
+        onTransition: suspend (ReachabilityTracker.Transition) -> Unit
+    ) {
+        while (coroutineContext.isActive && isAlive()) {
+            delay(interval)
+            if (!isAlive()) {
+                return
             }
 
-            if (exitCode == 0) {
-                println("$LOG_PREFIX Minecraft server stopped")
-            } else {
-                println("$LOG_PREFIX Minecraft server crashed!")
-                CoreLauncher.redisApi.publishEvent(
-                    ServiceStatusRedisEvent(
-                        serviceName = CoreLauncher.config.serverName,
-                        status = SurfServiceStatus.CRASHED
-                    )
-                )
+            val reachable = withContext(Dispatchers.IO) { ping(host, port, timeoutMillis) }
+            if (!isOnline()) {
+                if (reachable) {
+                    onFirstReachable()
+                }
+                continue
             }
+
+            tracker.record(reachable)?.let { onTransition(it) }
         }
-
-        launch {
-            CoreLauncher.serverOnline.first { it }
-
-            if (!process.isAlive) {
-                return@launch
-            }
-
-            while (process.isAlive && !CoreLauncher.isShuttingDown()) {
-                delay(3.seconds)
-
-                if (!CoreLauncher.serverOnline.value) {
-                    continue
-                }
-
-                val reachable = withContext(Dispatchers.IO) {
-                    isMinecraftReady(CoreLauncherEnvironment.SERVER_PORT)
-                }
-
-                if (!reachable) {
-                    println("$LOG_PREFIX Minecraft server is unreachable")
-                    CoreLauncher.redisApi.publishEvent(
-                        ServiceStatusRedisEvent(
-                            serviceName = CoreLauncher.config.serverName,
-                            status = SurfServiceStatus.UNREACHABLE
-                        )
-                    )
-                }
-            }
-        }
-
-        awaitCancellation()
     }
 
-    private fun isMinecraftReady(port: Int): Boolean =
-        runCatching {
-            Socket().use { socket ->
-                val host = "127.0.0.1"
-                socket.connect(InetSocketAddress(host, port), 1500)
-                socket.soTimeout = 1500
+    companion object {
+        fun isMinecraftReady(host: String, port: Int, timeoutMillis: Int): Boolean =
+            runCatching {
+                Socket().use { socket ->
+                    socket.connect(InetSocketAddress(host, port), timeoutMillis)
+                    socket.soTimeout = timeoutMillis
 
-                DataOutputStream(socket.getOutputStream()).use { output ->
-                    DataInputStream(socket.getInputStream()).use { input ->
-                        output.write(buildHandshakePacket(host, port))
-                        output.write(byteArrayOf(0x01, 0x00)) // Status request
-                        output.flush()
+                    val output = DataOutputStream(socket.getOutputStream())
+                    val input = DataInputStream(socket.getInputStream())
+                    output.write(buildHandshakePacket(host, port))
+                    output.write(byteArrayOf(0x01, 0x00)) // Status request
+                    output.flush()
 
-                        readVarInt(input)          // Packet length
-                        val packetId = readVarInt(input) // Packet ID
-
-                        packetId == 0x00           // 0x00 = gültiger Status Response
-                    }
+                    readVarInt(input)                // Packet length
+                    readVarInt(input) == 0x00        // Packet id 0x00 = status response
                 }
+            }.getOrDefault(false)
+
+        private fun readVarInt(input: DataInputStream): Int {
+            var value = 0
+            var position = 0
+            while (true) {
+                val byte = input.readByte().toInt()
+                value = value or ((byte and 0x7F) shl position)
+                if (byte and 0x80 == 0) break
+                position += 7
+                if (position >= 35) error("VarInt too large")
             }
-        }.getOrDefault(false)
-
-    private fun readVarInt(input: DataInputStream): Int {
-        var value = 0
-        var position = 0
-        while (true) {
-            val byte = input.readByte().toInt()
-            value = value or ((byte and 0x7F) shl position)
-            if (byte and 0x80 == 0) break
-            position += 7
-            if (position >= 35) error("VarInt too large")
+            return value
         }
-        return value
     }
-
 }

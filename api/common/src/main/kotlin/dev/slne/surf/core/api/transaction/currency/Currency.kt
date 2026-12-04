@@ -85,9 +85,11 @@ interface Currency : ComponentLike {
     val scale: CurrencyScale
 
     /**
-     * The minimum allowed amount for this currency.
+     * The minimum balance of an account in this currency (usually zero).
      *
-     * Any transaction amount below this value is considered invalid.
+     * A booking that takes money from an account is rejected when it would leave the available
+     * balance below this value, unless its minimum check is ignored. It does not limit the amount
+     * of a single transaction.
      */
     val minimumAmount: BigDecimal
 

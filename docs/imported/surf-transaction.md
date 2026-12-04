@@ -224,15 +224,20 @@ with that identifier exists.
 * a pending transfer reserves the sender without crediting the receiver;
 * rollback or expiration releases a reservation.
 
-The microservice locks all affected account rows in database ID order before checking balances and
-inserting reservations. This serializes competing writers across microservice instances and avoids
-transfer deadlocks. Commit and rollback update only rows still in `PENDING`, so retries cannot apply
+A write that debits an account (and does not ignore the minimum) first locks all affected account
+rows (`FOR UPDATE`, in database ID order), then inserts its rows and checks the minimum balance
+afterwards, rolling everything back when it is violated; the insert comes first so an idempotent
+retry is recognized by the unique identifier before a reservation could be counted twice. Writes
+that only credit take no locks. The locks serialize competing debits across microservice instances
+and avoid transfer deadlocks. Commit and rollback update only rows still in `PENDING`, so retries cannot apply
 effects twice or report a failed compare-and-set transition as successful.
 
 ### Timeout, exceptions, and cancellation
 
-The default pending lifetime is 62 seconds. Callers may pass any finite, positive Kotlin `Duration`
-that represents at least one millisecond.
+The default pending lifetime is 5 minutes, well above a slow block plus two RPC timeouts; a commit
+that arrives after expiry cannot be repeated. Callers may pass any finite, positive Kotlin `Duration`
+that represents at least one millisecond. Every `CommitFailed` is also logged as an error by the
+convenience API, because it usually means the external operation happened without the charge.
 The microservice derives an absolute expiration timestamp from database time. Expired rows stop
 affecting spendable balance immediately, even before the periodic cleanup marks them `EXPIRED`.
 A commit after the deadline returns `TransactionCommitResult.Expired`.

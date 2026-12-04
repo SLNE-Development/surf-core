@@ -24,7 +24,6 @@ import dev.slne.surf.core.core.client.i18n.SurfTranslations
 import dev.slne.surf.core.core.client.i18n.translatedPagination
 import dev.slne.surf.core.core.client.i18n.unknownPageMessage
 import dev.slne.surf.core.core.client.util.usernameOrUuid
-import dev.slne.surf.core.core.common.clan.clan.ClanImpl
 import java.util.*
 import kotlin.system.measureTimeMillis
 import net.kyori.adventure.text.event.ClickEvent
@@ -51,13 +50,13 @@ object ClanCommands {
             return failure(clanCreationFailedMessage(result, language))
         }
 
-        return reply(clanCreatedMessage(result.clan as ClanImpl, language))
+        return reply(clanCreatedMessage(result.clan, language))
     }
 
     /** Shows [clan], or the clan of [player] when no clan is given. */
     suspend fun info(player: UUID?, clan: Clan?, language: String): CommandOutcome {
         val shown = clan ?: player?.let { clanOf(it) } ?: return fail(language, "clan.common.not-in-clan")
-        return reply(ClanComponents.renderClanInformation(shown as ClanImpl, language))
+        return reply(ClanComponents.renderClanInformation(shown, language))
     }
 
     suspend fun whois(targetUuid: UUID, targetName: String, language: String): CommandOutcome =
@@ -68,7 +67,7 @@ object ClanCommands {
         val shown = clan ?: viewer.uuid?.let { clanOf(it) } ?: return fail(language, "clan.common.not-in-clan")
         val data = collectClanMemberData(shown, viewer)
 
-        return reply(clanMembersPagination(shown as ClanImpl, language).renderComponent(data))
+        return reply(clanMembersPagination(shown, language).renderComponent(data))
     }
 
     suspend fun list(page: Int, language: String): CommandOutcome {
@@ -115,7 +114,7 @@ object ClanCommands {
                     inviteTag = clan.tag,
                 )
 
-                reply(inviteSentMessage(inviteeName, clan as ClanImpl, language))
+                reply(inviteSentMessage(inviteeName, clan, language))
             }
         }
     }
@@ -134,7 +133,7 @@ object ClanCommands {
             ClanInviteAcceptResult.AlreadyInClan -> fail(language, "clan.common.already-in-clan")
             ClanInviteAcceptResult.InviteNotFound -> fail(language, "clan.invite.not-found")
             is ClanInviteAcceptResult.Accepted -> {
-                val clan = result.clan as ClanImpl
+                val clan = result.clan
                 ClanNotifications.broadcast(clan, "clan.invite.member-joined", texts = mapOf("player" to playerName))
                 reply(inviteAcceptedMessage(clan, language))
             }
@@ -167,8 +166,11 @@ object ClanCommands {
         val memberName = usernameOrUuid(member.uuid)
         if (!clan.removeMember(member)) return fail(language, "clan.kick.failed")
 
-        ClanNotifications.broadcast(
-            clan, "clan.kick.announcement", texts = mapOf("member" to memberName, "actor" to playerName)
+        // The remaining members and the kicked player, who is no longer in clan.members.
+        ClanNotifications.send(
+            clan.members.map { it.uuid } + member.uuid,
+            "clan.kick.announcement",
+            texts = mapOf("member" to memberName, "actor" to playerName),
         )
         return CommandOutcome.Silent
     }
@@ -255,8 +257,9 @@ object ClanCommands {
         }
         if (!isValidDiscordInvite(link)) return fail(language, "clan.discord.invalid-link")
 
-        clan.setDiscordInvite(link)
-        return answer(language, "clan.discord.set", "link" to link)
+        val invite = normalizeDiscordInvite(link)
+        clan.setDiscordInvite(invite)
+        return answer(language, "clan.discord.set", "link" to invite)
     }
 
     suspend fun changeColor(player: UUID, update: ClanTagColorUpdate, language: String): CommandOutcome {
@@ -284,10 +287,9 @@ object ClanCommands {
     }
 
     suspend fun adminDelete(clan: Clan, language: String): CommandOutcome {
-        val impl = clan as ClanImpl
-        val name = ClanComponents.renderClanInformationHover(impl, language, withInvite = false)
+        val name = ClanComponents.renderClanInformationHover(clan, language, withInvite = false)
 
-        return if (impl.delete()) {
+        return if (clan.delete()) {
             answer(language, "clan.admin.deleted", "clan" to name)
         } else {
             fail(language, "clan.admin.delete-failed", "clan" to name)

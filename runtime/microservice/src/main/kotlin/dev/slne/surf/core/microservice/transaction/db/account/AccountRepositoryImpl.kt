@@ -2,6 +2,8 @@ package dev.slne.surf.core.microservice.transaction.db.account
 
 import dev.slne.surf.api.core.util.mutableObjectSetOf
 import dev.slne.surf.core.api.transaction.account.member.results.AccountMemberResult
+import dev.slne.surf.core.api.transaction.account.result.AccountDeleteResult
+import dev.slne.surf.core.microservice.transaction.db.transaction.table.TransactionTable
 import dev.slne.surf.core.core.common.transaction.account.AccountImpl
 import dev.slne.surf.database.libs.org.jetbrains.exposed.v1.core.*
 import dev.slne.surf.database.libs.org.jetbrains.exposed.v1.r2dbc.*
@@ -13,11 +15,6 @@ import kotlinx.coroutines.flow.toList
 import java.util.*
 
 class AccountRepositoryImpl : AccountRepository {
-
-    override fun findAccountIDByIdQuery(accountId: UUID): Query =
-        AccountTable.select(AccountTable.id)
-            .where { AccountTable.accountId eq accountId }
-            .limit(1)
 
     override suspend fun findAccountByAccountId(
         accountId: UUID
@@ -76,8 +73,18 @@ class AccountRepositoryImpl : AccountRepository {
         ownerId: UUID,
         name: String,
         defaultAccount: Boolean
-    ): AccountImpl = suspendTransaction {
-        createAccount0(ownerId, name, defaultAccount)
+    ): AccountImpl? = suspendTransaction {
+        if (defaultAccount) {
+            createAccount0(ownerId, name, true)
+        } else {
+            // ON CONFLICT DO NOTHING: a name taken meanwhile is a result, not an aborted transaction.
+            AccountTable.insertReturning(ignoreErrors = true) {
+                it[this.ownerId] = ownerId
+                it[this.accountId] = UUID.randomUUID()
+                it[this.name] = name
+                it[this.defaultAccount] = false
+            }.singleOrNull()?.let(::fromResultRow)
+        }
     }
 
     private suspend fun createAccount0(
@@ -109,7 +116,7 @@ class AccountRepositoryImpl : AccountRepository {
         }
     }
 
-    private suspend fun findDefaultAccount(ownerId: UUID): AccountImpl? = suspendTransaction {
+    override suspend fun findDefaultAccount(ownerId: UUID): AccountImpl? = suspendTransaction {
         findAccountBy {
             (AccountTable.ownerId eq ownerId) and (AccountTable.defaultAccount eq true)
         }
@@ -122,6 +129,7 @@ class AccountRepositoryImpl : AccountRepository {
     ): Pair<AccountMemberResult, UUID?> = suspendTransaction {
         val (accountID, ownerId) = selectAccountIDAndOwnerIdFromAccountId(accountId)
             ?: return@suspendTransaction AccountMemberResult.ACCOUNT_NOT_FOUND to null
+        if (executor != ownerId) return@suspendTransaction AccountMemberResult.NOT_OWNER to null
 
         val inserted = AccountMemberTable.insertIgnore {
             it[this.accountId] = accountID
@@ -142,6 +150,7 @@ class AccountRepositoryImpl : AccountRepository {
     ): Pair<AccountMemberResult, UUID?> = suspendTransaction {
         val (accountID, ownerId) = selectAccountIDAndOwnerIdFromAccountId(accountId)
             ?: return@suspendTransaction AccountMemberResult.ACCOUNT_NOT_FOUND to null
+        if (executor != ownerId) return@suspendTransaction AccountMemberResult.NOT_OWNER to null
 
         val deleted = AccountMemberTable.deleteWhere {
             (AccountMemberTable.accountId eq accountID) and
@@ -163,20 +172,32 @@ class AccountRepositoryImpl : AccountRepository {
             .singleOrNull()
             ?.let { row -> row[AccountTable.id].value to row[AccountTable.ownerId] }
 
-    override suspend fun deleteAccount(accountId: UUID): Int = suspendTransaction {
-        AccountTable.deleteWhere { AccountTable.accountId eq accountId }
-    }
+    override suspend fun deleteAccount(accountId: UUID): AccountDeleteResult = suspendTransaction {
+        // Locks the account so no booking can reference it between the check and the delete; a
+        // bare DELETE of a referenced account would fail on the foreign key and abort the
+        // transaction instead of returning a result.
+        val account = AccountTable
+            .select(AccountTable.id, AccountTable.defaultAccount)
+            .where { AccountTable.accountId eq accountId }
+            .limit(1)
+            .forUpdate()
+            .singleOrNull()
+            ?: return@suspendTransaction AccountDeleteResult.ACCOUNT_NOT_FOUND
 
-    override suspend fun completeAccountNameSuggestions(
-        input: String,
-        maxSuggestions: Int
-    ): List<String> = suspendTransaction {
-        AccountTable.select(AccountTable.name)
-            .where { AccountTable.name like "$input%" }
-            .orderBy(AccountTable.updatedAt)
-            .limit(maxSuggestions)
-            .map { it[AccountTable.name] }
-            .toList()
+        if (account[AccountTable.defaultAccount]) {
+            return@suspendTransaction AccountDeleteResult.DEFAULT_ACCOUNT_CANNOT_BE_DELETED
+        }
+
+        val id = account[AccountTable.id]
+        val booked = TransactionTable
+            .select(TransactionTable.id)
+            .where { (TransactionTable.receiver eq id) or (TransactionTable.sender eq id) }
+            .limit(1)
+            .singleOrNull() != null
+        if (booked) return@suspendTransaction AccountDeleteResult.HAS_TRANSACTIONS
+
+        AccountTable.deleteWhere { AccountTable.id eq id }
+        AccountDeleteResult.SUCCESS
     }
 
     private fun fromResultRow(row: ResultRow, members: Set<UUID> = emptySet()): AccountImpl =
@@ -185,7 +206,7 @@ class AccountRepositoryImpl : AccountRepository {
             accountId = row[AccountTable.accountId],
             name = row[AccountTable.name],
             defaultAccount = row[AccountTable.defaultAccount],
-            members = members
+            initialMembers = members
         )
 
     private fun fromResultRowWithMembers(rows: List<ResultRow>): AccountImpl {
@@ -199,7 +220,7 @@ class AccountRepositoryImpl : AccountRepository {
             accountId = accountRow[AccountTable.accountId],
             name = accountRow[AccountTable.name],
             defaultAccount = accountRow[AccountTable.defaultAccount],
-            members = memberUuids
+            initialMembers = memberUuids
         )
     }
 

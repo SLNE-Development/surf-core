@@ -6,6 +6,8 @@ import java.util.*
 interface VanishCapability {
     val uuid: UUID
 
-    /** Whether this player is currently vanished anywhere in the network. */
+    /**
+     * Whether this player is currently vanished anywhere in the network; works on every platform.
+     */
     val isVanished: Boolean get() = SurfVanishApi.isVanished(uuid)
 }

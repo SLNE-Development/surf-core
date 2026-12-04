@@ -1,8 +1,11 @@
 package dev.slne.surf.core.microservice.transaction.db.transaction.support
 
+import dev.slne.surf.api.core.util.SerializableError
 import dev.slne.surf.core.api.transaction.TransactionCommitResult
 import dev.slne.surf.core.api.transaction.TransactionRollbackResult
 import dev.slne.surf.core.api.transaction.TransactionState
+import dev.slne.surf.core.api.transaction.currency.CurrencyScale
+import dev.slne.surf.core.core.common.transaction.TransactionAmounts
 import dev.slne.surf.core.core.common.transaction.TransactionImpl
 import dev.slne.surf.core.microservice.transaction.db.transaction.support.TransactionRules.contributesToAvailableBalance
 import dev.slne.surf.core.microservice.transaction.db.transaction.table.TransactionTable
@@ -14,6 +17,7 @@ internal object TransactionRules {
 
     /**
      * Whether a stored transaction counts towards the available balance of its receiver account.
+     * The reference form of [availableBalancePredicate], which the balance queries use.
      *
      * Committed transactions always count. Pending ones only count while they reserve funds, i.e.
      * they have a negative amount and have not expired yet. Rolled-back and expired transactions
@@ -32,11 +36,9 @@ internal object TransactionRules {
     }
 
     /**
-     * SQL mirror of [contributesToAvailableBalance] for balance queries.
-     *
-     * @param now the current time expression, used to determine whether a transaction has expired
-     *
-     * @see contributesToAvailableBalance
+     * The SQL form of [contributesToAvailableBalance], used by every balance query: committed rows,
+     * plus pending debits that have not expired at [now] (the database clock, or the time read
+     * together with the row locks). `TransactionSqlTest` pins the rendered SQL.
      */
     fun availableBalancePredicate(now: Expression<Instant>): Op<Boolean> {
         val activePendingDebit = listOf(
@@ -50,18 +52,12 @@ internal object TransactionRules {
     }
 
     /**
-     * SQL mirror of [contributesToAvailableBalance] for balance queries.
+     * The error for the first transaction whose amount cannot be booked in a currency of [scale]
+     * ([TransactionAmounts]; the sign gives the direction, so its absolute value is checked), or
+     * `null` when all are valid. The client checks the same; this guards direct RPC callers.
      */
-    fun availableBalancePredicate(now: Instant): Op<Boolean> {
-        val activePendingReservation = listOf(
-            TransactionTable.state eq TransactionState.PENDING,
-            TransactionTable.amount less BigDecimal.ZERO,
-            TransactionTable.expiresAt.isNotNull(),
-            TransactionTable.expiresAt greater now
-        ).compoundAnd()
-
-        return (TransactionTable.state eq TransactionState.COMMITTED) or activePendingReservation
-    }
+    fun invalidAmount(scale: CurrencyScale, transactions: List<TransactionImpl>): SerializableError? =
+        transactions.firstNotNullOfOrNull { TransactionAmounts.errorOrNull(it.amount.abs(), scale) }
 
     /**
      * Returns whether a write of [transactions] must be rejected because the currency is disabled.

@@ -22,5 +22,8 @@ interface CoreTransactionApi : SurfTransactionApi {
      * second instance from the service loader is fine.
      */
     companion object :
-        CoreTransactionApi by requiredService<SurfTransactionApi>() as CoreTransactionApi
+        CoreTransactionApi by (
+            requiredService<SurfTransactionApi>() as? CoreTransactionApi
+                ?: error("The SurfTransactionApi service is not the surf-core client implementation (CoreTransactionApi)")
+        )
 }

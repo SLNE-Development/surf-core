@@ -14,7 +14,11 @@ private val instance = requiredService<SurfHistoryApi>()
  */
 interface SurfHistoryApi {
     suspend fun firstSeen(uuid: UUID): OffsetDateTime?
+    /** See [HistoryCapability.lastSeen]; reveals that a vanished player is online. */
     suspend fun lastSeen(uuid: UUID): OffsetDateTime?
+
+    /** See [HistoryCapability.lastSeen] with a viewer: answers for a hidden player like for an offline one. */
+    suspend fun lastSeen(uuid: UUID, viewer: PlayerViewer): OffsetDateTime?
     suspend fun lastKnownName(uuid: UUID): String?
     suspend fun nameHistory(uuid: UUID): NameHistory
     suspend fun ipHistory(uuid: UUID): IpAddressHistory

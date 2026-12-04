@@ -158,6 +158,7 @@ essentials.spawner.count: '<success-prefix/><success>The spawner now spawns </su
 essentials.spawner.type: '<success-prefix/><success>The spawner now spawns </success>{type}<success>.</success>'
 essentials.spawner.range: '<success-prefix/><success>The spawner now spawns entities within a radius of </success><var>{range, plural, one {# block} other {# blocks}}</var><success> and needs a player within a radius of </success><var>{player-range, plural, one {# block} other {# blocks}}</var><success>.</success>'
 essentials.spawner.no-spawner: '<error-prefix/><error>You must select a spawner.</error>'
+essentials.spawner.failed: '<error-prefix/><error>The spawner could not be changed: </error><var>{reason}</var>'
 
 # /surfcore essentials speed
 essentials.admin.help.speed: 'Sets the walk and/or fly speed (0-10, empty = default)'
@@ -186,6 +187,8 @@ essentials.tpoffline.tolocation-teleporting: '<info-prefix/><info>Teleporting </
 essentials.tpoffline.tolocation-teleported: '<success-prefix/><success>You teleported </success><var>{player}</var><spacer> (offline)</spacer><success> to </success><var>X: {x} Y: {y} Z: {z}</var><success>.</success>'
 essentials.tpoffline.to-teleporting: '<info-prefix/><info>Teleporting to </info><var>{player}</var><spacer> (offline)</spacer><info>...</info>'
 essentials.tpoffline.to-teleported: '<success-prefix/><success>You have been teleported to </success><var>{player}</var><spacer> (offline)</spacer><success>.</success>'
+essentials.offline.no-data: '<error-prefix/><error>There is no player data of </error><var>{player}</var><error> on this server.</error>'
+essentials.tpoffline.teleport-failed: '<error-prefix/><error>The teleport failed.</error>'
 
 # /surfcore essentials top
 essentials.admin.help.top: 'Teleports onto the highest block'
@@ -243,6 +246,7 @@ essentials.world.already-locked: '<error-prefix/><error>The world is already loc
 essentials.world.locked: '<success-prefix/><success>The world </success><var>{world}</var><success> was locked.</success>'
 essentials.world.not-locked: '<error-prefix/><error>The world is not locked.</error>'
 essentials.world.unlocked: '<success-prefix/><success>The world </success><var>{world}</var><success> was unlocked.</success>'
+essentials.world.delete-confirm: '<warning-prefix/><warning>The world </warning><var>{world}</var><warning> will be deleted permanently. To confirm: </warning>{command}'
 essentials.world.folia-unsupported: '<error-prefix/><error>This command is not supported on Folia servers.</error>'
 essentials.world.folia-non-canvas-unsupported: '<error-prefix/><error>This command is not supported on Folia servers without Canvas.</error>'
 essentials.world.teleporting: '<info-prefix/><info>Teleporting you to the world </info><var>{world}</var><info>...</info>'
@@ -374,6 +378,7 @@ essentials.gamemode.no-permission: '<error-prefix/><error>You do not have permis
 essentials.gamemode.self: '<success-prefix/><success>Your game mode was changed to </success>{gamemode}<success>.</success>'
 essentials.gamemode.summary: '<success-prefix/><success>The game mode of </success>{targets}<success> was changed to </success>{gamemode}<success>.</success>'
 essentials.gamemode.target: '<info-prefix/><info>Your game mode was changed to </info>{gamemode}<info>.</info>'
+essentials.gamemode.unchanged: '<error-prefix/><error>The game mode could not be changed.</error>'
 
 # /gamerule
 essentials.gamerule.query: '<info-prefix/><info>The game rule </info>{rule}<info> is currently set to <var>{value}</var> in the world <var>{world}</var>.</info>'
@@ -425,6 +430,7 @@ essentials.restart.none-scheduled: '<error-prefix/><error>No restart is schedule
 essentials.restart.cancelled: '<success-prefix/><success>The scheduled restart has been cancelled.</success>'
 essentials.restart.cancelled-broadcast: '<error-prefix/><error>The scheduled restart has been cancelled.</error>'
 essentials.restart.restarting: '<success-prefix/><success>You are restarting the server...</success>'
+essentials.restart.already-restarting: '<error-prefix/><error>The server is already restarting.</error>'
 essentials.restart.notify: '<success-prefix/><var>{player}</var><success> is restarting the server...</success>'
 essentials.restart.delay-too-short: '<error-prefix/><error>The delay must be at least 1 second.</error>'
 essentials.restart.now: '<success-prefix/><success>The server is restarting </success><var>now</var><success>...</success>'
@@ -558,6 +564,7 @@ essentials.listener.portal-nether-locked: '<error-prefix/><error>The Nether is c
 essentials.listener.portal-end-locked: '<error-prefix/><error>The End is currently disabled.</error>'
 essentials.listener.portal-locked: '<error-prefix/><error>You cannot use this portal!</error>'
 essentials.listener.portal-bypassed: '<success-prefix/><success>You bypassed the portal lock.</success>'
+essentials.listener.world-locked: '<error-prefix/><error>The world </error><var>{world}</var><error> is currently locked.</error>'
 essentials.listener.gamemode-switch-denied: '<error-prefix/><error>You do not have permission to switch to the game mode </error>{gamemode}<error>!</error>'
 essentials.listener.gamemode-switched: '<success-prefix/><success>You switched the game mode to </success>{gamemode}<success>.</success>'
 essentials.listener.special-item-date-pattern: 'yyyy-MM-dd ''at'' HH:mm'
@@ -585,6 +592,9 @@ essentials.world-service.unloading: '<info-prefix/><info>Unloading the world...<
 essentials.world-service.unload-failed: '<error-prefix/><error>The world could not be unloaded.</error>'
 essentials.world-service.unloaded: '<success-prefix/><success>The world </success><var>{world}</var><success> has been unloaded.</success>'
 essentials.world-service.deleted: '<success-prefix/><success>The world </success><var>{world}</var><success> has been deleted.</success>'
+essentials.world-service.main-world: '<error-prefix/><error>The main world and its nether and end cannot be unloaded or deleted.</error>'
+essentials.world-service.players-remaining: '<error-prefix/><error>Not every player could be teleported out of the world.</error>'
+essentials.world-service.delete-failed: '<error-prefix/><error>The world </error><var>{world}</var><error> was unloaded, but its folder could not be deleted completely.</error>'
 
 # /effect (Minestom: own effects)
 essentials.effect.list-self: '<info-prefix/><info>You currently have </info><var>{count}</var><info> active {count, plural, one {effect} other {effects}}: </info>{effects}'

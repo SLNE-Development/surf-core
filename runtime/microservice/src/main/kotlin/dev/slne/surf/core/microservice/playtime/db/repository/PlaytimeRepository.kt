@@ -33,23 +33,30 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.toCollection
 
 object PlaytimeRepository {
-    suspend fun saveSession(session: PlaytimeSession): Boolean {
-        if (session.startTime.until(session.endTime, ChronoUnit.MINUTES) < 1) {
-            return false
-        }
+    suspend fun saveSession(session: PlaytimeSession): Boolean = saveSessions(listOf(session)) == 1
+
+    /**
+     * Stores [sessions] in one transaction, replacing earlier saves of the same sessions. Sessions
+     * shorter than one minute are skipped; returns how many were stored.
+     */
+    suspend fun saveSessions(sessions: Collection<PlaytimeSession>): Int {
+        val storable = sessions.filter { it.startTime.until(it.endTime, ChronoUnit.MINUTES) >= 1 }
+        if (storable.isEmpty()) return 0
 
         suspendTransaction {
-            PlaytimeSessionsTable.upsert(PlaytimeSessionsTable.sessionUuid) {
-                it[sessionUuid] = session.sessionId
-                it[this.playerUuid] = session.playerUuid
-                it[serverName] = session.server
-                it[serverCategory] = session.category
-                it[startTime] = session.startTime
-                it[endTime] = session.endTime
+            for (session in storable) {
+                PlaytimeSessionsTable.upsert(PlaytimeSessionsTable.sessionUuid) {
+                    it[sessionUuid] = session.sessionId
+                    it[this.playerUuid] = session.playerUuid
+                    it[serverName] = session.server
+                    it[serverCategory] = session.category
+                    it[startTime] = session.startTime
+                    it[endTime] = session.endTime
+                }
             }
         }
 
-        return true
+        return storable.size
     }
 
     suspend fun loadSessions(playerUuid: UUID): ObjectSet<PlaytimeSession> = suspendTransaction {

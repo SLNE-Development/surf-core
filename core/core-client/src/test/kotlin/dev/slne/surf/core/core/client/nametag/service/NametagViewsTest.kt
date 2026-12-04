@@ -19,6 +19,11 @@ class NametagViewsTest {
         override var isOnline = true
         val packets = mutableListOf<String>()
 
+        /** The players this viewer may not see (vanished for them). */
+        val hidden = mutableSetOf<UUID>()
+
+        override fun canSee(target: NametagPlayer) = target.uuid !in hidden
+
         override fun showNametag(teamName: String, nametag: Nametag, config: NametagConfig) {
             packets += "CREATE $teamName ${nametag.prefix.text()}"
         }
@@ -109,5 +114,33 @@ class NametagViewsTest {
         assertFalse(views.show(viewer, team, nametag("[A]"), config, 1))
         assertFalse(views.holds(viewer.uuid, team), "a rejoin would otherwise never get the team")
         assertTrue(viewer.packets.isEmpty())
+    }
+
+    @Test
+    fun `no team of a player the viewer may not see is sent, not even its name`() {
+        val alice = Viewer("Alice")
+        viewer.hidden += alice.uuid
+
+        assertFalse(views.showIfVisible(viewer, alice, nametag("[A]"), config, 1))
+        assertTrue(viewer.packets.isEmpty(), "the team name alone reveals the vanished player")
+        assertFalse(views.holds(viewer.uuid, team))
+    }
+
+    @Test
+    fun `the team is created once the viewer may see the player again`() {
+        val alice = Viewer("Alice")
+        viewer.hidden += alice.uuid
+        views.showIfVisible(viewer, alice, nametag("[A]"), config, 1)
+
+        viewer.hidden -= alice.uuid
+        assertTrue(views.showIfVisible(viewer, alice, nametag("[A]"), config, 1))
+        assertEquals(listOf("CREATE $team [A]"), viewer.packets)
+    }
+
+    @Test
+    fun `a viewer always gets their own nametag`() {
+        viewer.hidden += viewer.uuid
+
+        assertTrue(views.showIfVisible(viewer, viewer, nametag("[A]"), config, 1))
     }
 }

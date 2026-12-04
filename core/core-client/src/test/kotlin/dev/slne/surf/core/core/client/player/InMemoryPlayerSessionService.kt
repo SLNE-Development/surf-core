@@ -15,9 +15,7 @@ class InMemoryPlayerSessionService : PlayerSessionService {
     override fun find(uuid: UUID) = map[uuid]
     override fun findByName(name: String) = map.values.firstOrNull { it.name.equals(name, ignoreCase = true) }
     override suspend fun findRemote(uuid: UUID) = map[uuid]
-    override suspend fun put(session: PlayerSession) {
-        map[session.uuid] = session
-    }
+    override suspend fun put(session: PlayerSession): PlayerSession? = map.put(session.uuid, session)
 
     override suspend fun replace(expected: PlayerSession, updated: PlayerSession) =
         map.replace(expected.uuid, expected, updated)

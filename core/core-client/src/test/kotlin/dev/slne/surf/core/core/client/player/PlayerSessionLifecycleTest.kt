@@ -147,4 +147,32 @@ class PlayerSessionLifecycleTest {
         assertTrue(PlayerSessionLifecycle.disconnect(arrived))
         assertEquals("survival", (published.single() as PlayerNetworkQuitRedisEvent).lastGroup)
     }
+
+    @Test
+    fun `a newer login announces the leave of the announced session it replaced, once`() = runBlocking {
+        val old = PlayerSessionLifecycle.arrive(connect(), "survival-1", from = null)!!
+        published.clear()
+
+        val newer = connect() // re-login or transfer before the old proxy removed its session
+        val quit = published.single() as PlayerNetworkQuitRedisEvent
+        assertEquals(old.sessionId, quit.sessionId)
+        assertEquals("survival", quit.lastGroup)
+        assertTrue(leaves.isEmpty()) // the player has not left: the new join is recorded already
+        published.clear()
+
+        // the old proxy's disconnect comes late: nothing more is announced for the old session
+        assertFalse(PlayerSessionLifecycle.disconnect(old))
+        assertTrue(published.isEmpty())
+
+        PlayerSessionLifecycle.arrive(newer, "lobby-1", from = null)
+        assertEquals(newer.sessionId, (published.single() as PlayerNetworkJoinRedisEvent).sessionId)
+    }
+
+    @Test
+    fun `a newer login announces nothing for a replaced session that never arrived`() {
+        connect()
+        connect()
+        assertTrue(published.isEmpty())
+        assertTrue(leaves.isEmpty())
+    }
 }

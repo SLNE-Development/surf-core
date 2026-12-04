@@ -5,7 +5,7 @@ import java.lang.reflect.InvocationTargetException
 import java.lang.reflect.Proxy
 import java.util.ServiceConfigurationError
 import java.util.concurrent.ConcurrentHashMap
-import org.jetbrains.annotations.ApiStatus
+import dev.slne.surf.core.api.InternalSurfCoreApi
 
 /**
  * Thrown by every call of a feature's API on a server where that feature is switched off (or
@@ -60,7 +60,7 @@ object SurfFeatures {
     }
 
     /** Called once by the surf-core platform plugin when it decided its features. */
-    @ApiStatus.Internal
+    @InternalSurfCoreApi
     fun install(server: String, enabled: Set<String>, disabled: Set<String>) {
         this.server = server
         this.enabled = enabled
@@ -72,7 +72,7 @@ object SurfFeatures {
      * [type] (not for `equals`, `hashCode`, `toString`). A `null` [target] (this platform has no
      * implementation) makes [feature] unavailable: every call throws [FeatureDisabledException].
      */
-    @ApiStatus.Internal
+    @InternalSurfCoreApi
     fun <T : Any> guard(feature: String, type: Class<T>, target: T?): T {
         if (target == null) unavailable += feature
         val proxy = Proxy.newProxyInstance(type.classLoader, arrayOf(type)) { proxy, method, args ->
@@ -100,7 +100,7 @@ object SurfFeatures {
  * platform without an implementation every call throws [FeatureDisabledException] (a plugin can
  * catch it), not the `ServiceConfigurationError` of `requiredService`.
  */
-@ApiStatus.Internal
+@InternalSurfCoreApi
 inline fun <reified T : Any> requiredFeatureService(feature: String): T {
     val target = try {
         requiredService<T>()

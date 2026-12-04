@@ -1,6 +1,6 @@
 package dev.slne.surf.core.core.client.settings.service
 
-import dev.slne.surf.core.api.settings.setting.PlayerSetting
+import dev.slne.surf.core.core.client.settings.PlayerSetting
 import dev.slne.surf.core.api.settings.setting.Setting
 import java.util.*
 import kotlinx.coroutines.CompletableDeferred

@@ -3,7 +3,7 @@ package dev.slne.surf.core.core.client.settings.api
 import com.google.auto.service.AutoService
 import dev.slne.surf.api.core.util.logger
 import dev.slne.surf.core.api.settings.SurfSettingsApi
-import dev.slne.surf.core.api.settings.setting.PlayerSetting
+import dev.slne.surf.core.core.client.settings.PlayerSetting
 import dev.slne.surf.core.api.settings.setting.Setting
 import dev.slne.surf.core.api.settings.setting.SettingKey
 import dev.slne.surf.core.core.client.settings.platform.SettingsPlatform

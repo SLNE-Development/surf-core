@@ -1,6 +1,6 @@
 package dev.slne.surf.core.microservice.playtime.db.repository
 
-import dev.slne.surf.core.api.playtime.session.PlaytimeStreakPause
+import dev.slne.surf.core.core.common.playtime.PlaytimeStreakPause
 import dev.slne.surf.core.microservice.playtime.db.table.PlaytimeStreakPausesTable
 import dev.slne.surf.database.libs.org.jetbrains.exposed.v1.core.eq
 import dev.slne.surf.database.libs.org.jetbrains.exposed.v1.r2dbc.deleteWhere

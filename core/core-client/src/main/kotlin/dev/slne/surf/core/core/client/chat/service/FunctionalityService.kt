@@ -1,7 +1,7 @@
 package dev.slne.surf.core.core.client.chat.service
 
 import dev.slne.surf.core.api.SurfCoreApi
-import dev.slne.surf.core.api.chat.functionality.Functionalities
+import dev.slne.surf.core.core.common.chat.functionality.Functionalities
 import dev.slne.surf.core.core.client.chat.rpc.chatFunctionalityRpcService
 
 /**

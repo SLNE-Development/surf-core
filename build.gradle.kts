@@ -136,6 +136,23 @@ configure(subprojects.filter { it.path in setOf(":surf-core-paper", ":surf-core-
 }
 
 /**
+ * surf-core's own modules may use the internal parts of its API (`@InternalSurfCoreApi`, a compile
+ * error for every other plugin). Not monitoring and i18n (they do not see the API) and not the
+ * PlaceholderAPI expansion, which uses the API like any other plugin.
+ */
+val internalApiOptOutProjects = setOf(
+    ":surf-core-monitoring",
+    ":surf-core-i18n",
+    ":surf-core-placeholder-expansion",
+)
+
+configure(subprojects.filter { it.path !in internalApiOptOutProjects }) {
+    tasks.withType<org.jetbrains.kotlin.gradle.tasks.KotlinCompilationTask<*>>().configureEach {
+        compilerOptions.optIn.add("dev.slne.surf.core.api.InternalSurfCoreApi")
+    }
+}
+
+/**
  * Projects whose tests compile and run against the `compileOnly` dependencies of their main code
  * (the server provides them at runtime, the tests need them on the classpath).
  */

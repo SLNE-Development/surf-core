@@ -1,6 +1,6 @@
 package dev.slne.surf.core.core.client.settings.menu
 
-import dev.slne.surf.core.api.settings.setting.PlayerSetting
+import dev.slne.surf.core.core.client.settings.PlayerSetting
 import dev.slne.surf.core.core.client.command.runServiceAction
 import dev.slne.surf.core.core.client.i18n.sendTranslated
 import dev.slne.surf.core.core.client.settings.command.SettingsCommandMessages

@@ -20,14 +20,21 @@ import net.minestom.server.entity.Player
 object NametagMinestomFeature : MinestomFeature {
     override val id = "nametag"
 
+    private var luckPermsSubscription: AutoCloseable? = null
+
     override fun adminActions() = nametagAdminActions()
 
     override suspend fun onLoad() {
         NametagConfig.init()
 
-        subscribeToLuckPermsUserChanges(LuckPermsHook::updatePlayer)
+        luckPermsSubscription = subscribeToLuckPermsUserChanges(LuckPermsHook::updatePlayer)
         ClanHook.createListeners()
         ContentCreatorHook.registerListener()
+    }
+
+    override suspend fun onDisable() {
+        luckPermsSubscription?.close()
+        luckPermsSubscription = null
     }
 
     override fun onPlayerJoin(player: Player) {

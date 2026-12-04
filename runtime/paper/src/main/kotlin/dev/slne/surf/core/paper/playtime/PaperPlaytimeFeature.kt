@@ -1,6 +1,6 @@
 package dev.slne.surf.core.paper.playtime
 
-import com.github.shynixn.mccoroutine.folia.launch
+import dev.slne.surf.core.paper.coroutine.launchIo
 import com.github.shynixn.mccoroutine.folia.scope
 import dev.slne.surf.api.paper.event.register
 import dev.slne.surf.core.core.client.playtime.PlaytimeTasks
@@ -40,7 +40,7 @@ object PaperPlaytimeFeature : PaperFeature {
         val player = event.player
         startPlaytimeSession(player.uniqueId)
 
-        plugin.launch {
+        plugin.launchIo {
             handlePlaytimeJoin(player.uniqueId, player)
         }
     }
@@ -50,7 +50,7 @@ object PaperPlaytimeFeature : PaperFeature {
         val playerUuid = event.player.uniqueId
         invalidatePlaytimeCaches(playerUuid)
 
-        plugin.launch {
+        plugin.launchIo {
             endPlaytimeSessions(playerUuid)
         }
     }

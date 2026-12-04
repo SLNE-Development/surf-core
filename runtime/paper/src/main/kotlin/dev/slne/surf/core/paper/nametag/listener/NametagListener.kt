@@ -1,6 +1,6 @@
 package dev.slne.surf.core.paper.nametag.listener
 
-import com.github.shynixn.mccoroutine.folia.launch
+import dev.slne.surf.core.paper.nametag.platform.nametagLane
 import dev.slne.surf.core.core.client.nametag.service.NametagService
 import dev.slne.surf.core.paper.nametag.platform.PaperNametagPlayer
 import dev.slne.surf.core.paper.plugin
@@ -16,7 +16,7 @@ object NametagListener : Listener {
     fun onJoin(event: PlayerJoinEvent) {
         val player = PaperNametagPlayer(event.player)
 
-        plugin.launch {
+        nametagLane.launch(plugin) {
             NametagService.handleJoin(player)
         }
     }
@@ -25,7 +25,7 @@ object NametagListener : Listener {
     fun onQuit(event: PlayerQuitEvent) {
         val player = PaperNametagPlayer(event.player)
 
-        plugin.launch {
+        nametagLane.launch(plugin) {
             NametagService.handleLeave(player)
         }
     }
@@ -36,7 +36,7 @@ object NametagListener : Listener {
         val hidden = PaperNametagPlayer(hiddenPlayer)
         val viewer = PaperNametagPlayer(event.player)
 
-        plugin.launch {
+        nametagLane.launch(plugin) {
             NametagService.handleLeave(hidden, viewer)
         }
     }
@@ -47,7 +47,7 @@ object NametagListener : Listener {
         val shown = PaperNametagPlayer(shownPlayer)
         val viewer = PaperNametagPlayer(event.player)
 
-        plugin.launch {
+        nametagLane.launch(plugin) {
             NametagService.handleJoin(shown, viewer)
         }
     }

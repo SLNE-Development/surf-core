@@ -9,6 +9,7 @@ import dev.slne.surf.core.core.common.config.ConfigScope
 import dev.slne.surf.core.core.common.config.ConfigTree
 import dev.slne.surf.core.core.common.config.FEATURE_SWITCHES
 import dev.slne.surf.core.core.common.config.rpc.ConfigRpcService
+import dev.slne.surf.core.core.common.util.rethrowIfCancelled
 import dev.slne.surf.core.microservice.config.repository.ConfigEntryRepository
 
 object ConfigRpcServiceImpl : ConfigRpcService {
@@ -62,7 +63,14 @@ object ConfigRpcServiceImpl : ConfigRpcService {
         } else {
             ChangeTypes.config(feature, scope, keys)
         }
-        Changes.publish(change)
+        // The value is committed: a failed publish must not fail the call. Servers that miss the
+        // message pick the change up with their next resync (config-store.md, "Resync").
+        try {
+            Changes.publish(change)
+        } catch (e: Exception) {
+            rethrowIfCancelled(e)
+            log.atWarning().withCause(e).log("Could not publish %s; servers pick it up with their next resync", change)
+        }
     }
 
     private fun requireFeature(feature: String) {

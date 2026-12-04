@@ -1,6 +1,6 @@
 package dev.slne.surf.core.paper.vanish.service
 
-import com.github.shynixn.mccoroutine.folia.launch
+import dev.slne.surf.core.paper.coroutine.FeatureLane
 import dev.slne.surf.api.core.font.toSmallCaps
 import dev.slne.surf.api.core.messages.Colors
 import dev.slne.surf.api.core.messages.adventure.buildText
@@ -39,6 +39,9 @@ import org.bukkit.entity.Player
 /** The color a spectating player sees their current target glowing in. */
 val VANISH_GLOW_COLOR: NamedTextColor = NamedTextColor.GREEN
 
+/** Vanish announcements run in order on a lane of their own (vanish, reappear, joins). */
+internal val vanishLane = FeatureLane()
+
 object VanishService {
     /** Vanished players and the priority each one is hidden with, see [VanishedPlayers]. */
     private lateinit var vanishedPlayers: SyncMap<UUID, Int>
@@ -73,7 +76,7 @@ object VanishService {
 
         val spoofMessage = spoofedConnectionMessage(player, "<red>-")
 
-        plugin.launch {
+        vanishLane.launch(plugin) {
             forEachPlayerInRegion(plugin, { onlinePlayer ->
                 if (onlinePlayer.uniqueId == player.uniqueId) {
                     return@forEachPlayerInRegion
@@ -112,7 +115,7 @@ object VanishService {
 
         val spoofMessage = spoofedConnectionMessage(player, "<green>+")
 
-        plugin.launch {
+        vanishLane.launch(plugin) {
             forEachPlayerInRegion(plugin, { onlinePlayer ->
                 if (onlinePlayer.uniqueId == player.uniqueId) {
                     return@forEachPlayerInRegion

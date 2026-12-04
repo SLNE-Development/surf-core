@@ -1,6 +1,6 @@
 package dev.slne.surf.core.paper.nametag.platform
 
-import com.github.shynixn.mccoroutine.folia.launch
+import dev.slne.surf.core.paper.coroutine.FeatureLane
 import com.google.auto.service.AutoService
 import dev.slne.surf.api.paper.inventory.framework.view.util.shift as glyphShift
 import dev.slne.surf.core.core.client.nametag.platform.NametagPlatform
@@ -21,5 +21,8 @@ class PaperNametagPlatform : NametagPlatform {
 
     override fun shift(amount: Int) = glyphShift(amount)
 
-    override fun launch(block: suspend CoroutineScope.() -> Unit) = plugin.launch(block = block)
+    override fun launch(block: suspend CoroutineScope.() -> Unit) = nametagLane.launch(plugin, block)
 }
+
+/** Nametag work (platform and listener) runs in order on a lane of its own. */
+internal val nametagLane = FeatureLane()

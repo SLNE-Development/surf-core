@@ -10,9 +10,10 @@ object Toggle {
     /** The translation key shown when the input is neither `on` nor `off`. */
     const val INVALID_KEY = "common.command.toggle-invalid"
 
+    /** `on`/`off` (case-insensitive), nothing else (docs/command-conventions.md: no synonyms). */
     fun parse(input: String): Boolean? = when (input.lowercase()) {
-        "on", "enable", "true" -> true
-        "off", "disable", "false" -> false
+        "on" -> true
+        "off" -> false
         else -> null
     }
 }

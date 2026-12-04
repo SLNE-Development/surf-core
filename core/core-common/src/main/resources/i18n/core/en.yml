@@ -1,7 +1,7 @@
 # The core: /surfcore core …, /surfcorevelocity core …, connection and shutdown messages
 # (docs/translations.md). Keys: core.<area>.<name>.
-core.admin.help.reload: 'Reloads the server configuration (config.yml)'
-core.admin.help.clearplayercache: 'Clears the player caches and resynchronises every server'
+core.admin.help.reload: 'Checks the server configuration (config.yml) for changes that need a restart'
+core.admin.help.clearplayercache: 'Resynchronises the player sessions on every proxy'
 core.admin.help.testsend: 'Tests sending with feedback to a server or proxy'
 core.admin.help.version: 'Shows the version of surf-core on this proxy'
 core.admin.help.statusmessages: 'Turns the service status messages on or off for you'
@@ -10,8 +10,8 @@ core.admin.help.player: 'Finds a player, shows their data or sends them a messag
 core.admin.help.services: 'Shows every server in the network'
 core.admin.help.service: 'Shows a server, shuts it down or runs a command on it'
 
-core.admin.reloaded: '<success-prefix/><success>The configuration was reloaded.</success>'
-core.admin.player-cache-cleared: '<success-prefix/><success>The player caches were cleared.</success>'
+core.admin.reload-unchanged: '<success-prefix/><success>config.yml is unchanged.</success>'
+core.admin.reload-restart-required: '<info-prefix/><info>Changed in config.yml: </info><var>{fields}</var><info>. These values only take effect after a restart.</info>'
 core.admin.player-resync: '<info-prefix/><info>The players are now being resynchronised on every server.</info>'
 
 core.version.running: '<info-prefix/><info>This proxy is running </info><var>surf-core-velocity</var><info> version </info><var>{version}</var><info> on </info><var>{platform} {platform-version}</var><info> by </info><var>{vendor}</var><info>.</info>'

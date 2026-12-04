@@ -6,6 +6,7 @@ import dev.slne.surf.api.core.config.manager.SpongeConfigManager
 import dev.slne.surf.api.core.util.logger
 import dev.slne.surf.core.core.client.SurfCoreClient
 import dev.slne.surf.core.core.common.change.ChangeTypes
+import dev.slne.surf.core.core.common.change.ChangeSubscription
 import dev.slne.surf.core.core.common.change.Changes
 import dev.slne.surf.core.core.common.config.ConfigEntry
 import dev.slne.surf.core.core.common.config.ConfigIdentity
@@ -13,6 +14,8 @@ import dev.slne.surf.core.core.common.config.ConfigScope
 import dev.slne.surf.core.core.common.config.ConfigTree
 import dev.slne.surf.core.core.common.config.FEATURE_SWITCHES
 import dev.slne.surf.core.core.common.config.rpc.ConfigRpcService
+import dev.slne.surf.core.core.common.util.rethrowIfCancelled
+import dev.slne.surf.core.core.client.feature.FeatureSwitches
 import dev.slne.surf.monitoring.error.SurfErrorReporter
 import java.nio.file.Path
 import java.util.concurrent.ConcurrentHashMap
@@ -31,6 +34,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
@@ -53,6 +57,13 @@ import kotlinx.serialization.json.JsonObject
  *   is migrated once.
  * - A `config` change message ([ChangeTypes.CONFIG]) for this server makes the store reload the
  *   feature's entries and update every [StoredConfig] of it at runtime.
+ * - Change messages are "at most once" (pub/sub), so a background loop heals what the bus missed:
+ *   after a start from the cache it retries the full load every [RETRY_INTERVAL] until the
+ *   microservice answers (then seeds, migrates legacy files and re-applies every config), and
+ *   afterwards compares the whole state every [RESYNC_INTERVAL] and re-applies the features that
+ *   differ. [resyncAfterConnect] does the same once the change bus is connected, for messages sent
+ *   between the first load and the subscription.
+ * - [stop] (by `SurfCoreClient.disable`) ends the loop and the subscriptions.
  */
 object ConfigStore {
     private val log = logger()
@@ -69,15 +80,31 @@ object ConfigStore {
     /** How long start-up waits for the microservice before falling back to the cache. */
     val STARTUP_TIMEOUT: Duration = 10.seconds
 
+    /** How often a server that started without the microservice retries the full load. */
+    val RETRY_INTERVAL: Duration = 30.seconds
+
+    /** How often a running server compares its entries with the store (heals missed changes). */
+    val RESYNC_INTERVAL: Duration = 60.seconds
+
     private val rpc by lazy { SurfCoreClient.rabbitApi.createRpcService<ConfigRpcService>().timed() }
+
+    /** Replaces the RPC service in tests; reset by [resetForTests]. */
     internal var rpcOverride: ConfigRpcService? = null
     private val service get() = rpcOverride ?: rpc
 
     private val configs = CopyOnWriteArrayList<StoredConfig<*>>()
-    private var retryJob: Job? = null
+    private val subscriptions = CopyOnWriteArrayList<ChangeSubscription>()
 
-    lateinit var identity: ConfigIdentity
-        private set
+    /** Legacy files used locally while the store was unreachable; migrated once it answers. */
+    private val pendingMigrations = CopyOnWriteArrayList<suspend () -> Unit>()
+    private var syncJob: Job? = null
+
+    @Volatile
+    private var currentIdentity: ConfigIdentity? = null
+
+    /** This server's identity, see [start]. */
+    val identity: ConfigIdentity
+        get() = currentIdentity ?: error("ConfigStore.start has not been called yet")
     private lateinit var dataPath: Path
 
     /** Every entry that applies to this server, as last loaded. */
@@ -85,12 +112,16 @@ object ConfigStore {
     var entries: List<ConfigEntry> = emptyList()
         private set
 
-    /** Whether the entries came from the microservice (`false`: from the cache file or nothing). */
+    /**
+     * Whether [entries] is the complete state loaded from the microservice (`false`: from the
+     * cache file or nothing, possibly with single features reloaded since). Only a full load sets
+     * it; the retry loop runs until it is `true`.
+     */
     @Volatile
     var online: Boolean = false
         private set
 
-    val started get() = ::identity.isInitialized
+    val started get() = currentIdentity != null
 
     /** The plugin folder the store keeps its cache in. */
     val dataDirectory: Path get() = dataPath
@@ -103,14 +134,15 @@ object ConfigStore {
      * feature registers its config. Never throws because the microservice is unreachable.
      */
     suspend fun start(identity: ConfigIdentity, pluginDataPath: Path, timeout: Duration = STARTUP_TIMEOUT) {
-        this.identity = identity
+        stop()
+        this.currentIdentity = identity
         this.dataPath = pluginDataPath
-        Changes.subscribe(ChangeTypes.CONFIG) { change ->
+        subscriptions += Changes.subscribe(ChangeTypes.CONFIG) { change ->
             val scope = change.string("scope") ?: return@subscribe
             val feature = change.string("feature") ?: return@subscribe
             if (identity.applies(scope)) reloadFeature(feature)
         }
-        Changes.subscribe(ChangeTypes.FEATURES) { change ->
+        subscriptions += Changes.subscribe(ChangeTypes.FEATURES) { change ->
             val scope = change.string("scope") ?: return@subscribe
             if (identity.applies(scope)) {
                 reloadFeature(FEATURE_SWITCHES)
@@ -118,10 +150,31 @@ object ConfigStore {
             }
         }
 
-        if (!loadFromMicroservice(timeout)) {
-            loadFromCache()
-            retryJob = scope.launch { retryUntilOnline() }
-        }
+        if (!loadFromMicroservice(timeout)) loadFromCache()
+        syncJob = scope.launch { syncLoop() }
+    }
+
+    /**
+     * Ends the background loop and the change subscriptions. Registered configs keep their
+     * current value. Called by `SurfCoreClient.disable`; [start] may be called again afterwards
+     * (tests).
+     */
+    fun stop() {
+        syncJob?.cancel()
+        syncJob = null
+        subscriptions.forEach { it.unsubscribe() }
+        subscriptions.clear()
+    }
+
+    /** Forgets everything [start] and [register] set up, for tests that share this object. */
+    internal fun resetForTests() {
+        stop()
+        configs.clear()
+        pendingMigrations.clear()
+        entries = emptyList()
+        online = false
+        currentIdentity = null
+        rpcOverride = null
     }
 
     private suspend fun loadFromMicroservice(timeout: Duration): Boolean = try {
@@ -134,6 +187,7 @@ object ConfigStore {
         log.atInfo().log("Loaded %d config entries from the microservice", loaded.size)
         true
     } catch (e: Exception) {
+        rethrowIfCancelled(e)
         log.atWarning().log("Config store not reachable (%s)", e.toString())
         false
     }
@@ -153,16 +207,79 @@ object ConfigStore {
         }
     }
 
-    private suspend fun retryUntilOnline() {
-        while (scope.isActive && !online) {
-            delay(30.seconds)
-            if (loadFromMicroservice(STARTUP_TIMEOUT)) {
-                for (config in configs) {
-                    seed(config)
-                    config.apply(entries, identity.scopes)
-                }
-            }
+    private suspend fun syncLoop() {
+        while (currentCoroutineContext().isActive) {
+            delay(if (online) RESYNC_INTERVAL else RETRY_INTERVAL)
+            syncOnce()
         }
+    }
+
+    /**
+     * One round of the background loop: the full load (and everything a start with the
+     * microservice would have done) while [online] is `false`, otherwise a comparison with the
+     * store. Visible for tests.
+     */
+    internal suspend fun syncOnce() {
+        if (!online) {
+            if (loadFromMicroservice(STARTUP_TIMEOUT)) cameOnline()
+        } else {
+            resync()
+        }
+    }
+
+    /**
+     * Called once the change bus listens: whatever changed since the first load was published
+     * before this server subscribed, so compare (or retry the full load) right away.
+     */
+    fun resyncAfterConnect() {
+        if (!started) return
+        scope.launch { syncOnce() }
+    }
+
+    /** The microservice answered for the first time after a start without it. */
+    private suspend fun cameOnline() {
+        log.atInfo().log("Config store reachable again; applying the stored configs")
+        for (config in configs) seed(config)
+        val migrations = pendingMigrations.toList()
+        pendingMigrations.clear()
+        for (migration in migrations) migration()
+        for (config in configs) config.apply(entries, identity.scopes)
+        FeatureSwitches.recheck()
+    }
+
+    /** Re-applies every feature whose entries differ from the store's (missed change messages). */
+    private suspend fun resync() {
+        val loaded = try {
+            withTimeout(STARTUP_TIMEOUT) { service.entriesFor(identity.server, identity.category) }
+        } catch (e: Exception) {
+            rethrowIfCancelled(e)
+            log.atFine().log("Config resync skipped, store not reachable (%s)", e.toString())
+            return
+        }
+        val changed = mutex.withLock {
+            val changed = changedFeatures(entries, loaded)
+            if (changed.isNotEmpty()) {
+                entries = loaded
+                writeCache()
+            }
+            changed
+        }
+        if (changed.isEmpty()) return
+        log.atInfo().log("Config of %s was out of date (missed change message); reloaded", changed)
+        for (feature in changed) {
+            for (config in configsOf(feature)) config.apply(entries, identity.scopes)
+            FeatureMetrics.configReloaded(feature)
+        }
+        if (FEATURE_SWITCHES in changed) FeatureSwitches.recheck()
+    }
+
+    /** The features whose entries differ between [old] and [new] (ignoring order). */
+    internal fun changedFeatures(old: List<ConfigEntry>, new: List<ConfigEntry>): Set<String> {
+        fun byFeature(list: List<ConfigEntry>) =
+            list.groupBy { it.feature }.mapValues { (_, entries) -> entries.map { Triple(it.scope, it.key, it.value) }.toSet() }
+        val before = byFeature(old)
+        val after = byFeature(new)
+        return (before.keys + after.keys).filterTo(sortedSetOf()) { before[it] != after[it] }
     }
 
     private fun writeCache() {
@@ -222,6 +339,7 @@ object ConfigStore {
         try {
             withTimeout(STARTUP_TIMEOUT) { service.seedDefaults(config.feature, ConfigTree.topLevel(config.treeDefaults)) }
         } catch (e: Exception) {
+            rethrowIfCancelled(e)
             log.atWarning().log("Could not seed the defaults of %s (%s)", config.feature, e.toString())
         }
     }
@@ -241,6 +359,10 @@ object ConfigStore {
         }
         if (!online) {
             config.localOverrides = JsonObject(if (config.section == null) changed else mapOf(config.section to JsonObject(changed)))
+            pendingMigrations += {
+                config.localOverrides = null
+                migrate(config, type, legacyFile)
+            }
             log.atWarning().log("Using %s locally until the config store is reachable", legacyFile)
             return
         }
@@ -249,6 +371,7 @@ object ConfigStore {
             migrateValues(config, changed)
             markMigrated(legacyFile)
         } catch (e: Exception) {
+            rethrowIfCancelled(e)
             config.localOverrides = JsonObject(if (config.section == null) changed else mapOf(config.section to JsonObject(changed)))
             log.atSevere().withCause(e).log("Migrating %s into the config store failed; using it locally", legacyFile)
         }
@@ -300,6 +423,7 @@ object ConfigStore {
         try {
             refreshEntries(feature, current = null)
         } catch (e: Exception) {
+            rethrowIfCancelled(e)
             log.atWarning().log("Could not reload the config of %s (%s)", feature, e.toString())
             return@withLock false
         }
@@ -312,8 +436,9 @@ object ConfigStore {
         val loaded = current ?: withTimeout(STARTUP_TIMEOUT) { service.entriesOf(feature) }
         mutex.withLock {
             entries = entries.filter { it.feature != feature } + loaded.filter { identity.applies(it.scope) }
-            online = true
-            writeCache()
+            // Only one feature is fresh: `online` (complete state) stays as it is, and a cache from
+            // a start without the microservice is not overwritten with a mixed state.
+            if (online) writeCache()
         }
     }
 

@@ -35,9 +35,6 @@ interface PlayerSessionService {
     /** Number of online players per proxy. */
     fun countsByProxy(): Object2IntMap<String>
 
-    /** Removes every session (admin action `/surfcore core clearinternalplayercache`). */
-    fun clear()
-
     companion object : PlayerSessionService by service {
         val INSTANCE get() = service
     }

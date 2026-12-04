@@ -3,7 +3,7 @@ package dev.slne.surf.core.core.client.transaction.balance
 import com.github.benmanes.caffeine.cache.AsyncLoadingCache
 import com.github.benmanes.caffeine.cache.Cache
 import com.github.benmanes.caffeine.cache.Caffeine
-import com.github.benmanes.caffeine.cache.Expiry
+import com.github.benmanes.caffeine.cache.AsyncCacheLoader
 import dev.slne.surf.api.core.util.logger
 import dev.slne.surf.core.api.transaction.Transaction
 import dev.slne.surf.core.api.transaction.TransactionState
@@ -18,6 +18,7 @@ import dev.slne.surf.monitoring.error.SurfErrorReporter
 import java.math.BigDecimal
 import java.util.*
 import java.util.concurrent.CompletableFuture
+import java.util.concurrent.Executor
 import java.time.Duration
 import java.time.Instant
 import kotlin.time.Duration.Companion.minutes
@@ -47,6 +48,7 @@ import kotlinx.coroutines.launch
 object BalanceCache {
     private val log = logger()
     private val expireAfterAccess = 10.minutes.toJavaDuration()
+    private val MISSING_ACCOUNT_RECHECK = 30.seconds
 
     /** How old a cached balance may get before reading it queries it again. */
     val MAX_AGE = 30.seconds
@@ -59,19 +61,28 @@ object BalanceCache {
     /**
      * The default account id per player; empty while the player has none. Looked up without
      * creating an account, so placeholders for arbitrary players (NPCs, typos) leave nothing
-     * behind; a missing account is looked up again after [MISSING_ACCOUNT_LIFETIME].
+     * behind. A missing account is looked up again in the background every
+     * [MISSING_ACCOUNT_RECHECK] while it is read (zero is served meanwhile); a found id never
+     * changes and is kept as long as it is read.
      */
     private val defaultAccountIds: AsyncLoadingCache<UUID, Optional<UUID>> = Caffeine.newBuilder()
-        .expireAfter(Expiry.creating<UUID, Optional<UUID>> { _, accountId -> accountIdLifetime(accountId) })
-        .buildAsync { playerUuid, _ ->
-            scope.future { Optional.ofNullable(ClientAccountService.findDefaultAccount(playerUuid)?.accountId) }
-        }
+        .expireAfterAccess(expireAfterAccess)
+        .refreshAfterWrite(MISSING_ACCOUNT_RECHECK.toJavaDuration())
+        .buildAsync(object : AsyncCacheLoader<UUID, Optional<UUID>> {
+            override fun asyncLoad(playerUuid: UUID, executor: Executor): CompletableFuture<Optional<UUID>> =
+                scope.future { Optional.ofNullable(ClientAccountService.findDefaultAccount(playerUuid)?.accountId) }
 
-    private val MISSING_ACCOUNT_LIFETIME = 30.seconds
+            override fun asyncReload(
+                playerUuid: UUID,
+                oldValue: Optional<UUID>,
+                executor: Executor
+            ): CompletableFuture<Optional<UUID>> =
+                if (needsAccountRecheck(oldValue)) asyncLoad(playerUuid, executor)
+                else CompletableFuture.completedFuture(oldValue)
+        })
 
-    /** How long a looked-up default account id is kept. */
-    internal fun accountIdLifetime(accountId: Optional<UUID>): Duration =
-        (if (accountId.isPresent) 10.minutes else MISSING_ACCOUNT_LIFETIME).toJavaDuration()
+    /** Whether a refresh of a looked-up default account id has to ask the microservice again. */
+    internal fun needsAccountRecheck(accountId: Optional<UUID>): Boolean = accountId.isEmpty
 
     private val balances: Cache<BalanceKey, CachedBalance> = Caffeine.newBuilder()
         .expireAfterAccess(expireAfterAccess)

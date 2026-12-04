@@ -26,7 +26,10 @@ object NametagMinestomFeature : MinestomFeature {
 
     override suspend fun onLoad() {
         NametagConfig.init()
+    }
 
+    /** Hooks are set up once Redis is connected, as on Paper. */
+    override suspend fun onEnable() {
         luckPermsSubscription = subscribeToLuckPermsUserChanges(LuckPermsHook::updatePlayer)
         ClanHook.createListeners()
         ContentCreatorHook.registerListener()

@@ -17,6 +17,7 @@ import dev.slne.surf.core.core.client.transaction.currency.ClientCurrencyService
 import dev.slne.surf.core.core.client.transaction.rpc.transactionRpcService
 import dev.slne.surf.core.core.common.transaction.ExternalDepositResult
 import dev.slne.surf.core.core.common.transaction.ExternalDeposits
+import dev.slne.surf.core.core.common.transaction.TransactionAmounts
 import dev.slne.surf.core.core.common.transaction.TransactionImpl
 import dev.slne.surf.core.core.common.transaction.rpc.BalanceRequest
 import dev.slne.surf.core.core.common.transaction.rpc.ExternalDepositRequest
@@ -44,12 +45,13 @@ object ClientTransactionService {
         if (!ignoreDisabled && isDisabled(currency)) {
             return PendingTransactionResult.CurrencyDisabled(currency.name)
         }
+        invalidAmount(amount, currency)?.let { return PendingTransactionResult.InvalidRequest(it) }
         val timeoutMillis = timeout.timeoutMillisOrNull()
             ?: return PendingTransactionResult.InvalidTimeout
         val transaction = createTransaction(
             account = account,
             initiator = initiator,
-            amount = amount.abs(),
+            amount = amount,
             currency = currency,
             ignoreMinimum = ignoreMinimum,
             additionalData = additionalData.toSet(),
@@ -74,12 +76,13 @@ object ClientTransactionService {
         if (!ignoreDisabled && isDisabled(currency)) {
             return PendingTransactionResult.CurrencyDisabled(currency.name)
         }
+        invalidAmount(amount, currency)?.let { return PendingTransactionResult.InvalidRequest(it) }
         val timeoutMillis = timeout.timeoutMillisOrNull()
             ?: return PendingTransactionResult.InvalidTimeout
         val transaction = createTransaction(
             account = account,
             initiator = initiator,
-            amount = amount.abs().negate(),
+            amount = amount.negate(),
             currency = currency,
             ignoreMinimum = ignoreMinimum,
             additionalData = additionalData.toSet(),
@@ -110,6 +113,7 @@ object ClientTransactionService {
         if (isTransferLocked(currency)) {
             return PendingTransactionResult.TransfersLocked(currency.name)
         }
+        invalidAmount(amount, currency)?.let { return PendingTransactionResult.InvalidRequest(it) }
         val timeoutMillis = timeout.timeoutMillisOrNull()
             ?: return PendingTransactionResult.InvalidTimeout
         val (senderTransaction, receiverTransaction) = createTransferTransactions(
@@ -144,10 +148,11 @@ object ClientTransactionService {
         if (!ignoreDisabled && isDisabled(currency)) {
             return TransactionResult.CurrencyDisabled(currency.name)
         }
+        invalidAmount(amount, currency)?.let { return TransactionResult.DatabaseError(it) }
         val transaction = createTransaction(
             account = account,
             initiator = initiator,
-            amount = amount.abs(),
+            amount = amount,
             currency = currency,
             ignoreMinimum = ignoreMinimum,
             additionalData = additionalData.toSet(),
@@ -170,10 +175,11 @@ object ClientTransactionService {
         if (!ignoreDisabled && isDisabled(currency)) {
             return TransactionResult.CurrencyDisabled(currency.name)
         }
+        invalidAmount(amount, currency)?.let { return TransactionResult.DatabaseError(it) }
         val transaction = createTransaction(
             account = account,
             initiator = initiator,
-            amount = amount.abs().negate(),
+            amount = amount.negate(),
             currency = currency,
             ignoreMinimum = ignoreMinimum,
             additionalData = additionalData.toSet(),
@@ -202,6 +208,7 @@ object ClientTransactionService {
         if (isTransferLocked(currency)) {
             return TransactionResult.TransfersLocked(currency.name)
         }
+        invalidAmount(amount, currency)?.let { return TransactionResult.DatabaseError(it) }
         val (senderTransaction, receiverTransaction) = createTransferTransactions(
             initiator,
             sender,
@@ -258,11 +265,7 @@ object ClientTransactionService {
                             "characters without whitespace"
                 )
             )
-        if (amount.signum() <= 0) {
-            return ExternalDepositResult.InvalidRequest(
-                SerializableError("INVALID_AMOUNT", "External deposits must be positive")
-            )
-        }
+        invalidAmount(amount, currency)?.let { return ExternalDepositResult.InvalidRequest(it) }
 
         val account = ClientAccountService.getDefaultAccount(playerUuid)
         val result = transactionRpcService.externalDeposit(
@@ -328,7 +331,7 @@ object ClientTransactionService {
             identifier = UUID.randomUUID(),
             senderAccountId = receiver.accountId,
             receiverAccountId = sender.accountId,
-            amount = amount.abs().negate(),
+            amount = amount.negate(),
             currencyName = currency.name,
             ignoreMinimumAmount = ignoreSenderMinimum,
             data = additionalSenderData.toSet(),
@@ -339,7 +342,7 @@ object ClientTransactionService {
             identifier = UUID.randomUUID(),
             senderAccountId = sender.accountId,
             receiverAccountId = receiver.accountId,
-            amount = amount.abs(),
+            amount = amount,
             currencyName = currency.name,
             ignoreMinimumAmount = ignoreReceiverMinimum,
             data = additionalReceiverData.toSet(),
@@ -361,6 +364,13 @@ object ClientTransactionService {
      */
     private fun isTransferLocked(currency: Currency): Boolean =
         ClientCurrencyService.getCurrencyByName(currency.name)?.transferable == false
+
+    /**
+     * The error for an [amount] that cannot be booked in [currency] (see [TransactionAmounts]);
+     * the microservice checks it again against the stored scale.
+     */
+    private fun invalidAmount(amount: BigDecimal, currency: Currency) =
+        TransactionAmounts.errorOrNull(amount, currency.scale)
 
     private fun Duration.timeoutMillisOrNull(): Long? =
         takeIf { it.isFinite() && it.isPositive() }

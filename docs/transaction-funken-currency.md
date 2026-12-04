@@ -20,7 +20,9 @@ surfcore transaction currency create funken integer "✦" 0 "<gold>Funken" "<gol
 Arguments: `<name> <scale> <symbol> <minimumAmount> <displayName> <symbolDisplay>`.
 
 - `funken` is the technical name used by plugins (`SurfTransactionApi.findCurrency("funken")`).
-- `integer` is the scale for 0 decimals.
+- `integer` is the scale for 0 decimals. The scale is a booking rule: an amount with more decimals
+  than the scale allows (`deposit … funken 250.5 …`, `/pay … 1.5` in an integer currency) is
+  rejected, never rounded. Balances are displayed truncated to the scale.
 - The symbol must be quoted because `✦` is not a plain word character.
 - Display name and symbol display are MiniMessage; adjust the colors as you like.
 

@@ -42,6 +42,7 @@ transaction.currency.list-title: '<primary>Currencies</primary>'
 transaction.currency.list-entry: '<dark>—</dark> {currency} <dark>—</dark><key> Default: </key>{default}<key> Enabled: </key>{enabled}<key> Transferable: </key>{transferable}'
 
 # /pay
+transaction.amount.invalid: '<error-prefix/><var>{amount}</var><error> is not a valid amount of </error>{currency}<error>: it must be greater than 0, have at most {decimals} decimal places and be at most </error>{maximum}<error>.</error>'
 transaction.pay.self: '<error-prefix/><error>You cannot transfer money to yourself!</error>'
 transaction.pay.amount-out-of-range: '<error-prefix/><error>You can transfer between </error>{minimum}<error> and </error>{maximum}<error>.</error>'
 transaction.pay.confirm-title: '<primary>Review transfer</primary>'

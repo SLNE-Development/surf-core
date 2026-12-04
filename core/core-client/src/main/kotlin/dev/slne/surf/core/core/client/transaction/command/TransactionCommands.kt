@@ -7,6 +7,7 @@ import dev.slne.surf.core.api.transaction.TransactionResult
 import dev.slne.surf.core.api.transaction.currency.Currency
 import dev.slne.surf.core.api.transaction.currency.CurrencyDisabledException
 import dev.slne.surf.core.api.transaction.currency.CurrencyScale
+import dev.slne.surf.core.api.transaction.currency.CurrencyScale.Companion.maxValue
 import dev.slne.surf.core.api.transaction.data.TransactionData
 import dev.slne.surf.core.core.client.SurfCoreClient
 import dev.slne.surf.core.core.client.command.CommandMessages
@@ -25,11 +26,13 @@ import dev.slne.surf.core.core.client.transaction.redis.events.transaction.Admin
 import dev.slne.surf.core.core.client.util.usernameOrUuid
 import dev.slne.surf.core.core.common.transaction.ExternalDepositResult
 import dev.slne.surf.core.core.common.transaction.ExternalDeposits
+import dev.slne.surf.core.core.common.transaction.TransactionAmounts
 import dev.slne.surf.core.core.common.transaction.currency.CurrencyCreateResult
 import dev.slne.surf.core.core.common.transaction.currency.CurrencyDefaultResult
 import dev.slne.surf.core.core.common.transaction.currency.CurrencyEnabledResult
 import dev.slne.surf.core.core.common.transaction.currency.CurrencyImpl
 import dev.slne.surf.core.core.common.transaction.currency.CurrencyTransferableResult
+import java.math.BigDecimal
 import java.util.*
 import kotlin.system.measureTimeMillis
 import net.kyori.adventure.text.Component
@@ -128,9 +131,27 @@ object TransactionCommands {
         }
 
         val currency = SurfTransactionApi.defaultCurrency
+        invalidAmount(language, currency, amount.toBigDecimal())?.let { return it }
         if (!currency.transferable) return failure(TransactionMessages.transfersLocked(language, currency))
 
         return null
+    }
+
+    /**
+     * The failure for an [amount] that cannot be booked in [currency] (not positive, more
+     * fractional digits than the currency has, too large; see [TransactionAmounts]), or `null`.
+     * Shown before anything is booked, so the amount a sender confirms is exactly the one booked.
+     */
+    private fun invalidAmount(language: String, currency: Currency, amount: BigDecimal): CommandOutcome? {
+        TransactionAmounts.problem(amount, currency.scale) ?: return null
+        return fail(
+            language,
+            "transaction.amount.invalid",
+            "amount" to amount.toPlainString(),
+            "currency" to currency.displayName,
+            "decimals" to currency.scale.fractionDigits,
+            "maximum" to currency.format(currency.scale.maxValue())
+        )
     }
 
     fun confirmationTitle(language: String) = translate(language, "transaction.pay.confirm-title")
@@ -230,6 +251,7 @@ object TransactionCommands {
         if (!mayUseCurrency) {
             return fail(language, "transaction.admin.no-currency-permission", "currency" to currency.name)
         }
+        invalidAmount(language, currency, amount.toBigDecimal())?.let { return it }
 
         val user = SurfPlayer(target)
         val result = if (add) {
@@ -296,9 +318,15 @@ object TransactionCommands {
         }
 
         val depositAmount = amount.toBigDecimal()
-        val result = ClientTransactionService.depositExternal(playerUuid, currency, depositAmount, reference)
         val description =
             "external deposit '$reference' of $depositAmount ${currency.name} to $playerUuid by $senderName"
+        invalidAmount(language, currency, depositAmount)?.let {
+            // Tebex does not retry: the package was paid, so someone has to credit it by hand.
+            log.atSevere().log("Rejected %s: the amount does not fit the currency", description)
+            return it
+        }
+
+        val result = ClientTransactionService.depositExternal(playerUuid, currency, depositAmount, reference)
         val adminTag = "admin-tag" to TransactionMessages.adminTag(language)
 
         return when (result) {

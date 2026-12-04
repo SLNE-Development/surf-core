@@ -69,7 +69,10 @@ interface SurfTransactionApi {
     /** Creates an account called [name] owned by [owner]. */
     suspend fun createAccount(owner: UUID, name: String): AccountCreationResult
 
-    /** Deletes [account]; default accounts cannot be deleted. */
+    /**
+     * Deletes [account]. Default accounts and accounts that transactions were booked on cannot be
+     * deleted ([AccountDeleteResult.HAS_TRANSACTIONS]): the ledger keeps every booking.
+     */
     suspend fun deleteAccount(account: Account): AccountDeleteResult
 
     // ---------------------------------------------------------------- balances

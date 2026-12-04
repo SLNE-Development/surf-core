@@ -1,6 +1,7 @@
 package dev.slne.surf.core.core.common.transaction.rpc
 
 import dev.slne.surf.core.api.transaction.account.member.results.AccountMemberResult
+import dev.slne.surf.core.api.transaction.account.result.AccountDeleteResult
 import dev.slne.surf.core.core.common.transaction.account.AccountImpl
 import dev.slne.surf.rabbitmq.api.rpc.RpcService
 import java.util.*
@@ -27,8 +28,11 @@ interface AccountRpcService {
     /** The default account of [playerUuid], created on first use. */
     suspend fun findOrCreateDefault(playerUuid: UUID): AccountImpl
 
-    /** Deletes the account; the number of deleted rows (0 when it did not exist). */
-    suspend fun delete(accountId: UUID): Long
+    /**
+     * Deletes the account unless it is a default account or transactions were booked on it; the
+     * microservice checks both.
+     */
+    suspend fun delete(accountId: UUID): AccountDeleteResult
 
     suspend fun addMember(accountId: UUID, executor: UUID, target: UUID): AccountMemberChange
 

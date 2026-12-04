@@ -291,7 +291,9 @@ is already visible.
       migrations ([schema-migrations.md](schema-migrations.md)). The log shows
       `Applying schema migration <schema> v<n> (...)` or `Schema <schema> is up to date`; a failing
       migration aborts the start. The first 3.0 start builds new indexes on the player history
-      tables, which takes a moment on large tables.
+      tables, which takes a moment on large tables. In the transaction schema it re-creates the
+      ledger foreign keys as `ON DELETE RESTRICT` (v2), which re-checks every row of
+      `transactions` while the table is locked.
 - [ ] On its first start every server:
       - seeds the defaults of its features into the store (`updated_by = default`);
       - migrates its old feature YAML files (`plugins/surf-core-*/<feature>/*.yml`): values that

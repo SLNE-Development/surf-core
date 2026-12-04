@@ -33,9 +33,13 @@ object SettingsCommandActions {
     }
 
     /** Sets [setting] of [playerUuid]; [audience] hears about it if the save cannot reach the microservice. */
-    fun set(playerUuid: UUID, audience: Audience, setting: Setting, state: Boolean): String {
+    fun set(playerUuid: UUID, audience: Audience, setting: Setting, state: Boolean): String =
+        setValue(playerUuid, audience, setting, state.toString())
+
+    /** Sets [setting] of [playerUuid] to the stored [value]; [audience] hears about it if the save cannot reach the microservice. */
+    fun setValue(playerUuid: UUID, audience: Audience, setting: Setting, value: String): String {
         val playerSetting = getPlayerSetting(playerUuid, setting).copy()
-        playerSetting.settingValue = state.toString()
+        playerSetting.settingValue = value
         save(playerUuid, audience, playerSetting)
         return playerSetting.getString()
     }

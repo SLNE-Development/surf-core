@@ -297,6 +297,9 @@ object CorePermissions : SurfPermissionRegistry by permissionRegistry() {
         val COMMAND_TOGGLE = create("$COMMAND_SETTINGS_ROOT.toggle")
         val COMMAND_INFO = create("$COMMAND_SETTINGS_ROOT.info")
 
+        // Player command (/language ...)
+        val COMMAND_LANGUAGE = create("$COMMAND.language")
+
         // Admin actions (/surfcore settings ...)
         val ADMIN_REFRESH = create("$ADMIN.settings.refresh")
         val ADMIN_LIST = create("$ADMIN.settings.list")

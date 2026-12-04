@@ -4,6 +4,7 @@ import dev.slne.surf.core.microservice.CoreSchemas
 import dev.slne.surf.core.microservice.db.migration.PostgresSql
 import dev.slne.surf.core.microservice.db.migration.sqlMigration
 import dev.slne.surf.core.microservice.playtime.db.table.PlaytimePayoutsTable
+import dev.slne.surf.core.microservice.playtime.db.table.PlaytimeSessionsTable
 
 /**
  * Versioned migrations of the playtime schema ([CoreSchemas.playtime]); see
@@ -11,6 +12,7 @@ import dev.slne.surf.core.microservice.playtime.db.table.PlaytimePayoutsTable
  */
 object PlaytimeMigrations {
     private val payouts get() = PostgresSql.qualified(PlaytimePayoutsTable)
+    private val sessions get() = PostgresSql.qualified(PlaytimeSessionsTable)
 
     val all = listOf(
         // SPV-01: the paid-out playtime per player, server and payout kind. createTables already
@@ -26,6 +28,12 @@ object PlaytimeMigrations {
                     "paid_seconds BIGINT NOT NULL)",
             "CREATE UNIQUE INDEX IF NOT EXISTS ${PlaytimePayoutsTable.PLAYER_SERVER_KIND_INDEX} " +
                     "ON $payouts (player_uuid, server_name, kind)",
+        ),
+        // SPV-13: the playtime per player of a time window (top lists, PlaytimeFilter) selects by
+        // end_time > from; without an index that was a full scan of all sessions.
+        sqlMigration(
+            CoreSchemas.playtime, 2, "playtime_sessions: index by end_time",
+            "CREATE INDEX IF NOT EXISTS playtime_sessions_end_time_idx ON $sessions (end_time)",
         ),
     )
 }

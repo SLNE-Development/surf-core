@@ -127,6 +127,7 @@ running migrations from merged branches against shared databases.
 | `surf-core` (`CoreSchemas.core`)  | 1       | Indexes `(surf_player_uuid, last_seen DESC)` on the name, IP and skin histories; `surf_players (lower(name), last_seen DESC NULLS LAST)` |
 | `surf-transaction`                | 1       | `currencies.enabled` and `currencies.transferable` (formerly added on every start)   |
 | `surf-playtime`                   | 1       | New table `playtime_payouts` (paid-out playtime per player, server and payout kind) with the unique index `(player_uuid, server_name, kind)` |
+| `surf-playtime`                   | 2       | Index `playtime_sessions (end_time)` for the playtime of a time window (top lists)   |
 
 ## Not covered
 

@@ -41,8 +41,16 @@ class SurfPlaytimeApiImpl : SurfPlaytimeApi {
         return stored + (currentSession?.durationSeconds ?: 0)
     }
 
-    override suspend fun getTotalPlaytime(playerUuid: UUID): Long =
-        PlaytimeService.getAndLoadSessions(playerUuid).sumOf { it.durationSeconds }
+    /** Summed by the database, plus the running session on this server. */
+    override suspend fun getTotalPlaytime(playerUuid: UUID): Long {
+        val currentSession = getCurrentPlaytimeSession(playerUuid)
+        val stored = PlaytimeService.loadPlaytimeSeconds(
+            playerUuid,
+            excludedSessionId = currentSession?.sessionId
+        )
+
+        return stored + (currentSession?.durationSeconds ?: 0)
+    }
 
     override suspend fun getAllPlaytimeSessions(playerUuid: UUID): ObjectSet<PlaytimeSession> =
         PlaytimeService.getAndLoadSessions(playerUuid)

@@ -1,6 +1,6 @@
 package dev.slne.surf.core.paper.command
 
-import com.github.shynixn.mccoroutine.folia.launch
+import dev.slne.surf.core.paper.coroutine.launchIo
 import com.github.shynixn.mccoroutine.folia.scope
 import dev.jorel.commandapi.BukkitExecutable
 import dev.jorel.commandapi.CommandAPICommand
@@ -156,7 +156,7 @@ fun playerClickEvent(
     onClick: suspend CoroutineScope.(Player) -> Unit
 ): ClickEvent<*> = ClickEvent.callback(
     ClickCallback.widen({ clicked ->
-        plugin.launch { runServiceAction(clicked) { onClick(clicked) } }
+        plugin.launchIo { runServiceAction(clicked) { onClick(clicked) } }
     }, Player::class.java)
 ) { it.lifetime(lifetime) }
 

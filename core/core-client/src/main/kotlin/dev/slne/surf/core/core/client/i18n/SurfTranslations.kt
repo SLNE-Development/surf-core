@@ -34,6 +34,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
+import kotlinx.coroutines.cancelChildren
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -131,6 +132,11 @@ object SurfTranslations {
     private val seedScope = CoroutineScope(
         SupervisorJob() + Dispatchers.IO + CoroutineName("surf-core-i18n") + SurfErrorReporter.coroutineHandler("i18n")
     )
+
+    /** Cancels seeds still running; called when the connections close (they would fail anyway). */
+    fun stop() {
+        seedScope.coroutineContext.cancelChildren()
+    }
 
     /** The texts last received from the microservice, language to key to text (cached on disk). */
     private val remote = ConcurrentHashMap<String, ConcurrentHashMap<String, String>>()

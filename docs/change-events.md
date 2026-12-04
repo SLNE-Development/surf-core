@@ -26,8 +26,10 @@ after edits made in game (`/surfcore config set …`), so there is one code path
   Removing or renaming a field, or changing its meaning, needs a new `type`.
 - Messages are hints to reload, not the data itself: receivers read the current state from the
   database (through the microservice). Publishing a message twice is harmless.
-- Pub/sub has no delivery guarantee: a server that is down or reconnecting misses messages and
-  reads the full state on its next start anyway.
+- Pub/sub has no delivery guarantee: a server that is down or reconnecting misses messages. For
+  `config` and `features` the servers heal that themselves: they compare their entries with the
+  store once the bus is connected and every 60 s afterwards ([config-store.md](config-store.md#on-the-servers)).
+  Other types (translations, …) are read in full on the next start.
 
 Common field types used below:
 

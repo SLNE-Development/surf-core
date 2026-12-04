@@ -16,7 +16,7 @@ class ConfigTreeTest {
     ).jsonObject
     private val identity = ConfigIdentity("lobby01", "lobby")
 
-    private fun entry(scope: String, key: String, value: String) = ConfigEntry("tab", scope, key, value)
+    private fun entry(scope: String, key: String, value: String) = ConfigEntry("tab", scope, key, value, 1, "admin")
 
     @Test
     fun `scopes parse and print`() {
@@ -85,5 +85,36 @@ class ConfigTreeTest {
             "tab", defaults, listOf(ConfigEntry("chat", "global", "header", "\"x\"")), identity.scopes
         )
         assertEquals(defaults, resolved)
+    }
+
+    @Test
+    fun `seeded defaults are shown but not applied, edited and scoped entries are`() {
+        val seeded = ConfigEntry("tab", "global", "header", "\"other version's default\"")
+        assertTrue(seeded.isSeededDefault)
+        assertEquals(defaults, ConfigTree.resolve("tab", defaults, listOf(seeded), identity.scopes))
+
+        val edited = seeded.copy(value = "\"edited\"", updatedBy = "admin")
+        assertFalse(edited.isSeededDefault)
+        assertEquals(JsonPrimitive("edited"), ConfigTree.resolve("tab", defaults, listOf(edited), identity.scopes)["header"])
+
+        // Only the global scope is seeded; a default-authored entry elsewhere is a real value.
+        val scoped = seeded.copy(scope = "server:lobby01", value = "\"server\"")
+        assertFalse(scoped.isSeededDefault)
+        assertEquals(JsonPrimitive("server"), ConfigTree.resolve("tab", defaults, listOf(scoped), identity.scopes)["header"])
+    }
+
+    @Test
+    fun `seeded defaults of a feature build a tree without the edited or scoped entries`() {
+        val seeded = ConfigTree.seededDefaults(
+            "tab", listOf(
+                ConfigEntry("tab", "global", "header", "\"H\""),
+                ConfigEntry("tab", "global", "formats", """{"default":"d"}"""),
+                ConfigEntry("tab", "global", "footer", "\"edited\"", 1, "admin"),
+                ConfigEntry("tab", "server:lobby01", "interval", "7"),
+                ConfigEntry("tab", "global", "broken", "not json"),
+                ConfigEntry("chat", "global", "prefix", "\"p\""),
+            )
+        )
+        assertEquals(ConfigTree.parse("""{"header":"H","formats":{"default":"d"}}"""), seeded)
     }
 }

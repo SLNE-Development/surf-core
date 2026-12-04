@@ -319,8 +319,8 @@ to see the admin command at all. `/hub` (`/lobby`, `/l`) and `/whereami` stay pl
 | `/lastseen <player>` | `/surfcore network lastseen <player>` |
 | `/nbroadcast <message>` | `/surfcore network broadcast <message>` |
 | `/ntp <target>` | `/surfcore network teleport <player>` (Paper's `/tp` is network-wide as well) |
-| `/surfcore core reload` | unchanged |
-| `/surfcore core clearinternalplayercache` | `/surfcore core clearplayercache` |
+| `/surfcore core reload` | only checks `config.yml` and lists the changed fields: it is the server's identity and takes effect on the next restart |
+| `/surfcore core clearinternalplayercache` | `/surfcore core clearplayercache` (only asks the proxies to resynchronise; it no longer clears the network-wide session map) |
 | `/surfcore core testawaitingsend server\|proxy <ziel>` | `/surfcore core testsend server\|proxy <target>` |
 | `/core` (Velocity) | `/surfcorevelocity core version` |
 | `/core togglecoreservicestatusmessages` | `/surfcorevelocity core statusmessages` |
@@ -329,6 +329,12 @@ to see the admin command at all. `/hub` (`/lobby`, `/l`) and `/whereami` stay pl
 | `/core player <target> notify <message> [--moderation\|--system\|--warn]` | `/surfcorevelocity core player notify <player> <message> [--moderation\|--system\|--warn]` |
 | `/core service #list` | `/surfcorevelocity core services` |
 | `/core service <service> info\|shutdown [reason]\|sudo <command>` | `/surfcorevelocity core service info\|shutdown\|sudo <service> [reason\|command]` |
+
+`service sudo` runs the line as the backend's console (any command, every run is logged on the
+proxy with sender, server and command). Only permission commands are refused (`lp`, `luckperms`,
+`perm(s)`, `permission(s)`, `op`, `deop`, also with a `namespace:` prefix or after `execute … run`).
+`service sudo` and `service shutdown` need `SURF_CORE_REMOTE_COMMAND_SECRET` on the proxy and the
+target ([deployment-checklist.md](deployment-checklist.md) §6).
 
 
 ## Permission nodes
@@ -345,7 +351,7 @@ The network actions keep their nodes (`surf.core.command.networklist`, `…netwo
 | `surf.core.command` (Velocity `/core`) | `surf.core.admin.core.version` |
 | `surf.core.command.togglecoreservicestatusmessages` | `surf.core.admin.core.statusmessages` |
 | `surf.core.command.player` | `surf.core.admin.core.players`, `surf.core.admin.core.player` |
-| `surf.core.command.service` | `surf.core.admin.core.services`, `surf.core.admin.core.service` |
+| `surf.core.command.service` | `surf.core.admin.core.services`, `surf.core.admin.core.service`; `service sudo` additionally needs `surf.core.admin.core.service.sudo` |
 
 ### Admin root
 

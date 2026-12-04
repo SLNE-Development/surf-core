@@ -1,0 +1,77 @@
+package dev.slne.surf.core.core.client.server
+
+import dev.slne.surf.api.core.util.logger
+import dev.slne.surf.core.api.event.SurfServerOnlineEvent
+import dev.slne.surf.core.api.event.SurfServerStartEvent
+import dev.slne.surf.core.api.event.SurfServerStoppingEvent
+import dev.slne.surf.core.api.server.CommonSurfServer
+import dev.slne.surf.core.api.server.state.SurfServerState
+import dev.slne.surf.core.core.common.event.SurfEventBus
+import dev.slne.surf.core.core.common.server.SurfServerService
+import dev.slne.surf.core.core.common.util.rethrowIfCancelled
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.seconds
+import kotlinx.coroutines.withTimeout
+
+/**
+ * The registry side of a server's or proxy's life, the same on every platform:
+ *
+ * 1. [registerStarting] right after Redis is connected, still while loading (other plugins may
+ *    rely on this server existing once surf-core has loaded): state `STARTING`, start event.
+ * 2. [markRunning] after the *last* feature is enabled: state `RUNNING`, online event. Only then
+ *    queues and transfers send players here.
+ * 3. [unregister] in the core feature's `onDisable`: stopping event, state `STOPPING`, removal.
+ *    These writes are awaited (with a timeout): Redis is closed right afterwards and nobody
+ *    could retry them.
+ *
+ * Under the surf-core launcher ([launchedByCore]) the launcher publishes the start and online
+ * events itself, so the server does not.
+ */
+object ServerLifecycle {
+    private val log = logger()
+
+    /**
+     * The system property the launcher sets on the processes it starts. Same value as
+     * `LauncherConstants.PROPERTY_LAUNCHED_BY_CORE` (launcher-api is not a dependency of every
+     * platform).
+     */
+    const val LAUNCHED_BY_CORE_PROPERTY = "LAUNCHED_BY_CORE"
+
+    /** How long each shutdown write may take before it is given up. */
+    val SHUTDOWN_WRITE_TIMEOUT: Duration = 3.seconds
+
+    /** Whether the surf-core launcher started this process (it fires start and online events). */
+    val launchedByCore: Boolean get() = System.getProperty(LAUNCHED_BY_CORE_PROPERTY) != null
+
+    /** Adds [server] (state `STARTING`) to the registry and fires the start event. */
+    fun registerStarting(server: CommonSurfServer) {
+        if (!launchedByCore) SurfEventBus.fire(SurfServerStartEvent(server.name))
+        SurfServerService.addServer(server)
+    }
+
+    /** Sets [server] to `RUNNING` and fires the online event; after every feature is enabled. */
+    fun markRunning(server: CommonSurfServer) {
+        SurfServerService.changeState(server, SurfServerState.RUNNING)
+        if (!launchedByCore) SurfEventBus.fire(SurfServerOnlineEvent(server.name))
+    }
+
+    /**
+     * Fires the stopping event, sets [server] to `STOPPING` and removes it from the registry,
+     * waiting for each write (at most [SHUTDOWN_WRITE_TIMEOUT] each). A failed step is logged and
+     * the next one still runs.
+     */
+    suspend fun unregister(server: CommonSurfServer) {
+        awaitStep("stopping event of ${server.name}") { SurfEventBus.fireAndAwait(SurfServerStoppingEvent(server.name)) }
+        awaitStep("state STOPPING of ${server.name}") { SurfServerService.changeStateAndAwait(server, SurfServerState.STOPPING) }
+        awaitStep("removal of ${server.name}") { SurfServerService.removeServerAndAwait(server) }
+    }
+
+    private suspend fun awaitStep(name: String, step: suspend () -> Unit) {
+        try {
+            withTimeout(SHUTDOWN_WRITE_TIMEOUT) { step() }
+        } catch (e: Exception) {
+            rethrowIfCancelled(e)
+            log.atWarning().log("Shutdown: %s failed (%s)", name, e.toString())
+        }
+    }
+}

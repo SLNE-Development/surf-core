@@ -17,6 +17,12 @@ data class ConfigEntry(
     val updatedAt: Long = 0,
     val updatedBy: String = DEFAULT_AUTHOR,
 ) {
+    /**
+     * A global entry seeded from a feature's defaults and never edited: shown in the store, but
+     * not applied (every server uses its own defaults, see [ConfigTree.resolve]).
+     */
+    val isSeededDefault: Boolean get() = scope == ConfigScope.Global.key && updatedBy == DEFAULT_AUTHOR
+
     companion object {
         /** [updatedBy] of entries seeded from a feature's defaults. */
         const val DEFAULT_AUTHOR = "default"

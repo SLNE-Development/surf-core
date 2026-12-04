@@ -46,6 +46,9 @@ object CorePermissions : SurfPermissionRegistry by permissionRegistry() {
         val ADMIN_PLAYER = create("$ADMIN_CORE.player")
         val ADMIN_SERVICES = create("$ADMIN_CORE.services")
         val ADMIN_SERVICE = create("$ADMIN_CORE.service")
+
+        /** `service sudo`: console access to a backend, so it has a node of its own. */
+        val ADMIN_SERVICE_SUDO = create("$ADMIN_CORE.service.sudo")
     }
 
     /** `/hub`, `/whereami`. */

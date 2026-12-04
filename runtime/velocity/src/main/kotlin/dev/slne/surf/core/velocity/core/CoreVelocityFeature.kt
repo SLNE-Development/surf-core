@@ -3,19 +3,19 @@ package dev.slne.surf.core.velocity.core
 import com.github.shynixn.mccoroutine.velocity.registerSuspend
 import dev.slne.surf.api.core.messages.adventure.buildText
 import dev.slne.surf.core.api.SurfCoreApi
-import dev.slne.surf.core.api.event.SurfServerOnlineEvent
-import dev.slne.surf.core.api.event.SurfServerStartEvent
-import dev.slne.surf.core.api.event.SurfServerStoppingEvent
 import dev.slne.surf.core.api.player.sendText
 import dev.slne.surf.core.api.server.SurfProxyServer
 import dev.slne.surf.core.api.server.state.SurfServerState
 import dev.slne.surf.core.core.client.SurfCoreClient
 import dev.slne.surf.core.core.client.permission.LuckPermsPermissionRegistrar
-import dev.slne.surf.core.core.common.event.SurfEventBus
-import dev.slne.surf.core.core.common.server.SurfServerService
 import dev.slne.surf.core.core.common.server.config.SurfServerConfiguration
 import dev.slne.surf.core.core.client.i18n.SurfTranslations
-import dev.slne.surf.core.launcher.api.LauncherConstants
+import dev.slne.surf.core.core.client.server.ServerLifecycle
+import dev.slne.surf.core.core.common.player.PlayerSessionService
+import dev.slne.surf.api.core.util.logger
+import kotlin.time.Duration.Companion.milliseconds
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.withTimeoutOrNull
 import dev.slne.surf.core.velocity.VelocityFeature
 import dev.slne.surf.core.velocity.core.config.VelocityCoreConfigManager
 import dev.slne.surf.core.velocity.player.ConnectionListener
@@ -45,6 +45,8 @@ object CoreVelocityFeature : VelocityFeature {
 
     lateinit var surfServerConfiguration: SurfServerConfiguration
         private set
+
+    private val log = logger()
 
     private var permissionRegistration: AutoCloseable? = null
 
@@ -93,11 +95,12 @@ object CoreVelocityFeature : VelocityFeature {
             )
         )
 
-        if (System.getProperty(LauncherConstants.PROPERTY_LAUNCHED_BY_CORE) == null) {
-            SurfEventBus.fire(SurfServerStartEvent(surfServerConfig.serverName))
-        }
+        ServerLifecycle.registerStarting(server)
+    }
 
-        SurfServerService.addServer(server)
+    /** Sets this proxy to `RUNNING` and announces it; called after the last feature is enabled. */
+    fun markRunning() {
+        ServerLifecycle.markRunning(SurfProxyServer.current())
     }
 
     override suspend fun onEnable() {
@@ -105,13 +108,9 @@ object CoreVelocityFeature : VelocityFeature {
         permissionRegistration = LuckPermsPermissionRegistrar.attach()
         registerProxy()
 
-        SurfEventBus.fire(SurfServerOnlineEvent(surfServerConfig.serverName))
         plugin.eventManager.register(plugin, AuthenticationListener)
         plugin.eventManager.register(plugin, VelocityServerListener)
         plugin.eventManager.registerSuspend(plugin, ConnectionListener)
-
-        SurfServerService.changeState(SurfProxyServer.current(), SurfServerState.RUNNING)
-
 
         surfPlayerSyncTask.start()
     }
@@ -119,14 +118,9 @@ object CoreVelocityFeature : VelocityFeature {
     override suspend fun onDisable() {
         surfPlayerSyncTask.stop()
 
-        SurfEventBus.fire(SurfServerStoppingEvent(surfServerConfig.serverName))
-
         SurfCoreApi.onlinePlayers().forEach {
             it.sendText(SurfTranslations.translate(it.uuid, "core.proxy.restart-notice"))
         }
-
-        SurfServerService.changeState(SurfProxyServer.current(), SurfServerState.STOPPING)
-        SurfServerService.removeServer(SurfProxyServer.current())
 
         plugin.proxy.allPlayers.forEach {
             val language = SurfTranslations.language(it.uniqueId)
@@ -140,9 +134,24 @@ object CoreVelocityFeature : VelocityFeature {
                 )
             })
         }
+        // The disconnect handlers remove the sessions asynchronously; Redis closes right after
+        // this feature, so wait for them (bounded) before this proxy leaves the registry.
+        awaitOwnSessionsClosed()
+
+        ServerLifecycle.unregister(SurfProxyServer.current())
 
         permissionRegistration?.close()
         permissionRegistration = null
+    }
+
+    private suspend fun awaitOwnSessionsClosed() {
+        val proxyName = surfServerConfig.serverName
+        val closed = withTimeoutOrNull(ServerLifecycle.SHUTDOWN_WRITE_TIMEOUT) {
+            while (PlayerSessionService.sessions.any { it.currentProxyName == proxyName }) delay(50.milliseconds)
+        }
+        if (closed == null) {
+            log.atWarning().log("Shutdown: sessions of %s still open after %s", proxyName, ServerLifecycle.SHUTDOWN_WRITE_TIMEOUT)
+        }
     }
 
     override fun adminActions() = coreAdminActions()

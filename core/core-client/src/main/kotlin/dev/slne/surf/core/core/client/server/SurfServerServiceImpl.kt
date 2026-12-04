@@ -41,23 +41,40 @@ class SurfServerServiceImpl : SurfServerService {
         }
     }
 
+    override suspend fun removeServerAndAwait(server: CommonSurfServer) {
+        when (server) {
+            is SurfProxyServer -> _proxies.removeAndAwait(server.name)
+            is SurfServer -> _servers.removeAndAwait(server.name)
+        }
+    }
+
     override fun changeState(
         commonSurfServer: CommonSurfServer,
         state: SurfServerState
     ) {
+        when (val updated = withState(commonSurfServer, state)) {
+            is SurfProxyServer -> _proxies.put(updated.name, updated)
+            is SurfServer -> _servers.put(updated.name, updated)
+        }
+    }
+
+    override suspend fun changeStateAndAwait(commonSurfServer: CommonSurfServer, state: SurfServerState) {
+        when (val updated = withState(commonSurfServer, state)) {
+            is SurfProxyServer -> _proxies.putAndAwait(updated.name, updated)
+            is SurfServer -> _servers.putAndAwait(updated.name, updated)
+        }
+    }
+
+    /** The registry entry of [commonSurfServer] with [state]. */
+    private fun withState(commonSurfServer: CommonSurfServer, state: SurfServerState): CommonSurfServer {
         val server = when (commonSurfServer) {
             is SurfProxyServer -> _proxies[commonSurfServer.name]
             is SurfServer -> _servers[commonSurfServer.name]
         } ?: error("Server ${commonSurfServer.name} not found")
 
-        val updatedServer = when (server) {
+        return when (server) {
             is SurfProxyServer -> server.copy(state = state)
             is SurfServer -> server.copy(state = state)
-        }
-
-        when (updatedServer) {
-            is SurfProxyServer -> _proxies.put(updatedServer.name, updatedServer)
-            is SurfServer -> _servers.put(updatedServer.name, updatedServer)
         }
     }
 

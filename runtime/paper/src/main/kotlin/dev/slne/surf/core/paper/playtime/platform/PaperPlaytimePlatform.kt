@@ -1,5 +1,6 @@
 package dev.slne.surf.core.paper.playtime.platform
 
+import dev.slne.surf.core.paper.coroutine.launchIo
 import com.github.shynixn.mccoroutine.folia.entityDispatcher
 import com.github.shynixn.mccoroutine.folia.globalRegionDispatcher
 import com.github.shynixn.mccoroutine.folia.launch
@@ -16,7 +17,7 @@ class PaperPlaytimePlatform : PlaytimePlatform {
 
     override fun onlinePlayer(playerUuid: UUID) = Bukkit.getPlayer(playerUuid)
 
-    override fun launchAsync(block: suspend CoroutineScope.() -> Unit) = plugin.launch(block = block)
+    override fun launchAsync(block: suspend CoroutineScope.() -> Unit) = plugin.launchIo(block)
 
     override fun runForPlayer(playerUuid: UUID, block: () -> Unit) {
         val player = Bukkit.getPlayer(playerUuid) ?: return

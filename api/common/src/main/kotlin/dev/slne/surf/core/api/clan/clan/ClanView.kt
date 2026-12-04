@@ -129,10 +129,13 @@ interface ClanView {
      * If these conditions are not met, an empty component is returned. This is typically used
      * to prevent small or new clans from displaying tags until they reach a certain size.
      *
-     * @param minSize the minimum number of active members required for the tag to be displayed (default: 0)
+     * @param minSize the minimum number of active members required for the tag to be displayed
      * @return the formatted clan tag component if criteria are met, otherwise an empty component
      */
-    fun renderClanTag(minSize: Int = 0): Component
+    fun renderClanTag(minSize: Int): Component
+
+    /** [renderClanTag] without a minimum size. */
+    fun renderClanTag(): Component = renderClanTag(0)
 
     fun broadcast(message: Component)
     fun getClanTagColorOrDefault() = clanTagColor ?: Clan.DEFAULT_CLAN_TAG_COLORS

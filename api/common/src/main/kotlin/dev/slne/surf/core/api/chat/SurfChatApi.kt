@@ -53,7 +53,12 @@ interface SurfChatApi {
     /** Deletes [messageData] on every server and marks it deleted by [deleter] in the history. */
     suspend fun deleteRemoteMessage(deleter: UUID?, messageData: MessageData)
 
-    /** The chat history entries matching [filter]. */
+    /**
+     * The chat history entries matching [filter], newest first, at most [HistoryFilter.limit].
+     *
+     * @throws TimeoutCancellationException when the microservice did not answer in time (the only
+     *   expected failure; show the player a "try again" text)
+     */
     @Throws(TimeoutCancellationException::class)
     suspend fun lookupHistory(filter: HistoryFilter): ObjectList<HistoryEntry>
 

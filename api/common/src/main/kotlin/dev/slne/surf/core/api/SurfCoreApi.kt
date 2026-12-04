@@ -72,7 +72,10 @@ interface SurfCoreApi {
      * Names of known players (online or not) starting with [prefix] (ignoring case), at most
      * [limit]: for suggestions. Read from a cache refreshed every few minutes, never suspends.
      */
-    fun knownPlayerNames(prefix: String, limit: Int = Int.MAX_VALUE): List<String>
+    fun knownPlayerNames(prefix: String, limit: Int): List<String>
+
+    /** [knownPlayerNames] without a limit. */
+    fun knownPlayerNames(prefix: String): List<String> = knownPlayerNames(prefix, Int.MAX_VALUE)
 
     // ---- Servers ----------------------------------------------------------------------------
 

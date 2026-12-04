@@ -103,7 +103,10 @@ interface Currency : ComponentLike {
      * @param color the text color applied to the numeric value
      * @return a formatted currency component
      */
-    fun format(amount: BigDecimal, color: TextColor = Colors.VARIABLE_VALUE): Component
+    fun format(amount: BigDecimal, color: TextColor): Component
+
+    /** [format] with the default value color. */
+    fun format(amount: BigDecimal): Component = format(amount, Colors.VARIABLE_VALUE)
 
     /**
      * Formats the given [amount] as a currency component.
@@ -115,8 +118,11 @@ interface Currency : ComponentLike {
      * @param color the text color applied to the numeric value
      * @return a formatted currency component
      */
-    fun format(amount: Double, color: TextColor = Colors.VARIABLE_VALUE) =
+    fun format(amount: Double, color: TextColor): Component =
         format(amount.toBigDecimal(), color)
+
+    /** [format] with the default value color. */
+    fun format(amount: Double): Component = format(amount.toBigDecimal(), Colors.VARIABLE_VALUE)
 
     override fun asComponent(): Component = displayName
 

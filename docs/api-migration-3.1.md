@@ -193,3 +193,21 @@ once (the class loader is not kept) and registering the namespace again replaces
 | `StreamingPlatform` data class, `state` settable by plugins, `equals` includes `state` | a plain class; `equals`/`hashCode` by `type` and `name`; `state` is read-only for plugins |
 | `PlaytimeSession.endTime` settable by plugins, `equals` includes the moving `endTime` | `endTime` is read-only for plugins; `equals`/`hashCode` by `sessionId`; new: `duration` (`kotlin.time.Duration`) |
 | `ClanCreateBuilder` data class (`copy` lost the builder state) | a plain class                                                    |
+
+## Default arguments and growing enums
+
+Interface methods no longer have default arguments (adding a parameter later would break compiled
+plugins through the generated `$default` bridge). Each former default is an overload with the
+short signature, so source code calling without the argument compiles unchanged; compiled plugins
+must be rebuilt:
+
+- `SurfCoreApi.knownPlayerNames(prefix)` / `knownPlayerNames(prefix, limit)`
+- `SurfContentCreatorApi.liveTag(uuid)` / `liveTag(uuid, space)`
+- `ClanView.renderClanTag()` / `renderClanTag(minSize)`
+- `Currency.format(amount)` / `format(amount, color)` (for `BigDecimal` and `Double`)
+
+`HistoryFilter.empty()` now uses the default limit of 100 entries (3.0: 50), like every other
+filter.
+
+Enums the core returns (`SurfServerState`, `PlatformState`, `TransactionState`, ...) and sealed
+results may grow in minor releases: give every `when` over them an `else` branch.

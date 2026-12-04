@@ -55,12 +55,16 @@ object TransactionClient {
         }
     }
 
-    /** Loads the currencies; needs the RabbitMQ connection. */
+    /**
+     * Loads the currencies and keeps reloading them in the background (retrying until the first
+     * load succeeds); needs the RabbitMQ connection.
+     */
     suspend fun enable() {
-        ClientCurrencyService.loadCurrencies()
+        ClientCurrencyService.startSync(ClientCurrencyService.loadCurrencies())
     }
 
     fun disable() {
+        ClientCurrencyService.stopSync()
         BalanceCache.disposeScope()
         TransactionEvents.dispose()
     }

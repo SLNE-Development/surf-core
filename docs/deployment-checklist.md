@@ -161,7 +161,8 @@ Follow the sections in order. Everything that changes behaviour after the switch
       deploy), so nothing is paid retroactively. The same holds for a payout kind
       (`paycheck`, `eventCoinPayout`) enabled in the config store while players are online: it
       applies at once, and each online player gets their mark at the boundary they already passed
-      and is paid from the next one on, without rejoining.
+      and is paid from the next one on, without rejoining. For this every join loads the
+      player's stored playtime on the server, also while all payout kinds are off.
 
 ## 5. Plugins
 

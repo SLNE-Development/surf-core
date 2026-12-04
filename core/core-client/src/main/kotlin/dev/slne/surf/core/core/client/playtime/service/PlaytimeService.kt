@@ -184,7 +184,12 @@ object PlaytimeService {
         pendingSaves.retry()
     }
 
-    suspend fun updateAllActiveSessions() {
+    /**
+     * The per-second tick: moves the end of every running session to now and counts a second of
+     * paycheck playtime for every player who is not afk. Never waits for the microservice; due
+     * payouts run on their own (see [PayCheckService]).
+     */
+    fun updateAllActiveSessions() {
         val now = LocalDateTime.now()
 
         for (session in activeSessionsView) {

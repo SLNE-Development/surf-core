@@ -4,8 +4,10 @@ import dev.slne.surf.core.api.playtime.session.PlaytimeFilter
 import dev.slne.surf.core.api.playtime.session.PlaytimeSession
 import dev.slne.surf.core.api.playtime.session.PlaytimeStreak
 import dev.slne.surf.core.api.playtime.session.PlaytimeStreakPause
+import dev.slne.surf.core.core.common.playtime.payout.PlaytimePayoutKind
 import dev.slne.surf.core.core.common.playtime.rpc.LoginStreakUpdate
 import dev.slne.surf.core.core.common.playtime.rpc.PlaytimeRpcService
+import dev.slne.surf.core.microservice.playtime.db.repository.PlaytimePayoutRepository
 import dev.slne.surf.core.microservice.playtime.db.repository.PlaytimeRepository
 import dev.slne.surf.core.microservice.playtime.db.repository.PlaytimeStreakPauseRepository
 import dev.slne.surf.core.microservice.playtime.db.repository.PlaytimeStreakRepository
@@ -28,6 +30,19 @@ object PlaytimeRpcServiceImpl : PlaytimeRpcService {
 
     override suspend fun findPlaytimePerPlayer(filter: PlaytimeFilter): Map<UUID, Long> =
         PlaytimeRepository.loadPlaytimePerPlayer(filter)
+
+    override suspend fun createMissingPayoutMarks(
+        playerUuid: UUID,
+        server: String,
+        initialMarks: Map<PlaytimePayoutKind, Long>
+    ): Map<PlaytimePayoutKind, Long> = PlaytimePayoutRepository.createMissingMarks(playerUuid, server, initialMarks)
+
+    override suspend fun claimPayout(
+        playerUuid: UUID,
+        server: String,
+        kind: PlaytimePayoutKind,
+        boundarySeconds: Long
+    ): Boolean = PlaytimePayoutRepository.claim(playerUuid, server, kind, boundarySeconds)
 
     override suspend fun findStreak(playerUuid: UUID): PlaytimeStreak? =
         PlaytimeStreakRepository.findStreakInformation(playerUuid)

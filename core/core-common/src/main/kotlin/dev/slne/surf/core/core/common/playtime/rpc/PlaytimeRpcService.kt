@@ -4,6 +4,8 @@ import dev.slne.surf.core.api.playtime.session.PlaytimeFilter
 import dev.slne.surf.core.api.playtime.session.PlaytimeSession
 import dev.slne.surf.core.api.playtime.session.PlaytimeStreak
 import dev.slne.surf.core.api.playtime.session.PlaytimeStreakPause
+import dev.slne.surf.core.core.common.playtime.payout.PlaytimePayoutKind
+import dev.slne.surf.core.core.common.playtime.payout.PlaytimePayouts
 import dev.slne.surf.rabbitmq.api.rpc.RpcService
 import java.time.LocalDate
 import java.util.*
@@ -39,6 +41,29 @@ interface PlaytimeRpcService {
 
     /** See [dev.slne.surf.core.api.playtime.SurfPlaytimeApi.getPlaytimePerPlayer]. */
     suspend fun findPlaytimePerPlayer(filter: PlaytimeFilter): Map<UUID, Long>
+
+    /**
+     * The paid-out marks of [playerUuid] on [server] (see [PlaytimePayouts]). For every kind in
+     * [initialMarks] that has no stored mark yet, the given mark is stored first; existing marks
+     * are never changed. Returns the stored mark of every kind in [initialMarks].
+     */
+    suspend fun createMissingPayoutMarks(
+        playerUuid: UUID,
+        server: String,
+        initialMarks: Map<PlaytimePayoutKind, Long>
+    ): Map<PlaytimePayoutKind, Long>
+
+    /**
+     * Claims the payout of [kind] for [playerUuid] on [server] up to [boundarySeconds]: moves the
+     * stored mark to [boundarySeconds] if it is below. Returns whether it moved, which means the
+     * caller pays out; `false` if it was paid already (or no mark exists).
+     */
+    suspend fun claimPayout(
+        playerUuid: UUID,
+        server: String,
+        kind: PlaytimePayoutKind,
+        boundarySeconds: Long
+    ): Boolean
 
     suspend fun findStreak(playerUuid: UUID): PlaytimeStreak?
 

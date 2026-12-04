@@ -8,28 +8,15 @@ import org.bukkit.entity.Player
 import org.bukkit.event.EventHandler
 import org.bukkit.event.Listener
 import org.bukkit.event.player.PlayerHideEntityEvent
-import org.bukkit.event.player.PlayerJoinEvent
-import org.bukkit.event.player.PlayerQuitEvent
 import org.bukkit.event.player.PlayerShowEntityEvent
+
+/**
+ * Paper's entity hiding: a player hidden from a viewer (vanish, other plugins) loses their nametag
+ * for that viewer and gets it back when shown again. Minestom has no such per-viewer hiding events;
+ * its vanish sends the entity removal itself. Join and quit are handled by
+ * [dev.slne.surf.core.paper.nametag.PaperNametagFeature]'s feature hooks, as on Minestom.
+ */
 object NametagListener : Listener {
-    @EventHandler
-    fun onJoin(event: PlayerJoinEvent) {
-        val player = PaperNametagPlayer(event.player)
-
-        nametagLane.launch(plugin) {
-            NametagService.handleJoin(player)
-        }
-    }
-
-    @EventHandler
-    fun onQuit(event: PlayerQuitEvent) {
-        val player = PaperNametagPlayer(event.player)
-
-        nametagLane.launch(plugin) {
-            NametagService.handleLeave(player)
-        }
-    }
-
     @EventHandler
     fun onHide(event: PlayerHideEntityEvent) {
         val hiddenPlayer = event.entity as? Player ?: return

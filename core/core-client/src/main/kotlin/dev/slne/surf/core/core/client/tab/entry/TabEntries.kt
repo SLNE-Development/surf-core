@@ -41,6 +41,14 @@ object TabOrder {
      */
     fun of(lpWeight: Int, vanished: Boolean): Int =
         if (vanished) lpWeight + VANISHED_ORDER_OFFSET else lpWeight
+
+    /**
+     * The order a rendered entry is listed with on every platform: [order] (from
+     * [TabEntryRenderEvent], possibly changed by a listener), with negative values listed as 0.
+     * Paper rejects negative list orders; clamping here instead of in the Paper adapter keeps
+     * groups with negative LuckPerms weights sorted the same way on Paper and Minestom.
+     */
+    fun listed(order: Int): Int = order.coerceAtLeast(0)
 }
 
 private val entryUpdateTimeout = 5.seconds
@@ -177,8 +185,8 @@ class TabEntries {
             } else {
                 player.baseNameSnapshot()
             },
-            // Higher orders are listed first: vanished players at the top, as in surf-tab. Paper
-            // only accepts non-negative orders; PaperTabPlayer clamps when applying the order.
+            // Higher orders are listed first: vanished players at the top, as in surf-tab. Negative
+            // orders are listed as 0 on every platform, see TabOrder.listed.
             order = part("order", uuid, 0) {
                 TabOrder.of(LuckPermsHook.getWeight(uuid), vanished)
             }
@@ -199,7 +207,8 @@ class TabEntries {
         }
     }
 
-    private suspend fun show(player: TabPlayer, name: Component, order: Int, friendName: Component) {
+    private suspend fun show(player: TabPlayer, name: Component, eventOrder: Int, friendName: Component) {
+        val order = TabOrder.listed(eventOrder)
         val next = ShownEntry(player.audience, name, order, friendName)
         val previous = shown.put(player.uuid, next)
 

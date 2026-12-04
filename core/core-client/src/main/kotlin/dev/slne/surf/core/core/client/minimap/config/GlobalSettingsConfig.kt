@@ -9,7 +9,7 @@ import org.spongepowered.configurate.objectmapping.meta.Comment
 private fun perMod(): ConfigurationNode = BasicConfigurationNode.root().raw("per-mod")
 
 /**
- * What `global-settings` in `config.yml` holds: per-mod, true or false for each [GlobalFeature]. Each entry stays
+ * What `global-settings` in the section `config` holds: per-mod, true or false for each [GlobalFeature]. Each entry stays
  * the node the file holds, so a value the companion does not understand is written back as the admin wrote it.
  */
 @ConfigSerializable

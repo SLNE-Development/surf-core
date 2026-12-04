@@ -251,6 +251,23 @@ object VanishService {
         return playerFlyStates[uuid] ?: false
     }
 
+    fun forgetFlyState(uuid: UUID) {
+        playerFlyStates.remove(uuid)
+    }
+
+    /**
+     * Brings the spectate queue of [player] in line with their vanish state on join: a vanished
+     * player keeps the queue they had here (or gets one, if they vanished on another server), a
+     * visible one loses the queue left behind when they left here vanished and reappeared elsewhere.
+     */
+    fun syncQueue(player: Player) {
+        if (isVanished(player.uniqueId)) {
+            playerQueues.putIfAbsent(player.uniqueId, AuditableQueue())
+        } else {
+            playerQueues.remove(player.uniqueId)
+        }
+    }
+
     fun isSpectating(playerUuid: UUID) = spectateModePlayers.contains(playerUuid)
 
     fun startSpectateMode(player: Player) {

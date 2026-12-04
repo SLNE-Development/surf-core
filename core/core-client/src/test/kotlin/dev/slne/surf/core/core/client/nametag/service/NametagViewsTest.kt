@@ -1,0 +1,113 @@
+package dev.slne.surf.core.core.client.nametag.service
+
+import dev.slne.surf.core.api.nametag.nametag.Nametag
+import dev.slne.surf.core.api.nametag.nametag.NametagVisibility
+import dev.slne.surf.core.core.client.nametag.config.NametagConfig
+import dev.slne.surf.core.core.client.nametag.platform.NametagPlayer
+import java.util.*
+import net.kyori.adventure.text.Component
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.Test
+
+class NametagViewsTest {
+
+    /** A viewer that records the team packets it is sent. */
+    private class Viewer(override val name: String) : NametagPlayer {
+        override val uuid: UUID = UUID.randomUUID()
+        override var isOnline = true
+        val packets = mutableListOf<String>()
+
+        override fun showNametag(teamName: String, nametag: Nametag, config: NametagConfig) {
+            packets += "CREATE $teamName ${nametag.prefix.text()}"
+        }
+
+        override fun updateNametag(teamName: String, nametag: Nametag, config: NametagConfig) {
+            packets += "UPDATE $teamName ${nametag.prefix.text()}"
+        }
+
+        override fun hideNametag(teamName: String) {
+            packets += "REMOVE $teamName"
+        }
+
+        private fun Component.text() = (this as? net.kyori.adventure.text.TextComponent)?.content() ?: ""
+    }
+
+    private val views = NametagViews()
+    private val viewer = Viewer("Bob")
+    private val config = NametagConfig()
+    private val team = teamName("Alice", "Bob")
+
+    private fun nametag(prefix: String) = Nametag(Component.text(prefix), "Alice", Component.empty())
+
+    @Test
+    fun `the first nametag creates the team, a change updates it`() {
+        views.show(viewer, team, nametag("[A]"), config, 1)
+        views.show(viewer, team, nametag("[B]"), config, 2)
+
+        assertEquals(listOf("CREATE $team [A]", "UPDATE $team [B]"), viewer.packets)
+    }
+
+    @Test
+    fun `an unchanged nametag is not sent again`() {
+        views.show(viewer, team, nametag("[A]"), config, 1)
+
+        assertFalse(views.show(viewer, team, nametag("[A]"), config, 2))
+        assertEquals(1, viewer.packets.size)
+    }
+
+    @Test
+    fun `a changed config alone is sent as an update`() {
+        views.show(viewer, team, nametag("[A]"), config, 1)
+
+        assertTrue(views.show(viewer, team, nametag("[A]"), config.copy(nameTagVisibility = NametagVisibility.NEVER), 1))
+        assertEquals("UPDATE $team [A]", viewer.packets.last())
+    }
+
+    @Test
+    fun `an update arriving before the join creates the team and the older join is dropped`() {
+        // The permission update rendered later (generation 2) but was sent before the join (generation 1).
+        views.show(viewer, team, nametag("[NEW]"), config, 2)
+        views.show(viewer, team, nametag("[OLD]"), config, 1)
+
+        assertEquals(listOf("CREATE $team [NEW]"), viewer.packets, "the old prefix must not win")
+    }
+
+    @Test
+    fun `only teams the viewer holds are removed`() {
+        assertFalse(views.hide(viewer, team), "nothing was ever sent")
+        views.show(viewer, team, nametag("[A]"), config, 1)
+
+        assertTrue(views.hide(viewer, team))
+        assertEquals("REMOVE $team", viewer.packets.last())
+        assertFalse(views.holds(viewer.uuid, team))
+    }
+
+    @Test
+    fun `a team shown again after it was removed is created again`() {
+        views.show(viewer, team, nametag("[A]"), config, 1)
+        views.hide(viewer, team)
+        views.show(viewer, team, nametag("[A]"), config, 1)
+
+        assertEquals("CREATE $team [A]", viewer.packets.last())
+    }
+
+    @Test
+    fun `a viewer who reconnects starts from nothing`() {
+        views.show(viewer, team, nametag("[A]"), config, 1)
+        views.forgetViewer(viewer.uuid)
+        views.show(viewer, team, nametag("[A]"), config, 1)
+
+        assertEquals(listOf("CREATE $team [A]", "CREATE $team [A]"), viewer.packets)
+    }
+
+    @Test
+    fun `nothing is sent to or remembered for a viewer who left`() {
+        viewer.isOnline = false
+
+        assertFalse(views.show(viewer, team, nametag("[A]"), config, 1))
+        assertFalse(views.holds(viewer.uuid, team), "a rejoin would otherwise never get the team")
+        assertTrue(viewer.packets.isEmpty())
+    }
+}

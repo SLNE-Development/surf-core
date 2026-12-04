@@ -2,7 +2,7 @@ package dev.slne.surf.core.core.client.minimap.global
 
 /**
  * A map feature that more than one supported mod has, switched for all of them by its [key] under
- * `global-settings` in `config.yml`.
+ * `global-settings` in the config section `config`.
  */
 enum class GlobalFeature(val key: String) {
     MINIMAP("minimap"),

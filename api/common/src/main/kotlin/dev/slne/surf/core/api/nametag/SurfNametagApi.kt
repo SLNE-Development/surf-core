@@ -9,12 +9,18 @@ private val instance = requiredFeatureService<SurfNametagApi>("nametag")
 interface SurfNametagApi {
 
     /**
-     * Stops updating the nametag of [playerUuid] until [allowNametagUpdates] is called.
+     * Stops sending nametag teams for [playerUuid] until [allowNametagUpdates] is called, in both
+     * directions: their nametag is not sent to anyone, and they are not sent anyone else's. Teams
+     * already sent stay as they are, so another plugin can take over the player's teams meanwhile.
+     * When the player leaves, their nametag teams are removed from every viewer anyway and the
+     * prevention ends.
      */
     fun preventNametagUpdates(playerUuid: UUID)
 
     /**
-     * Updates the nametag of [playerUuid] again after [preventNametagUpdates].
+     * Sends nametag teams for [playerUuid] again after [preventNametagUpdates] and catches up on
+     * everything skipped meanwhile: their current nametag reaches every viewer, and they are sent
+     * the nametag of every player on the server, including players who joined in between.
      */
     fun allowNametagUpdates(playerUuid: UUID)
 

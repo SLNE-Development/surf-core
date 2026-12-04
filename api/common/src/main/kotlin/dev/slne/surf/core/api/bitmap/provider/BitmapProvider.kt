@@ -3,7 +3,6 @@ package dev.slne.surf.core.api.bitmap.provider
 import dev.slne.surf.api.core.messages.adventure.buildText
 import dev.slne.surf.core.api.bitmap.provider.providers.AlphabetProvider
 import dev.slne.surf.core.api.bitmap.provider.providers.NumberProvider
-import dev.slne.surf.core.api.bitmap.provider.providers.UnknownProvider
 import dev.slne.surf.core.api.bitmap.provider.providers.UtilityProvider
 import dev.slne.surf.core.api.bitmap.utils.BITMAP_BACKGROUND
 import dev.slne.surf.core.api.bitmap.utils.Spacing
@@ -20,16 +19,21 @@ import net.kyori.adventure.text.format.TextColor
  */
 object BitmapProvider {
 
+    // No fallback: a character without a glyph has no known width, and the background would no longer line up
+    // with the text behind it, so such characters are left out (see translateToComponent).
     private val providers = LinkedList<Provider>().apply {
         add(AlphabetProvider)
         add(NumberProvider)
         add(UtilityProvider)
-        add(UnknownProvider)
     }
 
     /**
      * Translates the input string into a text component representation, where each character
      * is mapped to a styled component with the specified foreground and background colors.
+     *
+     * The input is lower-cased. Characters without a bitmap glyph (letters outside a to z such as umlauts,
+     * and symbols the providers do not know, such as `@`) are left out, since their width is unknown and
+     * the text would drift away from its background. Spaces are four pixels wide.
      *
      * @param input The string to be translated into a text component.
      * @param foregroundColor The foreground color to apply to the characters in the text component.

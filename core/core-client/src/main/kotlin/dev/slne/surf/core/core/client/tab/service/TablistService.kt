@@ -36,7 +36,8 @@ private val PLAYER_LIST_SETTLE = 500.milliseconds
  * Header and footer content is rendered from the configured templates and applied only when the
  * rendered result changes. Templates may reference built-in [BuiltinPlaceholder]s as well as
  * placeholders registered by other plugins. Known placeholders are invalidated according to their
- * [UpdateCondition], allowing templates to be re-rendered only when relevant data may have changed.
+ * [UpdateCondition], which decides when an update starts. An update captures the values of every
+ * placeholder the templates contain (see [captureValues]), whatever their condition.
  *
  * Player entries are managed separately by [TabEntries].
  */
@@ -152,7 +153,7 @@ object TablistService {
         additions.forget(viewerUuid)
         entries.forget(viewerUuid)
         additions.invalidateAll(TablistUpdateReason.PLAYER_COUNT)
-        recountWhenSettled()
+        recountWhenSettled(left = viewerUuid)
     }
 
     /**
@@ -162,12 +163,16 @@ object TablistService {
      * still in the server's player list, so the render right away still counts them; nothing else
      * changes the count afterwards, and the header used to keep the old number until the next join.
      * An unchanged count costs nothing: the shared render is reused and nobody is sent anything.
+     *
+     * For a player who [left], their entry state is dropped once more at that point: an entry render
+     * that finished while the quit event still listed them may have written it after [viewerLeft].
      */
-    private fun recountWhenSettled() {
+    private fun recountWhenSettled(left: UUID? = null) {
         if (!started) return
 
         TabPlatform.launch {
             delay(PLAYER_LIST_SETTLE)
+            left?.let(entries::forgetIfGone)
             invalidateAll(TablistUpdateReason.PLAYER_COUNT)
         }
     }
@@ -187,17 +192,39 @@ object TablistService {
 
         require(name == name.lowercase()) { "Placeholder tag names are lower case, '$name' is not" }
         require(name !in builtins) { "'$name' is a placeholder the tablist fills in itself" }
+
+        // Checked before anything is registered, so a rejected placeholder leaves nothing behind.
+        val onEvents = UpdateCondition.flatten(placeholder.updates)
+            .filterIsInstance<UpdateCondition.OnEvent<*>>()
+        for (condition in onEvents) {
+            require(isSurfEventType(condition.type)) {
+                "${condition.type.name} is neither a sync nor an async surf event"
+            }
+        }
+
         require(registered.putIfAbsent(name, placeholder) == null) {
             "A placeholder named '$name' is already registered"
         }
 
-        eventTriggers[name] = UpdateCondition.flatten(placeholder.updates)
-            .filterIsInstance<UpdateCondition.OnEvent<*>>()
-            .map { condition -> installTrigger(condition) { invalidate(setOf(placeholder)) } }
+        val installed = ArrayList<Any>(onEvents.size)
+        try {
+            for (condition in onEvents) {
+                installed += installTrigger(condition) { invalidate(setOf(placeholder)) }
+            }
+        } catch (throwable: Throwable) {
+            installed.forEach(SurfEventBus::unregisterListeners)
+            registered.remove(name, placeholder)
+            throw throwable
+        }
+        eventTriggers[name] = installed
 
         placeholderVersion.incrementAndGet()
         refreshHeaderFooter()
     }
+
+    private fun isSurfEventType(type: Class<*>) =
+        SurfSyncEvent::class.java.isAssignableFrom(type) ||
+                SurfAsyncEvent::class.java.isAssignableFrom(type)
 
     /**
      * Unregisters a previously registered [placeholder].
@@ -295,7 +322,7 @@ object TablistService {
                 )
             }
 
-            else -> error("${type.name} is neither a sync nor an async surf event")
+            else -> throw IllegalArgumentException("${type.name} is neither a sync nor an async surf event")
         }
     }
 

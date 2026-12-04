@@ -9,6 +9,8 @@ import dev.slne.surf.core.api.bitmap.provider.parseForegroundColor
 import dev.slne.surf.core.api.bitmap.provider.parseShadowColor
 import dev.slne.surf.core.core.client.i18n.sendTranslated
 import dev.slne.surf.core.core.client.i18n.translate
+import dev.slne.surf.api.core.util.logger
+import kotlinx.coroutines.CancellationException
 import net.kyori.adventure.audience.Audience
 import net.kyori.adventure.text.event.ClickEvent
 import net.kyori.adventure.text.minimessage.MiniMessage
@@ -18,6 +20,8 @@ import net.kyori.adventure.text.minimessage.MiniMessage
  * answer is rendered in the language of the receiving audience.
  */
 object BitmapCommands {
+    private val log = logger()
+
     const val TRANSLATE_DESCRIPTION = "bitmap.admin.help.translate"
     const val TRANSLATE_ARGUMENTS = "<foreground> <shadow> <background> <affix> <text>"
     const val HEAD_DESCRIPTION = "bitmap.admin.help.head"
@@ -54,7 +58,8 @@ object BitmapCommands {
 
     /**
      * Looks up the player named [playerName], renders their head at [scale] (original size when
-     * `null`) and sends it to [audience]; sends an error when no such player exists.
+     * `null`) and sends it to [audience]; sends an error when no such player exists or their skin
+     * cannot be loaded from Mojang (logged).
      */
     suspend fun head(audience: Audience, playerName: String, scale: Int?) {
         val playerUuid = PlayerLookupService.getUuid(playerName) ?: run {
@@ -62,6 +67,16 @@ object BitmapCommands {
             return
         }
 
-        audience.sendMessage(composeHead(getHeadRowsByUuid(playerUuid, scale ?: 1)))
+        val rows = try {
+            getHeadRowsByUuid(playerUuid, scale ?: 1)
+        } catch (cancellation: CancellationException) {
+            throw cancellation
+        } catch (exception: Exception) {
+            log.atWarning().withCause(exception).log("Failed to load the head of %s (%s)", playerName, playerUuid)
+            audience.sendTranslated("bitmap.head.failed", "player" to playerName)
+            return
+        }
+
+        audience.sendMessage(composeHead(rows))
     }
 }

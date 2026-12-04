@@ -7,14 +7,18 @@ import dev.slne.surf.core.core.common.player.PlayerSessionService
 import dev.slne.surf.core.core.common.server.ServerLiveness
 import dev.slne.surf.core.core.common.server.SurfServerService
 import dev.slne.surf.core.core.common.util.rethrowIfCancelled
+import java.util.concurrent.atomic.AtomicInteger
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Semaphore
+import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
@@ -26,10 +30,11 @@ import kotlin.time.Duration.Companion.seconds
  *   heartbeat (PSE-04), which also restores it after Redis lost it (PSE-12);
  * - on start and every 10 minutes the server is recorded in the persistent catalog
  *   ([ServerCatalog], API-03), retried every beat while the microservice is unreachable;
- * - every third beat [RegistryReaper] removes entries of dead nodes and closes the sessions they
- *   owned through [PlayerSessionLifecycle.disconnect] (PSE-05). Every node does this; the
- *   compare-and-set of the session store lets exactly one of them close each session, record the
- *   leave and announce it.
+ * - every third beat interval [RegistryReaper] removes entries of dead nodes and closes the
+ *   sessions they owned through [PlayerSessionLifecycle.disconnect] (PSE-05). Every node does this;
+ *   the compare-and-set of the session store lets exactly one of them close each session, record
+ *   the leave and announce it. Reaping runs in its own coroutine: closing sessions calls the
+ *   microservice, which must never delay the own heartbeat.
  *
  * Started by [ServerLifecycle.registerStarting], stopped by [ServerLifecycle.unregister] before
  * the entry is removed.
@@ -44,20 +49,36 @@ object ServerHeartbeat {
     @Volatile
     private var catalogJob: Job? = null
 
+    @Volatile
+    private var reapJob: Job? = null
+
     private val CATALOG_TIMEOUT = 10.seconds
     private val CATALOG_INTERVAL = 10.minutes
+
+    /** How many sessions [closeSessions] closes at the same time. */
+    private const val CLOSE_PARALLELISM = 16
 
     fun start(ownName: String) {
         if (job != null) return
         val reaper = RegistryReaper(ownName)
         catalogJob = scope.launch { registerInCatalog() }
+        reapJob = scope.launch {
+            // a loop: the next reap starts only once the previous one is done
+            while (isActive) {
+                delay(ServerLiveness.HEARTBEAT_INTERVAL * 3)
+                try {
+                    reap(reaper)
+                } catch (e: Exception) {
+                    rethrowIfCancelled(e)
+                    log.atWarning().withCause(e).log("Reaping the server registry failed")
+                }
+            }
+        }
         job = scope.launch {
-            var beat = 0L
             while (isActive) {
                 delay(ServerLiveness.HEARTBEAT_INTERVAL)
                 try {
                     SurfServerService.heartbeat()
-                    if (++beat % 3 == 0L) reap(reaper)
                 } catch (e: Exception) {
                     rethrowIfCancelled(e)
                     log.atWarning().withCause(e).log("Server heartbeat failed")
@@ -69,6 +90,8 @@ object ServerHeartbeat {
     suspend fun stop() {
         catalogJob?.cancelAndJoin()
         catalogJob = null
+        reapJob?.cancelAndJoin()
+        reapJob = null
         job?.cancelAndJoin()
         job = null
     }
@@ -104,19 +127,28 @@ object ServerHeartbeat {
     }
 
     /**
-     * Closes [sessions] (compare-and-set, records and announces the leave); a failure of one does
-     * not stop the others. Also used on start for the sessions a previous run of this node left.
+     * Closes [sessions] (compare-and-set, announces and records the leave), up to
+     * [CLOSE_PARALLELISM] at a time, each bounded by the leave record's timeout; a failure of one
+     * does not stop the others. Also used on start for the sessions a previous run of this node
+     * left.
      */
     suspend fun closeSessions(sessions: Collection<PlayerSession>, why: String) {
-        var closed = 0
-        for (session in sessions) {
-            try {
-                if (PlayerSessionLifecycle.disconnect(session)) closed++
-            } catch (e: Exception) {
-                rethrowIfCancelled(e)
-                log.atWarning().withCause(e).log("Failed to close the session of %s", session.uuid)
+        val closed = AtomicInteger()
+        val permits = Semaphore(CLOSE_PARALLELISM)
+        coroutineScope {
+            for (session in sessions) {
+                launch {
+                    permits.withPermit {
+                        try {
+                            if (PlayerSessionLifecycle.disconnect(session)) closed.incrementAndGet()
+                        } catch (e: Exception) {
+                            rethrowIfCancelled(e)
+                            log.atWarning().withCause(e).log("Failed to close the session of %s", session.uuid)
+                        }
+                    }
+                }
             }
         }
-        if (closed > 0) log.atInfo().log("Closed %d of %d player sessions: %s", closed, sessions.size, why)
+        if (closed.get() > 0) log.atInfo().log("Closed %d of %d player sessions: %s", closed.get(), sessions.size, why)
     }
 }

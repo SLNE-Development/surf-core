@@ -140,7 +140,7 @@ to their CommandAPI flavour.
 | --- | --- | --- | --- |
 | Suggestions (all arguments) | yes | yes | yes |
 | `PermissionSurfServerArgument` | yes | yes | yes |
-| `OfflinePlayerArgument` value | `Deferred<SurfPlayer?>`, started on `await()` | same | same |
+| `OfflinePlayerArgument` value | `Deferred<SurfPlayer?>`, started at parse time on `Dispatchers.IO` | same | same |
 | `SurfBackendServerArgument` value | `SurfServer` | `CommonSurfServer` (always a backend; kept for binary compatibility) | `SurfServer` |
 | `viewerOf` parameter of the player arguments | no | no | yes (Minestom has no common permission model for senders) |
 | Classes | `final` | `open` (kept for compatibility) | `final` |

@@ -7,7 +7,6 @@ import dev.slne.surf.core.api.server.CommonSurfServer
 import java.util.*
 import kotlinx.coroutines.CoroutineName
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -42,23 +41,40 @@ object CommandArgumentLookups {
      * the known player names, at most [limit] in total and each name once. A vanished player the
      * viewer may not see only appears among the known names, exactly like an offline player.
      */
-    fun offlinePlayerSuggestions(viewer: PlayerViewer, input: String, limit: Int = SUGGESTION_LIMIT): List<String> {
-        val suggestions = ArrayList<String>()
-        val onlineNames = TreeSet(String.CASE_INSENSITIVE_ORDER)
+    fun offlinePlayerSuggestions(viewer: PlayerViewer, input: String, limit: Int = SUGGESTION_LIMIT): List<String> =
+        mergePlayerSuggestions(
+            onlineNames = SurfCoreApi.onlinePlayers(viewer).mapNotNull { it.name },
+            knownNames = { count -> SurfCoreApi.knownPlayerNames(input, count) },
+            input = input,
+            limit = limit,
+        )
 
-        for (player in SurfCoreApi.onlinePlayers(viewer)) {
+    /**
+     * The merge behind [offlinePlayerSuggestions]: the [onlineNames] starting with [input] first,
+     * then [knownNames] (asked for enough names to fill up after duplicates), without names that
+     * are already listed (case-insensitive), at most [limit] in total.
+     */
+    internal fun mergePlayerSuggestions(
+        onlineNames: List<String>,
+        knownNames: (count: Int) -> List<String>,
+        input: String,
+        limit: Int,
+    ): List<String> {
+        val suggestions = ArrayList<String>()
+        val listed = TreeSet(String.CASE_INSENSITIVE_ORDER)
+
+        for (name in onlineNames) {
             if (suggestions.size >= limit) break
-            val name = player.name ?: continue
             if (!name.startsWith(input, ignoreCase = true)) continue
             suggestions += name
-            onlineNames += name
+            listed += name
         }
 
         val remaining = limit - suggestions.size
         if (remaining > 0) {
-            for (name in SurfCoreApi.knownPlayerNames(input, remaining + onlineNames.size)) {
+            for (name in knownNames(remaining + listed.size)) {
                 if (suggestions.size >= limit) break
-                if (name in onlineNames) continue
+                if (name in listed) continue
                 suggestions += name
             }
         }
@@ -70,12 +86,12 @@ object CommandArgumentLookups {
 
     /**
      * The lookup an `OfflinePlayerArgument` hands to the command: [SurfCoreApi.player] for [name],
-     * started only when the command awaits it (so a command that never needs the player causes no
-     * network call). A failure of the lookup is thrown by `await()`; nothing is logged elsewhere,
-     * so a command that does not await never learns about it.
+     * started right away on [Dispatchers.IO] (as before on Paper and Velocity; Minestom used
+     * `Dispatchers.Default`). A failure of the lookup is thrown by `await()`; nothing is logged
+     * elsewhere, so a command that does not await never learns about it.
      */
     fun lookupOfflinePlayer(name: String): Deferred<SurfPlayer?> =
-        lookupScope.async(start = CoroutineStart.LAZY) { SurfCoreApi.player(name) }
+        lookupScope.async { SurfCoreApi.player(name) }
 
     /** The names of all backend servers. */
     fun backendServerNames(): List<String> = SurfCoreApi.getServers().filter { it.isBackend() }.map { it.name }

@@ -27,8 +27,8 @@ object TabMinestomFeature : MinestomFeature {
     }
 
     /**
-     * Starts rendering once Redis is connected, as on Paper (it used to start in [onLoad], before
-     * the network state its placeholders read was available).
+     * Starts rendering in the same phase as on Paper: after Redis is connected and every earlier
+     * feature (clan, content creator, vanish) is enabled.
      */
     override suspend fun onEnable() {
         TablistService.start()

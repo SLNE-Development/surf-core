@@ -66,6 +66,22 @@ surf-redis turns it into `surf-redis:sync:<list|set|map|value>:<id with ':' repl
 `surf-redis:sync:map:surf-core_vanish_vanished-players:stream`/`:version`. The tables below name
 the ids.
 
+**UUIDs, timestamps and components** have two serialized forms, and both are on the wire today:
+
+| Declared as                          | Serializer                                  | On Redis (JSON)               |
+|--------------------------------------|---------------------------------------------|-------------------------------|
+| `@Contextual UUID`                   | surf-redis's contextual `JavaUUIDStringSerializer` | `"8f0e…-…"` (string)    |
+| `SerializableUUID` (surf-api)        | fixed `JavaUUIDSerializer`                  | `[-113, 14, …]` (16 numbers)  |
+
+Rule for new types: anything that goes over **Redis** (events, requests, sync structures) declares
+`@Contextual UUID` (and `@Contextual` for `OffsetDateTime` and `Component`), so a reader outside
+surf-core (`redis-cli`, a web interface) sees readable values; **RPC** payloads (CBOR) use
+`SerializableUUID`. Existing Redis types still mix both (for example `PlayerSession` in
+`surf-core:player:players` and the friends and settings events use `SerializableUUID`, the transfer
+and chat requests `@Contextual`). Changing a field's form changes its wire format: old and new
+servers read the same structures, so such a change needs a release that every server and the
+microservice take at once.
+
 ## player, history, server, transfer (the core)
 
 RPC (`core.common.player.rpc`, microservice `microservice.player`, tables in schema

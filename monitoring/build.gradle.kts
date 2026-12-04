@@ -11,16 +11,13 @@ plugins {
 dependencies {
     // Shaded into every surf-core plugin jar and the microservice and relocated there to
     // dev.slne.surf.core.libs.* (root build script), so they cannot clash with another plugin's copy.
-    api(libs.sentry)
-    api(libs.micrometer.core)
-    api(libs.micrometer.registry.prometheus)
+    // `implementation`, not `api`: plugins compiling against the published surf-core API must not
+    // see the unrelocated classes; they use the facade dev.slne.surf.monitoring.api.SurfMonitoring.
+    implementation(libs.sentry)
+    implementation(libs.micrometer.core)
+    implementation(libs.micrometer.registry.prometheus)
 
     // The capture and Loki appenders hook into the server's Log4j2; every platform ships log4j-core.
     compileOnly(libs.log4j.core)
     testImplementation(libs.log4j.core)
-}
-
-sourceSets.test {
-    compileClasspath += sourceSets.main.get().compileClasspath
-    runtimeClasspath += sourceSets.main.get().compileClasspath
 }

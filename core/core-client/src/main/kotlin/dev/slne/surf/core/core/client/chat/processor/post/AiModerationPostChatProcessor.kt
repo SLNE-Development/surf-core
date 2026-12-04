@@ -21,6 +21,7 @@ import dev.slne.surf.core.core.client.chat.webhook.DiscordMessages
 import dev.slne.surf.core.core.client.command.runServiceAction
 import dev.slne.surf.core.core.client.i18n.SurfTranslations
 import dev.slne.surf.core.core.client.i18n.sendTranslated
+import dev.slne.surf.core.core.client.util.OptionalDependencies
 import dev.slne.surf.core.core.common.chat.aimoderation.ModerationClassificationAction
 import dev.slne.surf.core.core.common.chat.aimoderation.ModerationClassificationResult
 import dev.slne.surf.core.core.common.monitoring.FeatureMetrics
@@ -114,7 +115,14 @@ object AiModerationPostChatProcessor : PostChatProcessor {
                 deleteMessage(messageData, classification.action)
 
                 if (aiModerationConfig.autoMuteEnabled) {
-                    mutePlayer(messageData, classification)
+                    if (OptionalDependencies.surfPunish) {
+                        mutePlayer(messageData, classification)
+                    } else {
+                        log.atWarning().log(
+                            "AI moderation wants to mute %s, but surf-punish is not installed on this server",
+                            messageData.sender
+                        )
+                    }
                 }
             }
 

@@ -10,6 +10,8 @@ minestomPluginFile {
     main = "dev.slne.surf.core.minestom.SurfCoreMinestomPlugin"
     authors = listOf("red", "twisti", "Ammo")
 
+    // core-client also uses surf-punish (AI moderation auto-mute) and MiniPlaceholders (tab list)
+    // when they are on the class path; without them those parts are skipped (OptionalDependencies).
     pluginDependencies {
         register("surf-rabbitmq-minestom")
         register("surf-redis-minestom")

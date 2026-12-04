@@ -1,5 +1,5 @@
 #!/bin/sh
-# Entrypoint of the alertmanager service (compose.yml and compose.coolify.yml).
+# Entrypoint of the alertmanager service (compose.yml and raw.compose.yml).
 #
 # Writes the Discord webhook to /tmp/discord-webhook-url (read through webhook_url_file), so the
 # secret is in no file of the repository.

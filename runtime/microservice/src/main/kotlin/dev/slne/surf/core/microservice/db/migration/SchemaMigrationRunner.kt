@@ -17,6 +17,10 @@ import kotlinx.coroutines.flow.toList
  * version row are committed together; if a migration fails, it is rolled back and startup aborts,
  * the earlier ones stay applied.
  *
+ * The atomicity comes from an explicit `BEGIN`/`COMMIT` per migration ([atomically]), not from the
+ * Exposed transaction: Exposed begins a database transaction only once per connection, so after
+ * the first `commit()` of the bootstrap transaction every further statement autocommits on its own.
+ *
  * Must be called inside the bootstrap transaction, after every module created its tables and
  * while [BootstrapLock] is held, so two instances starting at once cannot migrate concurrently.
  * PostgreSQL only: on other dialects nothing happens.
@@ -92,11 +96,34 @@ object SchemaMigrationRunner {
 
         for (migration in plan.pending) {
             log.atInfo().log("Applying schema migration %s", migration)
-            migration.body(transaction)
-            transaction.exec(recordVersion(schema, migration))
-            transaction.commit()
+            atomically({ transaction.exec(it) }) {
+                migration.body(transaction)
+                transaction.exec(recordVersion(schema, migration))
+            }
         }
         log.atInfo().log("Schema %s migrated to version %d", schema, plan.pending.last().version)
+    }
+
+    /**
+     * Runs [block] inside its own database transaction, opened and closed with raw SQL through
+     * [exec]: `BEGIN`, then [block], then `COMMIT`. If [block] fails, sends `ROLLBACK` (a failure
+     * of the rollback itself is added as suppressed) and rethrows.
+     *
+     * Raw statements are needed because, after its first commit, the Exposed bootstrap transaction
+     * leaves the connection in autocommit mode (see the class documentation). PostgreSQL accepts
+     * `ROLLBACK` in an aborted transaction, so the connection is usable again afterwards, e.g. for
+     * the unlock in [dev.slne.surf.core.microservice.db.BootstrapLock].
+     */
+    internal suspend fun <T> atomically(exec: suspend (String) -> Unit, block: suspend () -> T): T {
+        exec("BEGIN")
+        val result = try {
+            block()
+        } catch (failure: Throwable) {
+            runCatching { exec("ROLLBACK") }.onFailure(failure::addSuppressed)
+            throw failure
+        }
+        exec("COMMIT")
+        return result
     }
 
     /** DDL of the version table of [schema]; idempotent. */

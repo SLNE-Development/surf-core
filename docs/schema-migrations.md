@@ -27,7 +27,9 @@ Startup (`CoreMicroservice.onBootstrap`) runs, in one bootstrap transaction:
    - reads the applied versions,
    - runs every missing migration in ascending version order; each migration and its
      `schema_version` row are committed together. A failing migration is rolled back and aborts
-     the startup; the ones before it stay applied.
+     the startup; the ones before it stay applied. The runner wraps each migration in its own
+     explicit `BEGIN` ... `COMMIT` (`ROLLBACK` on failure): the Exposed bootstrap transaction
+     cannot provide this, because after its first commit the connection runs in autocommit mode.
    It logs every applied migration, `Schema <name> is up to date (version N)` otherwise, and warns
    about versions the database has but the build does not know (database migrated by a newer
    build) and about missing versions below the highest applied one. If a version is recorded with
@@ -87,7 +89,8 @@ columns its table object had before the migration".
   the table in its new form, and production may have hand-made indexes.
 - **Raw SQL only** (`sqlMigration(...)` or `SchemaMigration(...) { exec(...) }`). Never call
   `SchemaUtils` inside a migration: it commits on its own and would separate the migration from its
-  version row.
+  version row. For the same reason, never put `BEGIN`, `COMMIT` or `ROLLBACK` in a
+  migration.
 - **Never edit or renumber a released migration.** Fix mistakes with a new one.
 - **New columns** on existing tables must be nullable or have a default.
 - **Constraints on existing data** (`NOT NULL`, `CHECK`, `UNIQUE`, foreign keys) can fail on

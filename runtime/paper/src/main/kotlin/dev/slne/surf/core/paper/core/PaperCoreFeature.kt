@@ -4,7 +4,7 @@ import com.github.shynixn.mccoroutine.folia.scope
 import dev.slne.surf.api.paper.event.register
 import dev.slne.surf.core.api.server.SurfServer
 import dev.slne.surf.core.core.client.SurfCoreClient
-import dev.slne.surf.core.core.common.event.SurfEventBus
+import dev.slne.surf.api.core.event.SurfEventBus
 import dev.slne.surf.core.core.common.server.SurfServerService
 import dev.slne.surf.core.core.client.server.ServerLifecycle
 import dev.slne.surf.core.paper.PaperFeature
@@ -32,7 +32,7 @@ object PaperCoreFeature : PaperFeature {
     override val switchable = false
 
     override suspend fun onLoad() {
-        SurfEventBus.registerListener(SurfServerEventListener)
+        SurfEventBus.registerListeners(SurfServerEventListener)
 
         val redis = SurfCoreClient.redisApi
         redis.subscribeToEvents(TeleportRedisListener)
@@ -48,9 +48,7 @@ object PaperCoreFeature : PaperFeature {
         PlayerConnectListener.register()
         PlayerConnectListener.closeStaleStandaloneSessions()
 
-        SurfServerService.addServer(
-            SurfServer.current().copy(maxPlayers = Bukkit.getMaxPlayers())
-        )
+        SurfServerService.updateOwn { (it as SurfServer).copy(maxPlayers = Bukkit.getMaxPlayers()) }
 
         surfServerInformationSyncTask.start()
         SurfCoreClient.start(plugin.scope)
@@ -69,6 +67,7 @@ object PaperCoreFeature : PaperFeature {
         // Standalone: nobody else closes the sessions of the players still online.
         PlayerConnectListener.closeStandaloneSessions()
         ServerLifecycle.unregister(SurfServer.current())
+        SurfEventBus.unregisterListeners(SurfServerEventListener)
 
         PaperPermissionRegistrar.disable()
     }

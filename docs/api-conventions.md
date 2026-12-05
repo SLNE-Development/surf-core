@@ -105,7 +105,10 @@ check `SurfFeatures.isEnabled` or catch it. The README's feature table lists the
 - `suspend` means the call may go over the network (microservice, Redis). Non-suspending members
   answer from local state.
 - Expected failures are sealed result types, never exceptions or `null` with hidden meaning.
-- Events extend surf-api `SurfEvent` and live in `api.<feature>.event`.
+- Events extend surf-api `SurfEvent` (`SurfSyncEvent`/`SurfAsyncEvent`) and live in
+  `api.<feature>.event`; this includes the network-wide events (`api.player.event`,
+  `api.server.event`), which the core relays from Redis to the local surf-api bus. There is no
+  second event system and plugins cannot fire core events.
 - Listeners are `fun interface`s.
 - No nested classes except the variants of a sealed type and companions.
 

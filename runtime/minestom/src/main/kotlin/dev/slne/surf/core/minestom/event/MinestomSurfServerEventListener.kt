@@ -2,10 +2,10 @@ package dev.slne.surf.core.minestom.event
 
 import dev.slne.surf.api.minestom.extension.ConnectionManager
 import dev.slne.surf.api.minestom.permission.hasPermission
-import dev.slne.surf.core.api.event.SurfEventHandler
-import dev.slne.surf.core.api.event.SurfServerOnlineEvent
-import dev.slne.surf.core.api.event.SurfServerStartEvent
-import dev.slne.surf.core.api.event.SurfServerStoppingEvent
+import dev.slne.surf.api.core.event.SurfEventHandler
+import dev.slne.surf.core.api.server.event.SurfServerOnlineEvent
+import dev.slne.surf.core.api.server.event.SurfServerStartEvent
+import dev.slne.surf.core.api.server.event.SurfServerStoppingEvent
 import dev.slne.surf.core.core.client.event.SurfServerNotificationService
 import dev.slne.surf.core.core.common.permission.CorePermissions
 

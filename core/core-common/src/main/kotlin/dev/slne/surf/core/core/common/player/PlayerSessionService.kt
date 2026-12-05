@@ -20,8 +20,12 @@ interface PlayerSessionService {
     /** [find], asking Redis instead of the local copy, for checks that must see the latest write. */
     suspend fun findRemote(uuid: UUID): PlayerSession?
 
-    /** Stores [session], replacing any session of the same player. */
-    suspend fun put(session: PlayerSession)
+    /**
+     * Stores [session], replacing any session of the same player, in one atomic step.
+     *
+     * @return the session it replaced, or `null` if the player had none
+     */
+    suspend fun put(session: PlayerSession): PlayerSession?
 
     /** Replaces [expected] with [updated] only if [expected] is still stored. */
     suspend fun replace(expected: PlayerSession, updated: PlayerSession): Boolean

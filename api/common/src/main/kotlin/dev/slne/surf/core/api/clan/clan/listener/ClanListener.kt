@@ -11,4 +11,4 @@ package dev.slne.surf.core.api.clan.clan.listener
  * @see ClanUpdatedListener
  * @see ClanUpdateMemberListener
  */
-sealed interface ClanListener
+public sealed interface ClanListener

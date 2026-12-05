@@ -18,6 +18,8 @@ import dev.slne.surf.core.paper.server.PaperRedisListener
 import dev.slne.surf.core.paper.server.surfServerInformationSyncTask
 import dev.slne.surf.core.paper.transfer.TeleportRedisListener
 import org.bukkit.Bukkit
+import dev.slne.surf.core.api.SurfCoreApi
+import dev.slne.surf.core.core.common.server.SurfServerData
 
 /**
  * The former surf-core Paper plugin: server registry, player sessions, `/hub`, `/whereami`,
@@ -48,7 +50,7 @@ object PaperCoreFeature : PaperFeature {
         PlayerConnectListener.register()
         PlayerConnectListener.closeStaleStandaloneSessions()
 
-        SurfServerService.updateOwn { (it as SurfServer).copy(maxPlayers = Bukkit.getMaxPlayers()) }
+        SurfServerService.updateOwn { (it as SurfServerData).copy(maxPlayers = Bukkit.getMaxPlayers()) }
 
         surfServerInformationSyncTask.start()
         SurfCoreClient.start(plugin.scope)
@@ -59,14 +61,14 @@ object PaperCoreFeature : PaperFeature {
      * is enabled, so nobody sends players here before every feature is ready.
      */
     fun markRunning() {
-        ServerLifecycle.markRunning(SurfServer.current())
+        ServerLifecycle.markRunning(SurfCoreApi.currentServer())
     }
 
     override suspend fun onDisable() {
         surfServerInformationSyncTask.stop()
         // Standalone: nobody else closes the sessions of the players still online.
         PlayerConnectListener.closeStandaloneSessions()
-        ServerLifecycle.unregister(SurfServer.current())
+        ServerLifecycle.unregister(SurfCoreApi.currentServer())
         SurfEventBus.unregisterListeners(SurfServerEventListener)
 
         PaperPermissionRegistrar.disable()

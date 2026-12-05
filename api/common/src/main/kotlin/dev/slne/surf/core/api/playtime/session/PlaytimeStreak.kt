@@ -5,7 +5,7 @@ import dev.slne.surf.api.core.serializer.java.uuid.SerializableUUID
 import kotlinx.serialization.Serializable
 
 @Serializable
-data class PlaytimeStreak(
+public data class PlaytimeStreak(
     val playerUuid: SerializableUUID,
     val currentLoginStreak: Int,
     val longestLoginStreak: Int,

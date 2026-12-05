@@ -15,25 +15,25 @@ import org.jetbrains.annotations.ApiStatus
  * @see ClanMember
  */
 @ApiStatus.NonExtendable
-interface ClanMemberView {
+public interface ClanMemberView {
     /**
      * The unique identifier of this clan member.
      */
-    val uuid: UUID
+    public val uuid: UUID
 
     /**
      * The role of this member within the clan.
      *
      * @see ClanMemberRole
      */
-    val role: ClanMemberRole
+    public val role: ClanMemberRole
 
     /**
      * The UUID of the member who added this member to the clan.
      *
      * Returns `null` if the member is the clan founder or if the information is not available.
      */
-    val addedBy: UUID?
+    public val addedBy: UUID?
 
     /**
      * When this member was last online anywhere on the network.
@@ -41,12 +41,12 @@ interface ClanMemberView {
      * Falls back to the date the member joined the clan when the network has no record of them,
      * so this is never `null`.
      */
-    val lastActiveAt: OffsetDateTime
+    public val lastActiveAt: OffsetDateTime
 
     /**
      * Whether this member was online within [Clan.INACTIVE_AFTER].
      */
-    val isActive: Boolean get() = isActiveAt(OffsetDateTime.now())
+    public val isActive: Boolean get() = isActiveAt(OffsetDateTime.now())
 
     /**
      * Whether this member was online within [Clan.INACTIVE_AFTER] as measured from [now].
@@ -58,7 +58,7 @@ interface ClanMemberView {
      * `coalesce(last_seen, created_at) >= cutoff` — the same rule must not use two different
      * operators on the two sides.
      */
-    fun isActiveAt(now: OffsetDateTime): Boolean
+    public fun isActiveAt(now: OffsetDateTime): Boolean
 
     /**
      * Checks whether this member has the specified permission based on their role.
@@ -66,5 +66,5 @@ interface ClanMemberView {
      * @param clanPermission the permission to check
      * @return `true` if the member has the permission, `false` otherwise
      */
-    fun hasPermission(clanPermission: ClanPermission): Boolean
+    public fun hasPermission(clanPermission: ClanPermission): Boolean
 }

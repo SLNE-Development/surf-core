@@ -7,7 +7,7 @@ import kotlinx.serialization.Serializable
 
 
 @Serializable
-data class HistoryFilter(
+public data class HistoryFilter(
     val messageUuid: SerializableUUID?,
     val senderUuid: SerializableUUID?,
     val receiverUuid: SerializableUUID?,
@@ -21,12 +21,11 @@ data class HistoryFilter(
     /** Only messages whose text contains this, ignoring case. */
     val message: String? = null,
 ) {
-    companion object {
+    public companion object {
         /** The most entries one lookup returns, whatever [limit] asks for. */
-        const val MAX_LIMIT = 500
+        public const val MAX_LIMIT: Int = 500
 
-        fun empty() = HistoryFilter(
-            null, null, null, null, null, null, null, null, 50
-        )
+        /** A filter that matches every message, with the default [limit] (100, newest first). */
+        public fun empty(): HistoryFilter = HistoryFilter(null, null, null, null, null, null, null, null)
     }
 }

@@ -11,13 +11,13 @@ import java.util.*
  * by the implementation.
  */
 @ApiStatus.NonExtendable
-interface AccountMemberOperations {
+public interface AccountMemberOperations {
     /**
      * The set of UUIDs representing all members of the account.
      *
      * This does not necessarily include the account owner.
      */
-    val members: Set<UUID>
+    public val members: Set<UUID>
 
     /**
      * Adds a new member to the account.
@@ -28,7 +28,7 @@ interface AccountMemberOperations {
      *
      * @return the result of the member addition attempt
      */
-    suspend fun addMember(
+    public suspend fun addMember(
         executor: UUID,
         target: UUID
     ): AccountMemberResult
@@ -42,7 +42,7 @@ interface AccountMemberOperations {
      *
      * @return the result of the member removal attempt
      */
-    suspend fun removeMember(
+    public suspend fun removeMember(
         executor: UUID,
         target: UUID
     ): AccountMemberResult
@@ -53,5 +53,5 @@ interface AccountMemberOperations {
      * @param player the UUID of the player to check
      * @return `true` if the player is a member, otherwise `false`
      */
-    fun isMember(player: UUID): Boolean
+    public fun isMember(player: UUID): Boolean
 }

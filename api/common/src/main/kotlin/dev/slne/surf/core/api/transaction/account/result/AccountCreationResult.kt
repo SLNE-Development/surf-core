@@ -8,26 +8,26 @@ import dev.slne.surf.core.api.transaction.account.Account
  * Account creation can either succeed with a newly created [Account]
  * or fail with a specific [FailureReason].
  */
-sealed interface AccountCreationResult {
+public sealed interface AccountCreationResult {
 
     /**
      * Indicates that the account was created successfully.
      *
      * @param account the newly created account
      */
-    data class Success(val account: Account) : AccountCreationResult
+    public data class Success(val account: Account) : AccountCreationResult
 
     /**
      * Indicates that the account creation failed.
      *
      * @param reason the reason why account creation failed
      */
-    data class Failed(val reason: FailureReason) : AccountCreationResult
+    public data class Failed(val reason: FailureReason) : AccountCreationResult
 
     /**
      * Describes possible reasons why account creation may fail.
      */
-    enum class FailureReason {
+    public enum class FailureReason {
         /**
          * An account with the given name already exists.
          */

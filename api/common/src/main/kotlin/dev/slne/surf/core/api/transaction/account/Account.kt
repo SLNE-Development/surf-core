@@ -16,31 +16,31 @@ import java.util.*
  * there as well.
  */
 @ApiStatus.NonExtendable
-interface Account : AccountMemberOperations {
+public interface Account : AccountMemberOperations {
 
     /**
      * The unique identifier of this account.
      */
-    val accountId: UUID
+    public val accountId: UUID
 
     /**
      * The human-readable name of this account.
      *
      * The name length must be within [MIN_NAME_LENGTH] and [MAX_NAME_LENGTH].
      */
-    val name: String
+    public val name: String
 
     /**
      * The UUID of the account owner.
      *
      * The owner typically has full permissions on the account.
      */
-    val ownerUuid: UUID
+    public val ownerUuid: UUID
 
     /**
      * Whether this account is the default account of its owner.
      */
-    val defaultAccount: Boolean
+    public val defaultAccount: Boolean
 
     /**
      * Returns a component representation of this account.
@@ -50,17 +50,17 @@ interface Account : AccountMemberOperations {
      *
      * @return a display component representing this account
      */
-    suspend fun asComponent(): Component
+    public suspend fun asComponent(): Component
 
-    companion object {
+    public companion object {
         /**
          * The minimum allowed length of an account name.
          */
-        const val MIN_NAME_LENGTH = 3
+        public const val MIN_NAME_LENGTH: Int = 3
 
         /**
          * The maximum allowed length of an account name.
          */
-        const val MAX_NAME_LENGTH = 32
+        public const val MAX_NAME_LENGTH: Int = 32
     }
 }

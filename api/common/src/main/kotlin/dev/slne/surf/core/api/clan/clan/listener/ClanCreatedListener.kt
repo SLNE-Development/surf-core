@@ -19,7 +19,7 @@ import dev.slne.surf.core.api.clan.clan.Clan
  * @see ClanListener
  * @see dev.slne.surf.core.api.clan.SurfClanApi.registerListener
  */
-fun interface ClanCreatedListener : ClanListener {
+public fun interface ClanCreatedListener : ClanListener {
     /**
      * Called when a new clan has been created.
      *
@@ -27,5 +27,5 @@ fun interface ClanCreatedListener : ClanListener {
      *
      * @param clan the newly created clan
      */
-    fun onClanCreated(clan: Clan)
+    public fun onClanCreated(clan: Clan)
 }

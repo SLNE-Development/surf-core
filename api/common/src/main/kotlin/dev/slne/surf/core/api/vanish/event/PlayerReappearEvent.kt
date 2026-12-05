@@ -6,4 +6,4 @@ import java.util.*
 /**
  * Fired after the player identified by [playerUuid] has become visible again.
  */
-class PlayerReappearEvent(val playerUuid: UUID) : SurfSyncEvent()
+public class PlayerReappearEvent(public val playerUuid: UUID) : SurfSyncEvent()

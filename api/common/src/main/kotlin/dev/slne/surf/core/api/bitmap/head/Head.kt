@@ -52,7 +52,7 @@ internal suspend fun loadHead(
     return HeadResponse(getFirstHeadPixelsFromImage(skinImage), getSecondHeadPixelsFromImage(skinImage))
 }
 
-fun composeHead(rows: List<Component>, text: List<Component> = listOf()) = buildText {
+public fun composeHead(rows: List<Component>, text: List<Component> = listOf()): Component = buildText {
     rows.forEachIndexed { i, row ->
         if (i > 0) {
             appendNewline()
@@ -75,7 +75,7 @@ fun composeHead(rows: List<Component>, text: List<Component> = listOf()) = build
  *
  * @throws java.io.IOException if the skin cannot be downloaded
  */
-suspend fun renderHead(base64Texture: String, scale: Int = 1): List<Component> {
+public suspend fun renderHead(base64Texture: String, scale: Int = 1): List<Component> {
     val textureProperty = decodeTextureString(base64Texture)
     val skinUrl = textureProperty.textures.skin?.url ?: DEFAULT_SKIN_URL
     val skinImage = getImageFromUrl(URI.create(skinUrl).toURL())
@@ -93,7 +93,7 @@ suspend fun renderHead(base64Texture: String, scale: Int = 1): List<Component> {
  * @throws java.io.IOException if Mojang cannot be reached, answers with an error (unknown account,
  * rate limit) or does not answer in time
  */
-suspend fun getHeadRowsByUuid(uuid: UUID, scale: Int = 1): List<Component> {
+public suspend fun getHeadRowsByUuid(uuid: UUID, scale: Int = 1): List<Component> {
     val (firstLayer, secondLayer) = headPixelCache.get(uuid)
 
     return getHeadRowsByLayers(listOf(firstLayer, secondLayer), scale)
@@ -117,7 +117,7 @@ private fun mergeHeadLayers(layers: List<HeadArray>): HeadArray {
     return merged
 }
 
-fun getHeadRowsByLayers(
+public fun getHeadRowsByLayers(
     layers: List<HeadArray>,
     scale: Int = 1
 ): List<Component> {

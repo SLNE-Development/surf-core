@@ -1,6 +1,6 @@
 package dev.slne.surf.core.core.common.chat.rpc
 
-import dev.slne.surf.core.api.chat.functionality.Functionalities
+import dev.slne.surf.core.core.common.chat.functionality.Functionalities
 import dev.slne.surf.rabbitmq.api.rpc.RpcService
 
 /** The chat functionalities of each server, stored by the microservice. */

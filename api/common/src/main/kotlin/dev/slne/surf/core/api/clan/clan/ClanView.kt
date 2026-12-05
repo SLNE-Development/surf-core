@@ -17,47 +17,47 @@ import org.jetbrains.annotations.ApiStatus
  * @see Clan
  */
 @ApiStatus.NonExtendable
-interface ClanView {
+public interface ClanView {
     /**
      * The unique identifier of this clan.
      */
-    val uuid: UUID
+    public val uuid: UUID
 
     /**
      * The full name of this clan.
      */
-    val name: String
+    public val name: String
 
     /**
      * The short tag identifier of this clan, typically 3-4 characters.
      */
-    val tag: String
+    public val tag: String
 
     /**
      * The UUID of the player who created this clan.
      */
-    val createdByUuid: UUID
+    public val createdByUuid: UUID
 
     /**
      * The optional description text of this clan.
      *
      * Returns `null` if no description has been set.
      */
-    val description: String?
+    public val description: String?
 
     /**
      * The Discord invite link for this clan.
      *
      * Returns `null` if no Discord invite has been set.
      */
-    val discordInvite: String?
+    public val discordInvite: String?
 
-    val clanTagColor: ClanTagColor?
+    public val clanTagColor: ClanTagColor?
 
     /**
      * An immutable set of all members in this clan.
      */
-    val members: Set<ClanMemberView>
+    public val members: Set<ClanMemberView>
 
     /**
      * The number of members that were online within [Clan.INACTIVE_AFTER].
@@ -65,24 +65,24 @@ interface ClanView {
      * This is what all member thresholds count, so that inviting players who never play again does
      * not unlock anything.
      */
-    val activeMemberCount: Int
+    public val activeMemberCount: Int
 
     /**
      * The timestamp when this clan was last updated.
      */
-    val updatedAt: OffsetDateTime
+    public val updatedAt: OffsetDateTime
 
     /**
      * The timestamp when this clan was created.
      */
-    val createdAt: OffsetDateTime
+    public val createdAt: OffsetDateTime
 
     /**
      * Retrieves all pending invitations sent by this clan.
      *
      * @return a set of pending invitations, or an empty set if none exist
      */
-    suspend fun getPendingInvites(): Set<ClanInviteView>
+    public suspend fun getPendingInvites(): Set<ClanInviteView>
 
     /**
      * Checks if a player is a member of this clan.
@@ -90,7 +90,7 @@ interface ClanView {
      * @param uuid the UUID of the player to check
      * @return `true` if the player is a member, `false` otherwise
      */
-    fun isMember(uuid: UUID): Boolean
+    public fun isMember(uuid: UUID): Boolean
 
     /**
      * Checks if a member has a specific permission based on their role.
@@ -99,7 +99,7 @@ interface ClanView {
      * @param permission the permission to verify
      * @return `true` if the member has the permission, `false` otherwise
      */
-    fun hasMemberPermission(uuid: UUID, permission: ClanPermission): Boolean
+    public fun hasMemberPermission(uuid: UUID, permission: ClanPermission): Boolean
 
     /**
      * Retrieves a specific member of this clan.
@@ -107,7 +107,7 @@ interface ClanView {
      * @param uuid the UUID of the member
      * @return the [ClanMemberView] if found, or `null` if the player is not a member
      */
-    fun getMember(uuid: UUID): ClanMemberView?
+    public fun getMember(uuid: UUID): ClanMemberView?
 
     /**
      * Creates a formatted component displaying the clan's tag using bitmap fonts.
@@ -117,7 +117,7 @@ interface ClanView {
      *
      * @return a component representing the clan tag with bitmap font rendering
      */
-    fun getRichClanTag(): Component
+    public fun getRichClanTag(): Component
 
     /**
      * Renders the clan tag with a minimum member requirement check.
@@ -129,11 +129,14 @@ interface ClanView {
      * If these conditions are not met, an empty component is returned. This is typically used
      * to prevent small or new clans from displaying tags until they reach a certain size.
      *
-     * @param minSize the minimum number of active members required for the tag to be displayed (default: 0)
+     * @param minSize the minimum number of active members required for the tag to be displayed
      * @return the formatted clan tag component if criteria are met, otherwise an empty component
      */
-    fun renderClanTag(minSize: Int = 0): Component
+    public fun renderClanTag(minSize: Int): Component
 
-    fun broadcast(message: Component)
-    fun getClanTagColorOrDefault() = clanTagColor ?: Clan.DEFAULT_CLAN_TAG_COLORS
+    /** [renderClanTag] without a minimum size. */
+    public fun renderClanTag(): Component = renderClanTag(0)
+
+    public fun broadcast(message: Component)
+    public fun getClanTagColorOrDefault(): ClanTagColor = clanTagColor ?: Clan.DEFAULT_CLAN_TAG_COLORS
 }

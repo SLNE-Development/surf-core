@@ -6,4 +6,4 @@ import java.util.*
 /**
  * Fired after the player identified by [playerUuid] has vanished.
  */
-class PlayerVanishEvent(val playerUuid: UUID) : SurfSyncEvent()
+public class PlayerVanishEvent(public val playerUuid: UUID) : SurfSyncEvent()

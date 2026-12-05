@@ -5,13 +5,14 @@ import dev.slne.surf.core.api.server.CommonSurfServer
 import dev.slne.surf.core.api.server.state.SurfServerState
 import dev.slne.surf.core.core.client.SurfCoreClient
 import dev.slne.surf.core.core.common.server.SurfServerService
-import dev.slne.surf.core.core.common.server.withState
+
 import dev.slne.surf.core.core.common.util.rethrowIfCancelled
 import dev.slne.surf.core.launcher.api.redis.ServerLifecycleRedisEvent
 import dev.slne.surf.core.launcher.api.redis.ServerLifecycleRedisEvent.Phase
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.withTimeout
+import dev.slne.surf.core.core.common.server.ServerData
 
 /**
  * The registry side of a server's or proxy's life, the same on every platform:
@@ -57,7 +58,7 @@ object ServerLifecycle {
                 !System.getenv(LAUNCHED_BY_CORE_ENV).isNullOrBlank()
 
     /** Adds [server] (state `STARTING`) to the registry, fires the start event and starts the heartbeat. */
-    fun registerStarting(server: CommonSurfServer) {
+    fun registerStarting(server: ServerData) {
         if (!launchedByCore) publish(server, Phase.STARTING)
         SurfServerService.registerOwn(server)
         ServerHeartbeat.start(server.name)

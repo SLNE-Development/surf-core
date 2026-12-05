@@ -27,16 +27,16 @@ interface SurfServerService {
     val proxyServers: @UnmodifiableView ObjectSet<SurfProxyServer>
 
     /** This process's own entry, `null` before [registerOwn] and after [unregisterOwnAndAwait]. */
-    val ownServer: CommonSurfServer?
+    val ownServer: ServerData?
 
     /** Sets [server] as this process's own entry and writes it (with a fresh heartbeat). */
-    fun registerOwn(server: CommonSurfServer)
+    fun registerOwn(server: ServerData)
 
     /** Replaces the own entry by [transform] of it and writes it; nothing if there is none. */
-    fun updateOwn(transform: (CommonSurfServer) -> CommonSurfServer)
+    fun updateOwn(transform: (ServerData) -> ServerData)
 
     /** [updateOwn], returning once Redis has the change (for the shutdown path). */
-    suspend fun updateOwnAndAwait(transform: (CommonSurfServer) -> CommonSurfServer)
+    suspend fun updateOwnAndAwait(transform: (ServerData) -> ServerData)
 
     /** Rewrites the own entry with a fresh heartbeat (idempotent, also restores a lost entry). */
     fun heartbeat()

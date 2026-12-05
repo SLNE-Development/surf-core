@@ -2,6 +2,7 @@ package dev.slne.surf.core.core.client.tab.service
 
 import java.util.*
 import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicReference
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
@@ -143,9 +144,11 @@ class UpdateCoalescer<T>(
         var current = started
 
         while (true) {
+            val started = AtomicBoolean(false)
+
             try {
                 val failure = AtomicReference<Throwable>()
-                val pass = startPass(current.target, failure)
+                val pass = startPass(current.target, failure, started)
 
                 val completed = withTimeoutOrNull(updateTimeout) {
                     pass.join()
@@ -162,7 +165,12 @@ class UpdateCoalescer<T>(
                     failure.get()?.let { throw it }
                 }
             } catch (throwable: Throwable) {
-                giveUp(key, current)
+                // A loop cancelled before this pass ran its update leaves the target unapplied: a
+                // newer request taken over after the previous pass is launched under the already
+                // cancelled job and never starts. That request must survive, like one that arrives
+                // while a pass runs. (Seen when pass.join() returns normally although the loop was
+                // cancelled at the same moment.)
+                giveUp(key, current, retryCurrent = throwable is CancellationException && !started.get())
                 throw throwable
             }
 
@@ -175,11 +183,17 @@ class UpdateCoalescer<T>(
         }
     }
 
-    private suspend fun startPass(target: T, failure: AtomicReference<Throwable>): Job {
+    private suspend fun startPass(
+        target: T,
+        failure: AtomicReference<Throwable>,
+        started: AtomicBoolean
+    ): Job {
         val context = currentCoroutineContext()
         val supervisor = SupervisorJob(context[Job])
 
         val pass = CoroutineScope(context + supervisor).launch {
+            started.set(true)
+
             try {
                 update(target)
             } catch (cancellation: CancellationException) {
@@ -201,14 +215,18 @@ class UpdateCoalescer<T>(
      * If a newer request arrived while the failed pass was running, that request belongs to neither
      * the failed operation nor its target and is therefore submitted again as a fresh update loop.
      *
+     * If the loop was cancelled before [current]'s update even started, [retryCurrent] is true and
+     * [current] itself is handed to a fresh loop instead of being dropped.
+     *
      * @param key the key whose update failed
      * @param current the request whose update threw
+     * @param retryCurrent whether [current] was never applied and has to be submitted again
      */
-    private fun giveUp(key: UUID, current: Requested<T>) {
+    private fun giveUp(key: UUID, current: Requested<T>, retryCurrent: Boolean = false) {
         while (true) {
             val requested = inFlight[key] ?: return
 
-            if (requested === current) {
+            if (requested === current && !retryCurrent) {
                 if (inFlight.remove(key, current)) return
                 continue
             }

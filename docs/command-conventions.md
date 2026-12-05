@@ -37,6 +37,23 @@ Every command of surf-core follows these rules, on Paper, Minestom and Velocity 
   console as sender.
 - Every feature with a config has `/surfcore <feature> reload`.
 
+### Platform adapters
+
+The command conventions are implemented once in core-client (`runServiceCall`,
+`runReportedCommand`, `CommandOutcome`, `Toggle`, `CONFIRMATION_LIFETIME`, `AdminCommandHelp`);
+each platform keeps a thin CommandAPI binding (`failCommand`, `serviceCall`, `anyExecutorSuspend`,
+`reportedCommand`, `reply`, `playerClickEvent`, `ToggleArgument`, `*AdminAction`,
+`*AdminCommand.register`). The bindings behave the same, with these deliberate exceptions:
+
+| Point | Paper | Velocity | Minestom |
+| --- | --- | --- | --- |
+| Command text in error reports | `fullInput()` (with label) | `fullInput()` (with label) | the raw arguments (surf-api's Minestom arguments carry no label) |
+| Admin root | `/surfcore` | `/surfcorevelocity` | `/surfcore` |
+| Confirmation buttons | `CONFIRMATION_LIFETIME` | `CONFIRMATION_LIFETIME` | `CONFIRMATION_LIFETIME` |
+
+All three build the admin tree from `adminSubtrees()` (default: `adminActions()` below the
+feature id).
+
 ## 3. Player commands
 
 - One root per feature; the root alone shows the same styled help: one line per subcommand the

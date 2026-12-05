@@ -160,8 +160,6 @@ fun playerClickEvent(
     }, Player::class.java)
 ) { it.lifetime(lifetime) }
 
-/** How long the confirmation buttons of destructive commands stay valid. */
-val CONFIRMATION_LIFETIME: Duration = Duration.ofMinutes(1)
 
 /**
  * The `[on|off]` argument, see [Toggle].

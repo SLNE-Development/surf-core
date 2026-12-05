@@ -12,7 +12,7 @@ import dev.slne.surf.core.api.player.SurfPlayer
 import dev.slne.surf.core.core.client.friends.command.*
 import dev.slne.surf.core.core.client.friends.friendRequestAnswerFailureMessage
 import dev.slne.surf.core.core.common.permission.CorePermissions
-import dev.slne.surf.core.minestom.command.CONFIRMATION_LIFETIME
+import dev.slne.surf.core.core.client.command.CONFIRMATION_LIFETIME
 import dev.slne.surf.core.minestom.command.PlayerLookupArgument
 import dev.slne.surf.core.minestom.command.helpExecutor
 import dev.slne.surf.core.minestom.command.page

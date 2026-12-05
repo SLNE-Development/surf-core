@@ -26,4 +26,12 @@ class TabOrderTest {
         assertTrue(vanishedLowest > visibleHighest)
         assertEquals(1_000_100, TabOrder.of(100, vanished = true))
     }
+
+    @Test
+    fun `negative orders are listed as 0 on every platform`() {
+        assertEquals(0, TabOrder.listed(-5))
+        assertEquals(0, TabOrder.listed(0))
+        assertEquals(42, TabOrder.listed(42))
+        assertEquals(TabOrder.of(-5, vanished = true), TabOrder.listed(TabOrder.of(-5, vanished = true)))
+    }
 }

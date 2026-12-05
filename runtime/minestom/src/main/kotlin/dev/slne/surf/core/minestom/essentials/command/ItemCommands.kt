@@ -18,13 +18,13 @@ import dev.slne.surf.core.core.client.i18n.sendTranslated
 import dev.slne.surf.core.core.client.i18n.translate
 import dev.slne.surf.core.core.common.permission.CorePermissions
 import dev.slne.surf.core.minestom.essentials.util.TargetNoun
-import dev.slne.surf.core.minestom.essentials.util.downgradedItemKey
+import dev.slne.surf.core.core.client.essentials.logic.downgradedItemKey
 import dev.slne.surf.core.minestom.essentials.util.failTranslated
 import dev.slne.surf.core.minestom.essentials.util.requireItemInHand
 import dev.slne.surf.core.minestom.essentials.util.requirePlayer
-import dev.slne.surf.core.minestom.essentials.util.splitIntoStacks
+import dev.slne.surf.core.core.client.essentials.logic.splitIntoStacks
 import dev.slne.surf.core.minestom.essentials.util.targetPlaceholders
-import dev.slne.surf.core.minestom.essentials.util.upgradedItemKey
+import dev.slne.surf.core.core.client.essentials.logic.upgradedItemKey
 import java.time.Duration
 import net.kyori.adventure.text.Component
 import net.kyori.adventure.text.format.TextDecoration

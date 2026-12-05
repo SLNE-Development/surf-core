@@ -7,6 +7,8 @@ import dev.slne.surf.api.minestom.permission.hasPermission
 import dev.slne.surf.core.api.settings.SurfSettingsApi
 import dev.slne.surf.core.api.settings.setting.SettingKeys
 import dev.slne.surf.core.core.client.chat.config.chatConfig
+import dev.slne.surf.core.core.client.chat.message.ConnectionMessageHandling
+import dev.slne.surf.core.core.client.chat.message.ConnectionMessageMode
 import dev.slne.surf.core.core.client.chat.message.ConnectionMessageRecipients
 import dev.slne.surf.core.core.client.chat.message.format.buildConnectionMessage
 import dev.slne.surf.core.core.client.chat.service.IgnoreService
@@ -34,8 +36,16 @@ object ChatConnectionHandler {
         runBlocking { IgnoreService.loadOnConnect(event.player.uuid) }
     }
 
+    /**
+     * The join message and, like on Paper, the chat MOTD only follow an announcement (connection
+     * messages enabled, player not vanished), see [ConnectionMessageMode]. Unlike Paper there is
+     * no vanilla message another plugin could remove, no `PlayerJoinMessageEvent` and no
+     * MiniPlaceholders in the MOTD (those are Paper plugins).
+     */
     fun onJoin(player: Player) {
         MinestomMessageFormatter.invalidateMentionCache()
+
+        if (mode(player) != ConnectionMessageMode.ANNOUNCE) return
 
         sendConnectionMessage(player, connectionMessage(player, joined = true))
 
@@ -46,12 +56,20 @@ object ChatConnectionHandler {
         }
     }
 
+    private fun mode(player: Player): ConnectionMessageMode = ConnectionMessageHandling.mode(
+        vanillaMessagePresent = true,
+        configEnabled = chatConfig.connectionMessageConfig.enabled,
+        playerVanished = VanishedPlayers.isVanished(player.uuid),
+    )
+
     fun onQuit(player: Player) {
         MinestomMessageFormatter.invalidateMentionCache()
 
         val uuid = player.uuid
 
-        sendConnectionMessage(player, connectionMessage(player, joined = false))
+        if (mode(player) == ConnectionMessageMode.ANNOUNCE) {
+            sendConnectionMessage(player, connectionMessage(player, joined = false))
+        }
 
         // The quitting player is still listed as online while the quit is handled.
         IgnoreService.cleanup(uuid, keepIfOnline = false)
@@ -62,15 +80,9 @@ object ChatConnectionHandler {
 
     /**
      * Sends the join/quit [message] of [player] to the console and to every player on this server
-     * who sees it, see [ConnectionMessageRecipients.receives]. Nothing is sent with connection
-     * messages disabled, and (as on Paper) nothing for a vanished
-     * player.
+     * who sees it, see [ConnectionMessageRecipients.receives]. Only called for an announcement.
      */
     private fun sendConnectionMessage(player: Player, message: Component) {
-        if (!chatConfig.connectionMessageConfig.enabled || VanishedPlayers.isVanished(player.uuid)) {
-            return
-        }
-
         val alwaysShow = player.hasPermission(CorePermissions.Chat.CONNECTION_MESSAGE_ALWAYS_SHOW)
 
         for (viewer in ConnectionManager.onlinePlayers) {

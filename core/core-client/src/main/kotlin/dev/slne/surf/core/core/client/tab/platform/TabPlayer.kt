@@ -14,6 +14,10 @@ interface TabPlayer : TabViewer {
 
     /**
      * The name this player's tablist entry is built from.
+     *
+     * Deliberately platform-specific: Paper uses the player's display name (which the tab feature
+     * sets to the LuckPerms-prefixed name, and which other plugins may override), Minestom has no
+     * display-name convention and builds the prefixed name directly.
      */
     fun baseName(): Component
 
@@ -24,7 +28,7 @@ interface TabPlayer : TabViewer {
 
     /**
      * Sorts this player's tablist entry by [order] for everyone, where a higher order comes first.
-     * The name is not touched: it is chosen per viewer through [showTabEntryOf].
+     * [order] is never negative (see [dev.slne.surf.core.core.client.tab.entry.TabOrder.listed]). The name is not touched: it is chosen per viewer through [showTabEntryOf].
      */
     suspend fun showTabOrder(order: Int)
 

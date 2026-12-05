@@ -12,6 +12,7 @@ import dev.slne.surf.core.api.clan.invite.ClanInvite
 import dev.slne.surf.core.api.clan.member.ClanMember
 import dev.slne.surf.core.core.client.clan.command.*
 import dev.slne.surf.core.core.client.clan.services.ClientClanService
+import dev.slne.surf.core.core.client.clan.command.ClanCommands
 import dev.slne.surf.core.core.client.i18n.language
 import dev.slne.surf.core.core.client.i18n.translate
 import dev.slne.surf.core.paper.command.failCommand
@@ -71,8 +72,8 @@ class ClanInviteArgument(
 
     override suspend fun CoroutineScope.parse(info: CustomArgumentInfo<String>): ClanInvite {
         val player = info.playerUuid()
-        if (rejectClanMembers && SurfClanApi.findClanByPlayer(player) != null) {
-            failCommand(info.sender.translate("clan.common.already-in-clan"))
+        if (rejectClanMembers) {
+            ClanCommands.alreadyInClan(player, info.sender.language())?.let { failCommand(it.message) }
         }
 
         return findClanInviteByTagOrName(player, info.currentInput)

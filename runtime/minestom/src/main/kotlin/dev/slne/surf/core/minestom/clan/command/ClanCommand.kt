@@ -25,7 +25,7 @@ import dev.slne.surf.core.core.common.permission.CorePermissions
 import dev.slne.surf.core.core.common.player.lastKnownNameOrUuid
 import dev.slne.surf.core.api.minestom.command.argument.offlinePlayerArgument
 import dev.slne.surf.core.api.minestom.util.asPlayerViewer
-import dev.slne.surf.core.minestom.command.CONFIRMATION_LIFETIME
+import dev.slne.surf.core.core.client.command.CONFIRMATION_LIFETIME
 import dev.slne.surf.core.minestom.command.MinestomAdminAction
 import dev.slne.surf.core.minestom.command.anyExecutorSuspend
 import dev.slne.surf.core.minestom.command.failCommand
@@ -127,9 +127,8 @@ fun registerClanCommands() {
             withPermission(CorePermissions.Clan.COMMAND_ACCEPT)
             withArguments(clanInviteArgument(CLAN))
             playerExecutorSuspend { player, args ->
-                if (SurfClanApi.findClanByPlayer(player.uuid) != null) {
-                    failCommand(player.translate("clan.common.already-in-clan"))
-                }
+                // Before the invitation is awaited, as Paper's argument does.
+                ClanCommands.alreadyInClan(player.uuid, player.language())?.let { failCommand(it.message) }
                 player.reply(ClanCommands.accept(player.username, args.clanInvite(CLAN, player), player.language()))
             }
         })

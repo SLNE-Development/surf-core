@@ -95,3 +95,24 @@ All bugs B1–B13 and every row above are done on Paper; unit tests cover the pu
   DSL), `/tp` is local only, give/clear/summon take bare item/entity types (no components, predicates
   or NBT), and `speed`/`skin`/`restart` long forms have a slightly different shape because a
   subcommand cannot follow an argument in surf-api's linear commands.
+
+## Platform parity (Paper / Minestom)
+
+The platform-neutral essentials logic lives once in core-client
+(`dev.slne.surf.core.core.client.essentials.logic`, tested in `EssentialsLogicTest`); Paper,
+Minestom and the proxy's maintenance countdown use it instead of their own copies.
+
+| Concern | Shared | Notes |
+| --- | --- | --- |
+| Duration parser (`30s`, `5m`, `infinite`) | `parseDuration` | Case-insensitive, overflow-safe. `infinite` is `INFINITE_DURATION` (−1 s) on every platform; Minestom used `Long.MAX_VALUE` seconds, whose `toMillis()` throws. The proxy refuses `infinite` (`allowInfinite = false`): a maintenance countdown has to end. |
+| Countdown text | `Duration.countdown(language)` | Negative durations read as unlimited. |
+| Countdown announcements | `countdownThresholds`, `shouldAnnounceRestart` | `/restart` on Paper and Minestom reads `essentials/restart` (`RestartConfig`, now registered by both); the proxy's maintenance countdown uses the defaults. |
+| Experience curve, stack splitting, `/clear` budget, top block, named time, signed ticks, sign lore wrapping, tool tier chains, cooldowns | `ExperienceMath`, `splitIntoStacks`, ... | Used by Minestom; Paper still uses Bukkit's experience API and its own tool table and `WordUtils.wrap` (see below). |
+
+Still platform-specific, deliberately or not yet merged:
+
+- `/speed` conversion (`speedToMinestom`): Minestom's attribute scale differs from Bukkit's.
+- Paper's `/tool` upgrade table (a `when` over materials) and the Minestom chain list are two
+  forms of the same mapping; they were not merged without a test that proves both equal.
+- Sign lore wrapping: Paper `WordUtils.wrap`, Minestom `wrapWords`.
+- The restart join block (`joinBlockSeconds`) is applied on Paper only (ESS-13).

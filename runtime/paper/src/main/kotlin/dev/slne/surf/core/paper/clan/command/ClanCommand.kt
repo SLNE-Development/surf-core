@@ -32,7 +32,7 @@ import dev.slne.surf.core.core.client.clan.command.ClanArgumentNames
 import dev.slne.surf.core.core.client.i18n.language
 import dev.slne.surf.core.core.client.i18n.translate
 import dev.slne.surf.core.core.common.permission.CorePermissions
-import dev.slne.surf.core.paper.command.CONFIRMATION_LIFETIME
+import dev.slne.surf.core.core.client.command.CONFIRMATION_LIFETIME
 import dev.slne.surf.core.paper.command.PaperAdminAction
 import dev.slne.surf.core.paper.command.anyExecutorSuspend
 import dev.slne.surf.core.paper.command.failCommand

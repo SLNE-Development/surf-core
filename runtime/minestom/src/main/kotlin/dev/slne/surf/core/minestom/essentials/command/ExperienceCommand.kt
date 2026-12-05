@@ -9,7 +9,7 @@ import dev.slne.surf.api.minestom.command.dsl.playersArgument
 import dev.slne.surf.core.core.client.i18n.language
 import dev.slne.surf.core.core.client.i18n.sendTranslated
 import dev.slne.surf.core.core.common.permission.CorePermissions
-import dev.slne.surf.core.minestom.essentials.util.ExperienceMath
+import dev.slne.surf.core.core.client.essentials.logic.ExperienceMath
 import dev.slne.surf.core.minestom.essentials.util.failTranslated
 import dev.slne.surf.core.minestom.essentials.util.targetPlaceholders
 import kotlin.math.abs

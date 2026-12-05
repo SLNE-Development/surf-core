@@ -3,8 +3,8 @@ package dev.slne.surf.core.minestom
 import dev.slne.surf.core.minestom.command.commandArgumentScope
 import kotlinx.coroutines.cancelChildren
 import dev.slne.surf.api.minestom.plugin.SurfMinestomPlugin
+import dev.slne.surf.core.core.client.ClientStartup
 import dev.slne.surf.core.core.client.SurfCoreClient
-import dev.slne.surf.core.core.client.config.ConfigStore
 import dev.slne.surf.core.core.client.feature.FeatureSwitches
 import dev.slne.surf.core.core.common.config.ConfigIdentity
 import dev.slne.surf.core.minestom.config.ConfigMinestomFeature
@@ -90,22 +90,17 @@ object SurfCoreMinestomPlugin : SurfMinestomPlugin() {
     }
 
     private suspend fun load() {
-        // The one RabbitMQ/Redis connection every feature shares, see SurfCoreClient.
-        SurfCoreClient.load(dataDirectory)
-        SurfCoreClient.connectRabbit()
-
-        // The config store decides which features run here (from its cache file when the
-        // microservice is not reachable yet), so it starts before any feature loads.
-        ConfigStore.start(ConfigIdentity(surfServerConfig.serverName, surfServerConfig.serverCategory), dataDirectory)
-        val decision = FeatureSwitches.load(allFeatures.map { it.descriptor }, dataDirectory)
-        features = allFeatures.filter { it.id in decision.enabled }
-
-        // Features register everything Redis needs here, before Redis is frozen.
-        for (feature in features) {
-            feature.onLoad()
-        }
-
-        SurfCoreClient.connectRedis()
+        // Connections, config store, feature switches, feature load, Redis: see ClientStartup.
+        // A failing feature fails the whole load (onLoad then closes what was opened).
+        features = ClientStartup<MinestomFeature>(
+            dataDirectory,
+            identity = { ConfigIdentity(surfServerConfig.serverName, surfServerConfig.serverCategory) },
+            descriptor = { it.descriptor },
+        ).load(allFeatures) { enabled ->
+            features = enabled
+            for (feature in enabled) feature.onLoad()
+            enabled
+        }!!
 
         // Registered (as starting) right after connecting and still while loading: other plugins
         // (e.g. the lobby) may rely on this server existing in the network once surf-core has loaded.

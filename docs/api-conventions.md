@@ -126,3 +126,25 @@ check `SurfFeatures.isEnabled` or catch it. The README's feature table lists the
   `requiredService`.
 - Implementations are `object`s or classes referenced directly; `requiredService` is used only
   for the API entry points and the `<Feature>Platform` interfaces.
+
+## 6. Command arguments of the platform APIs
+
+`surf-core-api-paper`, `-velocity` and `-minestom` each offer `PlayerArgument`,
+`OfflinePlayerArgument`, `SurfServerArgument`, `SurfBackendServerArgument`,
+`SurfProxyServerArgument` and `PermissionSurfServerArgument`, with the `CommandTree`,
+`Argument<*>` and `CommandAPICommand` extensions of the same name. What they suggest and accept
+lives once in `api/common` (`CommandArgumentLookups`, internal); the platform classes only bind it
+to their CommandAPI flavour.
+
+| Point | Paper | Velocity | Minestom |
+| --- | --- | --- | --- |
+| Suggestions (all arguments) | yes | yes | yes |
+| `PermissionSurfServerArgument` | yes | yes | yes |
+| `OfflinePlayerArgument` value | `Deferred<SurfPlayer?>`, started at parse time on `Dispatchers.IO` | same | same |
+| `SurfBackendServerArgument` value | `SurfServer` | `CommonSurfServer` (always a backend; kept for binary compatibility) | `SurfServer` |
+| `viewerOf` parameter of the player arguments | no | no | yes (Minestom has no common permission model for senders) |
+| Classes | `final` | `open` (kept for compatibility) | `final` |
+
+The value type of the Velocity backend argument, the `open` modifier and the file names
+(`PermissionCommonSurfServerArgument.kt`, `SurfCommonServerArgument.kt`) are left as they are
+until the next major version, because changing them breaks compiled plugins.

@@ -4,6 +4,7 @@ import dev.slne.surf.api.paper.event.register
 import dev.slne.surf.api.paper.inventory.framework.register
 import dev.slne.surf.core.core.client.settings.loadSettings
 import dev.slne.surf.core.paper.PaperFeature
+import dev.slne.surf.core.paper.settings.command.languageCommand
 import dev.slne.surf.core.paper.settings.command.settingsAdminActions
 import dev.slne.surf.core.paper.settings.command.settingsCommand
 import dev.slne.surf.core.paper.settings.listener.PlayerConnectionListener
@@ -27,6 +28,7 @@ object PaperSettingsFeature : PaperFeature {
 
         PlayerConnectionListener.register()
         settingsCommand()
+        languageCommand()
     }
 
     override fun adminActions() = settingsAdminActions()

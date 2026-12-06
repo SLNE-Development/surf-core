@@ -14,9 +14,12 @@ import dev.slne.surf.redis.event.OnRedisEvent
  * so each player is told once.
  */
 object TransactionNotificationListener {
+    private val deduplicator = NotificationDeduplicator()
 
     @OnRedisEvent
     fun onPaymentReceived(event: PaymentReceivedEvent) {
+        if (!deduplicator.firstDelivery(event, event.receiverUUID)) return
+
         transactionPlatform.withOnlinePlayer(event.receiverUUID) { receiver ->
             val language = SurfTranslations.language(event.receiverUUID)
             receiver.sendMessage(
@@ -28,6 +31,8 @@ object TransactionNotificationListener {
 
     @OnRedisEvent
     fun onAdminTransaction(event: AdminTransactionEvent) {
+        if (!deduplicator.firstDelivery(event, event.receiverUuid)) return
+
         transactionPlatform.withOnlinePlayer(event.receiverUuid) { receiver ->
             val language = SurfTranslations.language(event.receiverUuid)
             receiver.sendMessage(

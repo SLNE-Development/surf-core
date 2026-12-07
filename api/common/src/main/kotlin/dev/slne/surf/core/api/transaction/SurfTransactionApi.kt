@@ -200,6 +200,79 @@ interface SurfTransactionApi {
         identifier: UUID = UUID.randomUUID()
     ): TransactionResult
 
+    // ---------------------------------------------------------------- binary compatibility (3.0.x)
+    //
+    // The 3.0.x signatures of the immediate bookings, before `identifier` was added. Plugins
+    // compiled against 3.0.x call exactly these methods (and their `$default` bridges); without
+    // them they fail with NoSuchMethodError. Hidden from source: new code always resolves to the
+    // overloads above. Each booking gets a fresh identifier, as in 3.0.x.
+
+    @Deprecated("Binary compatibility with 3.0.x", level = DeprecationLevel.HIDDEN)
+    suspend fun deposit(
+        account: Account,
+        initiator: UUID,
+        amount: BigDecimal,
+        currency: Currency,
+        ignoreMinimum: Boolean = false,
+        vararg additionalData: TransactionData,
+        ignoreDisabled: Boolean = false
+    ): TransactionResult = deposit(
+        account,
+        initiator,
+        amount,
+        currency,
+        ignoreMinimum,
+        *additionalData,
+        ignoreDisabled = ignoreDisabled,
+        identifier = UUID.randomUUID()
+    )
+
+    @Deprecated("Binary compatibility with 3.0.x", level = DeprecationLevel.HIDDEN)
+    suspend fun withdraw(
+        account: Account,
+        initiator: UUID,
+        amount: BigDecimal,
+        currency: Currency,
+        ignoreMinimum: Boolean = false,
+        vararg additionalData: TransactionData,
+        ignoreDisabled: Boolean = false
+    ): TransactionResult = withdraw(
+        account,
+        initiator,
+        amount,
+        currency,
+        ignoreMinimum,
+        *additionalData,
+        ignoreDisabled = ignoreDisabled,
+        identifier = UUID.randomUUID()
+    )
+
+    @Deprecated("Binary compatibility with 3.0.x", level = DeprecationLevel.HIDDEN)
+    suspend fun transfer(
+        initiator: UUID,
+        sender: Account,
+        amount: BigDecimal,
+        currency: Currency,
+        receiver: Account,
+        ignoreSenderMinimum: Boolean = false,
+        ignoreReceiverMinimum: Boolean = false,
+        additionalSenderData: Set<TransactionData> = objectSetOf(),
+        additionalReceiverData: Set<TransactionData> = objectSetOf(),
+        ignoreDisabled: Boolean = false
+    ): TransactionResult = transfer(
+        initiator,
+        sender,
+        amount,
+        currency,
+        receiver,
+        ignoreSenderMinimum,
+        ignoreReceiverMinimum,
+        additionalSenderData,
+        additionalReceiverData,
+        ignoreDisabled,
+        UUID.randomUUID()
+    )
+
     // ---------------------------------------------------------------- pending reservations
 
     /**

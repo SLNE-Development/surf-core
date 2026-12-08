@@ -127,6 +127,7 @@ interface TransactionCapability {
 
     // The 3.0.x signatures of the bookings above, before `identifier` was added, kept so plugins
     // compiled against 3.0.x still link (see SurfTransactionApi, "binary compatibility").
+    // Written by hand because `@IntroducedAt` is rejected on non-final (interface) functions.
 
     @Deprecated("Binary compatibility with 3.0.x", level = DeprecationLevel.HIDDEN)
     suspend fun deposit(

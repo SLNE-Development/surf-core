@@ -206,6 +206,7 @@ interface SurfTransactionApi {
     // compiled against 3.0.x call exactly these methods (and their `$default` bridges); without
     // them they fail with NoSuchMethodError. Hidden from source: new code always resolves to the
     // overloads above. Each booking gets a fresh identifier, as in 3.0.x.
+    // Written by hand because `@IntroducedAt` is rejected on non-final (interface) functions.
 
     @Deprecated("Binary compatibility with 3.0.x", level = DeprecationLevel.HIDDEN)
     suspend fun deposit(

@@ -1,4 +1,4 @@
-package dev.slne.surf.core.minestom.essentials.util
+package dev.slne.surf.core.core.client.essentials.logic
 
 import java.time.Duration
 import kotlin.test.assertEquals
@@ -62,14 +62,6 @@ class EssentialsLogicTest {
     }
 
     @Test
-    fun `speed is half of the bukkit value and clamped`() {
-        assertEquals(0.1f, speedToMinestom(2.0), 1e-6f)
-        assertEquals(0.05f, speedToMinestom(1.0), 1e-6f)
-        assertEquals(0.5f, speedToMinestom(15.0), 1e-6f)
-        assertEquals(0f, speedToMinestom(-1.0), 1e-6f)
-    }
-
-    @Test
     fun `give splits into full stacks and a rest`() {
         assertEquals(listOf(64, 64, 2), splitIntoStacks(130, 64))
         assertEquals(listOf(1), splitIntoStacks(1, 1))
@@ -110,6 +102,26 @@ class EssentialsLogicTest {
     }
 
     @Test
+    fun `durations are case-insensitive and never overflow`() {
+        assertEquals(Duration.ofMinutes(5), parseDuration(" 5M "))
+        assertEquals(INFINITE_DURATION, parseDuration("INFINITE"))
+        assertNull(parseDuration("99999999999999999w"))
+        assertNull(parseDuration("9223372036854775807s"))
+    }
+
+    @Test
+    fun `infinite is negative and converts without overflow`() {
+        assertTrue(INFINITE_DURATION.isNegative)
+        assertEquals(-1000L, INFINITE_DURATION.toMillis())
+    }
+
+    @Test
+    fun `infinite can be refused`() {
+        assertNull(parseDuration("infinite", allowInfinite = false))
+        assertEquals(Duration.ofHours(1), parseDuration("1h", allowInfinite = false))
+    }
+
+    @Test
     fun `signed ticks parse vanilla time syntax`() {
         assertEquals(100, parseSignedTicks("100"))
         assertEquals(-100, parseSignedTicks("-100t"))
@@ -139,6 +151,25 @@ class EssentialsLogicTest {
         assertFalse(shouldAnnounceRestart(59, 60))
         assertFalse(shouldAnnounceRestart(0, 60))
         assertTrue(shouldAnnounceRestart(900, 1800))
+    }
+
+    @Test
+    fun `restart announcements use the configured steps`() {
+        assertFalse(shouldAnnounceRestart(30, 60, steps = listOf(10L)))
+        assertTrue(shouldAnnounceRestart(10, 60, steps = listOf(10L)))
+        // Halving above 100: 400 -> 200 -> 100.
+        assertTrue(shouldAnnounceRestart(200, 400, halvingAboveSeconds = 100, steps = emptyList()))
+        assertTrue(shouldAnnounceRestart(100, 400, halvingAboveSeconds = 100, steps = emptyList()))
+        assertFalse(shouldAnnounceRestart(50, 400, halvingAboveSeconds = 100, steps = emptyList()))
+    }
+
+    @Test
+    fun `countdown thresholds leave out the start and the end`() {
+        val thresholds = countdownThresholds(60)
+        assertFalse(60L in thresholds)
+        assertFalse(0L in thresholds)
+        assertEquals(setOf(30L, 15L, 10L, 5L, 3L, 2L, 1L), thresholds)
+        assertEquals(setOf(600L, 300L, 180L, 120L, 60L, 30L, 15L, 10L, 5L, 3L, 2L, 1L), countdownThresholds(1200))
     }
 
     @Test

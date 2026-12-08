@@ -16,9 +16,10 @@ import dev.slne.surf.core.paper.command.PaperAdminAction
 import dev.slne.surf.core.paper.essentials.command.argument.DurationArgument
 import dev.slne.surf.core.paper.essentials.command.argument.GreedyRestartReasonArgument
 import dev.slne.surf.core.paper.essentials.command.failTranslated
-import dev.slne.surf.core.paper.essentials.config.restartConfig
+import dev.slne.surf.core.core.client.essentials.config.restartConfig
+import dev.slne.surf.core.core.client.essentials.logic.shouldAnnounceRestart
 import dev.slne.surf.core.paper.essentials.util.util.broadcastTranslated
-import dev.slne.surf.core.paper.essentials.util.util.countdown
+import dev.slne.surf.core.core.client.essentials.logic.countdown
 import dev.slne.surf.core.paper.plugin
 import io.papermc.paper.threadedregions.scheduler.ScheduledTask
 import java.time.Duration
@@ -296,27 +297,6 @@ private fun saveServerState() {
 }
 
 private fun shouldNotify(remaining: Duration, total: Duration): Boolean {
-    if (remaining.isZero || remaining.isNegative) {
-        return false
-    }
-
-    if (remaining.seconds == total.seconds) {
-        return true
-    }
-
-    val remainingSeconds = remaining.seconds
-    val totalSeconds = total.seconds
-
     val config = restartConfig
-    val thresholds = mutableSetOf<Long>()
-
-    var current = totalSeconds
-    while (current > config.halvingAboveSeconds) {
-        current /= 2
-        thresholds.add(current)
-    }
-
-    thresholds.addAll(config.countdownSteps.filter { it < totalSeconds })
-
-    return remainingSeconds in thresholds
+    return shouldAnnounceRestart(remaining.seconds, total.seconds, config.halvingAboveSeconds, config.countdownSteps)
 }

@@ -43,6 +43,7 @@ import dev.slne.surf.core.minestom.essentials.command.summonCommand
 import dev.slne.surf.core.minestom.essentials.command.teleportCommand
 import dev.slne.surf.core.minestom.essentials.command.timeCommand
 import dev.slne.surf.core.minestom.essentials.command.weatherCommand
+import dev.slne.surf.core.core.client.essentials.config.RestartConfigFile
 import dev.slne.surf.core.minestom.essentials.config.initEssentialsConfig
 import dev.slne.surf.core.minestom.essentials.listener.EssentialsListener
 import net.minestom.server.entity.Player
@@ -60,6 +61,8 @@ object EssentialsMinestomFeature : MinestomFeature {
 
     override suspend fun onLoad() {
         initEssentialsConfig(dataDirectory)
+        // The /restart announcement steps, shared with Paper (essentials/restart in the store).
+        RestartConfigFile.init()
     }
 
     override suspend fun onEnable() {

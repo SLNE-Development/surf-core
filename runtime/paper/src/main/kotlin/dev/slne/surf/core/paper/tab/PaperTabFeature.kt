@@ -31,6 +31,8 @@ import org.bukkit.event.player.PlayerQuitEvent
 object PaperTabFeature : PaperFeature {
     override val name = "tab"
 
+    private var displayNameSubscription: AutoCloseable? = null
+
     override suspend fun onLoad() {
         TablistConfigFile.init()
         TabRedisLoader.register()
@@ -53,9 +55,17 @@ object PaperTabFeature : PaperFeature {
         SurfEventBus.registerListeners(VanishListener)
     }
 
+    /**
+     * Gives back what this feature subscribed to itself. The Bukkit [PlayerListener] goes with the
+     * plugin (Paper unregisters a disabled plugin's listeners); the clan, content creator and
+     * friends hooks are in-memory listeners of the shared client that are not removed (also not on
+     * Minestom) and do nothing once the tab list is stopped.
+     */
     override suspend fun onDisable() {
         SurfEventBus.unregisterListeners(VanishListener)
         SurfEventBus.unregisterListeners(AfkListener)
+        displayNameSubscription?.close()
+        displayNameSubscription = null
         TablistService.stop()
     }
 
@@ -87,7 +97,7 @@ object PaperTabFeature : PaperFeature {
      * read the old display name (and so the old prefix) before this listener updated it.
      */
     private fun subscribeToDisplayNameChanges() {
-        LuckPermsAccess.luckperms.eventBus.subscribe(
+        displayNameSubscription = LuckPermsAccess.luckperms.eventBus.subscribe(
             plugin,
             UserDataRecalculateEvent::class.java
         ) { event ->

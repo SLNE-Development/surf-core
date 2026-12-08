@@ -67,7 +67,7 @@ fun <SELF : CommandExecutable<SELF>> SELF.anyExecutorSuspend(
     timeout: KotlinDuration? = INTERACTIVE_RPC_TIMEOUT,
     executor: suspend CoroutineScope.(CommandSender, CommandArguments) -> Unit,
 ): SELF = surfAnyExecutorSuspend { sender, arguments ->
-    reportedCommand(sender) { serviceCall(timeout, sender::language) { executor(sender, arguments) } }
+    reportedCommand(sender, arguments) { serviceCall(timeout, sender::language) { executor(sender, arguments) } }
 }
 
 /**
@@ -78,17 +78,21 @@ fun <SELF : CommandExecutable<SELF>> SELF.playerExecutorSuspend(
     timeout: KotlinDuration? = INTERACTIVE_RPC_TIMEOUT,
     executor: suspend CoroutineScope.(Player, CommandArguments) -> Unit,
 ): SELF = surfPlayerExecutorSuspend { player, arguments ->
-    reportedCommand(player) { serviceCall(timeout, player::language) { executor(player, arguments) } }
+    reportedCommand(player, arguments) { serviceCall(timeout, player::language) { executor(player, arguments) } }
 }
 
 /**
  * Runs a command executor; an unexpected exception is reported and answered with
  * "Interner Fehler, Code …" (see [runReportedCommand]).
+ *
+ * The report carries the command's [arguments] as typed, like on Paper and Velocity. Minestom's
+ * arguments do not include the command label (Paper's and Velocity's `fullInput()` does), so the
+ * report shows the arguments only; without [arguments] it has no command text at all.
  */
-suspend fun <T> reportedCommand(sender: CommandSender, block: suspend () -> T): T =
+suspend fun <T> reportedCommand(sender: CommandSender, arguments: CommandArguments? = null, block: suspend () -> T): T =
     runReportedCommand(
         player = (sender as? Player)?.let { ErrorPlayer(it.uuid, it.username) },
-        command = null,
+        command = arguments?.let { runCatching { it.rawArguments().joinToString(" ") }.getOrNull() },
         isExpected = { it is CommandSyntaxException },
         language = sender::language,
         fail = { failCommand(it) },
@@ -126,8 +130,6 @@ fun playerClickEvent(
     }, Player::class.java)
 ) { it.lifetime(lifetime) }
 
-/** How long the confirmation buttons of destructive commands stay valid. */
-val CONFIRMATION_LIFETIME: Duration = Duration.ofMinutes(1)
 
 /**
  * The `[on|off]` argument, see [Toggle].

@@ -27,11 +27,8 @@ class PaperTabPlayer(private val player: Player) : TabPlayer {
         withContext(plugin.entityDispatcher(player)) { baseName() }
 
     override suspend fun showTabOrder(order: Int) {
-        withContext(plugin.entityDispatcher(player)) {
-            // Paper rejects negative orders; surf-tab passed negative LuckPerms weights through,
-            // which threw here. Such entries are listed with order 0 instead.
-            player.playerListOrder = order.coerceAtLeast(0)
-        }
+        // Never negative: the shared tab logic clamps (TabOrder.listed), Paper would reject it.
+        withContext(plugin.entityDispatcher(player)) { player.playerListOrder = order }
     }
 
     /** The network vanish rule, plus whatever other plugins hid from this player. */

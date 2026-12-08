@@ -2,7 +2,7 @@ package dev.slne.surf.core.core.client.playtime.service
 
 import com.github.benmanes.caffeine.cache.Caffeine
 import dev.slne.surf.core.api.playtime.session.PlaytimeStreak
-import dev.slne.surf.core.api.playtime.session.PlaytimeStreakPause
+import dev.slne.surf.core.core.common.playtime.PlaytimeStreakPause
 import dev.slne.surf.core.core.client.playtime.rpc.playtimeRpcService
 import dev.slne.surf.core.core.client.playtime.session.PlayerSessionEpochs
 import dev.slne.surf.core.core.client.playtime.streak.LoginStreak

@@ -13,27 +13,27 @@ import java.util.*
  * @property owner the UUID of the clan owner
  * @see dev.slne.surf.core.api.clan.SurfClanApi.createClan
  */
-data class ClanCreateBuilder(
-    val name: String,
-    val tag: String,
-    val owner: UUID
+public class ClanCreateBuilder(
+    public val name: String,
+    public val tag: String,
+    public val owner: UUID
 ) {
     /**
      * The color for the clan tag, or `null` to use the default color.
      */
-    var tagColor: ClanTagColor? = null
+    public var tagColor: ClanTagColor? = null
         private set
 
     /**
      * The optional description for the clan.
      */
-    var description: String? = null
+    public var description: String? = null
         private set
 
     /**
      * The optional Discord invite link for the clan.
      */
-    var discordInvite: String? = null
+    public var discordInvite: String? = null
         private set
 
     /**
@@ -42,7 +42,7 @@ data class ClanCreateBuilder(
      * @param tagColor the color to use for the clan tag
      * @return this builder for method chaining
      */
-    fun tagColor(tagColor: ClanTagColor) = apply { this.tagColor = tagColor }
+    public fun tagColor(tagColor: ClanTagColor): ClanCreateBuilder = apply { this.tagColor = tagColor }
 
     /**
      * Sets the description for the clan.
@@ -50,7 +50,7 @@ data class ClanCreateBuilder(
      * @param description the clan description
      * @return this builder for method chaining
      */
-    fun description(description: String) = apply { this.description = description }
+    public fun description(description: String): ClanCreateBuilder = apply { this.description = description }
 
     /**
      * Sets the Discord invite link for the clan.
@@ -58,5 +58,5 @@ data class ClanCreateBuilder(
      * @param discordInvite the Discord invite URL
      * @return this builder for method chaining
      */
-    fun discordInvite(discordInvite: String) = apply { this.discordInvite = discordInvite }
+    public fun discordInvite(discordInvite: String): ClanCreateBuilder = apply { this.discordInvite = discordInvite }
 }

@@ -1,14 +1,14 @@
-package dev.slne.surf.core.api.shrieker.type
+package dev.slne.surf.core.microservice.shrieker.table
 
 import dev.slne.surf.api.core.messages.adventure.buildText
 import net.kyori.adventure.text.Component
 import net.kyori.adventure.text.ComponentLike
 
 /**
- * The category of a [dev.slne.surf.core.api.shrieker.Report]. The legacy table stores it by
- * ordinal: only ever append entries.
+ * The category of a report in the legacy shrieker table, which stores it by ordinal: only ever
+ * append entries. Shrieker has no API yet (the unused API types `Report` and `ReportType` were
+ * removed in 3.1); this enum only describes the existing table.
  */
-@Deprecated("Shrieker has no implementation yet: nothing creates or reads reports. This type will change when it gets one.")
 enum class ReportType(val displayName: String) : ComponentLike {
     CHAT("Chat"),
     TROLLING("Trolling"),

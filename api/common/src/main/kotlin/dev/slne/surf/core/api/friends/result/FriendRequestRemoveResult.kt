@@ -4,12 +4,12 @@ import dev.slne.surf.api.core.serializer.java.uuid.SerializableUUID
 import kotlinx.serialization.Serializable
 
 @Serializable
-sealed class FriendRequestRemoveResult {
+public sealed class FriendRequestRemoveResult {
     @Serializable
-    object Success : FriendRequestRemoveResult()
+    public object Success : FriendRequestRemoveResult()
 
     @Serializable
-    data class NotSentFriendRequest(
+    public data class NotSentFriendRequest(
         val targetUuid: SerializableUUID
     ) : FriendRequestRemoveResult()
 }

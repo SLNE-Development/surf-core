@@ -11,9 +11,9 @@ import dev.slne.surf.api.core.messages.adventure.buildText
 import dev.slne.surf.core.api.SurfCoreApi
 import dev.slne.surf.core.api.server.SurfServer
 
-class SurfBackendServerArgument(nodeName: String) :
+public class SurfBackendServerArgument(nodeName: String) :
     CustomArgument<SurfServer, String>(StringArgument(nodeName), { info ->
-        SurfCoreApi.getServerByName(info.input).takeIf { it?.isBackend() == true }
+        SurfCoreApi.server(info.input).takeIf { it?.isBackend() == true }
             ?: throw CustomArgumentException.fromAdventureComponent(
                 SurfCoreApi.translate(info.sender, "common.command.backend-server-not-found")
             )
@@ -27,7 +27,7 @@ class SurfBackendServerArgument(nodeName: String) :
     }
 }
 
-inline fun CommandTree.surfBackendServerArgument(
+public inline fun CommandTree.surfBackendServerArgument(
     nodeName: String,
     optional: Boolean = false,
     block: Argument<*>.() -> Unit = {}
@@ -35,7 +35,7 @@ inline fun CommandTree.surfBackendServerArgument(
     SurfBackendServerArgument(nodeName).setOptional(optional).apply(block)
 )
 
-inline fun Argument<*>.surfBackendServerArgument(
+public inline fun Argument<*>.surfBackendServerArgument(
     nodeName: String,
     optional: Boolean = false,
     block: Argument<*>.() -> Unit = {}
@@ -43,7 +43,7 @@ inline fun Argument<*>.surfBackendServerArgument(
     SurfBackendServerArgument(nodeName).setOptional(optional).apply(block)
 )
 
-inline fun CommandAPICommand.surfBackendServerArgument(
+public inline fun CommandAPICommand.surfBackendServerArgument(
     nodeName: String,
     optional: Boolean = false,
     block: Argument<*>.() -> Unit = {}

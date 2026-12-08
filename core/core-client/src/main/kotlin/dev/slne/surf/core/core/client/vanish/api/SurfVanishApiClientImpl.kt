@@ -23,7 +23,7 @@ class SurfVanishApiClientImpl : SurfVanishApi, Services.Fallback {
 
     /** The vanished players whose session is on this server (or, on a proxy, connected through it). */
     override fun onlineVanishedPlayers(): ObjectSet<UUID> {
-        val here = SurfCoreApi.getCurrentServerName()
+        val here = SurfCoreApi.currentServerName()
         return VanishedPlayers.syncMap.snapshot().keys
             .filter { uuid ->
                 val session = PlayerSessionService.find(uuid) ?: return@filter false

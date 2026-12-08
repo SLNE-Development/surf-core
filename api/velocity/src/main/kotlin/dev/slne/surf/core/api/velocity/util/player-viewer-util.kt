@@ -12,7 +12,7 @@ import net.luckperms.api.LuckPermsProvider
  * Velocity has no permission node listing of its own, so the granted nodes come from the cached
  * LuckPerms permission map (empty when LuckPerms is not loaded or the user is not cached).
  */
-fun CommandSource.asPlayerViewer(): PlayerViewer =
+public fun CommandSource.asPlayerViewer(): PlayerViewer =
     if (this is Player) {
         val uuid = uniqueId
         PlayerViewer(uuid, ::hasPermission) { luckPermsGrantedPermissions(uuid) }

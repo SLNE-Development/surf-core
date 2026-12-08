@@ -5,7 +5,7 @@ package dev.slne.surf.core.api.settings.setting
  *
  * @property language the language code, `null` for [AUTO]
  */
-enum class LanguageOverride(val language: String?) {
+public enum class LanguageOverride(public val language: String?) {
     /** The language of the client: German for every German locale, English otherwise. */
     AUTO(null),
 

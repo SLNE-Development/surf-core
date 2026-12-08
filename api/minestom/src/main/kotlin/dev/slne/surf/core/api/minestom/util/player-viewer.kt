@@ -11,7 +11,7 @@ import net.minestom.server.entity.Player
  * This sender as a [PlayerViewer]: a player with their permission check and the permission nodes
  * LuckPerms grants them, [PlayerViewer.CONSOLE] for every other sender.
  */
-fun CommandSender.asPlayerViewer(): PlayerViewer =
+public fun CommandSender.asPlayerViewer(): PlayerViewer =
     if (this is Player) {
         PlayerViewer(uuid, { hasPermission(it) }, { luckPermsGrantedPermissions(uuid) })
     } else {

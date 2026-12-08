@@ -1,10 +1,11 @@
-package dev.slne.surf.core.api.server.connection
+package dev.slne.surf.core.core.common.transfer
 
 import dev.slne.surf.api.core.serializer.adventure.component.SerializableComponent
 import kotlinx.serialization.Serializable
 
 /**
- * The outcome of moving a player to a backend server.
+ * The outcome of moving a player to a backend server: wire form of the transfer answer, internal
+ * since 3.1 (the API sees [toApi]).
  *
  * @property velocityMessage why the connection failed, if the proxy knows a reason (the backend's
  *   kick message, or the refusal of a join gate)

@@ -3,6 +3,6 @@ package dev.slne.surf.core.api.connection
 import kotlinx.serialization.Serializable
 
 @Serializable
-abstract class SocialConnection(
-    val userName: String
+public abstract class SocialConnection(
+    public val userName: String
 )

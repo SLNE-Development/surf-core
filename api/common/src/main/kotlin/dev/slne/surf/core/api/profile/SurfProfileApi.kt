@@ -8,11 +8,11 @@ private val instance = requiredFeatureService<SurfProfileApi>("profile")
 /**
  * The profile menu of players (Paper and Minestom).
  */
-interface SurfProfileApi {
+public interface SurfProfileApi {
     /** Opens the own-profile menu for the player identified by [playerUuid], if they are online here. */
-    fun openOwnProfileMenu(playerUuid: UUID)
+    public fun openOwnProfileMenu(playerUuid: UUID)
 
-    companion object : SurfProfileApi by instance {
-        val INSTANCE: SurfProfileApi get() = instance
+    public companion object : SurfProfileApi by instance {
+        public val INSTANCE: SurfProfileApi get() = instance
     }
 }

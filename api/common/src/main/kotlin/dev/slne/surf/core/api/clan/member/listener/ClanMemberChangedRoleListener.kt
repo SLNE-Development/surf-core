@@ -20,7 +20,7 @@ import dev.slne.surf.core.api.clan.member.ClanMemberRole
  * @see ClanMemberListener
  * @see dev.slne.surf.core.api.clan.SurfClanApi.registerListener
  */
-fun interface ClanMemberChangedRoleListener : ClanMemberListener {
+public fun interface ClanMemberChangedRoleListener : ClanMemberListener {
 
     /**
      * Called when a clan member's role has been changed.
@@ -30,5 +30,5 @@ fun interface ClanMemberChangedRoleListener : ClanMemberListener {
      * @param member the member whose role was changed
      * @param newRole the newly assigned role
      */
-    fun onClanMemberChangedRole(member: ClanMember, newRole: ClanMemberRole)
+    public fun onClanMemberChangedRole(member: ClanMember, newRole: ClanMemberRole)
 }

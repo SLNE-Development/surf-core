@@ -136,6 +136,53 @@ configure(subprojects.filter { it.path in setOf(":surf-core-paper", ":surf-core-
 }
 
 /**
+ * surf-core's own modules may use the internal parts of its API (`@InternalSurfCoreApi`, a compile
+ * error for every other plugin). Not monitoring and i18n (they do not see the API) and not the
+ * PlaceholderAPI expansion, which uses the API like any other plugin.
+ */
+val internalApiOptOutProjects = setOf(
+    ":surf-core-monitoring",
+    ":surf-core-i18n",
+    ":surf-core-placeholder-expansion",
+)
+
+configure(subprojects.filter { it.path !in internalApiOptOutProjects }) {
+    tasks.withType<org.jetbrains.kotlin.gradle.tasks.KotlinCompilationTask<*>>().configureEach {
+        compilerOptions.optIn.add("dev.slne.surf.core.api.InternalSurfCoreApi")
+    }
+}
+
+/**
+ * The published API modules: every declaration states its visibility (`explicitApi()`), and the
+ * public ABI is checked against the dump in `<module>/api/` by `checkKotlinAbi` (part of `check`,
+ * so of `build`). After an intended API change run `./gradlew updateKotlinAbi` and commit the dump;
+ * a change of the dump in review is a change of the API (docs/api-conventions.md, "API evolution").
+ */
+val apiProjects = setOf(
+    ":surf-core-api-common",
+    ":surf-core-api-paper",
+    ":surf-core-api-velocity",
+    ":surf-core-api-minestom",
+)
+
+configure(subprojects.filter { it.path in apiProjects }) {
+    plugins.withId("org.jetbrains.kotlin.jvm") {
+        extensions.configure<org.jetbrains.kotlin.gradle.dsl.KotlinJvmProjectExtension> {
+            explicitApi()
+            @OptIn(org.jetbrains.kotlin.gradle.dsl.abi.ExperimentalAbiValidation::class)
+            abiValidation {
+                // Internal hooks may change in any release (InternalSurfCoreApi's KDoc).
+                filters {
+                    exclude {
+                        annotatedWith.add("dev.slne.surf.core.api.InternalSurfCoreApi")
+                    }
+                }
+            }
+        }
+    }
+}
+
+/**
  * Projects whose tests compile and run against the `compileOnly` dependencies of their main code
  * (the server provides them at runtime, the tests need them on the classpath).
  */

@@ -12,7 +12,7 @@ import dev.slne.surf.api.minestom.command.suggestion.ArgumentSuggestions
 import dev.slne.surf.core.api.SurfCoreApi
 import dev.slne.surf.core.api.server.CommonSurfServer
 
-class SurfServerArgument(nodeName: String) :
+public class SurfServerArgument(nodeName: String) :
     CustomArgument<CommonSurfServer, String>(StringArgument(nodeName), { info ->
         SurfCoreApi
             .getCommonServerByName(info.currentInput)
@@ -28,7 +28,7 @@ class SurfServerArgument(nodeName: String) :
     }
 }
 
-inline fun CommandTree.surfServerArgument(
+public inline fun CommandTree.surfServerArgument(
     nodeName: String,
     optional: Boolean = false,
     block: Argument<*>.() -> Unit = {}
@@ -36,7 +36,7 @@ inline fun CommandTree.surfServerArgument(
     SurfServerArgument(nodeName).setOptional(optional).apply(block)
 )
 
-inline fun Argument<*>.surfServerArgument(
+public inline fun Argument<*>.surfServerArgument(
     nodeName: String,
     optional: Boolean = false,
     block: Argument<*>.() -> Unit = {}
@@ -44,7 +44,7 @@ inline fun Argument<*>.surfServerArgument(
     SurfServerArgument(nodeName).setOptional(optional).apply(block)
 )
 
-inline fun CommandAPICommand.surfServerArgument(
+public inline fun CommandAPICommand.surfServerArgument(
     nodeName: String,
     optional: Boolean = false,
     block: Argument<*>.() -> Unit = {}

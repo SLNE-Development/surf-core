@@ -10,11 +10,11 @@ import it.unimi.dsi.fastutil.chars.Char2BooleanMap
  *
  * @see dev.slne.surf.core.api.clan.SurfClanApi.validateClanNameAndTag
  */
-sealed interface ClanValidationResult {
+public sealed interface ClanValidationResult {
     /**
      * Indicates that both the clan name and tag are valid.
      */
-    data object Valid : ClanValidationResult
+    public data object Valid : ClanValidationResult
 
     /**
      * Indicates that the clan name length is outside the allowed range.
@@ -22,7 +22,7 @@ sealed interface ClanValidationResult {
      * @property min the minimum allowed name length
      * @property max the maximum allowed name length
      */
-    data class NameOutOfRange(val min: Int, val max: Int) : ClanValidationResult
+    public data class NameOutOfRange(val min: Int, val max: Int) : ClanValidationResult
 
     /**
      * Indicates that the clan tag length is outside the allowed range.
@@ -30,18 +30,18 @@ sealed interface ClanValidationResult {
      * @property min the minimum allowed tag length
      * @property max the maximum allowed tag length
      */
-    data class TagOutOfRange(val min: Int, val max: Int) : ClanValidationResult
+    public data class TagOutOfRange(val min: Int, val max: Int) : ClanValidationResult
 
     /**
      * Indicates that the clan tag contains invalid characters.
      *
      * @property characters a map of characters to their validity status
      */
-    data class InvalidTagCharacters(val characters: Char2BooleanMap) : ClanValidationResult
+    public data class InvalidTagCharacters(val characters: Char2BooleanMap) : ClanValidationResult
 
     /**
      * Indicates that the clan tag violates system rules (e.g., contains profanity
      * or reserved words).
      */
-    data object TagViolation : ClanValidationResult
+    public data object TagViolation : ClanValidationResult
 }

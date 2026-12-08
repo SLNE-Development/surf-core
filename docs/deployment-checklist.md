@@ -487,6 +487,11 @@ the remembered server from the sync maps `surf-core:player:authentication` and
 3.1 changes Redis structures and the RPC protocol (`CoreProtocol.VERSION` 3), so the whole
 network is updated at once, like a 3.0 release.
 
+The protocol check is advisory: a 3.1 plugin asks the microservice for its version at start and
+only logs (SEVERE, and to GlitchTip) on a mismatch; it keeps running. 3.0 nodes have no check at
+all, and a 3.0 proxy left running sees an empty server list without any error. Nothing refuses a
+mixed network, so never run 3.0 and 3.1 nodes side by side.
+
 - [ ] Stop every server and proxy, then update the microservice first. Its start creates
       `"surf-core".server_catalog` and runs playtime migration 3 (two nullable `server_id`
       columns and two partial indexes; quick, but run it with the network stopped).

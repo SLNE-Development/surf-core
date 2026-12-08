@@ -24,17 +24,17 @@ import kotlin.time.Duration
  * surfPlayer.deposit(100.toBigDecimal(), coins)
  * ```
  */
-interface TransactionCapability {
-    val uuid: UUID
+public interface TransactionCapability {
+    public val uuid: UUID
 
     /** The default account of this player; it is created if it does not exist. */
-    suspend fun defaultAccount(): Account = SurfTransactionApi.defaultAccount(uuid)
+    public suspend fun defaultAccount(): Account = SurfTransactionApi.defaultAccount(uuid)
 
     /** All accounts this player owns. */
-    suspend fun accounts(): Set<Account> = SurfTransactionApi.findAccountsByOwner(uuid)
+    public suspend fun accounts(): Set<Account> = SurfTransactionApi.findAccountsByOwner(uuid)
 
     /** Creates an account called [name] owned by this player. */
-    suspend fun createAccount(name: String): AccountCreationResult =
+    public suspend fun createAccount(name: String): AccountCreationResult =
         SurfTransactionApi.createAccount(uuid, name)
 
     /**
@@ -43,21 +43,21 @@ interface TransactionCapability {
      * @param ignoreDisabled whether to query when [currency] is disabled instead of throwing
      *   [CurrencyDisabledException]
      */
-    suspend fun balance(currency: Currency, ignoreDisabled: Boolean = false): BigDecimal =
+    public suspend fun balance(currency: Currency, ignoreDisabled: Boolean = false): BigDecimal =
         SurfTransactionApi.balance(defaultAccount(), currency, ignoreDisabled)
 
     /**
      * The locally cached balance of this player's default account in [currency], or `null` while
      * it is not cached yet. See [SurfTransactionApi.cachedBalance].
      */
-    fun cachedBalance(currency: Currency, ignoreDisabled: Boolean = false): BigDecimal? =
+    public fun cachedBalance(currency: Currency, ignoreDisabled: Boolean = false): BigDecimal? =
         SurfTransactionApi.cachedBalance(uuid, currency, ignoreDisabled)
 
     /**
      * Deposits [amount] of [currency] into this player's default account. See
      * [SurfTransactionApi.deposit] for [identifier].
      */
-    suspend fun deposit(
+    public suspend fun deposit(
         amount: BigDecimal,
         currency: Currency,
         ignoreMinimum: Boolean = false,
@@ -79,7 +79,7 @@ interface TransactionCapability {
      * Withdraws [amount] of [currency] from this player's default account. See
      * [SurfTransactionApi.withdraw] for [identifier].
      */
-    suspend fun withdraw(
+    public suspend fun withdraw(
         amount: BigDecimal,
         currency: Currency,
         ignoreMinimum: Boolean = false,
@@ -101,7 +101,7 @@ interface TransactionCapability {
      * Transfers [amount] of [currency] from this player's default account to [receiver]. See
      * [SurfTransactionApi.transfer] for [identifier].
      */
-    suspend fun transfer(
+    public suspend fun transfer(
         amount: BigDecimal,
         currency: Currency,
         receiver: Account,
@@ -184,7 +184,7 @@ interface TransactionCapability {
     )
 
     /** Creates a pending deposit into this player's default account. */
-    suspend fun beginDeposit(
+    public suspend fun beginDeposit(
         amount: BigDecimal,
         currency: Currency,
         timeout: Duration = PendingTransactions.DEFAULT_TIMEOUT,
@@ -203,7 +203,7 @@ interface TransactionCapability {
     )
 
     /** Creates a pending withdrawal from this player's default account and reserves its funds. */
-    suspend fun beginWithdrawal(
+    public suspend fun beginWithdrawal(
         amount: BigDecimal,
         currency: Currency,
         timeout: Duration = PendingTransactions.DEFAULT_TIMEOUT,
@@ -222,7 +222,7 @@ interface TransactionCapability {
     )
 
     /** Creates a pending transfer from this player's default account to [receiver]. */
-    suspend fun beginTransfer(
+    public suspend fun beginTransfer(
         amount: BigDecimal,
         currency: Currency,
         receiver: Account,
@@ -247,7 +247,7 @@ interface TransactionCapability {
     )
 
     /** [SurfTransactionApi.withPendingDeposit] on this player's default account. */
-    suspend fun <T> withPendingDeposit(
+    public suspend fun <T> withPendingDeposit(
         amount: BigDecimal,
         currency: Currency,
         timeout: Duration = PendingTransactions.DEFAULT_TIMEOUT,
@@ -270,7 +270,7 @@ interface TransactionCapability {
     )
 
     /** [SurfTransactionApi.withPendingWithdrawal] on this player's default account. */
-    suspend fun <T> withPendingWithdrawal(
+    public suspend fun <T> withPendingWithdrawal(
         amount: BigDecimal,
         currency: Currency,
         timeout: Duration = PendingTransactions.DEFAULT_TIMEOUT,
@@ -293,7 +293,7 @@ interface TransactionCapability {
     )
 
     /** [SurfTransactionApi.withPendingTransfer] from this player's default account. */
-    suspend fun <T> withPendingTransfer(
+    public suspend fun <T> withPendingTransfer(
         amount: BigDecimal,
         currency: Currency,
         receiver: Account,
@@ -322,7 +322,7 @@ interface TransactionCapability {
     )
 
     /** [SurfTransactionApi.withPendingDepositDecision] on this player's default account. */
-    suspend fun <T> withPendingDepositDecision(
+    public suspend fun <T> withPendingDepositDecision(
         amount: BigDecimal,
         currency: Currency,
         timeout: Duration = PendingTransactions.DEFAULT_TIMEOUT,
@@ -345,7 +345,7 @@ interface TransactionCapability {
     )
 
     /** [SurfTransactionApi.withPendingWithdrawalDecision] on this player's default account. */
-    suspend fun <T> withPendingWithdrawalDecision(
+    public suspend fun <T> withPendingWithdrawalDecision(
         amount: BigDecimal,
         currency: Currency,
         timeout: Duration = PendingTransactions.DEFAULT_TIMEOUT,
@@ -368,7 +368,7 @@ interface TransactionCapability {
     )
 
     /** [SurfTransactionApi.withPendingTransferDecision] from this player's default account. */
-    suspend fun <T> withPendingTransferDecision(
+    public suspend fun <T> withPendingTransferDecision(
         amount: BigDecimal,
         currency: Currency,
         receiver: Account,

@@ -2,7 +2,7 @@ package dev.slne.surf.core.core.client.chat.processor.pre.validate
 
 import dev.slne.surf.api.core.messages.adventure.buildText
 import dev.slne.surf.api.core.messages.adventure.plain
-import dev.slne.surf.core.api.chat.message.MessageValidationError
+import dev.slne.surf.core.core.client.chat.message.MessageValidationError
 import dev.slne.surf.core.core.client.i18n.SurfTranslations
 import dev.slne.surf.core.core.client.i18n.TestTranslations
 import net.kyori.adventure.text.Component

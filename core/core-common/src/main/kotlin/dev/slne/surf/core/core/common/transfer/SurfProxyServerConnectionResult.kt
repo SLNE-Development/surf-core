@@ -1,7 +1,8 @@
-package dev.slne.surf.core.api.server.connection
+package dev.slne.surf.core.core.common.transfer
 
 import kotlinx.serialization.Serializable
 
+/** Wire form of a transfer answer (internal since 3.1); the API sees [toApi]. */
 @Serializable
 data class SurfProxyServerConnectionResult(
     val status: Status

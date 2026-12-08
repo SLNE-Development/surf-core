@@ -19,7 +19,7 @@ import dev.slne.surf.core.api.server.CommonSurfServer
  * A backend server of the network. Typed as [CommonSurfServer] for compatibility, while Paper and
  * Minestom return `SurfServer`: the value is always a backend, so `as SurfServer` is safe.
  */
-open class SurfBackendServerArgument(nodeName: String) :
+public open class SurfBackendServerArgument(nodeName: String) :
     Argument<CommonSurfServer>(nodeName, StringArgumentType::string) {
     override fun getPrimitiveType(): Class<CommonSurfServer> {
         return CommonSurfServer::class.java
@@ -38,7 +38,7 @@ open class SurfBackendServerArgument(nodeName: String) :
         cmdCtx: CommandContext<Source>,
         key: String,
         previousArgs: CommandArguments,
-    ): CommonSurfServer = SurfCoreApi.getServerByName(StringArgumentType.getString(cmdCtx, key))
+    ): CommonSurfServer = SurfCoreApi.server(StringArgumentType.getString(cmdCtx, key))
         .takeIf { it?.isBackend() == true }
         ?: throw SimpleCommandExceptionType(
             VelocityBrigadierMessage.tooltip(
@@ -47,7 +47,7 @@ open class SurfBackendServerArgument(nodeName: String) :
         ).create()
 }
 
-inline fun CommandTree.surfBackendServerArgument(
+public inline fun CommandTree.surfBackendServerArgument(
     nodeName: String,
     optional: Boolean = false,
     block: Argument<*>.() -> Unit = {}
@@ -55,7 +55,7 @@ inline fun CommandTree.surfBackendServerArgument(
     SurfBackendServerArgument(nodeName).setOptional(optional).apply(block)
 )
 
-inline fun Argument<*>.surfBackendServerArgument(
+public inline fun Argument<*>.surfBackendServerArgument(
     nodeName: String,
     optional: Boolean = false,
     block: Argument<*>.() -> Unit = {}
@@ -63,7 +63,7 @@ inline fun Argument<*>.surfBackendServerArgument(
     SurfBackendServerArgument(nodeName).setOptional(optional).apply(block)
 )
 
-inline fun CommandAPICommand.surfBackendServerArgument(
+public inline fun CommandAPICommand.surfBackendServerArgument(
     nodeName: String,
     optional: Boolean = false,
     block: Argument<*>.() -> Unit = {}

@@ -7,11 +7,11 @@ import java.io.Serial
  *
  * @property currencyName the technical name of the disabled currency
  */
-class CurrencyDisabledException(
-    val currencyName: String
+public class CurrencyDisabledException(
+    public val currencyName: String
 ) : RuntimeException("Currency '$currencyName' is disabled") {
 
-    companion object {
+    public companion object {
         @Serial
         private const val serialVersionUID: Long = -3164032850176390542L
     }

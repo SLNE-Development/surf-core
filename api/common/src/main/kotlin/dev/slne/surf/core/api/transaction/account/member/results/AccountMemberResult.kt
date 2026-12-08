@@ -5,7 +5,7 @@ package dev.slne.surf.core.api.transaction.account.member.results
  *
  * This result is returned when adding or removing members from an account.
  */
-enum class AccountMemberResult {
+public enum class AccountMemberResult {
 
     /**
      * The operation completed successfully.

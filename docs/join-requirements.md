@@ -59,8 +59,8 @@ they run on.
 - A refused **switch** keeps the player on their server and shows them the reason in chat; a
   refused **initial server** disconnects them with the reason.
 - A switch requested through surf-core (`SurfPlayer.send`, the queue) answers
-  `SurfServerConnectResult.Status.CONNECTION_CANCELLED` with the refusing requirement's id in
-  `deniedBy` and its reason in `velocityMessage`. The queue asks quietly (no chat message) and
+  `SurfConnectResult.Denied` with the refusing requirement's id in `requirement` and its reason in
+  `reason` (`isServerFull` for `max-players`). The queue asks quietly (no chat message) and
   decides by the id: `max-players` → the queue waits; `restart`, `maintenance` → the queue waits
   until the server opens again, nobody loses their place; any other id (`whitelist`,
   `discord-link`, gates of other plugins) → the player leaves the queue and gets the reason once.

@@ -16,7 +16,7 @@ import kotlinx.serialization.Serializable
  * Times use the same server-local clock as [PlaytimeSession].
  */
 @Serializable
-data class PlaytimeFilter(
+public data class PlaytimeFilter(
     val from: @Contextual LocalDateTime,
     val to: @Contextual LocalDateTime,
     /** Stable server names (`CommonSurfServer.name`), since 3.1; `null` for every server. */

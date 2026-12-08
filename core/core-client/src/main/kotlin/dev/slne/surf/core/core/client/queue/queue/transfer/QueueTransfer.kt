@@ -3,7 +3,7 @@ package dev.slne.surf.core.core.client.queue.queue.transfer
 import dev.slne.surf.api.core.util.logger
 import dev.slne.surf.core.api.player.SurfPlayer
 import dev.slne.surf.core.api.server.SurfServer
-import dev.slne.surf.core.api.server.connection.SurfServerConnectResult
+import dev.slne.surf.core.core.common.transfer.SurfServerConnectResult
 import dev.slne.surf.core.core.client.i18n.SurfTranslations
 import dev.slne.surf.core.core.client.join.MaxPlayersRequirement
 import dev.slne.surf.core.core.client.queue.platform.QueuePlatform

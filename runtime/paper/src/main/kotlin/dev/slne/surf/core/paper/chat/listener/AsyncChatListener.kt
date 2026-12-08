@@ -39,7 +39,7 @@ object AsyncChatListener : Listener {
             event.player.uniqueId,
             null,
             OffsetDateTime.now(),
-            SurfCoreApi.getCurrentServerName(),
+            SurfCoreApi.currentServerName(),
             signedMessage.signature(),
             MessageType.GLOBAL
         )

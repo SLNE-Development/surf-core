@@ -45,44 +45,44 @@ private val instance = requiredFeatureService<SurfTransactionApi>("transaction")
  * val result = SurfTransactionApi.deposit(account, initiator, 100.toBigDecimal(), coins)
  * ```
  */
-interface SurfTransactionApi {
+public interface SurfTransactionApi {
 
     // ---------------------------------------------------------------- currencies
 
     /** The default currency of the network; it is always enabled. */
-    val defaultCurrency: Currency
+    public val defaultCurrency: Currency
 
     /** All registered currencies, including disabled ones. */
-    val currencies: Set<Currency>
+    public val currencies: Set<Currency>
 
     /** All registered currencies that are [Currency.enabled]. */
-    val enabledCurrencies: Set<Currency>
+    public val enabledCurrencies: Set<Currency>
 
     /** The currency with the technical [name] (case-insensitive), or `null`. */
-    fun findCurrency(name: String): Currency?
+    public fun findCurrency(name: String): Currency?
 
     // ---------------------------------------------------------------- accounts
 
     /** The account with the unique id [accountId], or `null`. */
-    suspend fun findAccount(accountId: UUID): Account?
+    public suspend fun findAccount(accountId: UUID): Account?
 
     /** The account called [name], or `null`. */
-    suspend fun findAccountByName(name: String): Account?
+    public suspend fun findAccountByName(name: String): Account?
 
     /** The default account of the player identified by [uuid]; it is created if it does not exist. */
-    suspend fun defaultAccount(uuid: UUID): Account
+    public suspend fun defaultAccount(uuid: UUID): Account
 
     /** All accounts owned by the player identified by [owner]. */
-    suspend fun findAccountsByOwner(owner: UUID): Set<Account>
+    public suspend fun findAccountsByOwner(owner: UUID): Set<Account>
 
     /** Creates an account called [name] owned by [owner]. */
-    suspend fun createAccount(owner: UUID, name: String): AccountCreationResult
+    public suspend fun createAccount(owner: UUID, name: String): AccountCreationResult
 
     /**
      * Deletes [account]. Default accounts and accounts that transactions were booked on cannot be
      * deleted ([AccountDeleteResult.HAS_TRANSACTIONS]): the ledger keeps every booking.
      */
-    suspend fun deleteAccount(account: Account): AccountDeleteResult
+    public suspend fun deleteAccount(account: Account): AccountDeleteResult
 
     // ---------------------------------------------------------------- balances
 
@@ -92,7 +92,7 @@ interface SurfTransactionApi {
      * @param ignoreDisabled whether to query when [currency] is disabled instead of throwing
      *   [CurrencyDisabledException]
      */
-    suspend fun balance(
+    public suspend fun balance(
         account: Account,
         currency: Currency,
         ignoreDisabled: Boolean = false
@@ -111,7 +111,7 @@ interface SurfTransactionApi {
      * @param ignoreDisabled whether to return the cached balance when [currency] is disabled
      *   instead of `null`
      */
-    fun cachedBalance(
+    public fun cachedBalance(
         uuid: UUID,
         currency: Currency,
         ignoreDisabled: Boolean = false
@@ -133,7 +133,7 @@ interface SurfTransactionApi {
      * @throws TransactionOutcomeUnknownException when the outcome is unknown (timeout, lost
      *   connection); reconcile with its identifiers
      */
-    suspend fun deposit(
+    public suspend fun deposit(
         account: Account,
         initiator: UUID,
         amount: BigDecimal,
@@ -157,7 +157,7 @@ interface SurfTransactionApi {
      * @throws TransactionOutcomeUnknownException when the outcome is unknown (timeout, lost
      *   connection); reconcile with its identifiers
      */
-    suspend fun withdraw(
+    public suspend fun withdraw(
         account: Account,
         initiator: UUID,
         amount: BigDecimal,
@@ -186,7 +186,7 @@ interface SurfTransactionApi {
      * @throws TransactionOutcomeUnknownException when the outcome is unknown (timeout, lost
      *   connection); reconcile with its identifiers
      */
-    suspend fun transfer(
+    public suspend fun transfer(
         initiator: UUID,
         sender: Account,
         amount: BigDecimal,
@@ -286,7 +286,7 @@ interface SurfTransactionApi {
      * @param ignoreDisabled whether to proceed when [currency] is disabled instead of returning
      *   [PendingTransactionResult.CurrencyDisabled]
      */
-    suspend fun beginDeposit(
+    public suspend fun beginDeposit(
         account: Account,
         initiator: UUID,
         amount: BigDecimal,
@@ -308,7 +308,7 @@ interface SurfTransactionApi {
      * @param ignoreDisabled whether to proceed when [currency] is disabled instead of returning
      *   [PendingTransactionResult.CurrencyDisabled]
      */
-    suspend fun beginWithdrawal(
+    public suspend fun beginWithdrawal(
         account: Account,
         initiator: UUID,
         amount: BigDecimal,
@@ -334,7 +334,7 @@ interface SurfTransactionApi {
      * @param ignoreDisabled whether to proceed when [currency] is disabled instead of returning
      *   [PendingTransactionResult.CurrencyDisabled]
      */
-    suspend fun beginTransfer(
+    public suspend fun beginTransfer(
         initiator: UUID,
         sender: Account,
         amount: BigDecimal,
@@ -359,7 +359,7 @@ interface SurfTransactionApi {
      *
      * @param block external operation receiving the stable transaction identifier
      */
-    suspend fun <T> withPendingDeposit(
+    public suspend fun <T> withPendingDeposit(
         account: Account,
         initiator: UUID,
         amount: BigDecimal,
@@ -380,7 +380,7 @@ interface SurfTransactionApi {
      *
      * @param block external operation receiving the stable transaction identifier
      */
-    suspend fun <T> withPendingWithdrawal(
+    public suspend fun <T> withPendingWithdrawal(
         account: Account,
         initiator: UUID,
         amount: BigDecimal,
@@ -401,7 +401,7 @@ interface SurfTransactionApi {
      *
      * @param block external operation receiving the sender transaction identifier
      */
-    suspend fun <T> withPendingTransfer(
+    public suspend fun <T> withPendingTransfer(
         initiator: UUID,
         sender: Account,
         amount: BigDecimal,
@@ -426,7 +426,7 @@ interface SurfTransactionApi {
      * Exceptions follow [rollbackOn]; unmatched exceptions, cancellation and fatal JVM errors
      * preserve the reservation and are rethrown.
      */
-    suspend fun <T> withPendingDepositDecision(
+    public suspend fun <T> withPendingDepositDecision(
         account: Account,
         initiator: UUID,
         amount: BigDecimal,
@@ -444,7 +444,7 @@ interface SurfTransactionApi {
      * normal return value (see [withPendingDepositDecision]). For a Boolean-returning API the block
      * can return `PendingExecutionDecision.fromBoolean(operation())`.
      */
-    suspend fun <T> withPendingWithdrawalDecision(
+    public suspend fun <T> withPendingWithdrawalDecision(
         account: Account,
         initiator: UUID,
         amount: BigDecimal,
@@ -461,7 +461,7 @@ interface SurfTransactionApi {
      * Reserves a transfer and lets [block] select commit or rollback from its normal return value
      * (see [withPendingDepositDecision]). [block] receives the sender-side transaction identifier.
      */
-    suspend fun <T> withPendingTransferDecision(
+    public suspend fun <T> withPendingTransferDecision(
         initiator: UUID,
         sender: Account,
         amount: BigDecimal,
@@ -485,21 +485,21 @@ interface SurfTransactionApi {
      * This is the reconciliation entry point when a caller retained an identifier across a process
      * restart or received an indeterminate transport result.
      */
-    suspend fun findTransaction(identifier: UUID): Transaction?
+    public suspend fun findTransaction(identifier: UUID): Transaction?
 
     /**
      * Commits the pending transaction [identifier]; for a transfer, both sides atomically.
      * Repeating the call returns [TransactionCommitResult.AlreadyCommitted].
      */
-    suspend fun commitTransaction(identifier: UUID): TransactionCommitResult
+    public suspend fun commitTransaction(identifier: UUID): TransactionCommitResult
 
     /**
      * Rolls back the pending transaction [identifier] and releases its reservation; for a
      * transfer, both sides atomically. The audit record is kept.
      */
-    suspend fun rollbackTransaction(identifier: UUID): TransactionRollbackResult
+    public suspend fun rollbackTransaction(identifier: UUID): TransactionRollbackResult
 
-    companion object : SurfTransactionApi by instance {
-        val INSTANCE: SurfTransactionApi get() = instance
+    public companion object : SurfTransactionApi by instance {
+        public val INSTANCE: SurfTransactionApi get() = instance
     }
 }

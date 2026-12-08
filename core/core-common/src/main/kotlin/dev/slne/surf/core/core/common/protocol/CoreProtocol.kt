@@ -14,7 +14,7 @@ package dev.slne.surf.core.core.common.protocol
  * meant to be updated as a whole and a mismatch otherwise only shows up as single failing calls.
  */
 object CoreProtocol {
-    const val VERSION = 2
+    const val VERSION = 3
 
     /**
      * The problem to report when a client speaking [clientVersion] talks to a microservice

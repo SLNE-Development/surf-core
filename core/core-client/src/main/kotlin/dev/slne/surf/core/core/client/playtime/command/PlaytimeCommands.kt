@@ -8,6 +8,7 @@ import dev.slne.surf.core.core.client.i18n.translate
 import dev.slne.surf.core.core.client.playtime.config.PlaytimeConfigManager
 import dev.slne.surf.core.core.client.playtime.service.PlaytimeService
 import dev.slne.surf.core.core.client.playtime.service.PlaytimeStreakService
+import dev.slne.surf.core.core.client.server.ServerCatalog
 import dev.slne.surf.core.core.common.player.lastKnownNameOrUuid
 import java.util.*
 import kotlin.system.measureTimeMillis
@@ -27,7 +28,8 @@ object PlaytimeCommands {
     suspend fun showOwn(audience: Audience, player: UUID) {
         audience.sendPlaytimeOverview(
             sessions = PlaytimeService.getAndLoadSessions(player),
-            streak = PlaytimeStreakService.loadOrCalculateStreak(player)
+            streak = PlaytimeStreakService.loadOrCalculateStreak(player),
+            serverDisplayName = ServerCatalog.displayNames(),
         )
     }
 
@@ -37,7 +39,8 @@ object PlaytimeCommands {
         audience.sendPlaytimeOverview(
             sessions = PlaytimeService.getAndLoadSessions(target.uuid),
             streak = PlaytimeStreakService.loadOrCalculateStreak(target.uuid),
-            targetName = target.lastKnownNameOrUuid()
+            targetName = target.lastKnownNameOrUuid(),
+            serverDisplayName = ServerCatalog.displayNames(),
         )
         return CommandOutcome.Silent
     }

@@ -35,6 +35,9 @@ object VelocityPlayerSessionRegistry {
         )
     }
 
+    /** Every session this proxy opened and has not closed, logins in progress included. */
+    fun all(): List<PlayerSession> = sessions.values.toList()
+
     fun remove(player: Player): PlayerSession? {
         return sessions.remove(PlayerKey(player))
     }

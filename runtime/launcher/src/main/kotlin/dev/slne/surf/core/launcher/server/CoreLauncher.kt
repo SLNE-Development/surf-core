@@ -1,9 +1,7 @@
 package dev.slne.surf.core.launcher.server
 
 import dev.slne.surf.api.standalone.SurfApiStandaloneBootstrap
-import dev.slne.surf.core.api.event.SurfServerOnlineEvent
-import dev.slne.surf.core.api.event.SurfServerStartEvent
-import dev.slne.surf.core.api.event.redis.SurfEventFireRedisEvent
+import dev.slne.surf.core.launcher.api.redis.ServerLifecycleRedisEvent
 import dev.slne.surf.core.api.server.state.SurfServiceStatus
 import dev.slne.surf.core.launcher.api.redis.ServiceStatusRedisEvent
 import dev.slne.surf.core.launcher.server.config.CoreLauncherConfig
@@ -176,7 +174,7 @@ object CoreLauncher {
         if (announcesLifecycle) {
             scope.launch {
                 serverName()?.let { name ->
-                    notifier.publish(SurfEventFireRedisEvent(SurfServerStartEvent(serverName = name)))
+                    notifier.publish(ServerLifecycleRedisEvent(name, ServerLifecycleRedisEvent.Phase.STARTING))
                 }
             }
         }
@@ -292,7 +290,7 @@ object CoreLauncher {
 
         if (announcesLifecycle) {
             serverName()?.let { name ->
-                notifier.publish(SurfEventFireRedisEvent(SurfServerOnlineEvent(serverName = name)))
+                notifier.publish(ServerLifecycleRedisEvent(name, ServerLifecycleRedisEvent.Phase.ONLINE))
             }
         }
 

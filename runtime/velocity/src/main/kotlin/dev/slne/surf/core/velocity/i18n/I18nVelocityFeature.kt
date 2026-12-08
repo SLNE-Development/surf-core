@@ -7,6 +7,7 @@ import dev.jorel.commandapi.arguments.StringArgument
 import dev.jorel.commandapi.kotlindsl.getValue
 import dev.slne.surf.core.core.client.i18n.I18nAdminCommands
 import dev.slne.surf.core.core.client.i18n.I18nPlatform
+import dev.slne.surf.core.core.client.player.LocalPlayers
 import dev.slne.surf.core.core.client.i18n.SurfTranslations
 import dev.slne.surf.core.core.client.i18n.language
 import dev.slne.surf.core.core.common.permission.CorePermissions
@@ -67,4 +68,9 @@ object I18nVelocityFeature : VelocityFeature {
 @AutoService(I18nPlatform::class)
 class VelocityI18nPlatform : I18nPlatform {
     override fun clientLocale(uuid: UUID): Locale? = plugin.proxy.getPlayer(uuid).getOrNull()?.effectiveLocale
+}
+
+@AutoService(LocalPlayers::class)
+class VelocityLocalPlayers : LocalPlayers {
+    override fun audience(uuid: UUID) = plugin.proxy.getPlayer(uuid).getOrNull()
 }

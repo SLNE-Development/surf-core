@@ -100,6 +100,26 @@ class SettingsServiceTest {
     }
 
     @Test
+    fun `load listeners see the loaded values before the change listeners and invalidation is announced`() = runBlocking {
+        backend.stored[player] = mutableMapOf(pings to "false")
+        val calls = mutableListOf<String>()
+        SettingsService.onPlayerSettingsLoaded { uuid ->
+            if (uuid == player) calls += "loaded:" + SettingsService.getSettingValueOrDefault(player, pings)
+        }
+        SettingsService.onPlayerSettingsChanged { uuid, names ->
+            if (uuid == player) calls += "changed:" + names.joinToString()
+        }
+        SettingsService.onPlayerSettingsInvalidated { uuid ->
+            if (uuid == player) calls += "invalidated"
+        }
+
+        SettingsService.cachePlayerSettings(player)
+        SettingsService.invalidatePlayerSettingsCache(player)
+
+        assertEquals(listOf("loaded:false", "changed:$pings", "invalidated"), calls)
+    }
+
+    @Test
     fun `the values of the menu are stored with one call`() = runBlocking {
         SettingsService.cachePlayerSettings(player)
 

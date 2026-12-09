@@ -232,7 +232,14 @@ object SettingsService {
      * it; `null` if they saved none.
      */
     suspend fun loadSettingValue(playerUuid: UUID, settingName: String): String? =
-        backend.findPlayerSettings(playerUuid)[settingName]
+        loadSettingValues(playerUuid)[settingName]
+
+    /**
+     * Every value [playerUuid] saved (setting name to value), loaded from the microservice with one
+     * call and without caching them; settings they saved no value for are missing.
+     */
+    suspend fun loadSettingValues(playerUuid: UUID): Map<String, String> =
+        backend.findPlayerSettings(playerUuid)
 
     /** Loads the values of [playerUuid] from the microservice into the cache. */
     suspend fun cachePlayerSettings(playerUuid: UUID) {

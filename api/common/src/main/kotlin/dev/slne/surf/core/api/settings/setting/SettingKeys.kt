@@ -14,8 +14,13 @@ object SettingKeys {
         key("chat", "advancement-messages"),
         defaultValue = AdvancementMessageVisibility.ALL
     )
+    /** Whether the player accepts private messages at all; [DIRECT_MESSAGE_SENDERS] narrows down from whom. */
     val DIRECT_MESSAGES =
         SettingKey.ofBoolean(key("chat", "direct-messages"), defaultValue = true)
+
+    /** From whom the player accepts private messages while [DIRECT_MESSAGES] is on. */
+    val DIRECT_MESSAGE_SENDERS =
+        SettingKey.ofEnum(key("chat", "direct-message-senders"), defaultValue = DirectMessageSenders.EVERYONE)
     val CONNECTION_MESSAGES = SettingKey.ofBoolean(
         key("chat", "connection-messages"),
         defaultValue = true

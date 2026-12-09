@@ -39,17 +39,30 @@ object SettingsMenuDrafts {
         val value = drafts[playerUuid]?.get(playerSetting.setting.name)?.settingValue
             ?: playerSetting.settingValue
 
-        return display.optionOf(value)
+        return display.optionOf(value) { name -> currentValue(playerUuid, name) }
+            ?: display.optionOf(value)
             ?: display.optionOf(playerSetting.setting.defaultValue)
             ?: display.options.first()
     }
 
-    /** Selects the option after the current one of [playerSetting] for [playerUuid]. */
-    fun selectNext(playerUuid: UUID, playerSetting: PlayerSetting, display: SettingKeyDisplay) {
-        val newValue = display.nextValue(currentOption(playerUuid, playerSetting, display).value)
+    /** The value of [settingName] for [playerUuid], including changes not yet saved. */
+    private fun currentValue(playerUuid: UUID, settingName: String): String? =
+        drafts[playerUuid]?.get(settingName)?.settingValue
+            ?: SettingsService.getSettingValueOrDefault(playerUuid, settingName)
 
-        drafts.computeIfAbsent(playerUuid) { ConcurrentHashMap() }[playerSetting.setting.name] =
-            PlayerSetting(playerSetting.setting, newValue)
+    /**
+     * Selects the option after the current one of [playerSetting] for [playerUuid], together with
+     * the values of other settings it is linked to ([SettingOption.linkedValues]).
+     */
+    fun selectNext(playerUuid: UUID, playerSetting: PlayerSetting, display: SettingKeyDisplay) {
+        val next = display.nextOption(currentOption(playerUuid, playerSetting, display))
+        val playerDrafts = drafts.computeIfAbsent(playerUuid) { ConcurrentHashMap() }
+
+        playerDrafts[playerSetting.setting.name] = PlayerSetting(playerSetting.setting, next.value)
+        for ((name, value) in next.linkedValues) {
+            val linked = SettingsService.getSettingByName(name) ?: continue
+            playerDrafts[name] = PlayerSetting(linked, value)
+        }
     }
 
     /**

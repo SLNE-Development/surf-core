@@ -10,6 +10,7 @@ private val builtinSettings: List<SettingKey<*>> = listOf(
     SettingKeys.CHAT_DEATH_MESSAGES,
     SettingKeys.CHAT_ADVANCEMENT_MESSAGES,
     SettingKeys.DIRECT_MESSAGES,
+    SettingKeys.DIRECT_MESSAGE_SENDERS,
     SettingKeys.CONNECTION_MESSAGES,
     SettingKeys.LOBBY_SCROLL_SOUND,
     SettingKeys.CLAN_INVITES,

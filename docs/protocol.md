@@ -18,15 +18,64 @@ plugin and the microservice):
   ([change-events.md](change-events.md)) after edits made through RPC, and reads the monitoring
   targets from it ([monitoring.md](monitoring.md)); it subscribes to no feature events.
 
-The whole protocol is internal and may change in any release; the network is restarted as a
-whole and Redis may be flushed. Nothing enforces that, so every client checks it once after
-connecting: `CoreInfoRpcService.protocolVersion()` (core-common `protocol`) returns the
-microservice's `CoreProtocol.VERSION`, and a client with a different version logs the mismatch as
-an error and reports it to GlitchTip (it keeps running). Bump `CoreProtocol.VERSION` with every
-change an older counterpart cannot handle: a removed or renamed RPC method, field or enum value, a
-new enum value or sealed subclass in a response, a changed meaning. Payloads are CBOR with
-`ignoreUnknownKeys`, so additive changes (a new field with a default, a new method) need no bump. Only two formats are consumed by external systems and must stay
-stable:
+## Wire compatibility
+
+The wire protocol must support independently deployed microservices and client plugins.
+
+### Required compatibility direction
+
+A newer microservice must remain compatible with older client plugins, including Paper, Minestom
+and Velocity clients. Older microservices are not required to support newer clients: deploy the
+microservice first, then upgrade clients independently.
+
+Client-to-client communication through Redis must remain compatible in both directions during
+mixed-version deployments.
+
+### Protocol evolution
+
+- Prefer additive changes to RPC contracts and serialized payloads.
+- Preserve existing RPC service identifiers, method identifiers, message identities and serialization names.
+- Preserve existing RPC methods and request/response contracts, introducing new methods or versioned contracts when necessary.
+- New serialized fields must have backward-compatible defaults so that payloads produced by older clients remain readable. Ensure older readers can actually ignore new fields; do not assume all serializers behave like CBOR with `ignoreUnknownKeys`.
+- Do not remove, rename or change the serialized type or meaning of existing fields without maintaining compatible decoding and encoding.
+- Do not introduce enum values or polymorphic variants into responses or events sent to older consumers unless they can safely handle them.
+- Preserve existing serialization formats, including UUID representations, discriminators and custom serializers.
+- Treat Redis keys, channels, stream formats, cached payloads and synchronized data structures as protocol contracts.
+- Use explicit compatibility adapters, legacy handlers, versioned messages or capability negotiation when additive changes are insufficient.
+- Do not require Redis to be flushed or all clients to restart simultaneously as part of a normal compatible upgrade.
+
+### Protocol versioning
+
+A protocol version increase is not a substitute for backward compatibility. Compatible additions
+do not require a breaking protocol version increase. When protocol versions or capabilities differ,
+distinguish supported version differences from genuine incompatibility.
+
+Currently, clients check `CoreInfoRpcService.protocolVersion()` (core-common `protocol`),
+which returns the microservice's `CoreProtocol.VERSION`, and report a mismatch to GlitchTip
+while continuing to run. When evolving version negotiation, do not treat a supported version
+difference as an incompatibility or reject an otherwise compatible old client.
+
+Maintain legacy protocol support unless its removal has been explicitly approved under the
+[compatibility-first policy](../AGENTS.md#compatibility-first-policy).
+
+### Verification
+
+For protocol changes, verify at least:
+
+- Older clients communicating with the new microservice.
+- New clients communicating with the new microservice.
+- Mixed-version clients exchanging Redis messages and shared data.
+- Previously serialized payloads being decoded by the new implementation.
+- Responses produced by the new microservice being readable by older clients.
+
+Even a maintainer's explicit request for a breaking wire change must be challenged. Investigate
+compatible alternatives first and obtain renewed, specific approval after presenting the analysis
+required by the compatibility-first policy.
+
+### External consumers
+
+In addition to the compatibility guarantees above, the following externally consumed formats
+must remain stable:
 
 | Format                                                       | Consumer     |
 |--------------------------------------------------------------|--------------|
@@ -79,8 +128,8 @@ surf-core (`redis-cli`, a web interface) sees readable values; **RPC** payloads 
 `SerializableUUID`. Existing Redis types still mix both (for example `PlayerSession` in
 `surf-core:player:players` and the friends and settings events use `SerializableUUID`, the transfer
 and chat requests `@Contextual`). Changing a field's form changes its wire format: old and new
-servers read the same structures, so such a change needs a release that every server and the
-microservice take at once.
+servers read the same structures, so preserve existing encodings or provide a compatible
+migration using the wire compatibility policy above.
 
 ## player, history, server, transfer (the core)
 
@@ -104,8 +153,8 @@ Redis:
 | sync map | `surf-core:server:proxies`               | name → `SurfProxyServer`                                                |
 | map cache| `surf-core:player:transfer-tokens`       | Velocity: hash of a proxy transfer's one-time token, 30 s per entry    |
 | map cache| `surf-core:player:transfer-last-server`  | Velocity: backend of a player in a proxy transfer, 30 s per entry      |
-| sync map | `surf-core:player:authentication`        | Velocity, legacy (v3.0.9 and older): token hash of a proxy transfer; still written and read for mixed versions, removed in the next release |
-| sync map | `surf-core:player:last-server`            | Velocity, legacy (v3.0.9 and older): backend of a player in a proxy transfer; as above |
+| sync map | `surf-core:player:authentication`        | Velocity, legacy (v3.0.9 and older): token hash of a proxy transfer; still written and read for mixed versions; removal requires approval under the compatibility-first policy |
+| sync map | `surf-core:player:last-server`            | Velocity, legacy (v3.0.9 and older): backend of a player in a proxy transfer; same compatibility requirements as above |
 | bucket   | `surf-core:player:login-lock:<uuid>`     | Velocity: serializes the logins of one account across proxies, 5 s     |
 | set cache| `surf-core:transfer:transferring-uuids`  | players in a proxy transfer, 15 s                                       |
 

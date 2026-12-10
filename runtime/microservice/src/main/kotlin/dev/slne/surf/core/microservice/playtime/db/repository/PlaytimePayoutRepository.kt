@@ -30,6 +30,7 @@ object PlaytimePayoutRepository {
                 PlaytimePayoutsTable.insertIgnore {
                     it[this.playerUuid] = playerUuid
                     it[serverName] = server
+                    it[serverId] = server
                     it[this.kind] = kind
                     it[paidSeconds] = mark
                 }

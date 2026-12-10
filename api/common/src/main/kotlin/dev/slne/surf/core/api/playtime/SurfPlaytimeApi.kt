@@ -23,7 +23,11 @@ interface SurfPlaytimeApi {
     /** Whether [playerUuid] is afk on this server. */
     fun isPlayerAfk(playerUuid: UUID): Boolean
 
-    /** The playtime of [playerUuid] on [server] in seconds, including the running session. */
+    /**
+     * The playtime of [playerUuid] on the server whose stable name ([dev.slne.surf.core.api.server.CommonSurfServer.name])
+     * is [server] in seconds, including the running session. Until 3.0 this was the display name;
+     * stored sessions are mapped to the name when their server registers again.
+     */
     suspend fun getPlaytimeByServer(playerUuid: UUID, server: String): Long
 
     /** The playtime of [playerUuid] in [category] in seconds, including the running session. */

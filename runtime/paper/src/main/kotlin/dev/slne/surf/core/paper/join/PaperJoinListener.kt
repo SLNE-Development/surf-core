@@ -1,5 +1,6 @@
 package dev.slne.surf.core.paper.join
 
+import dev.slne.surf.core.core.client.i18n.SurfTranslations
 import dev.slne.surf.core.core.client.join.BackendJoinChecks
 import io.papermc.paper.event.player.PlayerServerFullCheckEvent
 import kotlinx.coroutines.runBlocking
@@ -19,7 +20,8 @@ object PaperJoinListener : Listener {
             return
         }
 
-        val denial = runBlocking { BackendJoinChecks.checkArrival(event.uniqueId, event.name) } ?: return
+        val language = SurfTranslations.language(event.uniqueId)
+        val denial = runBlocking { BackendJoinChecks.checkArrivalBounded(event.uniqueId, event.name, language) } ?: return
         event.disallow(AsyncPlayerPreLoginEvent.Result.KICK_OTHER, denial.reason)
     }
 

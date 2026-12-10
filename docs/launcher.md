@@ -90,8 +90,8 @@ The launcher publishes on Redis, using the surf-redis config of the platform's s
 
 | Event | When |
 |---|---|
-| `SurfServerStartEvent` | Right after the server process started. |
-| `SurfServerOnlineEvent` | Once, when the server is online (see above). |
+| `ServerLifecycleRedisEvent(STARTING)` (plugins fire `SurfServerStartEvent`) | Right after the server process started. |
+| `ServerLifecycleRedisEvent(ONLINE)` (plugins fire `SurfServerOnlineEvent`) | Once, when the server is online (see above). |
 | `ServiceStatusRedisEvent(CRASHED)` | The server exited with a non-zero code the launcher did not cause. |
 | `ServiceStatusRedisEvent(UNREACHABLE)` | `ping.failure-threshold` failed pings in a row (once per outage). |
 | `ServiceStatusRedisEvent(REACHABLE)` | The first answered ping after UNREACHABLE. |

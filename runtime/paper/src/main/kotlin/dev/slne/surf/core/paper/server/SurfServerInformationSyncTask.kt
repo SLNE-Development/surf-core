@@ -23,11 +23,7 @@ class SurfServerInformationSyncTask {
             if (currentMaxPlayers != latestMaxPlayers) {
                 latestMaxPlayers = currentMaxPlayers
 
-                SurfServerService.addServer(
-                    SurfServer.current().copy(
-                        maxPlayers = currentMaxPlayers
-                    )
-                )
+                SurfServerService.updateOwn { (it as SurfServer).copy(maxPlayers = currentMaxPlayers) }
             }
         }, 0L, 1L, TimeUnit.SECONDS)
     }

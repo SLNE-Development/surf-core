@@ -121,8 +121,9 @@ object ConnectionListener {
             ?.name
 
         if (previousServer == null) {
-            // Velocity may have fallen back to another server than the one chosen as initial.
-            confirmInitialServer(event.player, toServer)
+            // The player arrived: announces the network join (Velocity may have fallen back to
+            // another server than the one chosen as initial).
+            arrive(event.player, toServer)
             dispatch("network join") { it.onNetworkJoin(event.player, toServer) }
             return
         }
@@ -185,12 +186,10 @@ object ConnectionListener {
         )
     }
 
-    /** Writes the server [player] actually reached first into their session, if it differs. */
-    private suspend fun confirmInitialServer(player: Player, server: String) {
+    /** Writes the server [player] actually reached first into their session and announces the join. */
+    private suspend fun arrive(player: Player, server: String) {
         val current = VelocityPlayerSessionRegistry[player] ?: return
-        if (current.currentServerName == server) return
-
-        val updated = PlayerSessionLifecycle.switchServer(current, server) ?: return
+        val updated = PlayerSessionLifecycle.arrive(current, server, from = null) ?: return
         VelocityPlayerSessionRegistry.replace(player, current, updated)
     }
 
@@ -244,7 +243,7 @@ object ConnectionListener {
 
         val current = VelocityPlayerSessionRegistry[player] ?: return
 
-        val updated = PlayerSessionLifecycle.switchServer(current, toServer)
+        val updated = PlayerSessionLifecycle.arrive(current, toServer, from = fromServer)
         if (updated == null) {
             log.atWarning()
                 .log(

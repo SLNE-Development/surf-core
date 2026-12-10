@@ -6,7 +6,7 @@ import dev.slne.surf.core.api.server.state.SurfServerState
 import dev.slne.surf.core.core.client.SurfCoreClient
 import dev.slne.surf.core.core.client.server.ServerLifecycle
 import dev.slne.surf.core.core.client.permission.LuckPermsPermissionRegistrar
-import dev.slne.surf.core.core.common.event.SurfEventBus
+import dev.slne.surf.api.core.event.SurfEventBus
 import dev.slne.surf.core.core.common.server.SurfServerService
 import dev.slne.surf.core.core.common.server.config.SurfServerConfiguration
 import dev.slne.surf.core.minestom.MinestomFeature
@@ -39,7 +39,7 @@ object CoreMinestomFeature : MinestomFeature {
     override suspend fun onLoad() {
         validateConfig()
 
-        SurfEventBus.registerListener(MinestomSurfServerEventListener)
+        SurfEventBus.registerListeners(MinestomSurfServerEventListener)
         SurfCoreClient.redisApi.subscribeToEvents(MinestomTeleportRedisListener)
         SurfCoreClient.redisApi.subscribeToEvents(MinestomRedisListener)
     }
@@ -65,7 +65,7 @@ object CoreMinestomFeature : MinestomFeature {
 
     /** Sets this server to `RUNNING` and announces it; called after the last feature is enabled. */
     fun markRunning() {
-        val server = SurfServerService.getServerByName(surfServerConfig.serverName)
+        val server = SurfServerService.ownServer
             ?: error("Server ${surfServerConfig.serverName} is not registered")
         ServerLifecycle.markRunning(server, onlineAnnouncedByLauncher = ServerLifecycle.launcherAnnouncesOnline)
     }
@@ -82,9 +82,10 @@ object CoreMinestomFeature : MinestomFeature {
     }
 
     override suspend fun onDisable() {
-        val server = SurfServerService.getServerByName(surfServerConfig.serverName)
+        val server = SurfServerService.ownServer
 
         if (server != null) ServerLifecycle.unregister(server)
+        SurfEventBus.unregisterListeners(MinestomSurfServerEventListener)
 
         permissionRegistration?.close()
         permissionRegistration = null

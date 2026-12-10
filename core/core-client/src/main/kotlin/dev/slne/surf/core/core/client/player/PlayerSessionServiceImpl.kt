@@ -23,9 +23,9 @@ class PlayerSessionServiceImpl : PlayerSessionService {
 
     override suspend fun findRemote(uuid: UUID): PlayerSession? = map.getRemote(uuid)
 
-    override suspend fun put(session: PlayerSession) {
-        map.putAndAwait(session.uuid, session)
-    }
+    // putRemote swaps atomically in Redis and returns what Redis held (putAndAwait would return
+    // only the local view's previous value)
+    override suspend fun put(session: PlayerSession): PlayerSession? = map.putRemote(session.uuid, session)
 
     override suspend fun replace(expected: PlayerSession, updated: PlayerSession): Boolean {
         require(expected.uuid == updated.uuid) { "Cannot replace player ${expected.uuid} with ${updated.uuid}" }

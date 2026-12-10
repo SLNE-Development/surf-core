@@ -53,6 +53,14 @@ class PlaytimeMessagesTest {
     }
 
     @Test
+    fun `servers are stored by name and shown by display name (SPV-04)`() {
+        val lines = playtimeOverview("en", sessions, null, serverDisplayName = { if (it == "survival-1") "Survival" else it })
+            .plain().lines()
+
+        assertTrue(lines.any { it.endsWith("    Survival: 1h 01m 01s") }, lines.toString())
+    }
+
+    @Test
     fun `no streak is shown as such`() {
         assertTrue(overviewLines("de", null).any { it.endsWith("Login-Streak: Keine Streak (Best: 0 Tage)") })
         assertTrue(overviewLines("en", LoginStreak(0, 4)).any { it.endsWith("Login streak: No streak (best: 4 days)") })

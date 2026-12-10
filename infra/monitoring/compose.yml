@@ -190,7 +190,7 @@ services:
       LOG_LEVEL: ${GLITCHTIP_LOG_LEVEL:-WARNING}
       ENABLE_ADMIN: "False"
       ENABLE_OPENAPI: "False"
-      GLITCHTIP_ENABLE_MCP: "False"
+      GLITCHTIP_ENABLE_MCP: "True"
     volumes:
       - glitchtip-uploads:/code/uploads
 

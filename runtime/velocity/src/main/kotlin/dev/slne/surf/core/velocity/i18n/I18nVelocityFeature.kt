@@ -71,9 +71,4 @@ object I18nVelocityFeature : VelocityFeature {
 @AutoService(I18nPlatform::class)
 class VelocityI18nPlatform : I18nPlatform {
     override fun clientLocale(uuid: UUID): Locale? = plugin.proxy.getPlayer(uuid).getOrNull()?.effectiveLocale
-
-    /** Fired on the calling thread; Velocity has no thread that owns a player. */
-    override fun callLanguageChangeEvent(event: PlayerLanguageChangeEvent) {
-        event.call()
-    }
 }

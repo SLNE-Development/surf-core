@@ -1,11 +1,12 @@
 package dev.slne.surf.core.api.i18n.event
 
 import dev.slne.surf.api.core.event.SurfSyncEvent
+import dev.slne.surf.core.api.player.SurfPlayer
 import java.util.*
 
 /**
- * Fired after the language of surf-core's texts changed for the player identified by
- * [playerUuid], from [previousLanguage] to [newLanguage] (`de`, `en`): because they changed the
+ * Fired after the language of surf-core's texts changed for [player] (identified by
+ * [playerUuid]), from [previousLanguage] to [newLanguage] (`de`, `en`): because they changed the
  * setting `language:override` (on any server) or, while it is `AUTO`, the language of their
  * client.
  *
@@ -14,11 +15,15 @@ import java.util.*
  * When it is fired, `SurfTranslationsApi.language(playerUuid)` already answers [newLanguage], so
  * listeners can render their texts for the player again right away.
  *
- * On Paper it is fired on the player's entity thread, so listeners may touch the player. On
- * Minestom and Velocity it is fired on the thread that noticed the change.
+ * It is fired on the thread that noticed the change, not on a thread that owns the player:
+ * listeners that touch the platform player switch to its thread themselves (on Paper its entity
+ * thread).
  */
 class PlayerLanguageChangeEvent(
     val playerUuid: UUID,
     val previousLanguage: String,
     val newLanguage: String,
-) : SurfSyncEvent()
+) : SurfSyncEvent() {
+    /** The player whose language changed. */
+    val player: SurfPlayer get() = SurfPlayer(playerUuid)
+}

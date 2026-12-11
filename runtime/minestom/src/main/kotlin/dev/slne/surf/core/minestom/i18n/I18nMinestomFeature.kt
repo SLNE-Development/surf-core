@@ -75,9 +75,4 @@ object I18nMinestomFeature : MinestomFeature {
 @AutoService(I18nPlatform::class)
 class MinestomI18nPlatform : I18nPlatform {
     override fun clientLocale(uuid: UUID): Locale? = ConnectionManager.getOnlinePlayerByUuid(uuid)?.locale
-
-    /** Minestom's event dispatching is thread-safe; fired directly, like the afk event. */
-    override fun callLanguageChangeEvent(event: PlayerLanguageChangeEvent) {
-        event.call()
-    }
 }

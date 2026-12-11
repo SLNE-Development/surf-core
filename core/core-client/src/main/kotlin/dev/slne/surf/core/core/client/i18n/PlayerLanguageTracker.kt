@@ -37,9 +37,9 @@ object PlayerLanguageTracker {
     @Volatile
     internal var clientLocaleOf: (UUID) -> Locale? = { I18nPlatform.INSTANCE.clientLocale(it) }
 
-    /** Hands an event to the platform; replaced in tests. */
+    /** Fires an event on the calling thread; replaced in tests. */
     @Volatile
-    internal var dispatch: (PlayerLanguageChangeEvent) -> Unit = { I18nPlatform.INSTANCE.callLanguageChangeEvent(it) }
+    internal var dispatch: (PlayerLanguageChangeEvent) -> Unit = { it.call() }
 
     /** Follows the settings of the players on this server. Called once per process; later calls do nothing. */
     fun connect() {

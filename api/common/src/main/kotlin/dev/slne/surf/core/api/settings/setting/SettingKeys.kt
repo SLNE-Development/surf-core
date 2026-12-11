@@ -45,6 +45,20 @@ object SettingKeys {
     val FRIEND_SOUNDS =
         SettingKey.ofBoolean(key("friend", "sounds"), defaultValue = true)
 
+    /**
+     * Whether the player sees the names of their friends highlighted in the tab list at all.
+     *
+     * Kept in step with [FRIEND_HIGHLIGHT_STYLE]: it is `false` exactly when the style is
+     * [FriendHighlightStyle.NONE]. Saving `false` turns the highlighting off, saving `true` turns
+     * it back on (in bold if no other style was chosen).
+     */
+    @Deprecated(
+        "Friends can be highlighted in several styles now; read and save FRIEND_HIGHLIGHT_STYLE instead.",
+        ReplaceWith("FRIEND_HIGHLIGHT_STYLE"),
+    )
+    val FRIEND_HIGHLIGHT_BOLD =
+        SettingKey.ofBoolean(key("friend", "highlight-bold"), defaultValue = true)
+
     /** How the player sees the names of their friends highlighted in the tab list. */
     val FRIEND_HIGHLIGHT_STYLE =
         SettingKey.ofEnum(key("friend", "highlight-style"), defaultValue = FriendHighlightStyle.BOLD)

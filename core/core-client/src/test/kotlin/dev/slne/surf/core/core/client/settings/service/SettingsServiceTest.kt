@@ -2,6 +2,7 @@ package dev.slne.surf.core.core.client.settings.service
 
 import dev.slne.surf.core.api.settings.setting.PlayerSetting
 import dev.slne.surf.core.api.settings.setting.Setting
+import dev.slne.surf.core.api.settings.setting.SettingKeys
 import java.util.*
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.async
@@ -111,6 +112,25 @@ class SettingsServiceTest {
         assertEquals(listOf(mapOf(pings to "false", sounds to "false")), backend.saveCalls)
         assertEquals("false", SettingsService.getSettingValueOrDefault(player, pings))
         assertEquals("false", SettingsService.getSettingValueOrDefault(player, sounds))
+    }
+
+    @Test
+    @Suppress("DEPRECATION")
+    fun `the friend highlight style is stored together with the legacy boolean`() = runBlocking {
+        val style = SettingKeys.FRIEND_HIGHLIGHT_STYLE.name
+        val bold = SettingKeys.FRIEND_HIGHLIGHT_BOLD.name
+        SettingsService.createSettings(mapOf(style to "BOLD", bold to "true"))
+        SettingsService.cachePlayerSettings(player)
+
+        SettingsService.savePlayerSetting(player, PlayerSetting(setting(style), "NONE"))
+
+        assertEquals(listOf(mapOf(style to "NONE", bold to "false")), backend.saveCalls)
+        assertEquals("false", SettingsService.getSettingValueOrDefault(player, bold))
+
+        SettingsService.savePlayerSetting(player, PlayerSetting(setting(bold), "true"))
+
+        assertEquals(mapOf(bold to "true", style to "BOLD"), backend.saveCalls.last())
+        assertEquals("BOLD", SettingsService.getSettingValueOrDefault(player, style))
     }
 
     @Test

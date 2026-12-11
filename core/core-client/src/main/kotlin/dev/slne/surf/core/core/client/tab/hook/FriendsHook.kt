@@ -7,6 +7,7 @@ import dev.slne.surf.core.api.settings.setting.SettingKeys
 import dev.slne.surf.core.core.client.friends.FriendsClient
 import dev.slne.surf.core.core.client.friends.redis.event.FriendsAction
 import dev.slne.surf.core.core.client.friends.redis.event.FriendsRedisEvent
+import dev.slne.surf.core.core.client.settings.service.FriendHighlightSettings
 import dev.slne.surf.core.core.client.settings.service.SettingsService
 import dev.slne.surf.core.core.client.tab.service.TablistService
 import dev.slne.surf.redis.event.OnRedisEvent
@@ -27,7 +28,7 @@ object FriendsHook {
     fun highlightStyle(viewerUuid: UUID, targetUuid: UUID): FriendHighlightStyle {
         if (viewerUuid == targetUuid || !FriendsClient.isLoaded) return FriendHighlightStyle.NONE
 
-        val style = SurfSettingsApi.getSettingValue(viewerUuid, SettingKeys.FRIEND_HIGHLIGHT_STYLE)
+        val style = chosenStyle(viewerUuid)
         if (style == FriendHighlightStyle.NONE || !SurfFriendsApi.hasFriendship(viewerUuid, targetUuid)) {
             return FriendHighlightStyle.NONE
         }
@@ -36,12 +37,23 @@ object FriendsHook {
     }
 
     /**
-     * Refreshes a viewer's tab list when they change the setting. Friendship changes arrive through
-     * [onFriendsEvent], which must be subscribed to the Redis connection separately.
+     * The highlight style of [viewerUuid], also honouring the legacy boolean an older server may
+     * have saved (see [FriendHighlightSettings.effectiveStyle]).
+     */
+    @Suppress("DEPRECATION")
+    private fun chosenStyle(viewerUuid: UUID): FriendHighlightStyle = FriendHighlightSettings.effectiveStyle(
+        SurfSettingsApi.getSettingValue(viewerUuid, SettingKeys.FRIEND_HIGHLIGHT_STYLE),
+        SurfSettingsApi.getSettingValue(viewerUuid, SettingKeys.FRIEND_HIGHLIGHT_BOLD),
+    )
+
+    /**
+     * Refreshes a viewer's tab list when they change the setting (or an older server changes the
+     * legacy boolean). Friendship changes arrive through [onFriendsEvent], which must be subscribed
+     * to the Redis connection separately.
      */
     fun createListeners() {
         SettingsService.onPlayerSettingsChanged { playerUuid, settingNames ->
-            if (SettingKeys.FRIEND_HIGHLIGHT_STYLE.name in settingNames) {
+            if (settingNames.any { it in FriendHighlightSettings.settingNames }) {
                 TablistService.refreshFriendHighlights(playerUuid)
             }
         }

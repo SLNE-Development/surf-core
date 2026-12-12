@@ -85,6 +85,8 @@ object SettingsService {
     private val registryWriteLock = Mutex()
     private val playerCache = ConcurrentHashMap<UUID, PlayerSettings>()
     private val changeListeners = CopyOnWriteArrayList<(playerUuid: UUID, settingNames: Set<String>) -> Unit>()
+    private val loadListeners = CopyOnWriteArrayList<(playerUuid: UUID) -> Unit>()
+    private val invalidateListeners = CopyOnWriteArrayList<(playerUuid: UUID) -> Unit>()
 
     @Volatile
     internal var backend: SettingsBackend = SettingsBackend.Remote
@@ -96,6 +98,19 @@ object SettingsService {
      */
     fun onPlayerSettingsChanged(listener: (playerUuid: UUID, settingNames: Set<String>) -> Unit) {
         changeListeners.add(listener)
+    }
+
+    /**
+     * Calls [listener] whenever the values of a player are loaded into this server's cache: after
+     * they are cached and before the [onPlayerSettingsChanged] listeners hear of them.
+     */
+    fun onPlayerSettingsLoaded(listener: (playerUuid: UUID) -> Unit) {
+        loadListeners.add(listener)
+    }
+
+    /** Calls [listener] whenever the cached values of a player are dropped from this server. */
+    fun onPlayerSettingsInvalidated(listener: (playerUuid: UUID) -> Unit) {
+        invalidateListeners.add(listener)
     }
 
     private fun notifyChanged(playerUuid: UUID, settingNames: Set<String>) {
@@ -253,6 +268,9 @@ object SettingsService {
         }
 
         playerCache[playerUuid] = PlayerSettings(byName)
+        for (listener in loadListeners) {
+            listener(playerUuid)
+        }
         notifyChanged(playerUuid, byName.keys.toSet())
     }
 
@@ -302,6 +320,9 @@ object SettingsService {
 
     fun invalidatePlayerSettingsCache(playerUuid: UUID) {
         playerCache.remove(playerUuid)
+        for (listener in invalidateListeners) {
+            listener(playerUuid)
+        }
     }
 
     /**

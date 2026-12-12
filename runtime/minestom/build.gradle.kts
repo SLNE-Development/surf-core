@@ -23,6 +23,9 @@ dependencies {
     api(projects.surfCoreApiMinestom)
 
     compileOnly(libs.luckperms.api)
+
+    // Commands with suspending executors log through Flogger (NetworkCommandTreeTest).
+    testRuntimeOnly(libs.flogger.system.backend)
 }
 
 // Lets Minestom's test environment connect players outside virtual threads (minimap tests).

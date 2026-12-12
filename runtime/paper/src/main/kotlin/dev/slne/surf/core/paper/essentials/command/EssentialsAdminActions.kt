@@ -5,8 +5,9 @@ import dev.slne.surf.core.paper.essentials.PaperEssentialsFeature
 import dev.slne.surf.core.paper.essentials.command.minecraft.restartAction
 
 /**
- * The actions of `/surfcore essentials`: the team and admin tools of essentials. `/fly`, `/heal`
- * and `/restart` stay top-level shortcuts of their actions.
+ * The actions of `/surfcore essentials`: the team and admin tools of essentials. Each is also a
+ * top-level command under its former surf-essentials label
+ * ([dev.slne.surf.core.core.common.command.AdminShortcuts]).
  */
 fun essentialsAdminActions(): List<PaperAdminAction> = buildList {
     add(flyAction())
@@ -31,7 +32,7 @@ fun essentialsAdminActions(): List<PaperAdminAction> = buildList {
     add(fillStackAction())
     add(knightAction())
 
-    if (!PaperEssentialsFeature.isSurvivalServer()) {
+    if (!PaperEssentialsFeature.hasSurvivalPlugin()) {
         add(makeSpecialAction())
     }
 }

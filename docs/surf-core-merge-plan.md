@@ -237,6 +237,12 @@ god|speed|tpr|top|tpoffline|gmoffline|skin|hurt|strike|itemedit|tool|spawner|wor
 not change with the path. `docs/command-conventions.md` is updated accordingly (team commands no
 longer have their own roots apart from the shortcuts).
 
+**Amended in 3.3:** nobody typed the long forms, so every `/surfcore essentials` action is a
+top-level command again under its former surf-essentials label and aliases (plus its action name),
+and the `/surfcore network` actions are `/nlist`, `/ninfo`, `/nsend`, `/nserver`, `/nmaxplayers`,
+`/lastseen`, `/nbroadcast`, `/ntp` again; each needs only its own node, the long forms stay. See
+`docs/command-migration.md`, "Essentials commands" and "Network and core commands".
+
 ## 4. Build server without proxy (standalone mode)
 
 `config.yml` of `surf-core-paper` gets `standalone: false`. With `true` the Paper server creates the

@@ -86,7 +86,7 @@ All bugs B1–B13 and every row above are done on Paper; unit tests cover the pu
   world. `time add` accepts negative values through its own parser.
 - `enchant … 0` removes the enchantment (vanilla: no-op). `weather … infinite` stays an essentials
   addition. `summon` keeps the source rotation (essentials addition).
-- `damage` is its own vanilla-shaped command; `hurt` (many entities) moved to `/surfcore essentials hurt`.
+- `damage` is its own vanilla-shaped command; `hurt` (many entities) is `/hurt`, long form `/surfcore essentials hurt`.
 - `world load` only accepts folder names matching `[a-zA-Z0-9_-]{1,64}`.
 - CommandAPI's `CommandTree` ignores `optional = true`; every tree attaches an executor at each level
   where the command may end.

@@ -370,8 +370,10 @@ changed. The complete old → new mapping is in [command-migration.md](command-m
 - [ ] Team ranks: `surf.core.team.*` (or the single `surf.core.team.<name>` nodes) plus the
       bypasses they had before (`surf.core.chat.ignore.exempt`, `surf.core.vanish.bypass`,
       `surf.core.friends.cooldown.bypass`, `surf.core.maintenance.bypass`,
-      `surf.core.commandcontrol.bypass`, …). Team ranks that use `/surfcore essentials …` tools
-      also need `surf.core.admin` (to see `/surfcore`) plus the specific action nodes.
+      `surf.core.commandcontrol.bypass`, …). The essentials tools and network commands are
+      top-level commands again (`/god`, `/tpoff`, `/ntp`, `/nlist`, …) and need only their own
+      action nodes; only ranks that use the long forms `/surfcore essentials …` or
+      `/surfcore network …` also need `surf.core.admin` (to see `/surfcore`).
 - [ ] Transaction: `/balance` and `/pay` (`surf.core.command.balance`, `.pay`) are part of the
       default group's list. Grant
       `surf.core.team.balance.others` to the ranks that had `surf.transaction.command.balance.other`.
@@ -481,3 +483,30 @@ the remembered server from the sync maps `surf-core:player:authentication` and
       map until it expires (at most 30 s), so the same client could use it once more on a new
       proxy. The window ends once every proxy is updated.
 
+## 15. Updating to 3.3 (top-level essentials and network commands)
+
+3.3 registers the essentials tools and network commands as top-level commands again and adds
+commandcontrol default groups for their labels (plus `v` in the group `vanish`).
+
+- [ ] **Before deploying the plugins, audit the permissions.** The top-level forms need only their
+      own node, no longer `surf.core.admin` as well. Check every group, including inherited
+      permissions (`lp group <group> permission info`, `lp user <user> permission check
+      <node>`), for:
+      - the wildcard `surf.core.command.*` (and `surf.core.*`, `*`): with it, a group gets
+        `/nsend all …`, `/nbroadcast`, `/nmaxplayers` and `/nserver`. Remove it from every group
+        that should not administrate the network (step 1 of
+        [command-migration.md](command-migration.md) already says not to grant it);
+      - direct grants of the network nodes `surf.core.command.networksend`, `.networkbroadcast`,
+        `.nservermaxplayers`, `.networkserver`, `.networkteleport`, `.networklist`, `.info`,
+        `.info.player`, `.info.server` and `.lastseen`: whoever holds one can now use the command
+        without `surf.core.admin`;
+      - the essentials admin nodes `surf.core.admin.<tool>` (`world`, `spawner`, `itemedit`, …),
+        which no longer need `surf.core.admin` for the top-level form either.
+- [ ] Deploy the microservice first: it seeds the new default groups on start and announces them,
+      so running servers reload their groups.
+- [ ] `/surfcore commandcontrol list`: default groups somebody edited (or deleted, which keeps an
+      empty edited row) are never refreshed. Check `vanish`, `top` and `lastseen` and add the new
+      labels yourself (`/surfcore commandcontrol add vanish v`, `… add top teleporttop tptop`).
+- [ ] A global group of your own that is named like one of the new defaults (`world`, `tool`,
+      `skin`, `restart`, `repair`, `ntp`, `nlist`, …) keeps the name, so that default is not
+      seeded: add the labels to your group or rename it.

@@ -19,7 +19,9 @@ private val builtinSettings: List<SettingKey<*>> = listOf(
     SettingKeys.FRIEND_REQUEST_NOTIFICATIONS,
     SettingKeys.FRIEND_NOTIFICATIONS,
     SettingKeys.FRIEND_SOUNDS,
-    SettingKeys.FRIEND_HIGHLIGHT_BOLD,
+    // still read and written by older servers and API consumers, see FriendHighlightSettings
+    @Suppress("DEPRECATION") SettingKeys.FRIEND_HIGHLIGHT_BOLD,
+    SettingKeys.FRIEND_HIGHLIGHT_STYLE,
     SettingKeys.SHOW_NAMETAGS,
     SettingKeys.AUTO_QUEUE_AFTER_RECONNECT,
     SettingKeys.LANGUAGE_OVERRIDE,

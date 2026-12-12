@@ -210,10 +210,15 @@ object SettingsService {
 
     /**
      * [savePlayerSetting] for several values of [playerUuid]: stored in one call and one
-     * transaction, so either all of them are stored (and cached) or none.
+     * transaction, so either all of them are stored (and cached) or none. Settings that are kept
+     * in step with another one ([FriendHighlightSettings]) bring that one's value along.
      */
-    suspend fun savePlayerSettings(playerUuid: UUID, playerSettings: Collection<PlayerSetting>) {
-        if (playerSettings.isEmpty()) return
+    suspend fun savePlayerSettings(playerUuid: UUID, requested: Collection<PlayerSetting>) {
+        if (requested.isEmpty()) return
+
+        val playerSettings = FriendHighlightSettings.withLinkedValues(playerUuid, requested) { uuid, name ->
+            if (isCached(uuid)) getSettingValueOrDefault(uuid, name) else null
+        }
 
         val values = LinkedHashMap<String, String>(playerSettings.size)
         for (playerSetting in playerSettings) {

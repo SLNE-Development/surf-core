@@ -1,7 +1,9 @@
 package dev.slne.surf.core.core.client.tab.hook
 
+import dev.slne.surf.core.api.settings.setting.FriendHighlightStyle
 import dev.slne.surf.core.core.client.friends.FriendsClient
 import java.util.*
+import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertThrows
@@ -11,7 +13,7 @@ class FriendsHookWithoutFriendsTest {
     @Test
     fun `nobody is highlighted when the friends lists are not loaded`() {
         assertFalse(FriendsClient.isLoaded)
-        assertFalse(FriendsHook.highlights(UUID.randomUUID(), UUID.randomUUID()))
+        assertEquals(FriendHighlightStyle.NONE, FriendsHook.highlightStyle(UUID.randomUUID(), UUID.randomUUID()))
     }
 
     @Test

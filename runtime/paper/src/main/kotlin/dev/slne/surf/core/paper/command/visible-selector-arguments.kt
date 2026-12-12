@@ -53,13 +53,6 @@ internal fun hiddenFrom(
     return !viewer.maySee(entity.uniqueId, visibility)
 }
 
-/** [entities] without the players [sender] may not see. */
-internal fun <T> visibleTo(
-    sender: CommandSender,
-    entities: Collection<T>,
-    visibility: PlayerVisibility = PlayerVisibility.network,
-): List<T> = entities.filterNot { hiddenFrom(sender, it, visibility) }
-
 private fun notFound(key: String) =
     CustomArgument.CustomArgumentException.fromAdventureComponent(Component.translatable(key))
 
@@ -116,7 +109,8 @@ internal fun excludingNames(selector: String, names: Collection<String>): String
 private fun <T : Entity> reselect(sender: CommandSender, selector: String, type: Class<T>): List<T> =
     Bukkit.selectEntities(sender, selector).filterIsInstance(type)
 
-private fun <T : Entity> visible(info: CustomArgument.CustomArgumentInfo<*>, resolved: List<T>, type: Class<T>): List<T> =
+/** What a selector argument [resolved] for the sender of [info], without the players they may not see ([resolveVisible]). */
+internal fun <T : Entity> visible(info: CustomArgument.CustomArgumentInfo<*>, resolved: List<T>, type: Class<T>): List<T> =
     resolveVisible(
         input = info.input(),
         resolved = resolved,

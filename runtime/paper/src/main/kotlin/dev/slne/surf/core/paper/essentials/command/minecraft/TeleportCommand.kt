@@ -1,7 +1,7 @@
 package dev.slne.surf.core.paper.essentials.command.minecraft
 
+import dev.slne.surf.core.paper.command.visible
 import dev.slne.surf.core.paper.command.visibleEntitySelectorArgumentManyEntities
-import dev.slne.surf.core.paper.command.visibleTo
 import dev.slne.surf.core.paper.command.visibleEntitySelectorArgumentOneEntity
 import com.github.shynixn.mccoroutine.folia.launch
 import dev.jorel.commandapi.arguments.Argument
@@ -52,22 +52,37 @@ private class TeleportDestinationArgument(nodeName: String) :
     CustomArgument<TeleportDestination, Collection<*>>(
         EntitySelectorArgument.ManyEntities(nodeName, true) as Argument<Collection<*>>,
         { info ->
-            // Players the sender may not see (vanish) are left out, as if the selector missed them.
-            val entities = visibleTo(info.sender(), info.currentInput())
+            // Players the sender may not see (vanish) leave the pool before the selector's sort
+            // and limit decide, so `@r` and `@p` pick a visible player.
+            val entities = visible(info, info.currentInput().filterIsInstance<Entity>(), Entity::class.java)
             when {
                 entities.size > 1 -> throw argumentError(info.sender(), "essentials.teleport.one-destination")
-                entities.size == 1 -> TeleportDestination.Local(entities.first() as Entity)
+                entities.size == 1 -> TeleportDestination.Local(entities.first())
                 info.input().startsWith("@") -> throw argumentError(info.sender(), "essentials.teleport.no-entity")
                 else -> TeleportDestination.Network(info.input())
             }
         },
     ) {
     init {
-        includeSuggestions(ArgumentSuggestions.stringCollection { info ->
-            PlayerVisibility.network.onlinePlayerNames(info.sender.asPlayerViewer(), info.currentArg.orEmpty())
+        // Replaced, not included: included suggestions make CommandAPI ask the vanilla entity type,
+        // which throws on 26.4 unless the CommandAPI build converts the context ("Invalid context").
+        replaceSuggestions(ArgumentSuggestions.stringCollection { info ->
+            val input = info.currentArg.orEmpty()
+            selectorSuggestions(input, info.sender.hasPermission(SELECTOR_PERMISSION)) +
+                PlayerVisibility.network.onlinePlayerNames(info.sender.asPlayerViewer(), input)
         })
     }
 }
+
+/** The plain entity selectors; their options (`@e[type=…]`) are only completed by vanilla. */
+private val SELECTORS = listOf("@a", "@e", "@n", "@p", "@r", "@s")
+
+/** Paper's node for using entity selectors (operators hold it). */
+private const val SELECTOR_PERMISSION = "minecraft.command.selector"
+
+/** The selectors starting with [input] (ignoring case), for a sender [allowed] to use selectors. */
+internal fun selectorSuggestions(input: String, allowed: Boolean): List<String> =
+    if (!allowed) emptyList() else SELECTORS.filter { it.startsWith(input, ignoreCase = true) }
 
 /**
  * `/teleport` (`/tp`) after the vanilla 26.3 tree, for any source (console, command blocks,

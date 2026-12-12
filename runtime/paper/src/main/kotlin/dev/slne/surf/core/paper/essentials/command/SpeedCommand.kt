@@ -36,6 +36,8 @@ fun speedAction() = PaperAdminAction(
     CorePermissions.Essentials.SPEED_COMMAND,
     "essentials.admin.help.speed",
     "both|walk|fly [speed] [players]",
+    // top level only, as in the former surf-essentials: `/speed` resets both, `/speed <speed> [players]` sets both
+    shortcutForms = listOf({ configureSpeed(SpeedKind.BOTH) }),
 ) {
     subcommand("both") {
         configureSpeed(SpeedKind.BOTH)

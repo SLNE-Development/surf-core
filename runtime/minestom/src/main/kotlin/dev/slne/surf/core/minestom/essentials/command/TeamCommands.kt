@@ -7,7 +7,6 @@ import dev.slne.surf.api.minestom.command.argument.DoubleArgument
 import dev.slne.surf.api.minestom.command.argument.StringArgument
 import dev.slne.surf.api.minestom.command.dsl.anyExecutor
 import dev.slne.surf.api.minestom.command.dsl.anyExecutorSuspend
-import dev.slne.surf.api.minestom.command.dsl.commandAPICommand
 import dev.slne.surf.api.minestom.command.dsl.commandTree
 import dev.slne.surf.api.minestom.command.dsl.entityArgument
 import dev.slne.surf.api.minestom.command.dsl.gameModeArgument
@@ -111,10 +110,7 @@ private fun checkGameModePermission(sender: CommandSender, gameMode: GameMode) {
     }
 }
 
-// ---------------------------------------------------------------- fly / heal (shortcut + long form)
-
-fun flyShortcut() = commandAPICommand("fly") { configureFly() }
-fun healShortcut() = commandAPICommand("heal") { configureHeal() }
+// ---------------------------------------------------------------- fly / heal
 
 internal fun CommandAPICommand.configureFly() {
     withPermission(CorePermissions.Essentials.FLY_COMMAND)

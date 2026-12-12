@@ -2,7 +2,6 @@ package dev.slne.surf.core.paper.essentials.command.minecraft
 
 import dev.jorel.commandapi.CommandAPICommand
 import dev.jorel.commandapi.kotlindsl.anyExecutor
-import dev.jorel.commandapi.kotlindsl.commandAPICommand
 import dev.jorel.commandapi.kotlindsl.subcommand
 import dev.slne.surf.api.core.font.toSmallCaps
 import dev.slne.surf.api.core.messages.adventure.sound
@@ -85,23 +84,18 @@ fun isRestartJoinBlocked() = isJoinBlocked(restartPhase.get(), restartConfig.joi
 /**
  * `/surfcore essentials restart schedule [delay [reason]]`, `… restart cancel`. Below `/surfcore`
  * the schedule form needs its own literal: CommandAPI appends nested subcommand literals after the
- * parent's arguments, so optional arguments next to `cancel` would break `/surfcore`.
+ * parent's arguments, so optional arguments next to `cancel` would break `/surfcore`. The top-level
+ * `/restart` also takes `/restart [delay [reason]]`.
  */
 fun restartAction() = PaperAdminAction(
     "restart",
     CorePermissions.Essentials.RESTART_COMMAND,
     "essentials.admin.help.restart",
     "schedule [delay [reason]] | cancel",
+    shortcutForms = listOf({ configureRestartSchedule() }),
 ) {
     subcommand("schedule") { configureRestartSchedule() }
     configureRestartCancel()
-}
-
-/** The shortcut `/restart [delay [reason]]`, `/restart cancel`. */
-fun restartCommand() = commandAPICommand("restart") {
-    withPermission(CorePermissions.Essentials.RESTART_COMMAND)
-    configureRestartCancel()
-    configureRestartSchedule()
 }
 
 private fun CommandAPICommand.configureRestartCancel() {

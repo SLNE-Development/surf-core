@@ -1,13 +1,14 @@
 package dev.slne.surf.core.paper.essentials
 
+import dev.slne.surf.core.paper.command.registerAdminShortcuts
 import dev.slne.surf.core.paper.essentials.command.*
 import dev.slne.surf.core.paper.essentials.command.minecraft.*
 import dev.slne.surf.core.paper.essentials.command.table.*
 
 /**
- * The top-level commands of essentials: player commands, the vanilla overrides and the shortcuts
- * `/fly`, `/heal`, `/restart`. Team and admin tools are actions of `/surfcore essentials`, see
- * [essentialsAdminActions].
+ * The top-level commands of essentials: player commands, the vanilla overrides and the team and
+ * admin tools, which are the actions of `/surfcore essentials` ([essentialsAdminActions]) under
+ * their former surf-essentials labels ([registerAdminShortcuts]).
  */
 object PaperCommandManager {
     fun registerAll() {
@@ -44,10 +45,8 @@ object PaperCommandManager {
         executeCommandAdditions()
         timeCommand()
 
-        // Shortcuts of /surfcore essentials
-        flyCommand()
-        healCommand()
-        restartCommand()
+        // Team and admin tools: top-level forms of /surfcore essentials
+        registerAdminShortcuts(PaperEssentialsFeature.adminSubtrees())
 
         // Player commands
         hatCommand()

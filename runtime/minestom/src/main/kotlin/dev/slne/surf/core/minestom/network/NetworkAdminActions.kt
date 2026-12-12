@@ -42,23 +42,23 @@ fun networkAdminActions(): List<MinestomAdminAction> = listOf(
     ) {
         anyExecutor { sender, _ -> NetworkCommands.networkInfo(sender) }
 
-        subcommand("player") {
+        withSubcommand(subcommand("player") {
             withPermission(CorePermissions.Network.COMMAND_INFO_PLAYER)
             playerArgument("player")
             anyExecutorSuspend { sender, args ->
                 val player: SurfPlayer by args
                 NetworkCommands.playerInfo(sender, sender.asPlayerViewer(), player)
             }
-        }
+        })
 
-        subcommand("server") {
+        withSubcommand(subcommand("server") {
             withPermission(CorePermissions.Network.COMMAND_INFO_SERVER)
             surfServerArgument("server")
             anyExecutor { sender, args ->
                 val server: CommonSurfServer by args
                 NetworkCommands.serverInfo(sender, server)
             }
-        }
+        })
     },
 
     MinestomAdminAction(
@@ -67,7 +67,7 @@ fun networkAdminActions(): List<MinestomAdminAction> = listOf(
         "network.admin.help.send",
         "player <player> <server> | server <server> <target> | all <target> | current <target>",
     ) {
-        subcommand("player") {
+        withSubcommand(subcommand("player") {
             playerArgument("player")
             surfServerArgument("server")
             anyExecutorSuspend { sender, args ->
@@ -75,9 +75,9 @@ fun networkAdminActions(): List<MinestomAdminAction> = listOf(
                 val server: CommonSurfServer by args
                 NetworkCommands.sendPlayer(sender, player, server)
             }
-        }
+        })
 
-        subcommand("server") {
+        withSubcommand(subcommand("server") {
             surfServerArgument("server")
             surfServerArgument("target")
             anyExecutorSuspend { sender, args ->
@@ -85,24 +85,24 @@ fun networkAdminActions(): List<MinestomAdminAction> = listOf(
                 val target: CommonSurfServer by args
                 NetworkCommands.sendPlayers(sender, server.getPlayers(), target, server.name)
             }
-        }
+        })
 
-        subcommand("all") {
+        withSubcommand(subcommand("all") {
             surfServerArgument("target")
             anyExecutorSuspend { sender, args ->
                 val target: CommonSurfServer by args
                 NetworkCommands.sendPlayers(sender, SurfCoreApi.onlinePlayers(), target, null)
             }
-        }
+        })
 
-        subcommand("current") {
+        withSubcommand(subcommand("current") {
             surfServerArgument("target")
             anyExecutorSuspend { sender, args ->
                 val target: CommonSurfServer by args
                 val current = SurfServer.current()
                 NetworkCommands.sendPlayers(sender, current.getPlayers(), target, current.name)
             }
-        }
+        })
     },
 
     MinestomAdminAction("server", CorePermissions.Network.COMMAND_NETWORK_SERVER, "network.admin.help.server", "<server>") {

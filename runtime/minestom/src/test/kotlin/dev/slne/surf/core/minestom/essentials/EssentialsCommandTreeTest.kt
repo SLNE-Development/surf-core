@@ -4,25 +4,21 @@ package dev.slne.surf.core.minestom.essentials
 
 import dev.slne.surf.api.minestom.command.CommandAPI
 import dev.slne.surf.api.minestom.command.CommandAPICommand
-import dev.slne.surf.api.minestom.command.CommandDefinition
-import dev.slne.surf.api.minestom.command.RegisteredCommand
 import dev.slne.surf.api.minestom.command.dsl.subcommand
-import dev.slne.surf.api.minestom.command.internal.CommandAPIPlatform
 import dev.slne.surf.api.shared.api.util.InternalSurfApi
+import dev.slne.surf.core.core.common.command.AdminShortcuts
+import dev.slne.surf.core.minestom.command.RecordingCommandPlatform
 import dev.slne.surf.core.minestom.essentials.command.attributeCommand
 import dev.slne.surf.core.minestom.essentials.command.clearCommand
 import dev.slne.surf.core.minestom.essentials.command.damageCommand
 import dev.slne.surf.core.minestom.essentials.command.effectCommand
 import dev.slne.surf.core.minestom.essentials.command.enchantmentCommand
 import dev.slne.surf.core.minestom.essentials.command.experienceCommand
-import dev.slne.surf.core.minestom.essentials.command.flyShortcut
 import dev.slne.surf.core.minestom.essentials.command.gameModeCommand
 import dev.slne.surf.core.minestom.essentials.command.giveCommand
-import dev.slne.surf.core.minestom.essentials.command.healShortcut
 import dev.slne.surf.core.minestom.essentials.command.killCommand
 import dev.slne.surf.core.minestom.essentials.command.listCommand
 import dev.slne.surf.core.minestom.essentials.command.registerPlayerCommands
-import dev.slne.surf.core.minestom.essentials.command.restartShortcut
 import dev.slne.surf.core.minestom.essentials.command.rideCommand
 import dev.slne.surf.core.minestom.essentials.command.soundCommand
 import dev.slne.surf.core.minestom.essentials.command.spectateCommand
@@ -35,7 +31,6 @@ import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
-import net.minestom.server.command.CommandSender
 import net.minestom.testing.Env
 import net.minestom.testing.EnvTest
 import org.junit.jupiter.api.Test
@@ -46,17 +41,8 @@ import org.junit.jupiter.api.Test
  */
 @EnvTest
 class EssentialsCommandTreeTest {
-    private val registered = mutableListOf<CommandDefinition>()
-
-    private val platform = object : CommandAPIPlatform {
-        override fun register(definition: CommandDefinition, namespace: String?): RegisteredCommand {
-            registered += definition
-            return RegisteredCommand(definition.name, definition.aliases, namespace)
-        }
-
-        override fun unregister(name: String) = false
-        override fun execute(sender: CommandSender, input: String) = 0
-    }
+    private val platform = RecordingCommandPlatform()
+    private val registered get() = platform.registered
 
     @BeforeTest
     fun install() = CommandAPI.installPlatform(platform)
@@ -85,11 +71,10 @@ class EssentialsCommandTreeTest {
         attributeCommand()
         damageCommand()
         soundCommand()
-        flyShortcut()
-        healShortcut()
-        restartShortcut()
+        EssentialsMinestomFeature.registerShortcuts()
 
-        assertEquals(28, registered.size)
+        // 25 commands plus the 17 top-level forms of /surfcore essentials (fly, god, teleportrandom, …)
+        assertEquals(42, registered.size)
     }
 
     @Test
@@ -105,5 +90,13 @@ class EssentialsCommandTreeTest {
         })
 
         assertTrue(command.toDefinition().paths.isNotEmpty())
+    }
+
+    @Test
+    fun `a top-level form needs the node its commandcontrol group opens`(@Suppress("UNUSED_PARAMETER") env: Env) {
+        for (action in EssentialsMinestomFeature.adminActions()) {
+            val shortcut = AdminShortcuts.forAction(AdminShortcuts.ESSENTIALS, action.name) ?: continue
+            assertEquals(shortcut.permission, action.permission, action.name)
+        }
     }
 }

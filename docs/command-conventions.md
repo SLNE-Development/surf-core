@@ -8,18 +8,27 @@ Every command of surf-core follows these rules, on Paper, Minestom and Velocity 
 |------|-----|-------|------------|
 | Player | every player | one root command per feature (`/friend`, `/clan`, …) plus a few short aliases | `surf.core.command.<feature>[.<sub>]` |
 | Team | staff in game (moderation tools used while playing) | own root command | `surf.core.team.<name>` |
-| Admin | administration, maintenance, debugging | **only** below `/surfcore` | `surf.core.admin.<feature>.<action>` |
+| Admin | administration, maintenance, debugging | **only** below `/surfcore` (exceptions: the essentials tools and network commands, see below) | `surf.core.admin.<feature>.<action>` |
 
 - **Admin** means: reloads, cache resets, recalculations, debug switches, server-wide toggles,
   lookups in stored data, deleting other people's data, pausing queues. All of it lives under one
   command: `/surfcore <feature> <action> [arguments]`. There are no other admin roots
   (`/playtimeadmin`, `/surftab`, `/surfchat`, `/surfcontentcreator`, `/minimapcompanion`,
   `/squeue`, `/squeue-velocity`, `/surfsocial`, `/clan admin …` are gone).
-- **Team** commands are the moderation tools staff use while playing. Only these shortcuts stay
-  top level: `/vanish` (`/v`), `/teamchat` (`/tc`), `/fly`, `/heal`, `/restart`; each has a long
-  form below `/surfcore` (`/surfcore vanish toggle|spectate`, `/surfcore chat teamchat`, …). Every
-  other team tool lives below `/surfcore <feature>` only, e.g. `/surfcore chat spy …` and
-  `/surfcore chat slowchat …` (plan §3, "Where team and admin commands live").
+- **Team** commands are the moderation tools staff use while playing. These stay top level:
+  `/vanish` (`/v`), `/teamchat` (`/tc`) and every tool of `/surfcore essentials` (team and admin
+  nodes alike) under its former surf-essentials label, its old aliases and its action name
+  (`/fly`, `/heal`, `/restart`, `/god`, `/speed`, `/teleportrandom` `/tpr`, `/teleporttop` `/tptop`
+  `/top`, `/teleportoffline` `/tpo` `/tpoff`, `/gamemodeoffline` `/gmo`, `/skin`, `/world`, …; the
+  full list is in [command-migration.md](command-migration.md), "Essentials commands"). Each has a
+  long form below `/surfcore` (`/surfcore vanish toggle|spectate`, `/surfcore chat teamchat`,
+  `/surfcore essentials <action>`) and needs only its own node, not `surf.core.admin`. The labels
+  of these top-level forms are kept in one table (`AdminShortcuts`, core-common) that Paper,
+  Minestom and the commandcontrol defaults read; it also holds the network commands of the former
+  surf-core 2.x (`/nlist`, `/ninfo`, `/nsend`, `/nserver`, `/nmaxplayers`, `/lastseen`,
+  `/nbroadcast`, `/ntp` for `/surfcore network …`). Every other team tool lives below
+  `/surfcore <feature>` only, e.g. `/surfcore chat spy …` and `/surfcore chat slowchat …` (plan §3,
+  "Where team and admin commands live", amended in 3.3).
 - **Player** commands are everything a normal player uses.
 
 ## 2. `/surfcore`

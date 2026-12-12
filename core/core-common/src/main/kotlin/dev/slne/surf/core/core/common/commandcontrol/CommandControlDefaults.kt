@@ -1,6 +1,7 @@
 package dev.slne.surf.core.core.common.commandcontrol
 
 import dev.slne.surf.core.core.common.config.ConfigScope
+import dev.slne.surf.core.core.common.command.AdminShortcuts
 import dev.slne.surf.core.core.common.permission.CorePermissions
 
 /**
@@ -27,7 +28,6 @@ object CommandControlDefaults {
             group("profile", CorePermissions.Profile.COMMAND_PROFILE, "profile"),
             group("hub", CorePermissions.Hub.COMMAND_HUB, "hub", "lobby", "l"),
             group("whereami", CorePermissions.Hub.COMMAND_WHERE_AM_I, "whereami"),
-            group("lastseen", CorePermissions.Network.COMMAND_LAST_SEEN, "lastseen"),
             group("balance", CorePermissions.Transaction.COMMAND_BALANCE, "balance", "bal", "konto", "money"),
             group("pay", CorePermissions.Transaction.COMMAND_PAY, "pay", "bezahlen", "überweisen"),
 
@@ -35,7 +35,6 @@ object CommandControlDefaults {
             group("spawn", CorePermissions.Essentials.SPAWN_COMMAND, "spawn"),
             group("ping", CorePermissions.Essentials.PING_COMMAND, "ping"),
             group("back", CorePermissions.Essentials.BACK_COMMAND, "back"),
-            group("top", CorePermissions.Essentials.TELEPORT_TOP_COMMAND, "top"),
             group("anvil", CorePermissions.Essentials.ANVIL_COMMAND, "anvil"),
             group("cartographytable", CorePermissions.Essentials.CARTOGRAPHY_TABLE_COMMAND, "cartographytable"),
             group("grindstone", CorePermissions.Essentials.GRINDSTONE_COMMAND, "grindstone"),
@@ -52,27 +51,27 @@ object CommandControlDefaults {
             group("list", CorePermissions.Essentials.LIST_COMMAND, "list"),
 
             // Team commands
-            group("vanish", CorePermissions.Vanish.TEAM_VANISH, "vanish"),
+            group("vanish", CorePermissions.Vanish.TEAM_VANISH, "vanish", "v"),
             group("teamchat", CorePermissions.Chat.TEAM_TEAMCHAT, "teamchat", "tc"),
             group("spy", CorePermissions.Chat.TEAM_SPY, "spy"),
             group("slowchat", CorePermissions.Chat.TEAM_SLOWCHAT, "slowchat"),
             group("death", CorePermissions.DeathMessages.TEAM_DEATH, "death"),
             group("gamemode", CorePermissions.Essentials.GAME_MODE_COMMAND, "gamemode", "gm"),
-            group("fly", CorePermissions.Essentials.FLY_COMMAND, "fly"),
-            group("god", CorePermissions.Essentials.GOD_COMMAND, "god"),
-            group("heal", CorePermissions.Essentials.HEAL_COMMAND, "heal"),
-            group("speed", CorePermissions.Essentials.SPEED_COMMAND, "speed"),
             group("teleport", CorePermissions.Essentials.TELEPORT_COMMAND, "teleport", "tp"),
             group("spectate", CorePermissions.Essentials.SPECTATE_COMMAND, "spectate"),
             group("clear", CorePermissions.Essentials.CLEAR_COMMAND, "clear"),
 
             // Administration
             group("surfcore", CorePermissions.Admin.ROOT, "surfcore"),
-        )
+        ) + adminShortcutGroups()
     }
 
     /** The names of [groups]. */
     val names: Set<String> by lazy { groups.mapTo(linkedSetOf()) { it.name } }
+
+    /** One group per top-level form of an admin action ([AdminShortcuts]). */
+    private fun adminShortcutGroups() =
+        AdminShortcuts.all.map { CommandGroup(ConfigScope.Global.key, it.group, it.permission, it.labels) }
 
     private fun group(name: String, permission: String, vararg commands: String) =
         CommandGroup(ConfigScope.Global.key, name, permission, commands.toList())

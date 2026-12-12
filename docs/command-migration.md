@@ -161,6 +161,14 @@ Paper and Minestom: `/surfcore`; Velocity: `/surfcorevelocity`. (surf-player 2.x
 | `/clan admin reload` | `/surfcore clan reload` (Velocity: `/surfcorevelocity clan reload`) |
 | `/clan admin invalidateAllCaches` | `/surfcore clan invalidatecaches` |
 | `/clan admin delete <clan>` | `/surfcore clan delete <clan>` |
+| – | `/surfcore clan setrole <clan> <player> <role>` (new: any role, a clan keeps at least one owner) |
+| – | `/surfcore clan transferowner <clan> <player>` (new: the previous owner becomes leader) |
+| – | `/surfcore clan kick <clan> <player>` (new) |
+| – | `/surfcore clan add <clan> <player> [role]` (new: without an invitation) |
+| – | `/surfcore clan description <set\|clear> <clan> [text]` (new) |
+| – | `/surfcore clan discord <set\|clear> <clan> [link]` (new: ignores the active member threshold) |
+| – | `/surfcore clan invites <clan>` (new: pending invitations of a clan) |
+| – | `/surfcore clan revokeinvite <clan> <player>` (new) |
 | – | `/surfcore friends cooldown clear <player> [target]` (new: deletes friend request cooldowns) |
 | `/playtimeadmin reload` | `/surfcore playtime reload` |
 | `/playtimeadmin streak recalculate <player>` | `/surfcore playtime recalculate <player>` |
@@ -427,6 +435,14 @@ The network actions keep their nodes (`surf.core.command.networklist`, `…netwo
 | `surf.clan.admin.reload` | `surf.core.admin.clan.reload` |
 | `surf.clan.admin.invalidateCache` | `surf.core.admin.clan.invalidatecaches` |
 | `surf.clan.admin.delete` | `surf.core.admin.clan.delete` |
+| – | `surf.core.admin.clan.setrole` |
+| – | `surf.core.admin.clan.transferowner` |
+| – | `surf.core.admin.clan.kick` |
+| – | `surf.core.admin.clan.add` |
+| – | `surf.core.admin.clan.description` |
+| – | `surf.core.admin.clan.discord` |
+| – | `surf.core.admin.clan.invites` |
+| – | `surf.core.admin.clan.revokeinvite` |
 
 ### Friends
 

@@ -123,3 +123,62 @@ check `SurfFeatures.isEnabled` or catch it. The README's feature table lists the
   `requiredService`.
 - Implementations are `object`s or classes referenced directly; `requiredService` is used only
   for the API entry points and the `<Feature>Platform` interfaces.
+
+## 6. Backward compatibility
+
+Backward compatibility is mandatory for all published API modules under `api/`:
+
+- `surf-core-api-common`
+- `surf-core-api-paper`
+- `surf-core-api-velocity`
+- `surf-core-api-minestom`
+
+Existing consumer source code must continue to compile against newer API versions, and plugins
+compiled against older versions must continue to run without recompilation or source modifications.
+
+Preserve all three forms of compatibility:
+
+- **Source compatibility:** Existing Kotlin and Java source code must continue to compile.
+- **Binary compatibility:** Previously compiled consumers must continue to link and execute against newer artifacts.
+- **Behavioral compatibility:** Existing API contracts and documented behavior must remain intact.
+
+### Evolving public APIs
+
+- Prefer additive changes over modifications to existing declarations.
+- Do not remove, rename or relocate published declarations without preserving compatible entry points.
+- Deprecate obsolete declarations using `@Deprecated`, including a meaningful message and `ReplaceWith` where applicable.
+- Keep deprecated declarations functional by delegating to their replacements.
+- Use `DeprecationLevel.HIDDEN`, synthetic compatibility shims or explicit bridge methods when obsolete signatures should no longer be exposed to new callers, but only where hiding them does not violate source compatibility (or has been separately approved).
+- When adding optional parameters to published final functions or constructors, prefer Kotlin's [`@IntroducedAt`](https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-introduced-at/) with the actual artifact version in which the parameter was introduced, where supported and applicable.
+- `@IntroducedAt` cannot be used on non-final methods, including abstract or interface methods. Where it cannot be used, preserve existing signatures through explicit overloads or compatibility bridges.
+- Do not rely on default arguments or `@JvmOverloads` alone to preserve Kotlin binary compatibility. Verify old JVM descriptors, including generated default-argument methods.
+- Do not change existing parameter names, parameter types, return types, visibility, receiver types or JVM signatures without preserving compatibility.
+- Do not change existing default argument values in a behaviorally incompatible way.
+- When evolving interfaces, account for existing third-party implementations. Do not introduce new abstract members that existing implementations cannot satisfy.
+- Treat changes to data classes, value classes, sealed hierarchies, enums, public inline functions and generated JVM methods with particular care.
+- Avoid introducing overloads that make previously valid calls ambiguous.
+
+### Internal implementations
+
+The API compatibility requirements do not apply to internal implementation classes in `core/`
+or implementation modules under `runtime/`. Internal code may be renamed, removed, reorganized
+or replaced without deprecation periods or compatibility shims.
+
+However, internal declarations that participate in the wire protocol must still follow the
+[wire compatibility policy](protocol.md#wire-compatibility).
+
+### Verification
+
+For changes affecting public APIs:
+
+- Inspect the impact on existing Kotlin and Java consumers.
+- Use ABI validation and compatibility checks where available.
+- Verify that previously compiled consumers continue to work against the new implementation.
+- Do not accept incompatible ABI changes merely to make validation pass.
+- Add regression tests for compatibility-sensitive changes where appropriate.
+
+The [compatibility-first policy](../AGENTS.md#compatibility-first-policy) applies even when a
+maintainer explicitly requests a breaking change. Investigate compatible alternatives first and
+obtain renewed, specific approval only after presenting the analysis. A version increment,
+including a major version increment, does not by itself authorize a breaking change. This policy
+takes precedence over API-shape conventions when evolving already published declarations.

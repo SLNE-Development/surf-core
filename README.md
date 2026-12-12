@@ -21,7 +21,7 @@ list the modules you need (the platform modules include `surf-core-api-common`):
 
 ```toml
 [versions]
-surf-core = "3.0.0"
+surf-core = "<newest version>"
 
 [libraries]
 surf-core-api-common = { module = "dev.slne.surf.core:surf-core-api-common", version.ref = "surf-core" }
@@ -348,6 +348,10 @@ Plugins ship their texts like surf-core does: in each player's language, editabl
 `/surfcore i18n set`, stored in the network's table. Files, rules and the test helper
 (`dev.slne.surf.core:surf-core-i18n`, `TranslationFiles.problems`) are in
 [docs/translations.md §9](docs/translations.md#9-texts-of-other-plugins).
+
+`PlayerLanguageChangeEvent` (previous and new language) is fired on the player's proxy and current
+server when their language changes, so texts rendered ahead (scoreboards, menus, lore) can be
+rendered again without waiting for a reconnect.
 
 ### Join requirements
 

@@ -69,6 +69,8 @@ chat.slowchat.wait: '<error-prefix/><error>Please wait a moment before you send 
 chat.msg.self: '<error-prefix/><error>You cannot send private messages to yourself.</error>'
 chat.msg.no-reply-target: '<error-prefix/><error>You have not received any private messages you could reply to yet.</error>'
 chat.msg.not-online: '<error-prefix/><error>The player is not online.</error>'
+chat.msg.refused-disabled: '<error-prefix/><error>The player does not accept direct messages.</error>'
+chat.msg.refused-friends-only: '<error-prefix/><error>The player only accepts direct messages from friends.</error>'
 # The other side of a private message as shown in it (plain texts)
 chat.msg.you-receiver: 'You'
 chat.msg.you-sender: 'You'

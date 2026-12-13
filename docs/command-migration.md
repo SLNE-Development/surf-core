@@ -124,6 +124,7 @@ is `[priority]`.
 | `/settings <setting> [on\|off]` | `/settings toggle <setting> [on\|off]` |
 | `/settings <setting> #info` | `/settings info <setting>` |
 | – | `/settings help` |
+| – | `/language <deutsch\|english\|auto>` (sets the setting `language:override`; node `surf.core.command.language`) |
 | `/link [code]`, `/unlink` (Velocity) | unchanged |
 | `/nick <name>`, `/nick #unnick` (Paper) | removed (nick feature removed) |
 | `/balance [currency [player]]`, `/bal`, `/konto`, `/money` (former surf-transaction) | unchanged |

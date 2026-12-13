@@ -189,18 +189,30 @@ class TabEntries {
         }
 
         if (!event.decorate) {
-            show(player, event.name, event.order, event.name.boldUsername(player.username))
+            show(
+                player,
+                event.name,
+                event.order,
+                event.name.styleUsername(player.username, TextDecoration.BOLD),
+                event.name.styleUsername(player.username, TextDecoration.UNDERLINED)
+            )
             return
         }
 
         clanTags.render(uuid, stillHere = { stillHere(player) }) { clan ->
             val decorated = decorate(event.name, player.username, uuid, clan)
-            show(player, decorated.name, event.order, decorated.friendName)
+            show(player, decorated.name, event.order, decorated.boldName, decorated.underlinedName)
         }
     }
 
-    private suspend fun show(player: TabPlayer, name: Component, order: Int, friendName: Component) {
-        val next = ShownEntry(player.audience, name, order, friendName)
+    private suspend fun show(
+        player: TabPlayer,
+        name: Component,
+        order: Int,
+        boldName: Component,
+        underlinedName: Component
+    ) {
+        val next = ShownEntry(player.audience, name, order, boldName, underlinedName)
         val previous = shown.put(player.uuid, next)
 
         if (previous?.sameAs(next) == true) return
@@ -222,20 +234,16 @@ class TabEntries {
     }
 
     /**
-     * Shows [entry] of [target] to [viewer]: the bold [ShownEntry.friendName] if the viewer
-     * highlights [target] as a friend, otherwise [ShownEntry.name]. Nothing is sent to viewers who
-     * do not have [target] in their tab list.
+     * Shows [entry] of [target] to [viewer]: the entry in the viewer's friend highlight style if
+     * the viewer highlights [target] as a friend, otherwise [ShownEntry.name]. Nothing is sent to
+     * viewers who do not have [target] in their tab list.
      *
      * The name is never broadcast, so each viewer gets exactly one packet and no intermediate name.
      */
     private suspend fun showTo(viewer: TabPlayer, target: TabPlayer, entry: ShownEntry) {
         if (!viewer.canSee(target)) return
 
-        val name = if (FriendsHook.highlights(viewer.uuid, target.uuid)) {
-            entry.friendName
-        } else {
-            entry.name
-        }
+        val name = entry.nameFor(FriendsHook.highlightStyle(viewer.uuid, target.uuid))
 
         part("tab entry", target.uuid, Unit) { viewer.showTabEntryOf(target, name) }
     }
@@ -278,7 +286,7 @@ class TabEntries {
         }
     }
 
-    private class Decorated(val name: Component, val friendName: Component)
+    private class Decorated(val name: Component, val boldName: Component, val underlinedName: Component)
 
     private fun decorate(name: Component, username: String, uuid: UUID, clan: Component?): Decorated {
         val vanish = part("vanish", uuid, Component.empty()) { vanishTag(uuid) }
@@ -293,20 +301,25 @@ class TabEntries {
             append(afk)
         }
 
-        return Decorated(build(name), build(name.boldUsername(username)))
+        return Decorated(
+            build(name),
+            build(name.styleUsername(username, TextDecoration.BOLD)),
+            build(name.styleUsername(username, TextDecoration.UNDERLINED))
+        )
     }
 
     /**
-     * Marks only [username] in bold, never the whole name: rank prefixes are bitmap glyphs laid
-     * out with negative-space characters, and bold widens every glyph by a pixel, which stretches
-     * the prefix background and shifts its letters. If [username] is not one piece of text within
-     * the name, the name stays as it is.
+     * Applies [decoration] to only [username], never the whole name: rank prefixes are bitmap
+     * glyphs laid out with negative-space characters, and bold widens every glyph by a pixel,
+     * which stretches the prefix background and shifts its letters (an underline would run
+     * through the prefix as well). If [username] is not one piece of text within the name, the
+     * name stays as it is.
      */
-    private fun Component.boldUsername(username: String): Component = replaceText(
+    private fun Component.styleUsername(username: String, decoration: TextDecoration): Component = replaceText(
         TextReplacementConfig.builder()
             .matchLiteral(username)
             .once()
-            .replacement { match: TextComponent.Builder -> match.decorate(TextDecoration.BOLD) }
+            .replacement { match: TextComponent.Builder -> match.decorate(decoration) }
             .build()
     )
 

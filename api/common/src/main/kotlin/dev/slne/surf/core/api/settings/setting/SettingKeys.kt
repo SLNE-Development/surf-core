@@ -14,8 +14,13 @@ object SettingKeys {
         key("chat", "advancement-messages"),
         defaultValue = AdvancementMessageVisibility.ALL
     )
+    /** Whether the player accepts private messages at all; [DIRECT_MESSAGE_SENDERS] narrows down from whom. */
     val DIRECT_MESSAGES =
         SettingKey.ofBoolean(key("chat", "direct-messages"), defaultValue = true)
+
+    /** From whom the player accepts private messages while [DIRECT_MESSAGES] is on. */
+    val DIRECT_MESSAGE_SENDERS =
+        SettingKey.ofEnum(key("chat", "direct-message-senders"), defaultValue = DirectMessageSenders.EVERYONE)
     val CONNECTION_MESSAGES = SettingKey.ofBoolean(
         key("chat", "connection-messages"),
         defaultValue = true
@@ -45,9 +50,23 @@ object SettingKeys {
     val FRIEND_SOUNDS =
         SettingKey.ofBoolean(key("friend", "sounds"), defaultValue = true)
 
-    /** Whether the player sees the names of their friends in bold in the tab list. */
+    /**
+     * Whether the player sees the names of their friends highlighted in the tab list at all.
+     *
+     * Kept in step with [FRIEND_HIGHLIGHT_STYLE]: it is `false` exactly when the style is
+     * [FriendHighlightStyle.NONE]. Saving `false` turns the highlighting off, saving `true` turns
+     * it back on (in bold if no other style was chosen).
+     */
+    @Deprecated(
+        "Friends can be highlighted in several styles now; read and save FRIEND_HIGHLIGHT_STYLE instead.",
+        ReplaceWith("FRIEND_HIGHLIGHT_STYLE"),
+    )
     val FRIEND_HIGHLIGHT_BOLD =
         SettingKey.ofBoolean(key("friend", "highlight-bold"), defaultValue = true)
+
+    /** How the player sees the names of their friends highlighted in the tab list. */
+    val FRIEND_HIGHLIGHT_STYLE =
+        SettingKey.ofEnum(key("friend", "highlight-style"), defaultValue = FriendHighlightStyle.BOLD)
 
     // Nametag
 

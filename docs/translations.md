@@ -196,6 +196,14 @@ SurfTranslations.translator.raw(key, language)          // plain text without re
 - Lookup order for a key: the player's language, then German, then the key itself (so a missing
   text shows up as `friends.foo.bar` in game instead of failing).
 - Consoles and command blocks get German.
+- `PlayerLanguageChangeEvent` (`api.i18n.event`, a `SurfSyncEvent` with the `SurfPlayer`, the previous
+  and the new language) is fired when the language of a player changes: through `language:override` (saved on
+  any server, it reaches the others with the settings' Redis event) or, while it is `AUTO`, a new
+  client locale. Only the proxy and the server where the player's settings are cached fire it
+  (`PlayerLanguageTracker`, core-client), only when the language really differs, and never for
+  the language a player has when joining or switching servers. It is fired inline on the
+  thread that noticed the change; listeners that touch the platform player switch to its thread
+  themselves.
 
 ## 7. Editing texts live
 

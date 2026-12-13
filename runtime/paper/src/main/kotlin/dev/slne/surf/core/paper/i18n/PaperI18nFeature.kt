@@ -5,8 +5,11 @@ import dev.jorel.commandapi.arguments.ArgumentSuggestions
 import dev.jorel.commandapi.arguments.GreedyStringArgument
 import dev.jorel.commandapi.arguments.StringArgument
 import dev.jorel.commandapi.kotlindsl.getValue
+import dev.slne.surf.api.paper.event.register
+import dev.slne.surf.core.api.i18n.event.PlayerLanguageChangeEvent
 import dev.slne.surf.core.core.client.i18n.I18nAdminCommands
 import dev.slne.surf.core.core.client.i18n.I18nPlatform
+import dev.slne.surf.core.core.client.i18n.PlayerLanguageTracker
 import dev.slne.surf.core.core.client.i18n.SurfTranslations
 import dev.slne.surf.core.core.client.i18n.language
 import dev.slne.surf.core.core.common.permission.CorePermissions
@@ -20,7 +23,7 @@ import org.bukkit.Bukkit
 
 /**
  * The translations of every feature (`docs/translations.md`): loads them before the other features,
- * follows the change bus and adds `/surfcore i18n reload|set`.
+ * follows the change bus, fires [PlayerLanguageChangeEvent] and adds `/surfcore i18n reload|set`.
  */
 object PaperI18nFeature : PaperFeature {
     override val name = "i18n"
@@ -31,6 +34,8 @@ object PaperI18nFeature : PaperFeature {
 
     override suspend fun onEnable() {
         SurfTranslations.connectChangeBus()
+        PlayerLanguageTracker.connect()
+        ClientLocaleListener.register()
     }
 
     override fun adminActions() = listOf(

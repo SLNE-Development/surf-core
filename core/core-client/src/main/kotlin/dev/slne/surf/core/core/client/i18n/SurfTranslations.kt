@@ -357,12 +357,20 @@ object SurfTranslations {
      * chose a language, otherwise the language of their client (`de_*` → German, everything else
      * → English). Players not connected to this server get [Languages.FALLBACK].
      */
-    fun language(uuid: UUID): String {
+    fun language(uuid: UUID): String =
+        knownLanguage(uuid, I18nPlatform.INSTANCE.clientLocale(uuid)) ?: Languages.FALLBACK
+
+    /**
+     * The language of the player identified by [uuid] if their client reports [clientLocale]: the
+     * setting `language:override` if they chose a language, otherwise the language of
+     * [clientLocale]; `null` if neither is known (no override and no locale).
+     */
+    fun knownLanguage(uuid: UUID, clientLocale: Locale?): String? {
         val override = SettingsService.getSettingValueOrDefault(uuid, SettingKeys.LANGUAGE_OVERRIDE.name)
             ?.let(SettingKeys.LANGUAGE_OVERRIDE::deserialize)
         override?.language?.let { return it }
 
-        return Languages.ofLocale(I18nPlatform.INSTANCE.clientLocale(uuid))
+        return clientLocale?.let(Languages::ofLocale)
     }
 
     /** [key] rendered in [language] with [placeholders], see [Translator.translate]. */

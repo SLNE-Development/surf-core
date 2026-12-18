@@ -12,7 +12,8 @@ interface ChatIgnoreRpcService {
      * between both players, in both directions; the caller removes them from the synchronized
      * friend request list.
      *
-     * @return `false` if [playerUuid] already ignores [targetUuid]
+     * @return `false` if [playerUuid] already ignores [targetUuid] or [targetUuid] never joined the
+     * network; then nothing changes
      */
     suspend fun createIgnore(playerUuid: UUID, targetUuid: UUID): Boolean
 

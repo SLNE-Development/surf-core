@@ -17,6 +17,7 @@ import dev.slne.surf.core.core.client.SurfCoreClient.redisApi
 import dev.slne.surf.core.core.client.chat.message.format.formatIncomingPm
 import dev.slne.surf.core.core.client.chat.message.format.formatOutgoingPm
 import dev.slne.surf.core.core.client.chat.platform.ChatPlatform
+import dev.slne.surf.core.core.client.chat.service.DirectMessagePrivacy
 import dev.slne.surf.core.core.client.chat.processor.launchPostProcessors
 import dev.slne.surf.core.core.client.chat.processor.runPreProcessors
 import dev.slne.surf.core.core.client.chat.redis.rpc.SendDirectMessageHandledRedisResponse
@@ -45,6 +46,11 @@ object DirectMessageService {
     private val log = logger()
 
     suspend fun sendMessage(sender: Player, message: SignedMessage, targetUuid: UUID) {
+        DirectMessagePrivacy.refusal(targetUuid, sender.uuid)?.let { refusal ->
+            sender.sendMessage(SurfTranslations.translate(sender.uuid, refusal.messageKey))
+            return
+        }
+
         var messageData = MessageData(
             message.unsignedContent() ?: text(message.message()),
             UUID.randomUUID(),
@@ -94,7 +100,7 @@ object DirectMessageService {
         messageData: MessageData,
         message: SignedMessage,
     ) {
-        if (!SurfSettingsApi.getSettingValue(target.uuid, SettingKeys.DIRECT_MESSAGES)) return
+        if (!DirectMessagePrivacy.accepts(target.uuid, sender.uuid)) return
 
         target.sendSignedMessage(
             message,
@@ -137,7 +143,7 @@ object DirectMessageService {
         val target = messageData.receiver
             ?.let { ConnectionManager.getOnlinePlayerByUuid(it) } ?: return false
 
-        if (!SurfSettingsApi.getSettingValue(target.uuid, SettingKeys.DIRECT_MESSAGES)) return true
+        if (!DirectMessagePrivacy.accepts(target.uuid, messageData.sender)) return true
 
         val senderName = messageData.senderUser().lastKnownNameOrUuid()
         val content = formatIncomingPm(messageData, SurfTranslations.language(target.uuid))

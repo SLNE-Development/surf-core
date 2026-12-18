@@ -52,6 +52,13 @@ suspend fun resolvePlayerName(uuid: UUID): String? =
 suspend fun resolvePlayerUuid(name: String): UUID? =
     PlayerSessionService.findByName(name)?.uuid ?: offlineUuids.get(name.lowercase())
 
+/**
+ * Whether the player identified by [uuid] ever joined the network. A player found by name need not
+ * have: [resolvePlayerUuid] also asks Mojang.
+ */
+suspend fun hasJoinedNetwork(uuid: UUID): Boolean =
+    PlayerSessionService.find(uuid) != null || playerRpcService.findByUuid(uuid) != null
+
 /** The name of the player identified by [uuid], falling back to the uuid itself. */
 suspend fun usernameOrUuid(uuid: UUID): String = resolvePlayerName(uuid) ?: uuid.toString()
 

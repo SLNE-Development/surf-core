@@ -59,7 +59,7 @@ class VisibleSelectorArgumentsTest {
     fun `a selector leaves out the vanished player for a normal sender`() {
         val sender = player()
 
-        assertEquals(listOf(visible, zombie), visibleTo(sender, listOf(vanished, visible, zombie), visibility))
+        assertEquals(listOf(visible, zombie), listOf(vanished, visible, zombie).filterNot { hiddenFrom(sender, it, visibility) })
         assertTrue(hiddenFrom(sender, vanished, visibility))
     }
 

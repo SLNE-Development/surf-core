@@ -2193,6 +2193,14 @@ public final class dev/slne/surf/core/api/i18n/TranslationRegistration$ReservedN
 	public fun toString ()Ljava/lang/String;
 }
 
+public final class dev/slne/surf/core/api/i18n/event/PlayerLanguageChangeEvent : dev/slne/surf/api/core/event/SurfSyncEvent {
+	public fun <init> (Ljava/util/UUID;Ljava/lang/String;Ljava/lang/String;)V
+	public final fun getNewLanguage ()Ljava/lang/String;
+	public final fun getPlayer-EO-BSG8 ()Ljava/util/UUID;
+	public final fun getPlayerUuid ()Ljava/util/UUID;
+	public final fun getPreviousLanguage ()Ljava/lang/String;
+}
+
 public abstract interface class dev/slne/surf/core/api/join/JoinAttempt {
 	public abstract fun getName ()Ljava/lang/String;
 	public abstract fun getServer ()Ljava/lang/String;
@@ -2433,7 +2441,9 @@ public final class dev/slne/surf/core/api/player/SurfPlayer : dev/slne/surf/core
 	public fun defaultAccount (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public static fun defaultAccount-impl (Ljava/util/UUID;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public fun deposit (Ljava/math/BigDecimal;Ldev/slne/surf/core/api/transaction/currency/Currency;Z[Ldev/slne/surf/core/api/transaction/data/TransactionData;ZLjava/util/UUID;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public synthetic fun deposit (Ljava/math/BigDecimal;Ldev/slne/surf/core/api/transaction/currency/Currency;Z[Ldev/slne/surf/core/api/transaction/data/TransactionData;ZLkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public static fun deposit-impl (Ljava/util/UUID;Ljava/math/BigDecimal;Ldev/slne/surf/core/api/transaction/currency/Currency;Z[Ldev/slne/surf/core/api/transaction/data/TransactionData;ZLjava/util/UUID;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun deposit-impl (Ljava/util/UUID;Ljava/math/BigDecimal;Ldev/slne/surf/core/api/transaction/currency/Currency;Z[Ldev/slne/surf/core/api/transaction/data/TransactionData;ZLkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public fun dequeue (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public static fun dequeue-impl (Ljava/util/UUID;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public fun discordConnection (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
@@ -2579,7 +2589,9 @@ public final class dev/slne/surf/core/api/player/SurfPlayer : dev/slne/surf/core
 	public static fun totalPlaytime-5sfh64U (Ljava/util/UUID;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public fun totalPlaytime-5sfh64U (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public fun transfer (Ljava/math/BigDecimal;Ldev/slne/surf/core/api/transaction/currency/Currency;Ldev/slne/surf/core/api/transaction/account/Account;ZZLjava/util/Set;Ljava/util/Set;ZLjava/util/UUID;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public synthetic fun transfer (Ljava/math/BigDecimal;Ldev/slne/surf/core/api/transaction/currency/Currency;Ldev/slne/surf/core/api/transaction/account/Account;ZZLjava/util/Set;Ljava/util/Set;ZLkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public static fun transfer-impl (Ljava/util/UUID;Ljava/math/BigDecimal;Ldev/slne/surf/core/api/transaction/currency/Currency;Ldev/slne/surf/core/api/transaction/account/Account;ZZLjava/util/Set;Ljava/util/Set;ZLjava/util/UUID;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun transfer-impl (Ljava/util/UUID;Ljava/math/BigDecimal;Ldev/slne/surf/core/api/transaction/currency/Currency;Ldev/slne/surf/core/api/transaction/account/Account;ZZLjava/util/Set;Ljava/util/Set;ZLkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public fun twitchConnection (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public static fun twitchConnection-impl (Ljava/util/UUID;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public final synthetic fun unbox-impl ()Ljava/util/UUID;
@@ -2598,7 +2610,9 @@ public final class dev/slne/surf/core/api/player/SurfPlayer : dev/slne/surf/core
 	public fun withPendingWithdrawalDecision-OCcUtpk (Ljava/math/BigDecimal;Ldev/slne/surf/core/api/transaction/currency/Currency;JZLjava/util/Set;Ldev/slne/surf/core/api/transaction/transactional/PendingRollbackPolicy;ZLkotlin/jvm/functions/Function2;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public static fun withPendingWithdrawalDecision-OCcUtpk (Ljava/util/UUID;Ljava/math/BigDecimal;Ldev/slne/surf/core/api/transaction/currency/Currency;JZLjava/util/Set;Ldev/slne/surf/core/api/transaction/transactional/PendingRollbackPolicy;ZLkotlin/jvm/functions/Function2;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public fun withdraw (Ljava/math/BigDecimal;Ldev/slne/surf/core/api/transaction/currency/Currency;Z[Ldev/slne/surf/core/api/transaction/data/TransactionData;ZLjava/util/UUID;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public synthetic fun withdraw (Ljava/math/BigDecimal;Ldev/slne/surf/core/api/transaction/currency/Currency;Z[Ldev/slne/surf/core/api/transaction/data/TransactionData;ZLkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public static fun withdraw-impl (Ljava/util/UUID;Ljava/math/BigDecimal;Ldev/slne/surf/core/api/transaction/currency/Currency;Z[Ldev/slne/surf/core/api/transaction/data/TransactionData;ZLjava/util/UUID;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun withdraw-impl (Ljava/util/UUID;Ljava/math/BigDecimal;Ldev/slne/surf/core/api/transaction/currency/Currency;Z[Ldev/slne/surf/core/api/transaction/data/TransactionData;ZLkotlin/coroutines/Continuation;)Ljava/lang/Object;
 }
 
 public final class dev/slne/surf/core/api/player/SurfPlayer$Companion {
@@ -3452,14 +3466,38 @@ public final class dev/slne/surf/core/api/settings/setting/AdvancementMessageVis
 	public static fun values ()[Ldev/slne/surf/core/api/settings/setting/AdvancementMessageVisibility;
 }
 
+public final class dev/slne/surf/core/api/settings/setting/DirectMessageSenders : java/lang/Enum {
+	public static final field EVERYONE Ldev/slne/surf/core/api/settings/setting/DirectMessageSenders;
+	public static final field FRIENDS Ldev/slne/surf/core/api/settings/setting/DirectMessageSenders;
+	public final fun accepts (Z)Z
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Ldev/slne/surf/core/api/settings/setting/DirectMessageSenders;
+	public static fun values ()[Ldev/slne/surf/core/api/settings/setting/DirectMessageSenders;
+}
+
+public final class dev/slne/surf/core/api/settings/setting/FriendHighlightStyle : java/lang/Enum {
+	public static final field BOLD Ldev/slne/surf/core/api/settings/setting/FriendHighlightStyle;
+	public static final field NONE Ldev/slne/surf/core/api/settings/setting/FriendHighlightStyle;
+	public static final field UNDERLINE Ldev/slne/surf/core/api/settings/setting/FriendHighlightStyle;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Ldev/slne/surf/core/api/settings/setting/FriendHighlightStyle;
+	public static fun values ()[Ldev/slne/surf/core/api/settings/setting/FriendHighlightStyle;
+}
+
 public final class dev/slne/surf/core/api/settings/setting/LanguageOverride : java/lang/Enum {
 	public static final field AUTO Ldev/slne/surf/core/api/settings/setting/LanguageOverride;
+	public static final field Companion Ldev/slne/surf/core/api/settings/setting/LanguageOverride$Companion;
 	public static final field DE Ldev/slne/surf/core/api/settings/setting/LanguageOverride;
 	public static final field EN Ldev/slne/surf/core/api/settings/setting/LanguageOverride;
+	public final fun getDisplayName ()Ljava/lang/String;
 	public static fun getEntries ()Lkotlin/enums/EnumEntries;
 	public final fun getLanguage ()Ljava/lang/String;
 	public static fun valueOf (Ljava/lang/String;)Ldev/slne/surf/core/api/settings/setting/LanguageOverride;
 	public static fun values ()[Ldev/slne/surf/core/api/settings/setting/LanguageOverride;
+}
+
+public final class dev/slne/surf/core/api/settings/setting/LanguageOverride$Companion {
+	public final fun byDisplayName (Ljava/lang/String;)Ldev/slne/surf/core/api/settings/setting/LanguageOverride;
 }
 
 public final class dev/slne/surf/core/api/settings/setting/Setting {
@@ -3531,7 +3569,9 @@ public final class dev/slne/surf/core/api/settings/setting/SettingKeys {
 	public final fun getCLAN_INVITES ()Ldev/slne/surf/core/api/settings/setting/SettingKey;
 	public final fun getCONNECTION_MESSAGES ()Ldev/slne/surf/core/api/settings/setting/SettingKey;
 	public final fun getDIRECT_MESSAGES ()Ldev/slne/surf/core/api/settings/setting/SettingKey;
+	public final fun getDIRECT_MESSAGE_SENDERS ()Ldev/slne/surf/core/api/settings/setting/SettingKey;
 	public final fun getFRIEND_HIGHLIGHT_BOLD ()Ldev/slne/surf/core/api/settings/setting/SettingKey;
+	public final fun getFRIEND_HIGHLIGHT_STYLE ()Ldev/slne/surf/core/api/settings/setting/SettingKey;
 	public final fun getFRIEND_NOTIFICATIONS ()Ldev/slne/surf/core/api/settings/setting/SettingKey;
 	public final fun getFRIEND_REQUESTS ()Ldev/slne/surf/core/api/settings/setting/SettingKey;
 	public final fun getFRIEND_REQUEST_NOTIFICATIONS ()Ldev/slne/surf/core/api/settings/setting/SettingKey;
@@ -3858,7 +3898,9 @@ public abstract interface class dev/slne/surf/core/api/transaction/SurfTransacti
 	public abstract fun defaultAccount (Ljava/util/UUID;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public abstract fun deleteAccount (Ldev/slne/surf/core/api/transaction/account/Account;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public abstract fun deposit (Ldev/slne/surf/core/api/transaction/account/Account;Ljava/util/UUID;Ljava/math/BigDecimal;Ldev/slne/surf/core/api/transaction/currency/Currency;Z[Ldev/slne/surf/core/api/transaction/data/TransactionData;ZLjava/util/UUID;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public synthetic fun deposit (Ldev/slne/surf/core/api/transaction/account/Account;Ljava/util/UUID;Ljava/math/BigDecimal;Ldev/slne/surf/core/api/transaction/currency/Currency;Z[Ldev/slne/surf/core/api/transaction/data/TransactionData;ZLkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public static synthetic fun deposit$default (Ldev/slne/surf/core/api/transaction/SurfTransactionApi;Ldev/slne/surf/core/api/transaction/account/Account;Ljava/util/UUID;Ljava/math/BigDecimal;Ldev/slne/surf/core/api/transaction/currency/Currency;Z[Ldev/slne/surf/core/api/transaction/data/TransactionData;ZLjava/util/UUID;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public static synthetic fun deposit$default (Ldev/slne/surf/core/api/transaction/SurfTransactionApi;Ldev/slne/surf/core/api/transaction/account/Account;Ljava/util/UUID;Ljava/math/BigDecimal;Ldev/slne/surf/core/api/transaction/currency/Currency;Z[Ldev/slne/surf/core/api/transaction/data/TransactionData;ZLkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
 	public abstract fun findAccount (Ljava/util/UUID;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public abstract fun findAccountByName (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public abstract fun findAccountsByOwner (Ljava/util/UUID;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
@@ -3869,7 +3911,9 @@ public abstract interface class dev/slne/surf/core/api/transaction/SurfTransacti
 	public abstract fun getEnabledCurrencies ()Ljava/util/Set;
 	public abstract fun rollbackTransaction (Ljava/util/UUID;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public abstract fun transfer (Ljava/util/UUID;Ldev/slne/surf/core/api/transaction/account/Account;Ljava/math/BigDecimal;Ldev/slne/surf/core/api/transaction/currency/Currency;Ldev/slne/surf/core/api/transaction/account/Account;ZZLjava/util/Set;Ljava/util/Set;ZLjava/util/UUID;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public synthetic fun transfer (Ljava/util/UUID;Ldev/slne/surf/core/api/transaction/account/Account;Ljava/math/BigDecimal;Ldev/slne/surf/core/api/transaction/currency/Currency;Ldev/slne/surf/core/api/transaction/account/Account;ZZLjava/util/Set;Ljava/util/Set;ZLkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public static synthetic fun transfer$default (Ldev/slne/surf/core/api/transaction/SurfTransactionApi;Ljava/util/UUID;Ldev/slne/surf/core/api/transaction/account/Account;Ljava/math/BigDecimal;Ldev/slne/surf/core/api/transaction/currency/Currency;Ldev/slne/surf/core/api/transaction/account/Account;ZZLjava/util/Set;Ljava/util/Set;ZLjava/util/UUID;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public static synthetic fun transfer$default (Ldev/slne/surf/core/api/transaction/SurfTransactionApi;Ljava/util/UUID;Ldev/slne/surf/core/api/transaction/account/Account;Ljava/math/BigDecimal;Ldev/slne/surf/core/api/transaction/currency/Currency;Ldev/slne/surf/core/api/transaction/account/Account;ZZLjava/util/Set;Ljava/util/Set;ZLkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
 	public abstract fun withPendingDeposit-DH3mtQA (Ldev/slne/surf/core/api/transaction/account/Account;Ljava/util/UUID;Ljava/math/BigDecimal;Ldev/slne/surf/core/api/transaction/currency/Currency;JZLjava/util/Set;Ldev/slne/surf/core/api/transaction/transactional/PendingRollbackPolicy;ZLkotlin/jvm/functions/Function2;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public static synthetic fun withPendingDeposit-DH3mtQA$default (Ldev/slne/surf/core/api/transaction/SurfTransactionApi;Ldev/slne/surf/core/api/transaction/account/Account;Ljava/util/UUID;Ljava/math/BigDecimal;Ldev/slne/surf/core/api/transaction/currency/Currency;JZLjava/util/Set;Ldev/slne/surf/core/api/transaction/transactional/PendingRollbackPolicy;ZLkotlin/jvm/functions/Function2;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
 	public abstract fun withPendingDepositDecision-DH3mtQA (Ldev/slne/surf/core/api/transaction/account/Account;Ljava/util/UUID;Ljava/math/BigDecimal;Ldev/slne/surf/core/api/transaction/currency/Currency;JZLjava/util/Set;Ldev/slne/surf/core/api/transaction/transactional/PendingRollbackPolicy;ZLkotlin/jvm/functions/Function2;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
@@ -3883,7 +3927,9 @@ public abstract interface class dev/slne/surf/core/api/transaction/SurfTransacti
 	public abstract fun withPendingWithdrawalDecision-DH3mtQA (Ldev/slne/surf/core/api/transaction/account/Account;Ljava/util/UUID;Ljava/math/BigDecimal;Ldev/slne/surf/core/api/transaction/currency/Currency;JZLjava/util/Set;Ldev/slne/surf/core/api/transaction/transactional/PendingRollbackPolicy;ZLkotlin/jvm/functions/Function2;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public static synthetic fun withPendingWithdrawalDecision-DH3mtQA$default (Ldev/slne/surf/core/api/transaction/SurfTransactionApi;Ldev/slne/surf/core/api/transaction/account/Account;Ljava/util/UUID;Ljava/math/BigDecimal;Ldev/slne/surf/core/api/transaction/currency/Currency;JZLjava/util/Set;Ldev/slne/surf/core/api/transaction/transactional/PendingRollbackPolicy;ZLkotlin/jvm/functions/Function2;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
 	public abstract fun withdraw (Ldev/slne/surf/core/api/transaction/account/Account;Ljava/util/UUID;Ljava/math/BigDecimal;Ldev/slne/surf/core/api/transaction/currency/Currency;Z[Ldev/slne/surf/core/api/transaction/data/TransactionData;ZLjava/util/UUID;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public synthetic fun withdraw (Ldev/slne/surf/core/api/transaction/account/Account;Ljava/util/UUID;Ljava/math/BigDecimal;Ldev/slne/surf/core/api/transaction/currency/Currency;Z[Ldev/slne/surf/core/api/transaction/data/TransactionData;ZLkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public static synthetic fun withdraw$default (Ldev/slne/surf/core/api/transaction/SurfTransactionApi;Ldev/slne/surf/core/api/transaction/account/Account;Ljava/util/UUID;Ljava/math/BigDecimal;Ldev/slne/surf/core/api/transaction/currency/Currency;Z[Ldev/slne/surf/core/api/transaction/data/TransactionData;ZLjava/util/UUID;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public static synthetic fun withdraw$default (Ldev/slne/surf/core/api/transaction/SurfTransactionApi;Ldev/slne/surf/core/api/transaction/account/Account;Ljava/util/UUID;Ljava/math/BigDecimal;Ldev/slne/surf/core/api/transaction/currency/Currency;Z[Ldev/slne/surf/core/api/transaction/data/TransactionData;ZLkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
 }
 
 public final class dev/slne/surf/core/api/transaction/SurfTransactionApi$Companion : dev/slne/surf/core/api/transaction/SurfTransactionApi {
@@ -3897,6 +3943,7 @@ public final class dev/slne/surf/core/api/transaction/SurfTransactionApi$Compani
 	public fun defaultAccount (Ljava/util/UUID;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public fun deleteAccount (Ldev/slne/surf/core/api/transaction/account/Account;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public fun deposit (Ldev/slne/surf/core/api/transaction/account/Account;Ljava/util/UUID;Ljava/math/BigDecimal;Ldev/slne/surf/core/api/transaction/currency/Currency;Z[Ldev/slne/surf/core/api/transaction/data/TransactionData;ZLjava/util/UUID;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public synthetic fun deposit (Ldev/slne/surf/core/api/transaction/account/Account;Ljava/util/UUID;Ljava/math/BigDecimal;Ldev/slne/surf/core/api/transaction/currency/Currency;Z[Ldev/slne/surf/core/api/transaction/data/TransactionData;ZLkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public fun findAccount (Ljava/util/UUID;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public fun findAccountByName (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public fun findAccountsByOwner (Ljava/util/UUID;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
@@ -3908,6 +3955,7 @@ public final class dev/slne/surf/core/api/transaction/SurfTransactionApi$Compani
 	public final fun getINSTANCE ()Ldev/slne/surf/core/api/transaction/SurfTransactionApi;
 	public fun rollbackTransaction (Ljava/util/UUID;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public fun transfer (Ljava/util/UUID;Ldev/slne/surf/core/api/transaction/account/Account;Ljava/math/BigDecimal;Ldev/slne/surf/core/api/transaction/currency/Currency;Ldev/slne/surf/core/api/transaction/account/Account;ZZLjava/util/Set;Ljava/util/Set;ZLjava/util/UUID;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public synthetic fun transfer (Ljava/util/UUID;Ldev/slne/surf/core/api/transaction/account/Account;Ljava/math/BigDecimal;Ldev/slne/surf/core/api/transaction/currency/Currency;Ldev/slne/surf/core/api/transaction/account/Account;ZZLjava/util/Set;Ljava/util/Set;ZLkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public fun withPendingDeposit-DH3mtQA (Ldev/slne/surf/core/api/transaction/account/Account;Ljava/util/UUID;Ljava/math/BigDecimal;Ldev/slne/surf/core/api/transaction/currency/Currency;JZLjava/util/Set;Ldev/slne/surf/core/api/transaction/transactional/PendingRollbackPolicy;ZLkotlin/jvm/functions/Function2;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public fun withPendingDepositDecision-DH3mtQA (Ldev/slne/surf/core/api/transaction/account/Account;Ljava/util/UUID;Ljava/math/BigDecimal;Ldev/slne/surf/core/api/transaction/currency/Currency;JZLjava/util/Set;Ldev/slne/surf/core/api/transaction/transactional/PendingRollbackPolicy;ZLkotlin/jvm/functions/Function2;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public fun withPendingTransfer-zFNo1b8 (Ljava/util/UUID;Ldev/slne/surf/core/api/transaction/account/Account;Ljava/math/BigDecimal;Ldev/slne/surf/core/api/transaction/currency/Currency;Ldev/slne/surf/core/api/transaction/account/Account;JZZLjava/util/Set;Ljava/util/Set;Ldev/slne/surf/core/api/transaction/transactional/PendingRollbackPolicy;ZLkotlin/jvm/functions/Function2;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
@@ -3915,6 +3963,7 @@ public final class dev/slne/surf/core/api/transaction/SurfTransactionApi$Compani
 	public fun withPendingWithdrawal-DH3mtQA (Ldev/slne/surf/core/api/transaction/account/Account;Ljava/util/UUID;Ljava/math/BigDecimal;Ldev/slne/surf/core/api/transaction/currency/Currency;JZLjava/util/Set;Ldev/slne/surf/core/api/transaction/transactional/PendingRollbackPolicy;ZLkotlin/jvm/functions/Function2;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public fun withPendingWithdrawalDecision-DH3mtQA (Ldev/slne/surf/core/api/transaction/account/Account;Ljava/util/UUID;Ljava/math/BigDecimal;Ldev/slne/surf/core/api/transaction/currency/Currency;JZLjava/util/Set;Ldev/slne/surf/core/api/transaction/transactional/PendingRollbackPolicy;ZLkotlin/jvm/functions/Function2;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public fun withdraw (Ldev/slne/surf/core/api/transaction/account/Account;Ljava/util/UUID;Ljava/math/BigDecimal;Ldev/slne/surf/core/api/transaction/currency/Currency;Z[Ldev/slne/surf/core/api/transaction/data/TransactionData;ZLjava/util/UUID;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public synthetic fun withdraw (Ldev/slne/surf/core/api/transaction/account/Account;Ljava/util/UUID;Ljava/math/BigDecimal;Ldev/slne/surf/core/api/transaction/currency/Currency;Z[Ldev/slne/surf/core/api/transaction/data/TransactionData;ZLkotlin/coroutines/Continuation;)Ljava/lang/Object;
 }
 
 public final class dev/slne/surf/core/api/transaction/SurfTransactionApi$DefaultImpls {
@@ -3923,15 +3972,21 @@ public final class dev/slne/surf/core/api/transaction/SurfTransactionApi$Default
 	public static synthetic fun beginTransfer-w3P_Jxs$default (Ldev/slne/surf/core/api/transaction/SurfTransactionApi;Ljava/util/UUID;Ldev/slne/surf/core/api/transaction/account/Account;Ljava/math/BigDecimal;Ldev/slne/surf/core/api/transaction/currency/Currency;Ldev/slne/surf/core/api/transaction/account/Account;JZZLjava/util/Set;Ljava/util/Set;ZLkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
 	public static synthetic fun beginWithdrawal-efNRYWU$default (Ldev/slne/surf/core/api/transaction/SurfTransactionApi;Ldev/slne/surf/core/api/transaction/account/Account;Ljava/util/UUID;Ljava/math/BigDecimal;Ldev/slne/surf/core/api/transaction/currency/Currency;JZ[Ldev/slne/surf/core/api/transaction/data/TransactionData;ZLkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
 	public static synthetic fun cachedBalance$default (Ldev/slne/surf/core/api/transaction/SurfTransactionApi;Ljava/util/UUID;Ldev/slne/surf/core/api/transaction/currency/Currency;ZILjava/lang/Object;)Ljava/math/BigDecimal;
+	public static synthetic fun deposit (Ldev/slne/surf/core/api/transaction/SurfTransactionApi;Ldev/slne/surf/core/api/transaction/account/Account;Ljava/util/UUID;Ljava/math/BigDecimal;Ldev/slne/surf/core/api/transaction/currency/Currency;Z[Ldev/slne/surf/core/api/transaction/data/TransactionData;ZLkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public static synthetic fun deposit$default (Ldev/slne/surf/core/api/transaction/SurfTransactionApi;Ldev/slne/surf/core/api/transaction/account/Account;Ljava/util/UUID;Ljava/math/BigDecimal;Ldev/slne/surf/core/api/transaction/currency/Currency;Z[Ldev/slne/surf/core/api/transaction/data/TransactionData;ZLjava/util/UUID;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public static synthetic fun deposit$default (Ldev/slne/surf/core/api/transaction/SurfTransactionApi;Ldev/slne/surf/core/api/transaction/account/Account;Ljava/util/UUID;Ljava/math/BigDecimal;Ldev/slne/surf/core/api/transaction/currency/Currency;Z[Ldev/slne/surf/core/api/transaction/data/TransactionData;ZLkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public static synthetic fun transfer (Ldev/slne/surf/core/api/transaction/SurfTransactionApi;Ljava/util/UUID;Ldev/slne/surf/core/api/transaction/account/Account;Ljava/math/BigDecimal;Ldev/slne/surf/core/api/transaction/currency/Currency;Ldev/slne/surf/core/api/transaction/account/Account;ZZLjava/util/Set;Ljava/util/Set;ZLkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public static synthetic fun transfer$default (Ldev/slne/surf/core/api/transaction/SurfTransactionApi;Ljava/util/UUID;Ldev/slne/surf/core/api/transaction/account/Account;Ljava/math/BigDecimal;Ldev/slne/surf/core/api/transaction/currency/Currency;Ldev/slne/surf/core/api/transaction/account/Account;ZZLjava/util/Set;Ljava/util/Set;ZLjava/util/UUID;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public static synthetic fun transfer$default (Ldev/slne/surf/core/api/transaction/SurfTransactionApi;Ljava/util/UUID;Ldev/slne/surf/core/api/transaction/account/Account;Ljava/math/BigDecimal;Ldev/slne/surf/core/api/transaction/currency/Currency;Ldev/slne/surf/core/api/transaction/account/Account;ZZLjava/util/Set;Ljava/util/Set;ZLkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
 	public static synthetic fun withPendingDeposit-DH3mtQA$default (Ldev/slne/surf/core/api/transaction/SurfTransactionApi;Ldev/slne/surf/core/api/transaction/account/Account;Ljava/util/UUID;Ljava/math/BigDecimal;Ldev/slne/surf/core/api/transaction/currency/Currency;JZLjava/util/Set;Ldev/slne/surf/core/api/transaction/transactional/PendingRollbackPolicy;ZLkotlin/jvm/functions/Function2;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
 	public static synthetic fun withPendingDepositDecision-DH3mtQA$default (Ldev/slne/surf/core/api/transaction/SurfTransactionApi;Ldev/slne/surf/core/api/transaction/account/Account;Ljava/util/UUID;Ljava/math/BigDecimal;Ldev/slne/surf/core/api/transaction/currency/Currency;JZLjava/util/Set;Ldev/slne/surf/core/api/transaction/transactional/PendingRollbackPolicy;ZLkotlin/jvm/functions/Function2;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
 	public static synthetic fun withPendingTransfer-zFNo1b8$default (Ldev/slne/surf/core/api/transaction/SurfTransactionApi;Ljava/util/UUID;Ldev/slne/surf/core/api/transaction/account/Account;Ljava/math/BigDecimal;Ldev/slne/surf/core/api/transaction/currency/Currency;Ldev/slne/surf/core/api/transaction/account/Account;JZZLjava/util/Set;Ljava/util/Set;Ldev/slne/surf/core/api/transaction/transactional/PendingRollbackPolicy;ZLkotlin/jvm/functions/Function2;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
 	public static synthetic fun withPendingTransferDecision-zFNo1b8$default (Ldev/slne/surf/core/api/transaction/SurfTransactionApi;Ljava/util/UUID;Ldev/slne/surf/core/api/transaction/account/Account;Ljava/math/BigDecimal;Ldev/slne/surf/core/api/transaction/currency/Currency;Ldev/slne/surf/core/api/transaction/account/Account;JZZLjava/util/Set;Ljava/util/Set;Ldev/slne/surf/core/api/transaction/transactional/PendingRollbackPolicy;ZLkotlin/jvm/functions/Function2;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
 	public static synthetic fun withPendingWithdrawal-DH3mtQA$default (Ldev/slne/surf/core/api/transaction/SurfTransactionApi;Ldev/slne/surf/core/api/transaction/account/Account;Ljava/util/UUID;Ljava/math/BigDecimal;Ldev/slne/surf/core/api/transaction/currency/Currency;JZLjava/util/Set;Ldev/slne/surf/core/api/transaction/transactional/PendingRollbackPolicy;ZLkotlin/jvm/functions/Function2;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
 	public static synthetic fun withPendingWithdrawalDecision-DH3mtQA$default (Ldev/slne/surf/core/api/transaction/SurfTransactionApi;Ldev/slne/surf/core/api/transaction/account/Account;Ljava/util/UUID;Ljava/math/BigDecimal;Ldev/slne/surf/core/api/transaction/currency/Currency;JZLjava/util/Set;Ldev/slne/surf/core/api/transaction/transactional/PendingRollbackPolicy;ZLkotlin/jvm/functions/Function2;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public static synthetic fun withdraw (Ldev/slne/surf/core/api/transaction/SurfTransactionApi;Ldev/slne/surf/core/api/transaction/account/Account;Ljava/util/UUID;Ljava/math/BigDecimal;Ldev/slne/surf/core/api/transaction/currency/Currency;Z[Ldev/slne/surf/core/api/transaction/data/TransactionData;ZLkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public static synthetic fun withdraw$default (Ldev/slne/surf/core/api/transaction/SurfTransactionApi;Ldev/slne/surf/core/api/transaction/account/Account;Ljava/util/UUID;Ljava/math/BigDecimal;Ldev/slne/surf/core/api/transaction/currency/Currency;Z[Ldev/slne/surf/core/api/transaction/data/TransactionData;ZLjava/util/UUID;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public static synthetic fun withdraw$default (Ldev/slne/surf/core/api/transaction/SurfTransactionApi;Ldev/slne/surf/core/api/transaction/account/Account;Ljava/util/UUID;Ljava/math/BigDecimal;Ldev/slne/surf/core/api/transaction/currency/Currency;Z[Ldev/slne/surf/core/api/transaction/data/TransactionData;ZLkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
 }
 
 public abstract interface class dev/slne/surf/core/api/transaction/Transaction {
@@ -3967,10 +4022,14 @@ public abstract interface class dev/slne/surf/core/api/transaction/TransactionCa
 	public fun createAccount (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public fun defaultAccount (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public fun deposit (Ljava/math/BigDecimal;Ldev/slne/surf/core/api/transaction/currency/Currency;Z[Ldev/slne/surf/core/api/transaction/data/TransactionData;ZLjava/util/UUID;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public synthetic fun deposit (Ljava/math/BigDecimal;Ldev/slne/surf/core/api/transaction/currency/Currency;Z[Ldev/slne/surf/core/api/transaction/data/TransactionData;ZLkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public static synthetic fun deposit$default (Ldev/slne/surf/core/api/transaction/TransactionCapability;Ljava/math/BigDecimal;Ldev/slne/surf/core/api/transaction/currency/Currency;Z[Ldev/slne/surf/core/api/transaction/data/TransactionData;ZLjava/util/UUID;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public static synthetic fun deposit$default (Ldev/slne/surf/core/api/transaction/TransactionCapability;Ljava/math/BigDecimal;Ldev/slne/surf/core/api/transaction/currency/Currency;Z[Ldev/slne/surf/core/api/transaction/data/TransactionData;ZLkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
 	public abstract fun getUuid ()Ljava/util/UUID;
 	public fun transfer (Ljava/math/BigDecimal;Ldev/slne/surf/core/api/transaction/currency/Currency;Ldev/slne/surf/core/api/transaction/account/Account;ZZLjava/util/Set;Ljava/util/Set;ZLjava/util/UUID;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public synthetic fun transfer (Ljava/math/BigDecimal;Ldev/slne/surf/core/api/transaction/currency/Currency;Ldev/slne/surf/core/api/transaction/account/Account;ZZLjava/util/Set;Ljava/util/Set;ZLkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public static synthetic fun transfer$default (Ldev/slne/surf/core/api/transaction/TransactionCapability;Ljava/math/BigDecimal;Ldev/slne/surf/core/api/transaction/currency/Currency;Ldev/slne/surf/core/api/transaction/account/Account;ZZLjava/util/Set;Ljava/util/Set;ZLjava/util/UUID;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public static synthetic fun transfer$default (Ldev/slne/surf/core/api/transaction/TransactionCapability;Ljava/math/BigDecimal;Ldev/slne/surf/core/api/transaction/currency/Currency;Ldev/slne/surf/core/api/transaction/account/Account;ZZLjava/util/Set;Ljava/util/Set;ZLkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
 	public fun withPendingDeposit-OCcUtpk (Ljava/math/BigDecimal;Ldev/slne/surf/core/api/transaction/currency/Currency;JZLjava/util/Set;Ldev/slne/surf/core/api/transaction/transactional/PendingRollbackPolicy;ZLkotlin/jvm/functions/Function2;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public static synthetic fun withPendingDeposit-OCcUtpk$default (Ldev/slne/surf/core/api/transaction/TransactionCapability;Ljava/math/BigDecimal;Ldev/slne/surf/core/api/transaction/currency/Currency;JZLjava/util/Set;Ldev/slne/surf/core/api/transaction/transactional/PendingRollbackPolicy;ZLkotlin/jvm/functions/Function2;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
 	public fun withPendingDepositDecision-OCcUtpk (Ljava/math/BigDecimal;Ldev/slne/surf/core/api/transaction/currency/Currency;JZLjava/util/Set;Ldev/slne/surf/core/api/transaction/transactional/PendingRollbackPolicy;ZLkotlin/jvm/functions/Function2;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
@@ -3984,7 +4043,9 @@ public abstract interface class dev/slne/surf/core/api/transaction/TransactionCa
 	public fun withPendingWithdrawalDecision-OCcUtpk (Ljava/math/BigDecimal;Ldev/slne/surf/core/api/transaction/currency/Currency;JZLjava/util/Set;Ldev/slne/surf/core/api/transaction/transactional/PendingRollbackPolicy;ZLkotlin/jvm/functions/Function2;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public static synthetic fun withPendingWithdrawalDecision-OCcUtpk$default (Ldev/slne/surf/core/api/transaction/TransactionCapability;Ljava/math/BigDecimal;Ldev/slne/surf/core/api/transaction/currency/Currency;JZLjava/util/Set;Ldev/slne/surf/core/api/transaction/transactional/PendingRollbackPolicy;ZLkotlin/jvm/functions/Function2;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
 	public fun withdraw (Ljava/math/BigDecimal;Ldev/slne/surf/core/api/transaction/currency/Currency;Z[Ldev/slne/surf/core/api/transaction/data/TransactionData;ZLjava/util/UUID;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public synthetic fun withdraw (Ljava/math/BigDecimal;Ldev/slne/surf/core/api/transaction/currency/Currency;Z[Ldev/slne/surf/core/api/transaction/data/TransactionData;ZLkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public static synthetic fun withdraw$default (Ldev/slne/surf/core/api/transaction/TransactionCapability;Ljava/math/BigDecimal;Ldev/slne/surf/core/api/transaction/currency/Currency;Z[Ldev/slne/surf/core/api/transaction/data/TransactionData;ZLjava/util/UUID;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public static synthetic fun withdraw$default (Ldev/slne/surf/core/api/transaction/TransactionCapability;Ljava/math/BigDecimal;Ldev/slne/surf/core/api/transaction/currency/Currency;Z[Ldev/slne/surf/core/api/transaction/data/TransactionData;ZLkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
 }
 
 public final class dev/slne/surf/core/api/transaction/TransactionCapability$DefaultImpls {
@@ -4002,9 +4063,13 @@ public final class dev/slne/surf/core/api/transaction/TransactionCapability$Defa
 	public static fun createAccount (Ldev/slne/surf/core/api/transaction/TransactionCapability;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public static fun defaultAccount (Ldev/slne/surf/core/api/transaction/TransactionCapability;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public static fun deposit (Ldev/slne/surf/core/api/transaction/TransactionCapability;Ljava/math/BigDecimal;Ldev/slne/surf/core/api/transaction/currency/Currency;Z[Ldev/slne/surf/core/api/transaction/data/TransactionData;ZLjava/util/UUID;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun deposit (Ldev/slne/surf/core/api/transaction/TransactionCapability;Ljava/math/BigDecimal;Ldev/slne/surf/core/api/transaction/currency/Currency;Z[Ldev/slne/surf/core/api/transaction/data/TransactionData;ZLkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public static synthetic fun deposit$default (Ldev/slne/surf/core/api/transaction/TransactionCapability;Ljava/math/BigDecimal;Ldev/slne/surf/core/api/transaction/currency/Currency;Z[Ldev/slne/surf/core/api/transaction/data/TransactionData;ZLjava/util/UUID;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public static synthetic fun deposit$default (Ldev/slne/surf/core/api/transaction/TransactionCapability;Ljava/math/BigDecimal;Ldev/slne/surf/core/api/transaction/currency/Currency;Z[Ldev/slne/surf/core/api/transaction/data/TransactionData;ZLkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
 	public static fun transfer (Ldev/slne/surf/core/api/transaction/TransactionCapability;Ljava/math/BigDecimal;Ldev/slne/surf/core/api/transaction/currency/Currency;Ldev/slne/surf/core/api/transaction/account/Account;ZZLjava/util/Set;Ljava/util/Set;ZLjava/util/UUID;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun transfer (Ldev/slne/surf/core/api/transaction/TransactionCapability;Ljava/math/BigDecimal;Ldev/slne/surf/core/api/transaction/currency/Currency;Ldev/slne/surf/core/api/transaction/account/Account;ZZLjava/util/Set;Ljava/util/Set;ZLkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public static synthetic fun transfer$default (Ldev/slne/surf/core/api/transaction/TransactionCapability;Ljava/math/BigDecimal;Ldev/slne/surf/core/api/transaction/currency/Currency;Ldev/slne/surf/core/api/transaction/account/Account;ZZLjava/util/Set;Ljava/util/Set;ZLjava/util/UUID;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public static synthetic fun transfer$default (Ldev/slne/surf/core/api/transaction/TransactionCapability;Ljava/math/BigDecimal;Ldev/slne/surf/core/api/transaction/currency/Currency;Ldev/slne/surf/core/api/transaction/account/Account;ZZLjava/util/Set;Ljava/util/Set;ZLkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
 	public static fun withPendingDeposit-OCcUtpk (Ldev/slne/surf/core/api/transaction/TransactionCapability;Ljava/math/BigDecimal;Ldev/slne/surf/core/api/transaction/currency/Currency;JZLjava/util/Set;Ldev/slne/surf/core/api/transaction/transactional/PendingRollbackPolicy;ZLkotlin/jvm/functions/Function2;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public static synthetic fun withPendingDeposit-OCcUtpk$default (Ldev/slne/surf/core/api/transaction/TransactionCapability;Ljava/math/BigDecimal;Ldev/slne/surf/core/api/transaction/currency/Currency;JZLjava/util/Set;Ldev/slne/surf/core/api/transaction/transactional/PendingRollbackPolicy;ZLkotlin/jvm/functions/Function2;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
 	public static fun withPendingDepositDecision-OCcUtpk (Ldev/slne/surf/core/api/transaction/TransactionCapability;Ljava/math/BigDecimal;Ldev/slne/surf/core/api/transaction/currency/Currency;JZLjava/util/Set;Ldev/slne/surf/core/api/transaction/transactional/PendingRollbackPolicy;ZLkotlin/jvm/functions/Function2;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
@@ -4018,7 +4083,9 @@ public final class dev/slne/surf/core/api/transaction/TransactionCapability$Defa
 	public static fun withPendingWithdrawalDecision-OCcUtpk (Ldev/slne/surf/core/api/transaction/TransactionCapability;Ljava/math/BigDecimal;Ldev/slne/surf/core/api/transaction/currency/Currency;JZLjava/util/Set;Ldev/slne/surf/core/api/transaction/transactional/PendingRollbackPolicy;ZLkotlin/jvm/functions/Function2;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public static synthetic fun withPendingWithdrawalDecision-OCcUtpk$default (Ldev/slne/surf/core/api/transaction/TransactionCapability;Ljava/math/BigDecimal;Ldev/slne/surf/core/api/transaction/currency/Currency;JZLjava/util/Set;Ldev/slne/surf/core/api/transaction/transactional/PendingRollbackPolicy;ZLkotlin/jvm/functions/Function2;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
 	public static fun withdraw (Ldev/slne/surf/core/api/transaction/TransactionCapability;Ljava/math/BigDecimal;Ldev/slne/surf/core/api/transaction/currency/Currency;Z[Ldev/slne/surf/core/api/transaction/data/TransactionData;ZLjava/util/UUID;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun withdraw (Ldev/slne/surf/core/api/transaction/TransactionCapability;Ljava/math/BigDecimal;Ldev/slne/surf/core/api/transaction/currency/Currency;Z[Ldev/slne/surf/core/api/transaction/data/TransactionData;ZLkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public static synthetic fun withdraw$default (Ldev/slne/surf/core/api/transaction/TransactionCapability;Ljava/math/BigDecimal;Ldev/slne/surf/core/api/transaction/currency/Currency;Z[Ldev/slne/surf/core/api/transaction/data/TransactionData;ZLjava/util/UUID;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public static synthetic fun withdraw$default (Ldev/slne/surf/core/api/transaction/TransactionCapability;Ljava/math/BigDecimal;Ldev/slne/surf/core/api/transaction/currency/Currency;Z[Ldev/slne/surf/core/api/transaction/data/TransactionData;ZLkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
 }
 
 public abstract class dev/slne/surf/core/api/transaction/TransactionCommitResult {

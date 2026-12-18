@@ -9,6 +9,7 @@ import dev.slne.surf.core.core.client.friends.util.displayName
 import dev.slne.surf.core.core.client.friends.util.roundUpToMinutes
 import dev.slne.surf.core.core.client.i18n.SurfTranslations
 import dev.slne.surf.core.core.client.i18n.formatDuration
+import dev.slne.surf.core.core.client.util.hasJoinedNetwork
 import java.util.*
 import kotlin.time.Duration
 import net.kyori.adventure.text.Component
@@ -17,13 +18,18 @@ import net.kyori.adventure.text.event.ClickEvent
 /**
  * Sends a friend request from [sender] to [target].
  *
- * Returns the message to show [sender] when no request was sent, and `null` once one was.
+ * Returns the message to show [sender] when no request was sent, and `null` once one was. A [target]
+ * who never joined the network ([hasJoined]) is reported like an unknown name.
  */
-suspend fun sendFriendRequest(sender: UUID, target: SurfPlayer?): Component? {
-    val language = SurfTranslations.language(sender)
-
+suspend fun sendFriendRequest(
+    sender: UUID,
+    target: SurfPlayer?,
+    language: String = SurfTranslations.language(sender),
+    hasJoined: suspend (UUID) -> Boolean = ::hasJoinedNetwork,
+): Component? {
     if (target == null) return SurfTranslations.translate(language, "friends.request.player-not-found")
     if (sender == target.uuid) return SurfTranslations.translate(language, "friends.request.self")
+    if (!hasJoined(target.uuid)) return SurfTranslations.translate(language, "friends.request.player-not-found")
 
     val result = SurfFriendsApi.sendFriendRequest(sender, target.uuid)
 

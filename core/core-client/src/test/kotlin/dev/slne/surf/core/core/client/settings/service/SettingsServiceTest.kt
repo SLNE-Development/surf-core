@@ -2,6 +2,7 @@ package dev.slne.surf.core.core.client.settings.service
 
 import dev.slne.surf.core.core.client.settings.PlayerSetting
 import dev.slne.surf.core.api.settings.setting.Setting
+import dev.slne.surf.core.api.settings.setting.SettingKeys
 import java.util.*
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.async
@@ -100,6 +101,26 @@ class SettingsServiceTest {
     }
 
     @Test
+    fun `load listeners see the loaded values before the change listeners and invalidation is announced`() = runBlocking {
+        backend.stored[player] = mutableMapOf(pings to "false")
+        val calls = mutableListOf<String>()
+        SettingsService.onPlayerSettingsLoaded { uuid ->
+            if (uuid == player) calls += "loaded:" + SettingsService.getSettingValueOrDefault(player, pings)
+        }
+        SettingsService.onPlayerSettingsChanged { uuid, names ->
+            if (uuid == player) calls += "changed:" + names.joinToString()
+        }
+        SettingsService.onPlayerSettingsInvalidated { uuid ->
+            if (uuid == player) calls += "invalidated"
+        }
+
+        SettingsService.cachePlayerSettings(player)
+        SettingsService.invalidatePlayerSettingsCache(player)
+
+        assertEquals(listOf("loaded:false", "changed:$pings", "invalidated"), calls)
+    }
+
+    @Test
     fun `the values of the menu are stored with one call`() = runBlocking {
         SettingsService.cachePlayerSettings(player)
 
@@ -111,6 +132,25 @@ class SettingsServiceTest {
         assertEquals(listOf(mapOf(pings to "false", sounds to "false")), backend.saveCalls)
         assertEquals("false", SettingsService.getSettingValueOrDefault(player, pings))
         assertEquals("false", SettingsService.getSettingValueOrDefault(player, sounds))
+    }
+
+    @Test
+    @Suppress("DEPRECATION")
+    fun `the friend highlight style is stored together with the legacy boolean`() = runBlocking {
+        val style = SettingKeys.FRIEND_HIGHLIGHT_STYLE.name
+        val bold = SettingKeys.FRIEND_HIGHLIGHT_BOLD.name
+        SettingsService.createSettings(mapOf(style to "BOLD", bold to "true"))
+        SettingsService.cachePlayerSettings(player)
+
+        SettingsService.savePlayerSetting(player, PlayerSetting(setting(style), "NONE"))
+
+        assertEquals(listOf(mapOf(style to "NONE", bold to "false")), backend.saveCalls)
+        assertEquals("false", SettingsService.getSettingValueOrDefault(player, bold))
+
+        SettingsService.savePlayerSetting(player, PlayerSetting(setting(bold), "true"))
+
+        assertEquals(mapOf(bold to "true", style to "BOLD"), backend.saveCalls.last())
+        assertEquals("BOLD", SettingsService.getSettingValueOrDefault(player, style))
     }
 
     @Test

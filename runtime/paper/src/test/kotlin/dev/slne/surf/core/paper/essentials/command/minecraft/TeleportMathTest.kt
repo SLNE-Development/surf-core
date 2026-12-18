@@ -68,4 +68,12 @@ class TeleportMathTest {
         assertEquals(0.0f, result.yaw, delta)
         assertEquals(0.0f, result.pitch, delta)
     }
+
+    @Test
+    fun `the destination suggests selectors only to senders who may use them`() {
+        assertEquals(listOf("@a", "@e", "@n", "@p", "@r", "@s"), selectorSuggestions("@", allowed = true))
+        assertEquals(listOf("@p"), selectorSuggestions("@P", allowed = true))
+        assertEquals(emptyList<String>(), selectorSuggestions("Ste", allowed = true))
+        assertEquals(emptyList<String>(), selectorSuggestions("", allowed = false))
+    }
 }

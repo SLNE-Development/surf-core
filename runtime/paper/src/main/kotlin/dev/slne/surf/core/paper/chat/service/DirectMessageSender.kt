@@ -18,6 +18,7 @@ import dev.slne.surf.core.core.client.chat.processor.runPreProcessors
 import dev.slne.surf.core.core.client.chat.redis.rpc.SendDirectMessageHandledRedisResponse
 import dev.slne.surf.core.core.client.chat.redis.rpc.SendDirectMessageRedisRequest
 import dev.slne.surf.core.core.client.chat.redis.rpc.SignedChatMessage
+import dev.slne.surf.core.core.client.chat.service.DirectMessagePrivacy
 import dev.slne.surf.core.core.client.chat.service.ReplyCache
 import dev.slne.surf.core.core.client.i18n.SurfTranslations
 import dev.slne.surf.core.i18n.Languages
@@ -38,6 +39,11 @@ import org.bukkit.entity.Player
 @OptIn(NmsUseWithCaution::class)
 object DirectMessageSender {
     suspend fun sendMessage(sender: Player, message: SignedMessage, targetUuid: UUID) {
+        DirectMessagePrivacy.refusal(targetUuid, sender.uniqueId)?.let { refusal ->
+            sender.sendMessage(SurfTranslations.translate(sender.uniqueId, refusal.messageKey))
+            return
+        }
+
         val preProcessed = runPreProcessors(
             MessageContext(createMessageData(sender, message, targetUuid), false, mutableObjectSetOf())
         )
@@ -63,7 +69,7 @@ object DirectMessageSender {
     suspend fun receiveRemoteMessage(data: MessageData, signed: SignedChatMessage): Boolean {
         val target = data.receiver?.let { Bukkit.getPlayer(it) } ?: return false
 
-        if (!acceptsDirectMessages(target)) {
+        if (!DirectMessagePrivacy.accepts(target.uniqueId, data.sender)) {
             return true
         }
 
@@ -119,7 +125,7 @@ object DirectMessageSender {
         messageData: MessageData,
         signedMessage: SignedMessage,
     ) {
-        if (!acceptsDirectMessages(target)) {
+        if (!DirectMessagePrivacy.accepts(target.uniqueId, sender.uniqueId)) {
             return
         }
 
@@ -145,9 +151,6 @@ object DirectMessageSender {
             )
         }
     }
-
-    private fun acceptsDirectMessages(target: Player) =
-        SurfSettingsApi.getSettingValue(target.uniqueId, SettingKeys.DIRECT_MESSAGES)
 
     private fun pingIfEnabled(target: Player) {
         if (SurfSettingsApi.getSettingValue(target.uniqueId, SettingKeys.CHAT_PINGS)) {

@@ -3,6 +3,7 @@ package dev.slne.surf.monitoring.error
 import java.io.IOException
 import java.net.BindException
 import java.net.ConnectException
+import java.net.NoRouteToHostException
 import java.net.SocketException
 import java.nio.channels.ClosedChannelException
 import java.util.concurrent.CancellationException
@@ -58,6 +59,8 @@ class ErrorNoiseTest {
         assertTrue(isNoise(NativeIoException("io_uring read(..) failed with error(-104): Connection reset by peer").at()))
         assertTrue(isNoise(SocketException("Connection reset").at()))
         assertTrue(isNoise(ClosedChannelException().at()))
+        // Netty throws it without a message
+        assertTrue(isNoise(IOException("Error when opening network connection", NoRouteToHostException().at()).at()))
     }
 
     @Test

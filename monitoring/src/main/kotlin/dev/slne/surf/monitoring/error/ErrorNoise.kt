@@ -2,6 +2,7 @@ package dev.slne.surf.monitoring.error
 
 import java.io.IOException
 import java.net.ConnectException
+import java.net.NoRouteToHostException
 import java.nio.channels.ClosedChannelException
 import java.util.concurrent.CancellationException
 import java.util.concurrent.RejectedExecutionException
@@ -70,7 +71,8 @@ internal object ErrorNoise {
      * Redisson are shaded and relocated by every plugin, so their types are matched by name.
      */
     private fun isLostConnection(root: Throwable): Boolean {
-        if (root is ConnectException || root is ClosedChannelException) return true
+        // Netty throws NoRouteToHostException without a message, so the text below would miss it.
+        if (root is ConnectException || root is NoRouteToHostException || root is ClosedChannelException) return true
         val message = root.message.orEmpty()
         return when (root.javaClass.name.substringAfterLast('.').substringAfterLast('$')) {
             "ReadTimeoutException", "RedisCommandTimeoutException" -> true

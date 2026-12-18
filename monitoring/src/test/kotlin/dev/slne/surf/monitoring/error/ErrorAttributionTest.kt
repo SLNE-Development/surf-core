@@ -50,6 +50,14 @@ class ErrorAttributionTest {
     }
 
     @Test
+    fun `surf-api is a framework plugin under its name on every platform`() {
+        for (name in listOf("surf-api", "surf-paper-api", "surf-api-velocity")) {
+            assertEquals(true, ErrorAttribution.isFrameworkPlugin(name), name)
+        }
+        assertEquals(false, ErrorAttribution.isFrameworkPlugin("surf-core-paper"))
+    }
+
+    @Test
     fun `a framework plugin is blamed when it is the only plugin on the stack`() {
         val error = throwable(frame("dev.slne.surf.api.Foo"), frame("java.lang.Thread"))
 

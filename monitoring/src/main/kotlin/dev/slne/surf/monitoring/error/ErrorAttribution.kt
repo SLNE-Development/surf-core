@@ -135,7 +135,9 @@ object ErrorAttribution {
         return FRAMEWORK_PREFIXES.any { lower.startsWith(it) }
     }
 
-    private val FRAMEWORK_PREFIXES = listOf("surf-api", "surf-rabbitmq", "surf-redis", "commandapi", "packetevents")
+    /** surf-api's Paper plugin is called `surf-paper-api`, its Velocity plugin `surf-api-velocity`. */
+    private val FRAMEWORK_PREFIXES =
+        listOf("surf-api", "surf-paper-api", "surf-rabbitmq", "surf-redis", "commandapi", "packetevents")
 
     /**
      * One frame as it takes part in the fingerprint: class and method without line number, and

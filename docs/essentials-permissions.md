@@ -33,7 +33,7 @@ gets the stop/restart notifications). See [surf-core-merge-plan.md](surf-core-me
 | /ping | `ping.command` | `surf.core.command.ping` | player | def |
 | | `ping.command.other` | `surf.core.command.ping.others` | player | sup |
 | /back | `back.command` | `surf.core.command.back` | player | sup, event |
-| /teleporttop (/tptop) → `/surfcore essentials top [players]` | `teleport.top.command` | `surf.core.command.top` (an admin action: also needs `surf.core.admin`) | player | sup, event |
+| /teleporttop (/tptop, /top), long form `/surfcore essentials top [players]` | `teleport.top.command` | `surf.core.command.top` (the long form also needs `surf.core.admin`) | player | sup, event |
 | | `teleport.top.command.others` | `surf.core.command.top.others` | team | — |
 | /anvil | `anvil.command` | `surf.core.command.anvil` | player | prem |
 | /cartographytable | `cartographytable.command` | `surf.core.command.cartographytable` | player | prem |

@@ -160,6 +160,37 @@ class SentryDeliveryTest {
         assertTrue("secret" !in envelope && "203.0.113.7" !in envelope, envelope)
     }
 
+    @Test
+    fun `a lost connection is not sent, the next real error is`(@TempDir dataDirectory: Path) {
+        val port = startEndpoint()
+        val environment = mapOf(SurfErrorReporter.DSN_ENV to "http://publickey@127.0.0.1:$port/1")
+        SurfErrorReporter.install(
+            SurfErrorReporter.Setup(
+                platform = "velocity",
+                ownPlugin = "surf-core-velocity",
+                dataDirectory = dataDirectory,
+                envPrefix = "",
+            ),
+            captureLog = false,
+            environment = environment::get,
+        )
+
+        val refused = java.net.ConnectException("boom-noise: Connection refused").apply {
+            stackTrace = arrayOf(StackTraceElement("io.netty.channel.unix.Errors", "newConnectException0", null, 1))
+        }
+        val code = SurfErrorReporter.report(refused, Capture.LOG)
+        assertEquals(8, code.length)
+        val real = IllegalStateException("boom-real").apply {
+            stackTrace = arrayOf(StackTraceElement("com.example.real.RealTask", "run", "RealTask.kt", 3))
+        }
+        SurfErrorReporter.report(real, Capture.LOG)
+
+        // events are sent in order, so the noise would have arrived first
+        val first = received.poll(15, TimeUnit.SECONDS)
+        assertNotNull(first, "the real error did not arrive")
+        assertTrue("boom-real" in first!! && "boom-noise" !in first, first)
+    }
+
     private fun cachedEnvelopes(cache: Path): Int =
         if (!Files.exists(cache)) 0 else cache.walk().count { it.toString().endsWith(".envelope") }
 }

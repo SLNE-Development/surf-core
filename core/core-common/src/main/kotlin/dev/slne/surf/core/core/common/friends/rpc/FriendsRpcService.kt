@@ -24,8 +24,9 @@ interface FriendsRpcService {
     /**
      * Stores a request from [senderUuid] to [targetUuid], unless both are already friends
      * ([FriendRequestCreateResult.AlreadyFriends]), [targetUuid] already sent [senderUuid] one
-     * ([FriendRequestCreateResult.AlreadyReceivedFriendRequest]), one of both ignores the other
-     * ([FriendRequestCreateResult.Blocked]), [targetUuid] turned off the setting `friend:requests`
+     * ([FriendRequestCreateResult.AlreadyReceivedFriendRequest]), [targetUuid] never joined the
+     * network or one of both ignores the other ([FriendRequestCreateResult.Blocked]),
+     * [targetUuid] turned off the setting `friend:requests`
      * ([FriendRequestCreateResult.RequestsDisabled]), [senderUuid] is on cooldown for [targetUuid]
      * ([FriendRequestCreateResult.OnCooldown]) or the request is already pending
      * ([FriendRequestCreateResult.AlreadySentFriendRequest]), checked in this order. [privileges]

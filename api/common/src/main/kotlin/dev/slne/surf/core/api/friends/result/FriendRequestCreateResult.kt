@@ -38,8 +38,9 @@ sealed class FriendRequestCreateResult {
     ) : FriendRequestCreateResult()
 
     /**
-     * One of both players ignores the other. Deliberately carries no detail, so the sender cannot
-     * tell this apart from other reasons the request could not be delivered.
+     * One of both players ignores the other, or the target never joined the network. Deliberately
+     * carries no detail, so the sender cannot tell this apart from other reasons the request could
+     * not be delivered.
      */
     @Serializable
     data class Blocked(

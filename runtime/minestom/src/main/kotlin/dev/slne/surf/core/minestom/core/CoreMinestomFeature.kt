@@ -11,6 +11,7 @@ import dev.slne.surf.core.core.common.server.SurfServerService
 import dev.slne.surf.core.core.common.server.config.SurfServerConfiguration
 import dev.slne.surf.core.minestom.MinestomFeature
 import dev.slne.surf.core.minestom.SurfCoreMinestomPlugin
+import dev.slne.surf.core.minestom.command.registerAdminShortcuts
 import dev.slne.surf.core.minestom.event.MinestomSurfServerEventListener
 import dev.slne.surf.core.minestom.hub.hubCommand
 import dev.slne.surf.core.minestom.hub.whereAmICommand
@@ -77,6 +78,8 @@ object CoreMinestomFeature : MinestomFeature {
 
         hubCommand()
         whereAmICommand()
+        // the former /nlist, /ninfo, … as shortcuts of /surfcore network
+        registerAdminShortcuts(adminSubtrees())
 
         MinestomPlayerConnectListener.register(SurfCoreMinestomPlugin.eventNode)
     }

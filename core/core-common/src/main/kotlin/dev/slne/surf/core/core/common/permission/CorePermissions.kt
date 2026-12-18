@@ -180,6 +180,14 @@ object CorePermissions : SurfPermissionRegistry by permissionRegistry() {
         val ADMIN_RELOAD = create("$ADMIN_CLAN.reload")
         val ADMIN_INVALIDATE_CACHES = create("$ADMIN_CLAN.invalidatecaches")
         val ADMIN_DELETE = create("$ADMIN_CLAN.delete")
+        val ADMIN_SET_ROLE = create("$ADMIN_CLAN.setrole")
+        val ADMIN_TRANSFER_OWNER = create("$ADMIN_CLAN.transferowner")
+        val ADMIN_KICK = create("$ADMIN_CLAN.kick")
+        val ADMIN_ADD = create("$ADMIN_CLAN.add")
+        val ADMIN_DESCRIPTION = create("$ADMIN_CLAN.description")
+        val ADMIN_DISCORD = create("$ADMIN_CLAN.discord")
+        val ADMIN_INVITES = create("$ADMIN_CLAN.invites")
+        val ADMIN_REVOKE_INVITE = create("$ADMIN_CLAN.revokeinvite")
     }
 
     /** The config store, the same on Paper, Minestom and Velocity. */
@@ -296,6 +304,9 @@ object CorePermissions : SurfPermissionRegistry by permissionRegistry() {
         val COMMAND_SETTINGS = create(COMMAND_SETTINGS_ROOT)
         val COMMAND_TOGGLE = create("$COMMAND_SETTINGS_ROOT.toggle")
         val COMMAND_INFO = create("$COMMAND_SETTINGS_ROOT.info")
+
+        // Player command (/language ...)
+        val COMMAND_LANGUAGE = create("$COMMAND.language")
 
         // Admin actions (/surfcore settings ...)
         val ADMIN_REFRESH = create("$ADMIN.settings.refresh")

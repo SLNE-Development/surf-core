@@ -16,6 +16,7 @@ import dev.slne.surf.core.microservice.friends.cooldown.FriendRequestCooldowns
 import dev.slne.surf.core.microservice.friends.db.repository.FriendRequestCooldownRepository
 import dev.slne.surf.core.microservice.friends.db.repository.FriendRequestRepository
 import dev.slne.surf.core.microservice.friends.db.repository.FriendshipsRepository
+import dev.slne.surf.core.microservice.player.repository.SurfPlayerRepository
 import dev.slne.surf.core.microservice.settings.repository.PlayerSettingsRepository
 import dev.slne.surf.database.libs.org.jetbrains.exposed.v1.r2dbc.transactions.suspendTransaction
 import java.time.OffsetDateTime
@@ -41,6 +42,7 @@ object FriendsRpcServiceImpl : FriendsRpcService {
         FriendRequestGate.refusal(
             targetUuid,
             privileges,
+            targetHasJoined = { SurfPlayerRepository.exists(targetUuid) },
             senderIgnoresTarget = { IgnoreRepository.isIgnoring(senderUuid, targetUuid) },
             targetIgnoresSender = { IgnoreRepository.isIgnoring(targetUuid, senderUuid) },
             targetAcceptsRequests = { acceptsFriendRequests(targetUuid) },

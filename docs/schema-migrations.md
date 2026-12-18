@@ -131,6 +131,7 @@ running migrations from merged branches against shared databases.
 | `surf-transaction`                | 4       | Covering index `transactions_balance_idx` for the balance sum                         |
 | `surf-playtime`                   | 1       | New table `playtime_payouts` (paid-out playtime per player, server and payout kind) with the unique index `(player_uuid, server_name, kind)` |
 | `surf-playtime`                   | 2       | Index `playtime_sessions (end_time)` for the playtime of a time window (top lists)   |
+| `surf-settings`                   | 1       | Registers `friend:highlight-style` (default `BOLD`) and gives every player who turned `friend:highlight-bold` off the style `NONE`; the legacy setting and its values stay |
 | `surf-playtime`                   | 3       | Nullable `server_id` on `playtime_sessions` and `playtime_payouts` (stable server name; `NULL` marks rows keyed by a display name) and partial indexes `playtime_*_legacy_server_idx` (SPV-04) |
 
 New tables need no migration: `"surf-core".server_catalog` (3.1, the persistent server catalog)

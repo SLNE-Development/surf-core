@@ -4,6 +4,7 @@ import dev.slne.surf.core.core.common.permission.CorePermissions
 import dev.slne.surf.core.minestom.MinestomFeature
 import dev.slne.surf.core.minestom.SurfCoreMinestomPlugin
 import dev.slne.surf.core.minestom.command.MinestomAdminAction
+import dev.slne.surf.core.minestom.command.registerAdminShortcuts
 import dev.slne.surf.core.minestom.essentials.command.attributeCommand
 import dev.slne.surf.core.minestom.essentials.command.clearCommand
 import dev.slne.surf.core.minestom.essentials.command.configureFillstack
@@ -27,10 +28,8 @@ import dev.slne.surf.core.minestom.essentials.command.damageCommand
 import dev.slne.surf.core.minestom.essentials.command.effectCommand
 import dev.slne.surf.core.minestom.essentials.command.enchantmentCommand
 import dev.slne.surf.core.minestom.essentials.command.experienceCommand
-import dev.slne.surf.core.minestom.essentials.command.flyShortcut
 import dev.slne.surf.core.minestom.essentials.command.gameModeCommand
 import dev.slne.surf.core.minestom.essentials.command.giveCommand
-import dev.slne.surf.core.minestom.essentials.command.healShortcut
 import dev.slne.surf.core.minestom.essentials.command.killCommand
 import dev.slne.surf.core.minestom.essentials.command.listCommand
 import dev.slne.surf.core.minestom.essentials.command.registerPlayerCommands
@@ -50,8 +49,9 @@ import net.minestom.server.entity.Player
 /**
  * The former surf-essentials on Minestom: the commands that make sense without vanilla world
  * mechanics (docs/essentials-permissions.md §2). Player commands and the vanilla-named commands
- * are top level, staff tools live below `/surfcore essentials` with the shortcuts `/fly`, `/heal`
- * and `/restart`. Broadcast, info and maxplayers are network-wide and belong to the network commands.
+ * are top level; staff tools are actions of `/surfcore essentials` and also top-level commands
+ * under their former surf-essentials labels ([registerShortcuts]). Broadcast, info and maxplayers
+ * are network-wide and belong to the network commands.
  */
 object EssentialsMinestomFeature : MinestomFeature {
     override val id = "essentials"
@@ -86,9 +86,16 @@ object EssentialsMinestomFeature : MinestomFeature {
         damageCommand()
         soundCommand()
 
-        flyShortcut()
-        healShortcut()
+        registerShortcuts()
+    }
+
+    /**
+     * The top-level forms of the staff tools ([registerAdminShortcuts]). `/restart` has its own
+     * tree ([restartShortcut]): its `#cancel` branch next to arguments is not a linear command.
+     */
+    internal fun registerShortcuts() {
         restartShortcut()
+        registerAdminShortcuts(adminSubtrees(), skip = setOf("restart"))
     }
 
     override fun onPlayerQuit(player: Player) = EssentialsListener.onQuit(player)

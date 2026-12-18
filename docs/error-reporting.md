@@ -57,6 +57,21 @@ minute. Command and connection failures, which a player can repeat at will, are 
 fingerprint and player and minute; a repeat that is not sent gets the code of the event that was
 sent in that minute, so the code the player sees can always be found.
 
+### What is not sent
+
+Restarts of a server, RabbitMQ or Redis cause errors that say nothing about a bug. `ErrorNoise`
+drops them before they reach GlitchTip; they stay in the server log and in Loki and still count in
+`surf_core_errors_captured_total`:
+
+| Dropped | Condition |
+|---|---|
+| Lost connections: the deepest cause is a refused, reset or closed connection, a Netty read timeout, a Lettuce command timeout or Redisson's `PING` timeout | only `capture` `log` and `task`, and only while no plugin's own code is on the stack (the framework plugins and Velocity-CTD itself do not count) and the log line is not about a plugin being enabled or loaded |
+| Coroutines outliving their plugin at shutdown: "MCCoroutine-… is closed", "… new coroutine session while being disabled", a logged cancellation (not a coroutine timeout) | every `capture` except `command`, `connection` and `rpc` |
+
+A lost connection that fails a command, an RPC call, a login or a plugin's own code is therefore
+still sent. A service that stays unreachable no longer shows up through its reconnect loop, so
+alert on that with the metrics, not with GlitchTip.
+
 ## Tags
 
 | Tag | Content |

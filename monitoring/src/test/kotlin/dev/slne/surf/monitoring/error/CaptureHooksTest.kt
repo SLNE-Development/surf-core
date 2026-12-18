@@ -41,6 +41,16 @@ class CaptureHooksTest {
     }
 
     @Test
+    fun `an ignored lost connection is still reported when it fails a command`() {
+        val refused = java.net.ConnectException("Connection refused").apply { stackTrace = emptyArray() }
+        SurfErrorReporter.report(refused, Capture.LOG)
+
+        val command = SurfErrorReporter.reportDetailed(RuntimeException("command failed", refused), Capture.COMMAND)
+
+        assertFalse(command.duplicate)
+    }
+
+    @Test
     fun `the uncaught handler chains to the previous one and restores it`() {
         val before = Thread.getDefaultUncaughtExceptionHandler()
         val previousSaw = AtomicReference<Throwable>()

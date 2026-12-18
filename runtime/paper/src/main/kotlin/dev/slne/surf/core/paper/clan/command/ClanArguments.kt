@@ -10,6 +10,7 @@ import dev.slne.surf.core.api.clan.SurfClanApi
 import dev.slne.surf.core.api.clan.clan.Clan
 import dev.slne.surf.core.api.clan.invite.ClanInvite
 import dev.slne.surf.core.api.clan.member.ClanMember
+import dev.slne.surf.core.api.clan.member.ClanMemberRole
 import dev.slne.surf.core.core.client.clan.command.*
 import dev.slne.surf.core.core.client.clan.services.ClientClanService
 import dev.slne.surf.core.core.client.i18n.language
@@ -107,6 +108,54 @@ class PendingClanInviteArgument(nodeName: String) : SuspendCustomArgument<ClanIn
 
         return findPendingInvite(player, info.currentInput)
             ?: failCommand(info.sender.translate("clan.argument.no-invite-for-player", "player" to info.currentInput))
+    }
+}
+
+/**
+ * Suggests the names [names] returns for the clan tag typed into the [clanNode] argument before,
+ * narrowed to the ones that start with what is typed.
+ */
+private fun clanScopedSuggestions(clanNode: String, names: suspend (tag: String?) -> Collection<String>) =
+    ArgumentSuggestions.stringCollectionAsync<CommandSender> { info ->
+        plugin.scope.future {
+            names(info.previousArgs().getRaw(clanNode))
+                .filter { it.startsWith(info.currentArg(), ignoreCase = true) }
+        }
+    }
+
+/**
+ * The name or uuid of a member of the clan named by the [clanNode] argument, suggested from that
+ * clan. Unlike [ClanMemberArgument], this does not resolve the member: the admin actions resolve
+ * it within the chosen clan.
+ */
+class ClanMemberNameArgument(nodeName: String, clanNode: String) : StringArgument(nodeName) {
+    init {
+        replaceSuggestions(clanScopedSuggestions(clanNode) { tag -> memberNamesOfTag(tag) })
+    }
+}
+
+/**
+ * The name or uuid of a player with a pending invitation into the clan named by the [clanNode]
+ * argument, suggested from that clan's invitations.
+ */
+class ClanInviteeNameArgument(nodeName: String, clanNode: String) : StringArgument(nodeName) {
+    init {
+        replaceSuggestions(clanScopedSuggestions(clanNode) { tag -> pendingInviteeNamesOfTag(tag) })
+    }
+}
+
+/** A clan role, written as its name in any case. */
+class ClanRoleArgument(nodeName: String) : CustomArgument<ClanMemberRole, String>(StringArgument(nodeName), { info ->
+    parseClanRole(info.currentInput())
+        ?: throw CustomArgument.CustomArgumentException.fromAdventureComponent(
+            info.sender().translate(
+                "clan.admin.error.unknown-role",
+                "input" to info.currentInput(), "roles" to CLAN_ROLE_NAMES.joinToString()
+            )
+        )
+}) {
+    init {
+        replaceSuggestions(ArgumentSuggestions.strings(CLAN_ROLE_NAMES))
     }
 }
 

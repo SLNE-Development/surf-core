@@ -23,6 +23,10 @@ settings.command.list: "<info-prefix/><info>Von diesem Server deklariert: </info
 settings.command.list-entry: '<var>{name}</var>'
 settings.command.list-empty: '<var>-</var>'
 
+# /language
+settings.command.language-changed: '<success-prefix/><success>Deine Sprache ist jetzt </success><var>{language}</var><success>.</success>'
+settings.command.language-auto: '<success-prefix/><success>Deine Sprache richtet sich jetzt nach der Sprache deines Clients.</success>'
+
 # Settings menu
 settings.menu.title: 'Einstellungen'
 settings.menu.category-title: 'Einstellungen - {category}'
@@ -64,8 +68,8 @@ settings.setting.friend-request-notifications.name: 'Freundschaftsanfrage-Benach
 settings.setting.friend-request-notifications.description: 'Benachrichtigungen für neue Freundschaftsanfragen'
 settings.setting.friend-sounds.name: 'Freunde-Sounds'
 settings.setting.friend-sounds.description: 'Spielt Sounds bei Benachrichtigungen von Freunden ab'
-settings.setting.friend-highlight-bold.name: 'Freunde hervorheben'
-settings.setting.friend-highlight-bold.description: 'Hebt die Namen deiner Freunde in der Tab-Liste hervor'
+settings.setting.friend-highlight-style.name: 'Freunde hervorheben'
+settings.setting.friend-highlight-style.description: 'Legt fest, wie die Namen deiner Freunde in der Tab-Liste hervorgehoben werden'
 settings.setting.lobby-scroll-sound.name: 'Scroll-Sound'
 settings.setting.lobby-scroll-sound.description: 'Spielt einen Sound beim Scrollen in der Lobby ab'
 settings.setting.show-nametags.name: 'Nametags anzeigen'
@@ -81,6 +85,9 @@ settings.option.disabled: 'Deaktiviert'
 settings.option.advancements-all: 'Alle'
 settings.option.advancements-own: 'Nur eigene'
 settings.option.advancements-none: 'Aus'
+settings.option.friend-highlight-none: 'Aus'
+settings.option.friend-highlight-bold: 'Fett'
+settings.option.friend-highlight-underline: 'Unterstrichen'
 settings.option.direct-messages-everyone: 'Von allen'
 settings.option.direct-messages-friends: 'Nur von Freunden'
 settings.option.language-auto: 'Automatisch / Automatic'

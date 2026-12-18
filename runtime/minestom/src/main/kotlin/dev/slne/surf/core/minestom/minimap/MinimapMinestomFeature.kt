@@ -37,14 +37,13 @@ object MinimapMinestomFeature : MinestomFeature {
         log.atWarning().log(
             "minimap server-id is empty: the level IDs of this server's worlds depend on their dimension name " +
                     "only and collide with every other Minestom server (and instance) using the same dimension. " +
-                    "Set one per server: /surfcore config set minimap config.server-id <id> --server <name>"
+                    "Set one per server: server-id in minimap/config.yml"
         )
     }
 
     override suspend fun onEnable() {
         ChannelAnnounceListener.register(SurfCoreMinestomPlugin.eventNode)
         CompanionListener.register(SurfCoreMinestomPlugin.eventNode)
-        // An admin edited the config somewhere in the network.
         CompanionConfigs.onChange { syncOnlinePlayers() }
     }
 

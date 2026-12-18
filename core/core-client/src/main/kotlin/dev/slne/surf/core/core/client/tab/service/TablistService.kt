@@ -6,12 +6,15 @@ import dev.slne.surf.api.core.util.logger
 import dev.slne.surf.core.api.tab.placeholder.TabPlaceholder
 import dev.slne.surf.core.api.tab.placeholder.UpdateCondition
 import dev.slne.surf.core.core.client.SurfCoreClient.redisApi
+import dev.slne.surf.core.core.client.i18n.SurfTranslations
+import dev.slne.surf.core.core.client.tab.config.TablistTexts
 import dev.slne.surf.core.core.client.tab.config.tablistConfig
 import dev.slne.surf.core.core.client.tab.entry.TabEntries
 import dev.slne.surf.core.core.client.tab.platform.TabPlatform
 import dev.slne.surf.core.core.client.tab.platform.TabPlayer
 import dev.slne.surf.core.core.client.tab.redis.TabEntryUpdateRedisEvent
 import dev.slne.surf.core.core.client.tab.util.AdventureTablistRenderer
+import dev.slne.surf.core.i18n.Languages
 import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap
 import it.unimi.dsi.fastutil.objects.ObjectOpenHashSet
 import java.util.*
@@ -33,7 +36,7 @@ private val PLAYER_LIST_SETTLE = 500.milliseconds
 /**
  * Coordinates tab list rendering, placeholder updates, player entries, and lifecycle management.
  *
- * Header and footer content is rendered from the configured templates and applied only when the
+ * Header and footer content is rendered in the language of each player and applied only when the
  * rendered result changes. Templates may reference built-in [BuiltinPlaceholder]s as well as
  * placeholders registered by other plugins. Known placeholders are invalidated according to their
  * [UpdateCondition], which decides when an update starts. An update captures the values of every
@@ -79,6 +82,7 @@ object TablistService {
 
     private val additions = TablistAdditions(
         templates = { templates() },
+        languageOf = { SurfTranslations.language(it.uuid) },
         captureValues = { captureValues(templates()) },
         onlinePlayers = { TabPlatform.onlinePlayers() },
         onlinePlayerCount = { TabPlatform.onlinePlayerCount() },
@@ -274,6 +278,18 @@ object TablistService {
     }
 
     /**
+     * Renders the header and footer of the player identified by [viewerUuid] again, after their
+     * language changed. Ignored if they are not on this server.
+     */
+    fun refreshHeaderFooter(viewerUuid: UUID) {
+        if (!started) return
+
+        TabPlatform.launch {
+            TabPlatform.player(viewerUuid)?.let(additions::invalidatePlayer)
+        }
+    }
+
+    /**
      * Invalidates header and footer content for all viewers using the supplied [reason].
      *
      * The request is ignored while the service is stopped.
@@ -380,34 +396,37 @@ object TablistService {
     }
 
     /**
-     * Returns the currently configured tab list templates analyzed against the available placeholders.
+     * Returns the current tab list templates of every language analyzed against the available
+     * placeholders: the translated header and footer, or the ones the config sets instead.
      *
-     * The previous analysis is reused while both the configured header/footer source and the set of
+     * The previous analysis is reused while both the header/footer sources and the set of
      * registered placeholders remain unchanged. Otherwise, the templates are analyzed again and the
      * result is cached.
      *
      * @return the analyzed tab list templates
      */
-    fun templates(): TablistTemplates {
+    fun templates(): LocalizedTemplates {
         val config = tablistConfig
         val version = placeholderVersion.get()
+        val sources = Languages.SUPPORTED.associateWith { language ->
+            TablistTexts.source(config.header, TablistTexts.HEADER, language) to
+                    TablistTexts.source(config.footer, TablistTexts.FOOTER, language)
+        }
         val current = analyzed
 
-        if (
-            current != null &&
-            current.version == version &&
-            current.templates.matches(config.header, config.footer)
-        ) {
+        if (current != null && current.version == version && current.sources == sources) {
             return current.templates
         }
 
-        val templates = TablistTemplates.analyze(
-            config.header,
-            config.footer,
-            miniMessage,
-            ::resolvePlaceholder
-        )
-        analyzed = AnalyzedTemplates(templates, version)
+        val templates = LocalizedTemplates(sources.mapValues { (_, source) ->
+            TablistTemplates.analyze(
+                source.first.toTemplate(),
+                source.second.toTemplate(),
+                miniMessage,
+                ::resolvePlaceholder
+            )
+        })
+        analyzed = AnalyzedTemplates(sources, templates, version)
 
         return templates
     }
@@ -434,7 +453,7 @@ object TablistService {
      * @param templates the templates whose referenced placeholder values should be captured
      * @return a new snapshot containing the resolved values and current online player count
      */
-    private fun captureValues(templates: TablistTemplates): TablistValues {
+    private fun captureValues(templates: LocalizedTemplates): TablistValues {
         val needed = templates.placeholders
         val values = Object2ObjectOpenHashMap<TabPlaceholder, Component>(needed.size)
 

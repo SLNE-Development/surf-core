@@ -1,13 +1,13 @@
 package dev.slne.surf.core.paper.vanish.config
 
-import dev.slne.surf.core.core.client.config.ConfigStore
-import dev.slne.surf.core.core.client.config.StoredConfig
+import dev.slne.surf.core.core.client.config.FileConfig
+import dev.slne.surf.core.core.client.config.FileConfigs
 import java.nio.file.Path
 import org.spongepowered.configurate.objectmapping.ConfigSerializable
 
 /**
- * The vanish config, stored in the config store as feature `vanish`. The former `config.yml` of
- * the feature is migrated once. Read on every use, so edits apply at runtime.
+ * The vanish config, in `vanish/config.yml` on each server. Read on every use, so a reload applies
+ * at once.
  */
 @ConfigSerializable
 data class VanishConfig(
@@ -16,14 +16,13 @@ data class VanishConfig(
 
 private const val FEATURE = "vanish"
 
-private lateinit var stored: StoredConfig<VanishConfig>
+private lateinit var file: FileConfig<VanishConfig>
 
-val vanishConfig: VanishConfig get() = stored.value
+val vanishConfig: VanishConfig get() = file.value
 
 suspend fun initVanishConfig(dataPath: Path) {
-    stored = ConfigStore.register(FEATURE, legacyFile = dataPath.resolve("config.yml"))
+    file = FileConfigs.register(FEATURE, dataPath.resolve("config.yml"))
 }
 
-suspend fun reloadVanishConfig() {
-    ConfigStore.reloadFeature(FEATURE)
-}
+/** Reads the file again; `false` when that failed and the previous config stays active. */
+suspend fun reloadVanishConfig(): Boolean = file.reload()

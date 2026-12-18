@@ -1,18 +1,15 @@
 # Enforceable JourneyMap options
 
-Every option below is set under `journeymap.options` in the config, keyed by JourneyMap's own field name, for
-example `/surfcore config set minimap journeymap.options.caveMapping NONE`. Enforced options override what the player
-may do, as on a server with JourneyMap's server addon installed. Options left out keep JourneyMap's default.
+Every option below is set under `options` in `minimap/journeymap.yml` of the server, keyed by JourneyMap's own field
+name, for example `caveMapping: NONE`. Enforced options override what the player may do, as on a server with
+JourneyMap's server addon installed. Options left out keep JourneyMap's default.
 
-The options live in the config store ([../config-store.md](../config-store.md)), feature `minimap`, not in files on
-the server: the former `minimap/*.yml` files were migrated once and renamed to `*.migrated`; a new file there is never
-read. Set an option with `/surfcore config set minimap <path> <value>`, for one server with `--server <name>` at the
-end (or `--category <name>`). The change reaches every server at runtime and every player is synced again;
-`/surfcore minimap reload` is only needed after the database was edited without publishing a change.
+Edits of the file apply with `/surfcore minimap reload`, which syncs every player again (see
+[../config-store.md](../config-store.md#configs-in-files)).
 
 Ported from the surf-minimap-companion documentation. Taken from JourneyMap 6.0.10 for Minecraft 26.3.
 
-surf-core sets `journeymapEnabled` (from `config.disable-maps`) and `worldPlayerRadar` (from the
+surf-core sets `journeymapEnabled` (from `disable-maps` in `minimap/config.yml`) and `worldPlayerRadar` (from the
 tracker switches) itself; they cannot be set here. `OPS` is not accepted for the options that take `ALL` or `NONE`,
 since it would need settings per player.
 

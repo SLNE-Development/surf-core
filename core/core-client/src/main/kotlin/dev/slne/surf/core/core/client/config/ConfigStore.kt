@@ -329,6 +329,40 @@ object ConfigStore {
         legacyFile: Path? = null,
     ): StoredConfig<T> = register(feature, T::class.java, section, legacyFile)
 
+    /** What the store holds for this server, as JSON and as an instance of the config class. */
+    internal class StoredValues<T : Any>(val json: JsonObject, val value: T)
+
+    /**
+     * The values of a config that is a file now ([FileConfig]): the defaults of [type] overlaid with
+     * the entries that apply to this server. Nothing is registered or seeded. Entries that do not fit
+     * [type] are logged and the defaults returned.
+     */
+    internal fun <T : Any> storedValues(feature: String, section: String?, type: Class<T>): StoredValues<T> {
+        check(started) { "ConfigStore.start has not been called yet" }
+        val codec = ConfigCodec(type, effectiveDirectory, if (section == null) feature else "$feature.$section")
+        try {
+            val defaults = if (section == null) codec.defaults else JsonObject(mapOf(section to codec.defaults))
+            val tree = ConfigTree.resolve(feature, defaults, entries, identity.scopes)
+            val stored = if (section == null) tree else tree[section] as? JsonObject ?: codec.defaults
+            return try {
+                val value = codec.decode(stored)
+                // Encoded again: without the keys the class does not know.
+                StoredValues(codec.encode(value), value)
+            } catch (e: Exception) {
+                log.atSevere().withCause(e).log("The stored config of %s%s does not fit its class, using its defaults", feature, section?.let { ".$it" }.orEmpty())
+                StoredValues(codec.defaults, codec.decode(codec.defaults))
+            }
+        } finally {
+            // Not an effective config of the store any more (the file may say something else).
+            codec.deleteFile()
+        }
+    }
+
+    /** Runs [action] once the store answers for the first time after a start without it. */
+    internal fun whenOnline(action: suspend () -> Unit) {
+        pendingMigrations += action
+    }
+
     /** The registered configs of [feature] on this server. */
     fun configsOf(feature: String): List<StoredConfig<*>> = configs.filter { it.feature == feature }
 

@@ -22,6 +22,7 @@ import dev.slne.surf.core.i18n.Translator
 import java.nio.file.Path
 import java.util.*
 import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.CopyOnWriteArrayList
 import kotlin.io.path.createDirectories
 import kotlin.io.path.exists
 import kotlin.io.path.readText
@@ -289,8 +290,30 @@ object SurfTranslations {
         }
     }
 
+    private val reloadListeners = CopyOnWriteArrayList<() -> Unit>()
+
+    /**
+     * Calls [listener] after texts were loaded from the microservice, for texts that stay on
+     * screen (messages are rendered when they are sent and need no listener).
+     */
+    internal fun onReload(listener: () -> Unit) {
+        reloadListeners += listener
+    }
+
+    private fun notifyReloaded() {
+        for (listener in reloadListeners) {
+            try {
+                listener()
+            } catch (e: Exception) {
+                log.atWarning().withCause(e).log("A listener for reloaded translations failed")
+            }
+        }
+    }
+
     /** Reloads every text from the microservice and rewrites the cache file. Returns the number of texts. */
-    suspend fun reloadAll(): Int = reloadLock.withLock {
+    suspend fun reloadAll(): Int = loadAll().also { notifyReloaded() }
+
+    private suspend fun loadAll(): Int = reloadLock.withLock {
         val texts = withTimeout(LOAD_TIMEOUT) { rpc.findAllTranslations() }
         synchronized(bundleLock) {
             remote.clear()
@@ -304,7 +327,12 @@ object SurfTranslations {
     }
 
     /** Reloads [keys] of [language] (every key if empty) from the microservice. */
-    suspend fun reload(language: String, keys: List<String>) = reloadLock.withLock {
+    suspend fun reload(language: String, keys: List<String>) {
+        load(language, keys)
+        notifyReloaded()
+    }
+
+    private suspend fun load(language: String, keys: List<String>) = reloadLock.withLock {
         val texts = withTimeout(LOAD_TIMEOUT) { rpc.findTranslations(language, keys) }
         FeatureMetrics.translationsReloaded()
 

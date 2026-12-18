@@ -6,6 +6,7 @@ discord-link.admin.help.enable: 'Requires a linked Discord account on this serve
 discord-link.admin.help.disable: 'Lifts the Discord link requirement on this server'
 discord-link.admin.help.membership: 'Additionally requires membership on our Discord server'
 discord-link.admin.help.status: 'Shows whether a Discord link is required here'
+discord-link.admin.help.reload: 'Reloads the Discord link configuration'
 discord-link.status.message: '<info-prefix/><info>Discord link on this server: </info>{link}<info>, Discord membership: </info>{membership}<info>.</info>'
 discord-link.status.required: '<success>required</success>'
 discord-link.status.not-required: '<error>not required</error>'

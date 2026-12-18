@@ -108,7 +108,7 @@ that server.
 | `/maintenance server <server> enable\|disable\|status\|kick\|#cancel [countdown]` | `/surfcorevelocity maintenance server enable\|disable\|status\|kick\|cancel <server> [countdown]` | `surf.core.admin.maintenance.server` |
 | `surf.maintenance.command` | the action nodes above | |
 | `surf.maintenance.bypass` | `surf.core.maintenance.bypass` | |
-| `/fwhitelist-toggle <true\|false>` (Discord membership check) | `/surfcore discord-link enable\|disable\|status`, `/surfcore discord-link membership <on\|off>` | `surf.core.admin.discordlink.<action>` |
+| `/fwhitelist-toggle <true\|false>` (Discord membership check) | `/surfcore discord-link enable\|disable\|status\|reload`, `/surfcore discord-link membership <on\|off>` | `surf.core.admin.discordlink.<action>` |
 | `surf.freebuild.whitelist.toggle` | the action nodes above | |
 | `surf.freebuild.whitelist.bypass` | `surf.core.discordlink.bypass` | |
 | `/changeslot <amount>` (essentials), `/nmaxplayers <server> <amount>` (Paper) | `/surfcore join maxplayers <amount> [server]` (default: this server) | `surf.core.admin.maxplayers` |
@@ -128,8 +128,8 @@ Minestom keeps its `/nmaxplayers` until the network commands are swept (phase C)
     them in `"surf-death-messages".death_deaths` (schema configurable with
     `SURF_CORE_SCHEMA_DEATHMESSAGES`).
 - The **gate** `discord-link` is off on every server until enabled there
-  (`/surfcore discord-link enable` writes `enabled = true` in scope `server:<name>` of the config
-  store feature `discord-link`; `membershipRequired` likewise; see config-store.md),
+  (`/surfcore discord-link enable` writes `enabled: true` to `discord-link/config.yml` of that
+  server, `membership on|off` the `membership-required` next to it; see config-store.md),
   because the old plugin was only installed on the survival servers.
 - The gates themselves belong to the feature `join` (on every platform). Switched off on a server,
   nobody evaluates them there and `JoinRequirements.register`/`check` throw

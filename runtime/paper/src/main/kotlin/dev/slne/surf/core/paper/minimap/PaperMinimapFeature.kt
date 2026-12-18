@@ -27,7 +27,6 @@ object PaperMinimapFeature : PaperFeature {
         CompanionListener.register()
         PaperTracker.configure()
         syncOnlinePlayers()
-        // An admin edited the config somewhere in the network.
         CompanionConfigs.onChange { applySettings() }
     }
 

@@ -1,6 +1,7 @@
 import dev.slne.surf.api.gradle.util.registerRequired
 import dev.slne.surf.api.gradle.util.registerSoft
 import dev.slne.surf.microservice.gradle.plugin.rabbit.RabbitModule
+import net.minecrell.pluginyml.paper.PaperPluginDescription.RelativeLoadOrder
 
 plugins {
     id("dev.slne.surf.api.gradle.paper-plugin")
@@ -30,7 +31,10 @@ surfPaperPluginApi {
         registerRequired("LuckPerms")
         registerRequired("MiniPlaceholders")
         registerRequired("surf-rabbitmq-paper")
-        registerRequired("surf-punish-paper")
+        // surf-punish-paper itself loads after surf-core-paper. surf-core only touches punish's API at
+        // runtime (AI moderation auto-mute), so it joins the classpath without a load order; BEFORE
+        // here made Paper report a circular load order.
+        registerRequired("surf-punish-paper", loadOrder = RelativeLoadOrder.OMIT)
         registerSoft("PolarLoader")
     }
 

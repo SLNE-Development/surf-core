@@ -8,6 +8,7 @@ import dev.slne.surf.core.core.client.i18n.TestTranslations
 import dev.slne.surf.core.core.client.util.undeliverableMessage
 import java.util.*
 import kotlin.time.Duration.Companion.minutes
+import kotlinx.coroutines.runBlocking
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNotEquals
 import org.junit.jupiter.api.BeforeEach
@@ -19,6 +20,16 @@ class FriendRequestSendingTest {
 
     @BeforeEach
     fun loadTexts() = TestTranslations.load()
+
+    @Test
+    fun `a target who never joined the network is reported as not found`() {
+        val sender = UUID.randomUUID()
+
+        val message = runBlocking { sendFriendRequest(sender, target, "de", hasJoined = { false }) }
+
+        assertEquals(runBlocking { sendFriendRequest(sender, null, "de") }, message)
+        assertEquals("» | Der angegebene Spieler wurde nicht gefunden.", message?.plain())
+    }
 
     @Test
     fun `a request blocked by an ignore reads like disabled requests`() {

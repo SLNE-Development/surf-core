@@ -41,6 +41,11 @@ identifiers: reconcile with `findTransaction`, or repeat the call with the same 
 which books at most once. Admin bookings (`/surfcore transaction add|remove`) carry the admin's
 UUID as `initiator` (the console: the nil UUID `00000000-0000-0000-0000-000000000000`).
 
+`identifier` was added in 3.1.0. The 3.0.x signatures without it stay as HIDDEN overloads on
+`SurfTransactionApi` and `TransactionCapability` (each call gets a fresh identifier), so plugins
+compiled against 3.0.x keep linking instead of failing with `NoSuchMethodError`;
+`TransactionBinaryCompatibilityTest` guards them. New code never sees these overloads.
+
 There are no transaction listeners in the public API: balance, currency and payment events stay
 internal Redis events of surf-core, exactly as in 3.0.0.
 

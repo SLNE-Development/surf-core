@@ -4,18 +4,17 @@ import dev.slne.surf.core.api.chat.entry.IgnoreListEntry
 import dev.slne.surf.core.core.common.chat.rpc.ChatIgnoreRpcService
 import dev.slne.surf.core.microservice.chat.repository.ignore.IgnoreRepository
 import dev.slne.surf.core.microservice.friends.db.repository.FriendRequestRepository
+import dev.slne.surf.core.microservice.player.repository.SurfPlayerRepository
 import dev.slne.surf.database.libs.org.jetbrains.exposed.v1.r2dbc.transactions.suspendTransaction
 import java.util.*
 
 object ChatIgnoreRpcServiceImpl : ChatIgnoreRpcService {
     override suspend fun createIgnore(playerUuid: UUID, targetUuid: UUID): Boolean = suspendTransaction {
-        val ignored = IgnoreRepository.ignore(playerUuid, targetUuid)
-
-        if (ignored) {
-            FriendRequestRepository.deleteFriendRequestsBetween(playerUuid, targetUuid)
-        }
-
-        ignored
+        IgnoreCreation.create(
+            targetHasJoined = { SurfPlayerRepository.exists(targetUuid) },
+            storeIgnore = { IgnoreRepository.ignore(playerUuid, targetUuid) },
+            deleteFriendRequests = { FriendRequestRepository.deleteFriendRequestsBetween(playerUuid, targetUuid) },
+        )
     }
 
     override suspend fun deleteIgnore(playerUuid: UUID, targetUuid: UUID): Boolean =

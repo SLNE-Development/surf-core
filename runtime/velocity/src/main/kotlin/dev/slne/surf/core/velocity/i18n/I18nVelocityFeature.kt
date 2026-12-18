@@ -5,11 +5,13 @@ import dev.jorel.commandapi.arguments.ArgumentSuggestions
 import dev.jorel.commandapi.arguments.GreedyStringArgument
 import dev.jorel.commandapi.arguments.StringArgument
 import dev.jorel.commandapi.kotlindsl.getValue
+import dev.slne.surf.core.api.i18n.event.PlayerLanguageChangeEvent
 import dev.slne.surf.core.core.client.i18n.I18nAdminCommands
 import dev.slne.surf.core.core.client.i18n.I18nPlatform
-import dev.slne.surf.core.core.client.player.LocalPlayers
+import dev.slne.surf.core.core.client.i18n.PlayerLanguageTracker
 import dev.slne.surf.core.core.client.i18n.SurfTranslations
 import dev.slne.surf.core.core.client.i18n.language
+import dev.slne.surf.core.core.client.player.LocalPlayers
 import dev.slne.surf.core.core.common.permission.CorePermissions
 import dev.slne.surf.core.velocity.VelocityFeature
 import dev.slne.surf.core.velocity.command.VelocityAdminAction
@@ -21,7 +23,7 @@ import kotlin.jvm.optionals.getOrNull
 
 /**
  * The translations on the proxy (`docs/translations.md`): loads them before the other features,
- * follows the change bus and adds `/surfcorevelocity i18n reload|set`.
+ * follows the change bus, fires [PlayerLanguageChangeEvent] and adds `/surfcorevelocity i18n reload|set`.
  */
 object I18nVelocityFeature : VelocityFeature {
     override val id = "i18n"
@@ -32,6 +34,8 @@ object I18nVelocityFeature : VelocityFeature {
 
     override suspend fun onEnable() {
         SurfTranslations.connectChangeBus()
+        PlayerLanguageTracker.connect()
+        plugin.eventManager.register(plugin, ClientLocaleListener)
     }
 
     override fun adminActions() = listOf(

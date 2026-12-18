@@ -90,5 +90,15 @@ object PaperEssentialsFeature : PaperFeature {
 
     override fun adminActions() = essentialsAdminActions()
 
-    fun isSurvivalServer()= pluginManager.isPluginEnabled("surf-freebuild-paper")
+    /** Whether surf-freebuild runs (is enabled) right now; it handles special items itself then. */
+    fun isSurvivalServer() = pluginManager.isPluginEnabled(FREEBUILD_PLUGIN)
+
+    /**
+     * Whether surf-freebuild is installed on this server, for the commands registered while
+     * surf-core starts: surf-freebuild depends on surf-core and is enabled after it, so
+     * [isSurvivalServer] is still false then, and `/makespecial` took over freebuild's own.
+     */
+    fun hasSurvivalPlugin() = pluginManager.getPlugin(FREEBUILD_PLUGIN) != null
+
+    private const val FREEBUILD_PLUGIN = "surf-freebuild-paper"
 }

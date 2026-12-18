@@ -190,6 +190,51 @@ class UpdateCoalescerTest {
         }
     }
 
+    /**
+     * Repeats the cancellation above many times: rarely, pass.join() returned normally although the
+     * loop was cancelled at the same moment, the loop then took over the newer request, launched its
+     * pass under the cancelled job (so it never ran) and dropped it. A single run caught that only
+     * now and then, which made the two cancellation tests flaky on CI.
+     */
+    @Test
+    fun `a newer request survives cancelling the running update, repeated`() = runBlocking {
+        val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+
+        try {
+            repeat(300) { attempt ->
+                val iterationKey = UUID.randomUUID()
+                val firstStarted = CompletableDeferred<Unit>()
+                val newestApplied = CompletableDeferred<String>()
+                val loops = ArrayList<Job>()
+
+                val coalescer = UpdateCoalescer<String>(
+                    runUpdates = { block -> synchronized(loops) { loops += scope.launch { block() } } },
+                    update = { target ->
+                        if (target == "cancelled") {
+                            firstStarted.complete(Unit)
+                            awaitCancellation()
+                        } else {
+                            newestApplied.complete(target)
+                        }
+                    }
+                )
+
+                coalescer.request(iterationKey, "cancelled")
+                firstStarted.await()
+                coalescer.request(iterationKey, "newest")
+                synchronized(loops) { loops.first() }.cancelAndJoin()
+
+                assertEquals(
+                    "newest",
+                    withTimeout(5.seconds) { newestApplied.await() },
+                    "attempt $attempt"
+                )
+            }
+        } finally {
+            scope.cancel()
+        }
+    }
+
     @Test
     fun `an external timeout cancellation is not mistaken for the update timeout`() = runBlocking {
         val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)

@@ -140,8 +140,8 @@ Every API member the consumers call exists in 3.0 under its new name. One API wa
   (`SurfTeleportResult`), which `/surfcore network teleport` uses as well. surf-sharding#8 uses it,
   so **surf-sharding needs a 3.0.0 that includes #24**.
 
-## Migration to 3.4
+## Migration to 4.0
 
-surf-core 3.4 breaks the network events, the server registry types and the meaning of the
+surf-core 4.0 breaks the network events, the server registry types and the meaning of the
 playtime server key. What a consumer has to change is in
-[api-migration-3.4.md](api-migration-3.4.md).
+[api-migration-4.0.md](api-migration-4.0.md).

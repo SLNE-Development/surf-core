@@ -25,7 +25,7 @@ interface ServerCatalogRpcService {
     /**
      * Records that the server [name] is running now with [displayName] and [category]: creates or
      * updates its entry (last seen now). Also maps playtime rows that still name the server by
-     * [displayName] (written before 3.4) to [name]. Returns the entry.
+     * [displayName] (written before 4.0) to [name]. Returns the entry.
      */
     suspend fun saveServer(name: String, displayName: String, category: String, proxy: Boolean): ServerCatalogEntry
 

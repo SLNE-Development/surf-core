@@ -149,8 +149,8 @@ Redis:
 | Kind     | Id                                       | Content                                                                 |
 |----------|------------------------------------------|-------------------------------------------------------------------------|
 | sync map | `surf-core:player:players`               | uuid → `PlayerSession` of every online player (written by the proxy, or by a standalone Paper server) |
-| sync map | `surf-core:server:backend-registry`      | name → `ServerRegistration(server: SurfServer, heartbeatAt)` (before 3.4: `surf-core:server:servers`) |
-| sync map | `surf-core:server:proxy-registry`        | name → `ProxyRegistration(proxy: SurfProxyServer, heartbeatAt)` (before 3.4: `surf-core:server:proxies`) |
+| sync map | `surf-core:server:backend-registry`      | name → `ServerRegistration(server: SurfServer, heartbeatAt)` (before 4.0: `surf-core:server:servers`) |
+| sync map | `surf-core:server:proxy-registry`        | name → `ProxyRegistration(proxy: SurfProxyServer, heartbeatAt)` (before 4.0: `surf-core:server:proxies`) |
 | map cache| `surf-core:player:transfer-tokens`       | Velocity: hash of a proxy transfer's one-time token, 30 s per entry    |
 | map cache| `surf-core:player:transfer-last-server`  | Velocity: backend of a player in a proxy transfer, 30 s per entry      |
 | sync map | `surf-core:player:authentication`        | Velocity, legacy (v3.0.9 and older): token hash of a proxy transfer; still written and read for mixed versions; removal requires approval under the compatibility-first policy |

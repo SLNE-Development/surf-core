@@ -13,7 +13,7 @@ import java.time.OffsetDateTime
  * @property displayName the display name it registered with last (changing it changes only this)
  * @property category its group (category) when it registered last
  * @property isProxy whether it is a proxy
- * @property firstSeen when it registered for the first time (since 3.4)
+ * @property firstSeen when it registered for the first time (since 4.0)
  * @property lastSeen when it was last seen running (updated on start and every 10 minutes)
  */
 public data class KnownSurfServer(

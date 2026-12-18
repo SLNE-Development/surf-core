@@ -5,7 +5,7 @@ import kotlinx.serialization.Serializable
 
 /**
  * The outcome of moving a player to a backend server: wire form of the transfer answer, internal
- * since 3.4 (the API sees [toApi]).
+ * since 4.0 (the API sees [toApi]).
  *
  * @property velocityMessage why the connection failed, if the proxy knows a reason (the backend's
  *   kick message, or the refusal of a join gate)

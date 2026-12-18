@@ -18,7 +18,7 @@ object PlaytimePayoutsTable : LongIdTable("${CoreSchemas.playtime}.playtime_payo
     val serverName = varchar("server_name", 255)
 
     /**
-     * The server's stable name on rows written since 3.4 (SPV-04); `null` marks a legacy row whose
+     * The server's stable name on rows written since 4.0 (SPV-04); `null` marks a legacy row whose
      * [serverName] is a display name. Added by
      * [dev.slne.surf.core.microservice.playtime.db.PlaytimeMigrations] version 3.
      */

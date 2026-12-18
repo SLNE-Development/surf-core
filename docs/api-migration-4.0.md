@@ -1,6 +1,6 @@
-# Migrating a plugin to surf-core 3.4
+# Migrating a plugin to surf-core 4.0
 
-surf-core 3.4 changes the server identity, the network events and the playtime server key. The
+surf-core 4.0 changes the server identity, the network events and the playtime server key. The
 changes below break source compatibility; each section says what to change. Plugins that use none
 of the named types need no change.
 
@@ -12,7 +12,7 @@ network event is now a surf-api event (`dev.slne.surf.api.core.event.SurfSyncEve
 received through surf-api's `SurfEventBus`, which also unregisters listeners again, dispatches to
 supertypes and isolates failing handlers.
 
-| 3.3                                                          | 3.4                                                                                       |
+| 3.3                                                          | 4.0                                                                                       |
 |--------------------------------------------------------------|-------------------------------------------------------------------------------------------|
 | `SurfCoreApi.registerListener(listener)` + `dev.slne.surf.core.api.event.SurfEventHandler` | `SurfEventBus.registerListeners(listener)` + `dev.slne.surf.api.core.event.SurfEventHandler`; call `SurfEventBus.unregisterListeners(listener)` in `onDisable` |
 | `SurfCoreApi.subscribe(Event::class) { … }`, `SurfCoreApi.subscribe<Event> { … }` (`api.util`) | `val handle = SurfEventBus.on<Event> { … }`; later `SurfEventBus.unregisterListeners(handle)` |
@@ -73,7 +73,7 @@ The display name is only for showing; the `uuid` may change when the config file
 
 ## Playtime per server: the server name instead of the display name
 
-| 3.3                                                         | 3.4                                                                     |
+| 3.3                                                         | 4.0                                                                     |
 |-------------------------------------------------------------|-------------------------------------------------------------------------|
 | `player.playtimeOnServer("Survival")` (display name)        | `player.playtimeOnServer("survival-1")` (server name), or the overloads `playtimeOnServer(server: CommonSurfServer)` / `playtimeOnServer(server: KnownSurfServer)` |
 | `SurfPlaytimeApi.getPlaytimeByServer(uuid, displayName)`    | `getPlaytimeByServer(uuid, serverName)`                                 |
@@ -81,14 +81,14 @@ The display name is only for showing; the `uuid` may change when the config file
 | `PlaytimeFilter(servers = setOf(displayName))`              | `PlaytimeFilter(servers = setOf(serverName))`                           |
 
 Renaming a server's display name no longer splits its playtime. Stored sessions are mapped to the
-name when the server starts with 3.4; sessions of display names no server uses any more keep
+name when the server starts with 4.0; sessions of display names no server uses any more keep
 their display name as `server`.
 
 ## API shape: removed, moved and internal types
 
-3.4 tightens what the API modules publish (see `docs/api-conventions.md`, "API evolution").
+4.0 tightens what the API modules publish (see `docs/api-conventions.md`, "API evolution").
 
-| 3.3                                                                 | 3.4                                                                     |
+| 3.3                                                                 | 4.0                                                                     |
 |---------------------------------------------------------------------|-------------------------------------------------------------------------|
 | `api.shrieker.Report`, `api.shrieker.type.ReportType`               | removed (shrieker has no API; nothing created or read reports)          |
 | `api.server.type.SurfServerType`                                    | removed (unused); use `CommonSurfServer.isProxy()` / `isBackend()`      |
@@ -109,10 +109,10 @@ declares it, e.g. with `surfCoreApi { withSurfRedis() }` / `surfPaperPluginApi {
 ## Servers: interfaces, new names, live player counts
 
 `SurfServer`, `SurfProxyServer` and `CommonSurfServer` are interfaces now (3.3: `@Serializable`
-data classes). Only surf-core creates them; their wire format is internal. 3.3 and 3.4 nodes do
+data classes). Only surf-core creates them; their wire format is internal. 3.3 and 4.0 nodes do
 not work together (other Redis keys and payloads): update the whole network at once.
 
-| 3.3                                                     | 3.4                                                                      |
+| 3.3                                                     | 4.0                                                                      |
 |---------------------------------------------------------|--------------------------------------------------------------------------|
 | `SurfServer(...)`, `server.copy(...)`, `componentN()`    | removed: look servers up through `SurfCoreApi`                           |
 | `SurfServer.serializer()`, `CommonSurfServer.serializer()` | removed: store the server's `name` and look it up again                |
@@ -133,7 +133,7 @@ not work together (other Redis keys and payloads): update the whole network at o
 | `getServers()`, `getProxies()`, `getCommonServers()` (`ObjectSet`) | `servers()`, `proxies()`, `commonServers()` (`Set`, immutable snapshots) |
 
 The old `SurfCoreApi` names and the companion helpers still exist, deprecated with a
-`ReplaceWith`, and stay at least until the next major version. The server properties are a snapshot of the registry
+`ReplaceWith`, and stay for all of 4.x. The server properties are a snapshot of the registry
 entry at lookup time; `players`, `playerCount` and `freeSlots` are live (see the KDoc of
 `CommonSurfServer`). Two snapshots of one server taken before and after a state change are not
 equal: compare servers by `name`.
@@ -143,7 +143,7 @@ equal: compare servers by `name`.
 `PresenceCapability.send(server)` and `send(proxy)` (and `SurfPresenceApi.send`) return one sealed
 type, `dev.slne.surf.core.api.server.connection.SurfConnectResult`, for servers and proxies.
 
-| 3.3 (`SurfServerConnectResult` / `SurfProxyServerConnectionResult`) | 3.4 `SurfConnectResult` |
+| 3.3 (`SurfServerConnectResult` / `SurfProxyServerConnectionResult`) | 4.0 `SurfConnectResult` |
 |------------------------------------------------------|----------------------------------------------|
 | `isSuccessful()`, `SUCCESS`                          | `isSuccessful` (property), `Connected`       |
 | `ALREADY_CONNECTED`                                  | `AlreadyConnected`                           |
@@ -173,7 +173,7 @@ Everything a plugin registers can be removed again, so a disabled or reloaded pl
 any more and its class loader is not kept. The registering functions return a
 `dev.slne.surf.core.api.SurfRegistration` (an `AutoCloseable`); call `unregister()` in `onDisable`.
 
-| 3.3                                                         | 3.4                                                              |
+| 3.3                                                         | 4.0                                                              |
 |-------------------------------------------------------------|------------------------------------------------------------------|
 | `SurfChatApi.registerChatProcessor(pre)` / `(post)`: `Unit` | returns `SurfRegistration`                                       |
 | `SurfChatApi.registerMessageRedirector(r)`: `Unit`          | returns `SurfRegistration`                                       |
@@ -187,7 +187,7 @@ once (the class loader is not kept) and registering the namespace again replaces
 
 ## Mutable API objects
 
-| 3.3                                                       | 3.4                                                                |
+| 3.3                                                       | 4.0                                                                |
 |-----------------------------------------------------------|--------------------------------------------------------------------|
 | `MessageContext` data class (`copy`, `componentN`, value `equals`) | a plain class: create a new `MessageContext(...)` instead of `copy` (the old `copy` shared the `viewers` set anyway) |
 | `StreamingPlatform` data class, `state` settable by plugins, `equals` includes `state` | a plain class; `equals`/`hashCode` by `type` and `name`; `state` is read-only for plugins |

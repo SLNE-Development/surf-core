@@ -41,7 +41,7 @@ import kotlinx.serialization.Serializable
  * player.firstSeen()
  * ```
  *
- * **Compatibility.** `SurfPlayer` stays a value class (decided for 3.x, see `docs/api-conventions.md`,
+ * **Compatibility.** `SurfPlayer` stays a value class (decided for 4.x, see `docs/api-conventions.md`,
  * "`SurfPlayer` is a value class"): functions taking or returning it have mangled JVM names and
  * are meant for Kotlin, not Java. Capability members become members of `SurfPlayer`, so a new member
  * silently wins over a plugin's extension function of the same name; capability members are

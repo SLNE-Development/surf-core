@@ -3,7 +3,7 @@ package dev.slne.surf.core.core.client.nametag
 import dev.slne.surf.api.core.messages.builder.SurfComponentBuilder
 import net.kyori.adventure.text.Component
 
-/** The three parts of a nametag as surf-core renders it (internal since 3.4). */
+/** The three parts of a nametag as surf-core renders it (internal since 4.0). */
 data class Nametag(
     val prefix: Component,
     val playerName: String,

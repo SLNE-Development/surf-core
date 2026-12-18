@@ -196,7 +196,7 @@ public interface SurfCoreApi {
 
     /**
      * The server or proxy called [name] from the persistent server catalog, whether it runs or
-     * not; `null` if no server of that name ever registered (since 3.4). Asks the microservice.
+     * not; `null` if no server of that name ever registered (since 4.0). Asks the microservice.
      */
     public suspend fun knownServer(name: String): KnownSurfServer?
 

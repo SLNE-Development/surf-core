@@ -7,7 +7,7 @@ import net.kyori.adventure.text.ComponentLike
 /**
  * The category of a report in the legacy shrieker table, which stores it by ordinal: only ever
  * append entries. Shrieker has no API yet (the unused API types `Report` and `ReportType` were
- * removed in 3.4); this enum only describes the existing table.
+ * removed in 4.0); this enum only describes the existing table.
  */
 enum class ReportType(val displayName: String) : ComponentLike {
     CHAT("Chat"),

@@ -168,7 +168,7 @@ until the next major version, because changing them breaks compiled plugins.
 The API modules are compiled with `explicitApi()`, and their public ABI is recorded in
 `api/<module>/api/*.api`. `./gradlew build` runs `checkKotlinAbi` and fails when the ABI differs
 from the dump. After an intended change run `./gradlew updateKotlinAbi`, commit the new dump and
-list the change in the migration notes (`docs/api-migration-3.4.md` for 3.4). Rules that keep the
+list the change in the migration notes (`docs/api-migration-4.0.md` for 4.0). Rules that keep the
 dump stable:
 
 - **Interfaces for what surf-core creates.** Types the core creates and plugins only read
@@ -199,7 +199,7 @@ dump stable:
 
 ### `SurfPlayer` is a value class
 
-`SurfPlayer` stays a `@JvmInline value class` for all of 3.x. Turning it into an interface later
+`SurfPlayer` stays a `@JvmInline value class` for all of 4.x. Turning it into an interface later
 would change the JVM signature of every function that takes or returns it, so the decision is
 fixed now: the API is for Kotlin (functions with `SurfPlayer` have mangled JVM names and cannot be
 called from Java). Because every capability member is a member of `SurfPlayer`, it wins over a
@@ -208,9 +208,9 @@ therefore named after their feature (`clanInvites()`, `playtimeSession()`,
 `transactionAccounts()` style), and plugins should name their own `SurfPlayer` extensions after
 their plugin.
 
-### Open design points (not in 3.4)
+### Open design points (not in 4.0)
 
-The API audit (API-04 … API-27) proposed more than 3.4 contains. What is decided but not yet done:
+The API audit (API-04 … API-27) proposed more than 4.0 contains. What is decided but not yet done:
 
 - **Remaining read models as interfaces (API-04, API-07).** Friend requests and friendships, the
   name/IP/texture histories, `HistoryEntry`, `IgnoreListEntry`, `MessageData`, `KnownSurfServer`,

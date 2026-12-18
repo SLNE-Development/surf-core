@@ -12,6 +12,7 @@ import dev.slne.surf.core.microservice.commandcontrol.CommandControlMicroservice
 import dev.slne.surf.core.microservice.config.ConfigMicroserviceModule
 import dev.slne.surf.core.microservice.connection.ConnectionMicroserviceModule
 import dev.slne.surf.core.microservice.db.BootstrapLock
+import dev.slne.surf.core.microservice.db.fetchInBatches
 import dev.slne.surf.core.microservice.db.migration.CoreMigrations
 import dev.slne.surf.core.microservice.db.migration.SchemaMigrationRunner
 import dev.slne.surf.core.microservice.deathmessages.DeathMessagesMicroserviceModule
@@ -53,7 +54,7 @@ class CoreMicroservice : Microservice() {
         MicroserviceErrorReporting.install(dataPath)
     }
 
-    private val databaseApi = DatabaseApi.create(dataPath)
+    private val databaseApi = DatabaseApi.create(dataPath) { fetchInBatches() }
     private val rabbitApi = ServerRabbitMQApi.create(
         CORE_CONNECTION_NAME,
         dataPath,

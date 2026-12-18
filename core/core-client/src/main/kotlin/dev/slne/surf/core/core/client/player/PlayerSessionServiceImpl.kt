@@ -27,6 +27,9 @@ class PlayerSessionServiceImpl : PlayerSessionService {
     // only the local view's previous value)
     override suspend fun put(session: PlayerSession): PlayerSession? = map.putRemote(session.uuid, session)
 
+    override suspend fun putIfAbsent(session: PlayerSession): PlayerSession? =
+        map.putIfAbsentRemote(session.uuid, session)
+
     override suspend fun replace(expected: PlayerSession, updated: PlayerSession): Boolean {
         require(expected.uuid == updated.uuid) { "Cannot replace player ${expected.uuid} with ${updated.uuid}" }
         require(expected.sessionId == updated.sessionId) { "A session id must not change through replace" }

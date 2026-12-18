@@ -37,10 +37,11 @@ class ProxySessionSyncTest {
     }
 
     @Test
-    fun `only sessions whose player has no stored session at all are restored`() {
-        val lost = session()
-        val takenOver = session()
-        val stored = mapOf(takenOver.uuid to session(proxy = "proxy-2"))
-        assertEquals(listOf(lost), ProxySessionSync.missingSessions(listOf(lost, takenOver), stored::get))
+    fun `a session left behind by an earlier connection is stale although the player is online`() {
+        val old = session()
+        assertEquals(
+            listOf(old),
+            ProxySessionSync.staleSessions(listOf(old), "proxy-1", setOf(UUID.randomUUID()), now)
+        )
     }
 }

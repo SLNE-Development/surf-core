@@ -2,6 +2,7 @@ package dev.slne.surf.core.velocity.player
 
 import com.velocitypowered.api.proxy.Player
 import dev.slne.surf.core.core.common.player.PlayerSession
+import java.util.*
 import java.util.concurrent.ConcurrentHashMap
 
 /**
@@ -42,8 +43,12 @@ object VelocityPlayerSessionRegistry {
         return sessions.remove(PlayerKey(player))
     }
 
+    /** The ids of the sessions whose connection is still open, including logins in progress. */
+    fun activeSessionIds(): Set<UUID> =
+        sessions.entries.filter { it.key.player.isActive }.mapTo(hashSetOf()) { it.value.sessionId }
+
     private class PlayerKey(
-        private val player: Player,
+        val player: Player,
     ) {
         override fun equals(other: Any?): Boolean {
             return other is PlayerKey && player === other.player

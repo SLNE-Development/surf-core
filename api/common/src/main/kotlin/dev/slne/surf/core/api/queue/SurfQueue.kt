@@ -52,7 +52,7 @@ public interface SurfQueue {
 
     /**
      * Returns the 1-based position of [uuid] in the queue (1 = next to be sent), or `null` if not
-     * queued. Since 3.1; 3.0 returned the 0-based Redis rank.
+     * queued. Since 3.4; older versions returned the 0-based Redis rank.
      */
     public suspend fun getPosition(uuid: UUID): Int?
 

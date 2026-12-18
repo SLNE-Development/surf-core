@@ -24,7 +24,7 @@ public interface PlaytimeCapability {
 
     /**
      * The playtime of this player on the server whose stable name is [serverName] (not its display
-     * name, since 3.1), including the running session.
+     * name, since 3.4), including the running session.
      */
     public suspend fun playtimeOnServer(serverName: String): Duration =
         SurfPlaytimeApi.getPlaytimeByServer(uuid, serverName).seconds

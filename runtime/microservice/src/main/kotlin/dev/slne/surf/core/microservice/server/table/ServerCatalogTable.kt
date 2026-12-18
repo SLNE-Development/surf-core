@@ -6,7 +6,7 @@ import dev.slne.surf.database.libs.org.jetbrains.exposed.v1.core.Table
 
 /**
  * The persistent server catalog (API-03): every server and proxy that ever registered, keyed by
- * its stable name. New in 3.1, created by `SchemaUtils.create`.
+ * its stable name. New in 3.4, created by `SchemaUtils.create`.
  */
 object ServerCatalogTable : Table("${CoreSchemas.core}.server_catalog") {
     val name = varchar("name", 255)

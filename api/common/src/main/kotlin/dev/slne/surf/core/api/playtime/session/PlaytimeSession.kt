@@ -10,9 +10,9 @@ import kotlin.time.toKotlinDuration
 /**
  * One playtime session of a player on one server.
  *
- * @property server the stable name of the server (`CommonSurfServer.name`; until 3.0 the display
+ * @property server the stable name of the server (`CommonSurfServer.name`; before 3.4 the display
  *   name). Resolve the display name with `SurfCoreApi.knownServer(server)`. Sessions of a display
- *   name no server registered with since 3.1 still carry that display name.
+ *   name no server registered with since 3.4 still carry that display name.
  * @property category the server's group (category) at the time
  *
  * A running session is the same object while it runs: surf-core moves its [endTime] every second.

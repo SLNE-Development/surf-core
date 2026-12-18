@@ -12,8 +12,8 @@ import dev.slne.surf.api.core.event.SurfSyncEvent
  * fires them on every server and proxy (the announced one included); plugins cannot fire them.
  * They are called on a Redis listener thread, never on a main/tick thread.
  *
- * Breaking change in 3.1: moved from `dev.slne.surf.core.api.event`, see
- * `docs/api-migration-3.1.md`.
+ * Breaking change in 3.4: moved from `dev.slne.surf.core.api.event`, see
+ * `docs/api-migration-3.4.md`.
  */
 public sealed class SurfServerLifecycleEvent : SurfSyncEvent() {
     /** The name of the server or proxy (`serverName` in its `config.yml`). */

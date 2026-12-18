@@ -14,9 +14,9 @@ import kotlinx.serialization.Serializable
 
 /**
  * The wire form of a server registry entry (Redis registry, remote requests, transfer requests)
- * and the implementation of the API's [CommonSurfServer]. The API types are interfaces since 3.1;
- * these classes keep the serial names of the 3.0 data classes (`dev.slne.surf.core.api.server.*`)
- * only so the JSON discriminator stays stable. 3.0 and 3.1 nodes do not interoperate: the registry
+ * and the implementation of the API's [CommonSurfServer]. The API types are interfaces since 3.4;
+ * these classes keep the serial names of the older data classes (`dev.slne.surf.core.api.server.*`)
+ * only so the JSON discriminator stays stable. 3.4 and older nodes do not interoperate: the registry
  * moved to other Redis keys and wraps each entry, so the whole network updates at once.
  *
  * `equals` compares every field (a state change is a change of the entry); plugins compare by

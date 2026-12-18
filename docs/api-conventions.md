@@ -168,7 +168,7 @@ until the next major version, because changing them breaks compiled plugins.
 The API modules are compiled with `explicitApi()`, and their public ABI is recorded in
 `api/<module>/api/*.api`. `./gradlew build` runs `checkKotlinAbi` and fails when the ABI differs
 from the dump. After an intended change run `./gradlew updateKotlinAbi`, commit the new dump and
-list the change in the migration notes (`docs/api-migration-3.1.md` for 3.1). Rules that keep the
+list the change in the migration notes (`docs/api-migration-3.4.md` for 3.4). Rules that keep the
 dump stable:
 
 - **Interfaces for what surf-core creates.** Types the core creates and plugins only read
@@ -195,7 +195,7 @@ dump stable:
 - **stdlib collections, immutable snapshots.** Return `List`/`Set`/`Map`, documented as immutable
   snapshots; fastutil types in older signatures are kept until their next breaking change.
 - **Names.** Short names without `get` (`server(name)`, `servers()`, `currentServer()`); renamed
-  members stay as `@Deprecated(ReplaceWith(...))` for one minor version.
+  members stay as `@Deprecated(ReplaceWith(...))` (see "Backward compatibility").
 
 ### `SurfPlayer` is a value class
 
@@ -208,9 +208,9 @@ therefore named after their feature (`clanInvites()`, `playtimeSession()`,
 `transactionAccounts()` style), and plugins should name their own `SurfPlayer` extensions after
 their plugin.
 
-### Open design points (not in 3.1)
+### Open design points (not in 3.4)
 
-The API audit (API-04 … API-27) proposed more than 3.1 contains. What is decided but not yet done:
+The API audit (API-04 … API-27) proposed more than 3.4 contains. What is decided but not yet done:
 
 - **Remaining read models as interfaces (API-04, API-07).** Friend requests and friendships, the
   name/IP/texture histories, `HistoryEntry`, `IgnoreListEntry`, `MessageData`, `KnownSurfServer`,

@@ -19,7 +19,7 @@ import kotlinx.serialization.Serializable
 public data class PlaytimeFilter(
     val from: @Contextual LocalDateTime,
     val to: @Contextual LocalDateTime,
-    /** Stable server names (`CommonSurfServer.name`), since 3.1; `null` for every server. */
+    /** Stable server names (`CommonSurfServer.name`), since 3.4; `null` for every server. */
     val servers: Set<String>? = null,
     val categories: Set<String>? = null,
     val players: Set<@Contextual UUID>? = null,

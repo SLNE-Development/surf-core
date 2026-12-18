@@ -10,7 +10,7 @@ import dev.slne.surf.core.core.client.vanish.VanishedPlayers
 import dev.slne.surf.core.core.common.CORE_CONNECTION_NAME
 import dev.slne.surf.core.core.common.CoreSerializerModule
 import dev.slne.surf.core.core.common.change.Changes
-import dev.slne.surf.core.core.common.event.LocalSurfEventBusListener
+import dev.slne.surf.core.core.common.event.NetworkEventRelay
 import dev.slne.surf.core.core.common.player.PlayerSessionService
 import dev.slne.surf.core.core.common.server.SurfServerService
 import dev.slne.surf.core.core.common.server.remote.ExecuteCommandRedisListener
@@ -92,7 +92,7 @@ object SurfCoreClient {
         redis = redisApi
 
         // Network events, transfers and remote commands of the core.
-        redisApi.subscribeToEvents(LocalSurfEventBusListener)
+        redisApi.subscribeToEvents(NetworkEventRelay)
         redisApi.subscribeToEvents(SendPlayerToServerListener)
         redisApi.subscribeToEvents(SendPlayerToProxyListener)
         redisApi.registerRequestHandler(ShutdownServerRedisListener)

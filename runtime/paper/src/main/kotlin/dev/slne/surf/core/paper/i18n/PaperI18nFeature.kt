@@ -12,6 +12,7 @@ import dev.slne.surf.core.core.client.i18n.I18nPlatform
 import dev.slne.surf.core.core.client.i18n.PlayerLanguageTracker
 import dev.slne.surf.core.core.client.i18n.SurfTranslations
 import dev.slne.surf.core.core.client.i18n.language
+import dev.slne.surf.core.core.client.player.LocalPlayers
 import dev.slne.surf.core.core.common.permission.CorePermissions
 import dev.slne.surf.core.paper.PaperFeature
 import dev.slne.surf.core.paper.command.PaperAdminAction
@@ -72,4 +73,9 @@ object PaperI18nFeature : PaperFeature {
 @AutoService(I18nPlatform::class)
 class PaperI18nPlatform : I18nPlatform {
     override fun clientLocale(uuid: UUID): Locale? = Bukkit.getPlayer(uuid)?.locale()
+}
+
+@AutoService(LocalPlayers::class)
+class PaperLocalPlayers : LocalPlayers {
+    override fun audience(uuid: UUID) = Bukkit.getPlayer(uuid)
 }

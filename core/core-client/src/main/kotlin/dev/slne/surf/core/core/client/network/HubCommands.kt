@@ -2,6 +2,7 @@ package dev.slne.surf.core.core.client.network
 
 import dev.slne.surf.api.core.messages.adventure.buildText
 import dev.slne.surf.core.api.SurfCoreApi
+import dev.slne.surf.core.api.server.state.SurfServerState
 import dev.slne.surf.core.api.player.SurfPlayer
 import dev.slne.surf.core.core.client.i18n.SurfTranslations
 import dev.slne.surf.core.core.client.i18n.language
@@ -38,7 +39,10 @@ object HubCommands {
 
         audience.sendTranslated("hub.hub.connecting")
         val playerCounts = PlayerSessionService.countsByServer()
-        val servers = SurfCoreApi.getServerByCategory("lobby").sortedBy { playerCounts.getInt(it.name) }
+        // Only alive (heartbeat) and running lobbies: a crashed lobby has 0 players and would come first.
+        val servers = SurfCoreApi.getServerByCategory("lobby")
+            .filter { it.state == SurfServerState.RUNNING }
+            .sortedBy { playerCounts.getInt(it.name) }
 
         val sent = withTimeoutOrNull(HUB_TOTAL_TIMEOUT) {
             servers.any { server ->

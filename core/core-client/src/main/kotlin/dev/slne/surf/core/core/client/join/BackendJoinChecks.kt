@@ -9,7 +9,9 @@ import dev.slne.surf.core.api.join.JoinDenial
 import dev.slne.surf.core.api.join.JoinRequirements
 import dev.slne.surf.core.api.server.SurfServer
 import dev.slne.surf.core.api.feature.FeatureDisabledException
+import dev.slne.surf.core.core.client.connection.ConnectionKickMessages
 import dev.slne.surf.core.core.common.join.BackendJoinCheck
+import dev.slne.surf.monitoring.error.SurfErrorReporter
 import dev.slne.surf.redis.RedisApi
 import dev.slne.surf.redis.request.HandleRedisRequest
 import dev.slne.surf.redis.request.RequestContext
@@ -18,6 +20,7 @@ import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.TimeSource
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.withTimeoutOrNull
 
 /**
  * A join attempt whose permissions come from LuckPerms, so it works before the player is online
@@ -84,6 +87,33 @@ object BackendJoinChecks {
 
         return JoinRequirements.check(LuckPermsJoinAttempt(uuid, name, SurfServer.current().name))
             ?.also { SurfMetrics.joinDenied(it.requirementId) }
+    }
+
+    /** How long [checkArrivalBounded] waits for LuckPerms and the microservice. */
+    val ARRIVAL_TIMEOUT = 10.seconds
+
+    /**
+     * [checkArrival], given up after [ARRIVAL_TIMEOUT] (PSE-23): the platforms call it blocking on
+     * the player's login/configuration thread, which a hanging microservice must not hold forever.
+     * A check that times out refuses the player (fail closed, like a failed session check) with
+     * the data-load screen in [language].
+     */
+    suspend fun checkArrivalBounded(uuid: UUID, name: String, language: String): JoinDenial? {
+        // Wrapped: a finished check that allows the player (null) must not look like a timeout.
+        val checked = withTimeoutOrNull(ARRIVAL_TIMEOUT) { listOf(checkArrival(uuid, name)) }
+        if (checked != null) return checked.single()
+
+        return JoinDenial(
+            "timeout",
+            ConnectionKickMessages.dataLoadFailure(
+                language,
+                SurfErrorReporter.reportConnectionFailure(
+                    player = uuid,
+                    name = name,
+                    staffMessage = "The join check did not finish within $ARRIVAL_TIMEOUT (LuckPerms or the microservice hanging?).",
+                ),
+            ),
+        )
     }
 
     /** Public, because surf-redis finds the handler method by reflection. */

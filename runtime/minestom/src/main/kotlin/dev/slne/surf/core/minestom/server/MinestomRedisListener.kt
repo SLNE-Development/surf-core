@@ -19,8 +19,6 @@ object MinestomRedisListener {
 
         PlayerLimit.maxPlayers = event.maxPlayers
 
-        SurfServerService.addServer(
-            SurfServer.current().copy(maxPlayers = event.maxPlayers)
-        )
+        SurfServerService.updateOwn { (it as SurfServer).copy(maxPlayers = event.maxPlayers) }
     }
 }

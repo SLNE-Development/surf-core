@@ -18,16 +18,19 @@ fun Audience.sendPlaytimeOverview(
     sessions: Collection<PlaytimeSession>,
     streak: LoginStreak?,
     targetName: String? = null,
-) = sendMessage(playtimeOverview(language(), sessions, streak, targetName))
+    serverDisplayName: (String) -> String = { it },
+) = sendMessage(playtimeOverview(language(), sessions, streak, targetName, serverDisplayName))
 
 /**
- * The playtime overview of [sendPlaytimeOverview] in [language].
+ * The playtime overview of [sendPlaytimeOverview] in [language]. Sessions name their server by its
+ * stable name; [serverDisplayName] turns it into the name shown.
  */
 fun playtimeOverview(
     language: String,
     sessions: Collection<PlaytimeSession>,
     streak: LoginStreak?,
     targetName: String? = null,
+    serverDisplayName: (String) -> String = { it },
 ): Component {
     fun t(key: String, vararg placeholders: Pair<String, Any?>) =
         SurfTranslations.translate(language, key, *placeholders)
@@ -63,7 +66,7 @@ fun playtimeOverview(
                     )
                 )
                 appendCollectionNewLine(servers.entries) { (server, playtime) ->
-                    t("playtime.overview.server", "server" to server, "playtime" to playtime.formatSeconds())
+                    t("playtime.overview.server", "server" to serverDisplayName(server), "playtime" to playtime.formatSeconds())
                 }
                 appendNewline().appendInfoPrefix()
             }

@@ -5,7 +5,6 @@ import dev.slne.surf.core.api.chat.SurfChatApi
 import dev.slne.surf.core.api.clan.SurfClanApi
 import dev.slne.surf.core.api.connection.SurfConnectionApi
 import dev.slne.surf.core.api.contentcreator.SurfContentCreatorApi
-import dev.slne.surf.core.api.event.SurfEvent
 import dev.slne.surf.core.api.friends.SurfFriendsApi
 import dev.slne.surf.core.api.i18n.SurfTranslationsApi
 import dev.slne.surf.core.api.i18n.TranslationRegistration
@@ -17,6 +16,7 @@ import dev.slne.surf.core.api.playtime.SurfPlaytimeApi
 import dev.slne.surf.core.api.profile.SurfProfileApi
 import dev.slne.surf.core.api.queue.SurfQueueApi
 import dev.slne.surf.core.api.server.CommonSurfServer
+import dev.slne.surf.core.api.server.KnownSurfServer
 import dev.slne.surf.core.api.server.SurfProxyServer
 import dev.slne.surf.core.api.server.SurfServer
 import dev.slne.surf.core.api.settings.SurfSettingsApi
@@ -25,16 +25,19 @@ import dev.slne.surf.core.api.transaction.SurfTransactionApi
 import dev.slne.surf.core.api.vanish.SurfVanishApi
 import it.unimi.dsi.fastutil.objects.ObjectSet
 import java.util.*
-import kotlin.reflect.KClass
 import net.kyori.adventure.audience.Audience
 import net.kyori.adventure.text.Component
 
 private val api = requiredService<SurfCoreApi>()
 
 /**
- * Single entry point of surf-core: players, servers, network events and every feature API.
+ * Single entry point of surf-core: players, servers and every feature API.
  *
  * Players are [SurfPlayer] values, online or offline alike; see [player] and [onlinePlayers].
+ *
+ * Network events (a player joining, leaving or switching servers, a server starting or stopping)
+ * are surf-api events in `dev.slne.surf.core.api.player.event` and
+ * `dev.slne.surf.core.api.server.event`: listen to them with surf-api's `SurfEventBus`.
  */
 interface SurfCoreApi {
 
@@ -78,14 +81,29 @@ interface SurfCoreApi {
     fun getCurrentServer(): SurfServer
     fun getCurrentProxy(): SurfProxyServer
 
+    // Every lookup below answers only for servers that are running now: a server or proxy that
+    // stopped, or crashed and missed its heartbeats for 30 s, is not in the registry. Known servers
+    // that are not running are answered by knownServer / knownServers.
+
     fun getServerByName(name: String): SurfServer?
     fun getCommonServerByName(name: String): CommonSurfServer?
     fun getServerByCategory(category: String): ObjectSet<SurfServer>
+
+    /** The `RUNNING` server of [category] with the fewest players, `null` if none is running. */
     fun getServerWithLeastPlayers(category: String): SurfServer?
     fun getProxyServerByName(name: String): SurfProxyServer?
     fun getServers(): ObjectSet<SurfServer>
     fun getProxies(): ObjectSet<SurfProxyServer>
     fun getCommonServers(): ObjectSet<CommonSurfServer>
+
+    /**
+     * The server or proxy called [name] from the persistent server catalog, whether it runs or
+     * not; `null` if no server of that name ever registered (since 3.1). Asks the microservice.
+     */
+    suspend fun knownServer(name: String): KnownSurfServer?
+
+    /** Every server and proxy of the persistent server catalog, running or not. */
+    suspend fun knownServers(): List<KnownSurfServer>
 
     /**
      * Whether this server runs without a proxy in front (`standalone: true` in surf-core-paper's
@@ -118,12 +136,6 @@ interface SurfCoreApi {
      */
     fun registerTranslations(namespace: String, classLoader: ClassLoader): TranslationRegistration =
         translations.registerTranslations(namespace, classLoader)
-
-    // ---- Network events ---------------------------------------------------------------------
-
-    fun registerListener(listener: Any)
-    fun fireEvent(event: SurfEvent)
-    fun subscribe(eventClass: KClass<out SurfEvent>, handler: (SurfEvent) -> Unit)
 
     companion object : SurfCoreApi by api {
         val INSTANCE get() = api

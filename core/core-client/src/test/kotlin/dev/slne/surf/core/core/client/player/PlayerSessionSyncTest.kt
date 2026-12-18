@@ -97,9 +97,7 @@ class PlayerSessionSyncTest {
         override fun find(uuid: UUID) = local[uuid]
         override fun findByName(name: String) = local.values.firstOrNull { it.name == name }
         override suspend fun findRemote(uuid: UUID) = remote[uuid]
-        override suspend fun put(session: PlayerSession) {
-            remote[session.uuid] = session
-        }
+        override suspend fun put(session: PlayerSession): PlayerSession? = remote.put(session.uuid, session)
 
         override suspend fun putIfAbsent(session: PlayerSession) = remote.putIfAbsent(session.uuid, session)
         override suspend fun replace(expected: PlayerSession, updated: PlayerSession) =

@@ -2,6 +2,7 @@ package dev.slne.surf.core.microservice.playtime.db
 
 import dev.slne.surf.core.microservice.CoreSchemas
 import dev.slne.surf.core.microservice.playtime.db.table.PlaytimePayoutsTable
+import dev.slne.surf.core.microservice.playtime.db.table.PlaytimeSessionsTable
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
@@ -40,6 +41,27 @@ class PlaytimeMigrationsTest {
             listOf("CREATE INDEX IF NOT EXISTS playtime_sessions_end_time_idx ON $schema.\"playtime_sessions\" (end_time)"),
             migration.statements
         )
+    }
+
+    @Test
+    fun `version 3 adds the nullable server_id marker to sessions and payouts`() {
+        val migration = PlaytimeMigrations.all.single { it.version == 3 }
+
+        assertEquals(CoreSchemas.playtime, migration.schema)
+        assertEquals(
+            listOf(
+                "ALTER TABLE $schema.\"playtime_sessions\" ADD COLUMN IF NOT EXISTS server_id VARCHAR(255)",
+                "ALTER TABLE $schema.\"playtime_payouts\" ADD COLUMN IF NOT EXISTS server_id VARCHAR(255)",
+                "CREATE INDEX IF NOT EXISTS playtime_sessions_legacy_server_idx " +
+                        "ON $schema.\"playtime_sessions\" (server_name) WHERE server_id IS NULL",
+                "CREATE INDEX IF NOT EXISTS playtime_payouts_legacy_server_idx " +
+                        "ON $schema.\"playtime_payouts\" (server_name) WHERE server_id IS NULL",
+            ),
+            migration.statements
+        )
+        // A fresh database gets the column from the table objects, nullable like here.
+        assertTrue(PlaytimeSessionsTable.serverId.columnType.nullable)
+        assertTrue(PlaytimePayoutsTable.serverId.columnType.nullable)
     }
 
     @Test

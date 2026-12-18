@@ -11,6 +11,7 @@ import dev.slne.surf.core.core.client.i18n.I18nPlatform
 import dev.slne.surf.core.core.client.i18n.PlayerLanguageTracker
 import dev.slne.surf.core.core.client.i18n.SurfTranslations
 import dev.slne.surf.core.core.client.i18n.language
+import dev.slne.surf.core.core.client.player.LocalPlayers
 import dev.slne.surf.core.core.common.permission.CorePermissions
 import dev.slne.surf.core.minestom.MinestomFeature
 import dev.slne.surf.core.minestom.SurfCoreMinestomPlugin
@@ -75,4 +76,9 @@ object I18nMinestomFeature : MinestomFeature {
 @AutoService(I18nPlatform::class)
 class MinestomI18nPlatform : I18nPlatform {
     override fun clientLocale(uuid: UUID): Locale? = ConnectionManager.getOnlinePlayerByUuid(uuid)?.locale
+}
+
+@AutoService(LocalPlayers::class)
+class MinestomLocalPlayers : LocalPlayers {
+    override fun audience(uuid: UUID) = ConnectionManager.getOnlinePlayerByUuid(uuid)
 }

@@ -14,13 +14,16 @@ import dev.slne.surf.core.paper.PaperFeature
  * One action of a feature below `/surfcore <feature>`: `/surfcore <feature> <name> <arguments>`.
  *
  * [configure] adds the arguments and executors to the action's subcommand; the subcommand already
- * requires [permission].
+ * requires [permission]. [shortcutForms] are forms only the action's top-level command has
+ * ([registerAdminShortcuts]): arguments on the root next to subcommands work there, unlike below
+ * `/surfcore`.
  */
 class PaperAdminAction(
     val name: String,
     val permission: String,
     val description: String,
     val arguments: String = "",
+    val shortcutForms: List<CommandAPICommand.() -> Unit> = emptyList(),
     val configure: CommandAPICommand.() -> Unit,
 ) {
     val help get() = AdminActionHelp(name, arguments, description, permission)

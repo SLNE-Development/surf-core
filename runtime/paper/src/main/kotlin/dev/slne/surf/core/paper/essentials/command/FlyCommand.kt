@@ -3,25 +3,18 @@ package dev.slne.surf.core.paper.essentials.command
 import dev.slne.surf.core.paper.command.visibleEntitySelectorArgumentManyPlayers
 import dev.jorel.commandapi.CommandAPICommand
 import dev.jorel.commandapi.kotlindsl.anyExecutor
-import dev.jorel.commandapi.kotlindsl.commandAPICommand
 import dev.slne.surf.core.core.client.i18n.sendTranslated
 import dev.slne.surf.core.core.common.permission.CorePermissions
 import dev.slne.surf.core.paper.command.PaperAdminAction
 import dev.slne.surf.core.paper.essentials.service.flyService
 
-/** `/surfcore essentials fly [players]` */
+/** `/surfcore essentials fly [players]`, top level `/fly [players]`. */
 fun flyAction() = PaperAdminAction(
     "fly",
     CorePermissions.Essentials.FLY_COMMAND,
     "essentials.admin.help.fly",
     "[players]",
 ) { configureFly() }
-
-/** The shortcut `/fly [players]`. */
-fun flyCommand() = commandAPICommand("fly") {
-    withPermission(CorePermissions.Essentials.FLY_COMMAND)
-    configureFly()
-}
 
 private fun CommandAPICommand.configureFly() {
     visibleEntitySelectorArgumentManyPlayers("players", allowEmpty = false, optional = true) {

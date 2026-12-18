@@ -26,6 +26,8 @@ fun skinAction() = PaperAdminAction(
     CorePermissions.Essentials.SKIN_CHANGE_COMMAND,
     "essentials.admin.help.skin",
     "set <player> [target] | reset [target]",
+    // top level only, as in the former surf-essentials: `/skin <player> [target]` (same as `set`)
+    shortcutForms = listOf({ configureSkinSet() }),
 ) {
     subcommand("reset") {
         withOptionalArguments(targetArgument())

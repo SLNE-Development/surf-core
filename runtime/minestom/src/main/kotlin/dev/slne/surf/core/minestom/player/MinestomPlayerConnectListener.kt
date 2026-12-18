@@ -16,17 +16,17 @@ import dev.slne.surf.core.core.client.network.HubCommands
 import dev.slne.surf.core.core.common.permission.CorePermissions
 import dev.slne.surf.core.core.client.connection.ConnectionKickMessages
 import dev.slne.surf.monitoring.error.SurfErrorReporter
+import dev.slne.surf.core.core.client.player.SessionAvailability
+import dev.slne.surf.core.core.client.player.awaitSession
 import dev.slne.surf.core.core.common.player.PlayerSessionService
+import dev.slne.surf.core.core.common.player.redis.SurfPlayerResyncRedisEvent
 import dev.slne.surf.core.core.common.transfer.PlayerProxyConnectionResultWatcher
 import dev.slne.surf.core.core.common.transfer.SendPlayerToProxyRequest
 import dev.slne.surf.core.minestom.MinestomFeature
 import java.util.*
-import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
-import kotlinx.coroutines.withTimeout
 import net.minestom.server.entity.Player
 import net.minestom.server.event.Event
 import net.minestom.server.event.EventNode
@@ -70,7 +70,8 @@ object MinestomPlayerConnectListener : EventRegistrar {
         }
 
         val player = event.player
-        if (awaitSession(player.uuid)) {
+        val availability = awaitSession(player.uuid)
+        if (availability == SessionAvailability.READY) {
             // Join gates, for players the proxy did not check for this server.
             if (!SurfFeatures.isEnabled(JoinRequirements.FEATURE)) return
             val denial = runBlocking { BackendJoinChecks.checkArrivalBounded(player.uuid, player.username, player.language()) }
@@ -83,26 +84,25 @@ object MinestomPlayerConnectListener : EventRegistrar {
         val errorCode = SurfErrorReporter.reportConnectionFailure(
             player = player.uuid,
             name = player.username,
-            staffMessage = "Player state could not be verified in Redis while connecting to a Minestom server.",
+            staffMessage = when (availability) {
+                SessionAvailability.MISSING_IN_REDIS ->
+                    "Redis has no session for the player while connecting to a Minestom server, and no proxy stored it again."
+
+                SessionAvailability.NOT_SYNCED ->
+                    "The player's session is in Redis but did not reach this Minestom server in time."
+
+                else -> "Player state could not be verified in Redis while connecting to a Minestom server."
+            },
         )
 
         player.kick(ConnectionKickMessages.dataLoadFailure(player.language(), errorCode))
     }
 
-    /**
-     * Waits (at most two seconds) until the local copy of the session map holds the session Redis
-     * has for the player identified by [uuid]; `false` if Redis has none or it never arrives.
-     */
-    private fun awaitSession(uuid: UUID): Boolean = runCatching {
+    /** Waits at most two seconds for the session of [uuid]; `null` if Redis could not be asked. */
+    private fun awaitSession(uuid: UUID): SessionAvailability? = runCatching {
         runBlocking {
-            withTimeout(2.seconds) {
-                val remote = PlayerSessionService.findRemote(uuid) ?: return@withTimeout false
-
-                while (PlayerSessionService.find(uuid)?.sessionId != remote.sessionId) {
-                    delay(20.milliseconds)
-                }
-
-                true
+            PlayerSessionService.awaitSession(uuid, 2.seconds) {
+                CoreInstance.redisApi.publishEvent(SurfPlayerResyncRedisEvent)
             }
         }
     }.getOrElse { throwable ->
@@ -110,7 +110,7 @@ object MinestomPlayerConnectListener : EventRegistrar {
             .withCause(throwable)
             .log("Failed to verify Redis player state for %s during Minestom configuration", uuid)
 
-        false
+        null
     }
 
     private fun onPlayerSpawn(event: PlayerSpawnEvent) {

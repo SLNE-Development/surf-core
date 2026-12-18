@@ -13,6 +13,8 @@ import dev.slne.surf.core.api.server.SurfProxyServer
 import dev.slne.surf.core.core.client.connection.ConnectionKickMessages
 import dev.slne.surf.core.core.client.i18n.language
 import dev.slne.surf.core.core.client.player.PlayerSessionLifecycle
+import dev.slne.surf.core.core.common.player.PlayerSession
+import dev.slne.surf.core.core.common.player.PlayerSessionService
 import dev.slne.surf.monitoring.error.SurfErrorReporter
 import dev.slne.surf.core.velocity.VelocityFeature
 import dev.slne.surf.core.velocity.player.auth.AuthenticationListener
@@ -178,11 +180,18 @@ object ConnectionListener {
             return
         }
 
-        VelocityPlayerSessionRegistry.replace(
-            player,
-            current,
-            updated,
-        )
+        keepTrack(player, current, updated)
+    }
+
+    /**
+     * Remembers [updated], just stored for [player]. If the player disconnected meanwhile, nobody
+     * would remove it any more, so it is removed here.
+     */
+    private suspend fun keepTrack(player: Player, current: PlayerSession, updated: PlayerSession) {
+        VelocityPlayerSessionRegistry.replace(player, current, updated)
+        if (VelocityPlayerSessionRegistry[player] == null) {
+            PlayerSessionService.remove(updated)
+        }
     }
 
     /** Writes the server [player] actually reached first into their session, if it differs. */
@@ -191,7 +200,7 @@ object ConnectionListener {
         if (current.currentServerName == server) return
 
         val updated = PlayerSessionLifecycle.switchServer(current, server) ?: return
-        VelocityPlayerSessionRegistry.replace(player, current, updated)
+        keepTrack(player, current, updated)
     }
 
     private fun disconnectMissingPlayerSession(player: Player) {
@@ -255,11 +264,7 @@ object ConnectionListener {
             return
         }
 
-        VelocityPlayerSessionRegistry.replace(
-            player,
-            current,
-            updated,
-        )
+        keepTrack(player, current, updated)
     }
 
     private suspend fun handleDisconnect(

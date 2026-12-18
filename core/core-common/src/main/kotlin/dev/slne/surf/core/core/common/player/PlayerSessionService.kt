@@ -23,6 +23,13 @@ interface PlayerSessionService {
     /** Stores [session], replacing any session of the same player. */
     suspend fun put(session: PlayerSession)
 
+    /**
+     * Stores [session] only if Redis holds no session of the player.
+     *
+     * @return the session Redis already holds, or `null` if [session] was stored
+     */
+    suspend fun putIfAbsent(session: PlayerSession): PlayerSession?
+
     /** Replaces [expected] with [updated] only if [expected] is still stored. */
     suspend fun replace(expected: PlayerSession, updated: PlayerSession): Boolean
 

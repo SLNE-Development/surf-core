@@ -2,9 +2,9 @@ package dev.slne.surf.core.core.client.nametag.service
 
 import dev.slne.surf.api.core.minimessage.miniMessage
 import dev.slne.surf.api.core.util.logger
-import dev.slne.surf.core.api.nametag.nametag.Nametag
+import dev.slne.surf.core.core.client.nametag.Nametag
 import dev.slne.surf.core.api.nametag.nametag.NametagVisibility
-import dev.slne.surf.core.api.nametag.nametag.nametag
+import dev.slne.surf.core.core.client.nametag.nametag
 import dev.slne.surf.core.api.settings.SurfSettingsApi
 import dev.slne.surf.core.api.settings.setting.SettingKeys
 import dev.slne.surf.core.core.client.contentcreator.LiveTagRenderer

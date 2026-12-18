@@ -83,7 +83,7 @@ fun networkAdminActions(): List<PaperAdminAction> = listOf(
             anyExecutorSuspend { sender, args ->
                 val server: CommonSurfServer by args
                 val target: CommonSurfServer by args
-                NetworkCommands.sendPlayers(sender, server.getPlayers(), target, server.name)
+                NetworkCommands.sendPlayers(sender, server.players, target, server.name)
             }
         }
 
@@ -99,8 +99,8 @@ fun networkAdminActions(): List<PaperAdminAction> = listOf(
             surfServerArgument("target")
             anyExecutorSuspend { sender, args ->
                 val target: CommonSurfServer by args
-                val current = SurfServer.current()
-                NetworkCommands.sendPlayers(sender, current.getPlayers(), target, current.name)
+                val current = SurfCoreApi.currentServer()
+                NetworkCommands.sendPlayers(sender, current.players, target, current.name)
             }
         }
     },

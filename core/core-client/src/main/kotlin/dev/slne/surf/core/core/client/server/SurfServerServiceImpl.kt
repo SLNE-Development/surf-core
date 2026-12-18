@@ -19,6 +19,9 @@ import it.unimi.dsi.fastutil.objects.ObjectSet
 import java.util.*
 import java.util.concurrent.atomic.AtomicReference
 import net.kyori.adventure.text.Component
+import dev.slne.surf.core.core.common.server.ServerData
+import dev.slne.surf.core.core.common.server.SurfServerData
+import dev.slne.surf.core.core.common.server.SurfProxyServerData
 
 @AutoService(SurfServerService::class)
 class SurfServerServiceImpl : SurfServerService {
@@ -27,7 +30,7 @@ class SurfServerServiceImpl : SurfServerService {
     private val proxies =
         SurfCoreClient.redisApi.createSyncMap<String, ProxyRegistration>(coreRedisKey("server", "proxy-registry"))
 
-    private val own = AtomicReference<CommonSurfServer?>()
+    private val own = AtomicReference<ServerData?>()
 
     private fun now() = System.currentTimeMillis()
 
@@ -44,23 +47,23 @@ class SurfServerServiceImpl : SurfServerService {
     override val servers: ObjectSet<SurfServer> get() = aliveServers().toObjectSet()
     override val proxyServers: ObjectSet<SurfProxyServer> get() = aliveProxies().toObjectSet()
 
-    override val ownServer: CommonSurfServer? get() = own.get()
+    override val ownServer: ServerData? get() = own.get()
 
-    override fun registerOwn(server: CommonSurfServer) {
+    override fun registerOwn(server: ServerData) {
         own.set(server)
         write(server)
     }
 
-    override fun updateOwn(transform: (CommonSurfServer) -> CommonSurfServer) {
+    override fun updateOwn(transform: (ServerData) -> ServerData) {
         val updated = own.updateAndGet { it?.let(transform) } ?: return
         write(updated)
     }
 
-    override suspend fun updateOwnAndAwait(transform: (CommonSurfServer) -> CommonSurfServer) {
+    override suspend fun updateOwnAndAwait(transform: (ServerData) -> ServerData) {
         val updated = own.updateAndGet { it?.let(transform) } ?: return
         when (updated) {
-            is SurfProxyServer -> proxies.putAndAwait(updated.name, ProxyRegistration(updated, now()))
-            is SurfServer -> backends.putAndAwait(updated.name, ServerRegistration(updated, now()))
+            is SurfProxyServerData -> proxies.putAndAwait(updated.name, ProxyRegistration(updated, now()))
+            is SurfServerData -> backends.putAndAwait(updated.name, ServerRegistration(updated, now()))
         }
     }
 
@@ -70,15 +73,15 @@ class SurfServerServiceImpl : SurfServerService {
 
     override suspend fun unregisterOwnAndAwait() {
         when (val server = own.getAndSet(null) ?: return) {
-            is SurfProxyServer -> proxies.removeAndAwait(server.name)
-            is SurfServer -> backends.removeAndAwait(server.name)
+            is SurfProxyServerData -> proxies.removeAndAwait(server.name)
+            is SurfServerData -> backends.removeAndAwait(server.name)
         }
     }
 
-    private fun write(server: CommonSurfServer) {
+    private fun write(server: ServerData) {
         when (server) {
-            is SurfProxyServer -> proxies.put(server.name, ProxyRegistration(server, now()))
-            is SurfServer -> backends.put(server.name, ServerRegistration(server, now()))
+            is SurfProxyServerData -> proxies.put(server.name, ProxyRegistration(server, now()))
+            is SurfServerData -> backends.put(server.name, ServerRegistration(server, now()))
         }
     }
 

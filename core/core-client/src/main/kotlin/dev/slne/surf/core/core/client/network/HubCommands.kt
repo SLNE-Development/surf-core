@@ -40,13 +40,13 @@ object HubCommands {
         audience.sendTranslated("hub.hub.connecting")
         val playerCounts = PlayerSessionService.countsByServer()
         // Only alive (heartbeat) and running lobbies: a crashed lobby has 0 players and would come first.
-        val servers = SurfCoreApi.getServerByCategory("lobby")
+        val servers = SurfCoreApi.serversIn("lobby")
             .filter { it.state == SurfServerState.RUNNING }
             .sortedBy { playerCounts.getInt(it.name) }
 
         val sent = withTimeoutOrNull(HUB_TOTAL_TIMEOUT) {
             servers.any { server ->
-                withTimeoutOrNull(HUB_ATTEMPT_TIMEOUT) { player.send(server) }?.isSuccessful() == true
+                withTimeoutOrNull(HUB_ATTEMPT_TIMEOUT) { player.send(server) }?.isSuccessful == true
             }
         } == true
         audience.sendTranslated(if (sent) "hub.hub.success" else "hub.hub.no-server")

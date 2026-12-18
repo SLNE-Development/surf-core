@@ -158,7 +158,7 @@ object ChatCommands {
             sender,
             null,
             OffsetDateTime.now(),
-            SurfCoreApi.getCurrentServerName(),
+            SurfCoreApi.currentServerName(),
             null,
             MessageType.TEAM
         )
@@ -270,7 +270,7 @@ object ChatCommands {
 
         FunctionalityService.updateLocalFunctionalities { it.copy(localChatEnabled = enabled) }
 
-        val server = SurfCoreApi.getCurrentServerName()
+        val server = SurfCoreApi.currentServerName()
         ChatPlatform.broadcast(CorePermissions.Chat.TEAM_NOTIFY_FUNCTIONALITY) { receiverLanguage ->
             text(
                 receiverLanguage, "chat.admin.toggle-notify",
@@ -383,7 +383,7 @@ object ChatCommands {
      */
     fun lookupSuggestions(input: String, playerNames: (prefix: String) -> Collection<String>): List<String> =
         LookupQuerySuggestions.suggest(input, playerNames) {
-            SurfCoreApi.getServers().map { it.name }.sorted()
+            SurfCoreApi.servers().map { it.name }.sorted()
         }
 
     /** A filter of the lookup: its name, the key of its description and an example. */

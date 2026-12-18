@@ -38,8 +38,8 @@ fun newPlaytimeSession(playerUuid: UUID, now: LocalDateTime) = PlaytimeSession(
     playerUuid = playerUuid,
     sessionId = UUID.randomUUID(),
     // The stable server name, not the display name (SPV-04).
-    server = SurfCoreApi.getCurrentServerName(),
-    category = SurfCoreApi.getCurrentServerCategory(),
+    server = SurfCoreApi.currentServerName(),
+    category = SurfCoreApi.currentServerCategory(),
     startTime = now,
     endTime = now,
 )

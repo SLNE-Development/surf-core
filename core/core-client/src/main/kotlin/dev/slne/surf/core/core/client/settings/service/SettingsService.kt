@@ -4,7 +4,7 @@ import dev.slne.surf.api.core.util.freeze
 import dev.slne.surf.api.core.util.logger
 import dev.slne.surf.api.core.util.mutableObject2ObjectMapOf
 import dev.slne.surf.api.core.util.mutableObjectSetOf
-import dev.slne.surf.core.api.settings.setting.PlayerSetting
+import dev.slne.surf.core.core.client.settings.PlayerSetting
 import dev.slne.surf.core.api.settings.setting.Setting
 import dev.slne.surf.core.core.client.SurfCoreClient
 import dev.slne.surf.core.core.client.settings.command.SettingNames

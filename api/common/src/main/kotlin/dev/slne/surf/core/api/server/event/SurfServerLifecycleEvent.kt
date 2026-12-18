@@ -12,19 +12,19 @@ import dev.slne.surf.api.core.event.SurfSyncEvent
  * fires them on every server and proxy (the announced one included); plugins cannot fire them.
  * They are called on a Redis listener thread, never on a main/tick thread.
  *
- * Breaking change in 3.1: moved from `dev.slne.surf.core.api.event`, see
- * `docs/api-migration-3.1.md`.
+ * Breaking change in 4.0: moved from `dev.slne.surf.core.api.event`, see
+ * `docs/api-migration-4.0.md`.
  */
-sealed class SurfServerLifecycleEvent : SurfSyncEvent() {
+public sealed class SurfServerLifecycleEvent : SurfSyncEvent() {
     /** The name of the server or proxy (`serverName` in its `config.yml`). */
-    abstract val serverName: String
+    public abstract val serverName: String
 }
 
 /** [serverName] is starting (its process was launched, or surf-core started loading on it). */
-class SurfServerStartEvent(override val serverName: String) : SurfServerLifecycleEvent()
+public class SurfServerStartEvent(override val serverName: String) : SurfServerLifecycleEvent()
 
 /** [serverName] finished starting and accepts players. */
-class SurfServerOnlineEvent(override val serverName: String) : SurfServerLifecycleEvent()
+public class SurfServerOnlineEvent(override val serverName: String) : SurfServerLifecycleEvent()
 
 /** [serverName] is shutting down. Not fired if it crashes. */
-class SurfServerStoppingEvent(override val serverName: String) : SurfServerLifecycleEvent()
+public class SurfServerStoppingEvent(override val serverName: String) : SurfServerLifecycleEvent()

@@ -10,14 +10,14 @@ import kotlinx.serialization.Serializable
 import kotlinx.serialization.SerializationException
 
 @Serializable
-data class BaseTexturesProperty(
+public data class BaseTexturesProperty(
     val timestamp: Long,
     val profileId: String,
     val profileName: String,
     val textures: TexturesProperty
 )
 
-fun decodeTextureString(textures: String): BaseTexturesProperty {
+public fun decodeTextureString(textures: String): BaseTexturesProperty {
     val decoded = String(Base64.getDecoder().decode(textures))
 
     return headJson.decodeFromString(BaseTexturesProperty.serializer(), decoded)
@@ -32,7 +32,7 @@ fun decodeTextureString(textures: String): BaseTexturesProperty {
  * @throws IOException if the session server cannot be reached, answers with an error (such as a
  * rate limit) or does not answer within the timeouts
  */
-fun getTextureStringByUuid(uuid: UUID): String? {
+public fun getTextureStringByUuid(uuid: UUID): String? {
     val uuid = uuid.toString().replace("-", "")
     val url = "https://sessionserver.mojang.com/session/minecraft/profile/$uuid?unsigned=false"
 

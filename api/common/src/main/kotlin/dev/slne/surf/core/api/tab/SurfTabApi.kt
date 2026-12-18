@@ -6,7 +6,7 @@ import java.util.*
 
 private val instance = requiredFeatureService<SurfTabApi>("tab")
 
-interface SurfTabApi {
+public interface SurfTabApi {
 
     /**
      * Registers the specified [placeholder].
@@ -18,14 +18,14 @@ interface SurfTabApi {
      * @throws IllegalArgumentException if the placeholder name is already registered or is not
      * lowercase
      */
-    fun registerPlaceholder(placeholder: TabPlaceholder)
+    public fun registerPlaceholder(placeholder: TabPlaceholder)
 
     /**
      * Unregisters the specified [placeholder].
      *
      * @param placeholder the placeholder to unregister
      */
-    fun unregisterPlaceholder(placeholder: TabPlaceholder)
+    public fun unregisterPlaceholder(placeholder: TabPlaceholder)
 
     /**
      * Invalidates the specified [placeholders], indicating that their values may have changed.
@@ -39,7 +39,7 @@ interface SurfTabApi {
      *
      * @param placeholders the placeholders to invalidate
      */
-    fun invalidate(vararg placeholders: TabPlaceholder)
+    public fun invalidate(vararg placeholders: TabPlaceholder)
 
     /**
      * Re-renders the tab entry of the player identified by [playerUuid].
@@ -50,7 +50,7 @@ interface SurfTabApi {
      *
      * @param playerUuid the UUID of the player whose tab entry should be updated
      */
-    fun updateTabEntry(playerUuid: UUID)
+    public fun updateTabEntry(playerUuid: UUID)
 
     /**
      * Requests an [updateTabEntry] for the player identified by [playerUuid] on every server in the
@@ -60,9 +60,9 @@ interface SurfTabApi {
      *
      * @param playerUuid the UUID of the player whose tab entry should be updated
      */
-    fun broadcastTabEntryUpdate(playerUuid: UUID)
+    public fun broadcastTabEntryUpdate(playerUuid: UUID)
 
-    companion object : SurfTabApi by instance {
-        val INSTANCE: SurfTabApi get() = instance
+    public companion object : SurfTabApi by instance {
+        public val INSTANCE: SurfTabApi get() = instance
     }
 }

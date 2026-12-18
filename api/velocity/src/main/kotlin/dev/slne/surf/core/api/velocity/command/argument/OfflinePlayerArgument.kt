@@ -29,7 +29,7 @@ import java.util.*
  * is thrown by `await()` and is lost if the command never awaits it.
  */
 @Suppress("UNCHECKED_CAST")
-open class OfflinePlayerArgument(nodeName: String) :
+public open class OfflinePlayerArgument(nodeName: String) :
     Argument<Deferred<SurfPlayer?>>(nodeName, StringArgumentType::string) {
     override fun getPrimitiveType(): Class<Deferred<SurfPlayer?>> {
         return Deferred::class.java as Class<Deferred<SurfPlayer?>>
@@ -56,7 +56,7 @@ open class OfflinePlayerArgument(nodeName: String) :
     }
 }
 
-inline fun CommandTree.offlinePlayerArgument(
+public inline fun CommandTree.offlinePlayerArgument(
     nodeName: String,
     optional: Boolean = false,
     block: Argument<*>.() -> Unit = {}
@@ -64,7 +64,7 @@ inline fun CommandTree.offlinePlayerArgument(
     OfflinePlayerArgument(nodeName).setOptional(optional).apply(block)
 )
 
-inline fun Argument<*>.offlinePlayerArgument(
+public inline fun Argument<*>.offlinePlayerArgument(
     nodeName: String,
     optional: Boolean = false,
     block: Argument<*>.() -> Unit = {}
@@ -72,7 +72,7 @@ inline fun Argument<*>.offlinePlayerArgument(
     OfflinePlayerArgument(nodeName).setOptional(optional).apply(block)
 )
 
-inline fun CommandAPICommand.offlinePlayerArgument(
+public inline fun CommandAPICommand.offlinePlayerArgument(
     nodeName: String,
     optional: Boolean = false,
     block: Argument<*>.() -> Unit = {}

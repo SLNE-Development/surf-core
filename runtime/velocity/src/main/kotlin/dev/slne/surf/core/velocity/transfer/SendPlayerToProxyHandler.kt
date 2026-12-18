@@ -3,7 +3,7 @@ package dev.slne.surf.core.velocity.transfer
 import com.github.shynixn.mccoroutine.velocity.launch
 import com.velocitypowered.api.network.ProtocolVersion
 import dev.slne.surf.api.core.util.logger
-import dev.slne.surf.core.api.server.connection.SurfProxyServerConnectionResult
+import dev.slne.surf.core.core.common.transfer.SurfProxyServerConnectionResult
 import dev.slne.surf.core.core.common.CoreInstance
 import dev.slne.surf.core.core.common.transfer.SendPlayerToProxyRequest
 import dev.slne.surf.core.velocity.plugin

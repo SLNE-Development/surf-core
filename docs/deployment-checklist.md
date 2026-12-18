@@ -511,19 +511,27 @@ commandcontrol default groups for their labels (plus `v` in the group `vanish`).
       `skin`, `restart`, `repair`, `ntp`, `nlist`, …) keeps the name, so that default is not
       seeded: add the labels to your group or rename it.
 
-## 16. Updating to 3.1 (server identity, liveness, network events)
+## 16. Updating to 4.0 (server identity, liveness, network events)
 
-3.1 changes Redis structures and the RPC protocol (`CoreProtocol.VERSION` 3), so the whole
+4.0 changes Redis structures and the RPC protocol (`CoreProtocol.VERSION` 3), so the whole
 network is updated at once, like a 3.0 release.
+
+The protocol check is advisory: a plugin asks the microservice for its version at start and
+only logs (SEVERE, and to GlitchTip) on a mismatch; it keeps running. A proxy older than 4.0 left
+running sees an empty server list without any error. Nothing refuses a mixed network, so never run
+4.0 nodes side by side with older ones.
 
 - [ ] Stop every server and proxy, then update the microservice first. Its start creates
       `"surf-core".server_catalog` and runs playtime migration 3 (two nullable `server_id`
       columns and two partial indexes; quick, but run it with the network stopped).
 - [ ] Update **the surf-core launcher together with the plugins**. Older launchers publish the
-      start/online announcement in the removed format: 3.1 plugins ignore it, so start and online
+      start/online announcement in the removed format: 4.0 plugins ignore it, so start and online
       notices of launcher-started servers are missing until the launcher is updated.
+- [ ] 4.0 is a new major version, which the launcher's plugin updates skip by default. Pin it in the
+      update manifest (`updates.manifest`), or set `updates.allow-major-updates` for this update
+      (it applies to every plugin the launcher updates, so switch it off again afterwards).
 - [ ] Update every consumer plugin that uses network events or `SurfCoreApi.registerListener`
-      ([api-migration-3.1.md](api-migration-3.1.md)).
+      ([api-migration-4.0.md](api-migration-4.0.md)).
 - [ ] The registry moved to `surf-core:server:backend-registry` / `:proxy-registry`; the old
       `surf-core:server:servers` / `:proxies` maps are no longer read (delete them or flush).
 - [ ] Hosts must be time-synchronised (NTP): a registry entry counts as offline 30 s after its

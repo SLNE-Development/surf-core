@@ -72,4 +72,14 @@ object ChatProcessorRegistry {
             postChatProcessors.add(postChatProcessor)
         }
     }
+
+    /** Removes [preChatProcessor] (by identity); whether it was registered. */
+    fun unregister(preChatProcessor: PreChatProcessor): Boolean = synchronized(registrationLock) {
+        preChatProcessors.removeIf { it === preChatProcessor }
+    }
+
+    /** Removes [postChatProcessor] (by identity); whether it was registered. */
+    fun unregister(postChatProcessor: PostChatProcessor): Boolean = synchronized(registrationLock) {
+        postChatProcessors.removeIf { it === postChatProcessor }
+    }
 }

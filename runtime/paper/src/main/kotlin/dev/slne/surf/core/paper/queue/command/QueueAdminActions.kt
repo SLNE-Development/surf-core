@@ -25,6 +25,7 @@ import dev.slne.surf.core.paper.command.page
 import dev.slne.surf.core.paper.command.pageArgument
 import dev.slne.surf.core.paper.command.reply
 import org.bukkit.command.CommandSender
+import dev.slne.surf.core.api.SurfCoreApi
 
 private const val SERVER = "server"
 private const val PLAYER = "player"
@@ -32,7 +33,7 @@ private const val PRIORITY = "priority"
 
 /** The queue the action is about: the given backend server, this server by default. */
 private val CommandArguments.serverName: String
-    get() = (getOptional(SERVER).orElse(null) as? SurfServer)?.name ?: SurfServer.current().name
+    get() = (getOptional(SERVER).orElse(null) as? SurfServer)?.name ?: SurfCoreApi.currentServer().name
 
 private suspend fun CommandArguments.player(sender: CommandSender): SurfPlayer =
     awaitingOrNull<SurfPlayer?>(PLAYER) ?: failCommand(sender.translate(CommandMessages.PLAYER_NOT_FOUND_KEY))

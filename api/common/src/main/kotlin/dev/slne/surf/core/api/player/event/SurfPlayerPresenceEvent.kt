@@ -22,19 +22,19 @@ import java.util.*
  * [sessionId] to tell the connections apart. The session itself is shared through a different
  * Redis channel, so [SurfPlayer.isOnline] may not yet reflect the event while a handler runs.
  *
- * Breaking change in 3.1: replaces `dev.slne.surf.core.api.event.SurfPlayerConnectEvent` and
- * `SurfPlayerDisconnectEvent`, see `docs/api-migration-3.1.md`.
+ * Breaking change in 4.0: replaces `dev.slne.surf.core.api.event.SurfPlayerConnectEvent` and
+ * `SurfPlayerDisconnectEvent`, see `docs/api-migration-4.0.md`.
  */
-sealed class SurfPlayerPresenceEvent : SurfSyncEvent() {
+public sealed class SurfPlayerPresenceEvent : SurfSyncEvent() {
     /** The UUID of the player. */
-    abstract val playerUuid: UUID
+    public abstract val playerUuid: UUID
 
     /** The name the player is connected with. */
-    abstract val name: String
+    public abstract val name: String
 
     /** Identifies the network connection (session) of the player; a reconnect gets a new one. */
-    abstract val sessionId: UUID
+    public abstract val sessionId: UUID
 
     /** The player, online or not. */
-    val player: SurfPlayer get() = SurfPlayer(playerUuid)
+    public val player: SurfPlayer get() = SurfPlayer(playerUuid)
 }

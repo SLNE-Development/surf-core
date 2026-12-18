@@ -1,32 +1,20 @@
 package dev.slne.surf.core.api.server
 
-import dev.slne.surf.api.core.serializer.java.datetime.datetime.offset.SerializableOffsetDateTime
-import dev.slne.surf.api.core.serializer.java.ip.inetsocket.SerializableInetSocketAddress
-import dev.slne.surf.api.core.serializer.java.uuid.SerializableUUID
 import dev.slne.surf.core.api.SurfCoreApi
-import dev.slne.surf.core.api.player.SurfPlayer
-import dev.slne.surf.core.api.player.SurfPresenceApi
-import dev.slne.surf.core.api.server.state.SurfServerState
-import kotlinx.serialization.Serializable
+import java.net.InetSocketAddress
+import org.jetbrains.annotations.ApiStatus
 
-@Serializable
-data class SurfProxyServer(
-    override val name: String,
-    override val displayName: String,
-    override val category: String,
-    override val uuid: SerializableUUID,
-    override val state: SurfServerState,
-    override val maxPlayers: Int,
-    override val startedAt: SerializableOffsetDateTime,
-    val address: SerializableInetSocketAddress
-) : CommonSurfServer {
-    override fun getPlayers(): List<SurfPlayer> =
-        SurfCoreApi.onlinePlayers().filter { SurfPresenceApi.currentProxyName(it.uuid) == name }
+/**
+ * A proxy (Velocity) running in the network. See [CommonSurfServer] for what is a snapshot and
+ * what is live; [players] are the players connected through this proxy.
+ */
+@ApiStatus.NonExtendable
+public interface SurfProxyServer : CommonSurfServer {
+    /** The address players connect to (used for transfers between proxies). */
+    public val address: InetSocketAddress
 
-    override fun getPlayerCount() =
-        SurfCoreApi.onlinePlayers().count { SurfPresenceApi.currentProxyName(it.uuid) == name }
-
-    companion object {
-        fun current() = SurfCoreApi.getCurrentProxy()
+    public companion object {
+        @Deprecated("Use SurfCoreApi.currentProxy()", ReplaceWith("SurfCoreApi.currentProxy()", "dev.slne.surf.core.api.SurfCoreApi"))
+        public fun current(): SurfProxyServer = SurfCoreApi.currentProxy()
     }
 }

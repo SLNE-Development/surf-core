@@ -2,7 +2,7 @@ package dev.slne.surf.core.core.client.network
 
 import dev.slne.surf.core.api.player.SurfTeleportResult
 import dev.slne.surf.core.api.server.SurfServer
-import dev.slne.surf.core.api.server.connection.SurfServerConnectResult
+import dev.slne.surf.core.api.server.connection.SurfConnectResult
 import io.mockk.mockk
 import kotlinx.coroutines.runBlocking
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -20,14 +20,14 @@ class PlayerTeleportServiceTest {
         playerOnline: Boolean = true,
         playerServer: SurfServer? = here,
         targetServer: SurfServer? = there,
-        sendStatus: SurfServerConnectResult.Status = SurfServerConnectResult.Status.SUCCESS,
+        sendResult: SurfConnectResult = SurfConnectResult.Connected,
         teleportLocally: (suspend () -> Boolean)? = null,
     ) = runBlocking {
         PlayerTeleportService.teleport(
             playerOnline = playerOnline,
             playerServer = playerServer,
             targetServer = targetServer,
-            send = { server -> sentTo += server; SurfServerConnectResult(sendStatus, null) },
+            send = { server -> sentTo += server; sendResult },
             requestTeleport = { requests++ },
             teleportLocally = teleportLocally,
         )
@@ -42,9 +42,9 @@ class PlayerTeleportServiceTest {
 
     @Test
     fun `a failed transfer requests nothing`() {
-        val result = teleport(sendStatus = SurfServerConnectResult.Status.SERVER_DISCONNECTED)
+        val result = teleport(sendResult = SurfConnectResult.Kicked(null))
         assertTrue(result is SurfTeleportResult.TransferFailed)
-        assertEquals(SurfServerConnectResult.Status.SERVER_DISCONNECTED,(result as SurfTeleportResult.TransferFailed).result.status)
+        assertEquals(SurfConnectResult.Kicked(null), (result as SurfTeleportResult.TransferFailed).result)
         assertEquals(0, requests)
     }
 

@@ -27,7 +27,7 @@ object ChatEventListener {
                 event.player.uuid,
                 null,
                 sentAt,
-                SurfCoreApi.getCurrentServerName(),
+                SurfCoreApi.currentServerName(),
                 runCatching { event.signedMessage.signature() }.getOrNull(),
                 MessageType.GLOBAL
             )

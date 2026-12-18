@@ -6,7 +6,7 @@ import kotlinx.serialization.Contextual
 import kotlinx.serialization.Serializable
 
 @Serializable
-data class IpAddressHistoryEntry(
+public data class IpAddressHistoryEntry(
     val address: @Contextual InetAddress,
     val lastSeen: @Contextual OffsetDateTime
 )

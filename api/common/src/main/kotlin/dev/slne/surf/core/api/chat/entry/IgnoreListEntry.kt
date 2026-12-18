@@ -14,7 +14,7 @@ import kotlinx.serialization.Serializable
  * the ignored user's details, and the timestamp of when the ignore action was created.
  */
 @Serializable
-data class IgnoreListEntry(
+public data class IgnoreListEntry(
     /**
      * Represents the unique identifier of a user in the ignore list entry.
      *
@@ -34,7 +34,7 @@ data class IgnoreListEntry(
     val target: @Contextual UUID,
 
     /**
-     * Represents the timestamp (in milliseconds since the epoch) when the entry was created.
+     * When the entry was created.
      *
      * This property is utilized to record the creation time of an entry, enabling
      * tracking, sorting, or filtering based on when the entry was established.

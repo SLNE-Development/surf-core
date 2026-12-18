@@ -22,17 +22,17 @@ import dev.slne.surf.core.api.bitmap.provider.providers.NumberProvider.findChar
  *
  * @constructor This is a singleton object and does not require explicit instantiation.
  */
-data object NumberProvider : Provider {
-    val zero = CharProvider('ꐯ', 6)
-    val one = CharProvider('ꐰ', 6)
-    val two = CharProvider('ꐱ', 6)
-    val three = CharProvider('ꐲ', 6)
-    val four = CharProvider('ꐳ', 6)
-    val five = CharProvider('ꐴ', 6)
-    val six = CharProvider('ꐵ', 6)
-    val seven = CharProvider('ꐶ', 6)
-    val eight = CharProvider('ꐷ', 6)
-    val nine = CharProvider('ꐸ', 6)
+public data object NumberProvider : Provider {
+    val zero: CharProvider = CharProvider('ꐯ', 6)
+    val one: CharProvider = CharProvider('ꐰ', 6)
+    val two: CharProvider = CharProvider('ꐱ', 6)
+    val three: CharProvider = CharProvider('ꐲ', 6)
+    val four: CharProvider = CharProvider('ꐳ', 6)
+    val five: CharProvider = CharProvider('ꐴ', 6)
+    val six: CharProvider = CharProvider('ꐵ', 6)
+    val seven: CharProvider = CharProvider('ꐶ', 6)
+    val eight: CharProvider = CharProvider('ꐷ', 6)
+    val nine: CharProvider = CharProvider('ꐸ', 6)
 
     private val charMap = mutableObject2ObjectMapOf(
         '0' to zero,

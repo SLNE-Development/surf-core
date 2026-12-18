@@ -11,10 +11,10 @@ import java.util.*
  * group is fired before and a [SurfPlayerGroupConnectEvent] for the new group after this event.
  * See [SurfPlayerPresenceEvent] for threading and ordering.
  */
-class SurfPlayerServerSwitchEvent(
+public class SurfPlayerServerSwitchEvent(
     override val playerUuid: UUID,
     override val name: String,
     override val sessionId: UUID,
-    val fromServerName: String,
-    val toServerName: String,
+    public val fromServerName: String,
+    public val toServerName: String,
 ) : SurfPlayerPresenceEvent()

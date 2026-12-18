@@ -85,7 +85,7 @@ object VelocityJoinFeature : VelocityFeature {
         JoinRequirements.check(attempt)?.let { return it }
 
         // Only surf-core backends answer the check; asking any other server would only time out.
-        if (SurfCoreApi.getServerByName(server)?.isBackend() != true) {
+        if (SurfCoreApi.server(server)?.isBackend() != true) {
             return null
         }
 

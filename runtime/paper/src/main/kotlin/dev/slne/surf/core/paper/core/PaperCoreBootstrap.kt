@@ -6,6 +6,7 @@ import dev.slne.surf.core.core.common.server.config.SurfServerConfiguration
 import dev.slne.surf.core.core.client.server.ServerLifecycle
 import io.papermc.paper.plugin.bootstrap.BootstrapContext
 import java.time.OffsetDateTime
+import dev.slne.surf.core.core.common.server.SurfServerData
 
 /**
  * The bootstrap phase of the core feature (formerly surf-core-paper's `PaperBootstrap`), run by
@@ -36,7 +37,7 @@ object PaperCoreBootstrap {
      * right after Redis connected, so plugins loading after surf-core find this server.
      */
     fun registerServer() {
-        val server = SurfServer(
+        val server = SurfServerData(
             name = surfServerConfig.serverName,
             displayName = surfServerConfig.serverDisplayName,
             category = surfServerConfig.serverCategory,

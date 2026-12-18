@@ -3,7 +3,7 @@ package dev.slne.surf.core.microservice.playtime.rpc
 import dev.slne.surf.core.api.playtime.session.PlaytimeFilter
 import dev.slne.surf.core.api.playtime.session.PlaytimeSession
 import dev.slne.surf.core.api.playtime.session.PlaytimeStreak
-import dev.slne.surf.core.api.playtime.session.PlaytimeStreakPause
+import dev.slne.surf.core.core.common.playtime.PlaytimeStreakPause
 import dev.slne.surf.core.core.common.playtime.payout.PlaytimePayoutKind
 import dev.slne.surf.core.core.common.playtime.rpc.LoginStreakUpdate
 import dev.slne.surf.core.core.common.playtime.rpc.PlaytimeRpcService

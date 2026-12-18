@@ -40,6 +40,12 @@ class SurfHistoryApiImpl : SurfHistoryApi {
 
     override suspend fun lastKnownName(uuid: UUID): String? = resolvePlayerName(uuid)
 
+    override suspend fun hasPlayedBefore(uuid: UUID): Boolean =
+        PlayerSessionService.find(uuid) != null || playerRpcService.findByUuid(uuid) != null
+
+    override suspend fun lastServerName(uuid: UUID): String? =
+        PlayerSessionService.find(uuid)?.currentServerName ?: playerRpcService.findByUuid(uuid)?.latestServer
+
     override suspend fun nameHistory(uuid: UUID) = historyRpcService.findNameHistory(uuid)
     override suspend fun ipHistory(uuid: UUID) = historyRpcService.findIpHistory(uuid)
     override suspend fun textureHistory(uuid: UUID) = historyRpcService.findTextureHistory(uuid)

@@ -20,7 +20,7 @@ private val instance = requiredService<SurfTranslationsApi>()
  * a `Number` (formatted for the language, drives plurals) or anything else (inserted as text).
  * Where a key has no text, the key itself is shown.
  */
-interface SurfTranslationsApi {
+public interface SurfTranslationsApi {
 
     /**
      * Registers the texts of [namespace]: reads `i18n/<namespace>/<language>.yml` of every
@@ -32,44 +32,44 @@ interface SurfTranslationsApi {
      * …) are refused. Registering a namespace again (a plugin reload) replaces its texts. A plugin
      * with several namespaces calls this once per namespace. Safe to call in `onLoad`.
      */
-    fun registerTranslations(namespace: String, classLoader: ClassLoader): TranslationRegistration
+    public fun registerTranslations(namespace: String, classLoader: ClassLoader): TranslationRegistration
 
     /** The namespaces plugins registered on this server. */
-    fun registeredNamespaces(): Set<String>
+    public fun registeredNamespaces(): Set<String>
 
     /** The languages texts exist in (`de`, `en`); German is the fallback of every lookup. */
-    val languages: List<String>
+    public val languages: List<String>
 
     /**
      * The language of [audience]: for a player their setting, else their client's language
      * (`de_*` → `de`, everything else `en`); German for consoles and command blocks.
      */
-    fun language(audience: Audience): String
+    public fun language(audience: Audience): String
 
     /**
      * The language of the player [uuid], for menus, item lore or dialogs prepared ahead. Players
      * not connected to this server get German unless their language setting is known here.
      */
-    fun language(uuid: UUID): String
+    public fun language(uuid: UUID): String
 
     /** [key] rendered in the language of [audience] with [placeholders]. */
-    fun translate(audience: Audience, key: String, vararg placeholders: Pair<String, Any?>): Component
+    public fun translate(audience: Audience, key: String, vararg placeholders: Pair<String, Any?>): Component
 
     /** [key] rendered in the language of the player [uuid] (online or not, see [language]). */
-    fun translate(uuid: UUID, key: String, vararg placeholders: Pair<String, Any?>): Component
+    public fun translate(uuid: UUID, key: String, vararg placeholders: Pair<String, Any?>): Component
 
     /** [key] rendered in [language] (`de`, `en`; anything else falls back to German). */
-    fun translate(language: String, key: String, vararg placeholders: Pair<String, Any?>): Component
+    public fun translate(language: String, key: String, vararg placeholders: Pair<String, Any?>): Component
 
     /** Sends [key] rendered in the language of [audience] with [placeholders]. */
-    fun sendTranslated(audience: Audience, key: String, vararg placeholders: Pair<String, Any?>) =
+    public fun sendTranslated(audience: Audience, key: String, vararg placeholders: Pair<String, Any?>): Unit =
         audience.sendMessage(translate(audience, key, *placeholders))
 
     /** Sends [key] rendered in [language] to [audience], e.g. one text to a whole group. */
-    fun sendTranslated(audience: Audience, language: String, key: String, vararg placeholders: Pair<String, Any?>) =
+    public fun sendTranslated(audience: Audience, language: String, key: String, vararg placeholders: Pair<String, Any?>): Unit =
         audience.sendMessage(translate(language, key, *placeholders))
 
-    companion object : SurfTranslationsApi by instance {
-        val INSTANCE: SurfTranslationsApi get() = instance
+    public companion object : SurfTranslationsApi by instance {
+        public val INSTANCE: SurfTranslationsApi get() = instance
     }
 }

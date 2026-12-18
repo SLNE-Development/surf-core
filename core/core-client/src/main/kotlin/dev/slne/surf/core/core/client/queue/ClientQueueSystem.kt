@@ -9,6 +9,7 @@ import dev.slne.surf.core.core.common.queue.QueueSystem
 import dev.slne.surf.core.core.common.queue.queue.AbstractQueue
 import dev.slne.surf.core.core.common.queue.queue.tick.QueueScheduler
 import java.nio.file.Path
+import dev.slne.surf.core.api.SurfCoreApi
 
 /**
  * The queue system of game servers (Paper and Minestom), which own and process queues.
@@ -44,7 +45,7 @@ object ClientQueueSystem {
     }
 
     private fun createQueue(serverName: String): AbstractQueue {
-        return if (serverName == SurfServer.current().name) {
+        return if (serverName == SurfCoreApi.currentServer().name) {
             OwnedClientQueueImpl(serverName, QueueSystem.queueScheduler)
         } else {
             ClientQueueImpl(serverName)

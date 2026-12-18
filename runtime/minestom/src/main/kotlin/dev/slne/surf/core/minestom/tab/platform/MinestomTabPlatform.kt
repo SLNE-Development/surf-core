@@ -10,6 +10,7 @@ import dev.slne.surf.core.minestom.tab.TabMinestomFeature
 import java.util.*
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
+import dev.slne.surf.core.api.SurfCoreApi
 
 @AutoService(TabPlatform::class)
 class MinestomTabPlatform : TabPlatform {
@@ -22,7 +23,7 @@ class MinestomTabPlatform : TabPlatform {
     override fun player(playerUuid: UUID) =
         ConnectionManager.getOnlinePlayerByUuid(playerUuid)?.let { MinestomTabPlayer(it) }
 
-    override fun maxPlayerCount() = SurfServer.current().maxPlayers
+    override fun maxPlayerCount() = SurfCoreApi.currentServer().maxPlayers
 
     override fun isVanished(playerUuid: UUID) = VanishedPlayers.isVanished(playerUuid)
 

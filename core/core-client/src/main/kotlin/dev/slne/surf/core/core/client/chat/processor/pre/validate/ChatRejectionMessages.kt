@@ -1,6 +1,6 @@
 package dev.slne.surf.core.core.client.chat.processor.pre.validate
 
-import dev.slne.surf.core.api.chat.message.MessageValidationError
+import dev.slne.surf.core.core.client.chat.message.MessageValidationError
 
 /**
  * The translation keys of what the sender sees when their chat message is rejected. Every

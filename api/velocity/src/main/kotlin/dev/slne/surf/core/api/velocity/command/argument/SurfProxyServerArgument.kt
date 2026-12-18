@@ -15,7 +15,7 @@ import net.kyori.adventure.audience.Audience
 import dev.slne.surf.core.api.SurfCoreApi
 import dev.slne.surf.core.api.server.SurfProxyServer
 
-open class SurfProxyServerArgument(nodeName: String) :
+public open class SurfProxyServerArgument(nodeName: String) :
     Argument<SurfProxyServer>(nodeName, StringArgumentType::string) {
     override fun getPrimitiveType(): Class<SurfProxyServer> {
         return SurfProxyServer::class.java
@@ -34,7 +34,7 @@ open class SurfProxyServerArgument(nodeName: String) :
         cmdCtx: CommandContext<Source>,
         key: String,
         previousArgs: CommandArguments,
-    ): SurfProxyServer = SurfCoreApi.getProxyServerByName(StringArgumentType.getString(cmdCtx, key))
+    ): SurfProxyServer = SurfCoreApi.proxy(StringArgumentType.getString(cmdCtx, key))
         .takeIf { it?.isProxy() == true }
         ?: throw SimpleCommandExceptionType(
             VelocityBrigadierMessage.tooltip(
@@ -43,7 +43,7 @@ open class SurfProxyServerArgument(nodeName: String) :
         ).create()
 }
 
-inline fun CommandTree.surfProxyServerArgument(
+public inline fun CommandTree.surfProxyServerArgument(
     nodeName: String,
     optional: Boolean = false,
     block: Argument<*>.() -> Unit = {}
@@ -51,7 +51,7 @@ inline fun CommandTree.surfProxyServerArgument(
     SurfProxyServerArgument(nodeName).setOptional(optional).apply(block)
 )
 
-inline fun Argument<*>.surfProxyServerArgument(
+public inline fun Argument<*>.surfProxyServerArgument(
     nodeName: String,
     optional: Boolean = false,
     block: Argument<*>.() -> Unit = {}
@@ -59,7 +59,7 @@ inline fun Argument<*>.surfProxyServerArgument(
     SurfProxyServerArgument(nodeName).setOptional(optional).apply(block)
 )
 
-inline fun CommandAPICommand.surfProxyServerArgument(
+public inline fun CommandAPICommand.surfProxyServerArgument(
     nodeName: String,
     optional: Boolean = false,
     block: Argument<*>.() -> Unit = {}

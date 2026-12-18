@@ -21,6 +21,7 @@ import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.withTimeoutOrNull
+import dev.slne.surf.core.api.SurfCoreApi
 
 private val log = logger()
 
@@ -97,7 +98,7 @@ object PayCheckService {
         awaitCatalogRegistration()
         val intervals = enabledIntervals()
 
-        val server = SurfServer.current().name
+        val server = SurfCoreApi.currentServer().name
         val stored = PlaytimeService.loadPlaytimeSeconds(
             playerUuid,
             server = server,
@@ -148,7 +149,7 @@ object PayCheckService {
      */
     private suspend fun createMark(playerUuid: UUID, state: PayoutState, kind: PlaytimePayoutKind, initialMark: Long) {
         try {
-            val server = SurfServer.current().name
+            val server = SurfCoreApi.currentServer().name
             val stored = playtimeRpcService.createMissingPayoutMarks(playerUuid, server, mapOf(kind to initialMark))
             stored[kind]?.let { mark -> state.marks?.merge(kind, mark, ::maxOf) }
         } catch (e: CancellationException) {
@@ -175,7 +176,7 @@ object PayCheckService {
             }
 
             val audience = PlaytimePlatform.onlinePlayer(playerUuid) ?: return
-            val server = SurfServer.current().name
+            val server = SurfCoreApi.currentServer().name
             val claim: suspend () -> Boolean = {
                 playtimeRpcService.claimPayout(playerUuid, server, kind, boundary).also { moved ->
                     claimed = moved

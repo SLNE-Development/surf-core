@@ -7,7 +7,7 @@ package dev.slne.surf.core.api.settings.setting
  * @property displayName the name of the language in itself, lower case; `/language` accepts and
  * suggests it
  */
-enum class LanguageOverride(val language: String?, val displayName: String) {
+public enum class LanguageOverride(public val language: String?, public val displayName: String) {
     /** The language of the client: German for every German locale, English otherwise. */
     AUTO(null, "auto"),
 
@@ -17,9 +17,9 @@ enum class LanguageOverride(val language: String?, val displayName: String) {
     /** Always English. */
     EN("en", "english");
 
-    companion object {
+    public companion object {
         /** The constant whose [displayName] is [name], `null` if there is none; case is ignored. */
-        fun byDisplayName(name: String): LanguageOverride? =
+        public fun byDisplayName(name: String): LanguageOverride? =
             entries.firstOrNull { it.displayName.equals(name, ignoreCase = true) }
     }
 }

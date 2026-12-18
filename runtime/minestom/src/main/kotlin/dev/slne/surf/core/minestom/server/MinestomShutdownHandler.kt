@@ -1,5 +1,6 @@
 package dev.slne.surf.core.minestom.server
 
+import dev.slne.surf.core.core.common.server.remote.RemoteRequestAuth
 import com.google.auto.service.AutoService
 import dev.slne.surf.api.minestom.extension.CommandManager
 import dev.slne.surf.api.minestom.extension.ConnectionManager
@@ -11,11 +12,14 @@ import dev.slne.surf.core.core.common.server.remote.ServerShutdownHandler
 import dev.slne.surf.api.minestom.coroutine.MinestomDispatchers
 import kotlinx.coroutines.withContext
 import net.kyori.adventure.text.Component
+import dev.slne.surf.core.api.SurfCoreApi
 
 @AutoService(ServerShutdownHandler::class)
 class MinestomShutdownHandler : ServerShutdownHandler {
     override suspend fun shutdown(commonSurfServer: CommonSurfServer, reason: Component?): Boolean? {
-        if (commonSurfServer.uuid != SurfServer.current().uuid) {
+        // Kind and name are the identity (and what the request's signature covers); servers cloned
+        // from one template may share the config uuid, and a proxy may share a backend's name.
+        if (RemoteRequestAuth.target(commonSurfServer) != RemoteRequestAuth.target(SurfCoreApi.currentServer())) {
             return null
         }
 

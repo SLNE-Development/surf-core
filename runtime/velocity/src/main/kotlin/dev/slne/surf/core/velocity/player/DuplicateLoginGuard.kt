@@ -27,6 +27,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.future.await
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
+import dev.slne.surf.core.api.SurfCoreApi
 
 /**
  * Keeps one account from being online through two proxies at once.
@@ -108,7 +109,7 @@ object DuplicateLoginGuard {
     private suspend fun evictElsewhere(uuid: UUID) {
         val existing = PlayerSessionService.findRemote(uuid) ?: return
         val owner = existing.currentProxyName ?: return
-        if (owner == SurfProxyServer.current().name) {
+        if (owner == SurfCoreApi.currentProxy().name) {
             // Velocity itself handles a second login on the same proxy.
             return
         }
@@ -138,7 +139,7 @@ object DuplicateLoginGuard {
         @HandleRedisRequest
         fun handle(context: RequestContext<EvictRequest>) {
             val request = context.request
-            if (request.proxy != SurfProxyServer.current().name) {
+            if (request.proxy != SurfCoreApi.currentProxy().name) {
                 return
             }
 

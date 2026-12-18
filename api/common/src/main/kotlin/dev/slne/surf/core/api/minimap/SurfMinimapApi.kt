@@ -6,19 +6,19 @@ import net.kyori.adventure.key.Key
 
 private val instance = requiredFeatureService<SurfMinimapApi>("minimap")
 
-interface SurfMinimapApi {
+public interface SurfMinimapApi {
 
     /**
      * Returns the level ID of the world with [worldKey], or `null` if this server has no such world.
      */
-    fun levelId(worldKey: Key): Int?
+    public fun levelId(worldKey: Key): Int?
 
     /**
      * Returns the level ID last sent to the player with [playerUuid], or `null` if they are offline.
      */
-    fun minimapLevelId(playerUuid: UUID): Int?
+    public fun minimapLevelId(playerUuid: UUID): Int?
 
-    companion object : SurfMinimapApi by instance {
-        val INSTANCE: SurfMinimapApi get() = instance
+    public companion object : SurfMinimapApi by instance {
+        public val INSTANCE: SurfMinimapApi get() = instance
     }
 }

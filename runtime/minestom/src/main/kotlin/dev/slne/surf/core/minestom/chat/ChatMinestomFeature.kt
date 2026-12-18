@@ -34,7 +34,7 @@ object ChatMinestomFeature : MinestomFeature {
         MinecraftServer.getGlobalEventHandler()
             .addListener(AsyncPlayerConfigurationEvent::class.java, ChatConnectionHandler::onConfiguration)
 
-        FunctionalityService.fetch(SurfCoreApi.getCurrentServerName())
+        FunctionalityService.fetch(SurfCoreApi.currentServerName())
     }
 
     override suspend fun onEnable() {

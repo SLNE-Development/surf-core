@@ -30,6 +30,7 @@ import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
 import net.kyori.adventure.audience.Audience
 import net.kyori.adventure.text.Component
+import dev.slne.surf.core.core.common.server.toData
 
 /**
  * The network actions of `/surfcore network …` on Paper and Minestom (the former `/nlist`,
@@ -123,6 +124,7 @@ object NetworkCommands {
         when (target) {
             is SurfProxyServer -> TransferMessages.failure(player.send(target), language)
             is SurfServer -> TransferMessages.failure(player.send(target), language)
+            else -> error("Unknown server type ${target::class.qualifiedName}")
         }
 
     // ---- list and info -------------------------------------------------------------------------
@@ -186,7 +188,7 @@ object NetworkCommands {
         "server" to server.name,
         "category" to server.category,
         "state" to server.state.toString(),
-        "players" to server.getPlayerCount(),
+        "players" to server.playerCount,
         "max" to server.maxPlayers,
     )
 
@@ -194,7 +196,7 @@ object NetworkCommands {
 
     /** Sets the maximum player count of [server] to [maxPlayers]. */
     fun changeMaxPlayers(audience: Audience, server: CommonSurfServer, maxPlayers: Int) {
-        CoreInstance.redisApi.publishEvent(SurfServerChangeMaxPlayersRedisEvent(server, maxPlayers))
+        CoreInstance.redisApi.publishEvent(SurfServerChangeMaxPlayersRedisEvent(server.toData(), maxPlayers))
         audience.sendTranslated("network.maxplayers.changed", "server" to server.name, "max" to maxPlayers)
     }
 

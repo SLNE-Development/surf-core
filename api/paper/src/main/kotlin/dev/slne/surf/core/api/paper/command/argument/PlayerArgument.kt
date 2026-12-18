@@ -17,7 +17,7 @@ import dev.slne.surf.core.api.player.SurfPlayer
  * only players the sender may see ([SurfCoreApi.canSee]); a vanished player the sender may not
  * see fails exactly like an offline or unknown one.
  */
-class PlayerArgument(nodeName: String) :
+public class PlayerArgument(nodeName: String) :
     CustomArgument<SurfPlayer, String>(StringArgument(nodeName), { info ->
         SurfCoreApi.onlinePlayer(info.input)
             ?.takeIf { SurfCoreApi.canSee(info.sender.asPlayerViewer(), it) }
@@ -34,7 +34,7 @@ class PlayerArgument(nodeName: String) :
     }
 }
 
-inline fun CommandTree.playerArgument(
+public inline fun CommandTree.playerArgument(
     nodeName: String,
     optional: Boolean = false,
     block: Argument<*>.() -> Unit = {}
@@ -42,7 +42,7 @@ inline fun CommandTree.playerArgument(
     PlayerArgument(nodeName).setOptional(optional).apply(block)
 )
 
-inline fun Argument<*>.playerArgument(
+public inline fun Argument<*>.playerArgument(
     nodeName: String,
     optional: Boolean = false,
     block: Argument<*>.() -> Unit = {}
@@ -50,7 +50,7 @@ inline fun Argument<*>.playerArgument(
     PlayerArgument(nodeName).setOptional(optional).apply(block)
 )
 
-inline fun CommandAPICommand.playerArgument(
+public inline fun CommandAPICommand.playerArgument(
     nodeName: String,
     optional: Boolean = false,
     block: Argument<*>.() -> Unit = {}

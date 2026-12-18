@@ -15,11 +15,11 @@ import java.util.*
  * @property serverName the backend server the player arrived on
  * @property transferred whether the player arrived through a proxy transfer
  */
-class SurfPlayerGlobalConnectEvent(
+public class SurfPlayerGlobalConnectEvent(
     override val playerUuid: UUID,
     override val name: String,
     override val sessionId: UUID,
-    val proxyName: String?,
-    val serverName: String,
-    val transferred: Boolean,
+    public val proxyName: String?,
+    public val serverName: String,
+    public val transferred: Boolean,
 ) : SurfPlayerPresenceEvent()

@@ -1,4 +1,4 @@
-package dev.slne.surf.core.api.chat.message
+package dev.slne.surf.core.core.client.chat.message
 
 import dev.slne.surf.core.api.i18n.SurfTranslationsApi
 import net.kyori.adventure.audience.Audience

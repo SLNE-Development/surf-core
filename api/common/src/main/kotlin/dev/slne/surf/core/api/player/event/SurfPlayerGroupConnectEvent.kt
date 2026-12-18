@@ -12,10 +12,10 @@ import java.util.*
  *
  * @property serverName the server of [group] the player arrived on
  */
-class SurfPlayerGroupConnectEvent(
+public class SurfPlayerGroupConnectEvent(
     override val playerUuid: UUID,
     override val name: String,
     override val sessionId: UUID,
-    val group: String,
-    val serverName: String,
+    public val group: String,
+    public val serverName: String,
 ) : SurfPlayerPresenceEvent()

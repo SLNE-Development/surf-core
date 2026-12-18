@@ -1,4 +1,4 @@
-package dev.slne.surf.core.api.chat.functionality
+package dev.slne.surf.core.core.common.chat.functionality
 
 import kotlinx.serialization.Serializable
 

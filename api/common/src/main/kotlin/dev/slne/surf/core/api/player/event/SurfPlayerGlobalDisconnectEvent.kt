@@ -14,10 +14,10 @@ import java.util.*
  * @property proxyName the proxy the player was connected through, `null` on a standalone server
  * @property lastServerName the backend server the player was on last, `null` if none is known
  */
-class SurfPlayerGlobalDisconnectEvent(
+public class SurfPlayerGlobalDisconnectEvent(
     override val playerUuid: UUID,
     override val name: String,
     override val sessionId: UUID,
-    val proxyName: String?,
-    val lastServerName: String?,
+    public val proxyName: String?,
+    public val lastServerName: String?,
 ) : SurfPlayerPresenceEvent()

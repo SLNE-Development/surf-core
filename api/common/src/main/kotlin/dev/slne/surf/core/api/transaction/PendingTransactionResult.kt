@@ -7,7 +7,7 @@ import kotlinx.serialization.Serializable
  * The result of atomically creating a durable pending transaction reservation.
  */
 @Serializable
-sealed class PendingTransactionResult {
+public sealed class PendingTransactionResult {
 
     /**
      * A single pending deposit or withdrawal was created.
@@ -15,7 +15,7 @@ sealed class PendingTransactionResult {
      * @property transaction the immutable pending transaction snapshot
      */
     @Serializable
-    data class Created(val transaction: Transaction) : PendingTransactionResult()
+    public data class Created(val transaction: Transaction) : PendingTransactionResult()
 
     /**
      * Both sides of a pending transfer were created as one atomic reservation.
@@ -26,22 +26,22 @@ sealed class PendingTransactionResult {
      * @property receiverTransaction the deferred deposit to the receiver
      */
     @Serializable
-    data class TransferCreated(
+    public data class TransferCreated(
         val senderTransaction: Transaction,
         val receiverTransaction: Transaction
     ) : PendingTransactionResult()
 
     /** The receiver-side account would fall below the configured currency minimum. */
     @Serializable
-    data object ReceiverInsufficientFunds : PendingTransactionResult()
+    public data object ReceiverInsufficientFunds : PendingTransactionResult()
 
     /** The transfer sender would fall below the configured currency minimum. */
     @Serializable
-    data object SenderInsufficientFunds : PendingTransactionResult()
+    public data object SenderInsufficientFunds : PendingTransactionResult()
 
     /** The supplied timeout was not finite or could not represent at least one millisecond. */
     @Serializable
-    data object InvalidTimeout : PendingTransactionResult()
+    public data object InvalidTimeout : PendingTransactionResult()
 
     /**
      * The reservation request was internally inconsistent or referenced missing data.
@@ -52,7 +52,7 @@ sealed class PendingTransactionResult {
      * @property cause stable validation code and description
      */
     @Serializable
-    data class InvalidRequest(val cause: SerializableError) : PendingTransactionResult()
+    public data class InvalidRequest(val cause: SerializableError) : PendingTransactionResult()
 
     /**
      * The currency is disabled and the caller did not pass `ignoreDisabled = true`.
@@ -61,7 +61,7 @@ sealed class PendingTransactionResult {
      * @property currencyName the technical name of the disabled currency
      */
     @Serializable
-    data class CurrencyDisabled(val currencyName: String) : PendingTransactionResult()
+    public data class CurrencyDisabled(val currencyName: String) : PendingTransactionResult()
 
     /**
      * The currency does not allow transfers between accounts
@@ -71,5 +71,5 @@ sealed class PendingTransactionResult {
      * @property currencyName the technical name of the transfer-locked currency
      */
     @Serializable
-    data class TransfersLocked(val currencyName: String) : PendingTransactionResult()
+    public data class TransfersLocked(val currencyName: String) : PendingTransactionResult()
 }

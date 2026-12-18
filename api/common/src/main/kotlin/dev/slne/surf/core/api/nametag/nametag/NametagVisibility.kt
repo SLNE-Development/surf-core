@@ -7,7 +7,7 @@ package dev.slne.surf.core.api.nametag.nametag
  * share a team: [HIDE_FOR_OTHER_TEAMS] hides the nametag like [NEVER], and [HIDE_FOR_OWN_TEAM]
  * shows it like [ALWAYS].
  */
-enum class NametagVisibility {
+public enum class NametagVisibility {
     ALWAYS,
     NEVER,
     HIDE_FOR_OTHER_TEAMS,

@@ -22,7 +22,7 @@ import dev.slne.surf.core.api.clan.clan.ClanView
  * @see ClanListener
  * @see dev.slne.surf.core.api.clan.SurfClanApi.registerListener
  */
-fun interface ClanDeletedListener : ClanListener {
+public fun interface ClanDeletedListener : ClanListener {
     /**
      * Called when a clan has been deleted.
      *
@@ -30,5 +30,5 @@ fun interface ClanDeletedListener : ClanListener {
      *
      * @param clan a read-only view of the deleted clan
      */
-    fun onClanDeleted(clan: ClanView)
+    public fun onClanDeleted(clan: ClanView)
 }

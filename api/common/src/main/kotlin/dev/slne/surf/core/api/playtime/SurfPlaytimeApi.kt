@@ -16,28 +16,28 @@ private val instance = requiredFeatureService<SurfPlaytimeApi>("playtime")
  *
  * Changes of the afk state are published as [AfkStateChangeEvent].
  */
-interface SurfPlaytimeApi {
+public interface SurfPlaytimeApi {
     /** The session [playerUuid] currently has on this server, or `null` if they are not online. */
-    fun getCurrentPlaytimeSession(playerUuid: UUID): PlaytimeSession?
+    public fun getCurrentPlaytimeSession(playerUuid: UUID): PlaytimeSession?
 
     /** Whether [playerUuid] is afk on this server. */
-    fun isPlayerAfk(playerUuid: UUID): Boolean
+    public fun isPlayerAfk(playerUuid: UUID): Boolean
 
     /**
      * The playtime of [playerUuid] on the server whose stable name ([dev.slne.surf.core.api.server.CommonSurfServer.name])
      * is [server] in seconds, including the running session. Until 3.0 this was the display name;
      * stored sessions are mapped to the name when their server registers again.
      */
-    suspend fun getPlaytimeByServer(playerUuid: UUID, server: String): Long
+    public suspend fun getPlaytimeByServer(playerUuid: UUID, server: String): Long
 
     /** The playtime of [playerUuid] in [category] in seconds, including the running session. */
-    suspend fun getPlaytimeByCategory(playerUuid: UUID, category: String): Long
+    public suspend fun getPlaytimeByCategory(playerUuid: UUID, category: String): Long
 
     /** The playtime of [playerUuid] in seconds, including the running session. */
-    suspend fun getTotalPlaytime(playerUuid: UUID): Long
+    public suspend fun getTotalPlaytime(playerUuid: UUID): Long
 
     /** The stored sessions of [playerUuid] together with the running session. */
-    suspend fun getAllPlaytimeSessions(playerUuid: UUID): ObjectSet<PlaytimeSession>
+    public suspend fun getAllPlaytimeSessions(playerUuid: UUID): ObjectSet<PlaytimeSession>
 
     /**
      * Sums the stored playtime in seconds per player of all sessions matching [filter].
@@ -46,12 +46,12 @@ interface SurfPlaytimeApi {
      * still running are included as far as they have been saved, which happens periodically
      * and when a player leaves a server. Players without matching playtime are not contained.
      */
-    suspend fun getPlaytimePerPlayer(filter: PlaytimeFilter): Object2LongMap<UUID>
+    public suspend fun getPlaytimePerPlayer(filter: PlaytimeFilter): Object2LongMap<UUID>
 
     /** The stored login streak of [playerUuid], or `null` if none has been stored yet. */
-    suspend fun getLoginStreak(playerUuid: UUID): PlaytimeStreak?
+    public suspend fun getLoginStreak(playerUuid: UUID): PlaytimeStreak?
 
-    companion object : SurfPlaytimeApi by instance {
-        val INSTANCE: SurfPlaytimeApi get() = instance
+    public companion object : SurfPlaytimeApi by instance {
+        public val INSTANCE: SurfPlaytimeApi get() = instance
     }
 }

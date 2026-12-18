@@ -1,8 +1,5 @@
-@file:Suppress("DEPRECATION")
-
 package dev.slne.surf.core.microservice.shrieker.table
 
-import dev.slne.surf.core.api.shrieker.type.ReportType
 import dev.slne.surf.core.microservice.CoreSchemas
 import dev.slne.surf.database.columns.nativeUuid
 import dev.slne.surf.database.columns.time.offsetDateTime

@@ -16,8 +16,8 @@ import dev.slne.surf.core.api.bitmap.provider.Provider
  *
  * @constructor This is a singleton object and does not require explicit instantiation.
  */
-data object UnknownProvider : Provider {
-    override fun findChar(input: Char) = CharProvider(
+public data object UnknownProvider : Provider {
+    override fun findChar(input: Char): CharProvider = CharProvider(
         input, 0
     )
 }

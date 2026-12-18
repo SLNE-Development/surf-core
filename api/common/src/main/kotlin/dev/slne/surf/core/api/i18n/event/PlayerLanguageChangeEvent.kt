@@ -19,11 +19,11 @@ import java.util.*
  * listeners that touch the platform player switch to its thread themselves (on Paper its entity
  * thread).
  */
-class PlayerLanguageChangeEvent(
-    val playerUuid: UUID,
-    val previousLanguage: String,
-    val newLanguage: String,
+public class PlayerLanguageChangeEvent(
+    public val playerUuid: UUID,
+    public val previousLanguage: String,
+    public val newLanguage: String,
 ) : SurfSyncEvent() {
     /** The player whose language changed. */
-    val player: SurfPlayer get() = SurfPlayer(playerUuid)
+    public val player: SurfPlayer get() = SurfPlayer(playerUuid)
 }

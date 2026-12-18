@@ -4,6 +4,7 @@ import dev.slne.surf.api.core.util.objectListOf
 import dev.slne.surf.core.api.bitmap.utils.Spacing.Companion.NEGATIVE_SPACES
 import dev.slne.surf.core.api.bitmap.utils.Spacing.Companion.POSITIVE_SPACES
 import kotlin.math.abs
+import it.unimi.dsi.fastutil.objects.ObjectList
 
 /**
  * Represents the character used as the default background in bitmap generation.
@@ -12,15 +13,15 @@ import kotlin.math.abs
  * a placeholder character for the background layers of glyphs. It is used in conjunction with
  * character providers to generate structured patterns or designs for textual components.
  */
-const val BITMAP_BACKGROUND = 'ꑁ'
+public const val BITMAP_BACKGROUND: Char = 'ꑁ'
 
 /**
  * An enumeration to represent different pixel types using a character symbol.
  *
  * @property char The character representation of the pixel.
  */
-enum class Pixels(
-    val char: Char
+public enum class Pixels(
+    public val char: Char
 ) {
     PIXEL_9('ꑚ')
 }
@@ -36,7 +37,7 @@ enum class Pixels(
  * @property char The special character representation associated with the spacing value.
  * @property spacing The integer value representing the amount of spacing. Negative values
  * denote reductions in space, and positive values represent increases*/
-enum class Spacing(val char: Char, val spacing: Int) {
+public enum class Spacing(public val char: Char, public val spacing: Int) {
     NEGATIVE_SPACE_ONE('\uE101', -1),
     NEGATIVE_SPACE_TWO('\uE102', -2),
     NEGATIVE_SPACE_FOUR('\uE103', -4),
@@ -59,7 +60,7 @@ enum class Spacing(val char: Char, val spacing: Int) {
     POSITIVE_SPACE_TWO_FIFTY_SIX('\uE120', 256),
     POSITIVE_SPACE_FIVE_TWELVE('\uE121', 512);
 
-    companion object {
+    public companion object {
         /**
          * A list of objects representing predefined spacing definitions with negative spacing values.
          *
@@ -67,7 +68,7 @@ enum class Spacing(val char: Char, val spacing: Int) {
          * negative spacing (spacing < 0). The resulting list is sorted by the absolute value of spacing
          * in descending order, ensuring that entries with the most significant negative spacing appear first.
          */
-        val NEGATIVE_SPACES = objectListOf(
+        public val NEGATIVE_SPACES: ObjectList<Spacing> = objectListOf(
             *entries
                 .filter { it.spacing < 0 }
                 .sortedByDescending { abs(it.spacing) }
@@ -80,7 +81,7 @@ enum class Spacing(val char: Char, val spacing: Int) {
          * This property is populated by filtering and sorting entries based on their spacing values greater than zero.
          * It is primarily used for generating output where positive spacing is required.
          */
-        val POSITIVE_SPACES = objectListOf(
+        public val POSITIVE_SPACES: ObjectList<Spacing> = objectListOf(
             *entries
                 .filter { it.spacing > 0 }
                 .sortedByDescending { it.spacing }
@@ -101,7 +102,7 @@ enum class Spacing(val char: Char, val spacing: Int) {
  *         The string uses predefined positive or negative spacing characters depending
  *         on the input value.
  */
-fun calculateGlyphSpacing(spacing: Int): String {
+public fun calculateGlyphSpacing(spacing: Int): String {
     if (spacing == 0) return ""
 
     val spaceList = if (spacing < 0) NEGATIVE_SPACES else POSITIVE_SPACES

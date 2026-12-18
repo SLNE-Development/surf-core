@@ -14,7 +14,7 @@ import dev.slne.surf.core.api.transaction.Transaction
  * This is convenient for logging or reconciliation code that only needs the stable transaction
  * identifier and does not care which specific outcome occurred.
  */
-val PendingExecutionResult<*>.transactionOrNull: Transaction?
+public val PendingExecutionResult<*>.transactionOrNull: Transaction?
     get() = when (this) {
         is PendingExecutionResult.Completed -> transaction
         is PendingExecutionResult.RolledBack -> transaction
@@ -38,7 +38,7 @@ val PendingExecutionResult<*>.transactionOrNull: Transaction?
  * Note that a non-null value does not imply success: for [PendingExecutionResult.RolledBack] and
  * [PendingExecutionResult.RollbackFailed] it is the known unsuccessful result that selected rollback.
  */
-val <T> PendingExecutionResult<T>.valueOrNull: T?
+public val <T> PendingExecutionResult<T>.valueOrNull: T?
     get() = when (this) {
         is PendingExecutionResult.Completed -> value
         is PendingExecutionResult.RolledBack -> value
@@ -56,5 +56,5 @@ val <T> PendingExecutionResult<T>.valueOrNull: T?
  * not considered completed here: the external side effect took effect, but the commit outcome is
  * indeterminate and needs reconciliation.
  */
-val PendingExecutionResult<*>.isCompleted: Boolean
+public val PendingExecutionResult<*>.isCompleted: Boolean
     get() = this is PendingExecutionResult.Completed

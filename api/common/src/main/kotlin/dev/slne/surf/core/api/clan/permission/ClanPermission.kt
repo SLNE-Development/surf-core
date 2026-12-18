@@ -8,7 +8,7 @@ package dev.slne.surf.core.api.clan.permission
  *
  * @see dev.slne.surf.core.api.clan.member.ClanMemberRole
  */
-enum class ClanPermission {
+public enum class ClanPermission {
     /**
      * Permission to permanently delete the clan.
      *

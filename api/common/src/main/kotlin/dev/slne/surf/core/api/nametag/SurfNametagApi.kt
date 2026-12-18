@@ -6,7 +6,7 @@ import java.util.*
 
 private val instance = requiredFeatureService<SurfNametagApi>("nametag")
 
-interface SurfNametagApi {
+public interface SurfNametagApi {
 
     /**
      * Stops sending nametag teams for [playerUuid] until [allowNametagUpdates] is called, in both
@@ -15,14 +15,14 @@ interface SurfNametagApi {
      * When the player leaves, their nametag teams are removed from every viewer anyway and the
      * prevention ends.
      */
-    fun preventNametagUpdates(playerUuid: UUID)
+    public fun preventNametagUpdates(playerUuid: UUID)
 
     /**
      * Sends nametag teams for [playerUuid] again after [preventNametagUpdates] and catches up on
      * everything skipped meanwhile: their current nametag reaches every viewer, and they are sent
      * the nametag of every player on the server, including players who joined in between.
      */
-    fun allowNametagUpdates(playerUuid: UUID)
+    public fun allowNametagUpdates(playerUuid: UUID)
 
     /**
      * Shows the nametag of [playerUuid] with [visibility] to every viewer, instead of the configured
@@ -31,16 +31,16 @@ interface SurfNametagApi {
      * Viewers who already see the nametag are updated right away. The override lasts until
      * [resetNametagVisibility] or until the player leaves the server.
      */
-    fun setNametagVisibility(playerUuid: UUID, visibility: NametagVisibility)
+    public fun setNametagVisibility(playerUuid: UUID, visibility: NametagVisibility)
 
     /**
      * Returns the nametag of [playerUuid] to the configured visibility and updates every viewer.
      *
      * Does nothing when no override is set.
      */
-    fun resetNametagVisibility(playerUuid: UUID)
+    public fun resetNametagVisibility(playerUuid: UUID)
 
-    companion object : SurfNametagApi by instance {
-        val INSTANCE: SurfNametagApi get() = instance
+    public companion object : SurfNametagApi by instance {
+        public val INSTANCE: SurfNametagApi get() = instance
     }
 }

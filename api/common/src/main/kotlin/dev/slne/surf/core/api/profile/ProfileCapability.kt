@@ -3,9 +3,9 @@ package dev.slne.surf.core.api.profile
 import java.util.*
 
 /** The profile of a single player. See [SurfProfileApi]. */
-interface ProfileCapability {
-    val uuid: UUID
+public interface ProfileCapability {
+    public val uuid: UUID
 
     /** Opens this player's own-profile menu, if they are online here. */
-    fun openProfileMenu() = SurfProfileApi.openOwnProfileMenu(uuid)
+    public fun openProfileMenu(): Unit = SurfProfileApi.openOwnProfileMenu(uuid)
 }

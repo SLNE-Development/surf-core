@@ -24,7 +24,7 @@ import java.util.*
  * @see ClanListener
  * @see dev.slne.surf.core.api.clan.SurfClanApi.registerListener
  */
-fun interface ClanUpdateMemberListener : ClanListener {
+public fun interface ClanUpdateMemberListener : ClanListener {
 
     /**
      * Called when a member is added to or removed from a clan.
@@ -35,5 +35,5 @@ fun interface ClanUpdateMemberListener : ClanListener {
      * @param memberUuid the UUID of the member who was added or removed
      * @param added `true` if the member was added, `false` if the member was removed
      */
-    fun onClanMemberUpdated(clan: Clan, memberUuid: UUID, added: Boolean)
+    public fun onClanMemberUpdated(clan: Clan, memberUuid: UUID, added: Boolean)
 }

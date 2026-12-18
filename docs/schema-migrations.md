@@ -134,13 +134,13 @@ running migrations from merged branches against shared databases.
 | `surf-settings`                   | 1       | Registers `friend:highlight-style` (default `BOLD`) and gives every player who turned `friend:highlight-bold` off the style `NONE`; the legacy setting and its values stay |
 | `surf-playtime`                   | 3       | Nullable `server_id` on `playtime_sessions` and `playtime_payouts` (stable server name; `NULL` marks rows keyed by a display name) and partial indexes `playtime_*_legacy_server_idx` (SPV-04) |
 
-New tables need no migration: `"surf-core".server_catalog` (3.1, the persistent server catalog)
+New tables need no migration: `"surf-core".server_catalog` (4.0, the persistent server catalog)
 is created by `SchemaUtils.create`.
 
 ### SPV-04: playtime keyed by the server name
 
-Until 3.0 `server_name` of `playtime_sessions` and `playtime_payouts` held the server's display
-name. Since 3.1 it holds the stable name (`serverName` of the server's `config.yml`), and so does
+Until 3.3 `server_name` of `playtime_sessions` and `playtime_payouts` held the server's display
+name. Since 4.0 it holds the stable name (`serverName` of the server's `config.yml`), and so does
 `server_id`; `server_id IS NULL` marks a row still keyed by a display name. The mapping cannot be
 done in the migration (the database does not know which display name belongs to which server):
 every backend server maps its rows when it registers in the server catalog

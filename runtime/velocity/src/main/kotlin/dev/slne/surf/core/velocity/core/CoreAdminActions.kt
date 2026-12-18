@@ -301,7 +301,7 @@ private fun serviceInfo(source: CommandSource, service: CommonSurfServer) {
             if (service.isProxy()) "core.service.type-proxy" else "core.service.type-backend", language
         ),
         "state" to service.state.toString(),
-        "players" to service.getPlayerCount(),
+        "players" to service.playerCount,
         "max" to service.maxPlayers,
         "uptime" to uptime,
     )
@@ -312,7 +312,7 @@ private fun serviceInfo(source: CommandSource, service: CommonSurfServer) {
  * confirmed with the button.
  */
 private suspend fun shutdownService(source: CommandSource, service: CommonSurfServer, reason: String?) {
-    if (source is ConsoleCommandSource || service.getPlayerCount() <= 5) {
+    if (source is ConsoleCommandSource || service.playerCount <= 5) {
         performShutdown(source, service, reason)
         return
     }
@@ -323,7 +323,7 @@ private suspend fun shutdownService(source: CommandSource, service: CommonSurfSe
             language,
             SurfTranslations.translate(
                 language, "core.service.shutdown-confirm",
-                "server" to service.name, "count" to service.getPlayerCount(),
+                "server" to service.name, "count" to service.playerCount,
             ),
             SurfTranslations.translator.raw("core.service.shutdown-warning", language),
             // Valid as long as every other confirmation button (it used Adventure's default).

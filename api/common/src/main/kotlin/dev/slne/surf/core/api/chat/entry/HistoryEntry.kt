@@ -7,7 +7,7 @@ import dev.slne.surf.core.api.player.SurfPlayer
 import kotlinx.serialization.Serializable
 
 @Serializable
-data class HistoryEntry(
+public data class HistoryEntry(
     val messageUuid: SerializableUUID,
     val senderUuid: SerializableUUID,
     val receiverUuid: SerializableUUID?,
@@ -20,6 +20,6 @@ data class HistoryEntry(
     val deletedBy: SerializableUUID? = null,
     val deletionReason: String? = null
 ) {
-    fun sender() = SurfPlayer(senderUuid)
-    fun receiver() = receiverUuid?.let(::SurfPlayer)
+    public fun sender(): SurfPlayer = SurfPlayer(senderUuid)
+    public fun receiver(): SurfPlayer? = receiverUuid?.let(::SurfPlayer)
 }

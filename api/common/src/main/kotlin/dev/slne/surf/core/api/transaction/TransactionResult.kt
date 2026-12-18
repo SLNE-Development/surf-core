@@ -13,7 +13,7 @@ import kotlinx.serialization.Serializable
  * @property success whether the transaction completed successfully
  */
 @Serializable
-sealed class TransactionResult(val success: Boolean = false) {
+public sealed class TransactionResult(public val success: Boolean = false) {
 
     /**
      * Indicates that a single transaction completed successfully.
@@ -23,7 +23,7 @@ sealed class TransactionResult(val success: Boolean = false) {
      * @param transaction the resulting transaction
      */
     @Serializable
-    data class Success(val transaction: Transaction) : TransactionResult(true)
+    public data class Success(val transaction: Transaction) : TransactionResult(true)
 
     /**
      * Indicates that a transfer completed successfully.
@@ -35,7 +35,7 @@ sealed class TransactionResult(val success: Boolean = false) {
      * @param receiverTransaction the transaction applied to the receiver account
      */
     @Serializable
-    data class TransferSuccess(
+    public data class TransferSuccess(
         val senderTransaction: Transaction,
         val receiverTransaction: Transaction
     ) : TransactionResult(true)
@@ -44,13 +44,13 @@ sealed class TransactionResult(val success: Boolean = false) {
      * Indicates that the receiver account has insufficient funds.
      */
     @Serializable
-    data object ReceiverInsufficientFunds : TransactionResult()
+    public data object ReceiverInsufficientFunds : TransactionResult()
 
     /**
      * Indicates that the sender account has insufficient funds.
      */
     @Serializable
-    data object SenderInsufficientFunds : TransactionResult()
+    public data object SenderInsufficientFunds : TransactionResult()
 
     /**
      * Indicates that a database error occurred during transaction processing.
@@ -58,7 +58,7 @@ sealed class TransactionResult(val success: Boolean = false) {
      * @param cause the underlying error
      */
     @Serializable
-    data class DatabaseError(val cause: SerializableError) : TransactionResult()
+    public data class DatabaseError(val cause: SerializableError) : TransactionResult()
 
     /**
      * Indicates that the currency is disabled and the caller did not pass
@@ -67,7 +67,7 @@ sealed class TransactionResult(val success: Boolean = false) {
      * @param currencyName the technical name of the disabled currency
      */
     @Serializable
-    data class CurrencyDisabled(val currencyName: String) : TransactionResult()
+    public data class CurrencyDisabled(val currencyName: String) : TransactionResult()
 
     /**
      * Indicates that the currency does not allow transfers between accounts
@@ -77,5 +77,5 @@ sealed class TransactionResult(val success: Boolean = false) {
      * @param currencyName the technical name of the transfer-locked currency
      */
     @Serializable
-    data class TransfersLocked(val currencyName: String) : TransactionResult()
+    public data class TransfersLocked(val currencyName: String) : TransactionResult()
 }

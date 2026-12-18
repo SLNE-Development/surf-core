@@ -20,6 +20,7 @@ import java.util.concurrent.TimeUnit
 import net.kyori.adventure.key.Key
 import net.kyori.adventure.sound.Sound
 import net.kyori.adventure.text.event.ClickEvent
+import dev.slne.surf.core.api.SurfCoreApi
 
 /**
  * Announces players joining and leaving the network to their friends on every server.
@@ -90,7 +91,7 @@ object FriendConnectionNotifier {
             }
         }
 
-        if (event.online && event.serverName == SurfServer.current().name) {
+        if (event.online && event.serverName == SurfCoreApi.currentServer().name) {
             if (recordGreeting(uuid, joinedHere = false)) {
                 FriendsPlatform.INSTANCE.launch { greet(uuid) }
             }

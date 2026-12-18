@@ -3,7 +3,7 @@ package dev.slne.surf.core.velocity.server
 import com.github.benmanes.caffeine.cache.Caffeine
 import com.sksamuel.aedile.core.expireAfterWrite
 import dev.slne.surf.api.core.util.random
-import dev.slne.surf.core.api.server.state.SurfServiceStatus
+import dev.slne.surf.core.launcher.api.SurfServiceStatus
 import dev.slne.surf.core.core.client.i18n.sendTranslated
 import dev.slne.surf.core.core.common.permission.CorePermissions
 import dev.slne.surf.core.core.common.player.redis.SurfPlayerMessageRedisEvent

@@ -10,6 +10,7 @@ import dev.slne.surf.core.core.client.join.joinRequirementsMessage
 import dev.slne.surf.core.core.client.network.NetworkCommands
 import dev.slne.surf.core.core.common.permission.CorePermissions
 import dev.slne.surf.core.paper.command.PaperAdminAction
+import dev.slne.surf.core.api.SurfCoreApi
 
 /** The actions of `/surfcore join`. */
 fun joinAdminActions() = listOf(
@@ -24,7 +25,7 @@ fun joinAdminActions() = listOf(
 
         anyExecutor { sender, arguments ->
             val amount = arguments.getUnchecked<Int>("amount")!!
-            val server = arguments.getUnchecked<SurfServer>("server") ?: SurfServer.current()
+            val server = arguments.getUnchecked<SurfServer>("server") ?: SurfCoreApi.currentServer()
 
             NetworkCommands.changeMaxPlayers(sender, server, amount)
         }

@@ -1,0 +1,90 @@
+public final class dev/slne/surf/core/api/minestom/command/argument/OfflinePlayerArgument : dev/slne/surf/api/minestom/command/argument/CustomArgument {
+	public fun <init> (Ljava/lang/String;Lkotlin/jvm/functions/Function1;)V
+	public synthetic fun <init> (Ljava/lang/String;Lkotlin/jvm/functions/Function1;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+}
+
+public final class dev/slne/surf/core/api/minestom/command/argument/OfflinePlayerArgumentKt {
+	public static final fun offlinePlayerArgument (Ldev/slne/surf/api/minestom/command/CommandAPICommand;Ljava/lang/String;ZLkotlin/jvm/functions/Function1;)Ldev/slne/surf/api/minestom/command/CommandAPICommand;
+	public static final fun offlinePlayerArgument (Ldev/slne/surf/api/minestom/command/CommandTree;Ljava/lang/String;ZLkotlin/jvm/functions/Function1;)Ldev/slne/surf/api/minestom/command/CommandTree;
+	public static final fun offlinePlayerArgument (Ldev/slne/surf/api/minestom/command/argument/Argument;Ljava/lang/String;ZLkotlin/jvm/functions/Function1;)Ldev/slne/surf/api/minestom/command/argument/Argument;
+	public static synthetic fun offlinePlayerArgument$default (Ldev/slne/surf/api/minestom/command/CommandAPICommand;Ljava/lang/String;ZLkotlin/jvm/functions/Function1;ILjava/lang/Object;)Ldev/slne/surf/api/minestom/command/CommandAPICommand;
+	public static synthetic fun offlinePlayerArgument$default (Ldev/slne/surf/api/minestom/command/CommandTree;Ljava/lang/String;ZLkotlin/jvm/functions/Function1;ILjava/lang/Object;)Ldev/slne/surf/api/minestom/command/CommandTree;
+	public static synthetic fun offlinePlayerArgument$default (Ldev/slne/surf/api/minestom/command/argument/Argument;Ljava/lang/String;ZLkotlin/jvm/functions/Function1;ILjava/lang/Object;)Ldev/slne/surf/api/minestom/command/argument/Argument;
+}
+
+public final class dev/slne/surf/core/api/minestom/command/argument/PermissionCommonSurfServerArgumentKt {
+	public static final fun permissionSurfServerArgument (Ldev/slne/surf/api/minestom/command/CommandAPICommand;Ljava/lang/String;ZLkotlin/jvm/functions/Function1;)Ldev/slne/surf/api/minestom/command/CommandAPICommand;
+	public static final fun permissionSurfServerArgument (Ldev/slne/surf/api/minestom/command/CommandTree;Ljava/lang/String;ZLkotlin/jvm/functions/Function1;)Ldev/slne/surf/api/minestom/command/CommandTree;
+	public static final fun permissionSurfServerArgument (Ldev/slne/surf/api/minestom/command/argument/Argument;Ljava/lang/String;ZLkotlin/jvm/functions/Function1;)Ldev/slne/surf/api/minestom/command/argument/Argument;
+	public static synthetic fun permissionSurfServerArgument$default (Ldev/slne/surf/api/minestom/command/CommandAPICommand;Ljava/lang/String;ZLkotlin/jvm/functions/Function1;ILjava/lang/Object;)Ldev/slne/surf/api/minestom/command/CommandAPICommand;
+	public static synthetic fun permissionSurfServerArgument$default (Ldev/slne/surf/api/minestom/command/CommandTree;Ljava/lang/String;ZLkotlin/jvm/functions/Function1;ILjava/lang/Object;)Ldev/slne/surf/api/minestom/command/CommandTree;
+	public static synthetic fun permissionSurfServerArgument$default (Ldev/slne/surf/api/minestom/command/argument/Argument;Ljava/lang/String;ZLkotlin/jvm/functions/Function1;ILjava/lang/Object;)Ldev/slne/surf/api/minestom/command/argument/Argument;
+}
+
+public final class dev/slne/surf/core/api/minestom/command/argument/PermissionSurfServerArgument : dev/slne/surf/api/minestom/command/argument/CustomArgument {
+	public fun <init> (Ljava/lang/String;)V
+}
+
+public final class dev/slne/surf/core/api/minestom/command/argument/PlayerArgument : dev/slne/surf/api/minestom/command/argument/CustomArgument {
+	public fun <init> (Ljava/lang/String;Lkotlin/jvm/functions/Function1;)V
+	public synthetic fun <init> (Ljava/lang/String;Lkotlin/jvm/functions/Function1;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+}
+
+public final class dev/slne/surf/core/api/minestom/command/argument/PlayerArgumentKt {
+	public static final fun playerArgument (Ldev/slne/surf/api/minestom/command/CommandAPICommand;Ljava/lang/String;ZLkotlin/jvm/functions/Function1;)Ldev/slne/surf/api/minestom/command/CommandAPICommand;
+	public static final fun playerArgument (Ldev/slne/surf/api/minestom/command/CommandTree;Ljava/lang/String;ZLkotlin/jvm/functions/Function1;)Ldev/slne/surf/api/minestom/command/CommandTree;
+	public static final fun playerArgument (Ldev/slne/surf/api/minestom/command/argument/Argument;Ljava/lang/String;ZLkotlin/jvm/functions/Function1;)Ldev/slne/surf/api/minestom/command/argument/Argument;
+	public static synthetic fun playerArgument$default (Ldev/slne/surf/api/minestom/command/CommandAPICommand;Ljava/lang/String;ZLkotlin/jvm/functions/Function1;ILjava/lang/Object;)Ldev/slne/surf/api/minestom/command/CommandAPICommand;
+	public static synthetic fun playerArgument$default (Ldev/slne/surf/api/minestom/command/CommandTree;Ljava/lang/String;ZLkotlin/jvm/functions/Function1;ILjava/lang/Object;)Ldev/slne/surf/api/minestom/command/CommandTree;
+	public static synthetic fun playerArgument$default (Ldev/slne/surf/api/minestom/command/argument/Argument;Ljava/lang/String;ZLkotlin/jvm/functions/Function1;ILjava/lang/Object;)Ldev/slne/surf/api/minestom/command/argument/Argument;
+}
+
+public final class dev/slne/surf/core/api/minestom/command/argument/SurfBackendServerArgument : dev/slne/surf/api/minestom/command/argument/CustomArgument {
+	public fun <init> (Ljava/lang/String;)V
+}
+
+public final class dev/slne/surf/core/api/minestom/command/argument/SurfBackendServerArgumentKt {
+	public static final fun surfBackendServerArgument (Ldev/slne/surf/api/minestom/command/CommandAPICommand;Ljava/lang/String;ZLkotlin/jvm/functions/Function1;)Ldev/slne/surf/api/minestom/command/CommandAPICommand;
+	public static final fun surfBackendServerArgument (Ldev/slne/surf/api/minestom/command/CommandTree;Ljava/lang/String;ZLkotlin/jvm/functions/Function1;)Ldev/slne/surf/api/minestom/command/CommandTree;
+	public static final fun surfBackendServerArgument (Ldev/slne/surf/api/minestom/command/argument/Argument;Ljava/lang/String;ZLkotlin/jvm/functions/Function1;)Ldev/slne/surf/api/minestom/command/argument/Argument;
+	public static synthetic fun surfBackendServerArgument$default (Ldev/slne/surf/api/minestom/command/CommandAPICommand;Ljava/lang/String;ZLkotlin/jvm/functions/Function1;ILjava/lang/Object;)Ldev/slne/surf/api/minestom/command/CommandAPICommand;
+	public static synthetic fun surfBackendServerArgument$default (Ldev/slne/surf/api/minestom/command/CommandTree;Ljava/lang/String;ZLkotlin/jvm/functions/Function1;ILjava/lang/Object;)Ldev/slne/surf/api/minestom/command/CommandTree;
+	public static synthetic fun surfBackendServerArgument$default (Ldev/slne/surf/api/minestom/command/argument/Argument;Ljava/lang/String;ZLkotlin/jvm/functions/Function1;ILjava/lang/Object;)Ldev/slne/surf/api/minestom/command/argument/Argument;
+}
+
+public final class dev/slne/surf/core/api/minestom/command/argument/SurfCommonServerArgumentKt {
+	public static final fun surfServerArgument (Ldev/slne/surf/api/minestom/command/CommandAPICommand;Ljava/lang/String;ZLkotlin/jvm/functions/Function1;)Ldev/slne/surf/api/minestom/command/CommandAPICommand;
+	public static final fun surfServerArgument (Ldev/slne/surf/api/minestom/command/CommandTree;Ljava/lang/String;ZLkotlin/jvm/functions/Function1;)Ldev/slne/surf/api/minestom/command/CommandTree;
+	public static final fun surfServerArgument (Ldev/slne/surf/api/minestom/command/argument/Argument;Ljava/lang/String;ZLkotlin/jvm/functions/Function1;)Ldev/slne/surf/api/minestom/command/argument/Argument;
+	public static synthetic fun surfServerArgument$default (Ldev/slne/surf/api/minestom/command/CommandAPICommand;Ljava/lang/String;ZLkotlin/jvm/functions/Function1;ILjava/lang/Object;)Ldev/slne/surf/api/minestom/command/CommandAPICommand;
+	public static synthetic fun surfServerArgument$default (Ldev/slne/surf/api/minestom/command/CommandTree;Ljava/lang/String;ZLkotlin/jvm/functions/Function1;ILjava/lang/Object;)Ldev/slne/surf/api/minestom/command/CommandTree;
+	public static synthetic fun surfServerArgument$default (Ldev/slne/surf/api/minestom/command/argument/Argument;Ljava/lang/String;ZLkotlin/jvm/functions/Function1;ILjava/lang/Object;)Ldev/slne/surf/api/minestom/command/argument/Argument;
+}
+
+public final class dev/slne/surf/core/api/minestom/command/argument/SurfProxyServerArgument : dev/slne/surf/api/minestom/command/argument/CustomArgument {
+	public fun <init> (Ljava/lang/String;)V
+}
+
+public final class dev/slne/surf/core/api/minestom/command/argument/SurfProxyServerArgumentKt {
+	public static final fun surfProxyServerArgument (Ldev/slne/surf/api/minestom/command/CommandAPICommand;Ljava/lang/String;ZLkotlin/jvm/functions/Function1;)Ldev/slne/surf/api/minestom/command/CommandAPICommand;
+	public static final fun surfProxyServerArgument (Ldev/slne/surf/api/minestom/command/CommandTree;Ljava/lang/String;ZLkotlin/jvm/functions/Function1;)Ldev/slne/surf/api/minestom/command/CommandTree;
+	public static final fun surfProxyServerArgument (Ldev/slne/surf/api/minestom/command/argument/Argument;Ljava/lang/String;ZLkotlin/jvm/functions/Function1;)Ldev/slne/surf/api/minestom/command/argument/Argument;
+	public static synthetic fun surfProxyServerArgument$default (Ldev/slne/surf/api/minestom/command/CommandAPICommand;Ljava/lang/String;ZLkotlin/jvm/functions/Function1;ILjava/lang/Object;)Ldev/slne/surf/api/minestom/command/CommandAPICommand;
+	public static synthetic fun surfProxyServerArgument$default (Ldev/slne/surf/api/minestom/command/CommandTree;Ljava/lang/String;ZLkotlin/jvm/functions/Function1;ILjava/lang/Object;)Ldev/slne/surf/api/minestom/command/CommandTree;
+	public static synthetic fun surfProxyServerArgument$default (Ldev/slne/surf/api/minestom/command/argument/Argument;Ljava/lang/String;ZLkotlin/jvm/functions/Function1;ILjava/lang/Object;)Ldev/slne/surf/api/minestom/command/argument/Argument;
+}
+
+public final class dev/slne/surf/core/api/minestom/command/argument/SurfServerArgument : dev/slne/surf/api/minestom/command/argument/CustomArgument {
+	public fun <init> (Ljava/lang/String;)V
+}
+
+public final class dev/slne/surf/core/api/minestom/util/Core_minestom_utilKt {
+	public static final fun getMinestomPlayer-_G_MOs4 (Ljava/util/UUID;)Lnet/minestom/server/entity/Player;
+	public static final fun getPermission (Ldev/slne/surf/core/api/server/CommonSurfServer;)Ljava/lang/String;
+	public static final fun getSurfPlayer (Lnet/minestom/server/entity/Player;)Ljava/util/UUID;
+}
+
+public final class dev/slne/surf/core/api/minestom/util/Player_viewerKt {
+	public static final fun asPlayerViewer (Lnet/minestom/server/command/CommandSender;)Ldev/slne/surf/core/api/player/PlayerViewer;
+}
+

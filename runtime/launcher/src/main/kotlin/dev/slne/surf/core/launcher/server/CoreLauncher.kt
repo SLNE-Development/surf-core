@@ -2,7 +2,7 @@ package dev.slne.surf.core.launcher.server
 
 import dev.slne.surf.api.standalone.SurfApiStandaloneBootstrap
 import dev.slne.surf.core.launcher.api.redis.ServerLifecycleRedisEvent
-import dev.slne.surf.core.api.server.state.SurfServiceStatus
+import dev.slne.surf.core.launcher.api.SurfServiceStatus
 import dev.slne.surf.core.launcher.api.redis.ServiceStatusRedisEvent
 import dev.slne.surf.core.launcher.server.config.CoreLauncherConfig
 import dev.slne.surf.core.launcher.server.ping.MinecraftServerPinger

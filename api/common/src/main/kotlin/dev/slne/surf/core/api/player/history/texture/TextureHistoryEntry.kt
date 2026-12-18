@@ -5,7 +5,7 @@ import kotlinx.serialization.Contextual
 import kotlinx.serialization.Serializable
 
 @Serializable
-data class TextureHistoryEntry(
+public data class TextureHistoryEntry(
     val hash: String,
     val texture: String,
     val signature: String,

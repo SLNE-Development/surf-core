@@ -3,7 +3,7 @@ package dev.slne.surf.core.velocity.player
 import com.github.shynixn.mccoroutine.velocity.launch
 import com.velocitypowered.api.proxy.Player
 import com.velocitypowered.api.scheduler.ScheduledTask
-import dev.slne.surf.core.api.server.SurfProxyServer
+import dev.slne.surf.core.api.SurfCoreApi
 import dev.slne.surf.core.core.client.player.PlayerSessionLifecycle
 import dev.slne.surf.core.core.client.player.ProxySessionSync
 import dev.slne.surf.core.core.client.player.reassert
@@ -45,7 +45,7 @@ class SurfPlayerSyncTask {
             // Several servers may ask at once after Redis lost its data; one run repairs everyone.
             if (!running.tryLock()) return@launch
             try {
-                val currentProxyName = SurfProxyServer.current().name
+                val currentProxyName = SurfCoreApi.currentProxy().name
                 for (player in proxy.allPlayers) {
                     repairSession(player, currentProxyName)
                 }

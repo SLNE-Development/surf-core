@@ -14,9 +14,9 @@ import it.unimi.dsi.fastutil.objects.ReferenceOpenHashSet
  * because an unknown exception or lost response does not prove that the external operation failed.
  * Coroutine cancellation and fatal JVM errors are always rethrown without consulting this policy.
  */
-fun interface PendingRollbackPolicy {
+public fun interface PendingRollbackPolicy {
     /** Returns `true` only when [cause] makes rollback safe. */
-    fun shouldRollback(cause: Throwable): Boolean
+    public fun shouldRollback(cause: Throwable): Boolean
 
     /**
      * Creates a policy that rolls back when either this policy or [other] permits the rollback.
@@ -27,7 +27,7 @@ fun interface PendingRollbackPolicy {
      * @param other the additional rollback policy
      * @return a policy combining both policies using logical OR
      */
-    infix fun or(other: PendingRollbackPolicy): PendingRollbackPolicy =
+    public infix fun or(other: PendingRollbackPolicy): PendingRollbackPolicy =
         PendingRollbackPolicy { cause ->
             shouldRollback(cause) || other.shouldRollback(cause)
         }
@@ -41,7 +41,7 @@ fun interface PendingRollbackPolicy {
      * @param other the additional rollback policy
      * @return a policy combining both policies using logical AND
      */
-    infix fun and(other: PendingRollbackPolicy): PendingRollbackPolicy =
+    public infix fun and(other: PendingRollbackPolicy): PendingRollbackPolicy =
         PendingRollbackPolicy { cause ->
             shouldRollback(cause) && other.shouldRollback(cause)
         }
@@ -57,7 +57,7 @@ fun interface PendingRollbackPolicy {
      *
      * @return a policy that negates this policy
      */
-    fun negate(): PendingRollbackPolicy = PendingRollbackPolicy { cause -> !shouldRollback(cause) }
+    public fun negate(): PendingRollbackPolicy = PendingRollbackPolicy { cause -> !shouldRollback(cause) }
 
     /**
      * Creates a policy that applies this policy only to the deepest reachable cause.
@@ -71,7 +71,7 @@ fun interface PendingRollbackPolicy {
      *
      * @return a policy that evaluates only the deepest reachable cause
      */
-    fun onRootCause(): PendingRollbackPolicy = PendingRollbackPolicy { throwable ->
+    public fun onRootCause(): PendingRollbackPolicy = PendingRollbackPolicy { throwable ->
         val visited = ReferenceOpenHashSet<Throwable>(4)
         var current = throwable
 
@@ -107,7 +107,7 @@ fun interface PendingRollbackPolicy {
      *
      * @return a policy that evaluates this policy against the complete cause chain
      */
-    fun includeCauses(): PendingRollbackPolicy = includeCauses(Int.MAX_VALUE)
+    public fun includeCauses(): PendingRollbackPolicy = includeCauses(Int.MAX_VALUE)
 
     /**
      * Creates a policy that applies this policy to the supplied throwable and its cause chain up to
@@ -121,7 +121,7 @@ fun interface PendingRollbackPolicy {
      * @return a policy that evaluates this policy against the bounded cause chain
      * @throws IllegalArgumentException if [maxDepth] is negative
      */
-    fun includeCauses(maxDepth: Int): PendingRollbackPolicy {
+    public fun includeCauses(maxDepth: Int): PendingRollbackPolicy {
         require(maxDepth >= 0) { "maxDepth must not be negative" }
 
         return PendingRollbackPolicy { throwable ->
@@ -156,7 +156,7 @@ fun interface PendingRollbackPolicy {
      *
      * @return a policy that evaluates this policy against the throwable and its direct cause
      */
-    fun includeDirectCause(): PendingRollbackPolicy = includeCauses(maxDepth = 1)
+    public fun includeDirectCause(): PendingRollbackPolicy = includeCauses(maxDepth = 1)
 
     /**
      * Creates a policy that removes known wrapper exceptions before evaluating this policy.
@@ -174,7 +174,7 @@ fun interface PendingRollbackPolicy {
      * @param isWrapper determines which throwable types should be unwrapped
      * @return a policy that evaluates this policy after removing accepted wrappers
      */
-    fun unwrap(
+    public fun unwrap(
         isWrapper: (Throwable) -> Boolean
     ): PendingRollbackPolicy = PendingRollbackPolicy { throwable ->
         val visited = ReferenceOpenHashSet<Throwable>(4)
@@ -193,9 +193,9 @@ fun interface PendingRollbackPolicy {
         shouldRollback(current)
     }
 
-    companion object {
+    public companion object {
         /** A conservative policy that never rolls back automatically. */
-        val Never = PendingRollbackPolicy { false }
+        public val Never: PendingRollbackPolicy = PendingRollbackPolicy { false }
 
         /**
          * An aggressive policy that rolls back for every failure.
@@ -207,12 +207,12 @@ fun interface PendingRollbackPolicy {
          * duplicated funds or otherwise inconsistent state. Coroutine cancellation and fatal JVM
          * errors are always rethrown before this policy is evaluated.
          */
-        val Always = PendingRollbackPolicy { true }
+        public val Always: PendingRollbackPolicy = PendingRollbackPolicy { true }
 
         /**
          * Creates a policy that rolls back for exceptions assignable to [T].
          */
-        inline fun <reified T : Throwable> on(): PendingRollbackPolicy =
+        public inline fun <reified T : Throwable> on(): PendingRollbackPolicy =
             PendingRollbackPolicy { it is T }
 
         /**
@@ -227,7 +227,7 @@ fun interface PendingRollbackPolicy {
          * @param T the exact throwable type that proves rollback is safe
          * @return a policy accepting only failures whose runtime class is exactly [T]
          */
-        inline fun <reified T : Throwable> exactly(): PendingRollbackPolicy =
+        public inline fun <reified T : Throwable> exactly(): PendingRollbackPolicy =
             PendingRollbackPolicy { cause ->
                 cause.javaClass == T::class.java
             }
@@ -244,7 +244,7 @@ fun interface PendingRollbackPolicy {
          * @param T the throwable type for which rollback must not occur
          * @return a policy accepting every failure not assignable to [T]
          */
-        inline fun <reified T : Throwable> except(): PendingRollbackPolicy =
+        public inline fun <reified T : Throwable> except(): PendingRollbackPolicy =
             PendingRollbackPolicy { it !is T }
 
         /**
@@ -256,7 +256,7 @@ fun interface PendingRollbackPolicy {
          * @param types the throwable types that prove rollback is safe
          * @return a policy accepting failures matching at least one supplied type
          */
-        fun onAny(vararg types: Class<out Throwable>): PendingRollbackPolicy =
+        public fun onAny(vararg types: Class<out Throwable>): PendingRollbackPolicy =
             PendingRollbackPolicy { cause ->
                 types.any { it.isInstance(cause) }
             }
@@ -272,7 +272,7 @@ fun interface PendingRollbackPolicy {
          * @param policies the policies to combine
          * @return a policy combining all supplied policies using logical OR
          */
-        fun anyOf(
+        public fun anyOf(
             policies: Iterable<PendingRollbackPolicy>
         ): PendingRollbackPolicy =
             PendingRollbackPolicy { cause ->
@@ -292,7 +292,7 @@ fun interface PendingRollbackPolicy {
          * @param policies the policies to combine
          * @return a policy combining all supplied policies using logical OR
          */
-        fun anyOf(
+        public fun anyOf(
             vararg policies: PendingRollbackPolicy
         ): PendingRollbackPolicy = anyOf(policies.asIterable())
 
@@ -308,7 +308,7 @@ fun interface PendingRollbackPolicy {
          * @param policies the policies to combine
          * @return a policy combining all supplied policies using logical AND
          */
-        fun allOf(
+        public fun allOf(
             policies: Iterable<PendingRollbackPolicy>
         ): PendingRollbackPolicy =
             PendingRollbackPolicy { cause ->
@@ -329,7 +329,7 @@ fun interface PendingRollbackPolicy {
          * @param policies the policies to combine
          * @return a policy combining all supplied policies using logical AND
          */
-        fun allOf(
+        public fun allOf(
             vararg policies: PendingRollbackPolicy
         ): PendingRollbackPolicy = allOf(policies.asIterable())
 
@@ -342,7 +342,7 @@ fun interface PendingRollbackPolicy {
          * @param predicate the predicate used to evaluate reported failures
          * @return a policy backed by [predicate]
          */
-        fun matching(
+        public fun matching(
             predicate: (Throwable) -> Boolean
         ): PendingRollbackPolicy = PendingRollbackPolicy(predicate)
     }
@@ -362,17 +362,17 @@ fun interface PendingRollbackPolicy {
  * }
  * ```
  */
-sealed interface PendingExecutionDecision<out T> {
+public sealed interface PendingExecutionDecision<out T> {
 
     /** The value returned to the caller after committing the financial transaction. */
-    val value: T
+    public val value: T
 
     /**
      * Requests commit because the external operation succeeded.
      *
      * @property value the external operation result retained in the execution result
      */
-    data class Commit<T>(override val value: T) : PendingExecutionDecision<T>
+    public data class Commit<T>(override val value: T) : PendingExecutionDecision<T>
 
     /**
      * Requests rollback because the external operation reported a known unsuccessful outcome.
@@ -382,27 +382,27 @@ sealed interface PendingExecutionDecision<out T> {
      *
      * @property value the external operation result retained in the execution result
      */
-    data class Rollback<T>(override val value: T) : PendingExecutionDecision<T>
+    public data class Rollback<T>(override val value: T) : PendingExecutionDecision<T>
 
-    companion object {
+    public companion object {
         /** Returns a commit decision carrying [Unit]. */
-        fun commit(): PendingExecutionDecision<Unit> = Commit(Unit)
+        public fun commit(): PendingExecutionDecision<Unit> = Commit(Unit)
 
         /** Returns a commit decision carrying [value]. */
-        fun <T> commit(value: T): PendingExecutionDecision<T> = Commit(value)
+        public fun <T> commit(value: T): PendingExecutionDecision<T> = Commit(value)
 
         /** Returns a rollback decision carrying [Unit]. */
-        fun rollback(): PendingExecutionDecision<Unit> = Rollback(Unit)
+        public fun rollback(): PendingExecutionDecision<Unit> = Rollback(Unit)
 
         /** Returns a rollback decision carrying [value]. */
-        fun <T> rollback(value: T): PendingExecutionDecision<T> = Rollback(value)
+        public fun <T> rollback(value: T): PendingExecutionDecision<T> = Rollback(value)
 
         /**
          * Maps a Boolean success result to a commit or rollback decision while retaining the value.
          *
          * `true` requests commit and `false` requests rollback.
          */
-        fun fromBoolean(successful: Boolean): PendingExecutionDecision<Boolean> =
+        public fun fromBoolean(successful: Boolean): PendingExecutionDecision<Boolean> =
             if (successful) Commit(true) else Rollback(false)
 
         /**
@@ -410,7 +410,7 @@ sealed interface PendingExecutionDecision<out T> {
          *
          * This is useful for external APIs returning a sealed result or status enum.
          */
-        inline fun <T> from(
+        public inline fun <T> from(
             value: T,
             isSuccessful: (T) -> Boolean
         ): PendingExecutionDecision<T> =
@@ -425,14 +425,14 @@ sealed interface PendingExecutionDecision<out T> {
  * call, including reconstructed microservice exceptions and transport failures, are represented by
  * [Thrown]. Cancellation and fatal JVM errors are never wrapped and continue to propagate.
  */
-sealed interface PendingLifecycleFailure<out R> {
+public sealed interface PendingLifecycleFailure<out R> {
 
     /**
      * The lifecycle call returned a typed result that did not represent the requested final state.
      *
      * For example, commit may return `Expired`, or rollback may return `Committed`.
      */
-    data class TypedResult<R>(val result: R) : PendingLifecycleFailure<R>
+    public data class TypedResult<R>(val result: R) : PendingLifecycleFailure<R>
 
     /**
      * The lifecycle RPC threw before its outcome could be confirmed.
@@ -440,7 +440,7 @@ sealed interface PendingLifecycleFailure<out R> {
      * The cause may be a reconstructed database exception from the microservice or a client-side
      * transport exception. Reconcile the transaction identifier before choosing another action.
      */
-    data class Thrown(val cause: Throwable) : PendingLifecycleFailure<Nothing>
+    public data class Thrown(val cause: Throwable) : PendingLifecycleFailure<Nothing>
 }
 
 /**
@@ -451,7 +451,7 @@ sealed interface PendingLifecycleFailure<out R> {
  * lifecycle transition. Callers should handle every subtype explicitly, especially commit and
  * rollback failures whose final state may require reconciliation.
  */
-sealed interface PendingExecutionResult<out T> {
+public sealed interface PendingExecutionResult<out T> {
 
     /**
      * The external operation reported success and the financial transaction reached committed
@@ -463,7 +463,7 @@ sealed interface PendingExecutionResult<out T> {
      * @property value value returned by the external operation
      * @property transaction committed transaction snapshot
      */
-    data class Completed<T>(
+    public data class Completed<T>(
         val value: T,
         val transaction: Transaction
     ) : PendingExecutionResult<T>
@@ -476,7 +476,7 @@ sealed interface PendingExecutionResult<out T> {
      *
      * @property result typed reservation failure
      */
-    data class ReservationFailed(
+    public data class ReservationFailed(
         val result: PendingTransactionResult
     ) : PendingExecutionResult<Nothing>
 
@@ -491,7 +491,7 @@ sealed interface PendingExecutionResult<out T> {
      * @property value unsuccessful external result that selected rollback
      * @property transaction rolled-back transaction snapshot
      */
-    data class RolledBack<T>(
+    public data class RolledBack<T>(
         val value: T,
         val transaction: Transaction
     ) : PendingExecutionResult<T>
@@ -509,7 +509,7 @@ sealed interface PendingExecutionResult<out T> {
      * @property transaction original pending transaction snapshot
      * @property failure typed rollback conflict or thrown RPC failure
      */
-    data class RollbackFailed<T>(
+    public data class RollbackFailed<T>(
         val value: T,
         val transaction: Transaction,
         val failure: PendingLifecycleFailure<TransactionRollbackResult>
@@ -526,7 +526,7 @@ sealed interface PendingExecutionResult<out T> {
      * @property cause configured external failure
      * @property transaction rolled-back transaction snapshot
      */
-    data class ExternalFailureRolledBack(
+    public data class ExternalFailureRolledBack(
         val cause: Throwable,
         val transaction: Transaction
     ) : PendingExecutionResult<Nothing>
@@ -542,7 +542,7 @@ sealed interface PendingExecutionResult<out T> {
      * @property transaction original pending transaction snapshot
      * @property failure typed rollback conflict or thrown RPC failure
      */
-    data class ExternalFailureRollbackFailed(
+    public data class ExternalFailureRollbackFailed(
         val cause: Throwable,
         val transaction: Transaction,
         val failure: PendingLifecycleFailure<TransactionRollbackResult>
@@ -560,7 +560,7 @@ sealed interface PendingExecutionResult<out T> {
      * @property transaction pending transaction retained for reconciliation
      * @property failure typed commit conflict or thrown RPC failure
      */
-    data class CommitFailed<T>(
+    public data class CommitFailed<T>(
         val value: T,
         val transaction: Transaction,
         val failure: PendingLifecycleFailure<TransactionCommitResult>

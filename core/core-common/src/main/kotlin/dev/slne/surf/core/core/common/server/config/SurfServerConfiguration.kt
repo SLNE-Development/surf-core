@@ -3,12 +3,13 @@ package dev.slne.surf.core.core.common.server.config
 import dev.slne.surf.api.core.config.manager.SpongeConfigManager
 import dev.slne.surf.api.core.config.surfConfigApi
 import java.nio.file.Path
+import dev.slne.surf.core.api.SurfCoreApi
 
 /**
  * This server's `config.yml`: its identity in the network (name, display name, category, UUID,
  * standalone). Read once at start; the registry, the config store and the feature switches are
  * built from it, so it is never reloaded at runtime (a changed name would leave the old registry
- * entry behind and break `SurfServer.current()`). [changesOnDisk] tells what a restart would
+ * entry behind and break `SurfCoreApi.currentServer()`). [changesOnDisk] tells what a restart would
  * change.
  */
 class SurfServerConfiguration(

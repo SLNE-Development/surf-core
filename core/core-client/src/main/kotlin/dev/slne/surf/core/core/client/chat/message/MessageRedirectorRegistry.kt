@@ -16,4 +16,7 @@ object MessageRedirectorRegistry {
     fun register(redirector: MessageRedirector) {
         redirectors.add(redirector)
     }
+
+    /** Removes [redirector] (by identity); whether it was registered. */
+    fun unregister(redirector: MessageRedirector): Boolean = redirectors.removeIf { it === redirector }
 }

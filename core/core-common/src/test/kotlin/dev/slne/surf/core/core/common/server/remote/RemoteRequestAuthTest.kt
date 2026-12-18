@@ -1,7 +1,6 @@
 package dev.slne.surf.core.core.common.server.remote
 
 import dev.slne.surf.core.core.common.server.remote.RemoteRequestAuth.Verdict
-import java.util.UUID
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNotNull
@@ -10,7 +9,7 @@ import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 
 class RemoteRequestAuthTest {
-    private val target = UUID.randomUUID()
+    private val target = "server:lobby01"
     private val kind = ExecuteCommandServerRequest.KIND
 
     @BeforeEach
@@ -34,7 +33,8 @@ class RemoteRequestAuthTest {
     fun `a changed command, target or kind is rejected`() {
         val signature = RemoteRequestAuth.sign(kind, target, "say hi")
         assertEquals(Verdict.INVALID, RemoteRequestAuth.verify(kind, target, "op Steve", signature))
-        assertEquals(Verdict.INVALID, RemoteRequestAuth.verify(kind, UUID.randomUUID(), "say hi", signature))
+        assertEquals(Verdict.INVALID, RemoteRequestAuth.verify(kind, "server:lobby02", "say hi", signature))
+        assertEquals(Verdict.INVALID, RemoteRequestAuth.verify(kind, "proxy:lobby01", "say hi", signature))
         assertEquals(Verdict.INVALID, RemoteRequestAuth.verify(ShutdownServerRequest.KIND, target, "say hi", signature))
     }
 

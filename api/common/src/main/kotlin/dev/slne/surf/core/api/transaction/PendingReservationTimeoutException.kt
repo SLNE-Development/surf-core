@@ -15,16 +15,16 @@ import java.util.*
  * @property transactionIdentifiers stable identifiers generated for the timed-out request
  * @param cause underlying RabbitMQ request-timeout exception
  */
-class PendingReservationTimeoutException(
+public class PendingReservationTimeoutException(
     transactionIdentifiers: Set<UUID>,
     cause: Throwable
 ) : RuntimeException(
     "Pending reservation request timed out for ${transactionIdentifiers.joinToString()}",
     cause
 ) {
-    val transactionIdentifiers: @Unmodifiable Set<UUID> = transactionIdentifiers.toSet()
+    public val transactionIdentifiers: @Unmodifiable Set<UUID> = transactionIdentifiers.toSet()
 
-    companion object {
+    public companion object {
         @Serial
         private const val serialVersionUID: Long = 5150508204778547582L
     }

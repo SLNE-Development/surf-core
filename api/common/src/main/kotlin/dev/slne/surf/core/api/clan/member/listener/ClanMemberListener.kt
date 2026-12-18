@@ -8,4 +8,4 @@ package dev.slne.surf.core.api.clan.member.listener
  *
  * @see ClanMemberChangedRoleListener
  */
-sealed interface ClanMemberListener
+public sealed interface ClanMemberListener

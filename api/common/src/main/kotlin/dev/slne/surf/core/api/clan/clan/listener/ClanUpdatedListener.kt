@@ -24,7 +24,7 @@ import dev.slne.surf.core.api.clan.clan.Clan
  * @see ClanUpdateMemberListener
  * @see dev.slne.surf.core.api.clan.SurfClanApi.registerListener
  */
-fun interface ClanUpdatedListener : ClanListener {
+public fun interface ClanUpdatedListener : ClanListener {
 
     /**
      * Called when a clan's properties have been updated.
@@ -33,5 +33,5 @@ fun interface ClanUpdatedListener : ClanListener {
      *
      * @param clan the updated clan
      */
-    fun onClanUpdated(clan: Clan)
+    public fun onClanUpdated(clan: Clan)
 }

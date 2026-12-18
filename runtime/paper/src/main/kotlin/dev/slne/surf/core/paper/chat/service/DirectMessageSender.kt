@@ -92,7 +92,7 @@ object DirectMessageSender {
         sender.uniqueId,
         targetUuid,
         OffsetDateTime.now(),
-        SurfCoreApi.getCurrentServerName(),
+        SurfCoreApi.currentServerName(),
         // Without it the AI moderation and the delete button cannot remove the message.
         message.signature(),
         MessageType.DIRECT

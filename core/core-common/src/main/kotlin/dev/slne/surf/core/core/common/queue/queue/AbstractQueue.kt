@@ -164,7 +164,8 @@ abstract class AbstractQueue(override val serverName: String) : SurfQueue {
     }
 
     override suspend fun getPosition(uuid: UUID): Int? {
-        return store.rank(uuid)
+        // Redis ranks are 0-based; the API position is 1-based (API-17).
+        return store.rank(uuid)?.plus(1)
     }
 
     @Deprecated(

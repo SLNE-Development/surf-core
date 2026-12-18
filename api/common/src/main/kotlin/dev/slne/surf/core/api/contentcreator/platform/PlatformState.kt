@@ -1,6 +1,6 @@
 package dev.slne.surf.core.api.contentcreator.platform
 
-enum class PlatformState {
+public enum class PlatformState {
 
     /**
      * The platform is online.

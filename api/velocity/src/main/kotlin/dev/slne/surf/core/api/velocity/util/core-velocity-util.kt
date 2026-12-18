@@ -5,11 +5,11 @@ import dev.slne.surf.api.velocity.SurfApiVelocity
 import dev.slne.surf.core.api.player.SurfPlayer
 
 /** This player's [SurfPlayer]; never throws. */
-val Player.surfPlayer: SurfPlayer get() = SurfPlayer(uniqueId)
+public val Player.surfPlayer: SurfPlayer get() = SurfPlayer(uniqueId)
 
 /** Alias of [surfPlayer]. */
-fun Player.toSurfPlayer(): SurfPlayer = surfPlayer
+public fun Player.toSurfPlayer(): SurfPlayer = surfPlayer
 
 /** The Velocity player of this [SurfPlayer] on this proxy, `null` if they are not connected here. */
-val SurfPlayer.velocityPlayer: Player?
+public val SurfPlayer.velocityPlayer: Player?
     get() = SurfApiVelocity.INSTANCE.getPlayer(uuid) as? Player

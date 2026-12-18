@@ -19,8 +19,8 @@ import net.kyori.adventure.text.ComponentLike
  * and keep the colour of this component
  * @property permissions the set of permissions granted to this role
  */
-enum class ClanMemberRole(
-    val displayName: Component,
+public enum class ClanMemberRole(
+    public val displayName: Component,
     vararg permissions: ClanPermission,
 ) : ComponentLike {
 
@@ -67,7 +67,7 @@ enum class ClanMemberRole(
     );
 
     /** The surf-core text of the role's name (`clan.role.member`, …), plain text without colour. */
-    val translationKey: String get() = "clan.role.${name.lowercase()}"
+    public val translationKey: String get() = "clan.role.${name.lowercase()}"
 
     private val permissions = EnumSet.noneOf(ClanPermission::class.java).apply {
         addAll(permissions.toSet())
@@ -78,14 +78,14 @@ enum class ClanMemberRole(
      *
      * @return `true` if this role can be promoted, `false` if it's already at the maximum non-owner level
      */
-    fun hasNextRole() = this != LEADER && this != OWNER
+    public fun hasNextRole(): Boolean = this != LEADER && this != OWNER
 
     /**
      * Checks if there is a lower role available for demotion.
      *
      * @return `true` if this role can be demoted, `false` if it's already at the minimum level
      */
-    fun hasPreviousRole() = this != MEMBER
+    public fun hasPreviousRole(): Boolean = this != MEMBER
 
     /**
      * Returns the next higher role in the hierarchy.
@@ -95,7 +95,7 @@ enum class ClanMemberRole(
      *
      * @return the next role, or the current role if already at maximum
      */
-    fun nextRole() = when (this) {
+    public fun nextRole(): ClanMemberRole = when (this) {
         MEMBER -> OFFICER
         OFFICER -> LEADER
         LEADER -> LEADER
@@ -110,7 +110,7 @@ enum class ClanMemberRole(
      *
      * @return the previous role, or the current role if already at minimum
      */
-    fun previousRole() = when (this) {
+    public fun previousRole(): ClanMemberRole = when (this) {
         MEMBER -> MEMBER
         OFFICER -> MEMBER
         LEADER -> OFFICER
@@ -123,12 +123,12 @@ enum class ClanMemberRole(
      * @param permission the permission to check
      * @return `true` if this role includes the permission, `false` otherwise
      */
-    fun hasPermission(permission: ClanPermission) = permissions.contains(permission)
+    public fun hasPermission(permission: ClanPermission): Boolean = permissions.contains(permission)
 
     /**
      * Returns the display name component for use with Adventure text APIs.
      *
      * @return the display name as a component
      */
-    override fun asComponent() = displayName
+    override fun asComponent(): Component = displayName
 }

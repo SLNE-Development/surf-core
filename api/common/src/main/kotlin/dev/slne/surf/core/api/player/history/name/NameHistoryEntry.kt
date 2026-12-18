@@ -5,7 +5,7 @@ import kotlinx.serialization.Contextual
 import kotlinx.serialization.Serializable
 
 @Serializable
-data class NameHistoryEntry(
+public data class NameHistoryEntry(
     val name: String,
     val lastSeen: @Contextual OffsetDateTime
 )

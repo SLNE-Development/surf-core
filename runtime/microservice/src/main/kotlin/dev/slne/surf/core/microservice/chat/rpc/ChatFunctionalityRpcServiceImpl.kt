@@ -1,6 +1,6 @@
 package dev.slne.surf.core.microservice.chat.rpc
 
-import dev.slne.surf.core.api.chat.functionality.Functionalities
+import dev.slne.surf.core.core.common.chat.functionality.Functionalities
 import dev.slne.surf.core.core.common.chat.rpc.ChatFunctionalityRpcService
 import dev.slne.surf.core.microservice.chat.repository.functionality.FunctionalityRepository
 

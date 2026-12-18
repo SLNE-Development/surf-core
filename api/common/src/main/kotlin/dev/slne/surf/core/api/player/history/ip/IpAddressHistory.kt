@@ -4,10 +4,10 @@ import java.net.InetAddress
 import kotlinx.serialization.Serializable
 
 @Serializable
-data class IpAddressHistory(
+public data class IpAddressHistory(
     val entries: List<IpAddressHistoryEntry>
 ) {
-    fun getLatestIpAddress(): InetAddress? {
+    public fun getLatestIpAddress(): InetAddress? {
         return entries.maxByOrNull { it.lastSeen }?.address
     }
 }

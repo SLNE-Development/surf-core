@@ -4,8 +4,8 @@ import dev.slne.surf.core.api.SurfCoreApi
 import dev.slne.surf.core.api.player.SurfPlayer
 import dev.slne.surf.core.api.server.SurfProxyServer
 import dev.slne.surf.core.api.server.SurfServer
-import dev.slne.surf.core.api.server.connection.SurfProxyServerConnectionResult
-import dev.slne.surf.core.api.server.connection.SurfServerConnectResult
+import dev.slne.surf.core.core.common.transfer.SurfProxyServerConnectionResult
+import dev.slne.surf.core.core.common.transfer.SurfServerConnectResult
 import dev.slne.surf.core.core.common.player.PlayerSessionService
 import dev.slne.surf.redis.request.RequestTimeoutException
 import java.util.*

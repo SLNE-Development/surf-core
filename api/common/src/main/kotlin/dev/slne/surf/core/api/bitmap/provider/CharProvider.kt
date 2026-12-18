@@ -10,7 +10,7 @@ import dev.slne.surf.core.api.bitmap.utils.Spacing
  * @property char The character associated with this provider.
  * @property width The width of the character, which determines the spacing or position.
  */
-data class CharProvider(
+public data class CharProvider(
     val char: Char,
     val width: Int,
 ) {
@@ -24,7 +24,7 @@ data class CharProvider(
      *
      * @return A string that contains the generated background pattern.
      */
-    fun generateBackground() = buildString {
+    public fun generateBackground(): String = buildString {
         repeat(width) {
             if (it > 0) {
                 append(Spacing.NEGATIVE_SPACE_ONE.char.toString())

@@ -14,6 +14,7 @@ import java.nio.file.Path
 import net.minestom.server.MinecraftServer
 import net.minestom.server.entity.Player
 import net.minestom.server.exception.ExceptionHandler
+import dev.slne.surf.core.api.SurfCoreApi
 
 /**
  * Error reporting on Minestom (docs/error-reporting.md). Besides the Log4j2 appender (surf-api's
@@ -37,8 +38,8 @@ object MinestomErrorReporting {
                 platform = "minestom",
                 ownPlugin = PLUGIN_ID,
                 dataDirectory = dataDirectory,
-                server = { runCatching { CommonSurfServer.current().name }.getOrNull() },
-                serverCategory = { runCatching { CommonSurfServer.current().category }.getOrNull() },
+                server = { runCatching { SurfCoreApi.currentCommonServer().name }.getOrNull() },
+                serverCategory = { runCatching { SurfCoreApi.currentCommonServer().category }.getOrNull() },
                 ownerOf = owners,
                 pluginNames = owners::pluginNames,
             )

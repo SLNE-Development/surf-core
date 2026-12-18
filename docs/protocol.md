@@ -149,8 +149,8 @@ Redis:
 | Kind     | Id                                       | Content                                                                 |
 |----------|------------------------------------------|-------------------------------------------------------------------------|
 | sync map | `surf-core:player:players`               | uuid → `PlayerSession` of every online player (written by the proxy, or by a standalone Paper server) |
-| sync map | `surf-core:server:backend-registry`      | name → `ServerRegistration(server: SurfServer, heartbeatAt)` (until 3.1: `surf-core:server:servers`) |
-| sync map | `surf-core:server:proxy-registry`        | name → `ProxyRegistration(proxy: SurfProxyServer, heartbeatAt)` (until 3.1: `surf-core:server:proxies`) |
+| sync map | `surf-core:server:backend-registry`      | name → `ServerRegistration(server: SurfServer, heartbeatAt)` (before 4.0: `surf-core:server:servers`) |
+| sync map | `surf-core:server:proxy-registry`        | name → `ProxyRegistration(proxy: SurfProxyServer, heartbeatAt)` (before 4.0: `surf-core:server:proxies`) |
 | map cache| `surf-core:player:transfer-tokens`       | Velocity: hash of a proxy transfer's one-time token, 30 s per entry    |
 | map cache| `surf-core:player:transfer-last-server`  | Velocity: backend of a player in a proxy transfer, 30 s per entry      |
 | sync map | `surf-core:player:authentication`        | Velocity, legacy (v3.0.9 and older): token hash of a proxy transfer; still written and read for mixed versions; removal requires approval under the compatibility-first policy |
@@ -178,8 +178,8 @@ connection when the account logs in through another proxy).
 
 `ShutdownServerRequest` and `ExecuteCommandServerRequest` run as the console of the target, so
 they carry a `RemoteSignature(issuedAt, nonce, mac)`: HMAC-SHA256 with the shared secret
-`SURF_CORE_REMOTE_COMMAND_SECRET` over the kind (`shutdown` / `execute-command`), the target's
-UUID, the payload (the command line, or the plain text of the shutdown reason), `issuedAt` and
+`SURF_CORE_REMOTE_COMMAND_SECRET` over the kind (`shutdown` / `execute-command`), the target
+(`server:<name>` or `proxy:<name>`, the identity the receivers route on), the payload (the command line, or the plain text of the shutdown reason), `issuedAt` and
 `nonce` (each length-prefixed). The target rejects (and logs) requests without a valid signature,
 older or newer than 30 s, or with a nonce it already accepted (`RemoteRequestAuth` in
 core-common). Without the secret nothing is sent or accepted.

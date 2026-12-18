@@ -13,6 +13,11 @@ import dev.slne.surf.core.core.common.player.redis.SurfPlayerMessageRedisEvent
 import dev.slne.surf.core.core.common.transfer.PlayerTransferService
 import java.util.*
 import net.kyori.adventure.text.Component
+import dev.slne.surf.core.api.server.connection.SurfConnectResult
+import dev.slne.surf.core.core.common.transfer.toApi
+import dev.slne.surf.core.core.common.server.SurfServerService
+import dev.slne.surf.core.core.client.util.hasNetworkPermission
+import dev.slne.surf.core.core.client.player.CategoryTargets
 
 @AutoService(SurfPresenceApi::class)
 class SurfPresenceApiImpl : SurfPresenceApi {
@@ -36,8 +41,23 @@ class SurfPresenceApiImpl : SurfPresenceApi {
         CoreInstance.redisApi.publishEvent(SurfPlayerMessageRedisEvent(uuid, text))
     }
 
-    override suspend fun send(uuid: UUID, server: SurfServer) = PlayerTransferService.send(uuid, server)
-    override suspend fun send(uuid: UUID, proxy: SurfProxyServer) = PlayerTransferService.send(uuid, proxy)
+    override suspend fun send(uuid: UUID, server: SurfServer): SurfConnectResult =
+        if (!isOnline(uuid)) SurfConnectResult.PlayerOffline else PlayerTransferService.send(uuid, server).toApi()
+
+    override suspend fun send(uuid: UUID, proxy: SurfProxyServer): SurfConnectResult =
+        if (!isOnline(uuid)) SurfConnectResult.PlayerOffline else PlayerTransferService.send(uuid, proxy).toApi()
+
+    override suspend fun sendToCategory(uuid: UUID, category: String): SurfConnectResult {
+        if (!isOnline(uuid)) return SurfConnectResult.PlayerOffline
+        val current = currentServerName(uuid)
+        val candidates = SurfServerService.getServerByCategory(category)
+        if (candidates.any { it.name == current }) return SurfConnectResult.AlreadyConnected
+        val target = CategoryTargets.pick(candidates, PlayerSessionService.countsByServer()::getInt)
+            ?: return SurfConnectResult.ServerNotFound
+        return send(uuid, target)
+    }
+
+    override suspend fun hasPermission(uuid: UUID, permission: String): Boolean = hasNetworkPermission(uuid, permission)
 
     override suspend fun teleport(uuid: UUID, target: UUID): SurfTeleportResult =
         PlayerTeleportService.teleport(SurfPlayer(uuid), SurfPlayer(target))

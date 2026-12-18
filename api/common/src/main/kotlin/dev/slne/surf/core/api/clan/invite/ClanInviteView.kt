@@ -14,28 +14,28 @@ import org.jetbrains.annotations.ApiStatus
  * @see ClanInvite
  */
 @ApiStatus.NonExtendable
-interface ClanInviteView {
+public interface ClanInviteView {
     /**
      * The UUID of the player who received this invitation.
      */
-    val invited: UUID
+    public val invited: UUID
 
     /**
      * The UUID of the clan member who sent this invitation.
      */
-    val invitedBy: UUID
+    public val invitedBy: UUID
 
     /**
      * The timestamp when this invitation was created.
      */
-    val createdAt: OffsetDateTime
+    public val createdAt: OffsetDateTime
 
     /**
      * Retrieves the clan associated with this invitation.
      *
      * @return the [Clan] that sent this invitation, or `null` if the clan no longer exists
      */
-    suspend fun getClan(): Clan?
+    public suspend fun getClan(): Clan?
 
     /**
      * Retrieves the clan associated with this invitation.
@@ -43,5 +43,5 @@ interface ClanInviteView {
      * @return the [Clan] that sent this invitation
      * @throws NoSuchElementException if the clan no longer exists
      */
-    suspend fun getClanOrThrow(): Clan
+    public suspend fun getClanOrThrow(): Clan
 }

@@ -3,7 +3,7 @@ package dev.slne.surf.core.api.settings.setting
 /**
  * How a player sees the names of their friends highlighted in the tab list.
  */
-enum class FriendHighlightStyle {
+public enum class FriendHighlightStyle {
     /** Friends are not highlighted. */
     NONE,
 

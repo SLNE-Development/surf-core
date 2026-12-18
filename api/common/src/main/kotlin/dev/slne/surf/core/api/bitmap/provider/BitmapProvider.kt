@@ -17,7 +17,7 @@ import net.kyori.adventure.text.format.TextColor
  * providers. It supports translating input text to graphical components or serialized string representations
  * with customizable foreground and background colors.
  */
-object BitmapProvider {
+public object BitmapProvider {
 
     // No fallback: a character without a glyph has no known width, and the background would no longer line up
     // with the text behind it, so such characters are left out (see translateToComponent).
@@ -43,7 +43,7 @@ object BitmapProvider {
      *
      * @return A text component representing the input string with the specified styling.
      */
-    fun translateToComponent(
+    public fun translateToComponent(
         input: String,
         foregroundColor: TextColor,
         backgroundColor: TextColor,

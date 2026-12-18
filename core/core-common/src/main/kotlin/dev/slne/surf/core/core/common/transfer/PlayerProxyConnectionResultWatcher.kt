@@ -3,7 +3,7 @@ package dev.slne.surf.core.core.common.transfer
 import com.github.benmanes.caffeine.cache.Caffeine
 import com.github.benmanes.caffeine.cache.Scheduler
 import com.sksamuel.aedile.core.expireAfterWrite
-import dev.slne.surf.core.api.server.connection.SurfProxyServerConnectionResult
+import dev.slne.surf.core.core.common.transfer.SurfProxyServerConnectionResult
 import dev.slne.surf.core.core.common.CoreInstance
 import dev.slne.surf.core.core.common.coreRedisKey
 import dev.slne.surf.redis.codec.UUIDCodec

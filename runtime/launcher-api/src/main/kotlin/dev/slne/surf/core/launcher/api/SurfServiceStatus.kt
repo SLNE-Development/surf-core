@@ -1,4 +1,4 @@
-package dev.slne.surf.core.api.server.state
+package dev.slne.surf.core.launcher.api
 
 /** Health of a server as the surf-core launcher sees it from outside the server process. */
 enum class SurfServiceStatus {

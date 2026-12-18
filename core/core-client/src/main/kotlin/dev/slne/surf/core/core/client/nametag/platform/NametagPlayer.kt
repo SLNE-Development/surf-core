@@ -1,6 +1,6 @@
 package dev.slne.surf.core.core.client.nametag.platform
 
-import dev.slne.surf.core.api.nametag.nametag.Nametag
+import dev.slne.surf.core.core.client.nametag.Nametag
 import dev.slne.surf.core.core.client.nametag.config.NametagConfig
 import java.util.*
 

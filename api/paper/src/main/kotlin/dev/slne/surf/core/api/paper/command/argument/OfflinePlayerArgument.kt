@@ -26,7 +26,7 @@ import java.util.*
  * `args.get<Deferred<SurfPlayer?>>("target").await()` in a suspending executor. A failing lookup
  * is thrown by `await()` and is lost if the command never awaits it.
  */
-class OfflinePlayerArgument(nodeName: String) :
+public class OfflinePlayerArgument(nodeName: String) :
     CustomArgument<Deferred<SurfPlayer?>, String>(StringArgument(nodeName), { info ->
         CommandArgumentLookups.lookupOfflinePlayer(info.input)
     }) {
@@ -39,7 +39,7 @@ class OfflinePlayerArgument(nodeName: String) :
     }
 }
 
-inline fun CommandTree.offlinePlayerArgument(
+public inline fun CommandTree.offlinePlayerArgument(
     nodeName: String,
     optional: Boolean = false,
     block: Argument<*>.() -> Unit = {}
@@ -47,7 +47,7 @@ inline fun CommandTree.offlinePlayerArgument(
     OfflinePlayerArgument(nodeName).setOptional(optional).apply(block)
 )
 
-inline fun Argument<*>.offlinePlayerArgument(
+public inline fun Argument<*>.offlinePlayerArgument(
     nodeName: String,
     optional: Boolean = false,
     block: Argument<*>.() -> Unit = {}
@@ -55,7 +55,7 @@ inline fun Argument<*>.offlinePlayerArgument(
     OfflinePlayerArgument(nodeName).setOptional(optional).apply(block)
 )
 
-inline fun CommandAPICommand.offlinePlayerArgument(
+public inline fun CommandAPICommand.offlinePlayerArgument(
     nodeName: String,
     optional: Boolean = false,
     block: Argument<*>.() -> Unit = {}

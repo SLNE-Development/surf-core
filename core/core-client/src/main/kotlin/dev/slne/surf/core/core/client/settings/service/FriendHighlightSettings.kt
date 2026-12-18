@@ -3,8 +3,8 @@
 package dev.slne.surf.core.core.client.settings.service
 
 import dev.slne.surf.core.api.settings.setting.FriendHighlightStyle
-import dev.slne.surf.core.api.settings.setting.PlayerSetting
 import dev.slne.surf.core.api.settings.setting.SettingKeys
+import dev.slne.surf.core.core.client.settings.PlayerSetting
 import java.util.*
 
 /**

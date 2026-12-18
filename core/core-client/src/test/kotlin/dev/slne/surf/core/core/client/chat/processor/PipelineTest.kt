@@ -97,7 +97,7 @@ class PipelineTest {
         }
     }
 
-    private fun freshContext() = context.copy(isCancelled = false)
+    private fun freshContext() = MessageContext(context.messageData, false, context.viewers, context.render)
 
     @Test
     fun `processors only remember a message every processor let pass`() {

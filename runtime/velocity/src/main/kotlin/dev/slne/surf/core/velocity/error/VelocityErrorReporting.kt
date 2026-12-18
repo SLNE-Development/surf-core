@@ -17,6 +17,7 @@ import dev.slne.surf.monitoring.error.PluginOwnerLookup
 import dev.slne.surf.monitoring.error.SurfErrorReporter
 import java.nio.file.Path
 import kotlin.jvm.optionals.getOrNull
+import dev.slne.surf.core.api.SurfCoreApi
 
 /**
  * Error reporting on Velocity (docs/error-reporting.md). Installed while surf-core's plugin is
@@ -38,8 +39,8 @@ object VelocityErrorReporting {
                 platform = "velocity",
                 ownPlugin = PLUGIN_ID,
                 dataDirectory = dataDirectory,
-                server = { runCatching { CommonSurfServer.current().name }.getOrNull() },
-                serverCategory = { runCatching { CommonSurfServer.current().category }.getOrNull() },
+                server = { runCatching { SurfCoreApi.currentCommonServer().name }.getOrNull() },
+                serverCategory = { runCatching { SurfCoreApi.currentCommonServer().category }.getOrNull() },
                 ownerOf = owners,
                 pluginNames = owners::pluginNames,
             )

@@ -25,6 +25,7 @@ import dev.slne.surf.core.minestom.command.pageArgument
 import dev.slne.surf.core.minestom.command.reply
 import kotlinx.coroutines.Deferred
 import net.minestom.server.command.CommandSender
+import dev.slne.surf.core.api.SurfCoreApi
 
 private const val SERVER = "server"
 private const val PLAYER = "player"
@@ -32,7 +33,7 @@ private const val PRIORITY = "priority"
 
 /** The queue the action is about: the given backend server, this server by default. */
 private val CommandArguments.serverName: String
-    get() = getOptional<SurfServer>(SERVER)?.name ?: SurfServer.current().name
+    get() = getOptional<SurfServer>(SERVER)?.name ?: SurfCoreApi.currentServer().name
 
 private suspend fun CommandArguments.player(sender: CommandSender): SurfPlayer =
     get<Deferred<SurfPlayer?>>(PLAYER).await()

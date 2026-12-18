@@ -114,7 +114,7 @@ object QueueMessages {
 
         lines += translate(language, "queue.info.title", "player" to playerName)
         lines += translate(language, "queue.info.uuid", "uuid" to uuid.toString())
-        lines += translate(language, "queue.info.position", "position" to (position ?: -1) + 1, "size" to size)
+        lines += translate(language, "queue.info.position", "position" to (position ?: 0), "size" to size)
 
         if (meta != null) {
             val addedAt = Instant.ofEpochMilli(meta.addedAt)

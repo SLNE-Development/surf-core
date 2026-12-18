@@ -12,7 +12,7 @@ import org.jetbrains.annotations.ApiStatus
  * @see ClanInviteAcceptResult
  */
 @ApiStatus.NonExtendable
-interface ClanInvite : ClanInviteView {
+public interface ClanInvite : ClanInviteView {
 
     /**
      * Accepts this clan invitation and adds the invited player to the clan.
@@ -23,7 +23,7 @@ interface ClanInvite : ClanInviteView {
      * @return a [ClanInviteAcceptResult] indicating whether the invitation was accepted
      *         or if the player is already in the clan
      */
-    suspend fun accept(): ClanInviteAcceptResult
+    public suspend fun accept(): ClanInviteAcceptResult
 
     /**
      * Revokes this clan invitation, making it no longer valid.
@@ -32,7 +32,7 @@ interface ClanInvite : ClanInviteView {
      *
      * @return `true` if the invitation was successfully revoked, `false` otherwise
      */
-    suspend fun revoke(): Boolean
+    public suspend fun revoke(): Boolean
 
     /**
      * Returns a read-only view of this clan invitation.
@@ -42,5 +42,5 @@ interface ClanInvite : ClanInviteView {
      *
      * @return an immutable view of this invitation
      */
-    fun view(): ClanInviteView
+    public fun view(): ClanInviteView
 }

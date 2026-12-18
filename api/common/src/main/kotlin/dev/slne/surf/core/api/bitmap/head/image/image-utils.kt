@@ -12,10 +12,10 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import net.kyori.adventure.text.format.TextColor
 
-fun getFirstHeadPixelsFromImage(image: Image) =
+public fun getFirstHeadPixelsFromImage(image: Image): HeadArray =
     getPixelsFromImage(image, HEAD_OFFSET_X, HEAD_OFFSET_Y)
 
-fun getSecondHeadPixelsFromImage(image: Image) =
+public fun getSecondHeadPixelsFromImage(image: Image): HeadArray =
     getPixelsFromImage(image, SECOND_HEAD_OFFSET_X, SECOND_HEAD_OFFSET_Y)
 
 private fun getPixelsFromImage(image: Image, offsetX: Int, offsetY: Int): HeadArray {
@@ -38,7 +38,7 @@ private fun getPixelsFromImage(image: Image, offsetX: Int, offsetY: Int): HeadAr
     return rows
 }
 
-fun convertImageToBufferedImage(image: Image): BufferedImage {
+public fun convertImageToBufferedImage(image: Image): BufferedImage {
     return if (image is BufferedImage) {
         image
     } else {
@@ -58,7 +58,7 @@ fun convertImageToBufferedImage(image: Image): BufferedImage {
  *
  * @throws IOException if it cannot be downloaded within the timeouts or is no image
  */
-suspend fun getImageFromUrl(url: URL): Image = withContext(Dispatchers.IO) {
+public suspend fun getImageFromUrl(url: URL): Image = withContext(Dispatchers.IO) {
     val connection = url.openConnection()
 
     connection.connectTimeout = HTTP_TIMEOUT_MILLIS

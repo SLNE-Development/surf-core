@@ -58,10 +58,13 @@ object PlayerSessionLifecycle {
         return session
     }
 
-    /** Moves [current] to the backend server [server]; `null` if [current] is no longer the stored session. */
+    /**
+     * Moves [current] to the backend server [server]. If Redis lost the session or holds a diverged
+     * copy of it, it is stored again; `null` if another connection of the player replaced it.
+     */
     suspend fun switchServer(current: PlayerSession, server: String): PlayerSession? {
         val updated = current.copy(currentServerName = server)
-        return updated.takeIf { PlayerSessionService.replace(current, updated) }
+        return updated.takeIf { PlayerSessionService.replace(current, updated) || PlayerSessionService.reassert(updated) }
     }
 
     /**

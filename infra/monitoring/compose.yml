@@ -174,6 +174,9 @@ services:
       # Public URL without the container port (SERVICE_URL_GLITCHTIP_8000 carries ":8000", which
       # would end up in every DSN). Must match the domain set for this service in Coolify.
       GLITCHTIP_DOMAIN: ${GLITCHTIP_DOMAIN:-https://glitchtip.slne.dev}
+      # Behind Cloudflare/Traefik Django sees plain HTTP, so the HTTPS origin must be trusted
+      # explicitly or every login POST fails the CSRF origin check.
+      CSRF_TRUSTED_ORIGINS: ${GLITCHTIP_CSRF_TRUSTED_ORIGINS:-https://glitchtip.slne.dev}
       SERVER_ROLE: all_in_one
       SECRET_KEY: ${SERVICE_BASE64_64_GLITCHTIPSECRET}
       DATABASE_URL: postgres://glitchtip:${SERVICE_PASSWORD_GLITCHTIPDB}@glitchtip-postgres:5432/glitchtip
@@ -190,7 +193,7 @@ services:
       LOG_LEVEL: ${GLITCHTIP_LOG_LEVEL:-WARNING}
       ENABLE_ADMIN: "False"
       ENABLE_OPENAPI: "False"
-      GLITCHTIP_ENABLE_MCP: "False"
+      GLITCHTIP_ENABLE_MCP: "True"
     volumes:
       - glitchtip-uploads:/code/uploads
 

@@ -34,11 +34,24 @@ data class SettingKeyDisplay(
     fun optionOf(value: String): SettingOption? =
         options.firstOrNull { it.value.equals(value, ignoreCase = true) }
 
+    /**
+     * The option [value] stands for (ignoring case) whose [SettingOption.linkedValues] all match
+     * [valueOf] (the current value of another setting by name), or `null` if there is none.
+     */
+    fun optionOf(value: String, valueOf: (settingName: String) -> String?): SettingOption? =
+        options.firstOrNull { option ->
+            option.value.equals(value, ignoreCase = true) &&
+                    option.linkedValues.all { (name, linked) -> valueOf(name).equals(linked, ignoreCase = true) }
+        }
+
     /** The value after [value] in [options], wrapping around; the first option for unknown values. */
     fun nextValue(value: String): String {
         val index = options.indexOfFirst { it.value.equals(value, ignoreCase = true) }
         return options[(index + 1) % options.size].value
     }
+
+    /** The option after [option] in [options], wrapping around; the first option for unknown ones. */
+    fun nextOption(option: SettingOption): SettingOption = options[(options.indexOf(option) + 1) % options.size]
 
     companion object {
         /** The options of a setting that is either on or off. */
@@ -54,8 +67,15 @@ data class SettingKeyDisplay(
  *
  * @property value the stored value
  * @property labelKey the translation key of the name players see for it
+ * @property linkedValues values of other settings (by name) this option also stands for: it is
+ * shown as selected only while they have these values, and selecting it stores them too. Lets one
+ * menu entry cover several settings, such as private messages on, friends only or off.
  */
-data class SettingOption(val value: String, val labelKey: String) {
+data class SettingOption(
+    val value: String,
+    val labelKey: String,
+    val linkedValues: Map<String, String> = emptyMap(),
+) {
     /** The name of this option in [language], as plain text. */
     fun label(language: String) = SurfTranslations.translator.raw(labelKey, language)
 }

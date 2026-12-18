@@ -1,12 +1,10 @@
 package dev.slne.surf.core.core.client.minimap.config
 
 import dev.slne.surf.core.core.client.config.ConfigStore
+import dev.slne.surf.core.core.client.config.FakeConfigRpc
 import dev.slne.surf.core.core.client.minimap.xaero.XaeroServerProfile
-import dev.slne.surf.core.core.common.config.ConfigEntry
 import dev.slne.surf.core.core.common.config.ConfigIdentity
-import dev.slne.surf.core.core.common.config.rpc.ConfigRpcService
 import java.nio.file.Path
-import kotlin.io.path.exists
 import kotlin.io.path.writeText
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -73,79 +71,42 @@ class CompanionConfigsTest {
     }
 
     @Test
-    fun `the store migrates the files, applies per-server rules and publishes them on reload`(@TempDir folder: Path) = runBlocking {
+    fun `the files are written from the store and publish their edits on reload`(@TempDir folder: Path) = runBlocking {
         val rpc = FakeConfigRpc()
+        // Per-server mod rules, as admins set them while the config was in the store.
+        rpc.set("minimap", "global", "xaero.minimap.display_radar", "false", "admin")
+        rpc.set("minimap", "server:survival01", "config.disable-maps", "true", "admin")
+        rpc.set("minimap", "server:lobby01", "config.tracker.friends", "true", "admin")
         ConfigStore.rpcOverride = rpc
         ConfigStore.start(ConfigIdentity("survival01", "survival"), folder)
 
-        val xaeroFile = folder.resolve("xaero.yml")
-        xaeroFile.writeText(
-            """
-            minimap:
-              display_radar: false
-            """.trimIndent()
-        )
+        val files = folder.resolve("minimap")
+        CompanionConfigs.init(files)
 
-        CompanionConfigs.init(folder)
-
-        assertEquals(mapOf<String, Any>("display_radar" to false), CompanionConfigs.current.xaeroProfile.minimap.values)
-        assertFalse(xaeroFile.exists())
-        assertTrue(folder.resolve("xaero.yml.migrated").exists())
-        // Defaults are seeded per section.
         assertEquals(
-            setOf("config", "xaero", "journeymap", "voxelmap"),
-            rpc.entries.filter { it.feature == "minimap" && it.scope == "global" }.map { it.key.substringBefore('.') }.toSet()
+            setOf("config.yml", "xaero.yml", "journeymap.yml", "voxelmap.yml"),
+            files.toFile().list()!!.toSet()
         )
+        assertTrue(CompanionConfigs.current.config.disableMaps)
+        assertFalse(CompanionConfigs.current.config.tracker.friends)
+        assertEquals(mapOf<String, Any>("display_radar" to false), CompanionConfigs.current.xaeroProfile.minimap.values)
 
-        var changed: CompanionSettings? = null
-        CompanionConfigs.onChange { changed = it }
+        val changed = mutableListOf<CompanionSettings>()
+        CompanionConfigs.onChange { changed += it }
 
-        // A per-server mod rule, as an admin sets it with /surfcore config set … --server survival01.
-        rpc.set("minimap", "server:survival01", "config.global-settings.cave-mode", "false", "admin")
-        rpc.set("minimap", "server:survival01", "config.disable-maps", "true", "admin")
-        rpc.set("minimap", "server:lobby01", "config.tracker.friends", "true", "admin")
-
+        files.resolve("config.yml").writeText("global-settings:\n  cave-mode: false\n")
         val result = CompanionConfigs.reload()
 
         assertIs<ReloadResult.Reloaded>(result)
         assertSame(result.settings, CompanionConfigs.current)
-        assertSame(result.settings, changed)
-        assertTrue(result.config.disableMaps)
-        assertFalse(result.config.tracker.friends)
+        assertSame(result.settings, changed.single())
+        assertFalse(result.config.disableMaps)
         assertEquals(mapOf<String, Any>("display_radar" to false, "minimap_cave_mode_allowed" to false), result.profile.minimap.values)
         assertEquals(mapOf("caveMapping" to "NONE"), result.journeyMapProfile.values)
-    }
 
-    /** In-memory stand-in for the microservice. */
-    private class FakeConfigRpc : ConfigRpcService {
-        val entries = mutableListOf<ConfigEntry>()
-
-        override suspend fun entriesFor(server: String, category: String) =
-            entries.filter { ConfigIdentity(server, category).applies(it.scope) }
-
-        override suspend fun entriesOf(feature: String) = entries.filter { it.feature == feature }
-
-        override suspend fun seedDefaults(feature: String, defaults: Map<String, String>): List<String> {
-            val missing = defaults.filterKeys { key -> entries.none { it.feature == feature && it.scope == "global" && it.key == key } }
-            missing.forEach { (key, value) -> entries += ConfigEntry(feature, "global", key, value) }
-            return missing.keys.toList()
-        }
-
-        override suspend fun set(feature: String, scope: String, key: String, value: String, author: String): ConfigEntry {
-            entries.removeIf { it.feature == feature && it.scope == scope && it.key == key }
-            return ConfigEntry(feature, scope, key, value, 1, author).also { entries += it }
-        }
-
-        override suspend fun setAll(feature: String, scope: String, values: Map<String, String>, author: String): Int {
-            values.forEach { (key, value) -> set(feature, scope, key, value, author) }
-            return values.size
-        }
-
-        override suspend fun reset(feature: String, scope: String, key: String, default: String?, author: String): Int {
-            val removed = entries.count { it.feature == feature && it.scope == scope && it.key == key }
-            entries.removeIf { it.feature == feature && it.scope == scope && it.key == key }
-            if (default != null) entries += ConfigEntry(feature, scope, key, default)
-            return removed
-        }
+        files.resolve("xaero.yml").writeText("minimap: [broken\n")
+        assertIs<ReloadResult.Failed>(CompanionConfigs.reload())
+        assertSame(result.settings, CompanionConfigs.current)
+        assertEquals(1, changed.size)
     }
 }

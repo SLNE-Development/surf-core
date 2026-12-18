@@ -29,6 +29,8 @@ config.import.invalid-yaml: '<error-prefix/><error>{file} ist kein gültiges YAM
 config.import.unchanged: '<info-prefix/><info>Nichts geändert.</info>'
 config.import.done: '<success-prefix/><success>Importiert in </success><var>{scope}</var><success>: </success><var>{keys}</var>'
 
+config.file.managed: '<error-prefix/><error>{path} steht auf jedem Server in einer Datei im Ordner </error><var>{feature}</var><error> des Plugins. Bearbeite sie dort und lade sie mit </error><key>/surfcore {feature} reload</key><error> neu.</error>'
+
 config.validate.switch-boolean: '<error-prefix/><error>Feature-Schalter sind true oder false.</error>'
 config.validate.not-object: '<error-prefix/><error>{path} muss ein Objekt sein.</error>'
 config.validate.mismatch: '<error-prefix/><error>Der Wert passt nicht zu {path}: {error}</error>'

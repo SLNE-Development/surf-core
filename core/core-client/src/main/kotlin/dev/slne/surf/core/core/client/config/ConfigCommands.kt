@@ -95,10 +95,12 @@ object ConfigCommands {
         val args = parseOrFail(arguments) ?: return failure(language, "config.argument.scope-help")
         val path = args.words.firstOrNull()
         if (path != null && !isValidPath(path)) return invalidPath(language, path)
+        if (FileConfigs.manages(feature, path)) return inFile(language, feature, path)
 
         val effective = effectiveTree(feature)
         val value = if (path == null) effective else ConfigTree.get(effective, path)
         val entries = ConfigStore.rpcService.entriesOf(feature)
+            .filterNot { FileConfigs.manages(feature, it.key) }
             .filter { path == null || it.key == path || it.key.startsWith("$path.") || path.startsWith("${it.key}.") }
             .sortedWith(compareBy({ ConfigScope.parse(it.scope)?.precedence ?: 9 }, { it.scope }, { it.key }))
 
@@ -137,6 +139,7 @@ object ConfigCommands {
         val path = args.words.first()
         if (!isValidPath(path)) return invalidPath(language, path)
         val value = parseValue(args.valueAfter(path))
+        if (FileConfigs.manages(feature, path)) return inFile(language, feature, path)
 
         // A typo in the feature name would write entries nobody reads: the feature must run here
         // or have entries in the store (seeded by a server that runs it).
@@ -157,6 +160,7 @@ object ConfigCommands {
         val args = parseOrFail(arguments) ?: return failure(language, "config.argument.scope-help")
         val path = args.words.firstOrNull() ?: return failure(language, "config.reset.usage")
         if (!isValidPath(path)) return invalidPath(language, path)
+        if (FileConfigs.manages(feature, path)) return inFile(language, feature, path)
         val default = if (args.scope == ConfigScope.Global) defaultOf(feature, path) else null
         val removed = ConfigStore.rpcService.reset(feature, args.scope.key, path, default?.toString(), author)
         return reply(
@@ -172,6 +176,7 @@ object ConfigCommands {
     /** Writes the effective config of [feature] for the scope to `config-export/<feature>.yml`. */
     suspend fun export(language: String, feature: String, arguments: String): CommandOutcome {
         val args = parseOrFail(arguments) ?: return failure(language, "config.argument.scope-help")
+        if (FileConfigs.manages(feature, null)) return inFile(language, feature, null)
         val tree = treeAt(feature, args.scope, ConfigStore.rpcService.entriesOf(feature))
         val file = exportFile(feature)
         file.parent.createDirectories()
@@ -192,6 +197,7 @@ object ConfigCommands {
      */
     suspend fun import(language: String, feature: String, arguments: String, author: String): CommandOutcome {
         val args = parseOrFail(arguments) ?: return failure(language, "config.argument.scope-help")
+        if (FileConfigs.manages(feature, null)) return inFile(language, feature, null)
         val file = exportFile(feature)
         if (!file.exists()) return failure(language, "config.import.missing-file", "file" to file.toString())
         val imported = try {
@@ -202,6 +208,7 @@ object ConfigCommands {
         val current = treeAt(feature, args.scope, ConfigStore.rpcService.entriesOf(feature))
         val changed = imported.filter { (key, value) -> current[key] != value }
         if (changed.isEmpty()) return reply(SurfTranslations.translate(language, "config.import.unchanged"))
+        changed.keys.firstOrNull { FileConfigs.manages(feature, it) }?.let { return inFile(language, feature, it) }
         for ((key, value) in changed) validateLocally(language, feature, key, value)?.let { return failure(it) }
 
         ConfigStore.rpcService.setAll(feature, args.scope.key, changed.mapValues { (_, v) -> v.toString() }, author)
@@ -217,6 +224,17 @@ object ConfigCommands {
     private fun failure(language: String, key: String, vararg placeholders: Pair<String, Any?>): CommandOutcome =
         failure(SurfTranslations.translate(language, key, *placeholders))
 
+    /** The refusal for a config that is a file on each server, see [FileConfigs]. */
+    private fun inFile(language: String, feature: String, path: String?) = failure(
+        language, "config.file.managed",
+        "path" to feature + (path?.let { ".$it" } ?: ""),
+        "feature" to feature,
+    )
+
+    /** [tree] without the part of [feature] that is in a file. */
+    private fun withoutFileConfigs(feature: String, tree: JsonObject) =
+        JsonObject(tree.filterKeys { !FileConfigs.manages(feature, it) })
+
     private fun isValidPath(path: String) = runCatching { ConfigTree.segments(path) }.isSuccess
 
     private suspend fun isKnownFeature(feature: String): Boolean =
@@ -229,7 +247,10 @@ object ConfigCommands {
         val configs = ConfigStore.configsOf(feature)
         return if (configs.isEmpty()) {
             val entries = ConfigStore.entries
-            ConfigTree.resolve(feature, defaultsFor(feature, entries), entries, ConfigStore.identity.scopes)
+            withoutFileConfigs(
+                feature,
+                ConfigTree.resolve(feature, defaultsFor(feature, entries), entries, ConfigStore.identity.scopes)
+            )
         } else {
             configs.fold(JsonObject(emptyMap())) { tree, config ->
                 val value: JsonElement = config.json
@@ -246,7 +267,7 @@ object ConfigCommands {
             is ConfigScope.Category -> listOf(ConfigScope.Global, scope)
             is ConfigScope.Server -> if (scope.name == identity.server) identity.scopes else listOf(ConfigScope.Global, scope)
         }
-        return ConfigTree.resolve(feature, defaultsFor(feature, entries), entries, scopes)
+        return withoutFileConfigs(feature, ConfigTree.resolve(feature, defaultsFor(feature, entries), entries, scopes))
     }
 
     /**

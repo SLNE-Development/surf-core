@@ -1,14 +1,14 @@
 package dev.slne.surf.core.paper.discordlink
 
-import dev.slne.surf.core.core.client.config.ConfigStore
-import dev.slne.surf.core.core.client.config.StoredConfig
+import dev.slne.surf.core.core.client.config.FileConfig
+import dev.slne.surf.core.core.client.config.FileConfigs
 import org.spongepowered.configurate.objectmapping.ConfigSerializable
 import org.spongepowered.configurate.objectmapping.meta.Comment
 
 /**
- * The config of the `discord-link` gate, in the config store as feature `discord-link`. The gate
- * is off unless switched on (usually per server: `/surfcore discord-link enable` writes
- * `server:<name>`), because the former plugin was only installed on the survival servers.
+ * The config of the `discord-link` gate, in `discord-link/config.yml` on each server. The gate is
+ * off unless switched on there (`/surfcore discord-link enable` does), because the former plugin
+ * was only installed on the survival servers.
  */
 @ConfigSerializable
 data class DiscordLinkConfig(
@@ -19,17 +19,13 @@ data class DiscordLinkConfig(
 )
 
 object DiscordLinkConfigFile {
-    lateinit var stored: StoredConfig<DiscordLinkConfig>
+    lateinit var file: FileConfig<DiscordLinkConfig>
         private set
 
-    /** The former `discord-link/config.yml` (phase A's local file) is migrated once. */
     suspend fun init() {
-        stored = ConfigStore.register(
-            PaperDiscordLinkFeature.name,
-            legacyFile = PaperDiscordLinkFeature.dataPath.resolve("config.yml"),
-        )
+        file = FileConfigs.register(PaperDiscordLinkFeature.name, PaperDiscordLinkFeature.dataPath.resolve("config.yml"))
     }
 }
 
-/** Read on use, so edits in the store apply without a restart. */
-val discordLinkConfig: DiscordLinkConfig get() = DiscordLinkConfigFile.stored.value
+/** Read on use, so a reload applies without a restart. */
+val discordLinkConfig: DiscordLinkConfig get() = DiscordLinkConfigFile.file.value

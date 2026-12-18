@@ -1,8 +1,9 @@
 # Config store and feature switches
 
-Plan: [surf-core-merge-plan.md §6, §9](surf-core-merge-plan.md). Every feature's configuration lives
-in one table owned by the microservice instead of YAML files on every server. Edits reach every
-server at runtime through the change bus ([change-events.md](change-events.md)).
+Plan: [surf-core-merge-plan.md §6, §9](surf-core-merge-plan.md). The configuration shared by servers
+lives in one table owned by the microservice instead of YAML files on every server. Edits reach
+every server at runtime through the change bus ([change-events.md](change-events.md)). Configs that
+differ on every server are files there, see [Configs in files](#configs-in-files).
 
 ## Table
 
@@ -93,6 +94,31 @@ the value is taken as typed, spaces included.
 | `reset <feature> <path> [scope]` | removes the entry (and deeper ones) in that scope; in `global` a top-level key is written back with the default |
 | `export <feature> [scope]` | writes what a server in that scope sees to `plugins/surf-core-*/config-export/<feature>.yml` |
 | `import <feature> [scope]` | reads that file and sets every top-level key that differs in that scope |
+
+## Configs in files
+
+These configs are YAML files in `plugins/surf-core-*/<feature>/` on each server, not in the store:
+
+| Feature | File | Formerly in the store | Reload |
+|---|---|---|---|
+| `discord-link` (Paper) | `config.yml` | whole feature | `/surfcore discord-link reload` |
+| `essentials` (Minestom: `/spawn`) | `config.yml` | section `minestom` | `/surfcore essentials reload` |
+| `minimap` | `config.yml`, `xaero.yml`, `journeymap.yml`, `voxelmap.yml` | sections `config`, `xaero`, `journeymap`, `voxelmap` | `/surfcore minimap reload` |
+| `playtime` | `config.yml` | whole feature | `/surfcore playtime reload` |
+| `queue` (not the proxy) | `config.yml` | section `server` | `/surfcore queue reload` |
+| `vanish` (Paper) | `config.yml` | whole feature | `/surfcore vanish reload` |
+
+- **Missing file**: the server writes it with the values the store holds for it (global, category and
+  server entries over the defaults). So the first start after the update takes over what was
+  configured in 3.0 to 3.3, without the old `*.migrated` files. If the microservice is unreachable,
+  the values of the cache are used in memory and the file is written once the store answers.
+- **Existing file**: only the file counts; the store is not read.
+- **Invalid file**: never overwritten. At the start the store's values are used until it is fixed, on
+  a reload the previous values stay; the error is in the console.
+- The old entries stay in the store, because servers that were not updated yet, and new servers
+  without a file, still take their values from it. `/surfcore config …` refuses these paths.
+- `/surfcore discord-link enable|disable|membership` write the file of that server.
+- In code: `FileConfigs.register(...)` (core-client); list the feature in `FileConfigs.managed`.
 
 ## Feature switches (§6)
 

@@ -33,8 +33,10 @@ object QueueCommands {
     }
 
     suspend fun reload(language: String): CommandOutcome {
-        val millis = measureTimeMillis { SurfQueueConfig.reload() }
-        return reply(CommandMessages.configReloaded("queue", millis, language))
+        var reloaded: Boolean
+        val millis = measureTimeMillis { reloaded = SurfQueueConfig.reload() }
+        if (!reloaded) return failure(CommandMessages.configReloadFailed(SurfQueueConfig.FEATURE, language = language))
+        return reply(CommandMessages.configReloaded(SurfQueueConfig.FEATURE, millis, language))
     }
 
     suspend fun list(language: String, serverName: String, page: Int): CommandOutcome {

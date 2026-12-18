@@ -1,13 +1,15 @@
 package dev.slne.surf.core.core.client.minimap.config
 
 import dev.slne.surf.api.core.util.logger
-import dev.slne.surf.core.core.client.config.ConfigStore
-import dev.slne.surf.core.core.client.config.StoredConfig
+import dev.slne.surf.core.core.client.config.FileConfig
+import dev.slne.surf.core.core.client.config.FileConfigs
 import dev.slne.surf.core.core.client.minimap.platform.MinimapPlatform
 import java.nio.file.Path
 import java.util.concurrent.CopyOnWriteArrayList
 import kotlin.time.Duration
 import kotlin.time.TimeSource
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 
 /**
  * The outcome of [CompanionConfigs.reload].
@@ -27,19 +29,17 @@ sealed interface ReloadResult {
     }
 
     /**
-     * The config store could not be reached; every section keeps the config it had before.
+     * A file could not be loaded (see the console); every section keeps the config it had before.
      */
     data class Failed(override val duration: Duration) : ReloadResult
 }
 
 /**
- * The companion's config, stored in the config store as feature `minimap` with one section per former file:
- * `config` (every map mod, former `config.yml`), `xaero` (`xaero.yml`), `journeymap` (`journeymap.yml`) and
- * `voxelmap` (`voxelmap.yml`). The former files are migrated once. Per-server mod rules are set with
- * `/surfcore config set minimap <path> <value> --server <s>`.
+ * The companion's config, in four files in the `minimap` folder of each server: `config.yml` (every map mod),
+ * `xaero.yml`, `journeymap.yml` and `voxelmap.yml`.
  *
- * Edits reach every server at runtime: [current] is rebuilt and the [onChange] listeners (the platforms, which
- * sync every player again) are called.
+ * Edits apply with `/surfcore minimap reload`: [current] is rebuilt and the [onChange] listeners (the platforms,
+ * which sync every player again) are called.
  */
 object CompanionConfigs {
     const val FEATURE = "minimap"
@@ -47,10 +47,17 @@ object CompanionConfigs {
     private val log = logger()
     private val listeners = CopyOnWriteArrayList<(CompanionSettings) -> Unit>()
 
-    private lateinit var main: StoredConfig<MinimapCompanionConfig>
-    private lateinit var xaero: StoredConfig<XaeroConfig>
-    private lateinit var journeyMap: StoredConfig<JourneyMapConfig>
-    private lateinit var voxelMap: StoredConfig<VoxelMapConfig>
+    private lateinit var main: FileConfig<MinimapCompanionConfig>
+    private lateinit var xaero: FileConfig<XaeroConfig>
+    private lateinit var journeyMap: FileConfig<JourneyMapConfig>
+    private lateinit var voxelMap: FileConfig<VoxelMapConfig>
+
+    private val files get() = listOf(main, xaero, journeyMap, voxelMap)
+
+    /** Set while [reload] loads the files one by one, so the listeners are called once for all four. */
+    @Volatile
+    private var reloading = false
+    private val reloadLock = Mutex()
 
     @Volatile
     private var settings: CompanionSettings? = null
@@ -62,39 +69,44 @@ object CompanionConfigs {
         get() = settings ?: error("The companion's config is not loaded yet")
 
     /**
-     * Registers the four sections in the config store and checks the global settings and the options of the map
-     * mods, so their warnings and the options the global settings override show up at startup.
+     * Loads the four files and checks the global settings and the options of the map mods, so their warnings and
+     * the options the global settings override show up at startup.
      */
     suspend fun init(dataPath: Path = MinimapPlatform.dataPath) {
-        main = ConfigStore.register(FEATURE, "config", dataPath.resolve("config.yml"))
-        xaero = ConfigStore.register(FEATURE, "xaero", dataPath.resolve("xaero.yml"))
-        journeyMap = ConfigStore.register(FEATURE, "journeymap", dataPath.resolve("journeymap.yml"))
-        voxelMap = ConfigStore.register(FEATURE, "voxelmap", dataPath.resolve("voxelmap.yml"))
+        main = FileConfigs.register(FEATURE, dataPath.resolve("config.yml"), "config")
+        xaero = FileConfigs.register(FEATURE, dataPath.resolve("xaero.yml"), "xaero")
+        journeyMap = FileConfigs.register(FEATURE, dataPath.resolve("journeymap.yml"), "journeymap")
+        voxelMap = FileConfigs.register(FEATURE, dataPath.resolve("voxelmap.yml"), "voxelmap")
         settings = snapshot()
 
-        for (stored in listOf(main, xaero, journeyMap, voxelMap)) {
-            stored.onChange { changed() }
+        for (file in files) {
+            file.onChange { if (!reloading) changed() }
         }
     }
 
     /**
-     * Calls [listener] with the new settings whenever an admin edits the config anywhere in the network.
+     * Calls [listener] with the new settings whenever the files were loaded again.
      */
     fun onChange(listener: (CompanionSettings) -> Unit) {
         listeners += listener
     }
 
     /**
-     * Loads the config of the feature from the config store again. Changed sections become [current] (and are
-     * checked, which logs their warnings) and reach the [onChange] listeners; the caller syncs every player again
-     * anyway. When the microservice cannot be reached the result is [ReloadResult.Failed] and nothing changes.
+     * Loads the four files again. They become [current] together (and are checked, which logs their warnings) and
+     * reach the [onChange] listeners; the caller syncs every player again anyway. When one of them cannot be
+     * loaded the result is [ReloadResult.Failed] and [current] stays as it is.
      */
-    suspend fun reload(): ReloadResult {
+    suspend fun reload(): ReloadResult = reloadLock.withLock {
         val start = TimeSource.Monotonic.markNow()
-        if (!ConfigStore.reloadFeature(FEATURE)) {
-            return ReloadResult.Failed(start.elapsedNow())
+        reloading = true
+        val loaded = try {
+            files.map { it.reload() }.all { it }
+        } finally {
+            reloading = false
         }
-        return ReloadResult.Reloaded(current, start.elapsedNow())
+        if (!loaded) return@withLock ReloadResult.Failed(start.elapsedNow())
+        changed()
+        ReloadResult.Reloaded(current, start.elapsedNow())
     }
 
     @Synchronized

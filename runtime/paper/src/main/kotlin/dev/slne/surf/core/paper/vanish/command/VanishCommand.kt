@@ -9,6 +9,7 @@ import dev.slne.surf.core.core.client.i18n.sendTranslated
 import dev.slne.surf.core.core.common.permission.CorePermissions
 import dev.slne.surf.core.paper.command.PaperAdminAction
 import dev.slne.surf.core.paper.command.anyExecutorSuspend
+import dev.slne.surf.core.paper.command.failCommand
 import dev.slne.surf.core.paper.vanish.config.reloadVanishConfig
 import dev.slne.surf.core.paper.vanish.service.VanishService
 import dev.slne.surf.core.paper.vanish.util.isVanished
@@ -44,7 +45,9 @@ fun vanishAdminActions() = listOf(
 
     PaperAdminAction("reload", CorePermissions.Vanish.ADMIN_RELOAD, "vanish.admin.help.reload") {
         anyExecutorSuspend { sender, _ ->
-            val millis = measureTimeMillis { reloadVanishConfig() }
+            var reloaded: Boolean
+            val millis = measureTimeMillis { reloaded = reloadVanishConfig() }
+            if (!reloaded) failCommand(CommandMessages.configReloadFailed("vanish", language = sender.language()))
             sender.sendMessage(CommandMessages.configReloaded("vanish", millis, sender.language()))
         }
     },

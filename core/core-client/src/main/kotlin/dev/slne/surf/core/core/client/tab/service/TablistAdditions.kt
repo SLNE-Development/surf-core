@@ -11,7 +11,8 @@ import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver
 /**
  * Renders the header and the footer and sends them only when they actually changed.
  *
- * @param templates the currently configured templates
+ * @param templates the current templates of every language
+ * @param languageOf the language a player is shown the header and the footer in
  * @param captureValues takes a snapshot of everything the tablist fills its own placeholders with
  * @param onlinePlayers everybody who should be shown a header and a footer
  * @param onlinePlayerCount how many players are online, without building the collection
@@ -19,7 +20,8 @@ import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver
  * @param runUpdates schedules an update on the scope updates must run on
  */
 class TablistAdditions(
-    private val templates: () -> TablistTemplates,
+    private val templates: () -> LocalizedTemplates,
+    private val languageOf: (TabViewer) -> String,
     private val captureValues: () -> TablistValues,
     private val onlinePlayers: () -> Collection<TabViewer>,
     private val onlinePlayerCount: () -> Int,
@@ -49,7 +51,7 @@ class TablistAdditions(
      * Brings [player]'s header and footer up to date right away.
      */
     fun invalidatePlayer(player: TabViewer) {
-        val templates = templates()
+        val templates = templates().of(languageOf(player))
         val values = captureValues()
         val placeholders = renderer.placeholders(values)
 
@@ -76,15 +78,20 @@ class TablistAdditions(
         val values = captureValues()
         val placeholders = renderer.placeholders(values)
 
-        val sharedHeader = shared(templates.header, values, placeholders)
-        val sharedFooter = shared(templates.footer, values, placeholders)
+        // Rendered once per language, when the first player with it comes up.
+        val shared = HashMap<TablistTemplates, Pair<Component?, Component?>>()
 
         for (player in onlinePlayers()) {
+            val template = templates.of(languageOf(player))
+            val (header, footer) = shared.getOrPut(template) {
+                shared(template.header, values, placeholders) to shared(template.footer, values, placeholders)
+            }
+
             send(
                 player,
                 values,
-                sharedHeader ?: renderer.render(templates.header.source, player, placeholders),
-                sharedFooter ?: renderer.render(templates.footer.source, player, placeholders)
+                header ?: renderer.render(template.header.source, player, placeholders),
+                footer ?: renderer.render(template.footer.source, player, placeholders)
             )
         }
 
@@ -96,7 +103,7 @@ class TablistAdditions(
     }
 
     /**
-     * The component of [template] that every player can be shown, or `null` when it has to be
+     * The component of [template] that every player of its language can be shown, or `null` when it has to be
      * rendered per player.
      */
     private fun shared(

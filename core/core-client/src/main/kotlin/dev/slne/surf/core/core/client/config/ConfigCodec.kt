@@ -52,5 +52,11 @@ class ConfigCodec<T : Any>(private val type: Class<T>, directory: Path, name: St
         return manager.reloadFromFile()
     }
 
+    /** Removes the effective-config file, when this codec was only needed for a conversion. */
+    @Synchronized
+    internal fun deleteFile() {
+        file.deleteIfExists()
+    }
+
     private fun read(): JsonObject = ConfigTree.parse(file.readText()) as JsonObject
 }

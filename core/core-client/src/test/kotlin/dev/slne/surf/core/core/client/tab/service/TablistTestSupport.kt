@@ -32,7 +32,13 @@ internal class TestTablist(header: String, footer: String) {
 
     val players = CopyOnWriteArrayList<TestPlayer>()
 
+    /** The German templates, shown to everybody while there are no [englishTemplates]. */
     var templates = TablistTemplates.analyze(header, footer, miniMessage)
+
+    var englishTemplates: TablistTemplates? = null
+
+    /** The language of every player who does not speak German. */
+    val languages = HashMap<UUID, String>()
 
     /** Runs once per update, before anything is read. */
     var beforeUpdate: () -> Unit = {}
@@ -51,7 +57,8 @@ internal class TestTablist(header: String, footer: String) {
     val renderer = TestRenderer()
 
     val additions = TablistAdditions(
-        templates = { templates },
+        templates = { LocalizedTemplates(mapOf("de" to templates) + listOfNotNull(englishTemplates).map { "en" to it }) },
+        languageOf = { languages[it.uuid] ?: "de" },
         captureValues = {
             beforeUpdate()
             TablistValues(

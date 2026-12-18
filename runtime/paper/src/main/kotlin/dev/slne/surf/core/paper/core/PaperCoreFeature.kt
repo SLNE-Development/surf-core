@@ -8,6 +8,7 @@ import dev.slne.surf.core.core.common.event.SurfEventBus
 import dev.slne.surf.core.core.common.server.SurfServerService
 import dev.slne.surf.core.core.client.server.ServerLifecycle
 import dev.slne.surf.core.paper.PaperFeature
+import dev.slne.surf.core.paper.command.registerAdminShortcuts
 import dev.slne.surf.core.paper.event.SurfServerEventListener
 import dev.slne.surf.core.paper.hub.hubCommand
 import dev.slne.surf.core.paper.hub.whereAmICommand
@@ -44,6 +45,8 @@ object PaperCoreFeature : PaperFeature {
 
         whereAmICommand()
         hubCommand()
+        // the former /nlist, /ninfo, … as shortcuts of /surfcore network
+        registerAdminShortcuts(adminSubtrees())
 
         PlayerConnectListener.register()
         PlayerConnectListener.closeStaleStandaloneSessions()

@@ -108,11 +108,12 @@ object PlayerSessionLifecycle {
 
     /**
      * Writes [server] into [current] without announcing anything (the server a proxy chose but the
-     * player has not reached yet, or a repair); `null` if [current] is no longer the stored session.
+     * player has not reached yet). If Redis lost the session or holds a diverged copy of it, it is
+     * stored again; `null` if another connection of the player replaced it.
      */
     suspend fun switchServer(current: PlayerSession, server: String): PlayerSession? {
         val updated = onServer(current, server)
-        return updated.takeIf { sessions().replace(current, updated) }
+        return updated.takeIf { sessions().replace(current, updated) || sessions().reassert(updated) }
     }
 
     /**

@@ -11,7 +11,10 @@ import dev.slne.surf.core.core.client.connection.ConnectionKickMessages
 import dev.slne.surf.core.core.client.i18n.language
 import dev.slne.surf.core.core.client.network.HubCommands
 import dev.slne.surf.core.core.common.permission.CorePermissions
+import dev.slne.surf.core.core.client.player.SessionAvailability
+import dev.slne.surf.core.core.client.player.awaitSession
 import dev.slne.surf.core.core.common.player.PlayerSessionService
+import dev.slne.surf.core.core.common.player.redis.SurfPlayerResyncRedisEvent
 import dev.slne.surf.core.core.common.util.runCatchingCancellable
 import dev.slne.surf.monitoring.error.SurfErrorReporter
 import dev.slne.surf.core.core.common.transfer.PlayerProxyConnectionResultWatcher
@@ -24,9 +27,7 @@ import io.papermc.paper.event.connection.configuration.AsyncPlayerConnectionConf
 import io.papermc.paper.event.player.PlayerClientLoadedWorldEvent
 import java.util.*
 import kotlin.time.Duration
-import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
 import kotlinx.coroutines.withTimeoutOrNull
@@ -264,23 +265,13 @@ object PlayerConnectListener : Listener {
     private fun awaitPlayerState(uuid: UUID): Boolean {
         return runCatching {
             runBlocking {
-                withTimeout(SESSION_TIMEOUT) {
-                    val remote = PlayerSessionService.findRemote(uuid)
-                        ?: return@withTimeout false
-
-                    val expectedSessionId = remote.sessionId
-
-                    while (true) {
-                        if (PlayerSessionService.find(uuid)?.sessionId == expectedSessionId) {
-                            return@withTimeout true
-                        }
-
-                        delay(20.milliseconds)
-                    }
-
-                    @Suppress("KotlinUnreachableCode")
-                    true
+                val availability = PlayerSessionService.awaitSession(uuid, SESSION_TIMEOUT) {
+                    CoreInstance.redisApi.publishEvent(SurfPlayerResyncRedisEvent)
                 }
+                if (availability != SessionAvailability.READY) {
+                    plugin.componentLogger.warn("No usable session for $uuid during configuration: $availability")
+                }
+                availability == SessionAvailability.READY
             }
         }.getOrElse { throwable ->
             plugin.componentLogger.warn(

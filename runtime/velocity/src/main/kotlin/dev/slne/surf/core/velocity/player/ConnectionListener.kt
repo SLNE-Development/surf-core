@@ -13,6 +13,9 @@ import dev.slne.surf.core.api.server.SurfProxyServer
 import dev.slne.surf.core.core.client.connection.ConnectionKickMessages
 import dev.slne.surf.core.core.client.i18n.language
 import dev.slne.surf.core.core.client.player.PlayerSessionLifecycle
+import dev.slne.surf.core.core.client.player.reassert
+import dev.slne.surf.core.core.common.player.PlayerSession
+import dev.slne.surf.core.core.common.player.PlayerSessionService
 import dev.slne.surf.monitoring.error.SurfErrorReporter
 import dev.slne.surf.core.velocity.VelocityFeature
 import dev.slne.surf.core.velocity.player.auth.AuthenticationListener
@@ -123,7 +126,7 @@ object ConnectionListener {
         if (previousServer == null) {
             // The player arrived: announces the network join (Velocity may have fallen back to
             // another server than the one chosen as initial).
-            arrive(event.player, toServer)
+            arrive(event.player, toServer, from = null)
             dispatch("network join") { it.onNetworkJoin(event.player, toServer) }
             return
         }
@@ -179,18 +182,38 @@ object ConnectionListener {
             return
         }
 
-        VelocityPlayerSessionRegistry.replace(
-            player,
-            current,
-            updated,
-        )
+        keepTrack(player, current, updated)
     }
 
-    /** Writes the server [player] actually reached first into their session and announces the join. */
-    private suspend fun arrive(player: Player, server: String) {
-        val current = VelocityPlayerSessionRegistry[player] ?: return
-        val updated = PlayerSessionLifecycle.arrive(current, server, from = null) ?: return
+    /**
+     * Remembers [updated], just stored for [player]. If the player disconnected meanwhile, nobody
+     * would close it any more, so it is closed here, announcing the leave if the join was.
+     */
+    private suspend fun keepTrack(player: Player, current: PlayerSession, updated: PlayerSession) {
         VelocityPlayerSessionRegistry.replace(player, current, updated)
+        if (VelocityPlayerSessionRegistry[player] == null) {
+            PlayerSessionLifecycle.disconnect(updated)
+        }
+    }
+
+    /**
+     * Writes the [server] that [player] reached into their session and announces the join (first
+     * server, [from] is `null`) or the switch. If Redis lost the session, it is stored again first,
+     * but only while the player is connected: a closed session must not come back.
+     *
+     * @return whether the session is still the one of this connection
+     */
+    private suspend fun arrive(player: Player, server: String, from: String?): Boolean {
+        val current = VelocityPlayerSessionRegistry[player] ?: return true
+
+        var updated = PlayerSessionLifecycle.arrive(current, server, from)
+        if (updated == null && VelocityPlayerSessionRegistry[player] != null && PlayerSessionService.reassert(current)) {
+            updated = PlayerSessionLifecycle.arrive(current, server, from)
+        }
+        if (updated == null) return false
+
+        keepTrack(player, current, updated)
+        return true
     }
 
     private fun disconnectMissingPlayerSession(player: Player) {
@@ -241,24 +264,14 @@ object ConnectionListener {
                 toServer
             )
 
-        val current = VelocityPlayerSessionRegistry[player] ?: return
-
-        val updated = PlayerSessionLifecycle.arrive(current, toServer, from = fromServer)
-        if (updated == null) {
+        if (!arrive(player, toServer, from = fromServer)) {
             log.atWarning()
                 .log(
                     "Ignoring server switch for stale player session %s (%s)",
                     player.username,
                     player.uniqueId,
                 )
-            return
         }
-
-        VelocityPlayerSessionRegistry.replace(
-            player,
-            current,
-            updated,
-        )
     }
 
     private suspend fun handleDisconnect(

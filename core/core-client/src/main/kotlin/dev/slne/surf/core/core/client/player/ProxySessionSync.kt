@@ -34,13 +34,4 @@ object ProxySessionSync {
             it.currentProxyName == proxyName && it.sessionId !in trackedSessionIds && it.connectedSince.isBefore(cutoff)
         }
     }
-
-    /**
-     * The sessions this proxy tracks of which the shared store has no session of the player at all
-     * (lost with Redis, or removed by a reaper that took this proxy for dead): they are written
-     * again (PSE-12). A player with a different stored session (another proxy took over) is left
-     * alone.
-     */
-    fun missingSessions(tracked: Collection<PlayerSession>, stored: (UUID) -> PlayerSession?): List<PlayerSession> =
-        tracked.filter { stored(it.uuid) == null }
 }

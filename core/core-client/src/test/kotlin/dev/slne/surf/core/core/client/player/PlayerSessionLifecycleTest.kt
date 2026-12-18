@@ -79,6 +79,27 @@ class PlayerSessionLifecycleTest {
     }
 
     @Test
+    fun `choosing a server stores a lost session again without announcing it`() = runBlocking {
+        val session = connect()
+        store.remove(session) // Redis lost it
+
+        val updated = PlayerSessionLifecycle.switchServer(session, "lobby-1")
+        assertNotNull(updated)
+        assertEquals(updated, store.find(uuid))
+        assertTrue(published.isEmpty())
+    }
+
+    @Test
+    fun `an arrival does not bring a closed session back`() = runBlocking {
+        val session = connect()
+        PlayerSessionLifecycle.disconnect(session)
+
+        assertNull(PlayerSessionLifecycle.arrive(session, "lobby-1", from = null))
+        assertNull(store.find(uuid))
+        assertTrue(published.isEmpty())
+    }
+
+    @Test
     fun `a stale session neither moves nor announces`() = runBlocking {
         val first = connect()
         connect() // reconnect: a newer session replaced the first one

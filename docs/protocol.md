@@ -197,8 +197,9 @@ RPC:
   - `findHistoryEntries(filter): List<HistoryEntry>` - newest first
   - `updateHistoryEntryDeleted(messageUuid, deletedBy, deletionReason, deletedAt)`
 - `ChatIgnoreRpcService`
-  - `createIgnore(playerUuid, targetUuid): Boolean` - `false` if already ignored; also deletes
-    the pending friend requests between both players
+  - `createIgnore(playerUuid, targetUuid): Boolean` - `false` if already ignored or if
+    the target never joined the network; otherwise also deletes the pending friend requests between
+    both players
   - `deleteIgnore(playerUuid, targetUuid): Boolean` - `false` if not ignored
   - `findIgnoreList(playerUuid): List<IgnoreListEntry>`
   - `isIgnoring(playerUuid, targetUuid): Boolean` - asked by the sender's server before a direct
@@ -321,7 +322,8 @@ sealed result. A client that gets "not found" back removes the stale entry from 
 - `findAllFriendRequests(): List<FriendRequest>`
 - `findAllFriendships(): List<Friendship>` - stored once per direction
 - `createFriendRequest(senderUuid, targetUuid, privileges): FriendRequestCreateResult` - checked in
-  the order `AlreadyFriends`, `AlreadyReceivedFriendRequest`, `Blocked` (ignore), `RequestsDisabled`
+  the order `AlreadyFriends`, `AlreadyReceivedFriendRequest`, `Blocked` (the target
+  never joined the network, or an ignore), `RequestsDisabled`
   (`friend:requests` off), `OnCooldown`, `AlreadySentFriendRequest` (insert with
   `ON CONFLICT DO NOTHING`); sender and target must differ.
   `FriendRequestPrivileges(ignoreExempt, cooldownBypass)` is set by the client from the sender's

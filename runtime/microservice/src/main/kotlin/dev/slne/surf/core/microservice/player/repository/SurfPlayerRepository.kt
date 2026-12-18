@@ -33,6 +33,13 @@ object SurfPlayerRepository {
             .firstOrNull()
             ?.let(::toRecord)
 
+    /** Whether the player identified by [uuid] ever joined the network. */
+    suspend fun exists(uuid: UUID): Boolean =
+        SurfPlayersTable.select(SurfPlayersTable.id)
+            .where(SurfPlayersTable.uuid eq uuid)
+            .limit(1)
+            .firstOrNull() != null
+
     suspend fun knownNames(): List<String> =
         SurfPlayersTable.select(SurfPlayersTable.name)
             .where(SurfPlayersTable.name.isNotNull())

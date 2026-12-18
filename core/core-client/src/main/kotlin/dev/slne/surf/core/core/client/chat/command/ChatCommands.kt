@@ -38,6 +38,7 @@ import dev.slne.surf.core.core.client.i18n.SurfTranslations
 import dev.slne.surf.core.core.client.i18n.translatedPagination
 import dev.slne.surf.core.core.client.i18n.unknownPageMessage
 import dev.slne.surf.core.core.client.player.rpc.playerRpcService
+import dev.slne.surf.core.core.client.util.hasJoinedNetwork
 import dev.slne.surf.core.core.client.util.hasNetworkPermission
 import dev.slne.surf.core.core.client.util.luckPermsPrefix
 import dev.slne.surf.core.core.common.permission.CorePermissions
@@ -74,7 +75,16 @@ object ChatCommands {
 
     // region ignore
 
-    suspend fun ignoreAdd(player: UUID, target: UUID, targetName: String, language: String): CommandOutcome {
+    /** A [target] who never joined the network ([hasJoined]) is reported like an unknown name. */
+    suspend fun ignoreAdd(
+        player: UUID,
+        target: UUID,
+        targetName: String,
+        language: String,
+        hasJoined: suspend (UUID) -> Boolean = ::hasJoinedNetwork,
+    ): CommandOutcome {
+        if (!hasJoined(target)) return fail(language, "common.command.player-not-found")
+
         IgnoreRules.ignoreRefusal(player, target, IgnoreService.isIgnored(player, target)) {
             hasNetworkPermission(target, CorePermissions.Chat.IGNORE_EXEMPT)
         }?.let { return fail(language, it, "player" to targetName) }

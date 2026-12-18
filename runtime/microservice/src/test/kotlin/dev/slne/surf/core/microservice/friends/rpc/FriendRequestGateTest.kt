@@ -16,6 +16,7 @@ class FriendRequestGateTest {
 
     private fun refusal(
         privileges: FriendRequestPrivileges = FriendRequestPrivileges.NONE,
+        targetHasJoined: Boolean = true,
         senderIgnoresTarget: Boolean = false,
         targetIgnoresSender: Boolean = false,
         acceptsRequests: Boolean = true,
@@ -24,6 +25,7 @@ class FriendRequestGateTest {
         FriendRequestGate.refusal(
             target,
             privileges,
+            targetHasJoined = { targetHasJoined },
             senderIgnoresTarget = { senderIgnoresTarget },
             targetIgnoresSender = { targetIgnoresSender },
             targetAcceptsRequests = { acceptsRequests },
@@ -34,6 +36,14 @@ class FriendRequestGateTest {
     @Test
     fun `a request without obstacles may be stored`() {
         assertNull(refusal())
+    }
+
+    @Test
+    fun `a target who never joined is blocked, whatever the sender may skip`() {
+        val everything = FriendRequestPrivileges(ignoreExempt = true, cooldownBypass = true)
+
+        assertEquals(FriendRequestCreateResult.Blocked(target), refusal(targetHasJoined = false))
+        assertEquals(FriendRequestCreateResult.Blocked(target), refusal(everything, targetHasJoined = false))
     }
 
     @Test
@@ -81,6 +91,7 @@ class FriendRequestGateTest {
             FriendRequestGate.refusal(
                 target,
                 FriendRequestPrivileges(cooldownBypass = true),
+                targetHasJoined = { true },
                 senderIgnoresTarget = { false },
                 targetIgnoresSender = { false },
                 targetAcceptsRequests = { true },

@@ -37,47 +37,68 @@ fun teleportOfflineAction() = PaperAdminAction(
     CorePermissions.Essentials.TELEPORT_COMMAND_OFFLINE,
     "essentials.admin.help.tpoffline",
     "to <player> | toplayer <player> <target> | tolocation <player> <location>",
+    // top level only, as in the former surf-essentials: `<player>`, `<player> <target>`, `<player> <location>`
+    shortcutForms = listOf(
+        { configureTeleportToOffline() },
+        { configureMoveOfflineToPlayer() },
+        { configureMoveOfflineToLocation() },
+    ),
 ) {
     subcommand("to") { configureTeleportToOffline() }
 
     subcommand("toplayer") {
         withPermission(CorePermissions.Essentials.TELEPORT_COMMAND_OFFLINE_OTHERS)
-        offlinePlayerArgument()
-        visibleEntitySelectorArgumentOnePlayer("target")
-
-        anyExecutorSuspend { sender, args ->
-            val target: Player by args
-            val (name, offlinePlayer) = args.awaitOfflinePlayer(sender)
-
-            sender.sendTranslated("essentials.tpoffline.toplayer-teleporting", "player" to name, "target" to target.name)
-
-            val location = withContext(plugin.entityDispatcher(target)) { target.location }
-            moveOfflinePlayer(sender, name, offlinePlayer, location)
-
-            sender.sendTranslated("essentials.tpoffline.toplayer-teleported", "player" to name, "target" to target.name)
-        }
+        configureMoveOfflineToPlayer()
     }
 
     subcommand("tolocation") {
         withPermission(CorePermissions.Essentials.TELEPORT_COMMAND_OFFLINE_OTHERS)
-        offlinePlayerArgument()
-        withArguments(LocationArgument("location"))
+        configureMoveOfflineToLocation()
+    }
+}
 
-        anyExecutorSuspend { sender, args ->
-            val location: Location by args
-            val (name, offlinePlayer) = args.awaitOfflinePlayer(sender)
-            val coordinates = arrayOf<Pair<String, Any?>>(
-                "x" to location.blockX.toString(),
-                "y" to location.blockY.toString(),
-                "z" to location.blockZ.toString(),
-            )
+/**
+ * `<player> <target>`: moves the offline player to an online one. The others node sits on the
+ * target argument, so the form also works as a shortcut form (which must not set a root permission).
+ */
+private fun CommandAPICommand.configureMoveOfflineToPlayer() {
+    offlinePlayerArgument()
+    visibleEntitySelectorArgumentOnePlayer("target") {
+        withPermission(CorePermissions.Essentials.TELEPORT_COMMAND_OFFLINE_OTHERS)
+    }
 
-            sender.sendTranslated("essentials.tpoffline.tolocation-teleporting", "player" to name, *coordinates)
+    anyExecutorSuspend { sender, args ->
+        val target: Player by args
+        val (name, offlinePlayer) = args.awaitOfflinePlayer(sender)
 
-            moveOfflinePlayer(sender, name, offlinePlayer, location)
+        sender.sendTranslated("essentials.tpoffline.toplayer-teleporting", "player" to name, "target" to target.name)
 
-            sender.sendTranslated("essentials.tpoffline.tolocation-teleported", "player" to name, *coordinates)
-        }
+        val location = withContext(plugin.entityDispatcher(target)) { target.location }
+        moveOfflinePlayer(sender, name, offlinePlayer, location)
+
+        sender.sendTranslated("essentials.tpoffline.toplayer-teleported", "player" to name, "target" to target.name)
+    }
+}
+
+/** `<player> <location>`: moves the offline player to a location; others node as above. */
+private fun CommandAPICommand.configureMoveOfflineToLocation() {
+    offlinePlayerArgument()
+    withArguments(LocationArgument("location").withPermission(CorePermissions.Essentials.TELEPORT_COMMAND_OFFLINE_OTHERS))
+
+    anyExecutorSuspend { sender, args ->
+        val location: Location by args
+        val (name, offlinePlayer) = args.awaitOfflinePlayer(sender)
+        val coordinates = arrayOf<Pair<String, Any?>>(
+            "x" to location.blockX.toString(),
+            "y" to location.blockY.toString(),
+            "z" to location.blockZ.toString(),
+        )
+
+        sender.sendTranslated("essentials.tpoffline.tolocation-teleporting", "player" to name, *coordinates)
+
+        moveOfflinePlayer(sender, name, offlinePlayer, location)
+
+        sender.sendTranslated("essentials.tpoffline.tolocation-teleported", "player" to name, *coordinates)
     }
 }
 

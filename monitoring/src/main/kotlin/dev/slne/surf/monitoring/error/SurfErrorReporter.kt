@@ -261,10 +261,20 @@ object SurfErrorReporter {
 
         val eventId = SentryId()
         var code = codeOf(eventId)
+        val current = setup
+
+        if (isNoise(throwable, capture, details, current)) {
+            // Not remembered as reported: if the same throwable later fails a command or an RPC
+            // call, that report must still be sent.
+            val attribution = runCatching { attribute(throwable, current) }.getOrNull()
+            runCatching {
+                SurfMetrics.errorCaptured(attribution?.let { pluginOf(details, it, current) } ?: "unknown", capture.id)
+            }
+            return Report(code, attribution, duplicate = false)
+        }
         reported.remember(throwable, code)
 
         return try {
-            val current = setup
             val attribution = attribute(throwable, current)
             val decision = if (sending && current != null) {
                 throttle.admit(capture, attribution.fingerprint, details.player?.uuid, code)
@@ -383,6 +393,19 @@ object SurfErrorReporter {
     private fun pluginOf(details: ErrorDetails, attribution: Attribution, setup: Setup?): String =
         details.plugin ?: attribution.plugin ?: details.tags["plugin.reported"]
             ?: setup?.ownPlugin?.takeIf { attribution.feature != null } ?: "unknown"
+
+    /** See [ErrorNoise]. When in doubt (the check itself fails) the error is sent. */
+    private fun isNoise(throwable: Throwable, capture: Capture, details: ErrorDetails, setup: Setup?): Boolean =
+        runCatching {
+            ErrorNoise.isNoise(
+                throwable,
+                capture,
+                details,
+                setup?.ownerOf ?: { null },
+                setup?.isFramework ?: ErrorAttribution::isFrameworkPlugin,
+                setup?.featureOf ?: { null },
+            )
+        }.getOrDefault(false)
 
     private fun attribute(throwable: Throwable, setup: Setup?): Attribution = ErrorAttribution.resolve(
         throwable,

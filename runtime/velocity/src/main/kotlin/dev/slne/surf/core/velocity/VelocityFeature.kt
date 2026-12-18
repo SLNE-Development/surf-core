@@ -70,4 +70,10 @@ interface VelocityFeature {
      * feature was enabled.
      */
     fun adminActions(): List<VelocityAdminAction> = emptyList()
+
+    /**
+     * Every subtree this feature adds below `/surfcorevelocity`, by name: [adminActions] below
+     * [id]. Same contract as on Paper and Minestom, so a feature can add a second subtree.
+     */
+    fun adminSubtrees(): Map<String, List<VelocityAdminAction>> = mapOf(id to adminActions())
 }

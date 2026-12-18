@@ -1,5 +1,6 @@
 package dev.slne.surf.core.api.paper.command.argument
 
+import dev.slne.surf.core.api.command.CommandArgumentLookups
 import dev.jorel.commandapi.CommandAPICommand
 import dev.jorel.commandapi.CommandTree
 import dev.jorel.commandapi.arguments.Argument
@@ -27,10 +28,7 @@ class PlayerArgument(nodeName: String) :
     init {
         replaceSuggestions(
             ArgumentSuggestions.stringCollection { info ->
-                val input = info.currentArg.orEmpty()
-                SurfCoreApi.onlinePlayers(info.sender.asPlayerViewer()).mapNotNull { player ->
-                    player.name?.takeIf { it.startsWith(input, ignoreCase = true) }
-                }
+                CommandArgumentLookups.onlinePlayerSuggestions(info.sender.asPlayerViewer(), info.currentArg.orEmpty())
             }
         )
     }

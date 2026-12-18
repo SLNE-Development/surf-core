@@ -1,5 +1,6 @@
 package dev.slne.surf.core.api.minestom.command.argument
 
+import dev.slne.surf.core.api.command.CommandArgumentLookups
 import dev.slne.surf.api.core.messages.adventure.buildText
 import dev.slne.surf.api.core.messages.adventure.hasPermission
 import dev.slne.surf.api.minestom.command.CommandAPI
@@ -15,20 +16,14 @@ import dev.slne.surf.core.api.server.CommonSurfServer
 
 class PermissionSurfServerArgument(nodeName: String) :
     CustomArgument<CommonSurfServer, String>(StringArgument(nodeName), { info ->
-        SurfCoreApi
-            .getCommonServerByName(info.currentInput)
-            ?.takeIf {
-                info.sender.hasPermission(it.permission)
-                        || info.sender.hasPermission("surf.core.server.*")
-            } ?: CommandAPI.failWithMessage(SurfCoreApi.translate(info.sender, "common.command.server-not-found"))
+        CommandArgumentLookups.permittedServer(info.currentInput, info.sender::hasPermission)
+            ?: CommandAPI.failWithMessage(SurfCoreApi.translate(info.sender, "common.command.server-not-found"))
     }) {
 
     init {
         this.replaceSuggestions(
             ArgumentSuggestions.stringCollection { sender ->
-                SurfCoreApi.getCommonServers().filter {
-                    sender.sender.hasPermission(it.permission) || sender.sender.hasPermission("surf.core.server.*")
-                }.map { it.name }
+                CommandArgumentLookups.permittedServerNames(sender.sender::hasPermission)
             }
         )
     }

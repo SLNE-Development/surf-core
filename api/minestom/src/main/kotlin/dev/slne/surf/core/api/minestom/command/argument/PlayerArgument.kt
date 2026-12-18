@@ -1,5 +1,6 @@
 package dev.slne.surf.core.api.minestom.command.argument
 
+import dev.slne.surf.core.api.command.CommandArgumentLookups
 import dev.slne.surf.api.core.messages.adventure.buildText
 import dev.slne.surf.api.minestom.command.CommandAPI
 import dev.slne.surf.api.minestom.command.CommandAPICommand
@@ -33,9 +34,7 @@ class PlayerArgument(
     init {
         replaceSuggestions(
             ArgumentSuggestions.stringCollection { info ->
-                val input = info.currentArg
-                SurfCoreApi.onlinePlayers(viewerOf(info.sender))
-                    .mapNotNull { player -> player.name?.takeIf { it.startsWith(input, ignoreCase = true) } }
+                CommandArgumentLookups.onlinePlayerSuggestions(viewerOf(info.sender), info.currentArg)
             }
         )
     }

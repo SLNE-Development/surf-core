@@ -20,10 +20,11 @@ object PlaytimeMinestomFeature : MinestomFeature {
 
     override suspend fun onLoad() {
         PlaytimeConfigManager.load(dataDirectory)
-        PlaytimeTasks.start(minestomAsyncScope)
     }
 
     override suspend fun onEnable() {
+        // Once Redis is connected, as on Paper (the tasks flush to the network).
+        PlaytimeTasks.start(minestomAsyncScope)
         playtimeCommand()
 
         PlayerAfkListener.register(SurfCoreMinestomPlugin.eventNode)

@@ -8,8 +8,8 @@ import dev.slne.surf.api.minestom.command.suggestion.ArgumentSuggestions
 import dev.slne.surf.core.core.client.i18n.SurfTranslations
 import dev.slne.surf.core.core.client.i18n.language
 import dev.slne.surf.core.minestom.essentials.util.failTranslated
-import dev.slne.surf.core.minestom.essentials.util.parseDuration
-import dev.slne.surf.core.minestom.essentials.util.parseSignedTicks
+import dev.slne.surf.core.core.client.essentials.logic.parseDuration
+import dev.slne.surf.core.core.client.essentials.logic.parseSignedTicks
 import java.time.Duration
 import net.minestom.server.entity.EntityType
 import net.minestom.server.entity.attribute.Attribute

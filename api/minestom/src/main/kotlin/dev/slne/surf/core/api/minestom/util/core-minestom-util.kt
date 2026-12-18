@@ -1,5 +1,6 @@
 package dev.slne.surf.core.api.minestom.util
 
+import dev.slne.surf.core.api.command.CommandArgumentLookups
 import dev.slne.surf.core.api.player.SurfPlayer
 import dev.slne.surf.core.api.server.CommonSurfServer
 import net.minestom.server.MinecraftServer
@@ -12,4 +13,4 @@ val Player.surfPlayer: SurfPlayer get() = SurfPlayer(uuid)
 val SurfPlayer.minestomPlayer: Player?
     get() = MinecraftServer.getConnectionManager().getOnlinePlayerByUuid(uuid)
 
-val CommonSurfServer.permission: String get() = "surf.core.server.${name}"
+val CommonSurfServer.permission: String get() = CommandArgumentLookups.serverPermission(this)

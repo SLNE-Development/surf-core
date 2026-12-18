@@ -1,5 +1,6 @@
 package dev.slne.surf.core.api.paper.util
 
+import dev.slne.surf.core.api.command.CommandArgumentLookups
 import com.github.benmanes.caffeine.cache.Caffeine
 import com.github.benmanes.caffeine.cache.LoadingCache
 import dev.slne.surf.api.paper.extensions.pluginManager
@@ -25,7 +26,7 @@ fun PluginManager.getOrCreatePermission(name: String): Permission {
 
 private val permissionCache: LoadingCache<CommonSurfServer, Permission> =
     Caffeine.newBuilder().build { server ->
-        pluginManager.getOrCreatePermission("surf.core.server.${server.name}")
+        pluginManager.getOrCreatePermission(CommandArgumentLookups.serverPermission(server))
     }
 
 val CommonSurfServer.permission: String get() = permissionCache.get(this).name

@@ -1,5 +1,6 @@
 package dev.slne.surf.core.api.minestom.command.argument
 
+import dev.slne.surf.core.api.command.CommandArgumentLookups
 import dev.slne.surf.api.core.messages.adventure.buildText
 import dev.slne.surf.api.minestom.command.CommandAPI
 import dev.slne.surf.api.minestom.command.CommandAPICommand
@@ -21,7 +22,7 @@ class SurfServerArgument(nodeName: String) :
     init {
         replaceSuggestions(
             ArgumentSuggestions.stringCollection {
-                SurfCoreApi.getCommonServers().map { it.name }
+                CommandArgumentLookups.serverNames()
             }
         )
     }

@@ -1,5 +1,6 @@
 package dev.slne.surf.core.api.minestom.command.argument
 
+import dev.slne.surf.core.api.command.CommandArgumentLookups
 import dev.slne.surf.api.core.messages.adventure.buildText
 import dev.slne.surf.api.minestom.command.CommandAPI
 import dev.slne.surf.api.minestom.command.CommandAPICommand
@@ -20,7 +21,7 @@ class SurfProxyServerArgument(nodeName: String) :
     init {
         this.replaceSuggestions(
             ArgumentSuggestions.stringCollection {
-                SurfCoreApi.getProxies().map { it.name }
+                CommandArgumentLookups.proxyServerNames()
             }
         )
     }

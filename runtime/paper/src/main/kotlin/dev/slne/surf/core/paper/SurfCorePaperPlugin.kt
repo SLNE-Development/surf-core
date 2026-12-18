@@ -1,8 +1,8 @@
 package dev.slne.surf.core.paper
 
 import com.github.shynixn.mccoroutine.folia.SuspendingJavaPlugin
+import dev.slne.surf.core.core.client.ClientStartup
 import dev.slne.surf.core.core.client.SurfCoreClient
-import dev.slne.surf.core.core.client.config.ConfigStore
 import dev.slne.surf.core.core.client.feature.FeatureSwitches
 import dev.slne.surf.core.core.common.config.ConfigIdentity
 import dev.slne.surf.core.paper.config.PaperConfigFeature
@@ -101,22 +101,17 @@ class SurfCorePaperPlugin : SuspendingJavaPlugin() {
     }
 
     private suspend fun load() {
-        // The one surf-core RabbitMQ/Redis connection every feature shares, see SurfCoreClient.
-        SurfCoreClient.load(dataPath)
-        SurfCoreClient.connectRabbit()
-
-        // The config store decides which features run here (from its cache file when the
-        // microservice is not reachable yet), so it starts before any feature loads.
-        ConfigStore.start(ConfigIdentity(surfServerConfig.serverName, surfServerConfig.serverCategory), dataPath)
-        val decision = FeatureSwitches.load(allFeatures.map { it.descriptor }, dataPath)
-        features = allFeatures.filter { it.name in decision.enabled }
-
-        // Features register everything Redis needs here, before Redis is frozen.
-        for (feature in features) {
-            feature.onLoad()
-        }
-
-        SurfCoreClient.connectRedis()
+        // Connections, config store, feature switches, feature load, Redis: see ClientStartup.
+        // A failing feature fails the whole start (onEnableAsync then shuts the server down).
+        features = ClientStartup<PaperFeature>(
+            dataPath,
+            identity = { ConfigIdentity(surfServerConfig.serverName, surfServerConfig.serverCategory) },
+            descriptor = { it.descriptor },
+        ).load(allFeatures) { enabled ->
+            features = enabled
+            for (feature in enabled) feature.onLoad()
+            enabled
+        }!!
 
         // Right after connecting, so plugins loading after surf-core find this server.
         PaperCoreBootstrap.registerServer()

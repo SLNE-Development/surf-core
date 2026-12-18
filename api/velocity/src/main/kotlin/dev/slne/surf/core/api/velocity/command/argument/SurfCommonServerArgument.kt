@@ -1,5 +1,6 @@
 package dev.slne.surf.core.api.velocity.command.argument
 
+import dev.slne.surf.core.api.command.CommandArgumentLookups
 import com.mojang.brigadier.arguments.StringArgumentType
 import com.mojang.brigadier.context.CommandContext
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType
@@ -23,7 +24,7 @@ open class SurfServerArgument(nodeName: String) :
     init {
         replaceSuggestions(
             ArgumentSuggestions.stringCollection { _ ->
-                SurfCoreApi.getCommonServers().map { it.name }
+                CommandArgumentLookups.serverNames()
             }
         )
     }

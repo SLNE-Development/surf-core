@@ -128,6 +128,15 @@ object ClanCommands {
         return answer(language, "clan.invite.revoked", "player" to usernameOrUuid(invite.invited))
     }
 
+    /**
+     * The failure `/clan accept` answers before it even looks for the invitation, if [player]
+     * already is in a clan (so the answer does not depend on whether an invitation exists); `null`
+     * otherwise. Used by the invitation argument on Paper and the executor on Minestom.
+     */
+    suspend fun alreadyInClan(player: UUID, language: String): CommandOutcome.Failure? =
+        if (clanOf(player) == null) null
+        else CommandOutcome.Failure(SurfTranslations.translate(language, "clan.common.already-in-clan"))
+
     suspend fun accept(playerName: String, invite: ClanInvite, language: String): CommandOutcome =
         when (val result = invite.accept()) {
             ClanInviteAcceptResult.AlreadyInClan -> fail(language, "clan.common.already-in-clan")

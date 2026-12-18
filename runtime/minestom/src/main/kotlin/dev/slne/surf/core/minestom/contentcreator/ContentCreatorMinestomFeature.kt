@@ -18,7 +18,10 @@ object ContentCreatorMinestomFeature : MinestomFeature {
 
     override suspend fun onLoad() {
         loadContentCreatorConfig()
+    }
 
+    /** The stream clients start once Redis is connected, as on Paper. */
+    override suspend fun onEnable() {
         ContentCreatorLifecycle.enable()
     }
 

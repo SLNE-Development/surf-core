@@ -1,5 +1,6 @@
 package dev.slne.surf.core.api.velocity.command.argument
 
+import dev.slne.surf.core.api.command.CommandArgumentLookups
 import com.mojang.brigadier.arguments.StringArgumentType
 import com.mojang.brigadier.context.CommandContext
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType
@@ -7,6 +8,7 @@ import com.velocitypowered.api.command.VelocityBrigadierMessage
 import dev.jorel.commandapi.CommandAPICommand
 import dev.jorel.commandapi.CommandTree
 import dev.jorel.commandapi.arguments.Argument
+import dev.jorel.commandapi.arguments.ArgumentSuggestions
 import dev.jorel.commandapi.arguments.CommandAPIArgumentType
 import dev.jorel.commandapi.executors.CommandArguments
 import net.kyori.adventure.audience.Audience
@@ -17,6 +19,11 @@ open class SurfProxyServerArgument(nodeName: String) :
     Argument<SurfProxyServer>(nodeName, StringArgumentType::string) {
     override fun getPrimitiveType(): Class<SurfProxyServer> {
         return SurfProxyServer::class.java
+    }
+
+    init {
+        // Suggested like on Paper and Minestom (the proxy had no suggestions for this argument).
+        replaceSuggestions(ArgumentSuggestions.stringCollection { CommandArgumentLookups.proxyServerNames() })
     }
 
     override fun getArgumentType(): CommandAPIArgumentType? {

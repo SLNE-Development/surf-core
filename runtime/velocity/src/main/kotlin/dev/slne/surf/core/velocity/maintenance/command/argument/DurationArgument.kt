@@ -8,8 +8,14 @@ import dev.jorel.commandapi.arguments.Argument
 import dev.jorel.commandapi.arguments.ArgumentSuggestions
 import dev.jorel.commandapi.arguments.CommandAPIArgumentType
 import dev.jorel.commandapi.executors.CommandArguments
+import dev.slne.surf.core.core.client.essentials.logic.parseDuration
 import java.time.Duration
 
+/**
+ * A maintenance countdown such as `30s`, `5m` or `1h`, parsed by the shared essentials
+ * [parseDuration] (case-insensitive, overflow-safe). Unlike essentials, `infinite` is refused: a
+ * countdown has to end.
+ */
 open class DurationArgument(nodeName: String) :
     Argument<Duration>(nodeName, StringArgumentType::string) {
     override fun getPrimitiveType(): Class<Duration> {
@@ -24,7 +30,7 @@ open class DurationArgument(nodeName: String) :
         cmdCtx: CommandContext<Source>,
         key: String,
         previousArgs: CommandArguments,
-    ): Duration = parseDuration(StringArgumentType.getString(cmdCtx, key))
+    ): Duration = parseDuration(StringArgumentType.getString(cmdCtx, key), allowInfinite = false)
         ?: throw argumentError(cmdCtx.source, "maintenance.argument.invalid-duration")
 
     init {
@@ -37,23 +43,6 @@ open class DurationArgument(nodeName: String) :
                 )
             }
         )
-    }
-}
-
-private val regex = Regex("^(\\d+)([smhdw])$")
-private fun parseDuration(input: String): Duration? {
-    val match = regex.matchEntire(input.trim()) ?: return null
-
-    val (valueStr, unit) = match.destructured
-    val value = valueStr.toLongOrNull() ?: return null
-
-    return when (unit) {
-        "s" -> Duration.ofSeconds(value)
-        "m" -> Duration.ofMinutes(value)
-        "h" -> Duration.ofHours(value)
-        "d" -> Duration.ofDays(value)
-        "w" -> Duration.ofDays(value * 7)
-        else -> null
     }
 }
 

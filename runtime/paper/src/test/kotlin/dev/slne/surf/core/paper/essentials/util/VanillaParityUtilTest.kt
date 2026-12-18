@@ -2,8 +2,8 @@ package dev.slne.surf.core.paper.essentials.util
 
 import dev.slne.surf.core.paper.essentials.command.EFFECT_MAX_AMPLIFIER
 import dev.slne.surf.core.paper.essentials.command.EFFECT_MAX_SECONDS
-import dev.slne.surf.core.paper.essentials.command.argument.INFINITE_DURATION
-import dev.slne.surf.core.paper.essentials.command.argument.parseDuration
+import dev.slne.surf.core.core.client.essentials.logic.INFINITE_DURATION
+import dev.slne.surf.core.core.client.essentials.logic.parseDuration
 import dev.slne.surf.core.paper.essentials.command.effectDurationTicks
 import dev.slne.surf.core.paper.essentials.util.weather.WeatherType
 import java.time.Duration

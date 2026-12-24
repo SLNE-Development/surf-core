@@ -143,4 +143,69 @@ class NametagViewsTest {
 
         assertTrue(views.showIfVisible(viewer, viewer, nametag("[A]"), config, 1))
     }
+
+    @Test
+    fun `a player another team lets go is put back into their nametag team`() {
+        views.show(viewer, team, nametag("[A]"), config, 1)
+        views.takenBy("glow", listOf("Alice"), viewer.uuid, "Bob")
+
+        assertEquals(listOf("Alice"), views.releasedBy("glow", listOf("Alice"), viewer.uuid, "Bob"))
+    }
+
+    @Test
+    fun `removing another team as a whole puts back exactly the players it had taken`() {
+        val carol = teamName("Carol", "Bob")
+        views.show(viewer, team, nametag("[A]"), config, 1)
+        views.show(viewer, carol, Nametag(Component.text("[C]"), "Carol", Component.empty()), config, 1)
+        views.takenBy("red", listOf("Alice"), viewer.uuid, "Bob")
+        views.takenBy("blue", listOf("Carol"), viewer.uuid, "Bob")
+
+        assertEquals(listOf("Alice"), views.releasedBy("red", null, viewer.uuid, "Bob"))
+        assertEquals(emptyList<String>(), views.releasedBy("red", null, viewer.uuid, "Bob"), "they are back already")
+        assertEquals(listOf("Carol"), views.releasedBy("blue", null, viewer.uuid, "Bob"))
+    }
+
+    @Test
+    fun `a player who moved on to a third team is not put back when the second one is removed`() {
+        views.show(viewer, team, nametag("[A]"), config, 1)
+        views.takenBy("red", listOf("Alice"), viewer.uuid, "Bob")
+        views.takenBy("blue", listOf("Alice"), viewer.uuid, "Bob")
+
+        assertEquals(emptyList<String>(), views.releasedBy("red", null, viewer.uuid, "Bob"))
+        assertEquals(listOf("Alice"), views.releasedBy("blue", null, viewer.uuid, "Bob"))
+    }
+
+    @Test
+    fun `a nametag created again wins the player back from the other team`() {
+        views.show(viewer, team, nametag("[A]"), config, 1)
+        views.takenBy("glow", listOf("Alice"), viewer.uuid, "Bob")
+        views.hide(viewer, team)
+        views.show(viewer, team, nametag("[A]"), config, 1)
+
+        assertEquals(emptyList<String>(), views.releasedBy("glow", null, viewer.uuid, "Bob"))
+        assertEquals(
+            listOf("Alice"), views.releasedBy("glow", listOf("Alice"), viewer.uuid, "Bob"),
+            "the client disconnects when it has to remove a player from a team they are not in"
+        )
+    }
+
+    @Test
+    fun `players without a nametag and our own teams are left alone`() {
+        views.takenBy("glow", listOf("Alice"), viewer.uuid, "Bob")
+        assertEquals(emptyList<String>(), views.releasedBy("glow", listOf("Alice"), viewer.uuid, "Bob"))
+
+        views.show(viewer, team, nametag("[A]"), config, 1)
+        views.takenBy(team, listOf("Alice"), viewer.uuid, "Bob")
+        assertEquals(emptyList<String>(), views.releasedBy(team, null, viewer.uuid, "Bob"))
+        assertEquals(emptyList<String>(), views.releasedBy("npc_1", listOf("Shopkeeper"), viewer.uuid, "Bob"))
+    }
+
+    @Test
+    fun `a nametag removed while another team has the player is not put back`() {
+        views.show(viewer, team, nametag("[A]"), config, 1)
+        views.takenBy("glow", listOf("Alice"), viewer.uuid, "Bob")
+        views.hide(viewer, team)
+
+        assertEquals(emptyList<String>(), views.releasedBy("glow", listOf("Alice"), viewer.uuid, "Bob"))
+    }
 }

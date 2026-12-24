@@ -21,7 +21,8 @@ import org.spongepowered.configurate.objectmapping.meta.Comment
  *
  * A client keeps a player name in one team only. If another plugin (or `/team`) puts a player into
  * a real scoreboard team, whichever team packet reaches a viewer last wins, so either the nametag
- * (prefix, clan tag) or the other plugin's team colour disappears for that viewer.
+ * (prefix, clan tag) or the other plugin's team colour disappears for that viewer. On Paper the
+ * nametag comes back once the other team lets the player go (`ForeignTeamListener`).
  */
 @ConfigSerializable
 data class NametagConfig(

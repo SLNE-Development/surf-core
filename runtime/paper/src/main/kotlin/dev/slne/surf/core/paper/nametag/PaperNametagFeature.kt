@@ -1,5 +1,6 @@
 package dev.slne.surf.core.paper.nametag
 
+import com.github.retrooper.packetevents.PacketEvents
 import dev.slne.surf.api.paper.event.register
 import dev.slne.surf.core.core.client.i18n.language
 import dev.slne.surf.core.core.client.nametag.command.NametagCommands
@@ -12,6 +13,7 @@ import dev.slne.surf.core.paper.PaperFeature
 import dev.slne.surf.core.paper.command.PaperAdminAction
 import dev.slne.surf.core.paper.command.anyExecutorSuspend
 import dev.slne.surf.core.paper.hook.subscribeToLuckPermsUserChanges
+import dev.slne.surf.core.paper.nametag.listener.ForeignTeamListener
 import dev.slne.surf.core.paper.nametag.listener.NametagListener
 
 /**
@@ -29,11 +31,16 @@ object PaperNametagFeature : PaperFeature {
 
     override suspend fun onEnable() {
         NametagListener.register()
+        PacketEvents.getAPI().eventManager.registerListener(ForeignTeamListener)
 
         subscribeToLuckPermsUserChanges(LuckPermsHook::updatePlayer)
 
         ClanHook.createListeners()
         ContentCreatorHook.registerListener()
+    }
+
+    override suspend fun onDisable() {
+        PacketEvents.getAPI().eventManager.unregisterListener(ForeignTeamListener)
     }
 
     override fun adminActions() = listOf(

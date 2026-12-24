@@ -326,6 +326,27 @@ object NametagService {
 
         views.hide(viewer, teamName(player.name, viewer.name))
     }
+
+    /**
+     * A packet putting [players] into [team] is about to reach the viewer [viewerUuid]: if it is
+     * another plugin's team, they lose their nametag there until [handleTeamReleased].
+     */
+    fun handleTeamTaken(viewerUuid: UUID, viewerName: String, team: String, players: Collection<String>) =
+        views.takenBy(team, players, viewerUuid, viewerName)
+
+    /**
+     * A packet removing [players] from [team], or [team] as a whole ([players] is `null`), is about to
+     * reach the viewer [viewerUuid].
+     *
+     * @return the players who have to be put back into their nametag team ([teamName]) instead,
+     * because the viewer holds their nametag and [team] is not one of ours
+     */
+    fun handleTeamReleased(
+        viewerUuid: UUID,
+        viewerName: String,
+        team: String,
+        players: Collection<String>?,
+    ): List<String> = views.releasedBy(team, players, viewerUuid, viewerName)
 }
 
 /**

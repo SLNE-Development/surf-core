@@ -43,7 +43,11 @@ object PlaytimeCommands {
     }
 
     suspend fun reload(audience: Audience): CommandOutcome {
-        val millis = measureTimeMillis { PlaytimeConfigManager.reload() }
+        var reloaded: Boolean
+        val millis = measureTimeMillis { reloaded = PlaytimeConfigManager.reload() }
+        if (!reloaded) {
+            return failure(audience.translate("common.config.reload-failed", "feature" to PlaytimeConfigManager.FEATURE))
+        }
         return reply(audience.translate("playtime.admin.reloaded", "millis" to millis))
     }
 

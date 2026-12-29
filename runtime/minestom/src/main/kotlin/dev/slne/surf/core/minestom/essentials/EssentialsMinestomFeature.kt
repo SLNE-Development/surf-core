@@ -1,9 +1,12 @@
 package dev.slne.surf.core.minestom.essentials
 
+import dev.slne.surf.core.core.client.command.CommandMessages
+import dev.slne.surf.core.core.client.i18n.language
 import dev.slne.surf.core.core.common.permission.CorePermissions
 import dev.slne.surf.core.minestom.MinestomFeature
 import dev.slne.surf.core.minestom.SurfCoreMinestomPlugin
 import dev.slne.surf.core.minestom.command.MinestomAdminAction
+import dev.slne.surf.core.minestom.command.anyExecutorSuspend
 import dev.slne.surf.core.minestom.command.registerAdminShortcuts
 import dev.slne.surf.core.minestom.essentials.command.attributeCommand
 import dev.slne.surf.core.minestom.essentials.command.clearCommand
@@ -43,7 +46,9 @@ import dev.slne.surf.core.minestom.essentials.command.teleportCommand
 import dev.slne.surf.core.minestom.essentials.command.timeCommand
 import dev.slne.surf.core.minestom.essentials.command.weatherCommand
 import dev.slne.surf.core.minestom.essentials.config.initEssentialsConfig
+import dev.slne.surf.core.minestom.essentials.config.reloadEssentialsConfig
 import dev.slne.surf.core.minestom.essentials.listener.EssentialsListener
+import kotlin.system.measureTimeMillis
 import net.minestom.server.entity.Player
 
 /**
@@ -92,10 +97,11 @@ object EssentialsMinestomFeature : MinestomFeature {
     /**
      * The top-level forms of the staff tools ([registerAdminShortcuts]). `/restart` has its own
      * tree ([restartShortcut]): its `#cancel` branch next to arguments is not a linear command.
+     * `reload` only reads this feature's config, which a top-level `/reload` would not suggest.
      */
     internal fun registerShortcuts() {
         restartShortcut()
-        registerAdminShortcuts(adminSubtrees(), skip = setOf("restart"))
+        registerAdminShortcuts(adminSubtrees(), skip = setOf("restart", "reload"))
     }
 
     override fun onPlayerQuit(player: Player) = EssentialsListener.onQuit(player)
@@ -147,5 +153,15 @@ object EssentialsMinestomFeature : MinestomFeature {
             "restart", CorePermissions.Essentials.RESTART_COMMAND, "essentials.admin.help.restart",
             "[cancel | schedule <delay> [reason]]"
         ) { configureRestart() },
+        MinestomAdminAction("reload", CorePermissions.Essentials.CONFIG_RELOAD, "essentials.admin.help.reload") {
+            anyExecutorSuspend { sender, _ ->
+                var reloaded: Boolean
+                val millis = measureTimeMillis { reloaded = reloadEssentialsConfig() }
+                sender.sendMessage(
+                    if (reloaded) CommandMessages.configReloaded(id, millis, sender.language())
+                    else CommandMessages.configReloadFailed(id, language = sender.language())
+                )
+            }
+        },
     )
 }

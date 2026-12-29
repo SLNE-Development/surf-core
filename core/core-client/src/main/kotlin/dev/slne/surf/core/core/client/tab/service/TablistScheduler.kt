@@ -126,7 +126,7 @@ object TablistScheduler {
      * @return the next scheduler tick
      */
     fun nextTick(
-        templates: TablistTemplates,
+        templates: TemplateDependencies,
         now: ZonedDateTime,
         fallbackInterval: Duration
     ): Tick {

@@ -421,6 +421,9 @@ object CorePermissions : SurfPermissionRegistry by permissionRegistry() {
         val RESTART_COMMAND = create("$ADMIN.restart")
         val RESTART_NOTIFY = create("$CHECK.restart.notify")
         val RELOAD_COMMAND = create("$ADMIN.reload")
+
+        /** `/surfcore essentials reload` (Minestom): only the config file, unlike [RELOAD_COMMAND]. */
+        val CONFIG_RELOAD = create("$ADMIN.essentials.reload")
         val OP_COMMAND = create("$ADMIN.op")
         val DEOP_COMMAND = create("$ADMIN.deop")
         val WHITELIST_COMMAND = create("$ADMIN.whitelist")
@@ -536,6 +539,7 @@ object CorePermissions : SurfPermissionRegistry by permissionRegistry() {
         val ADMIN_DISABLE = create("$ADMIN.discordlink.disable")
         val ADMIN_STATUS = create("$ADMIN.discordlink.status")
         val ADMIN_MEMBERSHIP = create("$ADMIN.discordlink.membership")
+        val ADMIN_RELOAD = create("$ADMIN.discordlink.reload")
     }
 
     /**

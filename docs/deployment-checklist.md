@@ -207,15 +207,19 @@ On **every** server and proxy:
       `plugins/surf-core-<platform>/<feature>/` *(pre-surf-player: from the old plugin folders,
       e.g. `plugins/surf-chat-paper/config.yml` → `plugins/surf-core-paper/chat/config.yml`)*.
       Migrated files: `chat/config.yml`, `chat/ai-moderation.yml`, `clan/config.yml`,
-      `tab/config.yml`, `nametag/config.yml`, `contentcreator/config.yml`, `vanish/config.yml`,
-      `playtime/config.yml`, `queue/config.yml` (Velocity: `queue/velocity.yml`),
-      `minimap/{config,xaero,journeymap,voxelmap}.yml`, `connection/config.yml` (Velocity), the
-      Velocity core's domain file, and from the former plugins
-      `plugins/surf-freebuild-whitelist/config.yml` → `plugins/surf-core-paper/discord-link/config.yml`,
-      the Minestom essentials `config.yml` → `plugins/surf-core-minestom/essentials/config.yml`
-      and each server's `plugins/surf-commandcontrol-paper/config.yml` →
+      `tab/config.yml`, `nametag/config.yml`, `contentcreator/config.yml`, `queue/velocity.yml`
+      (Velocity), `connection/config.yml` (Velocity), the Velocity core's domain file and each
+      server's `plugins/surf-commandcontrol-paper/config.yml` →
       `plugins/surf-core-paper/commandcontrol/config.yml`. The RabbitMQ, Redis and database client
       configs live in the plugin root folder.
+- [ ] Move the configs that **stay files** ([config-store.md](config-store.md#configs-in-files)) the
+      same way; they are read there and not migrated: `vanish/config.yml`, `playtime/config.yml`,
+      `queue/config.yml` (Paper, Minestom), `minimap/{config,xaero,journeymap,voxelmap}.yml`, and
+      from the former plugins `plugins/surf-freebuild-whitelist/config.yml` →
+      `plugins/surf-core-paper/discord-link/config.yml` and the Minestom essentials `config.yml` →
+      `plugins/surf-core-minestom/essentials/config.yml`. *(Updating from surf-core 3.0 to 3.3, which
+      kept them in the store: nothing to do, each server writes the missing files from its stored
+      values on its first start. Start the microservice first.)*
 - [ ] **Not migrated** from files (set them by hand in §8 from the old configs):
       maintenance (former `plugins/surf-maintenance-velocity/` config, feature `maintenance`),
       premium (feature `premium`: `shop-url`, `premium-group`, `priority-group`, `tebex-source`)
@@ -327,7 +331,8 @@ is already visible.
 ## 8. Configuration in the database (config store)
 
 Feature configs no longer live in YAML files on every server but in the table
-`"surf-core".config_entries` of the microservice (see [config-store.md](config-store.md)).
+`"surf-core".config_entries` of the microservice (see [config-store.md](config-store.md)), except
+the ones that differ per server ([Configs in files](config-store.md#configs-in-files)).
 
 - [ ] Check the result: `/surfcore config get <feature>` lists every entry and its scope. Fold
       server overrides that should be network-wide into the global scope with
@@ -340,6 +345,10 @@ Feature configs no longer live in YAML files on every server but in the table
 - [ ] Set the values that were not migrated (§5): `/surfcorevelocity config set maintenance …`,
       `/surfcorevelocity config set premium …`, `/surfcore config set essentials …`; compare with
       `… config get <feature>`.
+- [ ] Tab list: header and footer are the translated texts `tab.header` and `tab.footer`
+      ([translations.md](translations.md)). A header or footer edited in the store before 3.4 still
+      replaces them in every language: copy what should stay into the texts with
+      `/surfcore i18n set`, then `/surfcore config reset tab header` and `… footer` (per scope).
 - [ ] Maintenance: if the network was in maintenance (§2), enable it again with
       `/surfcorevelocity maintenance enable` (or `… server enable <server>`).
 - [ ] Every server keeps the last loaded entries in `plugins/surf-core-*/cache/config.json` and

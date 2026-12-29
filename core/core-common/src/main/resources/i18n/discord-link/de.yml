@@ -6,6 +6,7 @@ discord-link.admin.help.enable: 'Verlangt auf diesem Server einen verknüpften D
 discord-link.admin.help.disable: 'Hebt die Discord-Verknüpfungspflicht auf diesem Server auf'
 discord-link.admin.help.membership: 'Verlangt zusätzlich die Mitgliedschaft auf unserem Discord Server'
 discord-link.admin.help.status: 'Zeigt, ob die Discord-Verknüpfung hier verlangt wird'
+discord-link.admin.help.reload: 'Lädt die Konfiguration der Discord-Verknüpfung neu'
 discord-link.status.message: '<info-prefix/><info>Discord-Verknüpfung auf diesem Server: </info>{link}<info>, Discord-Mitgliedschaft: </info>{membership}<info>.</info>'
 discord-link.status.required: '<success>verlangt</success>'
 discord-link.status.not-required: '<error>nicht verlangt</error>'

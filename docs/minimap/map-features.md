@@ -4,13 +4,11 @@ Which option turns a map feature off in each supported mod, for the versions the
 [xaero-options.md](xaero-options.md), [journeymap-options.md](journeymap-options.md) and
 [voxelmap-options.md](voxelmap-options.md). A dash means the mod has no option for it that surf-core can enforce.
 
-The options live in the config store, feature `minimap`, in four sections named after the former files: `config`
-(every map mod), `xaero`, `journeymap` and `voxelmap`. A cell such as `minimap.display_minimap: false` in the Xaero
-column is set with `/surfcore config set minimap xaero.minimap.display_minimap false`; JourneyMap and VoxelMap
-options go under `journeymap.options.` and `voxelmap.options.`, the entries of `config` under `config.` (for example
-`config.global-settings.radar false`). Add `--server <name>` for a single server. Edits reach every server at
-runtime; the former `minimap/*.yml` files are not read any more. Ported from the surf-minimap-companion
-documentation.
+The options live in four files in the `minimap` folder of each server: `config.yml` (every map mod), `xaero.yml`,
+`journeymap.yml` and `voxelmap.yml`. Below, the first part of a path names the file: `config.disable-maps` is
+`disable-maps` in `config.yml`, and a cell such as `minimap.display_minimap: false` in the Xaero column is
+`display_minimap: false` under `minimap` in `xaero.yml`. JourneyMap and VoxelMap options go under `options` in their
+file. Edits apply with `/surfcore minimap reload`. Ported from the surf-minimap-companion documentation.
 
 The `global-settings` column names the entry in `config.global-settings` that switches the feature in every mod at once. An entry
 set to `true` or `false` overrides the mod sections; `per-mod`, the default, leaves the feature to them.
@@ -54,6 +52,5 @@ surf-core.
 Each world gets a level ID the map mods keep its maps apart by: a hash of `config.server-id` and the world's UUID
 (Paper) or its dimension name (Minestom), unless `config.world-ids` fixes one. Behind the proxy every server has the
 same address, so the level ID is all that separates them. Minestom instances have no world UUID: give every Minestom
-server its own `config.server-id` (`/surfcore config set minimap config.server-id <id> --server <name>`), otherwise
-servers and instances with the same dimension share their maps. Several instances with the same dimension on one
+server its own `server-id` in `minimap/config.yml`, otherwise servers and instances with the same dimension share their maps. Several instances with the same dimension on one
 Minestom server still share one level ID. Changing `server-id` or the hash moves players' existing maps.

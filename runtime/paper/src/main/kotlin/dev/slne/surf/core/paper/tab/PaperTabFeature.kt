@@ -9,6 +9,7 @@ import dev.slne.surf.core.core.client.tab.hook.ClanHook
 import dev.slne.surf.core.core.client.tab.hook.ContentCreatorHook
 import dev.slne.surf.core.core.client.tab.hook.FriendsHook
 import dev.slne.surf.core.core.client.tab.listener.AfkListener
+import dev.slne.surf.core.core.client.tab.listener.TabLanguageListener
 import dev.slne.surf.core.core.client.tab.redis.TabRedisLoader
 import dev.slne.surf.core.core.client.tab.service.TablistService
 import dev.slne.surf.core.paper.PaperFeature
@@ -44,6 +45,7 @@ object PaperTabFeature : PaperFeature {
         PlayerListener.register()
 
         SurfEventBus.registerListeners(AfkListener)
+        SurfEventBus.registerListeners(TabLanguageListener)
 
         // Clans and content creators are bundled in the same plugin and enabled before tab.
         ClanHook.createListeners()
@@ -55,6 +57,7 @@ object PaperTabFeature : PaperFeature {
 
     override suspend fun onDisable() {
         SurfEventBus.unregisterListeners(VanishListener)
+        SurfEventBus.unregisterListeners(TabLanguageListener)
         SurfEventBus.unregisterListeners(AfkListener)
         TablistService.stop()
     }

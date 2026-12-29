@@ -29,6 +29,8 @@ config.import.invalid-yaml: '<error-prefix/><error>{file} is not valid YAML: {er
 config.import.unchanged: '<info-prefix/><info>Nothing changed.</info>'
 config.import.done: '<success-prefix/><success>Imported into </success><var>{scope}</var><success>: </success><var>{keys}</var>'
 
+config.file.managed: '<error-prefix/><error>{path} is in a file on each server, in the folder </error><var>{feature}</var><error> of the plugin. Edit it there and load it with </error><key>/surfcore {feature} reload</key><error>.</error>'
+
 config.validate.switch-boolean: '<error-prefix/><error>Feature switches are true or false.</error>'
 config.validate.not-object: '<error-prefix/><error>{path} must be an object.</error>'
 config.validate.mismatch: '<error-prefix/><error>The value does not fit {path}: {error}</error>'

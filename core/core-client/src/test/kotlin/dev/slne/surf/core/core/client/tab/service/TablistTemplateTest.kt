@@ -1,7 +1,10 @@
 package dev.slne.surf.core.core.client.tab.service
 
 import dev.slne.surf.core.api.tab.placeholder.TabPlaceholder
+import dev.slne.surf.core.core.client.i18n.TestTranslations
 import dev.slne.surf.core.core.client.tab.config.TablistConfig
+import dev.slne.surf.core.core.client.tab.config.TablistTexts
+import dev.slne.surf.core.i18n.Languages
 import net.kyori.adventure.text.Component
 import net.kyori.adventure.text.minimessage.MiniMessage
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -83,24 +86,31 @@ class TablistTemplateTest {
 
     @Test
     fun `the shipped header depends on the date, the time and the number of players`() {
-        val template = analyze(TablistConfig().header)
+        for (language in Languages.SUPPORTED) {
+            val template = analyze(shipped(TablistConfig().header, TablistTexts.HEADER, language))
 
-        assertEquals(
-            setOf(
-                BuiltinPlaceholder.DATE,
-                BuiltinPlaceholder.TIME,
-                BuiltinPlaceholder.PLAYERS_ONLINE,
-                BuiltinPlaceholder.PLAYERS_MAX
-            ),
-            template.placeholders
-        )
-        assertEquals(emptySet<String>(), template.unknownTags)
-        assertFalse(template.rendersPerPlayer)
+            assertEquals(
+                setOf(
+                    BuiltinPlaceholder.DATE,
+                    BuiltinPlaceholder.TIME,
+                    BuiltinPlaceholder.PLAYERS_ONLINE,
+                    BuiltinPlaceholder.PLAYERS_MAX
+                ),
+                template.placeholders
+            )
+            assertEquals(emptySet<String>(), template.unknownTags)
+            assertFalse(template.rendersPerPlayer)
+        }
+    }
+
+    private fun shipped(configured: String, key: String, language: String): String {
+        TestTranslations.load()
+        return TablistTexts.source(configured, key, language).toTemplate()
     }
 
     @Test
     fun `the shipped footer depends on nothing that ever changes`() {
-        val template = analyze(TablistConfig().footer)
+        val template = analyze(shipped(TablistConfig().footer, TablistTexts.FOOTER, "de"))
 
         assertEquals(setOf(BuiltinPlaceholder.SERVER), template.placeholders)
         assertFalse(template.rendersPerPlayer)
@@ -187,13 +197,5 @@ class TablistTemplateTest {
         assertTrue(templates.rendersPerPlayer)
         assertFalse(templates.header.rendersPerPlayer, "only the footer named something unknown")
         assertTrue(templates.footer.rendersPerPlayer)
-    }
-
-    @Test
-    fun `analysed templates recognise the configuration they came from`() {
-        val templates = TablistTemplates.analyze("<time>", "<server>", miniMessage)
-
-        assertTrue(templates.matches("<time>", "<server>"))
-        assertFalse(templates.matches("<time>", "<date>"))
     }
 }

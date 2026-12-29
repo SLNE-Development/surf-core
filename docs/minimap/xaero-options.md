@@ -1,16 +1,12 @@
 # Enforceable Xaero options
 
-Every option below is set in the section `xaero` of the config, keyed by its ID: `xaero.minimap.<id>` for the
-minimap, `xaero.world-map.<id>` for the world map, for example
-`/surfcore config set minimap xaero.minimap.display_radar false`. Enforced options override the player's own setting,
-as on a server with Xaero's mods installed. Integers are the positions of Xaero's sliders and buttons, as Xaero writes
-them to its own config files.
+Every option below is set in `minimap/xaero.yml` of the server, keyed by its ID: under `minimap` for the minimap, under
+`world-map` for the world map, for example `display_radar: false` under `minimap`. Enforced options override the
+player's own setting, as on a server with Xaero's mods installed. Integers are the positions of Xaero's sliders and
+buttons, as Xaero writes them to its own config files.
 
-The options live in the config store ([../config-store.md](../config-store.md)), feature `minimap`, not in files on
-the server: the former `minimap/*.yml` files were migrated once and renamed to `*.migrated`; a new file there is never
-read. Set an option with `/surfcore config set minimap <path> <value>`, for one server with `--server <name>` at the
-end (or `--category <name>`). The change reaches every server at runtime and every player is synced again;
-`/surfcore minimap reload` is only needed after the database was edited without publishing a change.
+Edits of the file apply with `/surfcore minimap reload`, which syncs every player again (see
+[../config-store.md](../config-store.md#configs-in-files)).
 
 Ported from the surf-minimap-companion documentation. Taken from Xaero's Minimap 26.6.2, Xaero's World Map 1.47.2
 and Xaero's Lib 1.8.5 for Minecraft 26.3.

@@ -7,6 +7,7 @@ import dev.slne.surf.core.core.client.tab.hook.ContentCreatorHook
 import dev.slne.surf.core.core.client.tab.hook.FriendsHook
 import dev.slne.surf.core.core.client.tab.hook.LuckPermsHook
 import dev.slne.surf.core.core.client.tab.listener.AfkListener
+import dev.slne.surf.core.core.client.tab.listener.TabLanguageListener
 import dev.slne.surf.core.core.client.tab.redis.TabRedisLoader
 import dev.slne.surf.core.core.client.tab.service.TablistService
 import dev.slne.surf.core.minestom.MinestomFeature
@@ -34,11 +35,13 @@ object TabMinestomFeature : MinestomFeature {
 
     override suspend fun onEnable() {
         SurfEventBus.registerListeners(AfkListener)
+        SurfEventBus.registerListeners(TabLanguageListener)
     }
 
     override fun adminActions() = tabAdminActions()
 
     override suspend fun onDisable() {
+        SurfEventBus.unregisterListeners(TabLanguageListener)
         SurfEventBus.unregisterListeners(AfkListener)
         luckPermsSubscription?.close()
         luckPermsSubscription = null

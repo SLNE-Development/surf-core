@@ -424,6 +424,9 @@ essentials.reload.reloading: '<info-prefix/><info>Der Server wird neugeladen...<
 essentials.reload.folia: '<error-prefix/><error><smallcaps>Der Server konnte nicht komplett neu geladen werden, da Folia verwendet wird.</smallcaps></error>'
 essentials.reload.done: "<success-prefix/><success>Der Server wurde neu geladen.</success>\n<error-prefix/><error><smallcaps>Bitte beachte, das dies kein Plugin-Reload ist, da dieser nicht mehr unterstützt wird. Bei Plugin Änderungen, bitte starte den Server neu.</smallcaps></error>"
 
+# /surfcore essentials reload (Minestom)
+essentials.admin.help.reload: 'Lädt die Essentials-Konfiguration neu'
+
 # /restart
 essentials.admin.help.restart: 'Startet den Server neu, sofort oder nach einer Verzögerung'
 essentials.restart.none-scheduled: '<error-prefix/><error>Es läuft kein geplanter Neustart.</error>'

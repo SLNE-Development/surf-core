@@ -124,6 +124,13 @@ Placeholder values:
 text with line breaks use double quotes and `\n` — inside double quotes a text escape needs two
 backslashes (`\\{`). Every file is a flat map of full keys; comments (`#`) are welcome.
 
+**Tab list**: `tab.header` and `tab.footer` are rendered by MiniMessage and may additionally use hex
+colours (`<#59CCF2>`) and tags with arguments (`<gradient:red:blue>`); write other MiniMessage tags
+as `\<tag>`. Their placeholders are the tab list's own (`{date}`, `{time}`, `{server}`,
+`{players_online}`, `{players_max}`) and the ones plugins register. In `/surfcore i18n set` a line
+break is typed as `\n`. A `header` or `footer` in the config of feature `tab` replaces the text in
+every language, for example on one server.
+
 Keep the German texts verbatim even where the grammar is odd ("Aktuell sind 1 deiner Freunde
 online"); fixing German wording is a separate change. English may use plurals where German did not.
 

@@ -221,6 +221,48 @@ class TablistAdditionsTest {
     }
 
     @Test
+    fun `everybody is shown the header of their language, rendered once per language`() {
+        val tablist = TestTablist("um <time>", STATIC_FOOTER)
+        tablist.englishTemplates = TablistTemplates.analyze("at <time>", STATIC_FOOTER, tablist.miniMessage)
+        val anna = tablist.join(TestPlayer("anna"))
+        val others = List(3) { TestPlayer("player$it") }
+        others.forEach {
+            tablist.languages[it.uuid] = "en"
+            tablist.join(it)
+        }
+        assertEquals("um 09:05", anna.header())
+        assertEquals(listOf("at 09:05"), others.map { it.header() }.distinct())
+
+        tablist.renderer.rendered.clear()
+        tablist.time = "09:06"
+        tablist.additions.invalidateAll(TablistUpdateReason.CLOCK)
+
+        assertEquals("um 09:06", anna.header())
+        assertEquals(listOf("at 09:06"), others.map { it.header() }.distinct())
+        assertEquals(1, tablist.renderer.rendersOf("um <time>"))
+        assertEquals(1, tablist.renderer.rendersOf("at <time>"))
+
+        // Anna switches to English.
+        tablist.languages[anna.uuid] = "en"
+        tablist.additions.invalidatePlayer(anna)
+        assertEquals("at 09:06", anna.header())
+    }
+
+    @Test
+    fun `a placeholder only one language names still updates the tab list`() {
+        val tablist = TestTablist("<red>hallo", "<blue>bye")
+        tablist.englishTemplates = TablistTemplates.analyze("<time>", "<blue>bye", tablist.miniMessage)
+        val bob = TestPlayer("bob")
+        tablist.languages[bob.uuid] = "en"
+        tablist.join(bob)
+
+        tablist.time = "09:06"
+        tablist.additions.invalidateAll(TablistUpdateReason.CLOCK)
+
+        assertEquals("09:06", bob.header())
+    }
+
+    @Test
     fun `a player who leaves while an update runs is not a problem`() {
         val tablist = TestTablist(COUNT_HEADER, PER_PLAYER_FOOTER)
         val alice = tablist.join(TestPlayer("alice"))

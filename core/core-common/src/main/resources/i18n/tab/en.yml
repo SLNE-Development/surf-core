@@ -1,5 +1,11 @@
 # Texts of the tablist (docs/translations.md). Keys: tab.<area>.<name>.
-# Header and footer are not texts here: they are the config of feature `tab` (/surfcore config).
+
+# Header and footer. Placeholders: {date}, {time}, {players_online}, {players_max}, {server} and
+# everything plugins add. Besides the usual tags they may use hex colours such as <#59CCF2>; a
+# header or footer set in the config of feature `tab` replaces them.
+tab.header: "\n<#6EA6D9>                        CASTCRAFTER                        \nCOMMUNITY SERVER\n\n<#59CCF2>{date}<#AAAAAA> - <#59CCF2>{time} <#AAAAAA><> <#59CCF2>{players_online}<#AAAAAA> / <#59CCF2>{players_max}\n\n"
+tab.footer: "\n<#59CCF2>You are on <#f9c353>{server}\n<#6EA6D9>ᴄᴀѕᴛᴄʀᴀꜰᴛᴇʀ.ᴅᴇ\n"
+
 tab.admin.help.reload: 'Reloads the tablist configuration'
 tab.admin.reloaded: '<success-prefix/><success>The configuration of <var>tab</var> was reloaded (<var>{millis}ms</var>).</success>'
 tab.admin.reload-failed: '<error-prefix/><error>The configuration of <var>tab</var> could not be reloaded. The previous configuration stays active.</error>'

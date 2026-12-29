@@ -255,10 +255,10 @@ Minestom has, with the long-form syntax (`/speed both <speed>`, `/skin set <name
 | `/changeslot <amount>` | – | `/surfcore join maxplayers <amount> [server]` |
 | `/sendranks` | removed | – |
 
-Essentials settings live in the config store, feature `essentials`: section `restart`
-(`halving-above-seconds`, `countdown-steps` of the `/restart` announcements) on Paper, section
-`minestom` (`spawn`, `instances`: the `/spawn` positions, usually per server) on Minestom; the
-former Minestom `essentials/config.yml` is migrated once. All essentials texts, including the
+The `/restart` announcements on Paper (`halving-above-seconds`, `countdown-steps`) are in the config
+store, feature `essentials`, section `restart`. The `/spawn` positions on Minestom (`spawn`,
+`instances`) are in `essentials/config.yml` on each server; `/surfcore essentials reload`
+(`surf.core.admin.essentials.reload`) reads it again. All essentials texts, including the
 unknown-command message, are translation keys `essentials.*` (`/surfcore i18n set …`).
 
 ### Premium (Velocity) and bitmap (Paper, Minestom)
@@ -309,9 +309,9 @@ membership) is the feature `discord-link`, a join requirement switched per serve
 | Old command / node | New command / node |
 |---|---|
 | `/fwhitelist-toggle <true\|false>` | `/surfcore discord-link enable\|disable` (this server) |
-| – | `/surfcore discord-link membership <on\|off>`, `/surfcore discord-link status` |
+| – | `/surfcore discord-link membership <on\|off>`, `/surfcore discord-link status`, `/surfcore discord-link reload` |
 | `surf.freebuild.whitelist.toggle` | `surf.core.admin.discordlink.enable`, `surf.core.admin.discordlink.disable` (plus `surf.core.admin`) |
-| – | `surf.core.admin.discordlink.membership`, `surf.core.admin.discordlink.status` |
+| – | `surf.core.admin.discordlink.membership`, `surf.core.admin.discordlink.status`, `surf.core.admin.discordlink.reload` |
 | `surf.freebuild.whitelist.bypass` | `surf.core.discordlink.bypass` |
 
 The vanilla `/whitelist` (essentials override, `surf.core.admin.whitelist`) is a separate join

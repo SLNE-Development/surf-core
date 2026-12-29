@@ -27,14 +27,15 @@ fun decodeTextureString(textures: String): BaseTexturesProperty {
  * The textures property of the profile of [uuid] on Mojang's session server, or `null` if the
  * account does not exist or has no textures.
  *
- * Blocks on the network, so call it off server threads.
+ * The system property `minecraft.api.session.host`, which Minecraft's authlib defines, replaces the
+ * Mojang host. Blocks on the network, so call it off server threads.
  *
  * @throws IOException if the session server cannot be reached, answers with an error (such as a
  * rate limit) or does not answer within the timeouts
  */
 fun getTextureStringByUuid(uuid: UUID): String? {
     val uuid = uuid.toString().replace("-", "")
-    val url = "https://sessionserver.mojang.com/session/minecraft/profile/$uuid?unsigned=false"
+    val url = "${sessionHost()}/session/minecraft/profile/$uuid?unsigned=false"
 
     val connection = URI.create(url).toURL().openConnection() as HttpURLConnection
     connection.connectTimeout = HTTP_TIMEOUT_MILLIS
@@ -61,6 +62,10 @@ fun getTextureStringByUuid(uuid: UUID): String? {
     } finally {
         connection.disconnect()
     }
+}
+
+internal fun sessionHost(): String {
+    return System.getProperty("minecraft.api.session.host", "https://sessionserver.mojang.com")
 }
 
 /** Connect and read timeout of the requests to Mojang. */

@@ -16,6 +16,13 @@ data class SkinData(
     val signature: String
 )
 
+/**
+ * Mojang's session server, or its replacement from the system property that Minecraft's authlib
+ * defines.
+ */
+private val sessionHost =
+    System.getProperty("minecraft.api.session.host", "https://sessionserver.mojang.com")
+
 private val client = OkHttpClient()
 
 private val skinCache =
@@ -31,7 +38,7 @@ private suspend fun fetchSkin(userName: String) = withContext(Dispatchers.IO) {
     return@withContext runCatching {
         client.newCall(
             Request.Builder()
-                .url("https://sessionserver.mojang.com/session/minecraft/profile/$uuid?unsigned=false")
+                .url("$sessionHost/session/minecraft/profile/$uuid?unsigned=false")
                 .build()
         ).execute().use {
             if (!it.isSuccessful) {
